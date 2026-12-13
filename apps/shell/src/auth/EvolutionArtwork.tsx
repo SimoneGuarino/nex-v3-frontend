@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
+import LiquidOptics from "./LiquidOptics";
+import ElasticIdentity from "./ElasticIdentity";
 import { useMotionValue, useReducedMotion, useSpring, useTransform, motion, animate } from "framer-motion";
 
 export type EvolutionMode = "idle" | "email" | "password" | "connecting" | "error";
@@ -22,12 +24,10 @@ const captions: Record<EvolutionMode, [string, string]> = {
 };
 
 export default function EvolutionArtwork({ mode }: { mode: EvolutionMode }) {
-    const id = useId().replace(/:/g, "");
+    const id = `nel-${useId().replace(/:/g, "")}`;
     const reduced = useReducedMotion();
-    const [position, setPosition] = useState(100);
     const [pressed, setPressed] = useState(false);
-    const [playing, setPlaying] = useState(false);
-    const progress = useMotionValue(1);
+    const progress = useMotionValue(reduced ? 1 : 0);
     const d = useTransform(progress, evolutionPath);
     const satellites = useTransform(progress, [0, .3, 1], [0, 0, 1]);
     const rawX = useMotionValue(0);
@@ -37,65 +37,61 @@ export default function EvolutionArtwork({ mode }: { mode: EvolutionMode }) {
     const rotate = useTransform(x, [-18, 18], [-8, 8]);
     const activeAnimation = useRef<{ stop: () => void } | null>(null);
     const surface = useRef<HTMLElement>(null);
+    const field = useRef<HTMLDivElement>(null);
+    const stage = useRef<HTMLDivElement>(null);
+    const introComplete = useRef(false);
     const busy = mode === "connecting";
     const scale = mode === "password" ? .94 : busy ? 1.055 : mode === "email" ? 1.025 : 1;
 
     useEffect(() => {
-        const unsubscribe = progress.on("change", (value) => setPosition(Math.round(value * 100)));
-        return () => { unsubscribe(); activeAnimation.current?.stop(); };
-    }, [progress]);
-
-    useEffect(() => {
-        if (mode === "idle" || mode === "error") return;
         activeAnimation.current?.stop();
-        setPlaying(false);
-        progress.set(1);
-        setPosition(100);
-    }, [mode, progress]);
-
-    function setGeneration(value: number) {
-        activeAnimation.current?.stop();
-        setPlaying(false);
-        progress.set(value / 100);
-        setPosition(value);
-    }
-
-    function replay() {
-        activeAnimation.current?.stop();
-        if (reduced) { setGeneration(100); return; }
-        progress.set(0);
-        setPlaying(true);
-        activeAnimation.current = animate(progress, 1, { duration: 2.4, ease: [0.4, 0, 0.2, 1], onComplete: () => setPlaying(false) });
-    }
+        if (reduced) {
+            introComplete.current = true;
+            progress.set(1);
+            return;
+        }
+        if (mode === "idle" && !introComplete.current) {
+            activeAnimation.current = animate(progress, 1, {
+                duration: 1.7, ease: [0.4, 0, 0.2, 1],
+                onComplete: () => { introComplete.current = true; },
+            });
+        } else {
+            introComplete.current = true;
+            activeAnimation.current = mode === "connecting"
+                ? animate(progress, [progress.get(), .86, 1], { duration: .85, ease: [0.4, 0, 0.2, 1] })
+                : animate(progress, 1, { duration: .32 });
+        }
+        return () => activeAnimation.current?.stop();
+    }, [mode, progress, reduced]);
 
     function move(event: PointerEvent<HTMLElement>) {
-        if (reduced) return;
+        if (reduced || event.pointerType === "touch") return;
         const bounds = event.currentTarget.getBoundingClientRect();
         const px = (event.clientX - bounds.left) / bounds.width;
         const py = (event.clientY - bounds.top) / bounds.height;
         rawX.set((px - .5) * 36);
         rawY.set((py - .5) * 30);
-        surface.current?.style.setProperty("--nel-x", `${px * 100}%`);
-        surface.current?.style.setProperty("--nel-y", `${py * 100}%`);
     }
 
     function resetPointer() {
         rawX.set(0); rawY.set(0); setPressed(false);
-        surface.current?.style.removeProperty("--nel-x");
-        surface.current?.style.removeProperty("--nel-y");
     }
 
-    const title = position < 20 ? "The foundation." : position < 95 ? "Always evolving." : captions[mode][0];
-    const description = position < 95 ? "From structure to intelligence." : captions[mode][1];
+    const [title, description] = captions[mode];
     const fill = (name: string) => `url(#${id}-${name})`;
 
     return (
-        <section ref={surface} className="nel-artwork" data-mode={mode} aria-label="NEX Evolution — identità visiva interattiva" onPointerMove={move} onPointerLeave={resetPointer}>
-            <div className="nel-ambient" aria-hidden="true" />
-            <div className="nel-art-header"><span>NEX / EVOLUTION</span><span className="nel-generation">{position < 5 ? "Generation 02" : position > 95 ? "Generation 03" : "02 → 03"}</span></div>
-            <div className="nel-art-stage">
-                <svg className="nel-sculpture" viewBox="0 0 480 430" aria-hidden="true" onPointerDown={(event) => {
-                    if (reduced || event.button !== 0) return;
+        <section ref={surface} className="nel-artwork" data-mode={mode} aria-label="NEX 3 Evolution — identità visiva interattiva" onPointerMove={move} onPointerLeave={resetPointer}>
+            <LiquidOptics id={id} reduced={Boolean(reduced)} surface={surface} field={field} stage={stage} />
+            <div ref={field} className="nel-optical-field" aria-hidden="true">
+                <div className="nel-ambient" />
+                <div className="nel-optical-film" />
+            </div>
+            <div className="nel-liquid-lens" aria-hidden="true" />
+            <div className="nel-art-header"><span>NEX / EVOLUTION</span><span className="nel-generation">Generation 03</span></div>
+            <div ref={stage} className="nel-art-stage">
+                <svg className="nel-sculpture" viewBox="0 0 720 430" aria-hidden="true" onPointerDown={(event) => {
+                    if (reduced || event.button !== 0 || event.pointerType === "touch") return;
                     event.currentTarget.setPointerCapture(event.pointerId);
                     setPressed(true);
                 }} onPointerUp={() => setPressed(false)} onPointerCancel={() => setPressed(false)} onLostPointerCapture={() => setPressed(false)}>
@@ -109,14 +105,15 @@ export default function EvolutionArtwork({ mode }: { mode: EvolutionMode }) {
                         <filter id={`${id}-shadow`} x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="13"/></filter>
                         <filter id={`${id}-soft`} x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
                     </defs>
-                    <ellipse cx="246" cy="391" rx="115" ry="13" fill="#544275" opacity=".15" filter={fill("shadow")} />
-                    <g transform="translate(240 205)">
+                    <ElasticIdentity id={id} mode={mode} reduced={Boolean(reduced)} />
+                    <ellipse cx="510" cy="391" rx="115" ry="13" fill="#544275" opacity=".15" filter={fill("shadow")} />
+                    <g transform="translate(504 205)">
                         <motion.g style={{ x, y, rotate: reduced ? 0 : rotate }}>
                             <g className="nel-float">
                                 <motion.g animate={{ scaleX: pressed ? 1.11 : scale, scaleY: pressed ? .91 : scale }} transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 180, damping: 16 }}>
                                     <motion.path d={d} transform="translate(12 18)" stroke="#7662ab" opacity=".23" strokeWidth="78" fill="none" strokeLinecap="round" strokeLinejoin="round" filter={fill("shadow")} />
-                                    <motion.path d={d} transform="translate(10 12)" stroke={fill("edge")} strokeWidth="76" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                                    <motion.path d={d} stroke={fill("surface")} strokeWidth="76" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                                    <motion.path d={d} transform="translate(10 12)" stroke={fill("edge")} opacity=".72" strokeWidth="76" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                                    <motion.path d={d} stroke={fill("surface")} strokeWidth="76" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity=".91" />
                                     <motion.path d={d} transform="translate(-7 -9)" stroke={fill("light")} strokeWidth="35" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity=".65" filter={fill("soft")} />
                                     <motion.path d={d} transform="translate(-15 -17)" stroke={fill("light")} strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity=".75" filter={fill("soft")} />
                                 </motion.g>
@@ -124,18 +121,14 @@ export default function EvolutionArtwork({ mode }: { mode: EvolutionMode }) {
                         </motion.g>
                     </g>
                     <motion.g style={{ opacity: satellites }} fill={fill("pearl")} stroke="#fff" strokeOpacity=".6">
-                        <circle className="nel-satellite nel-satellite-one" cx="93" cy="108" r="13"/>
-                        <circle className="nel-satellite nel-satellite-two" cx="385" cy="285" r="21"/>
-                        <circle cx="369" cy="74" r="5" opacity=".7"/>
-                        <circle cx="94" cy="306" r="4" opacity=".65"/>
+                        <circle className="nel-satellite nel-satellite-one" cx="357" cy="78" r="13" opacity=".88"/>
+                        <circle className="nel-satellite nel-satellite-two" cx="649" cy="285" r="21" opacity=".88"/>
+                        <circle cx="633" cy="74" r="5" opacity=".7"/>
+                        <circle cx="358" cy="306" r="4" opacity=".65"/>
                     </motion.g>
                 </svg>
             </div>
             <div className="nel-art-copy"><h2>{title}</h2><p>{description}</p></div>
-            <div className="nel-art-controls">
-                <div className="nel-timeline"><span>V2</span><input aria-label="Evoluzione da NEX v2 a NEX v3" type="range" min="0" max="100" value={position} onChange={(e) => setGeneration(Number(e.target.value))} disabled={busy}/><span>V3</span></div>
-                <button className="nel-replay" type="button" onClick={replay} disabled={busy || playing}><span aria-hidden="true">↻</span> {playing ? "Evolution…" : "Evolution"}</button>
-            </div>
         </section>
     );
 }
