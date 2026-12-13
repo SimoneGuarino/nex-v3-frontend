@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { SplashLoader, SplashProgressLoader } from "@nex/ui-feedback";
-import { notifyShellLoadingStart, subscribeShellLoading } from "@nex/shared-platform";
+import { getAppStatus } from "single-spa";
+import LightPassageSplash from "./LightPassageSplash";
+import {
+    notifyShellLoadingStart,
+    resolveLoadingApp,
+    subscribeShellLoading,
+    type NexLoadingAppId,
+    type ShellLoadingPayload,
+} from "@nex/shared-platform";
 import { useNexTheme } from "@nex/theme-system";
-import nexLogo from "../assets/login/logo_nex_transp.webp";
-import nexLogoWhite from "../assets/login/logo_nex_transp_white.webp";
-
-type Props = {
-    bootKey: string;
-};
+import { MICROFRONTENDS } from "../config/microfrontends";
 
 type State = {
     visible: boolean;
@@ -19,107 +21,129 @@ type State = {
 const MIN_VISIBLE_MS = 450;
 const FAILSAFE_MS = 12000;
 
-export default function ShellSplashHost({ bootKey }: Props) {
-    const location = useLocation();
+function labelForApp(app: NexLoadingAppId): string {
+    if (app === "access-builder") return "Apertura Access Builder...";
+    if (app === "survey") return "Apertura Survey Builder...";
+    if (app === "shell") return "Autenticazione NEX...";
+    return "Apertura NEX Legacy...";
+}
+
+function registeredName(app: NexLoadingAppId): string | undefined {
+    if (app === "legacy") return MICROFRONTENDS.legacy.name;
+    if (app === "access-builder") return MICROFRONTENDS.access.name;
+    if (app === "survey") return MICROFRONTENDS.survey.name;
+    return undefined;
+}
+
+export default function ShellSplashHost() {
+    const { pathname } = useLocation();
+    const app = resolveLoadingApp(pathname);
     const { preferences } = useNexTheme();
     const darkMode = preferences.mode === "dark";
-    const [state, setState] = useState<State>({
+    const [state, setState] = useState<State>(() => ({
         visible: true,
         progress: null,
-        label: "Caricamento modulo...",
-    });
-    const visibleSinceRef = useRef<number>(Date.now());
-    const failsafeRef = useRef<number | null>(null);
+        label: labelForApp(app),
+    }));
 
-    const defaultLabel = useMemo(() => {
-        if (location.pathname.startsWith("/survey-builder")) return "Apertura Survey Builder...";
-        if (location.pathname.startsWith("/login")) return "Autenticazione NEX...";
-        return "Apertura NEX Legacy...";
-    }, [location.pathname]);
+    // Only the application boundary owns the global splash. A route, query or
+    // hash change inside an already mounted MFE must not start another cycle.
+    useLayoutEffect(() => {
+        const visibleSince = Date.now();
+        const label = labelForApp(app);
+        let pending = true;
+        let disposed = false;
+        let readyTimer: number | undefined;
+        let failsafeTimer: number | undefined;
 
-    useEffect(() => {
-        visibleSinceRef.current = Date.now();
-        setState({ visible: true, progress: null, label: defaultLabel });
-        notifyShellLoadingStart({
-            app: location.pathname.startsWith("/survey-builder") ? "survey" : location.pathname.startsWith("/login") ? "shell" : "legacy",
-            reason: "route-change",
-            label: defaultLabel,
-            source: "shell-route-change",
-        });
-    }, [bootKey, defaultLabel, location.pathname]);
+        setState({ visible: true, progress: null, label });
 
-    useEffect(() => {
+        const isCurrentApp = () => resolveLoadingApp(window.location.pathname) === app;
+        const matches = (payload: ShellLoadingPayload) =>
+            !disposed && pending && isCurrentApp() && payload.app === app;
+
         const clearFailsafe = () => {
-            if (failsafeRef.current !== null) {
-                window.clearTimeout(failsafeRef.current);
-                failsafeRef.current = null;
-            }
+            if (failsafeTimer !== undefined) window.clearTimeout(failsafeTimer);
+            failsafeTimer = undefined;
         };
 
-        const armFailsafe = () => {
+        const hide = () => {
+            if (disposed || !isCurrentApp()) return;
+            setState((prev) => ({ ...prev, visible: false, progress: null }));
+        };
+
+        const finish = () => {
+            if (disposed || !pending || !isCurrentApp()) return;
+            pending = false;
             clearFailsafe();
-            failsafeRef.current = window.setTimeout(() => {
-                setState((prev) => ({ ...prev, visible: false, progress: null }));
-            }, FAILSAFE_MS);
+            const wait = Math.max(0, MIN_VISIBLE_MS - (Date.now() - visibleSince));
+            readyTimer = window.setTimeout(hide, wait);
         };
-
-        armFailsafe();
 
         const unsubscribe = subscribeShellLoading({
+            // Events may enrich the current transition, but may never reopen a
+            // completed splash or start one for an internal panel navigation.
             onStart: (payload) => {
-                visibleSinceRef.current = Date.now();
-                setState({
-                    visible: true,
-                    progress: typeof payload.progress === "number" ? payload.progress : null,
-                    label: payload.label || defaultLabel,
-                });
-                armFailsafe();
-            },
-            onProgress: (payload) => {
+                if (!matches(payload)) return;
                 setState((prev) => ({
-                    visible: true,
+                    ...prev,
                     progress: typeof payload.progress === "number" ? payload.progress : prev.progress,
                     label: payload.label || prev.label,
                 }));
-                armFailsafe();
             },
-            onReady: () => {
-                clearFailsafe();
-                const elapsed = Date.now() - visibleSinceRef.current;
-                const wait = Math.max(0, MIN_VISIBLE_MS - elapsed);
-                window.setTimeout(() => {
-                    setState((prev) => ({ ...prev, visible: false, progress: null }));
-                }, wait);
+            onProgress: (payload) => {
+                if (!matches(payload)) return;
+                setState((prev) => ({
+                    ...prev,
+                    progress: typeof payload.progress === "number" ? payload.progress : prev.progress,
+                    label: payload.label || prev.label,
+                }));
+            },
+            onReady: (payload) => {
+                if (matches(payload)) finish();
             },
         });
 
-        return () => {
-            unsubscribe();
-            clearFailsafe();
+        // The actual single-spa mount is a fallback if the MFE emitted its
+        // ready signal before this host subscribed or does not emit one.
+        const onRuntimeReady = () => {
+            const name = registeredName(app);
+            if (name && getAppStatus(name) === "MOUNTED") finish();
         };
-    }, [defaultLabel]);
+        window.addEventListener("single-spa:routing-event", onRuntimeReady);
 
+        failsafeTimer = window.setTimeout(() => {
+            pending = false;
+            hide();
+        }, FAILSAFE_MS);
 
-    if (typeof state.progress === "number") {
-        if (!state.visible) return null;
+        notifyShellLoadingStart({
+            app,
+            reason: "route-change",
+            label,
+            source: "shell-route-change",
+        });
 
-        return (
-            <SplashProgressLoader
-                progress={state.progress}
-                label={state.label}
-                darkMode={darkMode}
-                logoSrc={nexLogo}
-                logoDarkSrc={nexLogoWhite}
-            />
-        );
-    }
+        if (app === "shell") finish();
+        else onRuntimeReady();
+
+        return () => {
+            disposed = true;
+            pending = false;
+            unsubscribe();
+            window.removeEventListener("single-spa:routing-event", onRuntimeReady);
+            clearFailsafe();
+            if (readyTimer !== undefined) window.clearTimeout(readyTimer);
+        };
+    }, [app]);
+
+    if (!state.visible) return null;
 
     return (
-        <SplashLoader
-            visible={state.visible}
+        <LightPassageSplash
             darkMode={darkMode}
-            logoSrc={nexLogo}
-            logoDarkSrc={nexLogoWhite}
+            label={state.label}
+            progress={state.progress}
         />
     );
 }

@@ -1,0 +1,156 @@
+/* Branded artwork colors, scoped to this splash. Theme mode is supplied by
+   @nex/theme-system; no separate preference, provider or theme storage. */
+.nex-light-passage {
+    --nlp-bg: #faf9fc;
+    --nlp-ink: #252332;
+    --nlp-muted: #696477;
+    --nlp-line: #d7d1e2;
+    --nlp-blue: #a3a6e9;
+    --nlp-violet: #b6a4ef;
+    --nlp-pink: #f3bdda;
+    --nlp-cyan: #a5dbe2;
+    --nlp-pearl: #eff0ff;
+    --nlp-indicator: #8171bd;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    background: var(--nlp-bg);
+    color: var(--nlp-ink);
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    cursor: wait;
+    touch-action: none;
+}
+.nex-light-passage[data-mode="dark"] {
+    --nlp-bg: #15141e;
+    --nlp-ink: #f6f2fd;
+    --nlp-muted: #b4aec5;
+    --nlp-line: #4c435e;
+    --nlp-blue: #777bc8;
+    --nlp-violet: #9581df;
+    --nlp-pink: #cb8dbd;
+    --nlp-cyan: #79c2d0;
+    --nlp-pearl: #c6bde9;
+    --nlp-indicator: #baabf2;
+}
+.nex-light-passage *, .nex-light-passage *::before, .nex-light-passage *::after { box-sizing: border-box; }
+.nex-light-passage .nlp-field {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -1;
+}
+.nex-light-passage .nlp-field svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.nex-light-passage .nlp-wave-a, .nex-light-passage .nlp-wave-b { transform-origin: center; transform-box: view-box; }
+.nex-light-passage .nlp-wave-a { animation: nlp-wave-a 6s ease-in-out infinite; }
+.nex-light-passage .nlp-wave-b { animation: nlp-wave-b 6s ease-in-out infinite; }
+@keyframes nlp-wave-a {
+    0%, 100% { transform: translate(-180px, -90px) rotate(-9deg); opacity: .35; }
+    50% { transform: translate(100px, 80px) rotate(5deg); opacity: .8; }
+}
+@keyframes nlp-wave-b {
+    0%, 100% { transform: translate(120px, 80px) rotate(6deg); opacity: .5; }
+    50% { transform: translate(-100px, -80px) rotate(-8deg); opacity: .75; }
+}
+.nex-light-passage .nlp-header, .nex-light-passage .nlp-footer {
+    position: absolute;
+    left: max(clamp(20px, 4vw, 56px), env(safe-area-inset-left));
+    right: max(clamp(20px, 4vw, 56px), env(safe-area-inset-right));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .12em;
+    color: var(--nlp-muted);
+    pointer-events: none;
+}
+.nex-light-passage .nlp-header { top: max(28px, env(safe-area-inset-top)); }
+.nex-light-passage .nlp-footer { bottom: max(28px, env(safe-area-inset-bottom)); letter-spacing: .06em; }
+.nex-light-passage .nlp-header span:last-child, .nex-light-passage .nlp-footer span:last-child { text-align: right; }
+.nex-light-passage .nlp-center {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: min(90%, 520px);
+    min-width: 0;
+}
+.nex-light-passage .nlp-word {
+    position: relative;
+    display: inline-block;
+    font-size: clamp(72px, 12vw, 140px);
+    font-weight: 800;
+    line-height: 1.16;
+    letter-spacing: -.095em;
+    padding: 0 .11em .07em 0;
+    color: var(--nlp-ink);
+}
+.nex-light-passage .nlp-word::after {
+    content: "NEX.";
+    position: absolute;
+    inset: 0;
+    padding: inherit;
+    background: linear-gradient(110deg, transparent 28%, var(--nlp-violet) 41%, var(--nlp-pink) 49%, var(--nlp-cyan) 57%, transparent 70%);
+    background-size: 230% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    pointer-events: none;
+    animation: nlp-sweep 3.8s ease-in-out infinite;
+}
+@keyframes nlp-sweep { from { background-position: 180% center; } to { background-position: -80% center; } }
+.nex-light-passage .nlp-sub { font-size: 11px; font-weight: 500; letter-spacing: .30em; color: var(--nlp-muted); }
+.nex-light-passage .nlp-status {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 32px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--nlp-muted);
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+.nex-light-passage .nlp-indicator {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
+    border-radius: 50%;
+    background: var(--nlp-indicator);
+    transform: translateY(-2px);
+    animation: nlp-pulse 1.8s ease-in-out infinite;
+}
+@keyframes nlp-pulse { 50% { opacity: .35; box-shadow: 0 0 0 4px #aaa1db23; } }
+/* Only shown when the existing loading events supply real progress. */
+.nex-light-passage .nlp-progress { display: flex; align-items: center; gap: 10px; width: min(205px, 100%); margin-top: 15px; }
+.nex-light-passage .nlp-progress-track { flex: 1; height: 3px; border-radius: 4px; background: var(--nlp-line); overflow: hidden; }
+.nex-light-passage .nlp-progress-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--nlp-violet), var(--nlp-pink), var(--nlp-cyan)); transition: width 180ms ease-out; }
+.nex-light-passage .nlp-progress-value { font-size: 10px; color: var(--nlp-muted); font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+@media (max-width: 500px) {
+    .nex-light-passage .nlp-header, .nex-light-passage .nlp-footer { font-size: 8px; letter-spacing: .08em; }
+    .nex-light-passage .nlp-header { top: max(22px, env(safe-area-inset-top)); }
+    .nex-light-passage .nlp-footer { bottom: max(22px, env(safe-area-inset-bottom)); }
+    .nex-light-passage .nlp-sub { font-size: 9px; }
+    .nex-light-passage .nlp-status { margin-top: 26px; }
+}
+@media (max-height: 350px) {
+    .nex-light-passage .nlp-word { font-size: 68px; }
+    .nex-light-passage .nlp-status { margin-top: 12px; }
+    .nex-light-passage .nlp-header { top: 10px; }
+    .nex-light-passage .nlp-footer { bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nex-light-passage *, .nex-light-passage *::before, .nex-light-passage *::after { animation: none !important; transition: none !important; }
+    .nex-light-passage .nlp-wave-a { opacity: .55; }
+    .nex-light-passage .nlp-wave-b { opacity: .6; }
+    .nex-light-passage .nlp-word::after { display: none; }
+}
