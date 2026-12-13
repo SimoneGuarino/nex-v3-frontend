@@ -32,6 +32,8 @@ npm run dev:survey
 npm run start:legacy
 ```
 
+npm run dev -w apps/nex-legacy
+
 Server previsti:
 - shell: `http://localhost:3001`
 - survey-builder: `http://localhost:3002`

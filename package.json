@@ -10,6 +10,7 @@
         "dev:access": "npm run dev -w @nex/access-builder",
         "dev:survey": "npm run dev -w apps/survey-builder",
         "dev:shell": "npm run dev -w apps/shell",
+        "dev:legacy": "npm run dev -w apps/nex-legacy",
         "start:survey": "npm run start -w apps/survey-builder",
         "start:legacy": "npm run start -w apps/nex-legacy",
         "build:shell": "npm run build -w apps/shell",

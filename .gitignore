@@ -7,6 +7,9 @@ files
 # Env
 *.env
 
+*.zip
+apps/nex-legacy-v2
+
 # Logs
 /logs
 *.log
