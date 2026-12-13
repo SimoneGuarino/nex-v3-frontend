@@ -1,0 +1,167 @@
+.nex-evolution-login {
+    --nel-bg: #f8f8fb;
+    --nel-ink: #22212c;
+    --nel-muted: #74727e;
+    --nel-border: #dbd9e3;
+    --nel-input: #fff;
+    --nel-accent: #6951a5;
+    --nel-button: #262432;
+    --nel-button-text: #fff;
+    --nel-error: #a3213c;
+    --nel-panel-padding: clamp(26px, 4vw, 68px);
+    display: grid;
+    grid-template-columns: minmax(340px, 42fr) minmax(0, 58fr);
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+    grid-template-areas: "header artwork" "content artwork" "footer artwork";
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+    background: var(--nel-bg);
+    color: var(--nel-ink);
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.5;
+    color-scheme: light;
+    isolation: isolate;
+}
+.nex-evolution-login[data-theme="dark"] {
+    --nel-bg: #15151c;
+    --nel-ink: #f6f4fb;
+    --nel-muted: #aaa7b7;
+    --nel-border: #3e3a49;
+    --nel-input: #202029;
+    --nel-accent: #c4b5ff;
+    --nel-button: #e4dcff;
+    --nel-button-text: #242033;
+    --nel-error: #ffb1be;
+    color-scheme: dark;
+}
+.nex-evolution-login, .nex-evolution-login *, .nex-evolution-login *::before, .nex-evolution-login *::after { box-sizing: border-box; }
+.nex-evolution-login button, .nex-evolution-login input { font: inherit; }
+.nex-evolution-login button { cursor: pointer; }
+.nex-evolution-login button:disabled { cursor: default; opacity: .65; }
+.nex-evolution-login :is(button, a, input):focus-visible { outline: 2px solid var(--nel-accent); outline-offset: 3px; }
+.nex-evolution-login .nel-header, .nex-evolution-login .nel-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.nex-evolution-login .nel-header { grid-area: header; margin: 36px var(--nel-panel-padding) 0; min-width: 0; }
+.nex-evolution-login .nel-brand { display: flex; align-items: center; gap: 13px; }
+.nex-evolution-login .nel-brand img { width: clamp(100px, 10vw, 150px); height: auto; display: block; }
+.nex-evolution-login .nel-version { border-left: 1px solid var(--nel-border); padding-left: 13px; color: var(--nel-muted); font-size: 11px; font-weight: 600; letter-spacing: .12em; }
+.nex-evolution-login .nel-theme { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--nel-border); background: transparent; color: var(--nel-ink); border-radius: 50%; transition: background .2s, transform .2s; }
+.nex-evolution-login .nel-theme:hover { background: var(--nel-input); transform: rotate(12deg); }
+.nex-evolution-login .nel-theme svg { width: 19px; height: 19px; }
+.nex-evolution-login .nel-content { grid-area: content; min-width: 0; margin: auto; padding: 52px 0; width: min(calc(100% - 2 * var(--nel-panel-padding)), 390px); animation: nel-enter .65s cubic-bezier(.16,1,.3,1) both; }
+.nex-evolution-login .nel-kicker { display: flex; align-items: center; gap: 9px; color: var(--nel-accent); font-size: 12px; font-weight: 600; margin-bottom: 22px; }
+.nex-evolution-login .nel-kicker span { width: 7px; height: 7px; border-radius: 50%; background: #a08bd7; box-shadow: 0 0 0 4px #a08bd71a; }
+.nex-evolution-login h1 { font-size: clamp(46px, 4.65vw, 78px); font-weight: 550; line-height: .99; letter-spacing: -.068em; margin: 0 0 23px; }
+.nex-evolution-login .nel-intro { color: var(--nel-muted); font-size: 14px; line-height: 1.65; margin: 0 0 33px; }
+.nex-evolution-login .nel-form { display: grid; gap: 19px; }
+.nex-evolution-login .nel-field { display: grid; gap: 8px; min-width: 0; }
+.nex-evolution-login .nel-field label { font-size: 12px; font-weight: 600; }
+.nex-evolution-login .nel-field input { border: 1px solid var(--nel-border); background: var(--nel-input); color: var(--nel-ink); width: 100%; height: 52px; border-radius: 10px; padding: 0 14px; font-size: 14px; transition: border-color .2s, box-shadow .2s; }
+.nex-evolution-login .nel-field input::placeholder { color: var(--nel-muted); opacity: .85; }
+.nex-evolution-login .nel-field input:focus { border-color: var(--nel-accent); box-shadow: 0 0 0 4px #a38ce217; outline: none; }
+.nex-evolution-login .nel-password-wrap { position: relative; }
+.nex-evolution-login .nel-password-wrap input { padding-right: 88px; }
+.nex-evolution-login .nel-show { position: absolute; top: 5px; bottom: 5px; right: 6px; border: 0; border-radius: 6px; background: transparent; color: var(--nel-muted); font-size: 12px; padding: 0 10px; }
+.nex-evolution-login .nel-show:hover { color: var(--nel-ink); }
+.nex-evolution-login .nel-options { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; }
+.nex-evolution-login .nel-remember { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.nex-evolution-login .nel-remember input { width: 16px; height: 16px; accent-color: var(--nel-accent); cursor: pointer; }
+.nex-evolution-login .nel-options a { color: var(--nel-accent); text-decoration: none; }
+.nex-evolution-login .nel-options a:hover { text-decoration: underline; }
+.nex-evolution-login .nel-error { font-size: 13px; color: var(--nel-error); padding: 10px 12px; border: 1px solid currentColor; border-radius: 8px; overflow-wrap: anywhere; }
+.nex-evolution-login .nel-submit { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: 54px; margin-top: 5px; padding: 0 17px; border: 0; border-radius: 10px; background: var(--nel-button); color: var(--nel-button-text); font-size: 14px; font-weight: 600; transition: transform .25s, box-shadow .25s; }
+.nex-evolution-login .nel-submit:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 10px 28px #63558b30; }
+.nex-evolution-login .nel-submit:not(:disabled):active { transform: translateY(0); }
+.nex-evolution-login .nel-submit svg { width: 21px; height: 21px; }
+.nex-evolution-login .nel-spinner { width: 18px; height: 18px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: nel-spin .8s linear infinite; }
+.nex-evolution-login .nel-footer { grid-area: footer; min-width: 0; margin: 0 var(--nel-panel-padding) 25px; color: var(--nel-muted); font-size: 11px; }
+.nex-evolution-login .nel-socials { display: flex; gap: 12px; align-items: center; }
+.nex-evolution-login .nel-socials a { display: grid; place-items: center; width: 28px; height: 28px; color: inherit; border-radius: 6px; transition: color .2s, transform .2s; }
+.nex-evolution-login .nel-socials a:hover { color: var(--nel-accent); transform: translateY(-2px); }
+.nex-evolution-login .nel-artwork { grid-area: artwork; position: relative; display: grid; grid-template-rows: auto minmax(280px, 1fr) auto auto; min-width: 0; min-height: 680px; isolation: isolate; overflow: hidden; margin: 12px 12px 12px 0; padding: clamp(24px, 3vw, 48px); border-radius: 20px; background: #e1daf4; color: #302641; --nel-x: 40%; --nel-y: 25%; --nel-art-accent: #594875; color-scheme: light; }
+.nex-evolution-login .nel-ambient { position: absolute; z-index: -1; inset: -18%; background: radial-gradient(ellipse at var(--nel-x) var(--nel-y), #fff9, transparent 37%), radial-gradient(ellipse at 12% 25%, #acb8ff, transparent 60%), radial-gradient(ellipse at 90% 15%, #f6b9d1, transparent 60%), radial-gradient(ellipse at 85% 85%, #a7dce4, transparent 55%), #e2daf4; animation: nel-ambient 16s ease-in-out infinite alternate; }
+.nex-evolution-login[data-theme="dark"] .nel-artwork { background: #20192f; color: #f2eafb; --nel-art-accent: #e4d6ff; }
+.nex-evolution-login[data-theme="dark"] .nel-ambient { background: radial-gradient(ellipse at var(--nel-x) var(--nel-y), #bfb2f34d, transparent 40%), radial-gradient(ellipse at 12% 25%, #565b9d, transparent 58%), radial-gradient(ellipse at 90% 15%, #6f416c, transparent 60%), radial-gradient(ellipse at 85% 85%, #285c70, transparent 55%), #21192f; }
+.nex-evolution-login .nel-artwork :is(button,input):focus-visible { outline-color: var(--nel-art-accent); }
+.nex-evolution-login .nel-art-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 11px; font-weight: 600; letter-spacing: .07em; }
+.nex-evolution-login .nel-generation { border: 1px solid #ffffff80; background: #ffffff33; padding: 7px 12px; border-radius: 30px; font-size: 10px; letter-spacing: .02em; }
+.nex-evolution-login .nel-art-stage { display: grid; place-items: center; min-height: 0; position: relative; }
+.nex-evolution-login .nel-sculpture { position: absolute; inset: 0; margin: auto; width: min(100%, 660px); height: 100%; max-height: 570px; overflow: visible; cursor: grab; touch-action: pan-y; }
+.nex-evolution-login .nel-sculpture:active { cursor: grabbing; }
+.nex-evolution-login .nel-float { animation: nel-float 6s ease-in-out infinite; }
+.nex-evolution-login .nel-satellite { transform-box: fill-box; transform-origin: center; animation: nel-satellite 7s ease-in-out infinite; }
+.nex-evolution-login .nel-satellite-two { animation-delay: -3s; }
+.nex-evolution-login .nel-art-copy { padding: 0 0 30px; }
+.nex-evolution-login .nel-art-copy h2 { font-size: clamp(44px, 5vw, 84px); font-weight: 550; letter-spacing: -.07em; line-height: .98; white-space: pre-line; margin: 0 0 15px; }
+.nex-evolution-login .nel-art-copy p { margin: 0; font-size: 13px; color: inherit; opacity: .85; }
+.nex-evolution-login .nel-art-controls { display: flex; align-items: center; gap: 22px; border-top: 1px solid #ffffff75; padding-top: 18px; }
+.nex-evolution-login .nel-timeline { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 11px; font-weight: 650; min-width: 0; }
+.nex-evolution-login .nel-timeline input { width: 100%; min-width: 0; accent-color: var(--nel-art-accent); cursor: ew-resize; }
+.nex-evolution-login .nel-replay { white-space: nowrap; border: 1px solid #ffffff9e; border-radius: 30px; padding: 9px 15px; background: #ffffff45; color: inherit; font-size: 11px; font-weight: 600; transition: background .2s; }
+.nex-evolution-login .nel-replay:not(:disabled):hover { background: #ffffff70; }
+.nex-evolution-login .nel-artwork[data-mode="connecting"] .nel-float { animation-duration: 2s; }
+@keyframes nel-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes nel-ambient { to { transform: rotate(8deg) scale(1.13) translate(2%,4%); } }
+@keyframes nel-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes nel-satellite { 50% { transform: translateY(-10px) scale(1.08); } }
+@keyframes nel-spin { to { transform: rotate(360deg); } }
+@media (max-width: 900px) {
+    .nex-evolution-login { grid-template-columns: minmax(320px, 45fr) minmax(0, 55fr); --nel-panel-padding: 25px; }
+    .nex-evolution-login .nel-artwork { padding: 25px; }
+    .nex-evolution-login .nel-art-controls { gap: 10px; }
+}
+/* Mobile is an intrinsic, scrollable single-column layout, not a scaled desktop grid. */
+@media (max-width: 720px) {
+    .nex-evolution-login {
+        --nel-panel-padding: clamp(16px, 5vw, 32px);
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+        padding: max(16px, env(safe-area-inset-top)) max(var(--nel-panel-padding), env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(var(--nel-panel-padding), env(safe-area-inset-left));
+        min-height: 100vh;
+        min-height: 100svh;
+    }
+    .nex-evolution-login > * { flex: 0 0 auto; min-width: 0; }
+    .nex-evolution-login .nel-header { margin: 0; }
+    .nex-evolution-login .nel-brand img { width: 108px; }
+    .nex-evolution-login .nel-theme { width: 44px; height: 44px; flex-shrink: 0; }
+    .nex-evolution-login .nel-artwork {
+        margin: 0;
+        padding: 14px 16px 10px;
+        min-height: 0;
+        grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+        grid-template-rows: auto auto auto;
+        gap: 5px 8px;
+        border-radius: 17px;
+    }
+    .nex-evolution-login .nel-art-header { grid-column: 1; grid-row: 1; align-self: start; font-size: 10px; }
+    .nex-evolution-login .nel-generation { display: none; }
+    .nex-evolution-login .nel-art-stage { grid-column: 2; grid-row: 1 / 3; min-height: 100px; }
+    .nex-evolution-login .nel-sculpture { width: 100%; height: 100%; max-height: 142px; }
+    .nex-evolution-login .nel-art-copy { grid-column: 1; grid-row: 2; align-self: center; padding: 0 0 4px; }
+    .nex-evolution-login .nel-art-copy h2 { font-size: clamp(23px, 5.9vw, 34px); line-height: 1.04; letter-spacing: -.055em; white-space: normal; margin: 0 0 7px; overflow-wrap: anywhere; }
+    .nex-evolution-login .nel-art-copy p { font-size: 10px; line-height: 1.35; }
+    .nex-evolution-login .nel-art-controls { grid-column: 1 / -1; grid-row: 3; gap: 10px; padding-top: 3px; }
+    .nex-evolution-login .nel-timeline { gap: 7px; font-size: 10px; }
+    .nex-evolution-login .nel-timeline input { min-height: 44px; margin: 0; }
+    .nex-evolution-login .nel-replay { min-height: 44px; padding: 6px 12px; font-size: 11px; }
+    .nex-evolution-login .nel-content { width: 100%; max-width: 440px; margin: 0 auto; padding: 2px 0 0; }
+    .nex-evolution-login .nel-kicker { margin-bottom: 10px; font-size: 11px; }
+    .nex-evolution-login h1 { font-size: clamp(29px, 8.2vw, 40px); line-height: 1.07; letter-spacing: -.055em; margin-bottom: 8px; }
+    .nex-evolution-login h1 br { display: none; }
+    .nex-evolution-login .nel-intro { font-size: 13px; line-height: 1.45; margin-bottom: 20px; }
+    .nex-evolution-login .nel-form { gap: 12px; }
+    .nex-evolution-login .nel-field { gap: 5px; }
+    .nex-evolution-login .nel-field input { font-size: 16px; height: 48px; } /* Avoid iOS focus zoom. */
+    .nex-evolution-login .nel-show { top: 2px; bottom: 2px; min-height: 44px; }
+    .nex-evolution-login .nel-options { flex-wrap: wrap; gap: 4px 10px; }
+    .nex-evolution-login .nel-options a, .nex-evolution-login .nel-remember { min-height: 44px; display: inline-flex; align-items: center; }
+    .nex-evolution-login .nel-submit { height: 50px; margin-top: 0; }
+    .nex-evolution-login .nel-footer { margin: auto 0 0; padding-top: 0; flex-wrap: wrap; gap: 4px 12px; }
+    .nex-evolution-login .nel-socials { gap: 4px; }
+    .nex-evolution-login .nel-socials a { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nex-evolution-login *, .nex-evolution-login *::before, .nex-evolution-login *::after { animation: none !important; transition: none !important; }
+}
