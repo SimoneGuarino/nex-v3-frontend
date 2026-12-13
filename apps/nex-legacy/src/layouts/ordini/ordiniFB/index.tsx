@@ -1,6 +1,8 @@
 import { useEffect, useState, useRef, useCallback, memo } from "react";
 
 import { useUserContext } from "../../../context/UserContext";
+import { useAuthz } from "authz/useAuthz";
+import { CAPS } from "authz/caps";
 
 //  components
 import Loader from "../../../Loader";
@@ -67,6 +69,8 @@ interface Agent {
 
 function OrdiniFB() {
     const [userContext] = useUserContext();
+    const { hasCap } = useAuthz();
+    const canManageFB = hasCap(CAPS.ORDINI_FB_MANAGE);
 
     // stato per codiceCommerciale
     const [codiceCommerciale, setCodiceCommerciale] = useState<Agent | null>(null);
@@ -185,10 +189,15 @@ function OrdiniFB() {
         cancelRequest();
         abortController.current = new AbortController();
 
-        const selectUserCod =
-            userContext.details?.ruolo === 'Commerciale'
-                ? userContext.details.codici?.agente
-                : codiceCommerciale?.codici?.agente ?? null;
+        const selectUserCod = canManageFB
+            ? codiceCommerciale?.codici?.agente ?? null
+            : userContext.details.codici?.agente ?? null;
+        if (!canManageFB && !selectUserCod) {
+            setMainLoad(false);
+            setLoadingSendFilter(false);
+            setErr(true);
+            return;
+        }
 
         DataRetrive(
             setDataContext,
@@ -203,7 +212,7 @@ function OrdiniFB() {
             setErr
         );
 
-    }, [userContext?.details, codiceCommerciale, daySelected]); //, loadingSendFilter da aggiungere
+    }, [userContext?.details, userContext?.token, canManageFB, codiceCommerciale, daySelected]); //, loadingSendFilter da aggiungere
 
 
     useEffect(() => {

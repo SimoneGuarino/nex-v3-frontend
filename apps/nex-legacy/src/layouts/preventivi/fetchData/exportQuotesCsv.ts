@@ -6,7 +6,7 @@
  * Questa funzione delega al backend la generazione del file completo filtrato.
  */
 import type { MutableRefObject } from "react";
-import { isKeyInObject } from "vdck";
+import { isKeyInObject } from "utils/data/typeGuards";
 import { enqueueSnackbar } from "components/MessageBox";
 import { FetchFileData } from "examples/Fetch/FetchFileDataV2";
 import { getPreventiviApiBase } from "./apiBase";

@@ -1,41 +1,64 @@
-import React, { useState, useMemo, useCallback, memo } from "react";
-import MDBox from "components/MDBox";
-import AdminFilter from "./admin";
-import { useFiltersContext } from "context/filtersContext";
+import React, { useState, useMemo, useCallback, useEffect, memo, useRef } from "react";
+import FilterSelect, { CompareFilterOption } from "./FilterSelect";
 
-import InputLabel from "@mui/material/InputLabel";
-import FormControl from "@mui/material/FormControl";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
-import Stack from "@mui/material/Stack";
-import OutlinedInput from "@mui/material/OutlinedInput";
-import InputAdornment from "@mui/material/InputAdornment";
-import InventoryIcon from "@mui/icons-material/Inventory";
-import PanToolOutlinedIcon from "@mui/icons-material/PanToolOutlined";
-import SpeakerNotesOutlinedIcon from "@mui/icons-material/SpeakerNotesOutlined";
-import Switch from "@mui/material/Switch";
-import Icon from "@mui/material/Icon";
-import VirtualizedList from "./virtualizedCategoryFilter";
-import { Divider, TextField } from "@mui/material";
-import MDTypography from "components/MDTypography";
-import { MainTheme } from "assets/settingsTheme";
-import { icon_eurSymbol, icon_percent } from "config/icons";
-import { useGeneralDataContext } from "context/GeneralDataContext";
-import { useNexTheme } from "@nex/theme-system";
+import { useUserContext } from "context/UserContext";
+import { useSearchData } from "context/SearchDataContext";
 
-// ---------------------- tipi ----------------------
+import { SendFilters } from "../virtualziedTable/fetchData/sendFilters";
+import { ExcludeElements } from "../virtualziedTable/fetchData/excludeElements";
+import { ComposeFilters } from "./composeFilters";
 
-// più flessibile: descrizione è opzionale (il tuo CodiceListino spesso ha solo "codice")
+import { WarehouseData } from "layouts/compare/virtualziedTable/fetchData/warehouse";
+import { CategoriesData } from "layouts/compare/virtualziedTable/fetchData/categories";
+
+import { SearchDataContextLike } from "layouts/compare";
+import { FDButton } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
+import { FDInput } from "@nex/fd-ui";
+import { FDSwitch } from "@nex/fd-ui";
+
+//ICONS
+import { GoNote } from "react-icons/go";
+import { IoSearch, IoPricetagOutline } from "react-icons/io5";
+import { CiBoxes } from "react-icons/ci";
+import { LuEuro, LuPercent } from "react-icons/lu";
+import { IoIosArrowRoundDown, IoIosArrowRoundUp } from "react-icons/io";
+import { HiOutlineSearch } from "react-icons/hi";
+import { IoCloseOutline } from "react-icons/io5";
+
+import { FDSelect } from "@nex/fd-ui";
+import { BrandNode, BrandPrefixNode, FamilyNode, GroupNode, LineNode } from "../types/types";
+import { Buyer, useGeneralDataContext } from "context/GeneralDataContext";
+
+
+// ——————————————————————————————————————————————————————————
+// CONSTANTS
+// ——————————————————————————————————————————————————————————
+const SearchIcon = IoSearch as React.FC<{ size?: number; className?: string }>;
+const NoteIcon = GoNote as React.FC<{ size?: number; className?: string }>;
+const BoxesIcon = CiBoxes as React.FC<{ size?: number; className?: string }>;
+const EuroIcon = LuEuro as React.FC<{ size?: number; className?: string }>;
+const ArrowUpIcon = IoIosArrowRoundUp as React.FC<{ size?: number; className?: string }>;
+const ArrowDownIcon = IoIosArrowRoundDown as React.FC<{ size?: number; className?: string }>;
+const PriceIcon = IoPricetagOutline as React.FC<{ size?: number; className?: string }>;
+const PercentIcon = LuPercent as React.FC<{ size?: number; className?: string }>;
+const GeneralSearchIcon = HiOutlineSearch as React.FC<{ size?: number; className?: string }>;
+const CloseIcon = IoCloseOutline as React.FC<{ size?: number; className?: string }>;
+
+// ——————————————————————————————————————————————————————————
+// TYPES AND INTERFACES
+// ——————————————————————————————————————————————————————————
 type PriceListLike = {
     codice?: string | number;
     descrizione?: string;
 } & Record<string, unknown>;
 
-type FilterProps = {
-    // dati esterni (shape dinamico in app)
-    searchDataContext: any;
+type CodiceListino = { codice?: string | number } | null;
 
+/*type FilterProps = {
+    searchDataContext: any;
     ExcludeElementsAPI: () => void;
+    categoriesLoading?: boolean;
 
     // promo/listino
     codicePromo: string;
@@ -62,6 +85,41 @@ type FilterProps = {
     setStatus?: React.Dispatch<React.SetStateAction<boolean>>;
     status?: boolean;
     setDispWithout0?: React.Dispatch<React.SetStateAction<boolean>>;
+};*/
+
+type FiltersPanelProps = {
+    isAdmin: boolean;
+
+    ChangeFilterPanelStatus: () => void;
+    loadStatus: { [key: string]: any };
+    ChangeLoadStatus: (params: { from: string; bool: boolean }) => void;
+    codicePromo: string;
+    setCodicePromo: React.Dispatch<React.SetStateAction<string>>;
+    codiceListino: CodiceListino;
+    setCodiceListino: React.Dispatch<React.SetStateAction<CodiceListino>>;
+    offset: React.MutableRefObject<number>;
+    brandSelected: BrandNode | null;
+    setBrandSelected: React.Dispatch<React.SetStateAction<BrandNode | null>>;
+    brandPrefix: BrandPrefixNode | null;
+    setBrandPrefix: React.Dispatch<React.SetStateAction<BrandPrefixNode | null>>;
+    categorySelected: LineNode | null;
+    setCategorySelected: React.Dispatch<React.SetStateAction<LineNode | null>>;
+    subcategorySelected: GroupNode | null;
+    setSubCategorySelected: React.Dispatch<React.SetStateAction<GroupNode | null>>;
+    DispWithout0: any;
+    setDispWithout0: any;
+    noteWith: any;
+    setNoteWith: any;
+    priceFilter: any;
+    setPriceFilter: any;
+    dfValue: any;
+    setdfValue: any;
+    setPanelMode: any;
+    familySelected: FamilyNode | null;
+    setFamilySelected: React.Dispatch<React.SetStateAction<FamilyNode | null>>;
+
+    buyerTarget: Buyer | null;
+    setBuyerTarget: React.Dispatch<React.SetStateAction<Buyer | null>>;
 };
 
 // stato locale per gli input prezzo (logica originale)
@@ -70,297 +128,906 @@ type DFValueLocalState = {
     positiveValue?: number | string;
 };
 
-// ---------------------- componente ----------------------
+type FlatRow = {
+    brand: BrandNode;
+    brandValue: string;
+    prefix: string | null;
+    line: LineNode | null;
+    lineValue: string | null;
+    lineLabel: string | null;
+    group: GroupNode | null;
+    groupValue: string | null;
+    groupLabel: string | null;
+    family: FamilyNode | null;
+    familyValue: string | null;
+    familyLabel: string | null;
+};
 
-function Filter(props: FilterProps) {
-    const { globalData } = useGeneralDataContext() as any;
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
+type MatchFilters = {
+    brand?: string | null;
+    prefix?: string | null;
+    line?: string | null;
+    group?: string | null;
+    family?: string | null;
+};
 
-    const {
-        brandSelected,
-        setBrandSelected,
-        brandPrefix,
-        setBrandPrefix,
-        categorySelected,
-        setCategorySelected,
-        subcategorySelected,
-        setSubCategorySelected,
-        DispWithout0,
-        setDispWithout0,
-        noteWith,
-        setNoteWith,
-        priceFilter,
-        setPriceFilter,
-    } = useFiltersContext();
+type SelectOptionWithPayload<T> = CompareFilterOption & {
+    payload: T;
+};
 
-    const { searchDataContext, ExcludeElementsAPI } = props;
 
-    const [dfvalue, setdfvalue] = useState<DFValueLocalState>({
+// ——————————————————————————————————————————————————————————
+// HELPER FUNCTIONS
+// ——————————————————————————————————————————————————————————
+function cleanText(value: unknown): string | null {
+    if (typeof value !== "string") return null;
+    const normalized = value.trim();
+    return normalized.length > 0 ? normalized : null;
+}
+
+function normalizeBrandInput(value: unknown): string | null {
+    if (typeof value === "string") return cleanText(value);
+    if (!value || typeof value !== "object") return null;
+    const v = value as Record<string, unknown>;
+    return cleanText(v.Marca) ?? cleanText(v.Brand);
+}
+
+function normalizeLineInput(value: unknown): string | null {
+    if (typeof value === "string") return cleanText(value);
+    if (!value || typeof value !== "object") return null;
+    return cleanText((value as Record<string, unknown>).Linea);
+}
+
+function normalizeGroupInput(value: unknown): string | null {
+    if (typeof value === "string") return cleanText(value);
+    if (!value || typeof value !== "object") return null;
+    return cleanText((value as Record<string, unknown>).Gruppo);
+}
+
+function normalizeFamilyInput(value: unknown): string | null {
+    if (typeof value === "string") return cleanText(value);
+    if (!value || typeof value !== "object") return null;
+    return cleanText((value as Record<string, unknown>).famiglia);
+}
+
+function toUniqueStrings(input: unknown): string[] {
+    if (!Array.isArray(input)) return [];
+    return Array.from(
+        new Set(
+            input
+                .map((value) => cleanText(value))
+                .filter((value): value is string => Boolean(value))
+        )
+    );
+}
+
+function flattenCategoryTree(brands: BrandNode[]): FlatRow[] {
+    const rows: FlatRow[] = [];
+
+    for (const brand of brands) {
+        const brandValue = normalizeBrandInput(brand);
+        if (!brandValue) continue;
+
+        const prefixes = toUniqueStrings(brand.PrefissiFornitore);
+        const prefixRows = prefixes.length > 0 ? prefixes : [null];
+        const categories = Array.isArray(brand.Categories) ? brand.Categories : [];
+
+        if (categories.length === 0) {
+            for (const prefix of prefixRows) {
+                rows.push({
+                    brand,
+                    brandValue,
+                    prefix,
+                    line: null,
+                    lineValue: null,
+                    lineLabel: null,
+                    group: null,
+                    groupValue: null,
+                    groupLabel: null,
+                    family: null,
+                    familyValue: null,
+                    familyLabel: null,
+                });
+            }
+            continue;
+        }
+
+        for (const line of categories) {
+            const lineValue = cleanText(line?.Linea);
+            const lineLabel = cleanText(line?.DescrizioneLinea) ?? lineValue;
+            const groups = Array.isArray(line.SubCategory) ? line.SubCategory : [];
+
+            if (groups.length === 0) {
+                for (const prefix of prefixRows) {
+                    rows.push({
+                        brand,
+                        brandValue,
+                        prefix,
+                        line,
+                        lineValue,
+                        lineLabel,
+                        group: null,
+                        groupValue: null,
+                        groupLabel: null,
+                        family: null,
+                        familyValue: null,
+                        familyLabel: null,
+                    });
+                }
+                continue;
+            }
+
+            for (const group of groups) {
+                const groupValue = cleanText(group?.Gruppo);
+                const groupLabel = cleanText(group?.DescrizioneGruppo) ?? groupValue;
+                const families = Array.isArray(group.famiglie) ? group.famiglie : [];
+
+                if (families.length === 0) {
+                    for (const prefix of prefixRows) {
+                        rows.push({
+                            brand,
+                            brandValue,
+                            prefix,
+                            line,
+                            lineValue,
+                            lineLabel,
+                            group,
+                            groupValue,
+                            groupLabel,
+                            family: null,
+                            familyValue: null,
+                            familyLabel: null,
+                        });
+                    }
+                    continue;
+                }
+
+                for (const family of families) {
+                    const familyValue = cleanText(family?.famiglia);
+                    const familyLabel = cleanText(family?.descrizioneFamiglia) ?? familyValue;
+
+                    for (const prefix of prefixRows) {
+                        rows.push({
+                            brand,
+                            brandValue,
+                            prefix,
+                            line,
+                            lineValue,
+                            lineLabel,
+                            group,
+                            groupValue,
+                            groupLabel,
+                            family,
+                            familyValue,
+                            familyLabel,
+                        });
+                    }
+                }
+            }
+        }
+    }
+
+    return rows;
+}
+
+function rowMatches(row: FlatRow, filters: MatchFilters): boolean {
+    if (filters.brand && row.brandValue !== filters.brand) return false;
+    if (filters.prefix && row.prefix !== filters.prefix) return false;
+    if (filters.line && row.lineValue !== filters.line) return false;
+    if (filters.group && row.groupValue !== filters.group) return false;
+    if (filters.family && row.familyValue !== filters.family) return false;
+    return true;
+}
+
+function sortOptions<T>(options: SelectOptionWithPayload<T>[]): SelectOptionWithPayload<T>[] {
+    return [...options].sort((a, b) =>
+        a.label.localeCompare(b.label, "it", { sensitivity: "base" })
+    );
+}
+
+function buildOptions<T>({
+    rows,
+    getValue,
+    getLabel,
+    getPayload,
+}: {
+    rows: FlatRow[];
+    getValue: (row: FlatRow) => string | null;
+    getLabel: (row: FlatRow) => string | null;
+    getPayload: (row: FlatRow) => T;
+}): SelectOptionWithPayload<T>[] {
+    const dedup = new Map<string, SelectOptionWithPayload<T>>();
+
+    for (const row of rows) {
+        const value = getValue(row);
+        if (!value || dedup.has(value)) continue;
+
+        dedup.set(value, {
+            value,
+            label: getLabel(row) ?? value,
+            payload: getPayload(row),
+        });
+    }
+
+    return sortOptions(Array.from(dedup.values()));
+}
+
+
+// ——————————————————————————————————————————————————————————
+// MAIN COMPONENT
+// ——————————————————————————————————————————————————————————
+function Filter({
+    isAdmin,
+    codicePromo,
+    codiceListino,
+    offset,
+    loadStatus,
+    ChangeLoadStatus,
+    setCodicePromo,
+    ChangeFilterPanelStatus,
+    setCodiceListino,
+    brandSelected,
+    setBrandSelected,
+    brandPrefix,
+    setBrandPrefix,
+    categorySelected,
+    setCategorySelected,
+    subcategorySelected,
+    setSubCategorySelected,
+    familySelected, setFamilySelected,
+    DispWithout0,
+    setDispWithout0,
+    noteWith,
+    setNoteWith,
+    priceFilter,
+    setPriceFilter,
+    buyerTarget,
+    dfValue,
+    setdfValue,
+    setPanelMode,
+    setBuyerTarget,
+}: FiltersPanelProps) {
+    const [searchDataContext, setSearchDataContext] = useSearchData() as unknown as [
+        SearchDataContextLike,
+        React.Dispatch<React.SetStateAction<SearchDataContextLike>>
+    ];
+    const [userContext] = useUserContext();
+    const { globalData } = useGeneralDataContext();
+
+    const [, setdfvalue] = useState<DFValueLocalState>({
         negativeValue: 0,
         positiveValue: 0,
     });
 
-    const data = [
-        {
-            label: "Brand",
-            ref: "Brand",
-            stateRef: brandSelected,
-            noneOnClick: () => {
-                setBrandSelected(() => null);
-                setBrandPrefix(() => null);
-            },
-            menuItemOnClick: (item: any) => setBrandSelected(() => item),
-            dataArray: searchDataContext?.brand,
-        },
-        {
-            label: "Prefissi",
-            ref: "",
-            stateRef: brandPrefix,
-            noneOnClick: () => setBrandPrefix(() => null),
-            menuItemOnClick: (item: any) => setBrandPrefix(() => item),
-            dataArray:
-                props.brandSelected && typeof props.brandSelected === "object"
-                    ? props.brandSelected.PrefissiFornitore
-                    : undefined,
-        },
-        {
-            label: "Categorie",
-            ref: "DescrizioneLinea",
-            stateRef: categorySelected,
-            noneOnClick: () => {
-                setCategorySelected(() => null);
-                setSubCategorySelected(() => null);
-            },
-            menuItemOnClick: (item: any) => setCategorySelected(() => item),
-            dataArray: searchDataContext?.categories,
-        },
-        {
-            label: "Gruppo",
-            ref: "DescrizioneGruppo",
-            stateRef: subcategorySelected,
-            noneOnClick: () => setSubCategorySelected(() => null),
-            menuItemOnClick: (item: any) => setSubCategorySelected(() => item),
-            dataArray:
-                props.categorySelected && typeof props.categorySelected === "object"
-                    ? (props.categorySelected as any).SubCategory
-                    : undefined,
-        },
-    ];
+    const categoriesLoading = Boolean(loadStatus?.categories);
+    const abortController = useRef<AbortController | null>(null);
 
-    const handleChangeNumber = useCallback(
-        (tp: "negativeValue", e: string) => {
-            const onlyDashes = /^-*$/.test(e);
-            if (onlyDashes) {
-                setdfvalue(() => ({ [tp]: Math.abs(0) }));
-                setPriceFilter(0);
-                return;
-            }
 
-            const isValidInput = /^-?\d*\.?\d*$/.test(e) || e === "0";
-            setdfvalue((prev) => ({ ...prev, [tp]: isValidInput ? e : prev[tp] }));
-            if (!isValidInput) return;
+    // ——————————————————————————————————————————————————————————
+    // MEMO
+    // ——————————————————————————————————————————————————————————
+    const brandsTree = useMemo<BrandNode[]>(() => {
+        const raw: any[] = Array.isArray(searchDataContext?.categoryTree)
+            ? searchDataContext.categoryTree
+            : Array.isArray(searchDataContext?.brand)
+                ? searchDataContext.brand
+                : [];
 
-            const parsed = parseFloat(e);
-            setPriceFilter(Number.isNaN(parsed) ? 0 : -Math.abs(parsed));
-        },
-        [setPriceFilter]
+        return raw
+            .map((brand: BrandNode) => {
+                const brandName = normalizeBrandInput(brand);
+                return {
+                    ...brand,
+                    Brand: brandName,
+                    Marca: brandName,
+                    Categories: Array.isArray(brand?.Categories) ? brand.Categories : [],
+                    PrefissiFornitore: toUniqueStrings(brand?.PrefissiFornitore),
+                };
+            })
+            .filter((brand: BrandNode) => Boolean(normalizeBrandInput(brand)));
+    }, [searchDataContext]);
+
+    const rows = useMemo(() => flattenCategoryTree(brandsTree), [brandsTree]);
+
+    const selectedBrandValue = useMemo(() => normalizeBrandInput(brandSelected), [brandSelected]);
+    const selectedPrefixValue = useMemo(() => cleanText(brandPrefix), [brandPrefix]);
+    const selectedLineValue = useMemo(() => normalizeLineInput(categorySelected), [categorySelected]);
+    const selectedGroupValue = useMemo(() => normalizeGroupInput(subcategorySelected), [subcategorySelected]);
+    const selectedFamilyValue = useMemo(() => normalizeFamilyInput(familySelected), [familySelected]);
+
+    const brandRows = useMemo(
+        () =>
+            rows.filter((row) =>
+                rowMatches(row, {
+                    prefix: selectedPrefixValue,
+                    line: selectedLineValue,
+                    group: selectedGroupValue,
+                    family: selectedFamilyValue,
+                })
+            ),
+        [rows, selectedPrefixValue, selectedLineValue, selectedGroupValue, selectedFamilyValue]
     );
 
+    const prefixRows = useMemo(
+        () =>
+            rows.filter((row) =>
+                rowMatches(row, {
+                    brand: selectedBrandValue,
+                    line: selectedLineValue,
+                    group: selectedGroupValue,
+                    family: selectedFamilyValue,
+                })
+            ),
+        [rows, selectedBrandValue, selectedLineValue, selectedGroupValue, selectedFamilyValue]
+    );
+
+    const lineRows = useMemo(
+        () =>
+            rows.filter((row) =>
+                rowMatches(row, {
+                    brand: selectedBrandValue,
+                    prefix: selectedPrefixValue,
+                    group: selectedGroupValue,
+                    family: selectedFamilyValue,
+                })
+            ),
+        [rows, selectedBrandValue, selectedPrefixValue, selectedGroupValue, selectedFamilyValue]
+    );
+
+    const groupRows = useMemo(
+        () =>
+            rows.filter((row) =>
+                rowMatches(row, {
+                    brand: selectedBrandValue,
+                    prefix: selectedPrefixValue,
+                    line: selectedLineValue,
+                    family: selectedFamilyValue,
+                })
+            ),
+        [rows, selectedBrandValue, selectedPrefixValue, selectedLineValue, selectedFamilyValue]
+    );
+
+    const familyRows = useMemo(
+        () =>
+            rows.filter((row) =>
+                rowMatches(row, {
+                    brand: selectedBrandValue,
+                    prefix: selectedPrefixValue,
+                    line: selectedLineValue,
+                    group: selectedGroupValue,
+                })
+            ),
+        [rows, selectedBrandValue, selectedPrefixValue, selectedLineValue, selectedGroupValue]
+    );
+
+    // Options
+    const brandOptions = useMemo(
+        () =>
+            buildOptions({
+                rows: brandRows,
+                getValue: (row) => row.brandValue,
+                getLabel: (row) => row.brandValue,
+                getPayload: (row) => row.brand,
+            }),
+        [brandRows]
+    );
+
+    const prefixOptions = useMemo(
+        () =>
+            buildOptions({
+                rows: prefixRows,
+                getValue: (row) => row.prefix,
+                getLabel: (row) => row.prefix,
+                getPayload: (row) => row.prefix,
+            }),
+        [prefixRows]
+    );
+
+    const lineOptions = useMemo(
+        () =>
+            buildOptions({
+                rows: lineRows,
+                getValue: (row) => row.lineValue,
+                getLabel: (row) => row.lineLabel ?? row.lineValue,
+                getPayload: (row) =>
+                    row.line ?? {
+                        Linea: row.lineValue,
+                        DescrizioneLinea: row.lineLabel ?? row.lineValue,
+                    },
+            }),
+        [lineRows]
+    );
+
+    const groupOptions = useMemo(
+        () =>
+            buildOptions({
+                rows: groupRows,
+                getValue: (row) => row.groupValue,
+                getLabel: (row) => row.groupLabel ?? row.groupValue,
+                getPayload: (row) =>
+                    row.group ?? {
+                        Gruppo: row.groupValue,
+                        DescrizioneGruppo: row.groupLabel ?? row.groupValue,
+                    },
+            }),
+        [groupRows]
+    );
+
+    const familyOptions = useMemo(
+        () =>
+            buildOptions({
+                rows: familyRows,
+                getValue: (row) => row.familyValue,
+                getLabel: (row) => row.familyLabel ?? row.familyValue,
+                getPayload: (row) =>
+                    row.family ?? {
+                        famiglia: row.familyValue,
+                        descrizioneFamiglia: row.familyLabel ?? row.familyValue,
+                    },
+            }),
+        [familyRows]
+    );
+
+    const buyersOptions = useMemo<{ value: string, label: string, payload: any }[]>(() =>
+        Array.isArray(globalData?.buyers) ? globalData.buyers.map((buyer) => ({
+            value: typeof buyer._id === "string" ? buyer._id : String(buyer?._id ?? ""),
+            label: `${buyer.nome} ${buyer.cognome}`,
+            payload: buyer,
+        }))
+            : []
+        ,
+        [globalData.buyers]
+    );
+
+
+    // ——————————————————————————————————————————————————————————
+    // USEEFFECT's
+    // ——————————————————————————————————————————————————————————
+    /*useEffect(() => {
+        if (categoriesLoading) return;
+        if (selectedBrandValue && !brandOptions.some((option) => option.value === selectedBrandValue)) {
+            setBrandSelected(null as any);
+        }
+    }, [categoriesLoading, selectedBrandValue, brandOptions, setBrandSelected]);*/
+
+    useEffect(() => {
+        if (categoriesLoading) return;
+        if (selectedPrefixValue && !prefixOptions.some((option) => option.value === selectedPrefixValue)) {
+            setBrandPrefix(null as any);
+        }
+    }, [categoriesLoading, selectedPrefixValue, prefixOptions, setBrandPrefix]);
+
+    useEffect(() => {
+        if (categoriesLoading) return;
+        if (selectedLineValue && !lineOptions.some((option) => option.value === selectedLineValue)) {
+            setCategorySelected(null as any);
+        }
+    }, [categoriesLoading, selectedLineValue, lineOptions, setCategorySelected]);
+
+    useEffect(() => {
+        if (categoriesLoading) return;
+        if (selectedGroupValue && !groupOptions.some((option) => option.value === selectedGroupValue)) {
+            setSubCategorySelected(null as any);
+        }
+    }, [categoriesLoading, selectedGroupValue, groupOptions, setSubCategorySelected]);
+
+    useEffect(() => {
+        if (categoriesLoading) return;
+        if (selectedFamilyValue && !familyOptions.some((option) => option.value === selectedFamilyValue)) {
+            setFamilySelected(null);
+        }
+    }, [categoriesLoading, selectedFamilyValue, familyOptions]);
+
+
+    // ——————————————————————————————————————————————————————————
+    // CALLBACK
+    // ——————————————————————————————————————————————————————————
+    const handleBrandChange = useCallback((value: string | null) => {
+        const selected = !value ? { payload: null } : brandOptions.find((option) => option.value === value);
+        return setBrandSelected((selected?.payload ?? null) as any);
+    }, [brandOptions, setBrandSelected]);
+
+    const handlePrefixChange = useCallback((value: string | null) => {
+        setBrandPrefix((value ?? null) as any);
+    },
+        [setBrandPrefix]);
+
+    const handleLineChange = useCallback((value: string | null) => {
+        if (!value) {
+            setCategorySelected(null as any);
+            return;
+        }
+
+        const selected = lineOptions.find((option) => option.value === value);
+        setCategorySelected((selected?.payload ?? null) as any);
+    },
+        [lineOptions, setCategorySelected]);
+
+    const handleGroupChange = useCallback((value: string | null) => {
+        if (!value) {
+            setSubCategorySelected(null as any);
+            return;
+        }
+
+        const selected = groupOptions.find((option) => option.value === value);
+        setSubCategorySelected((selected?.payload ?? null) as any);
+    },
+        [groupOptions, setSubCategorySelected]);
+
+    const handleFamilyChange = useCallback((value: string | null) => {
+        if (!value) {
+            setFamilySelected(null);
+            return;
+        }
+
+        const selected = familyOptions.find((option) => option.value === value);
+        setFamilySelected((selected?.payload ?? null) as FamilyNode | null);
+    },
+        [familyOptions]);
+
+    const handleChangeNumber = useCallback((tp: "negativeValue", e: string) => {
+        const onlyDashes = /^-*$/.test(e);
+        if (onlyDashes) {
+            setdfvalue(() => ({ [tp]: Math.abs(0) }));
+            setPriceFilter(0);
+            return;
+        }
+
+        const isValidInput = /^-?\d*\.?\d*$/.test(e) || e === "0";
+        setdfvalue((prev) => ({ ...prev, [tp]: isValidInput ? e : prev[tp] }));
+        if (!isValidInput) return;
+
+        const parsed = parseFloat(e);
+        setPriceFilter(Number.isNaN(parsed) ? 0 : -Math.abs(parsed));
+    },
+        [setPriceFilter]);
+
+    const composeFiltersFunc = () => {
+        const query = ComposeFilters({
+            brandSelected,
+            brandPrefix,
+            categorySelected,
+            subcategorySelected,
+            familySelected,
+            priceFilter,
+            DispWithout0,
+            dfValue,
+            noteWith,
+            codicePromo,
+            codiceListino
+        });
+        SendFiltersAPI(query);
+    };
+
+    const CategoriesRetriveData = useCallback((queryColumns: unknown) => {
+        CategoriesData({
+            setSearchDataContext,
+            userContext,
+            buyerTarget: buyerTarget?._id ?? null,
+            abortController,
+            queryColumns,
+            ChangeLoadStatus,
+        });
+    },
+        [userContext, buyerTarget, setSearchDataContext]);
+
+    const WarehouseRetriveData = useCallback(({ query, queryColumns }
+        : { query: string; queryColumns: { Name: string }[] }) => {
+        ChangeLoadStatus({ from: "warehouse", bool: true });
+        WarehouseData({
+            userContext: (userContext as unknown) as { token: string; details?: any | null },
+            buyerTarget: buyerTarget?._id ?? null,
+            abortController,
+            query,
+            queryColumns,
+            setSearchDataContext,
+            CategoriesRetriveData,
+        });
+    },
+        [userContext, buyerTarget, setSearchDataContext, CategoriesRetriveData]);
+
+    const SendFiltersAPI = useCallback((query: string) => {
+        offset.current = 0;
+        ChangeLoadStatus({ from: "table", bool: true });
+        SendFilters({
+            setSearchDataContext,
+            userContext: (userContext as unknown) as { token: string; details?: any | null },
+            buyerTarget: buyerTarget?._id ?? null,
+            query,
+            abortController,
+            setPanelMode,
+            WarehouseRetriveData,
+            ChangeLoadStatus,
+            offset,
+        });
+        ChangeFilterPanelStatus();
+    },
+        [userContext, buyerTarget, setPanelMode, setSearchDataContext, offset]);
+
+    const ExcludeElementsAPI = useCallback(async () => {
+        ChangeFilterPanelStatus();
+        ChangeLoadStatus({ from: "table", bool: true });
+        setPanelMode(1);
+
+        try {
+            await ExcludeElements(
+                setSearchDataContext as any,
+                userContext!,
+                buyerTarget?._id ?? null,
+                abortController,
+                setPanelMode
+            );
+        } catch (e) {
+            // opzionale: notifica errore
+        } finally {
+            ChangeLoadStatus({ from: "table", bool: false });
+        }
+    }, [
+        userContext,
+        buyerTarget,
+        setPanelMode,
+        setSearchDataContext,
+        ChangeLoadStatus,
+    ]);
+
+
+    // ——————————————————————————————————————————————————————————
+    // MEMO RENDER
+    // ——————————————————————————————————————————————————————————
     // memo per evitare render inutili
     // Render del filtro (brand, prefissi, categorie, gruppo)
     const filterRender = useMemo(
         () => (
-            <Stack
-                direction="row"
-                gap={1}
-                sx={{ maxWidth: "20em", alignItems: "center", flexWrap: "wrap" }}
-                className="w-full md:max-w-none flex-wrap"
-            >
-                {data.map((d, index) => (
-                    <VirtualizedList
-                        key={index}
-                        data={d}
-                        brandSelected={brandSelected}
-                        categorySelected={categorySelected}
-                        loading={!!!(Array.isArray(searchDataContext?.brand) && searchDataContext?.brand.length > 0)}
-                    />
-                ))}
-            </Stack>
+
+            <div className="grid grid-cols-2 gap-2">
+                <FilterSelect
+                    label="Brand"
+                    options={brandOptions}
+                    value={selectedBrandValue}
+                    onChange={handleBrandChange}
+                    loading={categoriesLoading}
+                    disabled={!categoriesLoading && brandOptions.length === 0}
+                    fullWidth={true}
+                    className="col-span-2"
+                />
+                <FilterSelect
+                    label="Prefissi"
+                    options={prefixOptions}
+                    value={selectedPrefixValue}
+                    onChange={handlePrefixChange}
+                    loading={categoriesLoading}
+                    disabled={!categoriesLoading && prefixOptions.length === 0}
+                />
+                <FilterSelect
+                    label="Linea"
+                    options={lineOptions}
+                    value={selectedLineValue}
+                    onChange={handleLineChange}
+                    loading={categoriesLoading}
+                    disabled={!categoriesLoading && lineOptions.length === 0}
+                />
+                <FilterSelect
+                    label="Gruppo"
+                    options={groupOptions}
+                    value={selectedGroupValue}
+                    onChange={handleGroupChange}
+                    loading={categoriesLoading}
+                    disabled={!categoriesLoading && groupOptions.length === 0}
+                />
+                <FilterSelect
+                    label="Famiglia"
+                    options={familyOptions}
+                    value={selectedFamilyValue}
+                    onChange={handleFamilyChange}
+                    loading={categoriesLoading}
+                    disabled={!categoriesLoading && familyOptions.length === 0}
+                />
+            </div>
         ),
-        [searchDataContext, brandSelected, categorySelected, brandPrefix]
+        [
+            brandOptions,
+            selectedBrandValue,
+            categoriesLoading,
+            prefixOptions,
+            selectedPrefixValue,
+            lineOptions,
+            selectedLineValue,
+            groupOptions,
+            selectedGroupValue,
+            familyOptions,
+            selectedFamilyValue,
+        ]
     );
 
+
+    // ——————————————————————————————————————————————————————————
+    // RENDER
+    // ——————————————————————————————————————————————————————————
     return (
-        <Stack
-            width="100%"
-            sx={{ marginTop: 2 }}
-            gap="1em"
-            alignItems="center"
-            translate="no"
-            className="w-full mt-2"
-        >
-            {/* blocco filtri (brand/prefissi/categorie/gruppo) */}
-            <div className="w-full" data-tour="filters-panel-brand-cat">{filterRender}</div>
+        <div className="p-2 overflow-auto flex flex-col gap-6 max-h-[70vh]" translate="no" data-tour="filters-panel">
+            {/* Header */}
+            <div className="text-sm font-medium">Filter</div>
+            <FDIconButton variant="dark" icon={<CloseIcon size={20} />} onClick={ChangeFilterPanelStatus} className="absolute right-2 top-2" dataTour="filters-close" />
 
-            <Divider className="w-full" sx={{ margin: 0, width: "100%", backgroundColor: "#ccc", marginBottom: 2 }} />
+            {/* body scrollabile */}
+            <div className="flex flex-col min-h-0 overflow-y-auto pr-1 -mr-1 gap-10">
+                {/* blocco filtri (brand/prefissi/categorie/gruppo) */}
+                <div className="w-full" data-tour="filters-panel-brand-cat">{filterRender}</div>
 
-            {/* griglia responsive: 1 col -> 2 col -> 3 col */}
-            <Stack
-                direction="row"
-                flexWrap="wrap"
-                gap={1}
-                alignItems="center"
-                className="grid w-full grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 items-start"
-            >
                 {/* blocco: doppi input prezzo (€/%), mantiene MUI ma aggiunge classi */}
                 <div
                     data-tour="filters-panel-var"
-                    className="col-span-full grid grid-cols-2 gap-3 items-start w-full">
-                    <MDBox className="col-span-2 flex flex-row gap-2 items-end flex-nowrap">
-                        <FormControl style={{ maxWidth: "5.5em" }} className="w-24 sm:w-28">
-                            <Tooltip title="Prezzo Focelda più alto di..">
-                                <InputLabel htmlFor="outlined-adornment-amount">
-                                    <Icon fontSize="small" color="inherit">payments</Icon> Focelda
-                                    <Icon fontSize="small" color="inherit">arrow_upward</Icon>
-                                </InputLabel>
-                            </Tooltip>
-                            <OutlinedInput
-                                id="outlined-adornment-amount"
-                                startAdornment={
-                                    <InputAdornment
-                                        position="start"
-                                        style={{ cursor: "pointer" }}
-                                        onClick={() => props.setdfValue((v) => !v)}
-                                    >
-                                        {props.dfValue ? icon_eurSymbol({ width: 20, height: 20 }) : icon_percent({ width: 20, height: 20 })}
-                                    </InputAdornment>
+                    className="flex flex-col w-full gap-3">
+                    <p className="text-xs text-neutral-500" translate="no">
+                        Impostando il prezzo in euro o in percentuale, potrai filtrare i prodotti che hanno un
+                        prezzo Focelda più alto o più basso di una certa soglia rispetto al prezzo di listino.
+                    </p>
+
+                    <div className="flex gap-2">
+                        <div className="flex items-center gap-2 border border-neutral-600 rounded-md px-2 h-fit"
+                            data-tooltip-id="general-compare-tooltip"
+                            data-tooltip-content={"Prezzo Focelda più alto del " + (dfValue ? "valore in euro" : "valore in percentuale") + " inserito rispetto al prezzo di listino"}>
+                            <FDIconButton
+                                variant="dark"
+                                size="small"
+                                icon={dfValue ? <EuroIcon size={20} /> : <PercentIcon size={20} />}
+                                onClick={() => setdfValue((v: any) => !v)}
+                            />
+                            <FDInput
+                                label={
+                                    <div >
+                                        <PriceIcon className="inline text-neutral-500" size={20} />
+                                        <ArrowUpIcon className="inline text-neutral-500" size={25} />
+                                    </div>
                                 }
-                                label="number"
-                                type="number"
+
                                 value={priceFilter > 0 ? priceFilter : 0}
-                                onClick={() => setdfvalue(() => ({ negativeValue: 0 }))}
+                                variant="text"
+                                color="dark"
+                                className="!ring-0"
+                                type="number"
                                 onChange={(e) => {
                                     setdfvalue(() => ({ positiveValue: e.target.value }));
                                     setPriceFilter(Math.abs(Number(e.target.value)));
                                 }}
                             />
-                        </FormControl>
+                        </div>
 
-                        <FormControl style={{ maxWidth: "5.5em" }} className="w-24 sm:w-28">
-                            <Tooltip title="Prezzo Focelda più basso di..">
-                                <InputLabel htmlFor="outlined-adornment-amount">
-                                    <Icon fontSize="small" color="inherit">payments</Icon> Focelda
-                                    <Icon fontSize="small" color="inherit">arrow_downward</Icon>
-                                </InputLabel>
-                            </Tooltip>
-                            <OutlinedInput
-                                id="outlined-adornment-amount"
-                                startAdornment={
-                                    <InputAdornment
-                                        position="start"
-                                        style={{ cursor: "pointer" }}
-                                        onClick={() => props.setdfValue((v) => !v)}
-                                    >
-                                        {props.dfValue ? icon_eurSymbol({ width: 20, height: 20 }) : icon_percent({ width: 20, height: 20 })}
-                                    </InputAdornment>
+                        <div className="flex items-center gap-2 border border-neutral-600 rounded-md px-2 h-fit"
+                            data-tooltip-id="general-compare-tooltip"
+                            data-tooltip-content={"Prezzo Focelda più basso del " + (dfValue ? "valore in euro" : "valore in percentuale") + " inserito rispetto al prezzo di listino"}>
+                            <FDIconButton
+                                variant="dark"
+                                size="small"
+                                icon={dfValue ? <EuroIcon size={20} /> : <PercentIcon size={20} />}
+                                onClick={() => setdfValue((v: any) => !v)}
+                            />
+                            <FDInput
+                                label={
+                                    <div >
+                                        <PriceIcon className="inline text-neutral-500" size={20} />
+                                        <ArrowDownIcon className="inline text-neutral-500" size={25} />
+                                    </div>
                                 }
-                                label="number"
-                                type="text"
+
                                 value={priceFilter < 0 ? priceFilter : 0}
+                                variant="text"
+                                color="dark"
+                                className="!ring-0"
+                                type="number"
                                 onChange={(e) => handleChangeNumber("negativeValue", e.target.value)}
                                 onClick={() => setdfvalue(() => ({ positiveValue: 0 }))}
                             />
-                        </FormControl>
-                    </MDBox>
+                        </div>
+                    </div>
 
-                    {/* toggle disponibilità */}
-                    <div className="col-span-1 flex flex-row gap-1 items-center flex-nowrap">
-                        <Stack
-                            flexDirection="column"
-                            alignItems="center"
-                            data-tooltip-id="general-compare-tooltip"
-                            data-tooltip-content="Disponibilità Focelda superiori a 0"
-                            className="flex flex-col items-center"
-                        >
+                </div>
 
-                            <MDBox display="flex" style={{ fontSize: "0.72em" }}>
-                                <InventoryIcon sx={darkMode ? { color: palette.grey[500] } : {}} />
-                                <p style={{ fontFamily: "monospace", fontSize: "0.81em", color: `${darkMode ? palette.grey[500] : ""}` }}>
-                                    {">0"}
-                                </p>
-                            </MDBox>
-                            <Switch checked={DispWithout0} onChange={() => setDispWithout0((v) => !v)} name="gilad" />
-                        </Stack>
+                <div className="space-y-2 w-full">
+                    <div className="shrink-0 flex items-center gap-2 justify-between w-full">
+                        <span className="flex gap-2 items-center">
+                            <BoxesIcon />
+                            <p className="text-xs text-neutral-500" translate="no">
+                                Visualizza tutti i prodotti che hanno disponibilità Focelda diversa da zero
+                            </p>
+                        </span>
+                        <FDSwitch checked={DispWithout0} onChange={() => setDispWithout0((v: any) => !v)} ariaLabel="Visualizza elementi senza disponibilità" />
+                    </div>
 
-                        {/* toggle con note */}
-                        <Stack
-                            flexDirection="column"
-                            alignItems="center"
-                            data-tooltip-id="general-compare-tooltip"
-                            data-tooltip-content="Trova gli elementi che hanno almeno 1 nota"
-                            className="flex flex-col items-center"
-                        >
-                            <MDBox display="flex" style={{ fontSize: "0.72em" }}>
-                                <SpeakerNotesOutlinedIcon
-                                    sx={{ width: "1.3em", height: "1.3em", color: `${darkMode ? palette.grey[500] : ""}` }}
-                                />
-                            </MDBox>
-                            <Switch checked={noteWith} onChange={() => setNoteWith((v) => !v)} name="gilad" />
-                        </Stack></div>
+                    <div className="shrink-0 flex items-center gap-2 justify-between w-full">
+                        <span className="flex gap-2 items-center">
+                            <NoteIcon />
+                            <p className="text-xs text-neutral-500" translate="no">
+                                Visualizza tutti i prodotti che hanno almeno 1 nota attiva
+                            </p>
+                        </span>
+                        <FDSwitch checked={noteWith} onChange={() => setNoteWith((v: any) => !v)} ariaLabel="Visualizza elementi con note" />
+                    </div>
 
-
-                    {/* riga: pulsante elementi esclusi → span full width */}
-                    <Stack direction="row" width="100%" alignItems="center" className="col-span-3">
-                        <MDTypography fontSize="0.8rem" variant="body2">
-                            Visualizza gli elementi esclusi dalla lista
-                        </MDTypography>
-                        <IconButton
-                            sx={{ ml: "auto" }}
-                            data-tooltip-id="general-compare-tooltip"
-                            data-tooltip-content="Visualizza gli elementi esclusi"
-                            onClick={() => ExcludeElementsAPI()}
-                            aria-label="excluded"
-                        >
-                            <PanToolOutlinedIcon sx={darkMode ? { color: palette.grey[500] } : {}} />
-                        </IconButton>
-                    </Stack></div>
-
-                {/* divider a tutta larghezza */}
-                <Divider className="col-span-full" sx={{ backgroundColor: "#000" }} />
+                    <div className="shrink-0 flex items-center gap-2 justify-between w-full">
+                        <span className="flex gap-2 items-center">
+                            <NoteIcon />
+                            <p className="text-xs text-neutral-500" translate="no">
+                                Visualizza tutti i prodotti esclusi dalla lista
+                            </p>
+                        </span>
+                        <FDButton variant="outline" color="primary" size="small" onClick={ExcludeElementsAPI} dataTooltipId="general-compare-tooltip" dataTooltipContent="Per tornare alla visualizzazione normale basterà eseguire Applica Filtri">
+                            Visualizza Esclusi
+                        </FDButton>
+                    </div>
+                </div>
 
                 {/* input promo a tutta larghezza */}
-                <Stack width="100%" gap={0.5} className="col-span-full" data-tour="filters-panel-cod">
-                    <MDTypography fontSize="0.8rem" variant="body2">Cerca un Codice Promo del listino 03</MDTypography>
-                    <TextField
-                        className="w-full"
-                        value={props.codicePromo}
-                        onChange={(e) => props.setCodicePromo(e.target.value?.toUpperCase())}
+                <div className="flex flex-col col-span-full gap-1" data-tour="filters-panel-cod">
+                    <span className="flex gap-2 items-center">
+                        <GeneralSearchIcon />
+                        <p className="text-xs text-neutral-500" translate="no">Cerca un Codice Promo del listino 03</p>
+                    </span>
+                    <FDInput
                         label="Codice Promo"
-                        variant="outlined"
+                        value={codicePromo}
+                        onChange={(e) => setCodicePromo(e.target.value?.toUpperCase())}
+                        variant="outline"
+                        color="dark"
+                        size="sm"
+                        radius="md"
+                        helperText="inserendo il codice promo verranno mostrati solo i prodotti che hanno quel codice promo attivo"
+                        fullWidth
                     />
-                </Stack>
+                </div>
 
-                {/* autocomplete listino a tutta larghezza (con margine top già presente) */}
-                {/*<Autocomplete<PriceListLike, false, true, false>
-                    disablePortal
-                    disableClearable
-                    sx={{ width: "100%", mt: 1.5 }}
-                    className="col-span-full"
-                    value={props.codiceListino ?? undefined} // disableClearable → T | undefined
-                    onChange={(_event, newValue) => props.setCodiceListino(newValue ?? null)}
-                    options={(globalData?.pricesLists || []) as PriceListLike[]}
-                    isOptionEqualToValue={(opt, val) =>
-                        (opt.codice ?? opt.descrizione) === (val.codice ?? val.descrizione)
-                    }
-                    getOptionLabel={(option) => option.descrizione ?? String(option.codice ?? "")}
-                    renderInput={(params) => <TextField {...params} label="Codice Listino" className="w-full" />}
-                />*/}
-            </Stack>
+                {isAdmin && <div>
+                    <div className="flex flex-col">
+                        <h6 className="text-sm" translate="no">Filtri per Admin</h6>
+                        <p className="text-xs text-neutral-500" translate="no">
+                            Impersona un buyer selezionandolo dalla lista, in modo tale da vedere i
+                            prodotti assegnati
+                        </p>
+                    </div>
+                    <FDSelect
+                        options={buyersOptions}
+                        value={buyerTarget?._id ?? null}
+                        onChange={(nextValue: any) => setBuyerTarget(buyersOptions.find((option) => option.value === nextValue)?.payload ?? null)}
+                        placeholder={"Seleziona.."}
+                        size="sm"
+                        radius="md"
+                        color="dark"
+                        variant="outline"
+                        searchable={true}
+                        clearable
+                        disabled={false}
+                        fullWidth={true}
+                        menuMaxHeight={260}
+                    />
+                </div>}
+            </div>
 
-            <AdminFilter />
-        </Stack>
+            {/* footer fisso con CTA */}
+            <div className="flex items-center justify-between" data-tour="filters-panel-cerca">
+                <FDButton size="small" variant="outline" color="dark" onClick={() => {
+                    setBrandSelected(null as any);
+                    setBrandPrefix(null as any);
+                    setCategorySelected(null as any);
+                    setSubCategorySelected(null as any);
+                    setFamilySelected(null);
+                    setPriceFilter(0);
+                    setDispWithout0(false);
+                    setNoteWith(false);
+                    setCodicePromo("");
+                    setCodiceListino(null);
+                    setBuyerTarget(null);
+                }}>
+                    Reset
+                </FDButton>
+
+                <FDButton size="small" color="primary"
+                    icon={<SearchIcon />}
+                    onClick={composeFiltersFunc}
+                >
+                    Applica Filtri
+                </FDButton>
+            </div>
+        </div>
     );
 }
 

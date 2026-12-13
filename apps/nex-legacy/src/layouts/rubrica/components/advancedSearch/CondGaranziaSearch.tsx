@@ -1,8 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
-
-import { writeRecent } from "utils";
-import { FDSearchPanel, type SearchItem } from "@nex/fd-ui"
-
+import { FDSearchPanel, type SearchItem, writeRecent } from "@nex/fd-ui";
 import type { CondGaranziaItem } from "../../fetchdatas/getCondGaranziaData";
 import { MdPerson } from "react-icons/md";
 

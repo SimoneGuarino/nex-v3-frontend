@@ -1,3 +1,4 @@
+// src/layouts/compare/filter/Search/searchHere.tsx
 import React, {
     useState,
     useEffect,
@@ -17,12 +18,12 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import HintBox from "./hintbox/hintBox";
 import { Footer } from "./hintbox/footer";
 import { SendData } from "./hintbox/fetchData/sendData";
-import { Button, InputBase } from "@mui/material";
+import { Button, Card, InputBase } from "@mui/material";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
+import { useMaterialUIController } from "context/index";
 import theme from "assets/theme";
 import { enqueueSnackbar } from "components/MessageBox";
 import { FDBox } from "@nex/fd-ui";
-import { useNexTheme } from "@nex/theme-system";
 
 type SearchHereProps = {
     hintsBoxActive: boolean;
@@ -79,8 +80,8 @@ function SearchHere({
     setHintBoxActive,
     setInfiniteSCrollAnim,
 }: SearchHereProps) {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller] = useMaterialUIController() as any;
+    const { darkMode } = controller || { darkMode: false };
 
     const [searchDataContext, setSearchDataContext] = useContext(SearchDataContext) as any;
     const [elmSelected, setElmSelected] = useState<number | null>(null);

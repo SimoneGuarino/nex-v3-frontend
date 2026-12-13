@@ -23,14 +23,12 @@ export type ViewId =
     | "anagrafica"
     | "fido"
     | "backorders"
-    | "reportCambioAgente"
-    | "reportDiffEconomica"
-    | "reportAltriProblemi"
     | "reportNoteClienti";
 
 export type CommonFilters = {
     companySelected: number;        // 0 Focelda, 1 IOT
-    agentCode?: string | null;      // filtro admin
+    agentIds?: string[];            // utenti commerciali selezionati nella UI
+    agentCodes?: string[];          // codici agente effettivi (primario + ulteriori) inviati alle API
     piva?: string;
     ragSoc?: string;
     statoCliente?: string[];
@@ -63,6 +61,7 @@ export interface ViewComponentProps<VExtra = unknown> {
 
     // facoltativi
     onSetResultsTotal?: (n: number) => void;
+    onAnagraficaExportSortChange?: (sort: { sortField?: string; sortDirection?: "asc" | "desc" }) => void;
     onSetFidoTotals?: (x: { sfrs: number; sftot: number }) => void;
 
     // 👇 nuovo: salto a un’altra view per un cliente specifico
@@ -71,6 +70,13 @@ export interface ViewComponentProps<VExtra = unknown> {
         customer: { codice: string; denominazione?: string }
     ) => void;
     loadStatus: LoadStatus; ChangeLoadStatus: ({ from, bool }: ChangeLoadStatusArgs) => void;
+    customerOptionsMenuOpen?: boolean;
+    setCustomerOptionsMenuOpen?: React.Dispatch<React.SetStateAction<boolean>>;
+
+    // modalità bulk per assegnazione profilazione esterna (governata dal layout Clienti)
+    canManageExternalAssignments?: boolean;
+    externalAssignmentModeActive?: boolean;
+    onExternalAssignmentModeChange?: (active: boolean) => void;
 }
 
 export interface ViewDefinition<VExtra = unknown> {

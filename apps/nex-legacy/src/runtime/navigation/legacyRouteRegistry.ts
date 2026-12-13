@@ -53,7 +53,7 @@ const CorrelatiManuali = lazyDefault(() => import("layouts/php/correlati_manuali
 const Gestionesell = lazyDefault(() => import("layouts/php/gestionesellout"));
 const BuyerAssistant = lazyNamed(() => import("layouts/buyerAssistant"), "BuyerAssistant");
 const SbloccoOrdini = lazyDefault(() => import("layouts/ordini/sbloccoOrdini"));
-const FidoManagement = lazyDefault(() => import("layouts/fido/management"));
+const FidoManagement = lazyDefault(() => import("layouts/fido/gestioneRichieste/pages/FidoManagement"));
 const QueryAS400 = lazyNamed(() => import("layouts/queryAS400"), "QueryAS400");
 const Quotazioni = lazyNamed(() => import("layouts/quotazioni/pages"), "Quotazioni");
 const Fatturati = lazyDefault(() => import("layouts/fatturati"));
@@ -68,6 +68,11 @@ const FileSellout = lazyDefault(() => import("layouts/sellout"));
 const Payments = lazyDefault(() => import("layouts/stocks/payments"));
 const Preventivi = lazyDefault(() => import("layouts/preventivi"));
 const PurchasesPage = lazyDefault(() => import("layouts/purchases"));
+const ShipmentCosts = lazyDefault(() => import("layouts/shipmentCosts"));
+const WorkplaneRoute = lazyDefault(() => import("layouts/workplane/route"));
+const SinistriCoface = lazyDefault(() => import("layouts/sinistriCoface"));
+const MepaTools = lazyDefault(() => import("layouts/mepaTools"));
+const MepaTenderDetailsPage = lazyDefault(() => import("layouts/mepaTools/pages/MepaTenderDetailsPage"));
 const TestPage = lazyDefault(() => import("layouts/test"));
 
 export const legacyRouteRegistry: LegacyRouteRegistry = [
@@ -81,6 +86,7 @@ export const legacyRouteRegistry: LegacyRouteRegistry = [
     { key: "fb_cnr", component: OrdiniFBCNR },
     { key: "sblocco_ordini", component: SbloccoOrdini },
     { key: "quotazioni", component: Quotazioni },
+    { key: "gare_mepa_ai", component: MepaTools },
     { key: "listini_promo", component: ListiniPromo },
 
     { key: "marketing", component: PageNotFound },
@@ -92,6 +98,8 @@ export const legacyRouteRegistry: LegacyRouteRegistry = [
 
     { key: "logistica", component: PageNotFound },
     { key: "pesiVolumi", component: PesiVolumi },
+    { key: "shipmentCosts", component: ShipmentCosts },
+    { key: "workplane", component: WorkplaneRoute },
     { key: "trackings", component: Trackings },
 
     { key: "acquisti", component: PageNotFound },
@@ -108,6 +116,7 @@ export const legacyRouteRegistry: LegacyRouteRegistry = [
     { key: "pagamenti", component: Payments },
     { key: "fatturati", component: Fatturati },
     { key: "preventivi", component: Preventivi },
+    { key: "sinistri_coface", component: SinistriCoface },
     { key: "acquisti_clienti", component: PurchasesPage },
 
     { key: "tesis", component: PageNotFound },
@@ -139,6 +148,7 @@ export const legacyRouteRegistry: LegacyRouteRegistry = [
     { key: "procedure", component: Procedure },
     { key: "test", component: TestPage },
 
+    { key: "gare_mepa_ai_details", component: MepaTenderDetailsPage },
     { key: "dettagli_quotazione", component: QuotationDetails },
 
     { key: "administration", component: PageNotFound },

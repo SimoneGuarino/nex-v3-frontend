@@ -41,7 +41,7 @@ export type MaterialUIAction =
     | { type: "LAYOUT"; value: string }
 
 export type MaterialUIDispatch = React.Dispatch<MaterialUIAction>;
-export type MaterialUIContextValue = [MaterialUIState, MaterialUIDispatch];
+export type MaterialUIContextValue = [MaterialUIState & { readonly darkMode: boolean }, MaterialUIDispatch];
 
 /* ===== utils locali ===== */
 
@@ -126,7 +126,12 @@ export function MaterialUIControllerProvider({ children }: ProviderProps) {
 
     const [controller, dispatch] = useReducer(reducer, undefined as unknown as MaterialUIState, lazyInit);
 
-    const value = useMemo<MaterialUIContextValue>(() => [controller, dispatch], [controller, dispatch]);
+    const { preferences } = useNexTheme();
+    const darkMode = preferences.mode === "dark";
+    const value = useMemo<MaterialUIContextValue>(
+        () => [{ ...controller, darkMode }, dispatch],
+        [controller, dispatch, darkMode],
+    );
     return <MaterialUI.Provider value={value}>{children}</MaterialUI.Provider>;
 }
 

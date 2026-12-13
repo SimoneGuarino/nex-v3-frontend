@@ -171,3 +171,32 @@ export function formatISODate(val?: string | Date): string {
     if (typeof val === "string" && Number.isNaN(d.getTime())) return val;
     return d.toLocaleString("it-IT");
 };
+
+export function formatISODateWithoutTimezone(
+    val?: string,
+    {
+        includeTime = true,
+        includeDay = true,
+    }: { includeTime?: boolean; includeDay?: boolean } = {},
+): string {
+    if (!val) return "-";
+
+    const rawValue = val.trim();
+    const match = rawValue.match(
+        /^(\d{4})-(\d{2})(?:-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?$/,
+    );
+
+    if (!match) return rawValue;
+
+    const [, yyyy, mm, dd, hh, min, ss = "00"] = match;
+    if (!includeDay) return `${mm}/${yyyy}`;
+    if (!dd) return rawValue;
+
+    const formattedDate = `${dd}/${mm}/${yyyy}`;
+
+    if (!includeTime || hh == null || min == null) {
+        return formattedDate;
+    }
+
+    return `${formattedDate}, ${hh}:${min}:${ss}`;
+};

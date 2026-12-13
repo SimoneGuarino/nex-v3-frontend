@@ -1,7 +1,7 @@
 import { FetchData } from "examples/Fetch";
 import type { MutableRefObject } from "react";
 import type { UserState } from "types/UserContext";
-import type { QuotazioneDetailsResponse } from "../../types/quotations";
+import type { QuotationVisibilityMode, QuotazioneDetailsResponse } from "../../types/quotations";
 
 type AbortLike = MutableRefObject<AbortController | null> | AbortController;
 
@@ -9,6 +9,7 @@ export interface GetOwnQuotationDetailsProps {
     abortController: AbortLike;
     user?: UserState | null;
     quotationId: string;
+    scopeMode?: QuotationVisibilityMode;
     HandleComplete: (payload: QuotazioneDetailsResponse) => void;
     HandleError: (errorMessage: string) => void;
     ChangeLoadStatus?: (args: { from: string; bool: boolean }) => void;
@@ -20,6 +21,7 @@ const isObjectId = (v: unknown): v is string =>
 export async function getOwnQuotationDetailsData({
     abortController,
     quotationId,
+    scopeMode = "OPERATIONAL",
     HandleComplete,
     HandleError,
     ChangeLoadStatus,
@@ -36,6 +38,7 @@ export async function getOwnQuotationDetailsData({
 
         const base = import.meta.env.VITE_API_ORDER ?? "";
         const url = new URL(`${base}quotations/get/${quotationId}`);
+        url.searchParams.set("scopeMode", scopeMode);
 
         const res = await FetchData<QuotazioneDetailsResponse>(
             url.toString(),

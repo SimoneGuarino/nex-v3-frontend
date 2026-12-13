@@ -1,4 +1,5 @@
 import { Stack } from "@mui/material";
+import { useMaterialUIController } from "context/index";
 import { MainTheme } from "assets/settingsTheme";
 import OverView from "./components/overview";
 import React, { useEffect, useState } from "react";
@@ -15,7 +16,6 @@ import { enqueueSnackbar } from "components/MessageBox";
 import { SaveObjectiveAPI } from "./fetchData/post/saveObjective";
 import ObjectiveDialog from "./components/ObjectiveDialog";
 import { GetTableDataAPI } from "./fetchData/get/getTableData";
-import { useNexTheme } from "@nex/theme-system";
 
 // Le chiavi dei quattro quarter
 type QuarterKey = keyof DataOverviewProps['quarters']; // "q1"|"q2"|"q3"|"q4"
@@ -111,8 +111,8 @@ const SwotDashboard: React.FC<{}> = () => {
         where: 0,
     });
 
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     // Stato per il tab attivo

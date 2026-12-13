@@ -15,10 +15,10 @@ import LoadingButton from '@mui/lab/LoadingButton';
 import { icon_extraPanel } from 'config/icons';
 import MDTypography from "components/MDTypography";
 import { icon_search } from 'config/icons';
+import { useMaterialUIController } from 'context/index';
 import { MainTheme } from 'assets/settingsTheme';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { Box } from '@mui/material';
-import { useNexTheme } from '@nex/theme-system';
 
 
 const LISTBOX_PADDING = 8; // px
@@ -134,8 +134,8 @@ const StyledPopper = styled((props) => <Popper {...props} data-tour-allow />)({
 export default function SearchCustomers(props) {
     const { data, customersSelectedMain, CustomerDataAPI, Payments } = props;
     const { reqCustomersDataStatus, setReqCustomersDataStatus, setFidoStatusPanel } = props;
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
     const { setCustomersSelected: setCustomersSelectedParent } = props;
     const { tour } = props;

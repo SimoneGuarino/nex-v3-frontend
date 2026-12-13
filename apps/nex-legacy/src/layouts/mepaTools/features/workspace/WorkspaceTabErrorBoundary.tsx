@@ -3,6 +3,7 @@ import { FiAlertTriangle, FiRefreshCw } from "react-icons/fi";
 import type { WorkspaceTab } from "../../domain/workspace.types";
 
 type WorkspaceTabErrorBoundaryProps = {
+    isDev: boolean;
     tab: WorkspaceTab;
     children: React.ReactNode;
 };

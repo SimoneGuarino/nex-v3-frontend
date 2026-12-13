@@ -1,5 +1,5 @@
 //src\layouts\clienti\fetchData\backorders\detailsData.ts
-import { isKeyInObject } from "vdck";
+import { isKeyInObject } from "utils/data/typeGuards";
 import { enqueueSnackbar } from "components/MessageBox";
 import { FetchData } from "examples/Fetch";
 

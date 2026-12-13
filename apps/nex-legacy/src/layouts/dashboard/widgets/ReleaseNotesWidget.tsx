@@ -76,7 +76,7 @@ export default function ReleaseNotesWidget() {
 
                     <FDButton
                         type="button"
-                        color="none"
+                        color="transparent"
                         onClick={() => canOpen && setOpenLatestNotes(true)}
                         disabled={!canOpen}
                         variant="solid"

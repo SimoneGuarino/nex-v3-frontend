@@ -12,10 +12,8 @@ import styled from '@emotion/styled'
 
 import { Fade, Stack, Card } from '@mui/material';
 import Skeleton from '@mui/material/Skeleton';
+import { useMaterialUIController } from 'context/index';
 import { LoadScreen } from 'components/Load';
-import { useNexTheme } from '@nex/theme-system';
-
-
 
 
 const ListContainer = styled.div`
@@ -26,8 +24,8 @@ const ListContainer = styled.div`
 
 export const VirtuosoGridVI = ({ data, setFolderSelected, loadStatus,
     UploadFiles, selectedFile, SingleSelectionFile, addFileToSelected, FindFolderFiles, filesView }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
 
     const [success, setSuccess] = React.useState(false); //Success Opereation
 

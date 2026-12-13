@@ -12,7 +12,7 @@ interface WarehouseDataProps {
 
     ChangeLoadStatus?: (params: { from: string; bool: boolean }) => void;
     CategoriesRetriveData: CategoriesRetriveFn | null;
-    setLastDateDist?: Dispatch<SetStateAction<any[]>> | null;
+    setLastDateDist?: Dispatch<SetStateAction<Record<string, unknown>>> | null;
     setSearchDataContext: Dispatch<SetStateAction<SearchDataShape>>;
 }
 
@@ -69,7 +69,14 @@ export async function WarehouseData({
             dataLength: res.totalfound,
         }));
 
-        if (setLastDateDist) setLastDateDist(() => res.lastRetrieve);
+        if (setLastDateDist) {
+            const lastRetrieve = res.lastRetrieve;
+            setLastDateDist(
+                lastRetrieve && typeof lastRetrieve === 'object' && !Array.isArray(lastRetrieve)
+                    ? lastRetrieve as Record<string, unknown>
+                    : {}
+            );
+        }
         if (ChangeLoadStatus) ChangeLoadStatus({ from: "warehouse", bool: false });
         //if (CategoriesRetriveData) CategoriesRetriveData(queryColumns as unknown);
         if (CategoriesRetriveData) {

@@ -1,5 +1,5 @@
 import { Dispatch, MutableRefObject, SetStateAction } from "react";
-import { isKeyInObject } from "vdck";
+import { isKeyInObject } from "utils/data/typeGuards";
 
 import { FetchData } from 'examples/Fetch';
 import { enqueueSnackbar } from "components/MessageBox";

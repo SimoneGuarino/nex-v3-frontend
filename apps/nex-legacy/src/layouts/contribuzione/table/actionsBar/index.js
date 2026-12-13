@@ -8,31 +8,36 @@ import LoadingButton from '@mui/lab/LoadingButton';
 import MDTypography from 'components/MDTypography';
 import { icon_close, icon_delete, icon_eurSymbol, icon_percent, icon_saveMoney } from 'config/icons';
 import { icon_save } from 'config/icons';
+import { FDIconButton } from "@nex/fd-ui";
+import theme from 'assets/theme';
 import { icon_multiFunction } from 'config/icons';
 import { CheckAdminPermissions } from 'utils/checkAdminPermissions';
 import { MainTheme } from 'assets/settingsTheme';
-import { useNexTheme } from '@nex/theme-system';
-import { FDIconButton } from "@nex/fd-ui";
+import { useMaterialUIController } from 'context/index';
+
 
 
 export function ActionsBar({ selectedFile, MakeEmptySelection, numFileSelected,
 Temp_HandleChange, temp_param, SetParamOnBlock, DelContributionOnBlock,
 ribassoVisibility, ChangeRIBVisibility, marginVisibility, ChangeMARGVisibility, ChangeRibassoType__temp,
 contributionsList, setTemp_param, userContext, buyerTarget}) {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
     const { trasparent } = palette;
+
+
+
     
-    const genIconButton = React.useCallback((tooltip_content, type, icon, func, status, sx) => {
+    const genIconButton = React.useCallback((tooltip_content, type, icon, func, status, rounded) => {
         let elmToReturn;
         switch (type) {
             case 'IconButton':
                 elmToReturn = <FDIconButton
-                    data-tooltip-id="general-compare-tooltip"
-                    data-tooltip-content={tooltip_content}
-                    onClick={func} sx={{ ...sx }}
-                    icon={icon} />
+                    dataTooltipId="general-compare-tooltip"
+                    dataTooltipContent={tooltip_content}
+                    ariaLabel={tooltip_content} onClick={func} rounded={rounded}
+                    style={rounded ? { height: "fit-content" } : undefined} icon={icon} />
                 break;
             case 'LoadingButton':
                 elmToReturn = <LoadingButton sx={{ padding: 0, width: 25, height: 25, minWidth: 25, color: '#666b72' }}
@@ -51,6 +56,8 @@ contributionsList, setTemp_param, userContext, buyerTarget}) {
         permissions: userContext.details.permissions, panelToCheck: 'contribuzione', where: 0});
 
 
+
+
     return <Fade in={selectedFile.length > 0}>
         <Stack direction='row' sx={selectedFile.length > 0 ? { display: 'flex' } : { display: 'none' }}
             style={{ backgroundColor: palette.primary.light, padding: '2px 20px', borderRadius: 15, flexWrap: "wrap" }}
@@ -65,7 +72,7 @@ contributionsList, setTemp_param, userContext, buyerTarget}) {
             {(!CheckAdmin || (CheckAdmin && buyerTarget)) && <React.Fragment><Stack direction='row' alignItems='center' gap={1}>
                 {genIconButton('Cancella Contribuzione dai blocchi selezionati', 'IconButton',
                     <React.Fragment>{icon_saveMoney()}{icon_delete()}</React.Fragment>, () => DelContributionOnBlock(), null,
-                    { height: 'fit-content', borderRadius: 2 })}
+                    "md")}
 
                 <FormControl sx={{ minWidth: 130, minHeight: 50 }}>
                     <InputLabel id="contribution-select-label">Contribuzione Focelda</InputLabel>

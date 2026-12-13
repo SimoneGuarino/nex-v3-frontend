@@ -1,3 +1,4 @@
+import { enqueueSnackbar } from "components/MessageBox";
 import React from 'react';
 import { UserContext } from "context/UserContext";
 
@@ -106,6 +107,9 @@ export const StocksTargetConfigurator: React.FC<ConfiguratoreFornitoriProps> = (
     const [userContext, setUserContext] = React.useContext<any>(UserContext);
     //Errore Fetch iniziale (Emoji Error)
     const [err, setErr] = React.useState(false);
+    const openErrorSB = (icon: string, message: string) => {
+        enqueueSnackbar(message, { title: "Focelda Dashboard", type: icon === "success" || icon === "error" || icon === "info" ? icon : "warning" });
+    };
     const [onLoad, setOnLoad] = React.useState<boolean>(true);
 
     //0 => Inserisci Nuova Condizione || 1 => Modifica Condizione Esistente in tabella
@@ -486,7 +490,7 @@ export const StocksTargetConfigurator: React.FC<ConfiguratoreFornitoriProps> = (
                         <FiltersBar ChangeStatusPanelSupplierToEdit={ChangeStatusPanelSupplierToEdit}
                             dataToInsert={dataToInsert} setDataToInsert={setDataToInsert} TagDist={TagDist}
                             InsertConditionInTable={InsertConditionInTable} saveBtnState={CheckDataToInsert(dataToInsert)}
-                            tableData={tableData} Search={Search} onLoad={onLoad} />
+                            tableData={tableData} openErrorSB={openErrorSB} Search={Search} onLoad={onLoad} />
                     </Stack>
                 </Card>
 
@@ -510,6 +514,7 @@ export const StocksTargetConfigurator: React.FC<ConfiguratoreFornitoriProps> = (
                 DeletePropsOnItem={DeletePropsOnItem} openedBy={extraSuppliersPanelOpenedBy} RetriveDistData={RetriveDistData}
                 SaveChangedConfiguration={SaveChangedConfiguration} />
         </React.Fragment> : <GeneralError img={ErrorIMG} />}
+
         <Tooltip id="general-confg-suppliers-tooltip" place="bottom" style={{
             maxWidth: "15vw", minWidth: 150, fontSize: '0.87rem', zIndex: 9999,
             textAlign: 'center'

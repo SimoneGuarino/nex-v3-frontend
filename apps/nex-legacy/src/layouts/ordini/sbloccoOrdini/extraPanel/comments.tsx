@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Avatar, Backdrop, Card, Divider, IconButton, Stack } from '@mui/material';
+import { Avatar, Backdrop, Card, Divider, IconButton, Stack, Typography } from '@mui/material';
 import { PopupInfo } from 'components/PopupInfo';
 import { icon_close, icon_info, icon_time } from 'config/icons';
 import { StringAvatar } from 'utils/stringToColor';
@@ -8,7 +8,6 @@ import { MainTheme } from 'assets/settingsTheme';
 import MDTypography from 'components/MDTypography';
 import { useMaterialUIController } from 'context/index';
 import { useTour } from "tour/TourProvider";
-import { useNexTheme } from '@nex/theme-system';
 
 interface MessageBlockProps {
     title: string;
@@ -18,8 +17,8 @@ interface MessageBlockProps {
     date: string;
 };
 const MessageBlock: React.FC<MessageBlockProps> = ({ username, title, message, date, direction }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     return <Stack height='100%' width='100%' color='#000' mt={1} gap={1}>
@@ -62,8 +61,8 @@ interface CommentsProps {
     checkAdminDev?: boolean;
 };
 export const Comments: React.FC<CommentsProps> = ({ panelStatus, creata, esito, ChangePanelStatus, checkAdminDev }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
     //const { isOpen, index } = useTour();
     //const disableClose = isOpen && index === 8;

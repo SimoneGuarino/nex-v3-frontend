@@ -5,7 +5,7 @@
  * e dall'infinite scroll della vista Preventivi.
  */
 import { FetchData } from "examples/Fetch";
-import { isKeyInObject } from "vdck";
+import { isKeyInObject } from "utils/data/typeGuards";
 import type { PaginatedResponse, QuoteHeader } from "../types";
 import { getPreventiviApiBase } from "./apiBase";
 

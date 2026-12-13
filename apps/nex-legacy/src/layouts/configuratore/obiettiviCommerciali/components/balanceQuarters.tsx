@@ -2,11 +2,13 @@ import React from 'react';
 import { IconButton, Slider, Stack, TextField } from '@mui/material';
 
 import { MainTheme } from 'assets/settingsTheme';
+import { useMaterialUIController } from 'context/index';
 import MDTypography from 'components/MDTypography';
 import { NumberToEuro } from 'utils/numberToEuro';
 import { NumericFormat } from 'react-number-format';
 import { icon_reset, icon_save } from 'config/icons';
-import { useNexTheme } from '@nex/theme-system';
+
+
 
 
 const NumericFormatCustom = React.forwardRef(function NumericFormatCustom(
@@ -36,6 +38,8 @@ const NumericFormatCustom = React.forwardRef(function NumericFormatCustom(
 });
 
 
+
+
 interface TitlesProps { 
     subject: any;
     subjectBalance: "Linea" | "Marca";
@@ -44,8 +48,8 @@ interface TitlesProps {
     Reset: () => void;
 }
 export const Titles: React.FC<TitlesProps> = ({ subject, subjectBalance, disableSave, Save, Reset }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
 
@@ -148,8 +152,8 @@ interface BalanceQuartersProps {
     quartersList: string[]
 };
 export const BalanceQuarters: React.FC<BalanceQuartersProps> = ({ trimestri, mainTrimestri, subject, subjectBalance, Save, slide, quartersList }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     //stato che forma una copia dei trimestri in modo da usarli poi in 

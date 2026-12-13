@@ -1,5 +1,5 @@
 import React from "react";
-import { isKeyInObject } from "vdck";
+import { isKeyInObject } from "utils/data/typeGuards";
 
 import { UserContext } from "context/UserContext";
 
@@ -23,7 +23,7 @@ import Loader from "../../../Loader";
 import { addToGroup } from "./fetch/addToGroup";
 import { getFilters } from "./fetch/filters";
 import { useGeneralDataContext } from "context/GeneralDataContext";
-import { useNexTheme } from "@nex/theme-system";
+import { useMaterialUIController } from "context/index";
 
 interface TextFieldUIProps {
     disabled?: boolean;
@@ -175,8 +175,8 @@ function Filters({ filters, params, setParams, fetchData }: {
 
 export const NewsletterClienti: React.FC<{}> = () => {
     const [userContext, setUserContext] = React.useContext<any>(UserContext);
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller] = useMaterialUIController();
+    const { darkMode } = controller;
 
     const [params, setParams] = React.useState<{ [key: string]: any }>({
         st: "", cd: "", em: "", tp: "", grp: "", agt: ""

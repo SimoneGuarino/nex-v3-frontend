@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { FDBackdrop, FDButton, FDSelect, type FDSelectOption, FDIconButton, FDDate} from "@nex/fd-ui";
+import { FDBackdrop } from "@nex/fd-ui";
 import { FDBox } from "@nex/fd-ui";
 
 import { SidePanelShell } from "./SidePanelShell";
@@ -34,12 +34,17 @@ import { GoInfo, GoPlus } from "react-icons/go";
 import { LuSend } from "react-icons/lu";
 
 import { ProductDetailsReporting } from "examples/productDetails/ProductDetailsReporting";
+import { FDSelect, type FDSelectOption } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
+import { FDDate } from "@nex/fd-ui";
 import { useExpiryCountdown } from "../hook/useQuotationClosureGate";
 import { UserState } from "types/UserContext";
 import { formatISODate, toLocalDateTimeInputValue } from "utils/date/getDate";
 import { CapitalizeFirstLetter } from "utils/string/capitalize";
 import { CategoryIndex, normalizeKey } from "../hook/useDetailsQuotation";
 import { applyTourProductPanelsOrchestration } from "../tour/actions";
+import { getRoleLabelById } from "utils/ruoli";
 
 
 const MdDoneIcon = MdDone as React.FC<{ className?: string }>;
@@ -62,11 +67,10 @@ type ProductsDetailsProps = {
     open: boolean;
     onClose: () => void;
     product: CartProductDTO | TextRequestCartDTO;
-
+    /** true se Buyer/Admin/Dev (CheckAdminDev) */
     isBuyer: boolean;
+    /** true se Agent */
     isAgent: boolean;
-    isAdmin: boolean;
-
     qtsState: Stato | null;
 
     searchQuery: string;
@@ -106,6 +110,8 @@ type ProductsDetailsProps = {
 
     /** true se la quotazione padre è in stato BOZZA */
     isDraftQuotation?: boolean;
+    /** true soltanto quando la testata proviene dal bridge certificato MEPA AI */
+    isMepaAiBridgeQuotation?: boolean;
     isPassiveBid?: boolean;
 
     /** elenco buyer selezionabili dal commerciale */
@@ -124,6 +130,9 @@ type ProductsDetailsProps = {
     onAssignBuyer?: (buyerCode: string) => void | Promise<any>;
     /** callback per assegnare le categorie alla riga corrente */
     onAssignCategories: (from: "prefisso" | "linea" | "gruppo", value: string | null) => void;
+    /** apertura dialog edit richiesta descrittiva */
+    onEditTextRequest?: (row: TextRequestCartDTO) => void;
+    onDeleteTextRequest?: (row: TextRequestCartDTO) => void;
     /** callback invocata quando l'utente invia la segnalazione anomalia scheda prodotto */
     onReportProductAnomaly?: (payload: {
         note: string;
@@ -145,6 +154,7 @@ type ProductsDetailsProps = {
     /** Stato che definisce un ulteriore condizione di blocco per interagire con il prodotto */
     locked?: boolean;
     userState?: UserState | null;
+    CheckAdminDev: boolean;
     /** Lock pannello principale guidato dal tour. */
     tourProductPanelLock?: boolean;
     /** Se true, la X della scheda prodotto resta disabilitata fino allo step di chiusura. */
@@ -582,6 +592,29 @@ const ProductSummaryHeader: React.FC<{
                                 <p className={`text-[12px] text-neutral-600 dark:text-neutral-300 ${extendedDescription ? "" : "line-clamp-3"}`}>
                                     {textRequest.descrizione}
                                 </p>
+                            )}
+
+                            {!!textRequest?.note && (
+                                <div className="mt-3 rounded-xl border border-sky-100 bg-sky-50/70 p-3 dark:border-sky-900/70 dark:bg-sky-950/20">
+                                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-sky-700 dark:text-sky-200">
+                                        Nota della richiesta
+                                    </span>
+                                    <p className="mt-1 whitespace-pre-line text-[12px] text-neutral-700 dark:text-neutral-200">
+                                        {textRequest.note}
+                                    </p>
+                                </div>
+                            )}
+
+                            {!!document?.final_ok_link && (document.final_ok_link.oc || document.final_ok_link.fb) && (
+                                <div className="mt-3 rounded-xl border border-emerald-100 bg-emerald-50/70 p-3 dark:border-emerald-900/70 dark:bg-emerald-950/20">
+                                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-emerald-700 dark:text-emerald-200">
+                                        Collegamenti finali
+                                    </span>
+                                    <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-neutral-700 dark:text-neutral-200">
+                                        {document.final_ok_link.oc && <span className="rounded-full border border-emerald-200 px-2 py-1 dark:border-emerald-800">OC {document.final_ok_link.oc}</span>}
+                                        {document.final_ok_link.fb && <span className="rounded-full border border-sky-200 px-2 py-1 dark:border-sky-800">FB {document.final_ok_link.fb}</span>}
+                                    </div>
+                                </div>
                             )}
                         </div>
 
@@ -1932,7 +1965,7 @@ const AdvancedPanel: React.FC<{
                                                         <span className="font-medium">
                                                             {ev.actor.name ?? "Utente sconosciuto"}
                                                         </span>
-                                                        {ev.actor.role && ` · ${ev.actor.role}`}
+                                                        {(ev.actor.role && getRoleLabelById(ev.actor.role)) && ` · ${getRoleLabelById(ev.actor.role)}`}
                                                     </p>
                                                 )}
                                             </div>
@@ -2034,7 +2067,7 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
     onClose,
     product,
     qtsState,
-    isBuyer, isAgent, isAdmin,
+    isBuyer, isAgent,
     searchQuery,
     searchDebounced,
     searchItems,
@@ -2059,10 +2092,10 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
     currentProposalNote, sendProductNote,
     getFilteredEventsForCurrentProduct,
     // elementi decisionali per buyers
-    isDraftQuotation, isPassiveBid,
+    isDraftQuotation, isMepaAiBridgeQuotation, isPassiveBid,
     buyerOptions,
     assigningBuyer,
-    onAssignBuyer, onAssignCategories,
+    onAssignBuyer, onAssignCategories, onEditTextRequest, onDeleteTextRequest,
     onReportProductAnomaly,
     reportingAnomaly,
     //nuovo wiring per il pannello 3
@@ -2071,6 +2104,7 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
     onSelectCounterProposal,
     locked,
     userState,
+    CheckAdminDev,
     categoryIndex,
     tourProductPanelLock = false,
     tourProductSheetCloseDisabled = false,
@@ -2245,21 +2279,24 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
     - ed è stato assegnato partendo da null (non da catalogo) */
     const canChangeValue = (value: string | null) =>
         !!product &&
-        (isAgent || isAdmin) &&
+        (isAgent || CheckAdminDev) &&
         (isDraftQuotation ?? false) &&
         hasValueAssignmentFromNull(value) &&
         !locked;
 
-    /** mostra il select quando:
-    - commerciale
-    - quotazione in BOZZA
-    - riga ancora senza buyer */
+    // Questa eccezione identifica esclusivamente una TEXT_REQUEST nata dal bridge MEPA AI.
+    const canUseMepaBridgeTextRequestException = isTextRequest && isMepaAiBridgeQuotation === true;
+
+    /** Mostra il selettore soltanto rispettando le regole storiche di modifica.
+     * La TEXT_REQUEST del bridge può nascere senza buyer, ma BOZZA e lock restano vincolanti.
+     */
     const canShowBuyerSelect =
         !!product &&
-        (isAgent || isAdmin) &&
+        (isAgent || CheckAdminDev) &&
         (isDraftQuotation ?? false) &&
-        !product.codice_buyer &&
-        !locked;
+        !locked &&
+        (!isTextRequest || canUseMepaBridgeTextRequestException || !isMepaAiBridgeQuotation) &&
+        !product.codice_buyer;
 
     /** permette di CAMBIARE il buyer quando:
     - commerciale
@@ -2268,11 +2305,30 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
     - ed è stato assegnato partendo da null (non da catalogo) */
     const canChangeBuyer =
         !!product &&
-        (isAgent || isAdmin) &&
+        (isAgent || CheckAdminDev) &&
         (isDraftQuotation ?? false) &&
         !!product.codice_buyer &&
         hasBuyerAssignmentFromNull &&
         !locked;
+
+    // Anche le richieste del bridge conservano i vincoli storici di BOZZA e lock/scadenza.
+    const canManageTextRequest = (isDraftQuotation ?? false) && !locked;
+
+    // Modifica usa la regola comune appena calcolata senza duplicare condizioni nel JSX.
+    const canEditTextRequest =
+        isTextRequest &&
+        !!product &&
+        (isAgent || CheckAdminDev) &&
+        canManageTextRequest &&
+        typeof onEditTextRequest === "function";
+
+    // Elimina segue la stessa regola di Modifica, mantenendo invariato il flusso ordinario.
+    const canDeleteTextRequest =
+        isTextRequest &&
+        !!product &&
+        (isAgent || CheckAdminDev) &&
+        canManageTextRequest &&
+        typeof onDeleteTextRequest === "function";
 
     const controproposte = (product?.controproposte ?
         product?.controproposte.filter((cp: ContropropostaDTO) => cp.stato !== "CONTROPROPOSTA_RIFIUTATA") : []) ?? [];
@@ -2294,11 +2350,11 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
      - l'utente è un buyer con lo stesso codice buyer o un admin/dev
      - e non è in stato di blocco (es. APPROVATA, VALIDAZIONE, RIFIUTATA, BOZZA)
      */
-    const showBuyerActions = !locked && !isAgent && (isAdmin || (
-        (product && product.codice_buyer === userState?.details?.codici?.buyer && isBuyer)
+    const showBuyerActions = !locked && !isAgent && (CheckAdminDev || (
+        (product && !!userState?.details?.codici?.buyer && product.codice_buyer === userState.details.codici.buyer && isBuyer)
     )) && isBuyerFlowState && !isQtsLockedState;
 
-    const showAgentActions = (isAdmin || isAgent) && !locked && !isBuyer && !isQtsLockedState;
+    const showAgentActions = (CheckAdminDev || isAgent) && !locked && !isBuyer && !isQtsLockedState;
     const ruoloLabel = isBuyer ? "Buyer / Admin / Dev" : "Commerciale";
     const lastEvent = (product?.eventi ?? [])
         .slice()
@@ -2320,7 +2376,7 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
     // logica alternative commerciali
     const commercialAlternativeSuggestions = ((product as CartProductDTO)?.alternativeSuggestions ?? []) as CommercialAlternativeSuggestionDTO[];
     const hasCommercialAlternatives = commercialAlternativeSuggestions.length > 0;
-    const canManageCommercialAlternatives = (isAgent || isAdmin) && isDraftQuotation && !locked && !isTextRequest;
+    const canManageCommercialAlternatives = (isAgent || CheckAdminDev) && isDraftQuotation && !locked && !isTextRequest;
     const canBuyerUseCommercialAlternatives = showBuyerActions && hasCommercialAlternatives;
 
 
@@ -2574,14 +2630,37 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
                                     animateVariant={secondaryOpen ? "background" : "visible"}
                                     contentState={secondaryOpen ? "background" : "front"}
                                     onClose={onClose}
+                                    headerRight={(canEditTextRequest || canDeleteTextRequest) ? (
+                                        <div className="flex items-center gap-2">
+                                            {canEditTextRequest && (
+                                                <FDButton
+                                                    variant="outline"
+                                                    color="primary"
+                                                    size="small"
+                                                    onClick={() => onEditTextRequest?.(product as TextRequestCartDTO)}
+                                                >
+                                                    Modifica
+                                                </FDButton>
+                                            )}
+                                            {canDeleteTextRequest && (
+                                                <FDButton
+                                                    variant="outline"
+                                                    color="error"
+                                                    size="small"
+                                                    onClick={() => onDeleteTextRequest?.(product as TextRequestCartDTO)}
+                                                >
+                                                    Elimina
+                                                </FDButton>
+                                            )}
+                                        </div>
+                                    ) : undefined}
                                     footer={<div className="p-5 border-t border-neutral-400/50 dark:border-neutral-800 flex items-center justify-between gap-3">
                                         <div className="flex flex-col">
                                             <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
                                                 Dettagli avanzati
                                             </span>
                                             <span className="text-[11px] text-neutral-700 dark:text-neutral-200">
-                                                Storico e breakdown economico del
-                                                prodotto
+                                                {isTextRequest ? "Storico operativo della richiesta" : "Storico e breakdown economico del prodotto"}
                                             </span>
                                         </div>
                                         <button
@@ -2806,7 +2885,7 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
                                                     <AdvancedPanel
                                                         document={product}
                                                         proposals={controproposte}
-                                                        isBuyer={isBuyer} isAdmin={isAdmin}
+                                                        isBuyer={isBuyer} isAdmin={CheckAdminDev}
                                                         isTextRequest={isTextRequest}
                                                         onChangeProposalQuantity={onChangeProposalQuantity}
                                                         onChangeProposalPrice={onChangeProposalPrice}
@@ -2907,7 +2986,7 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
                                         <ProductDetailsReporting
                                             onClose={handleCloseProductDetails}
                                             productId={selectedIdProduct}
-                                            // closeDisabled={tourProductSheetCloseDisabled}
+                                            closeDisabled={tourProductSheetCloseDisabled}
                                             onReportProductAnomaly={onReportProductAnomaly}
                                             reportingAnomaly={reportingAnomaly}
                                             abortController={productDetailsAbortController}

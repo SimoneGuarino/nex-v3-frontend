@@ -1,3 +1,15 @@
+import type { IconType } from "react-icons";
+import {
+    FiActivity,
+    FiBookOpen,
+    FiBox,
+    FiCalendar,
+    FiClipboard,
+    FiFileText,
+    FiHome,
+    FiMessageSquare,
+    FiSearch,
+} from "react-icons/fi";
 import type { WorkspaceTab } from "../../domain/workspace.types";
 
 /**
@@ -12,6 +24,16 @@ export type WorkspaceTabConfig = {
     key: WorkspaceTab;
     /** User-facing label rendered in the tab bar. */
     label: string;
+    /** Icon rendered next to the label in the workspace tab bar. */
+    icon: IconType;
+    /** Whether the tab requires the dedicated observability grant. */
+    observabilityOnly?: boolean;
+    /**
+     * Keeps the route/feature addressable while removing the direct tab-bar entry.
+     * Timeline uses this because its canonical entry point is the persistent
+     * "Apri calendario" surface rather than a duplicated navigation button.
+     */
+    hideFromTabBar?: boolean;
 };
 
 /**
@@ -24,11 +46,37 @@ export type WorkspaceTabConfig = {
 export const MEPA_WORKSPACE_TABS: WorkspaceTabConfig[] = [
     // Ordering is a UX decision: overview first for situational awareness, then
     // operational tabs from source documents to products, chat and diagnostics.
-    { key: "overview", label: "Overview" },
-    { key: "documents", label: "Documenti" },
-    { key: "dossier", label: "Dossier AI" },
-    { key: "products", label: "Prodotti estratti" },
-    { key: "chat", label: "Chat AI" },
-    { key: "observability", label: "Osservabilità" },
-    { key: "quotation", label: "Quotazione collegata" },
+    { key: "overview", label: "Overview", icon: FiHome },
+    { key: "documents", label: "Documenti", icon: FiFileText },
+    { key: "dossier", label: "Dossier AI", icon: FiBookOpen },
+    { key: "timeline", label: "Timeline", icon: FiCalendar, hideFromTabBar: true },
+    { key: "adminDossier", label: "Checklist gara", icon: FiClipboard },
+    { key: "products", label: "Prodotti estratti", icon: FiBox },
+    { key: "observability", label: "Osservabilità", icon: FiActivity, observabilityOnly: true },
+    //{ key: "quotation", label: "Quotazione collegata", icon: FiTag },
 ];
+
+/**
+ * Feature visibility answers whether a tab route may be rendered at all.
+ * A tab hidden only from the tab bar (Timeline) remains reachable from its
+ * dedicated product-level entry point.
+ */
+export function isWorkspaceTabVisible(tab: WorkspaceTab, canViewObservability: boolean) {
+    const config = MEPA_WORKSPACE_TABS.find((item) => item.key === tab);
+    if (!config) return false;
+    return !config.observabilityOnly || canViewObservability;
+}
+
+/** Direct entries rendered in the workspace navigation strip. */
+export function getVisibleWorkspaceTabs(canViewObservability: boolean) {
+    return MEPA_WORKSPACE_TABS.filter(
+        (item) => (!item.observabilityOnly || canViewObservability) && !item.hideFromTabBar,
+    );
+}
+
+export function filterVisibleWorkspaceTabs<T extends WorkspaceTab>(
+    tabs: T[],
+    canViewObservability: boolean,
+) {
+    return tabs.filter((tab) => isWorkspaceTabVisible(tab, canViewObservability));
+}

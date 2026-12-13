@@ -1,3 +1,4 @@
+// src/components/UI/box/FDDialog.tsx
 /**
  * descrizione: Dialog riutilizzabile con titolo, contenuto personalizzato e azioni.
  * props:       open, onClose, title, confirmText, cancelText, onConfirm, loading, color, children, size, hideCancel, hideActions.
@@ -8,6 +9,9 @@ import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { createPortal } from "react-dom";
 import FDButton from "../buttons/FDButton";
 import { type FDColor } from "../../palette/palette";
+import { shouldDismissBackdropGesture } from "./backdropGesture";
+
+export type FDDialogDismissReason = "escape" | "backdrop";
 
 export type FDDialogSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full";
 
@@ -16,6 +20,8 @@ export interface FDDialogProps {
     open: boolean;
     /** Callback alla chiusura (click backdrop o annulla) */
     onClose: () => void;
+    /** Optional diagnostic hook: supplies the cause before the existing onClose callback. */
+    onDismissReason?: (reason: FDDialogDismissReason) => void;
     /** Titolo del dialog */
     title?: React.ReactNode;
     /** Testo del pulsante di conferma */
@@ -38,6 +44,8 @@ export interface FDDialogProps {
     hideActions?: boolean;
     /** Disabilita chiusura su backdrop click */
     disableBackdropClose?: boolean;
+    /** Opt-in: close only if a pointer gesture starts and ends outside the panel. */
+    backdropPressGuard?: boolean;
     /** Icona o elemento a sinistra del titolo */
     titleIcon?: React.ReactNode;
     /** Footer custom (sostituisce azioni default) */
@@ -77,6 +85,7 @@ const dialogVariants: Variants = {
 export default function FDDialog({
     open, //stato per cui è aperto
     onClose, //stato da aggiornare quando si chiude
+    onDismissReason,
     title, //Testo da far comparire in alto nell'header
     confirmText = "Conferma", //testo del pulsante di conferma
     cancelText = "Annulla", //testo del pulsante di chiusura
@@ -88,6 +97,7 @@ export default function FDDialog({
     hideCancel = false, //nascondi pulsante di chiusura
     hideActions = false, //nascondi la barra delle azioni
     disableBackdropClose = false, //se true evita chiusura con out click o altre interazioni
+    backdropPressGuard = false,
     titleIcon, //icona nell'header
     customActions, //sostituisce il footer con azioni personalizzate (vuole un react node {})
     className = "", //ulteriori classi css
@@ -96,16 +106,34 @@ export default function FDDialog({
     confirmDataTour, //tag per tour system. PRENDE IL PULSANTE DI CONFERMA
 }: FDDialogProps) {
     const dialogRef = useRef<HTMLDivElement>(null);
+    const backdropGesture = useRef({ startedOutside: false, endedOutside: false });
+    const isOutsidePanel = (target: EventTarget | null): boolean =>
+        Boolean(dialogRef.current && target && !dialogRef.current.contains(target as Node));
+
+    const handlePointerDownCapture = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (!backdropPressGuard) return;
+        backdropGesture.current = { startedOutside: isOutsidePanel(e.target), endedOutside: false };
+    };
+    const handlePointerUpCapture = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (!backdropPressGuard) return;
+        backdropGesture.current.endedOutside = isOutsidePanel(e.target);
+    };
+    const handlePointerCancelCapture = () => {
+        backdropGesture.current = { startedOutside: false, endedOutside: false };
+    };
 
     // Chiudi con ESC
     useEffect(() => {
         if (!open) return;
         const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") onClose();
+            if (e.key === "Escape") {
+                onDismissReason?.("escape");
+                onClose();
+            }
         };
         document.addEventListener("keydown", handleKeyDown);
         return () => document.removeEventListener("keydown", handleKeyDown);
-    }, [open, onClose]);
+    }, [open, onClose, onDismissReason]);
 
     // Blocca scroll del body quando aperto
     useEffect(() => {
@@ -120,10 +148,16 @@ export default function FDDialog({
     }, [open]);
 
     const handleBackdropClick = (e: React.MouseEvent) => {
-        if (disableBackdropClose) return;
-        if (dialogRef.current && !dialogRef.current.contains(e.target as Node)) {
-            onClose();
-        }
+        const clickedOutside = isOutsidePanel(e.target);
+        const validGesture = !backdropPressGuard || shouldDismissBackdropGesture(
+            backdropGesture.current.startedOutside,
+            backdropGesture.current.endedOutside,
+            clickedOutside,
+        );
+        backdropGesture.current = { startedOutside: false, endedOutside: false };
+        if (disableBackdropClose || !clickedOutside || !validGesture) return;
+        onDismissReason?.("backdrop");
+        onClose();
     };
 
     const content = (
@@ -134,6 +168,9 @@ export default function FDDialog({
                     initial="hidden"
                     animate="visible"
                     exit="hidden"
+                    onPointerDownCapture={handlePointerDownCapture}
+                    onPointerUpCapture={handlePointerUpCapture}
+                    onPointerCancelCapture={handlePointerCancelCapture}
                     onClick={handleBackdropClick}
                 >
                     {/* Backdrop */}

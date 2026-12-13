@@ -1,12 +1,15 @@
 import React, { useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
-import { clsx } from "clsx";
-import { FDIconButton, FDBox, FDBackdrop, FDSkeletonPresets, FDSkeletonLayout, SidePanelShell } from "@nex/fd-ui";
+import { FDBox, clsx } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
+import { FDSkeletonPresets, FDSkeletonLayout } from "@nex/fd-ui";
+import { SidePanelShell } from "@nex/fd-ui";
 
 import { FaLink, FaFileInvoice, FaShoppingCart } from "react-icons/fa";
 import { HiOutlineSparkles } from "react-icons/hi2";
 import { FiRefreshCw } from "react-icons/fi";
+import { FDBackdrop } from "@nex/fd-ui";
 import { useTour } from "tour/TourProvider";
 import { useUserContext } from "context/UserContext";
 
@@ -31,6 +34,7 @@ const itemMotion = {
 // ——————————————————————————————————————————————————————————
 type OkLinkRow = {
     _id: string;
+    kind?: "PRODUCT" | "TEXT_REQUEST";
     product_id?: string | null;
     quantita?: number | null;
     codice_buyer?: string | null;
@@ -54,6 +58,11 @@ type OkLinkRow = {
         fb?: string | null;
         linked_at?: string | null;
         linked_by?: string | null;
+    };
+    textRequest?: {
+        titolo?: string | null;
+        descrizione?: string | null;
+        note?: string | null;
     };
     derivedFromAcceptedCounterproposal?: boolean;
     originalProductLabel?: string | null;
@@ -268,6 +277,13 @@ export const OkLinksSidePanel: React.FC<OkLinksSidePanelProps> = ({
                                                 const finalLink = item.final_ok_link ?? {};
                                                 const hasOc = !!finalLink.oc;
                                                 const hasFb = !!finalLink.fb;
+                                                const isTextRequest = item.kind === "TEXT_REQUEST";
+                                                const rowLabel = isTextRequest
+                                                    ? (item.textRequest?.descrizione || item.textRequest?.titolo || "Richiesta descrittiva")
+                                                    : (details.descrizione || "Prodotto senza descrizione");
+                                                const rowCodes = isTextRequest
+                                                    ? "Richiesta descrittiva"
+                                                    : ([details.codiceProduttore, details.codiceEAN].filter(Boolean).join(" • ") || "Codici non disponibili");
 
                                                 return (
                                                     <motion.div
@@ -290,7 +306,7 @@ export const OkLinksSidePanel: React.FC<OkLinksSidePanelProps> = ({
                                                                     <div className="h-20 w-20 rounded-2xl overflow-hidden border dark:border-white/10 dark:bg-white/5 bg-black/5 border-neutral-200 flex items-center justify-center">
                                                                         {details.anteprima ? <img
                                                                             src={details.anteprima || ""}
-                                                                            alt={details.descrizione || "Prodotto"}
+                                                                            alt={rowLabel}
                                                                             className="h-full w-full object-cover"
                                                                             onError={(e) => {
                                                                                 (e.currentTarget as HTMLImageElement).style.display = "none";
@@ -306,14 +322,25 @@ export const OkLinksSidePanel: React.FC<OkLinksSidePanelProps> = ({
                                                                     <div className="flex flex-wrap items-start justify-between gap-3">
                                                                         <div className="min-w-0">
                                                                             <div className="text-sm font-semibold dark:text-neutral-100 text-neutral-700 truncate">
-                                                                                {details.descrizione || "Prodotto senza descrizione"}
+                                                                                {rowLabel}
                                                                             </div>
+                                                                            {isTextRequest && (
+                                                                                <div className="mt-1 text-[11px] text-sky-300">
+                                                                                    {rowCodes}
+                                                                                </div>
+                                                                            )}
                                                                             <div className="mt-1 text-xs text-neutral-400 break-all">
                                                                                 {[details.codiceProduttore, details.codiceEAN].filter(Boolean).join(" • ") || "Codici non disponibili"}
                                                                             </div>
                                                                         </div>
 
                                                                         <div className="flex flex-wrap items-center gap-2 justify-end">
+                                                                            {isTextRequest && (
+                                                                                <Badge
+                                                                                    label="Richiesta descrittiva"
+                                                                                    tone="info"
+                                                                                />
+                                                                            )}
                                                                             {hasOc && (
                                                                                 <Badge
                                                                                     label={`OC ${finalLink.oc}`}

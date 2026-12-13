@@ -18,6 +18,7 @@ import { UserContext } from "context/UserContext";
 import { Collapse, Fade, Skeleton, Stack } from '@mui/material';
 import DashboardLayout from 'examples/LayoutContainers/DashboardLayout';
 
+import theme from 'assets/theme';
 import { Tooltip } from 'react-tooltip';
 
 import ErrorIMG from 'assets/images/5203299_trasparent.webp';
@@ -27,14 +28,16 @@ import { TransitionGroup } from 'react-transition-group';
 import { LineaSettings } from './bar/settings/linea';
 import { BrandSettings } from './bar/settings/brand';
 import { SaveDataAPI } from './fetchData/saveData';
+import { useMaterialUIController } from 'context/index';
 import { CorrelationsDataAPI } from './fetchData/correlationsData';
 import { DeleteRowAPI } from './fetchData/deleteItem';
-import { useNexTheme } from '@nex/theme-system';
+
+
 
 
 const SkeletonLoad: React.FC<{ height?: number }> = ({ height }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
 
     return <Fade in={true} timeout={400}><Stack gap={2}>
         <Skeleton sx={{ borderRadius: 3, width: '100%', height: height ? height : 400, bgcolor: `${darkMode ? '#1c1c1c' : ''}` }} variant="rounded" />
@@ -44,6 +47,9 @@ const SkeletonLoad: React.FC<{ height?: number }> = ({ height }) => {
 
 interface TargetCommercialiProps { }
 export const TargetCommerciali: React.FC<TargetCommercialiProps> = () => {
+    const { palette } = theme;
+    const { background } = palette;
+
     const [userContext, setUserContext] = React.useContext<any>(UserContext);
     const abortController = React.useRef<AbortController | null>(null);    
     const cancelRequest = () => {

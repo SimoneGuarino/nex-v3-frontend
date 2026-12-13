@@ -1,4 +1,4 @@
-import { MutableRefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MutableRefObject, useCallback, useEffect, useRef, useState } from "react";
 import {
     ProductDetailsDTO,
     ProductDetailsApiResponse,
@@ -8,8 +8,8 @@ import { ProductDetailsAPI } from "../fetchData/productDetails";
 import { ProductVariationHistoryDTO } from "../types/productVariation";
 import { ProductVariationHistoryAPI } from "../fetchData/variationData";
 
-import { useUserContext } from "context/UserContext";
-import { CheckAdminPermissions } from "utils";
+import { useAuthz } from "authz/useAuthz";
+import { CAPS } from "authz/caps";
 
 
 // ——————————————————————————————————————————————————————————
@@ -136,16 +136,8 @@ export const useProductDetails = (productId: string | null, abortController?: Mu
     const variationAbortRef = useRef<AbortController | null>(null);
     const loadProductSeqRef = useRef(0);
 
-    const [userState] = useUserContext();
-
-    const canSeePrices = useMemo(() => {
-        return CheckAdminPermissions({
-            userRole: userState?.details?.ruolo ?? "N/A",
-            permissions: userState?.details?.permissions,
-            rolesToCheck: [0, 1, 2],
-            panelToCheck: "dettagli_quotazione",
-        });
-    }, [userState]);
+    const { hasCap } = useAuthz();
+    const canSeePrices = hasCap(CAPS.QUOTAZIONI_PRICES_VIEW);
 
     // ---------------------------
     // DETTAGLI PRODOTTO

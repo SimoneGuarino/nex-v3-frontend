@@ -13,16 +13,15 @@ export function useMeasure<T extends HTMLElement>() {
     if (!ref.current) return;
     const el = ref.current;
 
-    const ro = new ResizeObserver((entries) => {
-      for (const e of entries) {
-        const cr = e.contentRect;
-        setRect({ width: cr.width, height: cr.height });
-      }
+    // Il ResizeObserver aggiorna la misura soltanto quando cambia la viewport visibile.
+    const ro = new ResizeObserver(() => {
+      // clientWidth e clientHeight descrivono lo spazio realmente disponibile dentro le scrollbar.
+      setRect({ width: el.clientWidth, height: el.clientHeight });
     });
     ro.observe(el);
     // prima misura sincrona
-    const r = el.getBoundingClientRect();
-    setRect({ width: r.width, height: r.height });
+    // La prima misura usa gli stessi valori del ResizeObserver per evitare calcoli iniziali differenti.
+    setRect({ width: el.clientWidth, height: el.clientHeight });
 
     return () => ro.disconnect();
   }, []);

@@ -1,8 +1,12 @@
 import React from "react";
 import type { WorkspaceTab } from "../../domain/workspace.types";
-import { WorkspaceStatusStrip } from "../shell";
-import { MEPA_WORKSPACE_TABS } from "./workspaceTabs";
+import { TimelineWorkspaceHero, WorkspaceStatusStrip } from "../shell";
+import {
+    getVisibleWorkspaceTabs,
+    isWorkspaceTabVisible,
+} from "./workspaceTabs";
 import { preloadWorkspaceTab, scheduleWorkspaceTabPreload } from "./workspaceTabLoader";
+import { FDButton } from "@nex/fd-ui";
 
 /**
  * Public contract of the MEPA workspace shell.
@@ -15,11 +19,16 @@ import { preloadWorkspaceTab, scheduleWorkspaceTabPreload } from "./workspaceTab
  * per tab without changing the rendering strategy.
  */
 type WorkspaceScreenProps = {
+    isDev: boolean;
+    canViewObservability: boolean;
     selectedTender: any;
     snapshot: any;
     activeTab: WorkspaceTab;
     setActiveTab: (tab: WorkspaceTab) => void;
-    renderActiveTab: (tab: WorkspaceTab, props: Record<string, unknown>) => React.ReactNode;
+    renderActiveTab: (
+        tab: WorkspaceTab,
+        props: Record<string, unknown> & { isDev: boolean },
+    ) => React.ReactNode;
     [key: string]: unknown;
 };
 
@@ -31,54 +40,105 @@ type WorkspaceScreenProps = {
  * each tab to be extracted/lazy-loaded incrementally without changing the
  * public workspace contract.
  */
-function WorkspaceScreenComponent({ selectedTender, snapshot, activeTab, setActiveTab, renderActiveTab, ...featureProps }: WorkspaceScreenProps) {
+function WorkspaceScreenComponent({
+    selectedTender,
+    snapshot,
+    activeTab,
+    setActiveTab,
+    renderActiveTab,
+    isDev,
+    canViewObservability,
+    ...featureProps
+}: WorkspaceScreenProps) {
+    const resolvedActiveTab = isWorkspaceTabVisible(activeTab, canViewObservability)
+        ? activeTab
+        : "overview";
+    const visibleTabs = React.useMemo(() => getVisibleWorkspaceTabs(canViewObservability), [canViewObservability]);
+    // La snapshot del workspace contiene il conteggio completo; le righe preview
+    // possono essere parziali e non vanno usate per il badge di navigazione.
+    const extractedProductCountValue = snapshot?.statusSummary?.extractedItemsCount
+        ?? selectedTender?.extractedItemsCount
+        ?? 0;
+    const extractedProductCount = Number(extractedProductCountValue);
+    const productTabCount = Number.isFinite(extractedProductCount) && extractedProductCount >= 0
+        ? Math.trunc(extractedProductCount)
+        : 0;
+
+
     // Render is delegated to the workspace tab loader so this shell never imports
     // heavyweight tab implementations. This is the key separation that allows
     // code-splitting and feature-by-feature scalability.
-    const activeContent = renderActiveTab(activeTab, { selectedTender, snapshot, activeTab, setActiveTab, ...featureProps });
+    const activeContent = renderActiveTab(resolvedActiveTab, {
+        selectedTender,
+        snapshot,
+        activeTab: resolvedActiveTab,
+        setActiveTab,
+        isDev,
+        canViewObservability,
+        ...featureProps,
+    });
 
     // After the active tab is mounted, warm the most likely neighbour chunks during
     // browser idle time. The cleanup returned by the scheduler prevents obsolete
     // preloads from continuing after a fast tab change.
-    React.useEffect(() => scheduleWorkspaceTabPreload(activeTab), [activeTab]);
+    React.useEffect(
+        () => scheduleWorkspaceTabPreload(resolvedActiveTab, canViewObservability),
+        [canViewObservability, resolvedActiveTab],
+    );
 
     // User intent preloading: hover/focus/touch signals that the next click is
     // likely. We download only the code chunk, never the tab data, so backend
     // traffic and business side effects remain unchanged.
     const handleTabIntent = React.useCallback((tab: WorkspaceTab) => {
+        if (!isWorkspaceTabVisible(tab, canViewObservability)) return;
         preloadWorkspaceTab(tab);
-    }, []);
+    }, [canViewObservability]);
 
     return (
         <div className="flex flex-col gap-5">
-            <WorkspaceStatusStrip selectedTender={selectedTender} snapshot={snapshot} />
+            <WorkspaceStatusStrip
+                isDev={isDev}
+                selectedTender={selectedTender}
+                snapshot={snapshot}
+            />
+            <TimelineWorkspaceHero
+                activeTab={resolvedActiveTab}
+                selectedTender={selectedTender}
+                timeline={(featureProps.timeline as any) ?? null}
+                timelineLoading={Boolean(featureProps.timelineLoading)}
+                timelineError={(featureProps.timelineError as any) ?? null}
+                onLoadTimeline={featureProps.onLoadTimeline as (() => void) | undefined}
+                onOpenTimeline={() => setActiveTab("timeline")}
+            />
             <div
                 role="tablist"
                 aria-label="Sezioni workspace MEPA"
-                className="flex snap-x gap-2 overflow-x-auto rounded-[24px] border border-white/70 bg-white p-2 shadow-sm scrollbar-thin scrollbar-thumb-slate-200 dark:border-neutral-800 dark:bg-neutral-900 dark:scrollbar-thumb-neutral-700 sm:flex-wrap"
+                className="flex snap-x gap-1 overflow-x-auto rounded-[24px] border border-white/70 bg-white p-2 shadow-sm scrollbar-thin scrollbar-thumb-slate-200 dark:border-neutral-800 dark:bg-neutral-900 dark:scrollbar-thumb-neutral-700 sm:flex-wrap"
             >
-                {MEPA_WORKSPACE_TABS.map(({ key, label }) => (
-                    <button
+                {visibleTabs.map(({ key, label, icon: Icon }) => (
+                    <FDButton
                         key={key}
-                        type="button"
-                        role="tab"
-                        aria-selected={activeTab === key}
+                        aria-selected={resolvedActiveTab === key}
                         aria-controls={`mepa-workspace-panel-${key}`}
                         id={`mepa-workspace-tab-${key}`}
+                        onClick={() => setActiveTab(key)}
                         onMouseEnter={() => handleTabIntent(key)}
                         onFocus={() => handleTabIntent(key)}
-                        onTouchStart={() => handleTabIntent(key)}
-                        onClick={() => setActiveTab(key)}
-                        className={`shrink-0 snap-start rounded-2xl px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-900 ${activeTab === key ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20" : "text-slate-500 hover:bg-slate-50 dark:text-neutral-400 dark:hover:bg-neutral-800"}`}
+                        variant={resolvedActiveTab === key ? "solid" : "ghost"}
+                        color={resolvedActiveTab === key ? "primary" : "neutral"}
+                        radius="2xl"
+                        icon={<Icon className="h-4 w-4" aria-hidden="true" />}
                     >
-                        {label}
-                    </button>
+                        {key === "products" ? `${label} (${productTabCount})` : label}
+                    </FDButton>
                 ))}
             </div>
             <section
-                id={`mepa-workspace-panel-${activeTab}`}
+                id={`mepa-workspace-panel-${resolvedActiveTab}`}
                 role="tabpanel"
-                aria-labelledby={`mepa-workspace-tab-${activeTab}`}
+                aria-labelledby={resolvedActiveTab === "timeline"
+                    ? "mepa-workspace-calendar-entry"
+                    : `mepa-workspace-tab-${resolvedActiveTab}`}
                 className="min-w-0"
             >
                 {activeContent}

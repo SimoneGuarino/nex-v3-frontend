@@ -2,7 +2,9 @@ import { useRef, useState, useEffect } from "react";
 
 import { enqueueSnackbar } from "components/MessageBox";
 
-import { FDBox, FDButton, ContextMenu } from "@nex/fd-ui";
+import { FDBox } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
+import { ContextMenu } from "@nex/fd-ui";
 
 import { getListaCausali, type Causale } from "../fetchdata/listaCausali";
 import { getListaMovimenti, type MovimentiResponse, type MovimentiPayload } from "../fetchdata/listaMovimenti";
@@ -10,7 +12,7 @@ import { exportMovimentiCSV, downloadCSV } from "../fetchdata/exportMovimenti";
 import { FiltersMenu, type ValidationErrors, type FilterValues } from "./FiltersMenu";
 
 //icons
-import { IoSearch, IoFilterSharp } from "react-icons/io5";
+import { IoFilterSharp } from "react-icons/io5";
 import { IoMdDownload } from "react-icons/io";
 
 
@@ -27,6 +29,9 @@ interface TopbarProps {
     onSearchStart?: () => void;
     onSearchError?: (error: any) => void;
 }
+
+const DATE_FORMAT_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
 
 // ——————————————————————————————————————————————————————————
@@ -48,6 +53,7 @@ export function Topbar({ onSearchComplete, onSearchStart, onSearchError }: Topba
     const [lastSearchPayload, setLastSearchPayload] = useState<MovimentiPayload | null>(null); //payload ultima ricerca (per export)
 
     // Stato dei filtri - mantiene i valori anche quando il menu viene chiuso/aperto
+    const [numeroMovimento, setNumeroMovimento] = useState<string | undefined>();
     const [causale1, setCausale1] = useState<string | number | undefined>();
     const [causale2, setCausale2] = useState<string | number | undefined>();
     const [dataInizio, setDataInizio] = useState<string | undefined>();
@@ -119,12 +125,62 @@ export function Topbar({ onSearchComplete, onSearchStart, onSearchError }: Topba
     };
 
     /**
+     * Valida i filtri prima della ricerca
+     * @param filters
+     * @returns
+     */
+    const validateSearchFilters = (filters: FilterValues): ValidationErrors => {
+        const errors: ValidationErrors = {};
+        const numero = String(filters.numeroMovimento || "").trim();
+
+        // Se cerco per numero movimento, non richiedo causale/range date
+        if (numero) {
+            if (numero.length < 4) {
+                errors.numeroMovimento = "Il numero movimento deve essere più lungo di 3 caratteri"
+            } else return errors;
+        }
+
+        // Causale 1 obbligatoria
+        if (!filters.causale1) {
+            errors.causale1 = "Causale 1 è obbligatoria";
+        }
+
+        // Validazione intervallo date (obbligatorio se numero movimento non è valorizzato)
+        const hasStartDate = !!filters.dataInizio;
+        const hasEndDate = !!filters.dataFine;
+
+        if (!hasStartDate) {
+            errors.dateRange = "Data inizio è obbligatoria";
+        } else if (!hasEndDate) {
+            errors.dateRange = "Data fine è obbligatoria";
+        } else if (!DATE_FORMAT_REGEX.test(filters.dataInizio!) || !DATE_FORMAT_REGEX.test(filters.dataFine!)) {
+            errors.dateRange = "Formato data non valido";
+        } else {
+            const startDate = new Date(filters.dataInizio!);
+            const endDate = new Date(filters.dataFine!);
+
+            if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+                errors.dateRange = "Date non valide";
+            } else if (startDate > endDate) {
+                errors.dateRange = "Data inizio non può essere dopo data fine";
+            } else if (endDate.getTime() - startDate.getTime() > ONE_YEAR_MS) {
+                errors.dateRange = "Intervallo massimo: 1 anno";
+            }
+        }
+
+        return errors;
+    };
+
+    /**
      * Costruisce il tooltip con i filtri attivi
      * @returns 
      */
     const buildFiltersTooltip = (): string => {
         const parts: string[] = [];
 
+        if (numeroMovimento && numeroMovimento.trim()) {
+            parts.push(`Numero movimento: ${numeroMovimento.trim()}`);
+        }
         if (causale1) {
             const causale1Label = causaliOptions.find(opt => opt.value === causale1)?.label || String(causale1);
             parts.push(`Causale 1: ${causale1Label}`);
@@ -146,7 +202,7 @@ export function Topbar({ onSearchComplete, onSearchStart, onSearchError }: Topba
     };
 
     // Conta i filtri attivi
-    const filtersCount = [causale1, causale2, dataInizio, dataFine].filter(Boolean).length;
+    const filtersCount = [String(numeroMovimento || "").trim(), causale1, causale2, dataInizio, dataFine].filter(Boolean).length;
 
 
     // ——————————————————————————————————————————————————————————
@@ -156,9 +212,13 @@ export function Topbar({ onSearchComplete, onSearchStart, onSearchError }: Topba
      * Valida e avvia la ricerca
      */
     const handleSearch = () => {
+        const filters: FilterValues = { numeroMovimento, causale1, causale2, dataInizio, dataFine };
+        const errors = validateSearchFilters(filters);
+        setFilterErrors(errors);
+
         // Se non ci sono errori e i filtri sono validi, effettua la ricerca
-        if (Object.keys(filterErrors).length === 0 && causale1) {
-            performSearch({ causale1, causale2, dataInizio, dataFine });
+        if (Object.keys(errors).length === 0) {
+            performSearch(filters);
         } else {
             // Mostra errore visivo
             setShowFilterError(true);
@@ -166,7 +226,7 @@ export function Topbar({ onSearchComplete, onSearchStart, onSearchError }: Topba
                 setShowFilterError(false);
             }, 2000);
             enqueueSnackbar(
-                "Errore: assicurati di aver selezionato almeno la Causale 1 e che tutti i filtri siano validi.",
+                `Errore: ${errors.causale1 ? errors.causale1 : errors.causale2 ? errors.causale2 : errors.dateRange ? errors.dateRange : errors.numeroMovimento}`,
                 { type: "error" },
             );
         };
@@ -186,14 +246,25 @@ export function Topbar({ onSearchComplete, onSearchStart, onSearchError }: Topba
             if (filters.causale1) causali.push(Number(filters.causale1));
             if (filters.causale2) causali.push(Number(filters.causale2));
 
-            const dataInizioNum = filters.dataInizio ? dateToYYMMDD(filters.dataInizio) : 0;
-            const dataFineNum = filters.dataFine ? dateToYYMMDD(filters.dataFine) : 0;
+            const numeroMovimentoToSend = String(filters.numeroMovimento || "").trim();
 
-            const payload: MovimentiPayload = {
-                causali,
-                dataInizio: dataInizioNum,
-                dataFine: dataFineNum,
-            };
+            const payload: MovimentiPayload = {};
+
+            if (causali.length > 0) {
+                payload.causali = causali;
+            }
+
+            if (filters.dataInizio) {
+                payload.dataInizio = dateToYYMMDD(filters.dataInizio);
+            }
+
+            if (filters.dataFine) {
+                payload.dataFine = dateToYYMMDD(filters.dataFine);
+            }
+
+            if (numeroMovimentoToSend) {
+                payload.numeroMovimento = numeroMovimentoToSend;
+            }
 
             searchAbortRef.current = new AbortController();
             const response = await getListaMovimenti(
@@ -224,7 +295,11 @@ export function Topbar({ onSearchComplete, onSearchStart, onSearchError }: Topba
             exportAbortRef.current = new AbortController();
 
             const result = await exportMovimentiCSV(lastSearchPayload, exportAbortRef);
-            const filename = `movimenti_${lastSearchPayload.dataInizio}_${lastSearchPayload.dataFine}.csv`;
+            const numeroMovimentoToExport = String(lastSearchPayload.numeroMovimento || "").trim();
+            const fallbackName = numeroMovimentoToExport
+                ? `movimenti_numero_${numeroMovimentoToExport}.csv`
+                : `movimenti_${lastSearchPayload.dataInizio ?? "all"}_${lastSearchPayload.dataFine ?? "all"}.csv`;
+            const filename = fallbackName;
             downloadCSV(result, filename);
         } catch (err) {
             console.error("Errore nell'export:", err);
@@ -237,10 +312,12 @@ export function Topbar({ onSearchComplete, onSearchStart, onSearchError }: Topba
      * Resetta tutti i filtri
      */
     const handleResetFilters = () => {
+        setNumeroMovimento(undefined);
         setCausale1(undefined);
         setCausale2(undefined);
         setDataInizio(undefined);
         setDataFine(undefined);
+        setFilterErrors({});
         setResetKey(prev => prev + 1);
     };
 
@@ -285,18 +362,6 @@ export function Topbar({ onSearchComplete, onSearchStart, onSearchError }: Topba
                         )}
                     </FDButton>
                 </div>
-                
-                <FDButton
-                    variant="solid"
-                    color="primary"
-                    radius="md"
-                    size="small"
-                    rightIcon={IoSearch({})}
-                    onClick={handleSearch}
-                    disabled={searchLoading}
-                >
-                    {searchLoading ? "Ricerca..." : "Cerca"}
-                </FDButton>
             </FDBox>
             <ContextMenu
                 pos={filterBtnRef}
@@ -308,6 +373,8 @@ export function Topbar({ onSearchComplete, onSearchStart, onSearchError }: Topba
                         key={resetKey}
                         causaliOptions={causaliOptions}
                         loading={loading}
+                        numeroMovimento={numeroMovimento}
+                        setNumeroMovimento={setNumeroMovimento}
                         causale1={causale1}
                         setCausale1={setCausale1}
                         causale2={causale2}
@@ -317,6 +384,8 @@ export function Topbar({ onSearchComplete, onSearchStart, onSearchError }: Topba
                         dataFine={dataFine}
                         setDataFine={setDataFine}
                         onReset={handleResetFilters}
+
+                        handleSearch={handleSearch} searchLoading={searchLoading}
                     />
                 }
             />

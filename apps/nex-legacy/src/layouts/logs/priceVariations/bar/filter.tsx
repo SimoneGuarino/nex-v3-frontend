@@ -16,9 +16,10 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { it } from 'date-fns/locale';
 import { format } from 'date-fns';
 import { GetDate } from 'utils/index';
+import { FDSelect } from '@nex/fd-ui';
 
 interface ParamProps {
-    by: string | number;
+    by: string | null;
     cd: string; //codice articolo
     ls: string; //codice listino
     yy: {
@@ -104,6 +105,22 @@ export const FiltersPanel: React.FC<FilterPanelProps> = ({ params, setParams, Se
     const plValue: string | number =
         plIdx >= 0 ? (globalData.pricesLists[plIdx]?.codice ?? '') : '';
 
+
+    /**
+     * Seleziona il buyer dall'array globale dei buyers, restituendo l'indice corrispondente al valore attuale nei parametri.
+     * Se non viene trovato alcun buyer corrispondente, restituisce una stringa vuota.
+     * Questo indice viene poi utilizzato come valore per il componente Select_ del buyer, che si aspetta un indice o una stringa.
+     * In questo modo, quando i parametri cambiano (ad esempio, quando l'utente seleziona un buyer diverso), il valore del Select_ si aggiorna di conseguenza.
+     */
+    const BuyersOptions = React.useMemo(() => {
+        return globalData.buyers.map((buyer: any) => ({
+            value: buyer.codici?.agente ?? '',
+            label: `${buyer.nome} ${buyer.cognome}`
+        }));
+    }, [globalData.buyers]);
+
+    console.log(buyerValue);
+
     return (
         <Card>
             <Stack p={1} sx={{ borderRadius: 4 }} direction='row'
@@ -116,6 +133,23 @@ export const FiltersPanel: React.FC<FilterPanelProps> = ({ params, setParams, Se
                         nameFromParams='cd'
                         onChange={HandleParamsData}
                     />
+
+                    {/*<FDSelect
+                        size="sm"
+                        radius="md"
+                        value={params.by ?? null}
+                        onChange={(val: any) => {
+                            console.log(val);
+                            HandleParamsData({
+                                from: 'by',
+                                event: { target: { value: (val ?? '') } }
+                            });
+                        }}
+                        options={BuyersOptions}
+                        placeholder="Seleziona un Buyer"
+                        multiple={false}
+                        searchable={true}
+                    />*/}
 
                     <Select_
                         label='Buyer'

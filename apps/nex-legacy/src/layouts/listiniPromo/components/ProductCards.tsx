@@ -1,217 +1,369 @@
-import React, { useMemo, useState } from "react";
-import { FDBox, FDButton, FDSelect, type FDSelectOption } from "@nex/fd-ui";
-
+// src/layouts/listiniPromo/components/ProductCards.tsx
+import React, { useMemo } from "react";
+import { FDBox } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
+import { FiEye, FiList } from "react-icons/fi";
+import { TbWorldShare } from "react-icons/tb";
+import { FaClock } from "react-icons/fa";
 import type { PromotionProduct, WarehouseAvailability } from "../fetchdatas/promos/detailsData";
 import { useTour } from "tour/TourProvider";
+import type { WarehouseProductListino } from "../fetchdatas/promos/warehouseData";
+import { formatPromoPeriod, formatDateIt } from "../utils/formatDate";
+import ProductImage from "./ProductImage";
 
+const FiEyeIcon = FiEye as React.FC<{ size?: number; className?: string }>;
+const ListIcon = FiList as React.FC<{ size?: number; className?: string }>;
+const WorldShareIcon = TbWorldShare as React.FC<{ size?: number; className?: string }>;
+const ClockIcon = FaClock as React.FC<{ size?: number; className?: string }>;
 
-// ——————————————————————————————————————————————————————————
-// TYPES & INTERFACE
-// ——————————————————————————————————————————————————————————
-type Props = {
-    product: PromotionProduct; //prodotto promo da renderizzare nella card
+type OpenWarehouseDialogPayload = {
+    mode: "availability" | "price";
+    productCode?: string;
+    productDescription?: string;
+    magazzini?: WarehouseAvailability[] | null;
+    listini?: WarehouseProductListino[] | null;
+    showListiniSection: boolean;
+    showAvailabilitySection: boolean;
 };
 
+type Props = {
+    product: PromotionProduct;
+    mode?: "PROMO" | "WAREHOUSE";
+    onOpenWarehouseDialog: (payload: OpenWarehouseDialogPayload) => void;
+};
 
-// ——————————————————————————————————————————————————————————
-// UTILS
-// ——————————————————————————————————————————————————————————
-/**
- * Format prezzo in EUR (it-IT), con fallback "—" se nullo
- * @param value
- * @returns string
- */
-const formatPrice = (value: number | null): string => {
-    if (value == null) return "—";
+function formatPrice(value: number | null): string {
+    if (value == null) return "-";
     return value.toLocaleString("it-IT", {
         style: "currency",
         currency: "EUR",
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
     });
-};
+}
 
+function getAvailabilityTotal(product: PromotionProduct): number | null {
+    if (typeof product.disponibilitaTotale === "number") {
+        return product.disponibilitaTotale;
+    }
 
-// ——————————————————————————————————————————————————————————
-// MAIN COMPONENT
-// ——————————————————————————————————————————————————————————
-/**
- * PromoProductCard:
- * card prodotto nella vista griglia della pagina ListiniPromo.
- * Mostra:
- * - intestazione prodotto (codice + denominazione)
- * - info listino
- * - disponibilità per magazzino (select + valore)
- * - immagine (se presente)
- * - prezzo promo (primo scaglione) + link esterno
- * @returns
- */
-const PromoProductCard: React.FC<Props> = ({ product }) => {
-    const hasImage = !!product.image?.highPic; //true se esiste un'immagine prodotto
-    const hasFirstTierPrice = product.firstTierPrice != null; //true se esiste prezzo promo primo scaglione
+    const numericValues = (product.disponibilitaMagazzini ?? [])
+        .map((item) => item.disponibilita)
+        .filter((value): value is number => value !== null && value !== undefined);
 
-    // --- logica disponibilità magazzini (come nella tabella) ---
-    const ALL_VALUE = "__ALL__"; //valore speciale: aggrega tutti i magazzini
+    if (numericValues.length === 0) {
+        return null;
+    }
 
-    // solo magazzini con disponibilità > 0
-    const magazziniList: WarehouseAvailability[] = useMemo(
-        () =>
-            (product.disponibilitaMagazzini ?? []).filter(
-                (m) => (m.disponibilita ?? 0) > 0
-            ),
-        [product.disponibilitaMagazzini]
-    ); //lista magazzini “utili” (solo con stock > 0)
+    return numericValues.reduce((sum, value) => sum + value, 0);
+}
 
-    const hasMagData = magazziniList.length > 0; //true se ho disponibilità magazzini
-    const [selectedMag, setSelectedMag] = useState<string>(ALL_VALUE); //magazzino selezionato in select
+// Quantità in arrivo totale. Usa il valore del BE; se assente, somma le quantitaInArrivo dei magazzini.
+function getIncomingTotal(product: PromotionProduct): number | null {
+    if (typeof product.quantitaInArrivoTotale === "number") {
+        return product.quantitaInArrivoTotale;
+    }
 
-    // opzioni select magazzini (include "Tutti")
-    const magOptions: FDSelectOption<string>[] = useMemo(() => {
-        if (!hasMagData) return [];
-        return [
-            { value: ALL_VALUE, label: "Tutti i magazzini" },
-            ...magazziniList.map((m) => ({
-                value: m.codiceMagazzino,
-                label: `${m.codiceMagazzino} – ${m.descrizioneMagazzino}`,
-            })),
-        ];
-    }, [hasMagData, magazziniList]);
+    const numericValues = (product.disponibilitaMagazzini ?? [])
+        .map((item) => item.quantitaInArrivo)
+        .filter((value): value is number => value !== null && value !== undefined);
 
-    // valore disponibilità mostrato a destra (somma o magazzino specifico)
-    const availabilityValue = useMemo(() => {
-        if (!hasMagData) return "—";
+    if (numericValues.length === 0) return null;
 
-        if (selectedMag === ALL_VALUE) {
-            const sum = magazziniList.reduce(
-                (acc, m) => acc + (m.disponibilita ?? 0),
-                0
-            );
-            return sum.toString();
-        }
+    return numericValues.reduce((sum, value) => sum + value, 0);
+}
 
-        const found = magazziniList.find((m) => m.codiceMagazzino === selectedMag);
-        if (!found) return "—";
+function buildPriceDetailRows(product: PromotionProduct): WarehouseProductListino[] {
+    if ((product.listini ?? []).length > 0) {
+        return product.listini ?? [];
+    }
 
-        return (found.disponibilita ?? 0).toString();
-    }, [hasMagData, magazziniList, selectedMag]);
+    return [
+        {
+            promoCode: "",
+            promoDescription: "",
+            startDate: null,
+            endDate: null,
+            codiceListino: product.codiceListino ?? "",
+            descrizioneListino: product.descrizioneListino ?? "",
+            firstTierPrice: product.firstTierPrice ?? null,
+            firstTierQtyFrom: null,
+            firstTierQtyTo: null,
+            firstTierDiscount: null,
+            secondTierPrice: null,
+            secondTierQtyFrom: null,
+            secondTierQtyTo: null,
+            secondTierDiscount: null,
+        },
+    ];
+}
 
-    const { isOpen, index: tourIndex } = useTour();
-    const lockInteractions = isOpen && (tourIndex === 14);
+const PromoProductCard: React.FC<Props> = ({ product, mode = "PROMO", onOpenWarehouseDialog }) => {
+    // Indica se è stato richiesto il prezzo personalizzato per un cliente
+    const customerPriceRequested = mode === "WAREHOUSE" && product.customerPriceRequested === true;
+
+    // Prezzo listino selezionato
+    const listinoPrice = product.firstTierPrice ?? null;
+
+    // Prezzo personalizzato del cliente. Null indica che non esiste una riga prezzo per cliente e articolo.
+    const customerPrice = customerPriceRequested ? (product.selectedCustomerPrice ?? null) : null;
+
+    // Promo attiva trovata durante l'interrogazione magazzino.
+    const hasActivePromoPrice =
+        mode === "WAREHOUSE" && product.hasActivePromo === true && product.selectedPromoPrice != null;
+
+    // Prezzo della promo attiva, se disponibile.
+    const promoPrice = hasActivePromoPrice ? (product.selectedPromoPrice ?? null) : null;
+
+    const availabilityTotal = useMemo(() => getAvailabilityTotal(product), [product]);
+    const incomingTotal = useMemo(() => getIncomingTotal(product), [product]); // Totale quantità in arrivo mostrato accanto alla disponibilità totale
+    const priceDetailRows = useMemo(() => buildPriceDetailRows(product), [product]);
+
+    const hasAvailabilityRows = (product.disponibilitaMagazzini ?? []).length > 0;
+    const hasPriceDetailRows = priceDetailRows.length > 0;
+
+    // Informazioni promo richieste come nello screen di riferimento.
+    const promoLabel =
+        [product.activePromoCode, product.activePromoDescription].filter(Boolean).join(" - ") ||
+        "Promo attiva";
+    const promoPeriod = formatPromoPeriod(product.activePromoStartDate, product.activePromoEndDate);
+
+    // Titolo della colonna di destra
+    const rightColumnLabel =
+        mode === "PROMO" || hasActivePromoPrice ? "Prezzo promo" : "Prezzo listino";
+
+    // La riga della chip promo esiste solo in "Interroga magazzino". 
+    const showPromoRow = mode === "WAREHOUSE";
+
+    const { isOpen, activeStepSelector } = useTour();
+    const lockInteractions = isOpen && activeStepSelector === '[data-tour="listiniPromo-card"]';
 
     return (
         <FDBox
             data-tour="listiniPromo-card"
             radius="lg"
             pad="md"
-            className={`
-                w-full flex flex-col gap-2 justify-between
-                bg-white dark:bg-neutral-900/60 dark:border dark:border-white/10 dark:shadow-xl
-                shadow-sm
-                h-full
-            `}
-        >{lockInteractions && (
-            <div
-                aria-hidden="true"
-                style={{
-                    position: "absolute",
-                    inset: 0,
-                    zIndex: 10,
-                    pointerEvents: "auto",
-                }}
-                onClickCapture={(e) => e.stopPropagation()}
-            />
-        )}
-            {/* intestazione: codice + denominazione uscita */}
-            <div className="flex flex-col gap-1">
-                <div className="text-sm font-semibold truncate">
-                    {product.productCode} - {product.denominazioneUscita}
-                </div>
-                <div className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2">
-                    {product.descrizioneArticolo}
-                </div>
-            </div>
-
-            {/* listino */}
-            <div className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400 flex flex-wrap gap-1">
-                <span className="px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800">
-                    {product.codiceListino} – {product.descrizioneListino}
-                </span>
-            </div>
-
-            {/* disponibilità per magazzino */}
-            <div className="text-xs text-neutral-600 dark:text-neutral-400">
-                Disponibilità:
-            </div>
-            <div className="w-full flex items-center justify-between">
-                <div className="w-[200px]">
-                    <FDSelect
-                        options={magOptions}
-                        value={selectedMag}
-                        onChange={(v) => {
-                            if (typeof v === "string") {
-                                setSelectedMag(v); //set magazzino selezionato
-                            } else {
-                                setSelectedMag(ALL_VALUE); //fallback a "Tutti"
-                            }
-                        }}
-                        size="xs"
-                        radius="md"
-                        fullWidth
-                        searchable
-                        clearable={false}
-                    />
-                </div>
-
-                {hasMagData ? (
-                    <span className="font-semibold tabular-nums text-xs">
-                        {availabilityValue}
-                    </span>
-                ) : (
-                    <span className="text-xs text-neutral-400">/</span>
-                )}
-            </div>
-
-            {/* immagine prodotto (se presente) */}
-            {hasImage && (
-                <div className="w-full flex-1 flex justify-center items-center overflow-hidden mt-1">
-                    <img
-                        className="max-h-24 object-contain"
-                        src={product.image!.highPic as string}
-                        alt={product.descrizioneArticolo || product.denominazioneUscita}
-                    />
-                </div>
+            className="w-full flex flex-col gap-2 bg-white dark:bg-neutral-900/60 dark:border dark:border-white/10 dark:shadow-xl shadow-sm h-full"
+        >
+            {lockInteractions && (
+                <div
+                    aria-hidden="true"
+                    style={{
+                        position: "absolute",
+                        inset: 0,
+                        zIndex: 10,
+                        pointerEvents: "auto",
+                    }}
+                    onClickCapture={(e) => e.stopPropagation()}
+                />
             )}
 
-            {/* prezzo promo primo scaglione */}
-            {hasFirstTierPrice && (
-                <div className="mt-2 pt-2 border-t border-neutral-200 dark:border-neutral-800 w-full flex justify-between items-center">
-                    <div className="flex flex-col">
-                        <div className="text-[11px] font-medium mb-0.5">
-                            Prezzo promo
+            {/* Header: immagine + codice, denominazione, descrizione + link Focelda*/}
+            <div className="flex items-start gap-2.5 mb-1">
+                <ProductImage product={product} variant="card" />
+
+                <div className="min-w-0 flex-1 flex flex-col gap-1.5">
+                    <div>
+                        {/* Riga 1: codice prodotto + link Focelda.*/}
+                        <div className="h-7 flex items-center justify-between gap-2">
+                            <span className="min-w-0 text-sm leading-4 font-semibold text-neutral-600 dark:text-neutral-400 truncate">
+                                Codice {product.productCode}
+                            </span>
+                            <a
+                                href={`https://www.focelda.com/vendita?cerca=${encodeURIComponent(
+                                    product.denominazioneUscita
+                                )}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="shrink-0 inline-flex"
+                            >
+                                <FDIconButton
+                                    icon={<WorldShareIcon size={17} />}
+                                    variant="outline"
+                                    size="small"
+                                    rounded="md"
+                                    ariaLabel="Vai al sito Focelda"
+                                    dataTooltipId="ListiniPromo-tooltip"
+                                    dataTooltipContent="Vai al sito Focelda"
+                                />
+                            </a>
                         </div>
-                        <div className="text-[13px] font-semibold text-emerald-700 dark:text-emerald-400">
-                            {formatPrice(product.firstTierPrice)}
+
+                        {/* Riga 2: denominazione di uscita */}
+                        <h4 className="text-sm font-semibold truncate" title={product.denominazioneUscita}>
+                            {product.denominazioneUscita}
+                        </h4>
+                    </div>
+                    {/* Riga 3: descrizione */}
+                    <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2 min-h-8">
+                        {product.descrizioneArticolo}
+                    </p>
+                </div>
+            </div>
+
+            {/* Disponibilità e quantità in arrivo */}
+            <div className="w-full min-h-9 flex items-center justify-between gap-2 text-xs text-neutral-600 dark:text-neutral-400">
+                <div className="flex flex-col items-start gap-0.5">
+                    <span>
+                        Disponibilità totale:{" "}
+                        <strong className="text-neutral-900 dark:text-neutral-100 tabular-nums">
+                            {availabilityTotal === null ? "-" : availabilityTotal.toLocaleString("it-IT")}
+                        </strong>
+                    </span>
+                    <span>
+                        Quantità in arrivo totale:{" "}
+                        <strong className="text-neutral-900 dark:text-neutral-100 tabular-nums">
+                            {incomingTotal === null ? "-" : incomingTotal.toLocaleString("it-IT")}
+                        </strong>
+                    </span>
+                </div>
+                <FDIconButton
+                    data-tour="listiniPromo-disp-magazzino"
+                    icon={<FiEyeIcon size={15} />}
+                    variant="outline"
+                    size="small"
+                    rounded="md"
+                    ariaLabel="Vedi disponibilità per magazzino"
+                    dataTooltipId="ListiniPromo-tooltip"
+                    dataTooltipContent="Vedi disponibilità per magazzino"
+                    disabled={!hasAvailabilityRows}
+                    onClick={() =>
+                        onOpenWarehouseDialog({
+                            mode: "availability",
+                            productCode: product.productCode,
+                            productDescription: product.descrizioneArticolo || product.denominazioneUscita,
+                            magazzini: product.disponibilitaMagazzini ?? [],
+                            listini: product.listini,
+                            showListiniSection: false,
+                            showAvailabilitySection: true,
+                        })
+                    }
+                />
+            </div>
+
+            {/* Blocco prezzi */}
+            <div
+                className={`mt-auto pt-2 border-t border-neutral-200 dark:border-neutral-800 w-full flex flex-col justify-between ${showPromoRow ? "h-[125px]" : "h-[105px]"}`}
+            >
+                {/* Riga 1: chip del listino +  pulsante "Vedi listini". */}
+                <div className="h-7 w-full flex items-center justify-between gap-2 pl-2 rounded-md bg-neutral-100 dark:bg-neutral-800">
+                    <div
+                        data-tooltip-id="ListiniPromo-tooltip"
+                        data-tooltip-content={`${product.codiceListino}${product.descrizioneListino ? ` - ${product.descrizioneListino}` : ""}`}
+                        className="min-w-0 flex items-center gap-1.5 text-[11px] leading-4"
+                    >
+                        <ListIcon size={12} className="shrink-0" />
+                        <span className="truncate">
+                            Listino {product.codiceListino}{product.descrizioneListino ? ` - ${product.descrizioneListino}` : ""}
+                        </span>
+                    </div>
+                    <FDIconButton
+                        data-tour="listiniPromo-prezzo-promo"
+                        icon={<FiEyeIcon size={15} />}
+                        variant="outline"
+                        size="small"
+                        rounded="md"
+                        ariaLabel="Vedi listini prodotto"
+                        dataTooltipId="ListiniPromo-tooltip"
+                        dataTooltipContent="Vedi listini prodotto"
+                        disabled={!hasPriceDetailRows}
+                        onClick={() =>
+                            onOpenWarehouseDialog({
+                                mode: "price",
+                                productCode: product.productCode,
+                                productDescription: product.descrizioneArticolo || product.denominazioneUscita,
+                                magazzini: [],
+                                listini: priceDetailRows,
+                                showListiniSection: true,
+                                showAvailabilitySection: false,
+                            })
+                        }
+                    />
+                </div>
+                {/* Riga 2: colonne prezzi (due con cliente selezionato, una senza). */}
+                <div
+                    className={`grid gap-1 h-14 pt-1 ${customerPriceRequested ? "grid-cols-2" : "grid-cols-1"}`}
+                >
+                    {customerPriceRequested && (
+                        <div className="min-w-0 flex flex-col justify-between">
+                            <span className="h-5 flex items-center text-[11px] font-bold text-neutral-600 dark:text-neutral-400">
+                                Prezzo cliente
+                            </span>
+
+                            <div className="h-8 flex items-center">
+                                {customerPrice != null ? (
+                                    <span
+                                        className={`truncate text-[14px] font-bold tabular-nums ${hasActivePromoPrice
+                                                ? "text-neutral-500 line-through decoration-1"
+                                                : "text-sky-800 dark:text-sky-200"
+                                            }`}
+                                    >
+                                        {formatPrice(customerPrice)}
+                                    </span>
+                                ) : (
+                                    <span className="text-sm font-semibold text-neutral-500">Non disponibile</span>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="min-w-0 flex flex-col justify-between">
+                        <span className="h-5 flex items-center text-[11px] font-bold text-neutral-600 dark:text-neutral-400">
+                            {rightColumnLabel}
+                        </span>
+
+                        <div className="h-8 flex items-center justify-between gap-1">
+                            <div className="min-w-0 flex items-baseline gap-1.5">
+                                {hasActivePromoPrice ? (
+                                    <>
+                                        {listinoPrice != null && (
+                                            <span className="min-w-0 truncate text-[12px] tabular-nums text-neutral-500 line-through decoration-1">
+                                                {formatPrice(listinoPrice)}
+                                            </span>
+                                        )}
+                                        <span className="shrink-0 text-[14px] font-bold tabular-nums text-red-600 dark:text-red-400">
+                                            {formatPrice(promoPrice)}
+                                        </span>
+                                    </>
+                                ) : listinoPrice != null ? (
+                                    <span className="truncate text-[14px] font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                                        {formatPrice(listinoPrice)}
+                                    </span>
+                                ) : (
+                                    <span className="text-sm font-semibold text-neutral-500">Non disponibile</span>
+                                )}
+                            </div>
                         </div>
                     </div>
-
-                    {/* link esterno al sito (ricerca per denominazione) */}
-                    <a
-                        href={`https://www.focelda.com/vendita?cerca=${product.denominazioneUscita}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex"
-                    >
-                        <FDButton
-                            variant="solid"
-                            color="primary"
-                            size="small"
-                            radius="md"
-                        >
-                            Vai a Focelda
-                        </FDButton>
-                    </a>
                 </div>
-            )}
+
+                {/* Riga 3: chip nome promo + scadenza. Solo in modalità WAREHOUSE. */}
+                {showPromoRow && (
+                    <div className="h-5 w-full">
+                        {hasActivePromoPrice && (
+                            <div className="h-5 w-full flex items-center justify-between gap-2 px-2 rounded-md bg-amber-200 text-amber-900 dark:bg-amber-300 dark:text-amber-950 text-[11px] font-semibold">
+                                <span
+                                    className="min-w-0 truncate"
+                                    data-tooltip-id="ListiniPromo-tooltip"
+                                    data-tooltip-content="Codice promo - Nome promo"
+                                >
+                                    {promoLabel}
+                                </span>
+
+                                <span className="shrink-0 flex items-center gap-1">
+                                    <ClockIcon size={11} />
+                                    <span
+                                        data-tooltip-id="ListiniPromo-tooltip"
+                                        data-tooltip-content={`Promo valida ${promoPeriod}`}
+                                    >
+                                        {formatDateIt(product.activePromoEndDate)}
+                                    </span>
+                                </span>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </div>
         </FDBox>
     );
 };

@@ -5,7 +5,7 @@
  * Garantisce sempre lo slash finale per concatenare gli endpoint in sicurezza.
  */
 export function getPurchasesApiBase(): string {
-    const base = import.meta.env.VITE_API_API_CUSTOMERSFIDO || "";
+    const base = import.meta.env.VITE_API_CUSTOMERSFIDO || "";
     return base.endsWith("/") ? base : `${base}/`;
 }
 

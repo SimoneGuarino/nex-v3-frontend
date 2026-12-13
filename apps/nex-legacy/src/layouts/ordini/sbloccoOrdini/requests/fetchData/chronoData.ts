@@ -5,7 +5,7 @@ import { UserState } from 'types/UserContext';
 
 interface SearchParam {
     stato?: any;
-    com?: string;
+    com?: object;
     dateRange?: {
         da: any;
         a: any;

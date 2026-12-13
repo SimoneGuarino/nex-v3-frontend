@@ -1,7 +1,8 @@
+// src/layouts/clienti/components/InfoPanel.tsx
 import React from "react";
+import { useMaterialUIController } from "context/index";
 import { NumberToEuro } from "utils/numberToEuro";
 import { FDBox } from "@nex/fd-ui";
-import { useNexTheme } from "@nex/theme-system";
 
 
 // ——————————————————————————————————————————————————————————
@@ -25,8 +26,8 @@ interface InfoPanelProps {
  * @returns
  */
 export const InfoPanel: React.FC<InfoPanelProps> = ({ data, extraTotalprops }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller] = useMaterialUIController() as any;
+    const { darkMode } = controller;
 
     /**
      * Genera le card dei totali (se ci sono righe).
@@ -64,7 +65,7 @@ export const InfoPanel: React.FC<InfoPanelProps> = ({ data, extraTotalprops }) =
     };
 
     return (
-        <FDBox radius="lg" pad="md">
+        <FDBox variant="gradient-simple" border={true} radius="lg" pad="md">
             <div className="flex justify-between items-center">
                 <span className="text-xl font-bold">Totale</span>
                 <div className="flex items-center gap-2">{GenereteTotals()}</div>

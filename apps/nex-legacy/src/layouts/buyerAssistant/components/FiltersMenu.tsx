@@ -2,7 +2,9 @@ import * as React from "react";
 import { useMemo, useCallback } from "react";
 
 // UI
-import { FDButton, FDSelect, type FDSelectOption, FDInput} from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
+import { FDSelect, type FDSelectOption } from "@nex/fd-ui";
+import { FDInput } from "@nex/fd-ui";
 
 // fetchdata
 import { NoPromoMysqlFilters } from "../fetchData/filters";
@@ -15,6 +17,8 @@ import { BrandDoc, BuyerAssistantFiltersProps } from "../types/types";
 
 // utils
 import { safeArray } from "../utils/utils";
+//icons
+import { IoSearch } from "react-icons/io5";
 
 
 // ——————————————————————————————————————————————————————————
@@ -37,6 +41,7 @@ export interface FiltersMenuProps {
     mysqlFiltersLoading: boolean;
     filters: BuyerAssistantFiltersProps;
     setFilters: React.Dispatch<React.SetStateAction<BuyerAssistantFiltersProps>>;
+    runSearch: () => void;
 }
 
 type FieldShellProps = {
@@ -191,6 +196,7 @@ export function FiltersMenu({
     mysqlFiltersLoading,
     filters = {},
     setFilters,
+    runSearch
 }: FiltersMenuProps) {
     const [userState] = useUserContext();
     const isAdminOrDev = ["admin", "dev"].includes(String(userState?.details?.ruolo || "").toLowerCase());
@@ -381,6 +387,11 @@ export function FiltersMenu({
         [handleChangeFilters]
     );
 
+    const handleSearch = () => {
+        runSearch();
+        onClose?.();
+    };
+
     // Config-driven: riduce righe nel render e rende più semplice mantenere i campi.
     const selectFieldConfigs = useMemo(
         () =>
@@ -525,6 +536,16 @@ export function FiltersMenu({
             <div className="w-full flex justify-end items-center gap-2">
                 <FDButton variant="outline" color="dark" size="small" radius="md" onClick={handleReset}>
                     Reset
+                </FDButton>
+                <FDButton
+                    radius="md"
+                    size="small"
+                    variant="solid"
+                    color="primary"
+                    rightIcon={IoSearch({})}
+                    onClick={handleSearch}
+                >
+                    Applica Filtri
                 </FDButton>
             </div>
         </div>

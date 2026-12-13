@@ -4,6 +4,9 @@ import TableSubObj from '../components/ui/TableSubObj';
 import MDTypography from 'components/MDTypography';
 import { Contract, DataOverviewProps, QuarterData, tabType, TabTypeProps } from '..';
 import { getFileIconData } from 'config/dist_avatars';
+import { FaFile, FaFileAlt, FaFileArchive, FaFileAudio, FaFileCode, FaFileExcel, FaFileImage, FaFilePdf, FaFilePowerpoint, FaFileVideo, FaFileWord } from 'react-icons/fa';
+
+const fileIcons = { FaFile, FaFileAlt, FaFileArchive, FaFileAudio, FaFileCode, FaFileExcel, FaFileImage, FaFilePdf, FaFilePowerpoint, FaFileVideo, FaFileWord };
 import { icon_add, icon_delete, icon_download, icon_edit, icon_file } from 'config/icons';
 import { NumberToEuro } from 'utils/numberToEuro';
 import ExpirationModal from './ExpirationModal';
@@ -11,13 +14,10 @@ import { useDragZone } from 'utils/useDragZone';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { UploadAPI } from '../fetchData/post/upload';
 import { User } from 'types/user';
-import { FDIconButton } from "@nex/fd-ui";
+import { FDIconButton } from '@nex/fd-ui';
 import { DeleteContractAPI } from '../fetchData/delete/deleteContract';
 import { DeleteTargetAPI } from '../fetchData/delete/deleteObjective';
 import QuarterStatsChart from './QuarterStatsChart';
-
-import * as FaIcons from "react-icons/fa";
-import type { IconType } from "react-icons";
 
 // Le chiavi dei quattro quarter
 type QuarterKey = keyof DataOverviewProps['quarters']; // "q1"|"q2"|"q3"|"q4"
@@ -54,8 +54,9 @@ const FilePreview: React.FC<FilePreviewProps> = memo(({ contract, quarterIndex, 
 
     // Ottieni i dati dell'icona in base al nome del file
     const { iconName, colorClass, label } = getFileIconData({ filename: contract.nome, type: contract.tipo });
-    const iconMap = FaIcons as Record<string, IconType>;
-    const RawIcon = iconMap[iconName] ?? FaIcons.FaFile;
+    const RawIcon = Object.prototype.hasOwnProperty.call(fileIcons, iconName)
+        ? fileIcons[iconName as keyof typeof fileIcons]
+        : FaFile;
     const sizeMB = contract.dimensione
         ? `${(contract.dimensione / (1024 * 1024)).toFixed(1)} MB`
         : "N/A";
@@ -202,7 +203,7 @@ const QuarterBox: React.FC<QuarterBoxProps> = memo(({
             {/* --- LISTA CONTRATTI --- */}
             <div className="overflow-y-auto overflow-x-hidden max-h-40 !space-y-2 !pr-1 h-full">
                 {contracts && Array.isArray(contracts) && contracts?.length > 0 ? (
-                    contracts.map((c: any) => <FilePreview key={c.id || c.name} contract={c} downloadFile={downloadFile} deleteContract={deleteContract} quarterIndex={i + 1} />)
+                    contracts.map((c: any) => <FilePreview key={c.id || c.name} contract={c} downloadFile={downloadFile} deleteContract={deleteContract} quarterIndex={i + 1}/>)
                 ) : (
                     <p className="text-center text-gray-500 text-sm font">Nessun contratto</p>
                 )}
@@ -247,7 +248,7 @@ interface OverviewProps {
  * @returns JSX Element - La rappresentazione della overview SWOT
  */
 const Overview: React.FC<OverviewProps> = ({
-    currentUser, data, tableData, tabActived, loadStatus, CheckAdminDev, backUpTableData,
+    currentUser, data, tableData, tabActived, loadStatus, CheckAdminDev, backUpTableData, 
     ChangeLoadStatus, setData, openObjectiveDialog, setTableData, CreateOverviewData
 }) => {
     const abortController = React.useRef<AbortController | null>(null);

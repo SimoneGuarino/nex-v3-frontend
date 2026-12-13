@@ -1,4 +1,5 @@
-import { FDBox, FDButton } from "@nex/fd-ui";
+import { FDBox } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
 
 import { IoSearch } from "react-icons/io5";
 

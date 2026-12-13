@@ -1,22 +1,12 @@
-// src/layouts/quotazioni/agents/fetchdata/kpis/topCustomer.ts
+// src/layouts/quotazioni/fetchdata/kpis/topCustomer.ts
 import { FetchData } from "examples/Fetch";
 import type { MutableRefObject } from "react";
 import type { UserState } from "types/UserContext";
+import { appendKpiCommonQuery, type KpiCommonQuery } from "./common";
 
 type AbortLike = MutableRefObject<AbortController | null> | AbortController;
 
-export interface KpiTopCustomerQuery {
-    // default nel BE: days=30
-    days?: number; // min 7 max 365
-
-    // oppure range
-    from?: string; // ISO
-    to?: string;   // ISO
-
-    // filtri admin/dev
-    agentId?: string;
-    buyerCode?: string;
-}
+export type KpiTopCustomerQuery = KpiCommonQuery;
 
 export interface KpiTopCustomerResponse {
     period: { label: string; from: string; to: string; prevFrom: string; prevTo: string };
@@ -33,6 +23,8 @@ export interface KpiTopCustomerResponse {
             previousQuotations: number;
             previousTotalValue: number;
             trendPct: number | null;
+            okQuotations: number;
+            previousOkQuotations: number;
         };
         topCustomers: Array<{
             code: string;
@@ -40,6 +32,7 @@ export interface KpiTopCustomerResponse {
             totalValue: number;
             maxValue: number;
             avgValue: number;
+            okQuotations: number;
         }>;
     };
 }
@@ -56,27 +49,11 @@ export interface GetKpiTopCustomerProps {
 const isObjectId = (v: unknown): v is string =>
     typeof v === "string" && /^[0-9a-fA-F]{24}$/.test(v.trim());
 
-const isISODate = (v: unknown): v is string =>
-    typeof v === "string" && !Number.isNaN(new Date(v).getTime());
-
-const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
-
 const buildUrl = (base: string, query?: KpiTopCustomerQuery) => {
     const url = new URL(`${base}quotations/kpis/top-customer`);
 
     if (!query) return url;
-
-    if (typeof query.days === "number" && Number.isFinite(query.days)) {
-        url.searchParams.set("days", String(clamp(Math.trunc(query.days), 7, 365)));
-    }
-
-    if (query.from && query.to && isISODate(query.from) && isISODate(query.to)) {
-        url.searchParams.set("from", query.from.trim());
-        url.searchParams.set("to", query.to.trim());
-    }
-
-    if (query.agentId && isObjectId(query.agentId)) url.searchParams.set("agentId", query.agentId.trim());
-    if (query.buyerCode && query.buyerCode.trim()) url.searchParams.set("buyerCode", query.buyerCode.trim());
+    appendKpiCommonQuery(url, query);
 
     return url;
 };
@@ -92,18 +69,8 @@ export async function getKpiTopCustomer({
     try {
         ChangeLoadStatus?.({ from: FROM, bool: true });
 
-        if (query?.agentId && !isObjectId(query.agentId)) {
-            HandleError("agentId non valido.");
-            return;
-        }
-
-        if ((query?.from || query?.to) && !(query?.from && query?.to && isISODate(query.from) && isISODate(query.to))) {
-            HandleError("range date non valido (from/to ISO richiesti).");
-            return;
-        }
-
-        if (typeof query?.days === "number" && (!Number.isFinite(query.days) || query.days <= 0)) {
-            HandleError("days non valido.");
+        if (query?.agenteId && !isObjectId(query.agenteId)) {
+            HandleError("agenteId non valido.");
             return;
         }
 

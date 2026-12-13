@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import { useUserContext } from "context/UserContext";
-import { CheckAdminPermissions } from "utils/checkAdminPermissions";
 import { GeneralError } from "components/NoData/generalError";
 import ErrorIMG from "assets/images/5203299_trasparent.webp";
 
@@ -13,14 +12,13 @@ import { Tooltip } from "react-tooltip";
 import { exportAnagraficaCSV } from "./fetchData/anagrafica/exportCSV";
 import { exportBackordersCSV } from "./fetchData/backorders/exportCSV";
 import { exportFidoCSV } from "./fetchData/fido/exportCSV";
-import { exportReportAltriProblemiCSV } from "./fetchData/reportProfilazione/altriProblemi/exportCSV";
-import { exportReportDiffEconomicaCSV } from "./fetchData/reportProfilazione/diffEconomica/exportCSV";
 import { exportReportNoteClientiCSV } from "./fetchData/reportProfilazione/noteClienti/exportCSV";
-import { exportReportRichCambioAgenteCSV } from "./fetchData/reportProfilazione/richCambioAgente/exportCSV";
 import { ChangeLoadStatusArgs, LoadStatus } from "./types/load";
 import { useSectionTour } from "tour/useSectionTour";
 import { useTour } from "tour/TourProvider";
 import { Role } from "tour/types";
+import { CAPS } from "authz/caps";
+import { useAuthz } from "authz/useAuthz";
 
 
 // ——————————————————————————————————————————————————————————
@@ -36,6 +34,12 @@ type ViewHostProps = {
         customer: { codice: string; denominazione?: string }
     ) => void;
     loadStatus: LoadStatus; ChangeLoadStatus: ({ from, bool }: ChangeLoadStatusArgs) => void;
+    customerOptionsMenuOpen: boolean;
+    setCustomerOptionsMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
+    canManageExternalAssignments: boolean;
+    externalAssignmentModeActive: boolean;
+    onExternalAssignmentModeChange: (active: boolean) => void;
+    onAnagraficaExportSortChange: (sort: { sortField?: string; sortDirection?: "asc" | "desc" }) => void;
 };
 
 
@@ -69,7 +73,7 @@ const buildCommonBodyFromFilters = (c: CommonFilters) => {
         clientelaRif: c.clientelaRif,
     };
 
-    if (c.agentCode) body.ccom = c.agentCode;
+    if (c.agentCodes?.length) body.agentCodes = c.agentCodes;
 
     // cliente singolo selezionato
     //if (c.customerSelected?.codice) body.ccli = c.customerSelected.codice;
@@ -77,7 +81,9 @@ const buildCommonBodyFromFilters = (c: CommonFilters) => {
     // filtro “lista clienti” (cst=1 + array ccli)
     if (c.clientFilterCodes?.length) {
         body.cst = 1;
-        body.ccli = c.clientFilterCodes.map((codice) => ({ codice }));
+        body.ccli = c.clientFilterCodes.map((customer) => ({
+            codice: customer.codiceCliente,
+        }));
     }
 
     return body;
@@ -101,6 +107,12 @@ const ViewHost: React.FC<ViewHostProps> = React.memo(
         setCustomerOptions,
         onNavigateToCustomerView,
         loadStatus, ChangeLoadStatus,
+        customerOptionsMenuOpen,
+        setCustomerOptionsMenuOpen,
+        canManageExternalAssignments,
+        externalAssignmentModeActive,
+        onExternalAssignmentModeChange,
+        onAnagraficaExportSortChange,
     }) => {
         const { Component } = def as any;
 
@@ -111,6 +123,12 @@ const ViewHost: React.FC<ViewHostProps> = React.memo(
                 onNavigateToCustomerView={onNavigateToCustomerView}
                 setCustomerOptions={setCustomerOptions}
                 loadStatus={loadStatus} ChangeLoadStatus={ChangeLoadStatus}
+                customerOptionsMenuOpen={customerOptionsMenuOpen}
+                setCustomerOptionsMenuOpen={setCustomerOptionsMenuOpen}
+                canManageExternalAssignments={canManageExternalAssignments}
+                externalAssignmentModeActive={externalAssignmentModeActive}
+                onExternalAssignmentModeChange={onExternalAssignmentModeChange}
+                onAnagraficaExportSortChange={onAnagraficaExportSortChange}
             />
         );
     }
@@ -131,6 +149,10 @@ const ViewHost: React.FC<ViewHostProps> = React.memo(
  */
 const CustomersSituation: React.FC = () => {
     const [userContext] = useUserContext(); //contesto utente loggato
+    const { hasCap, isReady: authzReady } = useAuthz();
+    const canManageExternalAssignments = authzReady
+        && hasCap(CAPS.CUSTOMER_PROFILE_EXTERNAL_ASSIGNMENT_MANAGE_ALL);
+    const [externalAssignmentModeActive, setExternalAssignmentModeActive] = React.useState(false);
 
     // tab corrente
     const [view, setView] = React.useState<ViewId>("anagrafica"); //view attiva (id)
@@ -138,6 +160,8 @@ const CustomersSituation: React.FC = () => {
     /** filtri condivisi (UI) */
     const [common, setCommon] = React.useState<CommonFilters>({
         companySelected: 0,
+        agentIds: [],
+        agentCodes: [],
         clientFilterCodes: [],
     }); //filtri comuni tra tutte le view
     // per-view extra filters payload (UI/grezzo)
@@ -191,23 +215,23 @@ const CustomersSituation: React.FC = () => {
     // ref per l'AbortController dell'export file
     const exportAbortRef = React.useRef<AbortController | null>(null); //abort export CSV
 
-    // report menu e filter menu state (controllati dal parent per il tour)
-    const [reportOpen, setReportOpen] = React.useState<boolean>(false);
+    // filter menu state (controllato dal parent per il tour)
     const [filtersOpen, setFiltersOpen] = useState(false); //apertura menu filtri
+    const [customerOptionsMenuOpen, setCustomerOptionsMenuOpen] = React.useState(false); //apertura menu shortcut cliente
     const { isOpen, activeKeys } = useTour();
     const isClientiTourOpen = isOpen && !!activeKeys?.includes("clienti");
 
-    // permessi (calcolati sempre, poi decidi cosa mostrare)
-    const isAdmin = Boolean(
-        userContext?.details &&
-        CheckAdminPermissions({
-            userRole: userContext.details.ruolo,
-            permissions: userContext.details.permissions,
-            panelToCheck: "situazione_fidi",
-            where: 0,
-            rolesToCheck: [0, 1],
-        })
-    ); //true se l’utente può vedere/operare su funzioni admin
+    // Scope di ricerca governato dalle capability effettive della view.
+    const customerScopeByView: Partial<Record<ViewId, string>> = {
+        anagrafica: CAPS.LEGACY_CUSTOMERS_READ_ALL,
+        fido: CAPS.LEGACY_CUSTOMERS_FIDO_READ_ALL,
+        backorders: CAPS.LEGACY_CUSTOMERS_ORDERS_READ_ALL,
+    };
+    const viewScopeCap = customerScopeByView[view];
+    const canSelectAgents = Boolean(authzReady && (
+        (viewScopeCap && hasCap(viewScopeCap)) ||
+        (view === "anagrafica" && hasCap(CAPS.CUSTOMER_ANAGRAFICA_READ_ALL))
+    ));
 
     const currentDef = viewsRegistry.find((v) => v.id === view)! as ViewDefinition<any>; //definizione view corrente (registry)
 
@@ -220,6 +244,7 @@ const CustomersSituation: React.FC = () => {
     const handleChangeView = React.useCallback(
         (nextView: ViewId) => {
             if (isClientiTourOpen && nextView === view) return; //durante il toursystem clienti evita il remount della view quando si clicca la tab già attiva, per impedire remount e perdere focus/selector dello step.
+            if (nextView !== "anagrafica") setExternalAssignmentModeActive(false);
             setView(nextView);
 
             const extraForView = extraByView[nextView];
@@ -265,7 +290,11 @@ const CustomersSituation: React.FC = () => {
      * Click su "Scarica CSV":
      * usa filtri UI correnti (common + extra) e chiama la fetch di export corretta per view.
      */
-    const handleExport = React.useCallback(() => {
+    const anagraficaExportSort = React.useRef<{ sortField?: string; sortDirection?: "asc" | "desc" }>({});
+    const onAnagraficaExportSortChange = React.useCallback((sort: { sortField?: string; sortDirection?: "asc" | "desc" }) => {
+        anagraficaExportSort.current = sort;
+    }, []);
+    const handleExport = React.useCallback((kind: "table" | "profiling" = "table") => {
         if (!userContext) return;
         ChangeLoadStatus({ from: "export_data", bool: true });
 
@@ -273,7 +302,8 @@ const CustomersSituation: React.FC = () => {
         const extraAll = extraByViewRef.current;
         const fidoSearch = fidoTypesRef.current;
 
-        const commonBody = buildCommonBodyFromFilters(c); //payload base parseCommonFilters
+        const commonBody = buildCommonBodyFromFilters(kind === "profiling" && view === "anagrafica" ? searchParams.common : c);
+        if (kind === "profiling" && view === "anagrafica") Object.assign(commonBody, anagraficaExportSort.current);
 
         switch (view) {
             case "anagrafica":
@@ -281,9 +311,10 @@ const CustomersSituation: React.FC = () => {
                     userContext,
                     abortController: exportAbortRef,
                     body: commonBody,
+                    kind,
                     ChangeLoadStatus,
                     setErr: () => { },
-                });
+                }).catch(() => { /* export helper already notifies the user */ });
                 break;
 
             case "backorders":
@@ -297,17 +328,27 @@ const CustomersSituation: React.FC = () => {
                 break;
 
             case "fido":
-                // Fido: parseFidoFilters → CommonFilters + extra (searchType) + tp/val
+                // Fido: usa lo stesso contratto della lista: { tp: { val, flt? } }.
+                // Evita il vecchio payload piatto tp/val, non interpretato da parseFidoFilters.
                 const body: any = {
                     ...commonBody,
                 };
 
-                if (typeof fidoSearch?.tp === "number") body.tp = fidoSearch.tp;
-                if (fidoSearch?.val != null && fidoSearch.val !== "") body.val = fidoSearch.val;
+                if (typeof fidoSearch?.tp === "number" && fidoSearch.tp !== 0) {
+                    body.tp = { val: fidoSearch.tp };
+                    if (
+                        (fidoSearch.tp === 2 || fidoSearch.tp === 3) &&
+                        fidoSearch.val != null &&
+                        fidoSearch.val !== ""
+                    ) {
+                        body.tp.flt = fidoSearch.val;
+                    }
+                }
 
                 const extraFido = extraAll["fido"];
                 if (extraFido && typeof extraFido === "object") {
-                    Object.assign(body, extraFido);
+                    const { searchType: _searchType, ...restExtraFido } = extraFido as any;
+                    Object.assign(body, restExtraFido);
                 }
 
                 exportFidoCSV({
@@ -320,25 +361,7 @@ const CustomersSituation: React.FC = () => {
                 break;
 
             // Report Profilazione – tutti parseCommonFilters
-            case "reportAltriProblemi":
-                exportReportAltriProblemiCSV({
-                    userContext,
-                    abortController: exportAbortRef,
-                    body: commonBody,
-                    ChangeLoadStatus,
-                    setErr: () => { },
-                });
-                break;
 
-            case "reportDiffEconomica":
-                exportReportDiffEconomicaCSV({
-                    userContext,
-                    abortController: exportAbortRef,
-                    body: commonBody,
-                    ChangeLoadStatus,
-                    setErr: () => { },
-                });
-                break;
 
             case "reportNoteClienti":
                 exportReportNoteClientiCSV({
@@ -350,21 +373,12 @@ const CustomersSituation: React.FC = () => {
                 });
                 break;
 
-            case "reportCambioAgente":
-                exportReportRichCambioAgenteCSV({
-                    userContext,
-                    abortController: exportAbortRef,
-                    body: commonBody,
-                    ChangeLoadStatus,
-                    setErr: () => { },
-                });
-                break;
 
             default:
                 console.warn(`Export CSV non ancora implementato per la view "${view}"`);
                 break;
         }
-    }, [view, userContext]);
+    }, [view, userContext, searchParams.common]);
 
     /**
      * Navigazione cross-view su cliente:
@@ -415,6 +429,7 @@ const CustomersSituation: React.FC = () => {
             };
 
             // aggiorno stati UI
+            setExternalAssignmentModeActive(false);
             setCommon(nextCommon);
             setView(targetView);
             setExtraByView((prev) => ({
@@ -437,8 +452,6 @@ const CustomersSituation: React.FC = () => {
     ) : (
         <div className="h-full flex flex-col gap-2">
             <Topbar
-                reportOpen={reportOpen}
-                setReportOpen={setReportOpen}
                 filtersOpen={filtersOpen}
                 setFiltersOpen={setFiltersOpen}
                 tabs={viewsRegistry.map((v) => ({ id: v.id, label: v.label }))}
@@ -450,19 +463,29 @@ const CustomersSituation: React.FC = () => {
                 setFidoTypes={setFidoTypes}
                 onSearch={handleSearch}
                 onExport={handleExport}
-                isAdmin={isAdmin}
+                isAdmin={canSelectAgents}
                 userContext={userContext}
                 customerOptions={customerOptions} setCustomerOptions={setCustomerOptions}
                 loadStatus={loadStatus} ChangeLoadStatus={ChangeLoadStatus}
+                canManageExternalAssignments={canManageExternalAssignments}
+                externalAssignmentModeActive={externalAssignmentModeActive}
+                onExternalAssignmentModeChange={setExternalAssignmentModeActive}
             />
 
             <ViewHost
+                key={view}
                 def={currentDef}
                 userContext={userContext}
                 params={searchParams}
                 setCustomerOptions={setCustomerOptions}
                 onNavigateToCustomerView={jumpToViewForCustomer}
                 loadStatus={loadStatus} ChangeLoadStatus={ChangeLoadStatus}
+                customerOptionsMenuOpen={customerOptionsMenuOpen}
+                setCustomerOptionsMenuOpen={setCustomerOptionsMenuOpen}
+                canManageExternalAssignments={canManageExternalAssignments}
+                externalAssignmentModeActive={externalAssignmentModeActive}
+                onExternalAssignmentModeChange={setExternalAssignmentModeActive}
+                onAnagraficaExportSortChange={onAnagraficaExportSortChange}
             />
         </div>
     );
@@ -470,8 +493,8 @@ const CustomersSituation: React.FC = () => {
     //tour-system
     const role = (userContext?.details?.ruolo as Role) ?? "Tester";
     const isAuthorized = role === "Admin" || role === "Dev";
-    const resetFiltersStep = isAuthorized ? 12 : 11;
-    const closeFiltersStep = isAuthorized ? 13 : 12;
+    const resetFiltersStep = isAuthorized ? 20 : 19;
+    const closeFiltersStep = isAuthorized ? 21 : 20;
 
 
     const tour = useSectionTour({
@@ -483,12 +506,13 @@ const CustomersSituation: React.FC = () => {
         },
         keys: 'clienti',
         actions: {
-            5: () => setReportOpen(false),
-            6: () => setReportOpen(true),
-            7: () => setReportOpen(false),
-            8: () => { setFiltersOpen(false) },
-            9: () => { setFiltersOpen(true) },
-            10: () => { setFiltersOpen(true) },
+            4: () => { setCustomerOptionsMenuOpen(false) },
+            5: () => { setCustomerOptionsMenuOpen(true) },
+            15: () => { setCustomerOptionsMenuOpen(false) },
+            16: () => { setFiltersOpen(false) },
+            17: () => { setFiltersOpen(true) },
+            18: () => { setFiltersOpen(true) },
+            19: () => { setFiltersOpen(true) },
             [resetFiltersStep]: () => setFiltersOpen(true),
             [closeFiltersStep]: () => setFiltersOpen(false),
         }

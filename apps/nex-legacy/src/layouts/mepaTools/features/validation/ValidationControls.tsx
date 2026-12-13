@@ -1,6 +1,12 @@
-import React from "react";
 import { InfoMini } from "../../components/shared/InfoMini";
 import { severityClass } from "../../utils/status";
+import { FDIconButton } from "@nex/fd-ui";
+import * as FaIcons from "react-icons/ai";
+
+const AiOutlineLike = FaIcons.AiOutlineLike as React.FC<{ className?: string }>;
+const AiFillLike = FaIcons.AiFillLike as React.FC<{ className?: string }>;
+const AiOutlineDislike = FaIcons.AiOutlineDislike as React.FC<{ className?: string }>;
+const AiFillDislike = FaIcons.AiFillDislike as React.FC<{ className?: string }>;
 
 /**
  * Compact validation card for a single AI-generated criticality.
@@ -10,12 +16,12 @@ import { severityClass } from "../../utils/status";
  * fields it needs for display and delegates governance decisions to the parent
  * through `onValidate`.
  */
-export function CriticalityCard({ item, targetId, onValidate }: { item: any; targetId?: string; onValidate?: (params: any) => void }) {
+export function CriticalityCard({ _key, item, targetId, onValidate }: { _key: string; item: any; targetId?: string; onValidate?: (params: any) => void }) {
     const severity = String(item?.severity ?? item?.priority ?? "MEDIUM").toUpperCase();
     const id = targetId ?? String(item?.id ?? item?.key ?? item?.title ?? "criticality");
 
     return (
-        <div className="mb-2 rounded-2xl border border-slate-100 p-3 text-sm dark:border-neutral-800">
+        <div key={_key} className="mb-2 rounded-2xl border border-slate-100 p-3 text-sm dark:border-neutral-800">
             <div className="flex items-start justify-between gap-3">
                 <p className="font-semibold">{item?.title ?? "Criticità"}</p>
                 <span className={`rounded-full px-2 py-1 text-xs font-semibold ring-1 ${severityClass(severity)}`}>{severity}</span>
@@ -33,12 +39,12 @@ export function CriticalityCard({ item, targetId, onValidate }: { item: any; tar
  * Suggested actions are not automatically applied: the card exposes validate,
  * review and reject decisions so human-in-the-loop governance remains explicit.
  */
-export function ActionCard({ item, targetId, onValidate }: { item: any; targetId?: string; onValidate?: (params: any) => void }) {
+export function ActionCard({ _key, item, targetId, onValidate }: { _key: string; item: any; targetId?: string; onValidate?: (params: any) => void }) {
     const priority = String(item?.priority ?? "MEDIUM").toUpperCase();
     const id = targetId ?? String(item?.id ?? item?.key ?? item?.title ?? "action");
 
     return (
-        <div className="mb-2 rounded-2xl border border-slate-100 p-3 text-sm dark:border-neutral-800">
+        <div key={_key} className="mb-2 rounded-2xl border border-slate-100 p-3 text-sm dark:border-neutral-800">
             <div className="flex items-start justify-between gap-3">
                 <p className="font-semibold">{item?.title ?? "Azione suggerita"}</p>
                 <span className={`rounded-full px-2 py-1 text-xs font-semibold ring-1 ${severityClass(priority)}`}>{priority}</span>
@@ -93,12 +99,27 @@ export function ValidationStatusBadge({ value }: { value?: string }) {
 export function ValidationActions({ status, targetType, targetId, sectionKey, onValidate }: { status?: string; targetType: string; targetId: string; sectionKey?: string | null; onValidate?: (params: any) => void }) {
     if (!onValidate) return null;
     const normalized = String(status ?? "AI_PROPOSED").toUpperCase();
+    const isValidated = normalized === "VALIDATED";
+    const isRejected = normalized === "REJECTED";
 
     return (
-        <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" disabled={normalized === "VALIDATED"} onClick={() => onValidate({ targetType, targetId, sectionKey, decision: "VALIDATED" })} className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40">Valida</button>
-            <button type="button" onClick={() => onValidate({ targetType, targetId, sectionKey, decision: "NEEDS_REVIEW" })} className="rounded-xl border border-amber-200 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:border-amber-900 dark:text-amber-200">Da revisionare</button>
-            <button type="button" onClick={() => onValidate({ targetType, targetId, sectionKey, decision: "REJECTED" })} className="rounded-xl border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 dark:border-red-900 dark:text-red-200">Rigetta</button>
+        <div className="mt-3 flex flex-wrap">
+            <FDIconButton
+                variant="text"
+                dataTooltipId='general-mepa-ai-tooltip'
+                dataTooltipContent={`Risposta giusta`}
+                className={isValidated ? "!bg-gray-100 dark:!bg-neutral-800" : ""}
+                icon={isValidated ? <AiFillLike className="text-gray-500" /> : <AiOutlineLike className="text-gray-500" />}
+                onClick={() => onValidate({ targetType, targetId, sectionKey, decision: isValidated ? "NEEDS_REVIEW" : "VALIDATED" })}
+            />
+            <FDIconButton
+                variant="text"
+                dataTooltipId='general-mepa-ai-tooltip'
+                dataTooltipContent={`Risposta sbagliata`}
+                className={isRejected ? "!bg-gray-100 dark:!bg-neutral-800" : ""}
+                icon={isRejected ? <AiFillDislike className="text-gray-500" /> : <AiOutlineDislike className="text-gray-500" />}
+                onClick={() => onValidate({ targetType, targetId, sectionKey, decision: isRejected ? "NEEDS_REVIEW" : "REJECTED" })}
+            />
         </div>
     );
 }

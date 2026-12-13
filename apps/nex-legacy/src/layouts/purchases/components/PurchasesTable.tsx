@@ -1,4 +1,5 @@
 import React from "react";
+import { FDIconButton } from "@nex/fd-ui";
 import { TableVirtualized } from "components/Virtualized/table";
 import { LuFileText } from "react-icons/lu";
 import type {
@@ -7,7 +8,6 @@ import type {
     PurchasesSortDirection,
     PurchasesSortField,
 } from "../types";
-import { FDIconButton } from "@nex/fd-ui";
 
 const PdfIcon = LuFileText as React.FC<{ size?: number; className?: string }>;
 
@@ -72,14 +72,14 @@ export default function PurchasesTable(props: PurchasesTableProps) {
                     row?.invoice?.available ? (
                         <div className="w-full h-full flex items-center justify-center">
                             <FDIconButton
-                                icon={<PdfIcon />}
                                 size="small"
+                                icon={<PdfIcon />}
                                 onClick={(e: React.MouseEvent) => {
                                     e.stopPropagation();
                                     onOpenInvoice(row);
                                 }}
-                                data-tooltip-id="purchases-tooltip"
-                                data-tooltip-content="Apri PDF fattura"
+                                dataTooltipId="purchases-tooltip"
+                                dataTooltipContent="Apri PDF fattura"
                             />
                         </div>
                     ) : (
@@ -95,14 +95,14 @@ export default function PurchasesTable(props: PurchasesTableProps) {
                     row?.deliveryNote?.available ? (
                         <div className="w-full h-full flex items-center justify-center">
                             <FDIconButton
-                                icon={<PdfIcon />}
                                 size="small"
+                                icon={<PdfIcon />}
                                 onClick={(e: React.MouseEvent) => {
                                     e.stopPropagation();
                                     onOpenDeliveryNote(row);
                                 }}
-                                data-tooltip-id="purchases-tooltip"
-                                data-tooltip-content="Apri PDF bolla"
+                                dataTooltipId="purchases-tooltip"
+                                dataTooltipContent="Apri PDF bolla"
                             />
                         </div>
                     ) : (

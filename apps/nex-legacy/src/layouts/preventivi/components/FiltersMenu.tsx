@@ -1,6 +1,8 @@
 import React from "react";
-import { FDButton, FDInput, FDSelect, ContextMenu } from "@nex/fd-ui";
-
+import { FDButton } from "@nex/fd-ui";
+import { FDInput } from "@nex/fd-ui";
+import { FDSelect } from "@nex/fd-ui";
+import { ContextMenu } from "@nex/fd-ui";
 
 type FiltersMenuProps = {
     open: boolean;

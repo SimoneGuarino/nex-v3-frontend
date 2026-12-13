@@ -3,15 +3,16 @@ import { Tag } from 'components/Tag/Tag';
 import { NumberToEuro } from 'utils/numberToEuro';
 import { statusList, StatusToColor } from '../../../statusToColor';
 import { MainTheme } from 'assets/settingsTheme';
+import { useMaterialUIController } from 'context/index';
 import { ConvertToItalianDate } from 'utils/italianDate';
 import { useGeneralDataContext } from 'context/GeneralDataContext';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { DivideName } from 'utils/divideName';
+import { FDIconButton } from '@nex/fd-ui';
 import { icon_forum, icon_note } from 'config/icons';
 import { useTour } from "tour/TourProvider";
+import { FDButton } from '@nex/fd-ui';
 import { FDBox } from '@nex/fd-ui';
-import { useNexTheme } from '@nex/theme-system';
-import { FDIconButton } from "@nex/fd-ui";
 
 // ——————————————————————————————————————————————————————————
 // INTERFACES
@@ -104,8 +105,8 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
         }
     };
 
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
 
@@ -216,9 +217,7 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
                     {icon_note({ width: 25, height: 25, color: `${darkMode ? palette.grey[700] : palette.grey[500]}` })}</span>
             }
 
-            {/**
-             * NEXV3 - DA CONTROLLARE PRIMA DI MESSA IN PRODUZIONE
-             * BUTTONS */}
+            {/**BUTTONS */}
             <FDIconButton
                 data-tour="sblocco-chat"
                 className='h-fit'
@@ -236,6 +235,12 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
                 disabled={chatDisabled}                  // se FDIconButton lo supporta
                 aria-disabled={chatDisabled}             // fallback a11y
                 tabIndex={chatDisabled ? -1 : 0}         // evita focus durante il lock
+                style={{
+                    pointerEvents: chatDisabled ? 'none' : 'auto', // blocca hover/click anche se disabled non è supportato
+                    opacity: chatDisabled ? 0.5 : 1,               // feedback visivo
+                }}
+                variant="text"
+                ariaLabel="Apri chat"
                 data-tooltip-id='general-confg-suppliers-tooltip'
                 data-tooltip-content={chatDisabled
                     ? 'Azione disabilitata durante il tour'

@@ -1,10 +1,7 @@
 import { useContext, useState } from "react";
 import { motion } from "framer-motion";
-import { v4 as uuidv4 } from "uuid"; // npm install uuid
-
+import { v4 as uuidv4 } from "uuid";
 import { FDIconButton } from "@nex/fd-ui";
-
-//icons
 import * as FaIcons from "react-icons/fa";
 import { LuAudioLines } from "react-icons/lu";
 import { CiMicrophoneOn } from "react-icons/ci";
@@ -12,38 +9,35 @@ import { IoCloseSharp, IoStop } from "react-icons/io5";
 import { AIContext, Conversation, Message } from "context/AIContext";
 
 const FaPaperPlane = FaIcons.FaPaperPlane as React.FC<{ className?: string }>;
-const FaCube = FaIcons.FaCube as React.FC<{ className?: string }>;
 const AudioIcons = LuAudioLines as React.FC<{ className?: string }>;
 const MicrophoneIcon = CiMicrophoneOn as React.FC<{ size?: number }>;
 const CloseIcon = IoCloseSharp as React.FC<{ size?: number }>;
 const IoStopIcon = IoStop as React.FC<{ className?: string }>;
 
-
 interface PromptInputProps {
-    loadStatus: { [key: string]: boolean }; // Aggiunto per gestire lo stato di caricamento
-    talkMode: boolean; // Aggiunto per gestire la modalità di conversazione vocale
-    abortController: React.MutableRefObject<AbortController | null>; // Aggiunto per gestire l'abort del fetch
+    loadStatus: { [key: string]: boolean };
+    talkMode: boolean;
+    abortController?: React.MutableRefObject<AbortController | null>;
     onSend: ({ input }: { input: string }) => void;
+    onAbort?: () => void;
     ChangeLoadStatus: ({ from, bool }: { from: string; bool: boolean }) => void;
-    HandleChangeTalkMode?: () => void; // Aggiunto per gestire la modalità di conversazione vocale
-    embedded?: boolean; // Se true, ancora l'input dentro un pannello pagina invece che al viewport
+    HandleChangeTalkMode?: () => void;
+    embedded?: boolean;
 }
-/**
- * PromptInput componente che gestisce l'input dell'utente per inviare messaggi all'AI.
- * @param { [key: string]: boolean } loadStatus - Stato di caricamento dei messaggi.
- * @param { boolean } talkMode - Modalità di conversazione vocale.
- * @param { React.MutableRefObject<AbortController | null> } abortController - Riferimento per gestire l'abort del fetch.
- * @param { function } onSend - Funzione per inviare il messaggio.
- * @param { function } ChangeLoadStatus - Funzione per cambiare lo stato di caricamento.
- * @param { function } HandleChangeTalkMode - Funzione per gestire la modalità di conversazione vocale.
- * @returns { JSX.Element } - Il componente di input per l'utente.
- */
-const PromptInput: React.FC<PromptInputProps> = ({ loadStatus, talkMode, abortController, onSend, ChangeLoadStatus, HandleChangeTalkMode, embedded = false }) => {
-    const { conversation, setConversation, setHistory } = useContext(AIContext);
 
+const PromptInput: React.FC<PromptInputProps> = ({
+    loadStatus,
+    talkMode,
+    abortController,
+    onSend,
+    onAbort,
+    ChangeLoadStatus,
+    HandleChangeTalkMode,
+    embedded = false,
+}) => {
+    const { conversation, setConversation, setHistory } = useContext(AIContext);
     const [input, setInput] = useState("");
 
-    // Funzione di invio al click del bottone
     const handleSend = () => {
         if (!input.trim() || loadStatus.ai_message) return;
         ChangeLoadStatus({ from: "ai_message", bool: true });
@@ -51,46 +45,50 @@ const PromptInput: React.FC<PromptInputProps> = ({ loadStatus, talkMode, abortCo
         setInput("");
     };
 
-    // Funzione per fermare l'AI in caso di richiesta lunga
-    // Reset dell'abort controller per evitare conflitti
-    // e invio di un messaggio di errore se l'AI viene fermata
-    const StopMessage = () => {
-        if (!conversation || !abortController.current || !loadStatus.ai_message) return; // Se non c'è una conversazione, non fare nulla
-        // Crea un messaggio di errore per l'AI
-        const aiMessage: Message = { type: "ai", content: "", createdAt: Date.now(), _id: uuidv4(), isError: true };
+    const stopMessage = () => {
+        if (!loadStatus.ai_message) return;
 
-        if (abortController.current) {
-            abortController.current.abort(); // Ferma la richiesta in corso
-            abortController.current = null; // Reset dell'abort controller
+        if (onAbort) {
+            onAbort();
+            ChangeLoadStatus({ from: "ai_message", bool: false });
+            return;
         }
-        // Aggiungi un messaggio di errore all'AI
-        setConversation((prev: Conversation | null) => {
-            if (prev) {
-                return { ...prev, messages: [...prev.messages, aiMessage] };
-            };
-            return prev;
-        });
-        // Aggiungi il messaggio di errore alla cronologia
-        // per mantenere la consistenza della conversazione
-        setHistory((prev: Conversation[]) => {
-            return prev.map((conv) => {
-                if (conversation && conv.id === conversation.id) {
-                    return { ...conv, messages: [...conv.messages, aiMessage] };
-                }
-                return conv;
-            });
-        });
-        // Cambia lo stato di caricamento per l'AI
-        ChangeLoadStatus({ from: "ai_message", bool: false });
-    }
 
-    // Funzione di invio al click di invio sulla tastiera
+        if (!conversation || !abortController?.current) return;
+
+        const aiMessage: Message = {
+            type: "ai",
+            content: "",
+            createdAt: Date.now(),
+            _id: uuidv4(),
+            isError: true,
+        };
+
+        abortController.current.abort();
+        abortController.current = null;
+
+        setConversation((prev: Conversation | null) => {
+            if (!prev) return prev;
+            return { ...prev, messages: [...prev.messages, aiMessage] };
+        });
+
+        setHistory((prev: Conversation[]) =>
+            prev.map((conv) =>
+                conversation && conv.id === conversation.id
+                    ? { ...conv, messages: [...conv.messages, aiMessage] }
+                    : conv,
+            ),
+        );
+
+        ChangeLoadStatus({ from: "ai_message", bool: false });
+    };
+
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (loadStatus.ai_message) return; // Se è in caricamento, non inviare
+        if (loadStatus.ai_message) return;
         if (e.key === "Enter") {
             e.preventDefault();
             handleSend();
-        };
+        }
     };
 
     return (
@@ -98,56 +96,61 @@ const PromptInput: React.FC<PromptInputProps> = ({ loadStatus, talkMode, abortCo
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.6 }}
-            className={`${embedded ? "absolute bottom-4 left-0 right-0" : "fixed bottom-4"} flex flex-col justify-center z-10 px-4 sm:px-8 dark:text-white text-black items-center w-[-webkit-fill-available]`}>
-            {!talkMode ?
-                <div
-                    className="bg-white/10 backdrop-blur-md rounded-2xl px-4 py-3 flex items-center shadow-lg w-full max-w-3xl relative border border-gray-200 dark:border-neutral-600">
+            className={`${embedded ? "absolute bottom-4 left-0 right-0" : "fixed bottom-4"} flex w-[-webkit-fill-available] flex-col items-center justify-center px-4 text-black sm:px-8 dark:text-white`}
+        >
+            {!talkMode ? (
+                <div className="relative flex w-full max-w-3xl items-center rounded-2xl border border-gray-200 bg-white/10 px-4 py-3 shadow-lg backdrop-blur-md dark:border-neutral-600">
                     <input
                         type="text"
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={handleKeyDown}
-                        className="bg-transparent text-black/80 dark:text-white flex-grow outline-none placeholder:text-neutral-300/70 text-sm sm:text-base py-2"
+                        className="flex-grow bg-transparent py-2 text-sm text-black/80 outline-none placeholder:text-neutral-300/70 sm:text-base dark:text-white"
                         placeholder="Scrivi un messaggio..."
                     />
                     <FDIconButton
                         variant="text"
-                        dataTooltipId='general-ai-tooltip'
-                        dataTooltipContent={`Invia`}
+                        dataTooltipId="general-ai-tooltip"
+                        dataTooltipContent="Invia"
                         icon={loadStatus.ai_message ? <IoStopIcon /> : <FaPaperPlane />}
-                        onClick={() => loadStatus.ai_message ? StopMessage() : handleSend()}
+                        onClick={() =>
+                            loadStatus.ai_message ? stopMessage() : handleSend()
+                        }
                     />
                     <FDIconButton
                         variant="text"
-                        //disabled={true}
-                        dataTooltipId='general-ai-tooltip'
-                        dataTooltipContent={`[IN SVILUPPO] Parla con l'AI`}
+                        dataTooltipId="general-ai-tooltip"
+                        dataTooltipContent="[IN SVILUPPO] Parla con l'AI"
                         icon={<AudioIcons />}
                         onClick={HandleChangeTalkMode}
                     />
-                </div> : <motion.div
+                </div>
+            ) : (
+                <motion.div
                     initial={{ opacity: 0, y: 40 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4, duration: 0.6 }}
-                    className="flex items-center w-full items-center justify-center gap-2">
+                    className="flex w-full items-center justify-center gap-2"
+                >
                     <FDIconButton
-                        size='large'
-                        dataTooltipId='general-ai-tooltip'
-                        dataTooltipContent={`Abilita/Disabilita microfono`}
+                        size="large"
+                        dataTooltipId="general-ai-tooltip"
+                        dataTooltipContent="Abilita/Disabilita microfono"
                         icon={<MicrophoneIcon size={30} />}
                         onClick={handleSend}
                     />
                     <FDIconButton
-                        size='large'
-                        dataTooltipId='general-ai-tooltip'
-                        dataTooltipContent={`Torna alla chat`}
+                        size="large"
+                        dataTooltipId="general-ai-tooltip"
+                        dataTooltipContent="Torna alla chat"
                         icon={<CloseIcon size={30} />}
                         onClick={HandleChangeTalkMode}
                     />
-                </motion.div>}
+                </motion.div>
+            )}
 
-            <span className="text-xs text-gray-300 dark:text-gray-400 mt-2">
-                Anche l'AI può sbagliare, controlla sempre le informazioni fornite.
+            <span className="mt-2 text-xs text-gray-300 dark:text-gray-400">
+                Anche l'AI puo sbagliare, controlla sempre le informazioni fornite.
             </span>
         </motion.div>
     );

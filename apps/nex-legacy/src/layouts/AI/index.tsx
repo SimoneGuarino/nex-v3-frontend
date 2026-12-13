@@ -17,18 +17,24 @@ import PinnedMessageBox from "./chat/PinnedMessageBox";
 //fetchdatas
 import { AgentAPI } from "./fetchData/Agent";
 import { getAgents, IAgent, formatAgentForSelect } from "./fetchData/Agents";
+import type { AiControlledSession } from "layouts/mepaTools/components/shared/mepaEmbeddedAi.types";
+import type { MepaEmbeddedAiSidebarState } from "layouts/mepaTools/components/shared/mepaEmbeddedAi.types";
+import { createEmptyMepaSidebarState, buildMepaSidebarState, buildMepaSidebarStateFromRow } from "layouts/mepaTools/components/shared/mepaEmbeddedAi.adapters";
 import { askMepaAi, getMepaChatMessages } from "layouts/mepaTools/fetchData/mepaAi";
 //utils
 import { parseAgentResponse } from "./utils/parseAgentResponse";
 import { emitSelectedModelChange, onRequestSelectedModel, onSelectedModelChange } from "./utils/modelEvents";
 import { validateEditableTitle } from "./utils/title";
 //UI
-import { ContextMenu, FDIconButton, ColorSwitch, ColorOption } from "@nex/fd-ui";
-
+import { ContextMenu } from "@nex/fd-ui";
+import { ColorSwitch, type ColorOption } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
+//icons
 import { LuPaintBucket } from "react-icons/lu";
 import { IoCloseSharp, IoCloudOutline } from "react-icons/io5";
 import { AiOutlineEdit } from "react-icons/ai";
 import { MdDeleteOutline } from "react-icons/md";
+import { AI_RUNTIME_DEFAULT_CAPABILITIES, AiRuntimeProvider } from "./runtimeContext";
 
 
 const PaintBucket = LuPaintBucket as React.FC<{ size?: number }>;
@@ -178,6 +184,10 @@ const buildMepaAiRawContent = (data: any): string => {
     }
 };
 
+const getLatestAssistantMepaSidebarState = (rows: any[]): MepaEmbeddedAiSidebarState | null => {
+    const assistantRow = [...sortMepaRowsByCreatedAt(rows)].reverse().find((row: any) => row?.role === "assistant");
+    return assistantRow ? buildMepaSidebarStateFromRow(assistantRow) : null;
+};
 
 const toTimestamp = (value: unknown): number => {
     const parsed = value ? new Date(String(value)).getTime() : NaN;
@@ -241,13 +251,18 @@ type AILayoutVariant = "global" | "embedded";
 
 interface AILayoutProps {
     variant?: AILayoutVariant;
+    controlledSession?: AiControlledSession;
 }
 
-const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
+const AILayout: React.FC<AILayoutProps> = ({
+    variant = "global",
+    controlledSession,
+}) => {
     const { open, setOpen, conversation, setConversation, history, setHistory, aiScope, aiPresentationMode } = useContext(AIContext);
     const [mode, setMode] = useState<"fullscreen" | "windowed">("windowed");
     const isPageDocked = isMepaScope(aiScope) && aiPresentationMode === "PAGE_DOCKED";
     const isEmbedded = variant === "embedded";
+    const isControlled = Boolean(controlledSession);
     const [savedPosition, setSavedPosition] = useState({ x: 100, y: 100 });
     const [showHero, setShowHero] = useState(true); // Mostra la schermata iniziale di benvenuto
     const [talkMode, setTalkMode] = useState(false); // Modalità di conversazione vocale, se abilitata
@@ -281,7 +296,11 @@ const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
     // Se c'è un messaggio fissato selezionato, lo otteniamo
     const pinnedSelected: Message | undefined = id_selected?.from === 'pinned' ? id_selected && pinnedMessages.find(pm => pm._id === id_selected.value) : undefined;
     // Se c'è una conversazione selezionata, lo otteniamo
-    const conversation__: Conversation | undefined = id_selected?.from === 'history' ? id_selected && history.find((conv: Conversation) =>
+    const runtimeConversation = controlledSession?.conversation ?? conversation;
+    const runtimeHistory = controlledSession?.history ?? history;
+    const runtimeCapabilities = controlledSession?.capabilities ?? AI_RUNTIME_DEFAULT_CAPABILITIES;
+    const showHeroValue = controlledSession?.showHero ?? showHero;
+    const conversation__: Conversation | undefined = id_selected?.from === 'history' ? id_selected && runtimeHistory.find((conv: Conversation) =>
         conv.id === id_selected.value) : undefined;
 
     // ——————————————————————————————————————————————————————————
@@ -291,10 +310,18 @@ const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
     const [loadStatus, setLoadStatus] = React.useState<{ [key: string]: any }>({
         ai_message: false, // Stato di caricamento per i messaggi
     });
+    const effectiveLoadStatus = isControlled
+        ? { ...loadStatus, ai_message: controlledSession?.isMessageLoading ?? false }
+        : loadStatus;
 
     const abortController = useRef<AbortController | null>(null);
     const lastLoadedMepaThreadRef = useRef<string | null>(null);
     const mepaHistoryAbortRef = useRef<AbortController | null>(null);
+    const lastPublishedMepaStateRef = useRef<MepaEmbeddedAiSidebarState | null>(null);
+
+    const publishMepaState = React.useCallback((nextState: MepaEmbeddedAiSidebarState | null) => {
+        lastPublishedMepaStateRef.current = nextState;
+    }, []);
 
     // ——————————————————————————————————————————————————————————
     // HANDLERS - UI & STATE
@@ -302,11 +329,17 @@ const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
     // Funzione per cambiare lo stato di caricamento.
     // 'from' è il tipo di caricamento, 'bool' è il nuovo stato.
     const ChangeLoadStatus = ({ from, bool }: { from: string, bool: boolean }) => {
+        if (isControlled) return;
         setLoadStatus((prev) => ({ ...prev, [from]: bool !== undefined ? bool : !prev[from] }))
     };
 
     const mepaTenderId = isMepaScope(aiScope) ? aiScope.tenderId : null;
     const mepaTenderTitle = isMepaScope(aiScope) ? aiScope.title : undefined;
+
+    useEffect(() => {
+        if (isControlled) return;
+        publishMepaState(null);
+    }, [isControlled, mepaTenderId, publishMepaState]);
 
     useEffect(() => {
         if (isEmbedded || isMepaScope(aiScope)) return;
@@ -322,9 +355,11 @@ const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
         setShowHistoryTab(false);
         setShowSettings(false);
         ChangeLoadStatus({ from: "ai_message", bool: false });
-    }, [aiScope, conversation, isEmbedded, setConversation]);
+        publishMepaState(null);
+    }, [aiScope, conversation, isEmbedded, publishMepaState, setConversation]);
 
     useEffect(() => {
+        if (isControlled) return;
         if (!isEmbedded || !mepaTenderId) return;
 
         const threadKey = getMepaThreadId(mepaTenderId);
@@ -369,6 +404,7 @@ const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
                     setConversation(emptyConv);
                     setHistory((prev: Conversation[]) => [emptyConv, ...prev.filter((item) => item.id !== emptyConv.id)]);
                     setShowHero(true);
+                    publishMepaState(null);
                     return;
                 }
 
@@ -377,6 +413,7 @@ const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
                 setConversation(conv);
                 setHistory((prev: Conversation[]) => [conv, ...prev.filter((item) => item.id !== conv.id)]);
                 setShowHero(false);
+                publishMepaState(getLatestAssistantMepaSidebarState(rows));
             })
             .catch((error: any) => {
                 if (error?.name === "AbortError") return;
@@ -391,6 +428,7 @@ const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
                 setConversation(emptyConv);
                 setHistory((prev: Conversation[]) => [emptyConv, ...prev.filter((item) => item.id !== emptyConv.id)]);
                 setShowHero(true);
+                publishMepaState(null);
             });
 
         return () => {
@@ -399,7 +437,28 @@ const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
                 mepaHistoryAbortRef.current = null;
             }
         };
-    }, [isEmbedded, mepaTenderId, mepaTenderTitle, setOpen, setConversation, setHistory]);
+    }, [isControlled, isEmbedded, mepaTenderId, mepaTenderTitle, publishMepaState, setOpen, setConversation, setHistory]);
+
+    useEffect(() => {
+        if (isControlled) return;
+        if (!mepaTenderId || !loadStatus.ai_message) return;
+
+        const current = lastPublishedMepaStateRef.current ?? createEmptyMepaSidebarState();
+        if (!current.loading) {
+            publishMepaState({ ...current, loading: true });
+        }
+    }, [isControlled, loadStatus.ai_message, mepaTenderId, publishMepaState]);
+
+    useEffect(() => {
+        if (isControlled) return;
+        if (!mepaTenderId || loadStatus.ai_message) return;
+        if (!lastPublishedMepaStateRef.current?.loading) return;
+
+        publishMepaState({
+            ...lastPublishedMepaStateRef.current,
+            loading: false,
+        });
+    }, [isControlled, loadStatus.ai_message, mepaTenderId, publishMepaState]);
 
     // Funzione per gestire l'apertura della cronologia delle conversazioni
     const handleHistoryTab = () => {
@@ -548,6 +607,10 @@ const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
     // Funzione per gestire l'invio dei messaggi
     // Simula l'invio di un messaggio e la risposta dell'AI
     const handleSend = ({ input, retry }: { input: string, retry?: boolean }) => {
+        if (controlledSession) {
+            controlledSession.onSend({ input, retry });
+            return;
+        }
         if (!showHero && !conversation) {
             console.error("No active conversation to send a message to.");
             // Se non c'è una conversazione attiva, non possiamo inviare un messaggio
@@ -672,6 +735,10 @@ const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
             // Gestisci gli errori della richiesta
             const aiMessage: Message = { type: "ai", content: errorMessage, createdAt: Date.now(), _id: uuidv4(), isError: true };
             AddAIMessage(aiMessage);
+            if (isMepaScope(aiScope)) {
+                const fallbackState = lastPublishedMepaStateRef.current ?? createEmptyMepaSidebarState();
+                publishMepaState({ ...fallbackState, loading: false });
+            }
         };
 
         // Se il pannello AI è contestualizzato su una workspace MEPA, usa il TENDER_DOCUMENT_CHAT_AGENT.
@@ -698,6 +765,7 @@ const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
                         _id: String(data?.message?._id ?? data?.message?.id ?? uuidv4()),
                     };
                     AddAIMessage(aiMessage);
+                    publishMepaState(buildMepaSidebarState(data));
                 })
                 .catch((error: any) => {
                     if (error?.name !== "AbortError") console.error(error);
@@ -731,6 +799,10 @@ const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
     // Funzione per caricare una conversazione esistente
     // Cerca la conversazione per ID e la setta come corrente
     const LoadConversation = (conversationId: string) => {
+        if (controlledSession) {
+            controlledSession.onLoadConversation(conversationId);
+            return;
+        }
         if (!conversationId) {
             console.error("No conversation ID provided.");
             enqueueSnackbar("Nessun ID di conversazione fornito.", {
@@ -764,10 +836,16 @@ const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
 
     // torna alla schermata iniziale di benvenuto
     const resetToHero = () => {
+        if (controlledSession) {
+            controlledSession.onResetConversation();
+            setPinnedMessages([]);
+            return;
+        }
         setConversation(null);
         setShowHero(true);
         setPinnedMessages([]);
         ChangeLoadStatus({ from: "ai_message", bool: false });
+        if (isMepaScope(aiScope)) publishMepaState(null);
     };
 
     // Funzione per cambiare il colore di un messaggio fissato
@@ -830,16 +908,19 @@ const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
 
     // Funzione per rimuovere un messaggio dalla cronologia
     const deleteConversation = (conversationId: string) => {
+        if (!runtimeCapabilities.canDeleteConversation) return;
         setHistory((prev: Conversation[]) => prev.filter((cv: Conversation) => cv.id !== conversationId));
         if (conversation?.id === conversationId) {
             setConversation(null);
             setShowHero(true);
+            if (isMepaScope(aiScope)) publishMepaState(null);
         };
         setIdSelected(null);
     };
 
     // Funzione per cambiare il titolo della conversazione
     const changeConversationTitle = (messageId: string | undefined, title: string) => {
+        if (!runtimeCapabilities.canRenameConversation) return;
         if (!messageId) {
             console.error("No message ID provided for title change.");
             enqueueSnackbar("Nessun ID di messaggio fornito per il cambio titolo.", {
@@ -949,44 +1030,50 @@ const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
     // ----------------------------------------
     // CONTEXT CONVERSATION MENU
     // ----------------------------------------
-    const contextMenuCONV = [
-        {
-            title: 'Rinomina',
-            icon: <Rename />,
-            childrenMenu: [
-                {
-                    component: (
-                        <div className="flex flex-col items-center gap-2">
-                            <div className="flex items-center gap-2">
-                                <input
-                                    type="text"
-                                    placeholder="Messaggio Fissato"
-                                    value={conversation__?.title || ''}
-                                    className="border border-gray-700 rounded text-sm text-white p-2"
-                                    onChange={(e) => changeConversationTitle(conversation__?.id, e.target.value)}
-                                />
-                                <FDIconButton
-                                    icon={<DeleteIcon className="text-red-700" />}
-                                    variant="text"
-                                    onClick={() => changeConversationTitle(conversation__?.id, "")}
-                                    className="hover:bg-neutral-700"
-                                />
-                            </div>
-                            {(conversation__?.title && conversation__?.title.length > 20) && (
-                                <span className="text-gray-500 text-sm text-yellow-500">Il testo non puo essere piu lungo di 20 caratteri.</span>
-                            )}
-                        </div>
+    const contextMenuCONV = runtimeCapabilities.canRenameConversation || runtimeCapabilities.canDeleteConversation
+        ? [
+            ...(runtimeCapabilities.canRenameConversation
+                ? [{
+                    title: 'Rinomina',
+                    icon: <Rename />,
+                    childrenMenu: [
+                        {
+                            component: (
+                                <div className="flex flex-col items-center gap-2">
+                                    <div className="flex items-center gap-2">
+                                        <input
+                                            type="text"
+                                            placeholder="Messaggio Fissato"
+                                            value={conversation__?.title || ''}
+                                            className="border border-gray-700 rounded text-sm text-white p-2"
+                                            onChange={(e) => changeConversationTitle(conversation__?.id, e.target.value)}
+                                        />
+                                        <FDIconButton
+                                            icon={<DeleteIcon className="text-red-700" />}
+                                            variant="text"
+                                            onClick={() => changeConversationTitle(conversation__?.id, "")}
+                                            className="hover:bg-neutral-700"
+                                        />
+                                    </div>
+                                    {(conversation__?.title && conversation__?.title.length > 20) && (
+                                        <span className="text-gray-500 text-sm text-yellow-500">Il testo non puo essere piu lungo di 20 caratteri.</span>
+                                    )}
+                                </div>
 
-                    )
-                }
-            ]
-        },
-        {
-            title: 'Cancella Conversazione',
-            icon: <DeleteIcon />,
-            onClick: () => id_selected && deleteConversation(id_selected.value),
-        }
-    ];
+                            )
+                        }
+                    ]
+                }]
+                : []),
+            ...(runtimeCapabilities.canDeleteConversation
+                ? [{
+                    title: 'Cancella Conversazione',
+                    icon: <DeleteIcon />,
+                    onClick: () => id_selected && deleteConversation(id_selected.value),
+                }]
+                : []),
+        ]
+        : [];
 
     // ----------------------------------------
     // CONTEXT MODELS MENU (ora usa agents da DB)
@@ -1019,118 +1106,126 @@ const AILayout: React.FC<AILayoutProps> = ({ variant = "global" }) => {
     if (!isPageDocked && variant === "embedded") return null;
 
     return (<AnimatePresence>
-        {open && <>
-            <div className={`${isEmbedded ? 'relative h-full min-h-0 w-full overflow-hidden rounded-[28px] border border-slate-100 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900' : `fixed inset-0 overflow-hidden ${mode === 'fullscreen' ? 'z-50' : 'z-20 pointer-events-none'}`}`}>
-                <motion.div
-                    drag={!isEmbedded && mode === "windowed"}
-                    dragMomentum={false}
-                    dragConstraints={{
-                        top: 0,
-                        left: 0,
-                        right: windowW - BOX_W,
-                        bottom: windowH - BOX_H,
-                    }}
-                    style={isEmbedded ? { transform: "none", width: "100%", height: "100%" } : { x, y }}
-                    animate={isEmbedded ? undefined : controls}
-                    onDragEnd={handleDragEnd}
-                    className={`relative pointer-events-auto z-20 bg-white dark:bg-zinc-800 transition-colors duration-300
+        {open && (
+            <AiRuntimeProvider
+                key="ai-runtime"
+                value={{
+                    conversation: runtimeConversation,
+                    history: runtimeHistory,
+                    capabilities: runtimeCapabilities,
+                }}
+            >
+                <div className={`${isEmbedded ? 'relative h-full min-h-0 w-full overflow-hidden rounded-[28px] border border-slate-100 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900' : `fixed inset-0 overflow-hidden ${mode === 'fullscreen' ? 'z-50' : 'z-20 pointer-events-none'}`}`}>
+                    <motion.div
+                        drag={!isEmbedded && mode === "windowed"}
+                        dragMomentum={false}
+                        dragConstraints={{
+                            top: 0,
+                            left: 0,
+                            right: windowW - BOX_W,
+                            bottom: windowH - BOX_H,
+                        }}
+                        style={isEmbedded ? { transform: "none", width: "100%", height: "100%" } : { x, y }}
+                        animate={isEmbedded ? undefined : controls}
+                        onDragEnd={handleDragEnd}
+                        className={`relative pointer-events-auto z-20 bg-white dark:bg-zinc-800 transition-colors duration-300
                     ${isEmbedded ? 'h-full w-full shadow-none rounded-[28px]' : 'shadow-2xl'} flex flex-row overflow-hidden dark:text-white text-black`}
-                >
-                    <SideBar
-                        open={showHistoryTab && !showSettings}
-                        menuRef={menuRef}
-                        setShowHero={setShowHero}
-                        LoadConversation={LoadConversation}
-                        resetToHero={resetToHero}
-
-                        setIdSelected={setIdSelected}
-                    />
-
-                    <div className={`flex flex-col relative w-full h-full ${(!isEmbedded && showHistoryTab && !showSettings) ? 'pl-70' : 'pl-0'} transition-[padding] duration-300`}>
-                        <AIHeader toggleMode={toggleMode} mode={mode} conversation_id={conversation?.id} showHero={showHero} handleHistoryTab={handleHistoryTab} isHistoryTabOpen={showHistoryTab}
-                            isSettingsOpen={showSettings}
-                            handleSettingsToggle={handleSettingsToggle}
-                            isSettingsSidebarOpen={showSettingsSidebar}
-                            handleSettingsSidebarToggle={handleSettingsSidebarToggle}
-                            selectedModel={selectedModel}
-                            setOpenModelSelect={setOpenModelSelect}
+                    >
+                        <SideBar
+                            open={showHistoryTab && !showSettings}
                             menuRef={menuRef}
-                            embedded={isEmbedded}
-                            mepaLocked={isEmbedded && isMepaScope(aiScope)}
+                            LoadConversation={LoadConversation}
+                            resetToHero={resetToHero}
+                            setIdSelected={setIdSelected}
                         />
+
+                        <div className={`flex flex-col relative w-full h-full ${(!isEmbedded && showHistoryTab && !showSettings) ? 'pl-70' : 'pl-0'} transition-[padding] duration-300`}>
+                            <AIHeader toggleMode={toggleMode} mode={mode} conversation_id={runtimeConversation?.id} showHero={showHeroValue} handleHistoryTab={handleHistoryTab} isHistoryTabOpen={showHistoryTab}
+                                isSettingsOpen={showSettings}
+                                handleSettingsToggle={handleSettingsToggle}
+                                isSettingsSidebarOpen={showSettingsSidebar}
+                                handleSettingsSidebarToggle={handleSettingsSidebarToggle}
+                                selectedModel={selectedModel}
+                                setOpenModelSelect={setOpenModelSelect}
+                                menuRef={menuRef}
+                                embedded={isEmbedded}
+                                mepaLocked={isEmbedded && (isControlled || isMepaScope(aiScope))}
+                            />
 
                         {/* Pannello Settings */}
                         <Settings isOpen={showSettings} showSidebar={showSettingsSidebar} />
 
-                        <div
-                            className={`logo-water-wrapper absolute ${isEmbedded
-                                ? (!talkMode
-                                    ? (showHero ? 'inset-0 h-full w-full min-w-0' : 'top-3 left-4 h-10 w-10')
-                                    : 'left-0 top-[15%] h-2/3 w-full')
-                                : (!talkMode
-                                    ? (showHero ? 'left-1/2 w-3/3 h-3/3 min-w-[600px]' : `${(!isEmbedded && showHistoryTab) ? 'ml-70' : 'ml-0'} top-3 left-4 w-10 h-10`)
-                                    : `${showHistoryTab ? 'ml-35' : 'ml-0'} left-0 top-[15%] w-full h-2/3`)} 
-                            transition-all duration-300 ease-in-out ${showSettings ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
-                            style={{
-                                overflow: 'hidden',
-                            }}
-                        ><WaterShaderScene /></div>
+                            <div
+                                className={`logo-water-wrapper absolute ${isEmbedded
+                                    ? (!talkMode
+                                        ? (showHeroValue ? 'inset-0 h-full w-full min-w-0' : 'top-3 left-4 h-10 w-10')
+                                        : 'left-0 top-[15%] h-2/3 w-full')
+                                    : (!talkMode
+                                        ? (showHeroValue ? 'left-1/2 w-3/3 h-3/3 min-w-[600px]' : `${(!isEmbedded && showHistoryTab) ? 'ml-70' : 'ml-0'} top-3 left-4 w-10 h-10`)
+                                        : `${showHistoryTab ? 'ml-35' : 'ml-0'} left-0 top-[15%] w-full h-2/3`)} 
+                                transition-all duration-300 ease-in-out ${showSettings ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+                                style={{
+                                    overflow: 'hidden',
+                                }}
+                            ><WaterShaderScene /></div>
 
-                        {!showSettings && !talkMode && (showHero ? (
-                            <motion.div
-                                key="hero"
-                                initial={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                transition={{ duration: 0.4 }}
-                                className="flex-1 flex items-center justify-center"
-                            >
-                                <Hero handleSend={handleSend} ChangeLoadStatus={ChangeLoadStatus} embedded={isEmbedded} />
-                            </motion.div>
-                        ) : (
-                            <motion.div
-                                key="chat"
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                className="flex-1 overflow-hidden flex flex-col p-1"
-                            >
-                                {conversation && <ChatInteraction
-                                    messages={conversation.messages}
-                                    loadStatus={loadStatus}
-                                    onPinMessage={pinMessage}
-                                    onUnpinMessage={unpinMessage}
-                                    pinnedMessages={pinnedMessages}
-                                    showHistoryTab={showHistoryTab}
-                                    RetryOnFail={handleSend} />}
-                            </motion.div>
+                            {!showSettings && !talkMode && (showHeroValue ? (
+                                <motion.div
+                                    key="hero"
+                                    initial={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    transition={{ duration: 0.4 }}
+                                    className="flex-1 flex items-center justify-center"
+                                >
+                                    <Hero handleSend={handleSend} ChangeLoadStatus={ChangeLoadStatus} embedded={isEmbedded} />
+                                </motion.div>
+                            ) : (
+                                <motion.div
+                                    key="chat"
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    className="flex-1 overflow-hidden flex flex-col p-1"
+                                >
+                                    {runtimeConversation && <ChatInteraction
+                                        messages={runtimeConversation.messages}
+                                        loadStatus={effectiveLoadStatus}
+                                        onPinMessage={pinMessage}
+                                        onUnpinMessage={unpinMessage}
+                                        pinnedMessages={pinnedMessages}
+                                        showHistoryTab={showHistoryTab}
+                                        RetryOnFail={handleSend} />}
+                                </motion.div>
+                            ))}
+
+                            {!showSettings && (
+                                <PromptInput talkMode={talkMode} onSend={handleSend} onAbort={controlledSession?.onAbort}
+                                    ChangeLoadStatus={ChangeLoadStatus} HandleChangeTalkMode={HandleChangeTalkMode}
+                                    loadStatus={effectiveLoadStatus} abortController={abortController} embedded={isEmbedded} />
+                            )}
+                        </div>
+
+                        {!showSettings && pinnedMessages.map((msg, index) => (
+                            <PinnedMessageBox
+                                key={index}
+                                message={msg}
+                                index={index}
+                                mode={mode}
+                                menuPinnedRef={menuRef}
+                                setMenuPinnedId={setIdSelected}
+                            />
                         ))}
-
-                        {!showSettings && (
-                            <PromptInput talkMode={talkMode} onSend={handleSend}
-                                ChangeLoadStatus={ChangeLoadStatus} HandleChangeTalkMode={HandleChangeTalkMode}
-                                loadStatus={loadStatus} abortController={abortController} embedded={isEmbedded} />
-                        )}
-                    </div>
-
-                    {!showSettings && pinnedMessages.map((msg, index) => (
-                        <PinnedMessageBox
-                            key={index}
-                            message={msg}
-                            index={index}
-                            mode={mode}
-                            menuPinnedRef={menuRef}
-                            setMenuPinnedId={setIdSelected}
-                        />
-                    ))}
-                </motion.div>
-            </div>
+                    </motion.div>
+                </div>
+            </AiRuntimeProvider>
+        )}
             <ContextMenu
+                key="ai-context-menu"
                 openFor={!!id_selected || openModelSelect}
                 pos={menuRef}
                 onClose={() => { setIdSelected(null); setOpenModelSelect(false); }}
                 menuButtons={id_selected?.from === 'pinned' ? contextMenuPINNED : openModelSelect ? contextMenuMODELS : contextMenuCONV}
             />
-            <Tooltip id="general-ai-tooltip" place="bottom" className="max-w-[15vw] min-w-[150px] !text-xs text-center z-50 !rounded-md" />
-        </>}
+            <Tooltip key="ai-general-tooltip" id="general-ai-tooltip" place="bottom" className="max-w-[15vw] min-w-[150px] !text-xs text-center z-50 !rounded-md" />
     </AnimatePresence>
     );
 };

@@ -1,7 +1,15 @@
+import { useOptionalUserPanel } from "context/UserPanelContext";
+import { customerSystem, normalizeOpenRequest } from "../userPanel/uiModel";
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { saveProfilazione } from "./fetchdata";
+import { resolvePanelScope } from "./customerProfile/resolvePanelScope";
+import { projectExternalCustomerSnapshot } from "./customerProfile/access";
+import { ProfilePanelContent } from "./customerProfile/ProfilePanelContent";
+import { CustomerAttachmentsSummaryCard } from "./customerAttachments/CustomerAttachmentsSummaryCard";
+import { CustomerAttachmentsPanel } from "./customerAttachments/CustomerAttachmentsPanel";
+import { useCustomerAttachmentsOverview } from "./customerAttachments/useCustomerAttachmentsOverview";
 import { SidePanelShell } from "@nex/fd-ui";
 
 import { CustomersPanelDetailsContent } from "./components/CustomersPanelDetailsContent";
@@ -44,10 +52,12 @@ import { cn } from "./helpers/panelUtils";
 // ——————————————————————————————————————————————————————————
 // MAIN COMPONENT
 // ——————————————————————————————————————————————————————————
-export const CustomersPanel: React.FC<CustomersPanelProps> = ({
+const FullCustomersPanel: React.FC<CustomersPanelProps> = ({
     cliente,
     openFor,
     onClose,
+    onCustomerProfileSummaryChange,
+    requestBody = null,
     sizeClassName = "max-w-xl lg:max-w-2xl",
     closeOnBackdrop = true,
     closeOnEsc = true,
@@ -68,6 +78,7 @@ export const CustomersPanel: React.FC<CustomersPanelProps> = ({
         open,
         customerCode: cliente,
         tourMockPayload,
+        requestBody,
     });
 
     const {
@@ -115,8 +126,11 @@ export const CustomersPanel: React.FC<CustomersPanelProps> = ({
         interactionLockConfig,
     });
 
+    const attachmentsOverview = useCustomerAttachmentsOverview(open && !tourMockPayload, String(cliente).trim());
     const [openAddresses, setOpenAddresses] = React.useState(false);
     const [userContext] = useUserContext();
+    const userPanel = useOptionalUserPanel();
+    const agentRequest = typeof anagrafica?.CODICE_AGENTE === "string" ? normalizeOpenRequest({target:{kind:"agent",agentCode:anagrafica.CODICE_AGENTE},initialSystem:customerSystem(requestBody),sourceLabel:`Cliente ${cliente}`}) : null;
 
     const customerTitle = anagrafica?.RAGIONE_SOCIALE
         ? `${cliente} - ${String(anagrafica.RAGIONE_SOCIALE ?? "").trim()}`
@@ -158,7 +172,7 @@ export const CustomersPanel: React.FC<CustomersPanelProps> = ({
     );
 
     React.useEffect(() => {
-        if (!open || !effectiveCloseOnEsc) return;
+        if (!open || !effectiveCloseOnEsc || userPanel?.activeRequest) return;
 
         // ESC chiude prima il pannello secondario, poi (solo se assente)
         // chiude il pannello principale.
@@ -173,7 +187,7 @@ export const CustomersPanel: React.FC<CustomersPanelProps> = ({
 
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [open, closeOnEsc, effectiveCloseOnEsc, secondaryOpen, closeSecondary, onClose]);
+    }, [open, closeOnEsc, effectiveCloseOnEsc, secondaryOpen, closeSecondary, onClose, userPanel?.activeRequest]);
 
     const handleBackdropClick = () => {
         if (!effectiveCloseOnBackdrop) return;
@@ -271,9 +285,15 @@ export const CustomersPanel: React.FC<CustomersPanelProps> = ({
                                         creditsProfile={creditsProfile}
                                         creditsYears={creditsYears}
                                         profilazioneReport={profilazioneReport}
+                                        showLegacyProfile={Boolean(tourMockPayload)}
                                         onOpenDetails={openDetails}
                                         onStatementChange={handleStatementChange}
                                     />
+                                    {!tourMockPayload && <div className="flex flex-col gap-3 mt-3">
+                                        {agentRequest && userPanel?.available && !loading && !hasErr && !lockBodyInteractions && <SectionActionButton onClick={() => {closeSecondary();userPanel.openUserPanel(agentRequest);}}>Scheda agente · {anagrafica?.CODICE_AGENTE}</SectionActionButton>}
+                                        <SectionActionButton onClick={() => openDetails("profilazione")}>Profilazione clienti</SectionActionButton>
+                                        <CustomerAttachmentsSummaryCard {...attachmentsOverview} onOpen={() => openDetails("attachments")} onRetry={attachmentsOverview.refresh} />
+                                    </div>}
                                 </SidePanelShell>
                             </div>
 
@@ -297,16 +317,21 @@ export const CustomersPanel: React.FC<CustomersPanelProps> = ({
                                                     <CustomersPanelPaymentsFooter stats={currentFooterStats} />
                                                 ) : undefined
                                             }
-                                            bodyScrollable={detailsMeta.bodyScrollable}
+                                            bodyScrollable={activeSection === "profilazione" && !tourMockPayload ? false : detailsMeta.bodyScrollable}
                                             bodyClassName={detailsMeta.bodyClassName}
                                         >
-                                            <CustomersPanelDetailsContent
+                                            {activeSection === "profilazione" && !tourMockPayload ? (
+                                                <ProfilePanelContent customerCode={String(cliente).trim()} accessContext="OWN" anagrafica={anagrafica} creditsProfile={creditsProfile} creditSafe={data.creditSafe} onSummaryChange={onCustomerProfileSummaryChange} />
+                                            ) : activeSection === "attachments" && !tourMockPayload ? (
+                                                <CustomerAttachmentsPanel customerCode={String(cliente).trim()} onChanged={attachmentsOverview.refresh} />
+                                            ) : <CustomersPanelDetailsContent
                                                 activeSection={activeSection}
                                                 loadingStates={loadingStates}
                                                 customerCode={cliente}
                                                 anagrafica={anagrafica}
                                                 creditsProfile={creditsProfile}
                                                 creditsYears={creditsYears}
+                                                creditSafe={data.creditSafe}
                                                 profilazioneReport={profilazioneReport}
                                                 backordersSummary={data.backordersSummary}
                                                 backordersDetails={data.backordersDetails}
@@ -319,7 +344,7 @@ export const CustomersPanel: React.FC<CustomersPanelProps> = ({
                                                 onSaveProfilazione={handleSaveProfilazione}
                                                 userContext={(userContext ?? {}) as AnyRecord}
                                                 onStatementChange={handleStatementChange}
-                                            />
+                                            />}
                                         </SidePanelShell>
                                     </div>
                                 )}
@@ -330,4 +355,49 @@ export const CustomersPanel: React.FC<CustomersPanelProps> = ({
             )}
         </AnimatePresence>
     );
+};
+
+/** Unknown scope stays unmounted until the server confirms the full context. */
+const ScopedCustomersPanel: React.FC<CustomersPanelProps> = (props) => {
+    const code = String(props.cliente ?? "").trim();
+    const [scope, setScope] = React.useState<"OWN" | "PROFILE_EXTERNAL" | null>(null);
+    const [error, setError] = React.useState("");
+    React.useEffect(() => {
+        if (props.tourMockPayload) return;
+        const controller = new AbortController();
+        resolvePanelScope(code, props.accessContext, controller, props.requestBody)
+            .then(value => { if (!controller.signal.aborted) setScope(value); })
+            .catch(() => { if (!controller.signal.aborted) setError("Impossibile verificare il contesto cliente"); });
+        return () => controller.abort();
+    }, [code, props.accessContext, props.requestBody, props.tourMockPayload]);
+    React.useEffect(() => {
+        if (props.tourMockPayload || scope === "OWN" || props.closeOnEsc === false) return;
+        const handler = (event: KeyboardEvent) => { if (event.key === "Escape") props.onClose(); };
+        window.addEventListener("keydown", handler);
+        return () => window.removeEventListener("keydown", handler);
+    }, [scope, props.onClose, props.closeOnEsc, props.tourMockPayload]);
+    if (props.tourMockPayload || scope === "OWN") return <FullCustomersPanel {...props} />;
+    return <>
+        <div className={cn("fixed inset-0 bg-black/35 dark:bg-black/55", props.zIndexClassName ?? "z-20")} onClick={props.closeOnBackdrop === false ? undefined : props.onClose} />
+        <div role="dialog" aria-modal="true" className={cn("fixed inset-y-0 right-0 w-full max-w-6xl", props.zIndexClassName ?? "z-20", props.className ?? "")}>
+            <SidePanelShell title={`Cliente ${code}`} onClose={props.onClose} bodyScrollable={false}>
+                {error ? <p className="p-4 text-sm">{error}</p> : scope === "PROFILE_EXTERNAL" ?
+                    <ProfilePanelContent customerCode={code} accessContext="PROFILE_EXTERNAL" customerSnapshot={props.customerSnapshot} onSummaryChange={props.onCustomerProfileSummaryChange} /> :
+                    <p className="p-4 text-sm">Verifica accesso cliente...</p>}
+            </SidePanelShell>
+        </div>
+    </>;
+};
+
+export const CustomersPanel: React.FC<CustomersPanelProps> = (props) => {
+    const [user] = useUserContext();
+    const bodyJson = JSON.stringify(props.requestBody ?? null);
+    const stableRequestBody = React.useMemo(() => JSON.parse(bodyJson) as AnyRecord | null, [bodyJson]);
+    const snapshotJson = JSON.stringify(projectExternalCustomerSnapshot(props.customerSnapshot, props.cliente));
+    const stableSnapshot = React.useMemo(() => JSON.parse(snapshotJson) as AnyRecord | null, [snapshotJson]);
+    if (!props.openFor || ((!user?.token || !user?.details?.authz) && !props.tourMockPayload)) return null;
+    const authz = user?.details?.authz;
+    // Remount immediately on identity, authorization group, scope, or customer change.
+    const identity = JSON.stringify([user?.details?._id ?? user?.details?.id ?? user?.details?.username, authz?.tenant, authz?.version, authz?.activeGroupId ?? authz?.activeGroup?.key, authz?.activeGroupKey, authz?.caps, authz?.denied, props.cliente, props.accessContext, bodyJson, Boolean(props.tourMockPayload)]);
+    return <ScopedCustomersPanel key={identity} {...props} requestBody={stableRequestBody} customerSnapshot={stableSnapshot} />;
 };

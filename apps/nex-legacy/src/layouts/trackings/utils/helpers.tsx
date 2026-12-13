@@ -33,31 +33,39 @@ export const TRACKINGS_INITIAL_LOAD_STATUS: TrackingsLoadStatus = {
 };
 
 /** Mappa di sort server-side tra chiave colonna e campo backend. */
-const SORT_FIELD_BY_COLUMN_KEY: Record<TrackingsSortField, TrackingsSortField> = {
-    DATA_INSERIMENTO_TRACKING: "DATA_INSERIMENTO_TRACKING",
-    ANNO: "ANNO",
-    MAGAZZINO_PARTENZA: "MAGAZZINO_PARTENZA",
-    CORRIERE: "CORRIERE",
-    COD_CLIENTE: "COD_CLIENTE",
-    DEN_SOC: "DEN_SOC",
-    INDIRIZZO_CLIENTE: "INDIRIZZO_CLIENTE",
-    CAP: "CAP",
-    LOCALITA: "LOCALITA",
-    PROVINCIA: "PROVINCIA",
-    DESTINATARIO: "DESTINATARIO",
-    INDIRIZZO_DESTINATARIO: "INDIRIZZO_DESTINATARIO",
-    CAP_DESTINATARIO: "CAP_DESTINATARIO",
-    LOCALITA_DESTINATARIO: "LOCALITA_DESTINATARIO",
-    PROVINCIA_DESTINATARIO: "PROVINCIA_DESTINATARIO",
-    PESO_KG: "PESO_KG",
-    VOLUME_M3: "VOLUME_M3",
-    NUMERO_COLLI: "NUMERO_COLLI",
-    EMAIL_DESTINATARIO: "EMAIL_DESTINATARIO",
-    TEL_DESTINATARIO: "TEL_DESTINATARIO",
-    NUM_FB: "NUM_FB",
-    DATA_ORDINE_FB: "DATA_ORDINE_FB",
-    URL_TRACKING: "URL_TRACKING",
+const SORT_FIELD_BY_COLUMN_KEY: Record<string, TrackingsSortField> = {
+    DATA_INSERIMENTO_TRACKING: "dataInserimentoTracking",
+    ANNO: "anno",
+    NUM_FATTURA: "numFattura",
+    MAGAZZINO_PARTENZA: "magazzinoPartenza",
+    CORRIERE: "corriere",
+    COD_CLIENTE: "codCliente",
+    DEN_SOC: "denSoc",
+    INDIRIZZO_CLIENTE: "indirizzoCliente",
+    CAP: "cap",
+    LOCALITA: "localita",
+    PROVINCIA: "provincia",
+    DESTINATARIO: "destinatario",
+    INDIRIZZO_DESTINATARIO: "indirizzoDestinatario",
+    CAP_DESTINATARIO: "capDestinatario",
+    LOCALITA_DESTINATARIO: "localitaDestinatario",
+    PROVINCIA_DESTINATARIO: "provinciaDestinatario",
+    PESO_KG: "pesoKg",
+    VOLUME_M3: "volumeM3",
+    NUMERO_COLLI: "numeroColli",
+    EMAIL_DESTINATARIO: "emailDestinatario",
+    TEL_DESTINATARIO: "telDestinatario",
+    NUM_FB: "numFb",
+    DATA_ORDINE_FB: "dataOrdineFb",
+    URL_TRACKING: "urlTracking",
 };
+
+// Supporta anche eventuali header che espongono direttamente la chiave API camelCase.
+const SORT_FIELD_BY_NORMALIZED_API_KEY: Record<string, TrackingsSortField> =
+    Object.values(SORT_FIELD_BY_COLUMN_KEY).reduce((result, field) => {
+        result[normalizeSortToken(field)] = field;
+        return result;
+    }, {} as Record<string, TrackingsSortField>);
 
 /** Loghi corriere associati ai relativi codici backend. */
 const COURIER_LOGO_BY_CODE: Record<string, string> = {
@@ -94,10 +102,10 @@ export function normalizeTrackingsSort(sort: HeaderSortPayload): {
     sortDirection?: TrackingsSortDirection;
 } {
     const rawKey = String(sort.columnKey || "").trim();
-    const normalizedKey = normalizeSortToken(rawKey) as TrackingsSortField;
+    const normalizedKey = normalizeSortToken(rawKey);
     const field =
-        SORT_FIELD_BY_COLUMN_KEY[rawKey as TrackingsSortField] ||
-        SORT_FIELD_BY_COLUMN_KEY[normalizedKey];
+        SORT_FIELD_BY_COLUMN_KEY[normalizedKey] ||
+        SORT_FIELD_BY_NORMALIZED_API_KEY[normalizedKey];
 
     if (!field) {
         return {};
@@ -258,14 +266,14 @@ export function renderCourierCell(value: unknown) {
                 gap: 8,
             }}
         >
-            <span>{courierName}</span>
             {courierLogo ? (
                 <img
                     src={courierLogo}
                     alt={`Logo ${courierName}`}
+                    title={`${courierName}`}
                     style={{ width: 32, height: 32, objectFit: "contain", flexShrink: 0 }}
                 />
-            ) : null}
+            ) : <span title={`${courierName}`}>{courierName}</span>}
         </div>
     );
 }

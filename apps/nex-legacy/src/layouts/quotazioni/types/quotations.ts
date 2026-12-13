@@ -1,3 +1,16 @@
+/**
+ * Contratti frontend del dominio Quotazioni.
+ *
+ * Lifecycle testata
+ * BOZZA -> [VALIDAZIONE] -> APERTA -> DA_CHIUDERE -> OK | KO
+ * con ANNULLATA come uscita separata. Una Quotazione KO non torna direttamente APERTA: la riapertura genera
+ * una nuova revisione collegata. La proroga, invece, mantiene la stessa testata e modifica solo la validità.
+ *
+ * Lifecycle riga prodotto
+ * ATTESA_VALUTAZIONE -> VALUTAZIONE_COMPLETATA / VALUTAZIONE_RIFIUTATA oppure flusso di controproposta.
+ * I tipi qui descrivono ciò che la UI può renderizzare; il backend resta autorità su transizioni e permessi.
+ */
+
 import { User } from "types/user";
 import { Customer } from "./customers";
 
@@ -7,6 +20,20 @@ export type Tipologia = "STANDARD" | "BID_ATTIVO" | "BID_PASSIVO" | "MEPA" | "CT
 export const filterTypeOptions = ["STANDARD", "BID_ATTIVO", "BID_PASSIVO", "MEPA", "CTO", "LICENZE"];
 
 export type Scope = "TUTTI" | Tipologia;
+
+/**
+ * Stato della TESTATA Quotazione.
+ *
+ * - BOZZA: composizione iniziale; il Commerciale può ancora completare contenuto/nota/validità.
+ * - VALIDAZIONE: gate preliminare usato da workflow che richiedono approvazione prima dell'apertura (es. BID_PASSIVO).
+ * - APERTA: fase operativa in cui i Buyer lavorano le righe e il Commerciale riceve/valuta le proposte.
+ * - DA_CHIUDERE: le lavorazioni necessarie sono terminali; la pratica attende l'esito complessivo.
+ * - OK: esito positivo terminale.
+ * - KO: esito negativo terminale; per riprendere la trattativa si crea una REVISIONE, non `KO -> APERTA`.
+ * - ANNULLATA: chiusura separata dall'esito commerciale.
+ *
+ * La UI non deve inventare transizioni: il backend valida sempre stato corrente, actor e precondizioni.
+ */
 export type Stato = "BOZZA" | "VALIDAZIONE" | "APERTA" | "ANNULLATA" | "DA_CHIUDERE" | "OK" | "KO";
 export const filterStateOptions = ["BOZZA", "VALIDAZIONE", "APERTA", "ANNULLATA", "DA_CHIUDERE", "OK", "KO"];
 export const STATE_COLOR_STYLES: Record<Stato, { text: string; bg: string; dot: string; dotDark: string }> = {
@@ -19,6 +46,16 @@ export const STATE_COLOR_STYLES: Record<Stato, { text: string; bg: string; dot: 
     "DA_CHIUDERE": { text: "text-orange-800", bg: "bg-orange-200", dot: "bg-orange-500", dotDark: "dark:bg-orange-900" },
 };
 
+/**
+ * Stato della SINGOLA RIGA prodotto/richiesta descrittiva.
+ *
+ * Percorso diretto: ATTESA_VALUTAZIONE -> VALUTAZIONE_COMPLETATA | VALUTAZIONE_RIFIUTATA.
+ * Percorso negoziale: il Buyer può produrre una proposta/controproposta che richiede un passaggio Commerciale;
+ * gli stati `CONTROPROPOSTA_*` descrivono quel round senza cambiare il lifecycle della testata.
+ *
+ * Una sostituzione Buyer NON crea stati aggiuntivi: il sostituto esegue lo stesso workflow del titolare e
+ * l'audit separa actor reale da `codice_buyer` owner.
+ */
 export type RigaStato = "ATTESA_VALUTAZIONE" | "VALUTAZIONE_COMPLETATA" | "VALUTAZIONE_RIFIUTATA" | "ATTESA_APPROVAZIONE"
     | "CONTROPROPOSTA_RICHIESTA" | "CONTROPROPOSTA_INVIATA" | "CONTROPROPOSTA_ACCETTATA" | "CONTROPROPOSTA_RIFIUTATA";
 
@@ -58,6 +95,7 @@ export const productStateTransitions: Record<string, string> = {
 type ExtraProps = {
     isEndUser?: boolean;
     type?: {
+        value?: "RDO" | "CIG" | "ACCORDO_QUADRO" | "ND" | null;
         CIG?: string;
         RDO?: string;
         ACCORDO_QUADRO?: string;
@@ -72,15 +110,56 @@ type ExtraProps = {
     };
 };
 
+export type MepaBridgeQuotationInfo = {
+    source?: string | null;
+    tenderId?: string | null;
+    shared?: boolean;
+    createdBy?: string | null;
+    lastEditedBy?: string | null;
+    createdAt?: string | Date | null;
+    updatedAt?: string | Date | null;
+};
+
+export type TenderAssistantIntegration = {
+    source?: { type?: "MEPA_TENDER_ASSISTANT" | null } | null;
+    tenderId?: string | null;
+    dossierVersion?: number | null;
+    handoffKey?: string | null;
+    isAccordoQuadro?: boolean;
+    accordoQuadro?: string | null;
+    sourceNavigation?: { tenderId?: string | null; quotationId?: string | null; quotationProgNum?: number | null } | null;
+};
+
 export interface IQuotationBuyerProgress {
     buyerCode: string;
     total: number;
     toDo: number;
     waiting: number;
     done: number;
+    refused: number;
     hasToDo: boolean;
     hasWaiting: boolean;
     lastUpdate: Date;
+};
+
+/**
+ * Snapshot descrittivo di una Quotazione creata durante una sostituzione Commerciale.
+ * Serve alla UI per trasparenza/audit; non deve essere interpretato come autorizzazione corrente.
+ */
+export type QuotationDelegationContext = {
+    delegationId: string;
+    scope: "QUOTATIONS";
+    principalType: "AGENT" | "BUYER";
+    principalUserId: string;
+    principalCode: string;
+    principalDisplayName?: string | null;
+    delegateUserId: string;
+    delegateCode?: string | null;
+    delegateDisplayName?: string | null;
+    validFrom: Date | string;
+    validTo: Date | string;
+    createdBy: string;
+    capturedAt?: Date | string | null;
 };
 
 export interface QuotazioneDTO {
@@ -95,8 +174,9 @@ export interface QuotazioneDTO {
         codice: {
             [k: string]: string | undefined;
         };
-    };
+    } | null;
     buyersProgress?: IQuotationBuyerProgress[];
+    delegationContext?: QuotationDelegationContext;
     valore?: number;
     note?: string; // nota del utente che ha creato la quotazione
 
@@ -134,6 +214,8 @@ export interface QuotazioneDTO {
             linked_at: Date;   // ISO
         }
     }[];
+    mepaBridge?: MepaBridgeQuotationInfo | null;
+    integration?: { mepa?: TenderAssistantIntegration | null } | null;
     [k: string]: any;
 };
 
@@ -145,20 +227,26 @@ type InfinitePaginationState = {
     nextPage: number | null;
 };
 
+export type QuotationVisibilityMode = "OPERATIONAL" | "SUPERVISION";
+
 export interface QuotazioniListResponse {
     data: QuotazioneDTO[];
+    meta?: {
+        scopeMode?: QuotationVisibilityMode;
+    };
     pagination: InfinitePaginationState;
 };
 
 export interface QuotazioneDetailsResponse {
     data: QuotazioneDTO;
-    cliente: Customer;
+    cliente: Customer | null;
 };
 
 export type SortableField = "_id" | "created_at" | "updated_at";
 export type SortOrderStr = "asc" | "desc";
 
 export interface BaseQtsFilters {
+    scopeMode?: QuotationVisibilityMode;
     stato?: Stato;
     tipologia?: Tipologia;
     limit?: number;         // default 50, max 200

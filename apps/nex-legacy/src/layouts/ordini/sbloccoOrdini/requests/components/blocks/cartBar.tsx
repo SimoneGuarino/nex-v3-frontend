@@ -6,16 +6,21 @@ import { NumberToEuro } from 'utils/numberToEuro';
 import { Tag } from 'components/Tag/Tag';
 import { statusList } from 'layouts/ordini/sbloccoOrdini/statusToColor';
 import { MainTheme } from 'assets/settingsTheme';
+import { useMaterialUIController } from 'context/index';
 import MDTypography from 'components/MDTypography';
-import MDButton from 'components/MDButton';
+import { VscRequestChanges } from "react-icons/vsc";
 import { useTour } from "tour/TourProvider";
-import { useNexTheme } from '@nex/theme-system';
+import type { OrderTotals } from "../../utils/orderTotals";
+import { FDButton } from '@nex/fd-ui';
+
+
+const RequestChangesIcon = VscRequestChanges as React.FC<{ size?: number; className?: string }>;
 
 
 interface CartBarProps {
     stato: 0 | 1 | 2;
     residuo: any;
-    totaleOrdine: any;
+    totali: OrderTotals;
     companyActived: any;
     companyList: string[];
     checkAdminDev: boolean;
@@ -25,10 +30,10 @@ interface CartBarProps {
 
     ChangeSendPanelStatus: () => void;
 };
-export const CartBar: React.FC<CartBarProps> = ({ stato, residuo, totaleOrdine, companyList, companyActived, checkAdminDev,
+export const CartBar: React.FC<CartBarProps> = ({ stato, residuo, totali, companyList, companyActived, checkAdminDev,
     ifFromGroup, elementSelected, FBAlreadyInRequest, ChangeSendPanelStatus }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
     const { isOpen, index: tourIndex } = useTour();
     const lockInteractions =
@@ -63,7 +68,7 @@ export const CartBar: React.FC<CartBarProps> = ({ stato, residuo, totaleOrdine, 
                         {icon_saveMoney({ width: 35, height: 35 })}
                         <Stack alignItems='center'>
                             <MDTypography variant='body2' sx={{ fontSize: '0.7rem' }}>Fido Residuo {companyList[companyActived]}</MDTypography>
-                            <MDTypography variant='h5'>{NumberToEuro({ convert: (residuo - totaleOrdine) })}</MDTypography>
+                            <MDTypography variant='h5'>{NumberToEuro({ convert: (Number(residuo) - totali.totaleNetto) })}</MDTypography>
                         </Stack>
                     </Stack>
 
@@ -72,18 +77,25 @@ export const CartBar: React.FC<CartBarProps> = ({ stato, residuo, totaleOrdine, 
 
                 <Stack direction='row' alignItems='center' gap={1}>
                     {icon_cart({ width: 35, height: 35 })}
-                    <Stack alignItems='center'>
-                        <MDTypography variant='body2' sx={{ fontSize: '0.7rem' }}>Ordine Totale</MDTypography>
-                        <MDTypography variant='h5'>{NumberToEuro({ convert: totaleOrdine })}</MDTypography>
-                    </Stack>
+                    <div className="flex flex-col">
+                        <p className="text-sm font-thin">Ordine Totale</p>
+                        <div className="flex gap-2 items-center">
+                            {totali.totaleScontoIncondizionato !== 0 && (
+                                <MDTypography variant='caption' sx={{ textDecoration: 'line-through', opacity: 0.65 }}>
+                                    {NumberToEuro({ convert: totali.totaleLordo })}
+                                </MDTypography>
+                            )}
+                            <p className="text-lg font-semibold" title="Totale Netto con eventuali sconti">{NumberToEuro({ convert: totali.totaleNetto })}</p>
+                        </div>
+                    </div>
 
                     {!ifFromGroup && <React.Fragment>
                         <Divider orientation='vertical' sx={{ backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}`, height: 45, }} />
                         {(stato === 0 || !stato) ?
                             !FBAlreadyInRequest ?
-                                <MDButton color='secondary' variant='contained' sx={{ color: '#fff' }} disabled={lockInteractions} onClick={() => ChangeSendPanelStatus()}>
+                                <FDButton color='primary' className="!py-3 !min-h-[36px]" icon={<RequestChangesIcon size={16} />} onClick={() => ChangeSendPanelStatus()} disabled={lockInteractions}>
                                     {checkAdminDev ? "Gestisci" : "Richiedi"} Sblocco
-                                </MDButton>
+                                </FDButton>
                                 : <Stack alignItems='center'>
                                     <MDTypography variant='body2' sx={{ fontSize: '0.7rem', fontWeight: 600 }}>STATO</MDTypography>
                                     <Tag text="Richiesta già in Elaborazione." fontSize='0.8rem' />

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { clsx } from "clsx"
+import { clsx } from "@nex/fd-ui";
 import { FDIconButton } from "@nex/fd-ui";
 //icons
 import { FaRegChartBar } from "react-icons/fa";
@@ -8,6 +8,7 @@ import { TbNumber3, TbNumber5, TbNumber10 } from "react-icons/tb";
 import { useMemo, useState } from "react";
 import BarChart from "./charts/BarChart";
 import { NumberToEuro } from "utils";
+
 
 // ——————————————————————————————————————————————————————————
 // ICONS
@@ -22,13 +23,12 @@ const FaRegChartBarIcon = FaRegChartBar as React.FC<{ size?: number; className?:
 // ——————————————————————————————————————————————————————————
 interface PannelloDomandaProps {
     mese: string;
-    isClienteHidden: boolean;
     showChart: boolean;
     onShowChart: () => void;
     onHideChart: () => void;
     kpi?: any;
     loading?: boolean;
-};
+}
 
 
 // ——————————————————————————————————————————————————————————
@@ -40,7 +40,14 @@ const fmtPct = (n: any) => `${Math.round(Number(n ?? 0))}%`;
 // ——————————————————————————————————————————————————————————
 // COMPONENT
 // ——————————————————————————————————————————————————————————
-export function MostRequestedProduct({ mese, isClienteHidden, showChart, onShowChart, onHideChart, kpi, loading }: PannelloDomandaProps) {
+export function MostRequestedProduct({
+    mese,
+    showChart,
+    onShowChart,
+    onHideChart,
+    kpi,
+    loading,
+}: PannelloDomandaProps) {
     const [topN, setTopN] = useState<number>(10);
 
     const top = kpi?.topProduct ?? null;
@@ -56,8 +63,7 @@ export function MostRequestedProduct({ mese, isClienteHidden, showChart, onShowC
 
     const shareText = sharePct === null ? "—" : fmtPct(sharePct);
 
-    const topIcon =
-        topN === 10 ? TbNumber10({}) : topN === 5 ? TbNumber5({}) : TbNumber3({});
+    const topIcon = topN === 10 ? TbNumber10({}) : topN === 5 ? TbNumber5({}) : TbNumber3({});
 
     const cycleTopN = () => {
         setTopN((prev) => (prev === 10 ? 5 : prev === 5 ? 3 : 10));
@@ -73,30 +79,32 @@ export function MostRequestedProduct({ mese, isClienteHidden, showChart, onShowC
     }, [kpi, topN]);
 
     const CmpHeader = ({ hideTopRank }: { hideTopRank: boolean }) => {
-        return <div className="flex items-center justify-between">
-            <h1 className="text-sm">Domanda ({mese})</h1>
+        return (
+            <div className="flex items-center justify-between">
+                <h1 className="text-sm">Domanda ({mese})</h1>
 
-            <div className="flex items-center gap-1">
-                {!hideTopRank && (
+                <div className="flex items-center gap-1">
+                    {!hideTopRank && (
+                        <FDIconButton
+                            size="small"
+                            icon={topIcon}
+                            variant="secondary"
+                            onClick={cycleTopN}
+                            dataTooltipId="general-quotations-tooltip"
+                            dataTooltipContent={`Top ${topN}`}
+                        />
+                    )}
                     <FDIconButton
                         size="small"
-                        icon={topIcon}
+                        icon={<FaRegChartBarIcon />}
                         variant="secondary"
-                        onClick={cycleTopN}
+                        onClick={!hideTopRank ? onHideChart : onShowChart}
                         dataTooltipId="general-quotations-tooltip"
-                        dataTooltipContent={`Top ${topN}`}
+                        dataTooltipContent="Vedi Grafico"
                     />
-                )}
-                <FDIconButton
-                    size="small"
-                    icon={<FaRegChartBarIcon />}
-                    variant="secondary"
-                    onClick={!hideTopRank ? onHideChart : onShowChart}
-                    dataTooltipId="general-quotations-tooltip"
-                    dataTooltipContent="Vedi Grafico"
-                />
+                </div>
             </div>
-        </div>
+        );
     };
 
     return (
@@ -107,7 +115,7 @@ export function MostRequestedProduct({ mese, isClienteHidden, showChart, onShowC
                     "bg-gradient-to-br from-white/90 to-white/60 dark:from-neutral-900/80 dark:to-neutral-900/60",
                     "border border-black/5 dark:border-white/10",
                     "shadow-sm",
-                    isClienteHidden ? "max-h-[56px]" : "h-[200px] max-h-[200px]"
+                    "h-[200px] max-h-[200px]"
                 )}
                 animate={{ rotateY: showChart ? 180 : 0 }}
                 transition={{ duration: 0.6, ease: "easeInOut" }}
@@ -119,10 +127,12 @@ export function MostRequestedProduct({ mese, isClienteHidden, showChart, onShowC
                 >
                     <CmpHeader hideTopRank={true} />
 
-                    <div className={`flex flex-col h-full overflow-hidden ${isClienteHidden && "max-h-[0px]"}`}>
+                    <div className="flex flex-col h-full overflow-hidden">
                         <div className={`flex items-center justify-between`}>
                             <div className="flex flex-col gap-1">
-                                <span className="text-xs text-gray-600 dark:text-gray-400">Prodotto più richiesto:</span>
+                                <span className="text-xs text-gray-600 dark:text-gray-400">
+                                    Prodotto più richiesto:
+                                </span>
                                 <span className="font-bold text-lg">{loading ? "…" : label}</span>
                             </div>
                             <span
@@ -137,8 +147,16 @@ export function MostRequestedProduct({ mese, isClienteHidden, showChart, onShowC
 
                         <div className={`text-xs mt-auto`}>
                             <ul>
-                                <li>% sul totale richieste: <span className="font-bold">{loading ? "…" : shareText}</span></li>
-                                <li>Media prodotti/quotazione: <span className="font-bold">{loading ? "…" : (avg === null ? "—" : NumberToEuro({ convert: avg }))}</span></li>
+                                <li>
+                                    % sul totale richieste:{" "}
+                                    <span className="font-bold">{loading ? "…" : shareText}</span>
+                                </li>
+                                <li>
+                                    Media prodotti/quotazione:{" "}
+                                    <span className="font-bold">
+                                        {loading ? "…" : avg === null ? "—" : NumberToEuro({ convert: avg })}
+                                    </span>
+                                </li>
                             </ul>
                         </div>
                     </div>
@@ -149,12 +167,12 @@ export function MostRequestedProduct({ mese, isClienteHidden, showChart, onShowC
                     style={{
                         backfaceVisibility: "hidden",
                         transform: "rotateY(180deg)",
-                        pointerEvents: showChart ? "auto" : "none"
+                        pointerEvents: showChart ? "auto" : "none",
                     }}
                 >
                     <CmpHeader hideTopRank={false} />
 
-                    <div className={` overflow-hidden ${isClienteHidden ? "h-0 opacity-0" : "h-auto opacity-100"}`}>
+                    <div className="overflow-hidden h-auto opacity-100">
                         <BarChart
                             data={chartData}
                             valueFormatter={(v) => new Intl.NumberFormat("it-IT").format(v)}
@@ -163,7 +181,7 @@ export function MostRequestedProduct({ mese, isClienteHidden, showChart, onShowC
                 </div>
             </motion.div>
         </div>
-    )
+    );
 }
 
 export default MostRequestedProduct;

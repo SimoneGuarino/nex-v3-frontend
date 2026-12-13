@@ -17,28 +17,21 @@ import { it } from 'date-fns/locale';
 import { format } from 'date-fns';
 
 import theme from 'assets/theme';
-import { icon_request, icon_search } from 'config/icons';
+import { icon_download, icon_request, icon_search } from 'config/icons';
 import { statusList } from '../../../statusToColor';
 import { GetDate, NumberToEuro } from 'utils/index';
-import { TableDataAPI } from '../../fetchData/tableData';
+import { TableDataAPI, type SearchParam } from '../../fetchData/tableData';
+import { ExportOrdersUnlockListAPI, type OrdersUnlockExportFormat } from '../../fetchData/exportList';
 import { CustomersAPI } from 'layouts/ordini/sbloccoOrdini/requests/fetchData/customers';
 import { Tag } from 'components/Tag/Tag';
+import { useMaterialUIController } from 'context/index';
 import { MainTheme } from 'assets/settingsTheme';
 import { useGeneralDataContext } from 'context/GeneralDataContext';
 import MDTypography from 'components/MDTypography';
-import { useNexTheme } from '@nex/theme-system';
+import { FDButton } from '@nex/fd-ui';
+import { ContextMenu } from '@nex/fd-ui';
+import { FDBox } from '@nex/fd-ui';
 
-
-interface SearchParam {
-    stato: any;
-    com: string | null;
-    amm: string | null;
-    cli: string | number | null;
-    dateRange: {
-        da: any;
-        a: any;
-    } | null;
-};
 
 interface GenSelectProps {
     label: string;
@@ -117,6 +110,8 @@ interface FiltersBarProps {
     setErr: (prev: boolean) => void;
     setOnLoad: (prev: boolean) => void;
     setTableEuroTotal: (prev: number) => void;
+    appliedSearchParam: SearchParam;
+    onSearchApplied: (filters: SearchParam) => void;
 };
 export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilters, setData,
     seOnLoadFilters, setErr, setOnLoad, onLoad, ofs, tableTotalData, loadedNumberData, tableEuroTotal,
@@ -134,21 +129,23 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
     ChangeDateRangeStatus,
     setStateSelected,
     setTableTotalData,
-    setTableEuroTotal
+    setTableEuroTotal,
+    appliedSearchParam,
+    onSearchApplied,
 }) => {
     const { globalData, setGlobalData } = useGeneralDataContext();
 
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
 
     // Abort il panding del fetch all server
     const abortController = React.useRef<AbortController | null>(null);
+    const exportAbortController = React.useRef<AbortController | null>(null);
     const cancelRequest = () => {
-        if (abortController.current) {
-            abortController.current.abort();
-        }
+        abortController.current?.abort();
+        exportAbortController.current?.abort();
     };
 
     React.useEffect(() => {
@@ -186,7 +183,7 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
             stato: ((stateSelected as number) !== undefined && stateSelected !== "") ? stateSelected : null,
             amm: (arrayData.amministrativi[(userSelected_Amministrativi as number)]?._id || null),
             com: ((globalData?.agents || arrayData.commerciali)[(userSelected_Commerciali as number)]?.username || null),
-            cli: (userSelected_Clienti !== undefined || arrayData?.customersFromRequest) ? arrayData.customersFromRequest[(userSelected_Clienti as number)]?.codiceCliente?.Focelda : null,
+            cli: arrayData.customersFromRequest[(userSelected_Clienti as number)]?.codiceCliente?.Focelda ?? null,
             dateRange: dateRangeStatus ?
                 { da: new Date(dateState.da), a: new Date(dateState.a).setHours(23, 59, 59, 999) }
                 : null,
@@ -194,9 +191,45 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
         //invia la ricerca per filtrare i parametri
         TableDataAPI({
             userContext, abortController, setTableData: setData, setErr, setOnLoad,
-            setTableTotalData, setTableEuroTotal, searchParam, ofs
+            setTableTotalData, setTableEuroTotal, searchParam, ofs,
+            onSuccess: () => onSearchApplied(searchParam),
         });
     };
+
+    const [downloadMenuOpen, setDownloadMenuOpen] = React.useState(false);
+    const [downloadLoading, setDownloadLoading] = React.useState(false);
+    const downloadButtonRef = React.useRef<HTMLDivElement | null>(null);
+
+    const downloadList = React.useCallback(async (format: OrdersUnlockExportFormat) => {
+        if (downloadLoading || tableTotalData === 0) return;
+
+        setDownloadLoading(true);
+        setDownloadMenuOpen(false);
+        try {
+            await ExportOrdersUnlockListAPI({
+                filters: appliedSearchParam,
+                format,
+                abortController: exportAbortController,
+            });
+        } finally {
+            setDownloadLoading(false);
+        }
+    }, [appliedSearchParam, downloadLoading, tableTotalData]);
+
+    const downloadMenuButtons = React.useMemo(() => [
+        {
+            title: "Excel",
+            disabled: downloadLoading || tableTotalData === 0,
+            onClick: () => { void downloadList("XLSX"); },
+            action: true,
+        },
+        {
+            title: "CSV",
+            disabled: downloadLoading || tableTotalData === 0,
+            onClick: () => { void downloadList("CSV"); },
+            action: true,
+        },
+    ], [downloadList, downloadLoading, tableTotalData]);
 
     const styleDataPicker = {
         width: 170,
@@ -206,7 +239,7 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
 
 
     return <Fade in={true} timeout={1000}>
-        <Card sx={{ p: 1, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 3, background: `${darkMode && palette.dark.main}` }}>
+        <FDBox variant="gradient-simple" border={true} radius="md" pad="sm" fullWidth className="flex items-center gap-4 text-[0.8em]">
             <Stack direction='row' gap={1} flexWrap='wrap' data-tour="sblocco-amm-filters-scc">
                 <GenSelect label='Stati' value={stateSelected} onChange={setStateSelected} items={[...statusList, 'tutti']} onLoadFilters={onLoadFilters} />
                 <GenSelect label='Commerciali' value={userSelected_Commerciali} propToTakeFromData={['nome', 'cognome']}
@@ -241,32 +274,54 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
                 </LocalizationProvider>
             </Stack>
 
-            <Stack direction='row' sx={{ ml: 'auto', alignItems: 'center' }} data-tour="sblocco-amm-filters-search">
+            <div className="ml-auto gap-4 flex items-center" data-tour="sblocco-amm-filters-search">
                 <Divider orientation='vertical' sx={{ backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}`, height: 40, }} />
 
-                <Stack alignItems='center' direction='row'>
-                    <Stack direction='row' gap={0.5} alignItems='center'
-                        data-tooltip-id='general-confg-suppliers-tooltip' data-tooltip-content='Somma Totale degli ordini'>
-                        {icon_request({ width: 20, height: 20 })}
-                        <MDTypography variant='body2' fontSize='0.9rem'>
-                            {NumberToEuro({ convert: tableEuroTotal })}
-                        </MDTypography>
-                    </Stack>
-                    <Divider orientation='vertical' sx={{ backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}`, height: 40, }} />
+                <Stack direction='row' gap={0.5} alignItems='center'
+                    data-tooltip-id='general-confg-suppliers-tooltip' data-tooltip-content='Somma Totale degli ordini'>
+                    {icon_request({ width: 20, height: 20 })}
                     <MDTypography variant='body2' fontSize='0.9rem'>
-                        {loadedNumberData} di {tableTotalData}
+                        {NumberToEuro({ convert: tableEuroTotal })}
                     </MDTypography>
                 </Stack>
 
-                <Divider orientation='vertical' sx={{ backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}`, height: 40, }} />
-                <LoadingButton loading={onLoad}
-                    sx={{
-                        backgroundColor: `${darkMode ? theme.palette.grey[800] : theme.palette.grey[200]}`,
-                        borderRadius: 10, minWidth: 40, padding: 0
-                    }} onClick={() => Search()}>
-                    {icon_search({ width: 25, height: 25 })}
-                </LoadingButton>
-            </Stack>
-        </Card>
+                <p data-tooltip-id='general-confg-suppliers-tooltip' data-tooltip-content='Numero di ordini caricati'>{loadedNumberData} di {tableTotalData}</p>
+                
+                <div className="flex items-center gap-1">
+                    <div ref={downloadButtonRef} className="flex items-center">
+                        <FDButton
+                            icon={icon_download({ width: 20, height: 20 })}
+                            size="small"
+                            radius="md"
+                            variant="outline"
+                            dataTooltipId='general-confg-suppliers-tooltip'
+                            dataTooltipContent='Scarica le richieste filtrate in Excel o CSV'
+                            loading={downloadLoading}
+                            disabled={tableTotalData === 0}
+                            onClick={() => setDownloadMenuOpen((current) => !current)}
+                        >
+                            Scarica
+                        </FDButton>
+                    </div>
+
+                    <ContextMenu
+                        openFor={downloadMenuOpen}
+                        pos={downloadButtonRef}
+                        placement="bottom-end"
+                        menuButtons={downloadMenuButtons}
+                        onClose={() => setDownloadMenuOpen(false)}
+                    />
+
+                    <LoadingButton loading={onLoad}
+                        sx={{
+                            backgroundColor: `${darkMode ? theme.palette.grey[800] : theme.palette.grey[200]}`,
+                            borderRadius: 10, minWidth: 40, padding: 0
+                        }} onClick={() => Search()}>
+                        {icon_search({ width: 25, height: 25 })}
+                    </LoadingButton>
+                </div>
+
+            </div>
+        </FDBox>
     </Fade>
 }

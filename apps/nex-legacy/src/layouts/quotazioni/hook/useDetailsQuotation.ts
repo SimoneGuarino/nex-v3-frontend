@@ -1,31 +1,51 @@
+/**
+ * Controller applicativo del dettaglio Quotazione.
+ *
+ * Coordina fetching, ricerca prodotti, carrello, workflow riga, controproposte, nota generale, validità, export e
+ * aggiornamenti locali. Le mutation sono sempre delegate alle API: questo hook può anticipare la UX e patchare
+ * lo stato locale per evitare refetch completi, ma non deve diventare una seconda fonte di autorizzazione.
+ *
+ * Performance
+ * - ricerca/paginazione incrementale e abortable per evitare race tra query rapide;
+ * - aggiornamenti locali mirati dopo mutation per ridurre round-trip e rendering su dispositivi meno potenti;
+ * - cache/bounded LRU dove applicabile, con invalidazione esplicita sulle operazioni che cambiano il dominio.
+ *
+ * Invariante React: nessun early-return deve essere introdotto prima degli hook del componente che consuma questo
+ * controller; le condizioni di rendering vanno gestite dopo l'inizializzazione degli hook o in sotto-componenti.
+ */
+
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { enqueueSnackbar } from "components/MessageBox";
-import { FDSelectOption, type SearchItem } from "@nex/fd-ui";
-
-import { writeRecent } from "utils";
-
-import { FiltersType, Pagination, ProductDoc, CartProductDTO, SearchResponse, ContropropostaDTO, ProductEventType, ProductEventDTO, TextRequestCartDTO } from "layouts/quotazioni/types/qts_product";
+import { type SearchItem, writeRecent } from "@nex/fd-ui";
+import { FiltersType, Pagination, ProductDoc, CartProductDTO, SearchResponse, ContropropostaDTO, ProductEventType, ProductEventDTO, TextRequestCartDTO, QuotationCartRowDTO } from "layouts/quotazioni/types/qts_product";
 import { SearchProductsAPI } from "../fetchdata/get/searchProducts";
 import { CategoryListAPI } from "../fetchdata/get/categoryList";
-import { AddProductsToCartAPI, AddProductsResponse, DeleteProductsToCartAPI, UpdateQtsProductStateAPI, ReassignQtsProductBuyerAPI, CreateTextRequestAPI, CreateCommercialAlternativeSuggestionAPI, DeleteCommercialAlternativeSuggestionAPI } from "../fetchdata/cart/products";
-import { useParams } from "react-router-dom";
+import { AddProductsToCartAPI, AddProductsResponse, DeleteProductsToCartAPI, UpdateQtsProductStateAPI, ReassignQtsProductBuyerAPI, CreateTextRequestAPI, UpdateTextRequestAPI, DeleteTextRequestAPI, CreateCommercialAlternativeSuggestionAPI, DeleteCommercialAlternativeSuggestionAPI } from "../fetchdata/cart/products";
+import { useParams, useSearchParams } from "react-router-dom";
 import { useUserContext } from "context/UserContext";
 import { getOwnQuotationDetailsData } from "../fetchdata/get/getOwnQuotationDetailsData";
 import { getCartData } from "../fetchdata/cart/getCartData";
-import { QuotazioneDetailsResponse, QuotazioneDTO, RigaStato, stateProductLabels, Stato } from "layouts/quotazioni/types/quotations";
-import { OpenQuotationAPI } from "../fetchdata/post/editQuotationState";
+import { QuotationVisibilityMode, QuotazioneDetailsResponse, QuotazioneDTO, RigaStato, stateProductLabels, Stato } from "layouts/quotazioni/types/quotations";
+import { OpenQuotationAPI, OpenQuotationStateError } from "../fetchdata/post/editQuotationState";
 import { SearchCartProductsAPI } from "../fetchdata/get/searchCartProducts";
-import { ImportFromFileSummary, UploadCartFromFileAPI } from "../fetchdata/cart/UploadCartFromFileAPI";
+import { ImportFromFileSummary, UploadCartFromFileAPI, downloadCartImportRejectedRows } from "../fetchdata/cart/UploadCartFromFileAPI";
 import { AddProductEventAPI } from "../fetchdata/post/productEvents";
 import { clearCartData } from "../fetchdata/cart/clearCartData";
 import SendLogs from "logs";
 import { CapitalizeFirstLetter } from "utils/string/capitalize";
 import { EditQuotationValidityAPI } from "../fetchdata/post/editQuotationWindowValidity";
+import { EditQuotationNoteAPI } from "../fetchdata/post/editQuotationNote";
 import { EditQuotationCustomerAPI } from "../fetchdata/post/editQuotationCustomer";
 import { ClosureDraft } from "../types/closure";
 import { getCartProduct } from "../fetchdata/cart/getCartProduct";
 import { GetQuotationOkLinksAPI } from "../fetchdata/get/getQuotationOkLinks";
-
+import { DownloadSupplierRequestAPI } from "../fetchdata/get/downloadSupplierRequest";
+import { Notifications } from "utils";
+import { CAPS } from "authz/caps";
+import { useAuthz } from "authz/useAuthz";
+import { resolveQuotationTourPersona } from "../tour/viewerPersona";
+import { type FDSelectOption } from "@nex/fd-ui";
+import type { UpdateQtsProductStateError } from "../fetchdata/cart/products";
 import {
     buildTourBuyerMockStepCallbacks,
     buildTourCadMockStepCallbacks,
@@ -38,8 +58,7 @@ import {
     tryUpdateTourMockQuotationState,
     tryUpdateTourMockQtsProductState,
 } from "../tour/runtime";
-import { useAuthz } from "authz/useAuthz";
-import { CAPS } from "authz/caps";
+import { isMepaAiBridgeQuotation } from "../utils/mepaBridge";
 
 
 // ——————————————————————————————————————————————————————————
@@ -51,7 +70,7 @@ type fetchSearchParams = {
     fromScroll?: boolean;
     offset?: number;
 };
-export type ScopeTab = 'quotazioni' | 'prodotti' | 'descrivi_necessita';
+export type ScopeTab = 'quotazioni' | 'prodotti';
 type SearchResponseWithPagination = SearchResponse & { pagination?: Pagination };
 type CacheEntry = { ts: number; data: SearchResponseWithPagination };
 
@@ -75,7 +94,7 @@ export type UpdateQtsProductBodyFE = {
 };
 
 export type CreateTextRequestPayload = {
-    codice_buyer: string;
+    codice_buyer: string | null;
     descrizione: string;    // testo libero del commerciale (“descrivi la necessità”)
     titolo?: string | null;  // opzionale, se vuoi un titolo breve
     note?: string | null;   // eventuali note interne
@@ -276,10 +295,6 @@ function buildSubstitutionPayloadItem(params: {
 // ——————————————————————————————————————————————————————————
 // NOTIFICATIONS (event → audience + copy) 
 // ——————————————————————————————————————————————————————————
-function isBuyerRole(role: unknown): boolean {
-    return typeof role === "string" && role.toUpperCase().includes("BUYER");
-};
-
 function getCurrentUserBuyerCode(userState: any): string | null {
     const raw =
         userState?.details?.codici?.buyer ??
@@ -387,15 +402,19 @@ export const toOptionLabel = (value: string, description?: string): string => {
 // HOOK
 // ——————————————————————————————————————————————————————————
 export function useDetailsQuotation() {
-    const { hasCap } = useAuthz();
-    const isAdminMode = hasCap(CAPS.QUOTAZIONI_ADMIN_MODE);
-    const isAgentMode = hasCap(CAPS.QUOTAZIONI_AGENT_MODE);
-    const isBuyerMode = hasCap(CAPS.QUOTAZIONI_BUYER_MODE);
-
     const { id: quotationIdParam } = useParams<{ id: string }>(); // id della quotazione dal path
+    const [searchParams] = useSearchParams();
     const quotationId = quotationIdParam || "";
+    const visibilityMode: QuotationVisibilityMode =
+        String(searchParams.get("scopeMode") ?? "").toUpperCase() === "SUPERVISION"
+            ? "SUPERVISION"
+            : "OPERATIONAL";
 
     const [userState] = useUserContext();
+    const { hasCap, isReady } = useAuthz();
+    const isBuyerMode = isReady && hasCap(CAPS.QUOTAZIONI_BUYER_MODE);
+    const isAgentMode = isReady && hasCap(CAPS.QUOTAZIONI_AGENT_MODE);
+    const tourPersona = resolveQuotationTourPersona(hasCap);
 
     const [cart, setCart] = useState<Array<CartProductDTO | TextRequestCartDTO>>([]); // carrello prodotti
     const [raw, setRaw] = useState<Array<any>>([]); // conteggio risultati grezzi
@@ -408,7 +427,7 @@ export function useDetailsQuotation() {
     const contextMenuRef = useRef<HTMLDivElement>(null); // per posizionare il context menu
 
     const [view, setView] = useState<'grid' | 'list'>('grid'); // modalità di visualizzazione: grid/list
-    const [scope, setScope] = useState<ScopeTab>('quotazioni'); // tab attivo - "quotazioni" | "prodotti" | "descrivi_necessita"
+    const [scope, setScope] = useState<ScopeTab>('quotazioni'); // tab attivo - "quotazioni" | "prodotti"
     const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable');
 
     const [searchItems, setSearchItems] = useState<Array<any>>([]); // items filtrati dalla ricerca per i prodotti totali
@@ -421,6 +440,8 @@ export function useDetailsQuotation() {
     const [categoryData, setCategoryData] = useState<any[]>([]); // dati delle categorie per i filtri
 
     const [uploadingFromFile, setUploadingFromFile] = useState(false); // stato di upload da file
+    const [cartImportPreview, setCartImportPreview] = useState<{ file: File; result: ImportFromFileSummary; quotationId: string } | null>(null);
+    const importingFileRef = useRef(false);
     const [loading, setLoading] = useState<{ [key: string]: boolean | Map<string, boolean> }>({
         general_data: false,
         cart: false, // stato per il tracciamento del loading del carrello
@@ -429,6 +450,7 @@ export function useDetailsQuotation() {
         loadingMore: false,
         search_replace_products: false, // stato per il tracciamento del loading della ricerca sostitutiva dei prodotti
         get_quotation_ok_links: false, // stato per il tracciamento del loading dei link "OK" per OC/FB associati alla quotazione
+        export_supplier_request: false, // generazione/download richiesta fornitore XLSX
         adding_to_cart: new Map<string, boolean>(), // stato per il tracciamento del loading dell'aggiunta al carrello
         adding_to_alternatives_category: new Map<string, boolean>(), // stato per il tracciamento del loading dell'aggiunta delle alternative commerciali
         add_product_note: false, // stato per il tracciamento del loading dell'invio della nota del prodotto
@@ -463,11 +485,25 @@ export function useDetailsQuotation() {
     const abortQtsRef = useRef<AbortController | null>(null); // per abortire fetch dettagli quotazione
     const abortCartRef = useRef<AbortController | null>(null); // per abortire fetch carrello
     const abortUploadFileRef = useRef<AbortController | null>(null); // per abortire fetch carrello
+    const abortGeneralNoteRef = useRef<AbortController | null>(null); // salvataggio nota generale quotazione
+    const abortSupplierRequestExportRef = useRef<AbortController | null>(null); // download export richiesta fornitore
     const debounceId = useRef<number | null>(null);
     const lastSentKey = useRef<string>(""); // per dedupe richieste identiche
     const lastApplied = useRef(0);  // ultima risposta applicata
     const seq = useRef(0);          // id sequenziale richieste inviate
 
+    const CheckAdminDev = isReady && hasCap(CAPS.QUOTAZIONI_ADMIN_MODE);
+
+    /**
+     * Visibilità UX dell'export supplier-facing.
+     * La regola definitiva è comunque applicata lato Orders: qui evitiamo solo
+     * di mostrare azioni non utilizzabili all'utente corrente.
+     */
+    const canExportSupplierRequest = useMemo(() => {
+        if (!qts || isTourDetailsRuntimeActive(quotationId)) return false;
+        if (CheckAdminDev) return true;
+        return isBuyerMode && qts.stato !== "BOZZA";
+    }, [CheckAdminDev, qts, quotationId, isBuyerMode]);
 
     /**
     * Stati prodotto considerati "completati" ai fini della chiusura quotazione.
@@ -509,6 +545,8 @@ export function useDetailsQuotation() {
     // Evita doppia gestione error (snackbar + modale)
     const duplicateHandledRef = useRef(false);
     const isPassiveBid = qts?.tipologia === "BID_PASSIVO";
+    // Centralizziamo la provenienza: `tipologia: MEPA` da sola non abilita eccezioni sul buyer.
+    const isSharedMepaBridgeQuotation = isMepaAiBridgeQuotation(qts);
 
 
     // ——————————————————————————————————————————————————————————
@@ -541,6 +579,7 @@ export function useDetailsQuotation() {
             abortController: signal,
             quotationId,
             query: params.toString(),
+            //scopeMode: visibilityMode,
             ChangeLoadStatus: () => { }
         });
 
@@ -601,6 +640,7 @@ export function useDetailsQuotation() {
             abortController: signal,
             quotationId,
             query: params.toString(),
+            scopeMode: visibilityMode,
             ChangeLoadStatus: () => { }
         });
 
@@ -609,7 +649,7 @@ export function useDetailsQuotation() {
             pagination: (data as any)?.pagination,
             counts: { raw: 0, flat: 0 }
         };
-    }, [quotationId, filters]);
+    }, [quotationId, filters, visibilityMode]);
 
     /** Recupera le informazioni dei brand-linea-gruppo-famiglia */
     const fetchCategories = () => {
@@ -629,9 +669,9 @@ export function useDetailsQuotation() {
          */
         if (isTourDetailsRuntimeActive(quotationId)) {
             hydrateTourQuotationDetailsState({
-                // HasCap per il controllo permessi utente corrente per permettere al runtime mock
+                // Passiamo il ruolo utente corrente per permettere al runtime mock
                 // di costruire una visualizzazione coerente (Buyer vs CAD).
-                hasCap,
+                viewerRole: tourPersona,
                 // Wiring minimale: il runtime tour usa questo valore per allineare
                 // il `codice_buyer` della riga fake all'utente buyer loggato.
                 viewerBuyerCode: userState?.details?.codici?.buyer ?? null,
@@ -657,14 +697,13 @@ export function useDetailsQuotation() {
             abortController: (abortQtsRef.current = new AbortController()),
             user: userState,
             quotationId,
+            scopeMode: visibilityMode,
             HandleComplete: (res: QuotazioneDetailsResponse) => {
                 if (res) {
                     if (res.data) {
                         setQts(res.data)
                     };
-                    if (res.cliente) {
-                        setCustomer(res.cliente)
-                    };
+                    setCustomer(res.cliente ?? null);
 
                     if (!avoidCartFetch) fetchCart();
                     if (!avoidProductFetch) runSearch("", false);
@@ -685,15 +724,20 @@ export function useDetailsQuotation() {
          * dall'hydration runtime per evitare overwrite involontari.
          */
         if (isTourDetailsRuntimeActive(quotationId)) {
-            return Promise.resolve({ data: [] as CartProductDTO[] });
+            return Promise.resolve({ data: [] as QuotationCartRowDTO[] });
         }
 
         return getCartData({
             abortController: (abortCartRef.current = new AbortController()),
             quotationId,
-            HandleComplete: (res: { data: CartProductDTO[] }) => {
+            scopeMode: visibilityMode,
+            HandleComplete: (res: { data: QuotationCartRowDTO[] }) => {
                 if (res && Array.isArray(res.data)) {
                     setCart(res.data);
+                    setOpenProductQtsSettings((prev) => {
+                        if (!prev) return prev;
+                        return res.data.find((row) => row._id === prev._id) ?? prev;
+                    });
                 };
             },
             HandleError: (msg) => setErrorMsg(String(msg || "Errore nel recupero del carrello.")),
@@ -707,6 +751,7 @@ export function useDetailsQuotation() {
         GetQuotationOkLinksAPI({
             abortController: new AbortController(),
             quotationId,
+            scopeMode: visibilityMode,
             ChangeLoadStatus: ({ bool }) =>
                 setLoading((prev) => ({ ...prev, get_quotation_ok_links: Boolean(bool) })),
         }).then((res) => {
@@ -714,7 +759,7 @@ export function useDetailsQuotation() {
                 setOkLinks(res.data);
             }
         });
-    }, [quotationId]);
+    }, [quotationId, visibilityMode]);
 
 
     // ——————————————————————————————————————————————————————————
@@ -851,13 +896,16 @@ export function useDetailsQuotation() {
                 const item = await getCartProduct({
                     abortController: (abortCartRef.current = new AbortController()),
                     quotationId,
+                    scopeMode: visibilityMode,
                     _id: documentProd._id,
-                    isProduct: documentProd.kind === "PRODUCT",
+                    kind: documentProd.kind,
                     HandleError: (msg) => setErrorMsg(String(msg || "Errore nel recupero del carrello.")),
                     ChangeLoadStatus: ({ bool }) => setLoading(prev => ({ ...prev, cart: Boolean(bool) })),
                 });
 
-                setCart((prevCart: any) => [item, ...prevCart]);
+                if (item?.data) {
+                    setCart((prevCart: QuotationCartRowDTO[]) => [item.data, ...prevCart]);
+                }
             };
 
             setOpenSearch(false);
@@ -929,7 +977,7 @@ export function useDetailsQuotation() {
         if (fromDebounced) {
             const tourMockResults = getTourMockSubstitutionSearchResults({
                 quotationId,
-                hasCap,
+                viewerRole: tourPersona,
                 query,
                 isSubstitutionContext: Boolean(openProductQtsSettings && !openSearch),
             });
@@ -1027,7 +1075,7 @@ export function useDetailsQuotation() {
         inpagination,
         filters,
         quotationId,
-        userState?.details?.ruolo,
+        tourPersona,
         openProductQtsSettings,
         openSearch,
     ]);
@@ -1103,7 +1151,7 @@ export function useDetailsQuotation() {
 
 
     /** Funzione per cambiare stato della quotazione in base allo stato attuale e al completamento effettivo */
-    const HandleQuotationState = useCallback((params?: {
+    const HandleQuotationState = useCallback(async (params?: {
         isCompleted?: boolean,
         isRefused?: boolean,
         closed_reason?: string,
@@ -1111,14 +1159,32 @@ export function useDetailsQuotation() {
         forceOpen?: boolean,
         closureDraft?: ClosureDraft
     }) => {
-        if (!qts) {
-            enqueueSnackbar("Quotazione non valida, prova a ricaricare la pagina o contatta l'assistenza", { type: 'error' });
-            return;
+        const shouldPropagateError = Boolean(params?.closureDraft);
+        const failGuard = (message: string, type: "error" | "info" = "error") => {
+            if (shouldPropagateError) {
+                const error = new Error(message) as Error & OpenQuotationStateError;
+                error.message = message;
+                throw error;
+            }
+            enqueueSnackbar(message, { type });
         };
+
+        if (!qts) {
+            failGuard("Quotazione non valida, prova a ricaricare la pagina o contatta l'assistenza");
+            return;
+        }
         //controlla se ci sono prodotti nel carrello che hanno buyer non assegnato
-        const productsWithoutBuyer = cart.filter(item => !item.codice_buyer || item.codice_buyer.trim() === "");
+        const productsWithoutBuyer = cart.filter((item) => (item.kind ?? "PRODUCT") === "PRODUCT" && (!item.codice_buyer || item.codice_buyer.trim() === ""));
         if (productsWithoutBuyer.length > 0) {
-            enqueueSnackbar(`Non è possibile aprire la quotazione. Ci sono ${productsWithoutBuyer.length} prodotti senza buyer assegnato.`, { type: 'error' });
+            failGuard(`Non è possibile aprire la quotazione. Ci sono ${productsWithoutBuyer.length} prodotti senza buyer assegnato.`, "info");
+            return;
+        }
+        if (productsWithoutBuyer.length > 0) {
+            failGuard(`Non è possibile aprire la quotazione. Ci sono ${productsWithoutBuyer.length} prodotti senza buyer assegnato.`, "info");
+            return;
+        }
+        if (productsWithoutBuyer.length > 0) {
+            enqueueSnackbar(`Non è possibile aprire la quotazione. Ci sono ${productsWithoutBuyer.length} prodotti senza buyer assegnato.`, { type: 'info' });
             return;
         };
 
@@ -1133,12 +1199,26 @@ export function useDetailsQuotation() {
                 const hasGruppo = details.gruppo && details.gruppo.trim() !== "";
                 return !(hasBuyer && hasPrefisso && hasLinea && hasGruppo);
             })());
+            if ((invalidProducts).length > 0) {
+                const sample = (invalidProducts as CartProductDTO[]).slice(0, 5).map(p => `- ${p.dettagli_prodotto?.codiceProduttore || p.product_id}`).join("\n");
+                failGuard(`Non è stato possibile aprire la quotazione. Ci sono ${invalidProducts.length} ( ${sample} )
+                    prodotti che non rispettano i requisiti, controlla che abbiano un buyer assegnato, un prefisso, linea e gruppo valorizzati.
+                    \n Risolvi i problemi sui prodotti e riprova.`, "info");
+                return;
+            }
+            if ((invalidProducts).length > 0) {
+                const sample = (invalidProducts as CartProductDTO[]).slice(0, 5).map(p => `- ${p.dettagli_prodotto?.codiceProduttore || p.product_id}`).join("\n");
+                failGuard(`Non è stato possibile aprire la quotazione. Ci sono ${invalidProducts.length} ( ${sample} )
+                    prodotti che non rispettano i requisiti, controlla che abbiano un buyer assegnato, un prefisso, linea e gruppo valorizzati.
+                    \n Risolvi i problemi sui prodotti e riprova.`, "info");
+                return;
+            }
 
             if ((invalidProducts).length > 0) {
                 const sample = (invalidProducts as CartProductDTO[]).slice(0, 5).map(p => `- ${p.dettagli_prodotto?.codiceProduttore || p.product_id}`).join("\n");
-                enqueueSnackbar(`Non è possibile aprire la quotazione. Ci sono ${invalidProducts.length} 
-                    prodotti che non rispettano i requisiti per l'apertura di una quotazione BID_PASSIVO. 
-                    Esempio:\n${sample}\nRisolvi i problemi sui prodotti e riprova.`, { type: 'error' });
+                enqueueSnackbar(`Non è stato possibile aprire la quotazione. Ci sono ${invalidProducts.length} ( ${sample} )
+                    prodotti che non rispettano i requisiti, controlla che abbiano un buyer assegnato, un prefisso, linea e gruppo valorizzati.
+                    \n Risolvi i problemi sui prodotti e riprova.`, { type: 'info' });
                 return;
             }
         };
@@ -1197,30 +1277,43 @@ export function useDetailsQuotation() {
             return;
         }
 
-        OpenQuotationAPI({
-            abortController: new AbortController(),
-            quotationId,
-            state: `${qts.stato}:${nextState}`,
-            extraParams,
-            duplicateCheck: {
-                setDuplicateModalOpen,
-                setDuplicateCandidates,
-                pendingOpenRef,
-            },
-            HandleComplete: (_: any) => {
-                enqueueSnackbar("Il cambio di stato della quotazione è stato completato con successo.", { type: 'success' });
-                //cambia lo stato della quotazione in locale
-                setQts((prev) => {
-                    if (!prev) return prev;
-                    return { ...prev, stato: nextState };
-                });
-            },
-            HandleError: (msg) => {
-                enqueueSnackbar(msg, { type: 'error' });
-            },
-            ChangeLoadStatus: () => { },
+        await new Promise<void>((resolve, reject) => {
+            OpenQuotationAPI({
+                abortController: new AbortController(),
+                quotationId,
+                state: `${qts.stato}:${nextState}`,
+                extraParams,
+                duplicateCheck: {
+                    setDuplicateModalOpen,
+                    setDuplicateCandidates,
+                    pendingOpenRef,
+                },
+                HandleComplete: (_: any) => {
+                    enqueueSnackbar("Il cambio di stato della quotazione è stato completato con successo.", { type: 'success' });
+                    //cambia lo stato della quotazione in locale
+                    setQts((prev) => {
+                        if (!prev) return prev;
+                        return { ...prev, stato: nextState };
+                    });
+                    resolve();
+                },
+                HandleError: (error) => {
+                    if (error.code === "DUPLICATE_QUOTATION") {
+                        resolve();
+                        enqueueSnackbar(error.message, { type: 'info' });
+                        return;
+                    }
+                    if (shouldPropagateError) {
+                        reject(error);
+                        return;
+                    }
+                    enqueueSnackbar(error.message, { type: 'error' });
+                    resolve();
+                },
+                ChangeLoadStatus: () => { },
+            });
         });
-    }, [qts, quotationId, cart]);
+    }, [cart, pendingOpenRef, qts, quotationId, setDuplicateCandidates, setDuplicateModalOpen, setQts]);
 
     /**
      * Ripristina lo scenario "pre-apertura" della quotazione fake nel tour.
@@ -1334,105 +1427,316 @@ export function useDetailsQuotation() {
         setOpenProductQtsSettings(item);
     };
 
-    /** Importazione del carrello da file */
+    /** Primo passaggio: analisi read-only. Nessuna scrittura fino alla conferma utente. */
     const handleImportCartFromFile = (file: File | null) => {
-        if (!file) return;
+        if (!file || importingFileRef.current || cartImportPreview) return;
         if (!quotationId) {
             enqueueSnackbar("Quotazione non valida", { type: "error" });
             return;
         }
-
-        // opzionale: controllo stato quotazione lato FE (qts.stato === "BOZZA")
         if (qts && qts.stato !== "BOZZA") {
             enqueueSnackbar("Puoi importare prodotti solo su quotazioni in stato BOZZA.", { type: "warning" });
             return;
         }
 
+        importingFileRef.current = true;
         setUploadingFromFile(true);
-
-        UploadCartFromFileAPI({
+        void UploadCartFromFileAPI({
             quotationId,
             file,
+            mode: "preview",
             abortController: abortUploadFileRef,
-            onComplete: async (res: ImportFromFileSummary) => {
+            onComplete: (res) => {
+                importingFileRef.current = false;
                 setUploadingFromFile(false);
-
-                const { summary } = res;
-                const { importedCount, invalidRows, notFound } = summary;
-
-                enqueueSnackbar(
-                    `Importazione completata. Prodotti importati: ${importedCount}. Righe non valide: ${invalidRows.length}. Codici non trovati: ${notFound.length}.`,
-                    { type: importedCount > 0 ? "success" : "warning" }
-                );
-
-                // 1) ricarico il carrello dal BE per avere la situazione aggiornata
-                const newCart = await fetchCart();
-                setCart(newCart?.data || []);
-
-                // 2) evidenzio temporaneamente i product_id appena importati
-                // NB: dovresti farti restituire dal BE anche gli _id dei QtsProducts o almeno i product_id
-                // per ora, ipotizziamo che nel summary ci sia un array "importedProductIds"
-                if ((summary as any).importedProductIds) {
-                    setHighlightedItemId((summary as any).importedProductIds);
-                } else {
-                    // fallback: niente highlight
-                    setHighlightedItemId([]);
-                };
+                // Anche un file gia' importato deve mostrare la preview aggiornata.
+                // La conferma esplicita permette una nuova esecuzione volontaria.
+                setCartImportPreview({ file, result: res, quotationId });
             },
-            onError: (msg: string) => {
+            onError: (msg) => {
+                importingFileRef.current = false;
                 setUploadingFromFile(false);
                 enqueueSnackbar(msg, { type: "error" });
             },
         });
     };
 
-    /** Aggiornamento della finestra di validità della quotazione (modificabile solo in stato BOZZA, la proprietà fine) */
-    const handleUpdateValidityWindow = async (range: { fine?: string }) => {
-        if (!qts) {
-            enqueueSnackbar("Quotazione non valida, prova a ricaricare la pagina o contatta l'assistenza", { type: 'error' });
+    const cancelCartImportPreview = () => {
+        if (importingFileRef.current) return;
+        setCartImportPreview(null);
+    };
+
+    const downloadCartImportRejectReport = () => {
+        if (!cartImportPreview) return;
+        downloadCartImportRejectedRows(cartImportPreview.result);
+    };
+
+    /** Secondo passaggio: il BE ri-valida il piano e applica il bulk atomico. */
+    const confirmCartImportPreview = () => {
+        if (importingFileRef.current || !cartImportPreview || !quotationId) return;
+        const { file, result: preview } = cartImportPreview;
+        if (cartImportPreview.quotationId !== quotationId) {
+            enqueueSnackbar("La quotazione e' cambiata: seleziona nuovamente il file.", { type: "warning" });
+            setCartImportPreview(null);
             return;
-        };
-
-        console.log(range.fine);
-
-        let payload: { [key: string]: string | Date } = {};
-
-        //valida la data di fine (deve essere una data futura)
-        //inoltre la data inserida deve essere una data valida (es. non 31/02/2024) altrimenti il BE restituisce un errore di validazione
-        if (range.fine && new Date(range.fine) >= new Date()) {
-            /*// aggiungi l'ora attuale alla data di fine per evitare problemi di fuso orario e considerare la fine del giorno
-            const now = new Date();
-            const selectedDate = new Date(range.fine);
-            selectedDate.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());*/
-            payload.fine = range.fine;
-        };
-
-        console.log("Payload inviato al BE:", payload);
-
-        EditQuotationValidityAPI({
-            abortController: new AbortController(),
-            user: userState,
+        }
+        if (!preview.previewHash) {
+            enqueueSnackbar("Anteprima scaduta o non valida. Seleziona nuovamente il file.", { type: "error" });
+            setCartImportPreview(null);
+            return;
+        }
+        if (preview.alreadyImported && !preview.reimportAttemptId) {
+            enqueueSnackbar("Per importare nuovamente questo file serve una nuova anteprima.", { type: "warning" });
+            setCartImportPreview(null);
+            return;
+        }
+        importingFileRef.current = true;
+        setUploadingFromFile(true);
+        void UploadCartFromFileAPI({
             quotationId,
-            payload,
-            HandleComplete: (res: any) => {
-                enqueueSnackbar("Finestra di validità aggiornata con successo.", { type: 'success' });
-                // aggiorna localmente la quotazione con la nuova finestra di validità
-                setQts((prev) => {
-                    if (!prev) return prev;
-                    // se non c'è più la data di fine, rimuovi la finestra di validità
-                    if (!range.fine) {
-                        const { others, finestraValidita } = prev || {};
-                        return others;
-                    } else {
-                        return { ...prev, finestraValidita: { ...prev.finestraValidita, fine: new Date(range.fine) } };
-                    };
-                });
+            file,
+            mode: "commit",
+            confirmReimport: Boolean(preview.alreadyImported),
+            reimportAttemptId: preview.reimportAttemptId,
+            expectedPreviewHash: preview.previewHash,
+            abortController: abortUploadFileRef,
+            onComplete: async (res: ImportFromFileSummary) => {
+                importingFileRef.current = false;
+                setUploadingFromFile(false);
+                setCartImportPreview(null);
+                const { summary, alreadyImported, reimported } = res;
+                const invalidCount = summary.invalidRows?.length ?? 0;
+                const missingCount = summary.notFound?.length ?? 0;
+                const ambiguousCount = summary.ambiguous?.length ?? 0;
+                if (alreadyImported) {
+                    enqueueSnackbar("Questo tentativo di importazione era gia' stato applicato: nessuna quantita' aggiunta due volte.", { type: "info" });
+                } else {
+                    enqueueSnackbar(
+                        `${reimported ? "Reimportazione" : "Importazione"} completata: ${summary.newProducts ?? 0} nuovi, ${summary.updatedProducts ?? 0} già presenti; ${invalidCount + missingCount + ambiguousCount} scarti.`,
+                        { type: invalidCount || missingCount || ambiguousCount ? "warning" : "success" }
+                    );
+                }
+                try {
+                    const newCart = await fetchCart();
+                    setCart(newCart?.data || []);
+                    setHighlightedItemId(alreadyImported ? [] : summary.importedProductIds ?? []);
+                } catch {
+                    enqueueSnackbar("Impossibile aggiornare il carrello. Ricarica la quotazione per verificare l'esito.", { type: "warning" });
+                }
             },
-            HandleError: (msg: string) => {
-                enqueueSnackbar(msg, { type: 'error' });
+            onError: (msg, code) => {
+                importingFileRef.current = false;
+                setUploadingFromFile(false);
+                if (["IMPORT_PREVIEW_CHANGED", "CART_IMPORT_CART_CHANGED", "CART_IMPORT_REIMPORT_STATE_CHANGED", "CART_IMPORT_REIMPORT_INVALID"].includes(code || "") ||
+                    msg.includes("rispetto all'anteprima") || msg.includes("non piu' in BOZZA")) {
+                    setCartImportPreview(null); // richiede una nuova anteprima
+                }
+                enqueueSnackbar(msg, { type: "error" });
+                // Nessun auto-retry su errore: la ricevuta idempotente lato DB
+                // mantiene la sicurezza, ma l'utente deve poter verificare l'esito.
             },
         });
     };
+
+    /**
+     * Aggiorna la nota generale della quotazione senza ricaricare l'intero dettaglio.
+     *
+     * Il backend resta la fonte di verità per stato e permessi; lato FE applichiamo
+     * solo un guard UX e aggiorniamo in memoria il singolo campo restituito.
+     */
+    const handleUpdateGeneralNote = useCallback(async (nextNote: string): Promise<void> => {
+        if (!quotationId || !qts) {
+            throw new Error("Quotazione non valida.");
+        }
+
+        if (qts.stato !== "BOZZA") {
+            const message = "La nota generale può essere modificata solo quando la quotazione è in BOZZA.";
+            enqueueSnackbar(message, { type: "warning" });
+            throw new Error(message);
+        }
+
+        const normalizedNote = nextNote.trim();
+
+        try {
+            abortGeneralNoteRef.current?.abort();
+        } catch { }
+
+        const controller = new AbortController();
+        abortGeneralNoteRef.current = controller;
+        setLoading((prev) => ({ ...prev, update_general_note: true }));
+
+        try {
+            const response = await EditQuotationNoteAPI({
+                abortController: controller,
+                user: userState,
+                quotationId,
+                note: normalizedNote || null,
+            });
+
+            setQts((prev) => {
+                if (!prev) return prev;
+
+                const updatedAt = response.updated_at
+                    ? new Date(response.updated_at)
+                    : new Date();
+
+                if (!response.note) {
+                    const { note: _removedNote, ...rest } = prev;
+                    return { ...rest, updated_at: updatedAt } as QuotazioneDTO;
+                }
+
+                return {
+                    ...prev,
+                    note: response.note,
+                    updated_at: updatedAt,
+                };
+            });
+
+            enqueueSnackbar(
+                normalizedNote ? "Nota generale aggiornata." : "Nota generale rimossa.",
+                { type: "success" },
+            );
+        } catch (err: unknown) {
+            const error = err as { name?: string; message?: string };
+            if (error?.name === "AbortError") throw err;
+
+            const message = error?.message || "Errore durante l'aggiornamento della nota generale.";
+            enqueueSnackbar(message, { type: "error" });
+            throw err;
+        } finally {
+            if (abortGeneralNoteRef.current === controller) {
+                abortGeneralNoteRef.current = null;
+                setLoading((prev) => ({ ...prev, update_general_note: false }));
+            }
+        }
+    }, [quotationId, qts, userState, setLoading, setQts]);
+
+    /**
+     * Scarica la richiesta fornitore in formato XLSX.
+     *
+     * Il client non invia mai buyerCode o scope: Orders li deriva dal token.
+     * Questo handler si limita a orchestrare loading, abort e feedback UX.
+     */
+    const handleExportSupplierRequest = useCallback(async (): Promise<void> => {
+        if (!quotationId || !qts) {
+            enqueueSnackbar("Quotazione non valida.", { type: "error" });
+            return;
+        }
+
+        if (!canExportSupplierRequest) {
+            enqueueSnackbar("Non sei autorizzato a esportare la richiesta fornitore per questa quotazione.", { type: "warning" });
+            return;
+        }
+
+        try {
+            abortSupplierRequestExportRef.current?.abort();
+        } catch { }
+
+        const controller = new AbortController();
+        abortSupplierRequestExportRef.current = controller;
+        setLoading((prev) => ({ ...prev, export_supplier_request: true }));
+
+        try {
+            const result = await DownloadSupplierRequestAPI({
+                abortController: controller,
+                user: userState,
+                quotationId,
+            });
+
+            enqueueSnackbar(`File ${result.filename} generato correttamente.`, {
+                type: "success",
+            });
+        } catch (err: unknown) {
+            const error = err as { name?: string; message?: string };
+            if (error?.name === "AbortError") return;
+
+            const message = error?.message || "Errore durante l'esportazione della richiesta fornitore.";
+            console.error("[handleExportSupplierRequest] error:", err);
+            enqueueSnackbar(message, { type: "error" });
+        } finally {
+            if (abortSupplierRequestExportRef.current === controller) {
+                abortSupplierRequestExportRef.current = null;
+            }
+            setLoading((prev) => ({ ...prev, export_supplier_request: false }));
+        }
+    }, [canExportSupplierRequest, qts, quotationId, userState]);
+
+    /**
+     * Aggiorna la finestra di validità.
+     *
+     * Il client non decide se si tratta di modifica BOZZA o PROROGA: il backend
+     * deriva la modalità dallo stato corrente e applica capability/ownership.
+     * Qui gestiamo soltanto validazione di base, feedback e sincronizzazione locale
+     * con la response canonica di Orders.
+     */
+    const handleUpdateValidityWindow = useCallback(async (range: { fine?: string; reason?: string }) => {
+        if (!qts || !quotationId) {
+            const message = "Quotazione non valida, prova a ricaricare la pagina o contatta l'assistenza";
+            enqueueSnackbar(message, { type: "error" });
+            throw new Error(message);
+        }
+
+        const fine = range.fine?.trim();
+        if (fine) {
+            const parsedDate = new Date(fine);
+            if (!Number.isFinite(parsedDate.getTime())) {
+                const message = "La data di fine validità non è valida.";
+                enqueueSnackbar(message, { type: "warning" });
+                throw new Error(message);
+            }
+        }
+
+        const payload = {
+            fine: fine || null,
+            ...(range.reason?.trim() ? { reason: range.reason.trim() } : {}),
+        };
+
+        await new Promise<void>((resolve, reject) => {
+            void EditQuotationValidityAPI({
+                abortController: new AbortController(),
+                user: userState,
+                quotationId,
+                payload,
+                HandleComplete: (res) => {
+                    const serverQuotation = res?.quotation;
+                    const serverWindow = serverQuotation?.finestraValidita;
+
+                    setQts((prev) => {
+                        if (!prev) return prev;
+
+                        const nextWindow = serverWindow
+                            ? {
+                                ...(serverWindow.inizio ? { inizio: new Date(serverWindow.inizio) } : {}),
+                                ...(serverWindow.fine ? { fine: new Date(serverWindow.fine) } : {}),
+                            }
+                            : undefined;
+
+                        return {
+                            ...prev,
+                            ...(nextWindow && Object.keys(nextWindow).length > 0
+                                ? { finestraValidita: nextWindow as any }
+                                : { finestraValidita: undefined }),
+                            ...(serverQuotation?.updated_at
+                                ? { updated_at: new Date(serverQuotation.updated_at) }
+                                : {}),
+                        };
+                    });
+
+                    enqueueSnackbar(
+                        res?.mode === "EXTEND"
+                            ? "Validità della quotazione prorogata con successo."
+                            : "Finestra di validità aggiornata con successo.",
+                        { type: "success" },
+                    );
+                    resolve();
+                },
+                HandleError: (msg: string) => {
+                    enqueueSnackbar(msg, { type: "error" });
+                    reject(new Error(msg));
+                },
+            });
+        });
+    }, [qts, quotationId, userState]);
 
     /**
      * Sostituisce il cliente placeholder BID_PASSIVO con un cliente reale.
@@ -1475,6 +1779,11 @@ export function useDetailsQuotation() {
      * @param buyerCode Il codice del buyer da assegnare
      * @returns void
      */
+    /**
+     * Assegna/riassegna la riga ad un Buyer tramite l'endpoint canonico.
+     * Una sostituzione BUYER NON chiama questa funzione per trasferire ownership: il sostituto opera sul `codice_buyer`
+     * esistente grazie al proprio `buyerWorkContext`. La riassegnazione è un'azione di dominio separata ed esplicita.
+     */
     const handleAssignBuyer = async (buyerCode: string | null): Promise<{ shouldClosePanel: boolean; shouldExitQuotation: boolean; kind: "reassigned" | "assigned" | "noop"; } | void> => {
         if (!userState?.details) return { shouldClosePanel: false, shouldExitQuotation: false, kind: "noop" };
 
@@ -1485,31 +1794,38 @@ export function useDetailsQuotation() {
             return { shouldClosePanel: false, shouldExitQuotation: false, kind: "noop" };
         };
 
+        // Normalizziamo il codice scelto per confrontarlo e inviarlo sempre nello stesso formato al backend.
         const normalizedBuyerCode = buyerCode ? String(buyerCode).trim().toUpperCase() : null;
-        const currentRow = cart.find((item) => item._id === openProductQtsSettings._id) as (CartProductDTO | TextRequestCartDTO | undefined);
-        if (!currentRow) {
-            enqueueSnackbar(
-                "Impossibile trovare il prodotto nel carrello per assegnare il buyer.",
-                { type: "error" },
-            );
-            return { shouldClosePanel: false, shouldExitQuotation: false, kind: "noop" };
-        }
-
-        const prevBuyerCode = currentRow.codice_buyer ?? null;
+        // Preferiamo la riga appena aggiornata nel carrello, ma usiamo quella già aperta nel pannello come fallback:
+        // in questo modo il buyer si può assegnare direttamente dal dettaglio anche durante un riallineamento del carrello.
+        const cartRow = cart.find((item) => item._id === openProductQtsSettings._id) as (CartProductDTO | TextRequestCartDTO | undefined);
+        const currentRow = (cartRow ?? openProductQtsSettings) as CartProductDTO | TextRequestCartDTO;
+        // Riconosciamo una richiesta descrittiva anche nei dati legacy privi di `kind`, usando il contenuto specifico della riga.
+        const isTextRequestRow = currentRow.kind === "TEXT_REQUEST"
+            || openProductQtsSettings.kind === "TEXT_REQUEST"
+            || "textRequest" in currentRow
+            || "textRequest" in openProductQtsSettings;
+        // Leggiamo il buyer dalla copia più recente disponibile senza perdere quello già visibile nel pannello.
+        const prevBuyerCode = cartRow?.codice_buyer ?? openProductQtsSettings.codice_buyer ?? null;
         if (prevBuyerCode === normalizedBuyerCode) {
             enqueueSnackbar("Il buyer selezionato coincide con quello già assegnato.", { type: "warning" });
             return { shouldClosePanel: false, shouldExitQuotation: false, kind: "noop" };
         }
 
+        /*// Se esiste già un buyer, il cambio deve sempre passare dal flusso di riassegnazione:
+        // vale sia per il commerciale sia per il buyer autorizzato e per entrambi i tipi di riga.
+        const isBuyerReassignmentFlow = !!prevBuyerCode && !!normalizedBuyerCode;*/
+
         const user = userState.details;
-        const actorRole = user?.ruolo ?? "SYSTEM";
-        const actorIsBuyer = isBuyerRole(actorRole);
-        const isBuyerReassignmentFlow = actorIsBuyer && !!prevBuyerCode && !!normalizedBuyerCode;
+        const actorIsBuyer = isBuyerMode;
+        const actorBuyerCode = getCurrentUserBuyerCode(userState); // Recupera il codice buyer dell'utente quando esiste, perché serve ancora a gestire correttamente l'uscita automatica dei soli Buyer.
+        const actorCanReassignAsBuyer = actorIsBuyer || CheckAdminDev; // Abilita sempre ADMIN e DEV alla riassegnazione, senza richiedere un codice buyer, e mantiene invariato il flusso dei Buyer.
+        const isBuyerReassignmentFlow = actorCanReassignAsBuyer && !!prevBuyerCode && !!normalizedBuyerCode; // Usa l'endpoint di riassegnazione solo quando si sta sostituendo un buyer già presente con un nuovo buyer valido.
 
         setAssigningBuyer(true);
 
         if (isBuyerReassignmentFlow) {
-            const currentUserBuyerCode = getCurrentUserBuyerCode(userState);
+            const currentUserBuyerCode = actorBuyerCode; // Riutilizza il codice buyer già verificato senza leggerlo una seconda volta dallo stato utente.
 
             const patchReassignedRow = (row: CartProductDTO | TextRequestCartDTO) => {
                 const baseRow: any = {
@@ -1581,6 +1897,50 @@ export function useDetailsQuotation() {
             });
         }
 
+        // Una TEXT_REQUEST priva di buyer non possiede un `product_id`: aggiorniamo direttamente
+        // il documento della richiesta invece di cercare erroneamente un prodotto nel carrello.
+        if (isTextRequestRow) {
+            // Solo una quotazione nata dal bridge può tornare temporaneamente senza buyer.
+            if (!normalizedBuyerCode && !isSharedMepaBridgeQuotation) {
+                setAssigningBuyer(false);
+                enqueueSnackbar("Seleziona un buyer per la richiesta descrittiva.", { type: "error" });
+                return { shouldClosePanel: false, shouldExitQuotation: false, kind: "noop" };
+            }
+
+            try {
+                const data = await UpdateTextRequestAPI({
+                    abortController: new AbortController(),
+                    quotationId,
+                    idDoc: currentRow._id,
+                    // Il backend PATCH accetta un payload parziale: descrizione e note restano invariate.
+                    payload: { codice_buyer: normalizedBuyerCode },
+                });
+
+                if (!data?._id) {
+                    throw new Error("Risposta del server non valida.");
+                }
+
+                // Aggiorniamo subito pannello e carrello, poi riallineiamo i dati ufficiali dal backend.
+                setCart((previous) => previous.map((row) => (
+                    row._id === currentRow._id ? { ...row, codice_buyer: normalizedBuyerCode } : row
+                )));
+                setOpenProductQtsSettings((previous) => (
+                    previous ? { ...previous, codice_buyer: normalizedBuyerCode } : previous
+                ));
+                await fetchCart();
+                enqueueSnackbar("Buyer assegnato alla richiesta descrittiva.", { type: "success" });
+                return { shouldClosePanel: false, shouldExitQuotation: false, kind: "assigned" };
+            } catch (error: any) {
+                const message = error?.response?.data?.msg ?? error?.msg ?? error?.message
+                    ?? "Impossibile assegnare il buyer alla richiesta descrittiva.";
+                enqueueSnackbar(message, { type: "error" });
+                return { shouldClosePanel: false, shouldExitQuotation: false, kind: "noop" };
+            } finally {
+                setAssigningBuyer(false);
+            }
+        }
+
+        // Da qui in avanti il flusso resta quello storico dei soli prodotti catalogo.
         const productId = openProductQtsSettings.kind === "PRODUCT" ? (openProductQtsSettings as CartProductDTO).product_id : null;
         const currentItem = cart.find((item) => item.kind === "PRODUCT" && (item as CartProductDTO).product_id === productId) as CartProductDTO | undefined;
         if (!currentItem) {
@@ -1601,9 +1961,9 @@ export function useDetailsQuotation() {
         return await new Promise((resolve) => {
             AddProductsToCartAPI({
                 abortController: new AbortController(),
+                user: userState,
                 quotationId,
                 item: payload,
-                hasCap,
                 HandleComplete: () => {
                     setCart((prev) =>
                         prev.map((p) =>
@@ -1689,9 +2049,9 @@ export function useDetailsQuotation() {
         return await new Promise((resolve) => {
             AddProductsToCartAPI({
                 abortController: new AbortController(),
+                user: userState,
                 quotationId,
                 item: payload,
-                hasCap,
                 HandleComplete: () => {
                     setCart((prev) =>
                         prev.map((p) =>
@@ -1757,9 +2117,9 @@ export function useDetailsQuotation() {
             if (notify?.enabled === false) return;
 
             const user = userState.details;
-            const actorRole = user?.ruolo ?? "SYSTEM";
-            const actorIsBuyer = isBuyerRole(actorRole);
-            const actorRoleLabel = isAdminMode ? "Administratore" : actorIsBuyer ? "Buyer" : "Commerciale";
+            const actorIsBuyer = isBuyerMode;
+            if (!CheckAdminDev && !isBuyerMode && !isAgentMode) return;
+            const actorRoleLabel = CheckAdminDev ? "Administratore" : actorIsBuyer ? "Buyer" : "Commerciale";
             const actorDisplay =
                 [user?.nome, (user as any)?.cognome].filter(Boolean).join(" ") || user?.username || "Sistema";
 
@@ -1768,6 +2128,11 @@ export function useDetailsQuotation() {
             const customerName =
                 params.customer?.RagioneSociale ?? params.customer?.ragione_sociale ?? null;
             const quotationTitle = params.qts?.titolo ?? `Quotazione ${quotationId}`;
+            const quotationProgNum = params.qts?.prog_num;
+            // Il progressivo può mancare nelle quotazioni storiche; usa il formato mostrato nella lista.
+            const quotationProgNumLabel = typeof quotationProgNum === "number" && Number.isFinite(quotationProgNum) && quotationProgNum > 0
+                ? String(quotationProgNum).padStart(4, "0")
+                : null;
 
             const metaFrom = (params.options.meta as any)?.fromState;
             const metaTo = (params.options.meta as any)?.toState;
@@ -1776,7 +2141,7 @@ export function useDetailsQuotation() {
             // - Buyer action  → notifica al richiedente
             // - Commerciale action → notifica al buyer assegnato
             const audience: NotificationAudience =
-                notify?.audience ?? (isAdminMode ? "BOTH" : actorIsBuyer ? "REQUESTER" : "BUYER");
+                notify?.audience ?? (CheckAdminDev ? "BOTH" : actorIsBuyer ? "REQUESTER" : "BUYER");
 
             // Copy per CAMBIO_STATO basata su toState (stato attuale), come da vincolo.
             const stateCopy = isProductWorkflowState(metaTo)
@@ -1794,6 +2159,7 @@ export function useDetailsQuotation() {
                 desc: `
                     ${(notify?.notifyMessage?.header) ?? "<p>Aggiornamento per la <strong>Richiesta di Quotazione</strong></p>"}
                     <p style="font-size: 0.9em; margin: 1em">
+                    ${quotationProgNumLabel ? `<strong>ID:</strong> ${quotationProgNumLabel}<br/>` : ""}
                     <strong>Titolo:</strong> ${quotationTitle}<br/>
                       <strong>${actorRoleLabel}:</strong> ${actorDisplay}<br/>
                       <strong>Cliente:</strong> ${customerCode}${customerName ? ` - ${customerName}` : ""}<br/>
@@ -1824,10 +2190,9 @@ export function useDetailsQuotation() {
              * Nota implementativa: idealmente, vorremmo una funzione di alto livello come `sendProductEventNotification`
              * @DEVELOPER_NOTE che incapsula tutta la logica di costruzione del messaggio, audience, e invio, così da mantenere il command handler pulito e focalizzato solo sulla logica di business.
              */
-
-            //return Notifications({ _id: user._id, body: body_, userToken: userState.token });
+            return Notifications({ _id: user._id, body: body_, userToken: userState.token });
         },
-        [quotationId, userState, isAdminMode],
+        [quotationId, userState, CheckAdminDev, isBuyerMode, isAgentMode],
     );
 
     const isRequester = useMemo(() => {
@@ -1931,7 +2296,7 @@ export function useDetailsQuotation() {
          */
         const handledByTourRuntime = tryAddProductToTourMockCart({
             quotationId,
-            hasCap,
+            viewerRole: tourPersona,
             product: ProductDoc,
             setCart,
         });
@@ -1974,8 +2339,8 @@ export function useDetailsQuotation() {
         // chiama l'API per aggiungere il prodotto al carrello
         AddProductsToCartAPI({
             abortController: new AbortController(),
+            user: userState,
             quotationId,
-            hasCap,
             HandleComplete: (res: AddProductsResponse) => {
                 setCart((prevCart: Array<CartProductDTO | TextRequestCartDTO>) => {
                     const newCart = [...prevCart];
@@ -2023,12 +2388,23 @@ export function useDetailsQuotation() {
      */
     const addTextToCart = useCallback(
         async (payload: CreateTextRequestPayload) => {
-            if (!quotationId) return;
+            if (!quotationId) {
+                throw new Error("Quotazione non valida.");
+            }
 
+            const normalizedDescription = String(payload.descrizione ?? "").trim();
             const normalizedBuyerCode = String(payload.codice_buyer ?? "").trim();
-            if (!normalizedBuyerCode) {
+            const nextBuyerCode = normalizedBuyerCode || null;
+            const normalizedNote = typeof payload.note === "string" ? payload.note.trim() : "";
+            if (!normalizedDescription) {
+                const message = "Inserisci una descrizione prima di aggiungere la necessità.";
+                setErrorMsg(message);
+                throw new Error(message);
+            }
+            if (!nextBuyerCode && !isSharedMepaBridgeQuotation) {
+                const message = "Seleziona un buyer prima di descrivere la necessità.";
                 setErrorMsg("Seleziona un buyer prima di descrivere la necessità.");
-                return;
+                throw new Error(message);
             };
 
             // safety FE: massimo 1 TEXT_REQUEST per quotazione
@@ -2057,26 +2433,15 @@ export function useDetailsQuotation() {
                     quotationId,
                     payload: {
                         ...payload,
-                        codice_buyer: normalizedBuyerCode,
+                        descrizione: normalizedDescription,
+                        note: normalizedNote || null,
+                        codice_buyer: nextBuyerCode,
                     },
                 });
 
                 if (!data || (data && !data._id)) {
                     throw new Error("Risposta del server non valida.");
                 };
-
-                const obj_product = {
-                    _id: data._id,
-                    kind: "TEXT_REQUEST",
-                    quotazione: {
-                        stato: "ATTESA_VALUTAZIONE",
-                    },
-                    textRequest: {
-                        titolo: payload.titolo || "Richiesta Testuale",
-                        descrizione: payload.descrizione,
-                    },
-                    codice_buyer: normalizedBuyerCode,
-                } as TextRequestCartDTO;
 
                 // setCart([obj_product]); // sostituisce il carrello con la sola richiesta testuale
                 // // cambia tab in modo da bloccare l'aggiunta di altri prodotti e ulteriori descrizioni testuali
@@ -2089,7 +2454,8 @@ export function useDetailsQuotation() {
                 // Non sostituiamo il carrello: appendiamo la nuova riga alle precedenti.
                 // L'apertura della quotazione avviene una sola volta dal submit finale
                 // del form, dopo il salvataggio di tutte le necessità compilate.
-                setCart((prev) => [...prev, obj_product]);
+                await fetchCart();
+                enqueueSnackbar("Richiesta descrittiva aggiunta.", { type: "success" });
             } catch (err: any) {
                 if (err?.name === "AbortError") return;
 
@@ -2098,16 +2464,141 @@ export function useDetailsQuotation() {
                     err?.response?.data?.msg ?? err?.msg ??
                     "Ops, sembra che ci sia stato un problema nel salvataggio della richiesta testuale.";
                 setErrorMsg(apiMsg);
+                throw new Error(apiMsg);
             } finally {
                 handleLoading("cart", false);
                 abortCartRef.current = null;
             };
         },
         [
+            fetchCart,
+            isSharedMepaBridgeQuotation,
             quotationId,
-            setCart,
             setErrorMsg,
         ],
+    );
+
+    /**
+     * Aggiorna una richiesta testuale esistente collegata alla quotazione
+     * @param idDoc L'id della richiesta testuale da aggiornare
+     * @param payload L'oggetto contenente la descrizione, la nota opzionale e il codice buyer
+     */
+    const updateTextRequest = useCallback(
+        async (idDoc: string, payload: CreateTextRequestPayload) => {
+            if (!quotationId) {
+                throw new Error("Quotazione non valida.");
+            }
+
+            const normalizedIdDoc = String(idDoc ?? "").trim();
+            const normalizedDescription = String(payload.descrizione ?? "").trim();
+            const normalizedBuyerCode = String(payload.codice_buyer ?? "").trim();
+            const nextBuyerCode = normalizedBuyerCode || null;
+            const normalizedNote = typeof payload.note === "string" ? payload.note.trim() : "";
+
+            if (!normalizedIdDoc) {
+                const message = "Richiesta descrittiva non valida.";
+                setErrorMsg(message);
+                throw new Error(message);
+            }
+
+            if (!normalizedDescription) {
+                const message = "Inserisci una descrizione prima di salvare la necessità.";
+                setErrorMsg(message);
+                throw new Error(message);
+            }
+
+            if (!nextBuyerCode && !isSharedMepaBridgeQuotation) {
+                const message = "Seleziona un buyer prima di salvare la necessità.";
+                setErrorMsg(message);
+                throw new Error(message);
+            }
+
+            setErrorMsg(null);
+
+            abortCartRef.current?.abort();
+            const ac = new AbortController();
+            abortCartRef.current = ac;
+
+            try {
+                handleLoading("cart", true);
+
+                const data = await UpdateTextRequestAPI({
+                    abortController: ac,
+                    quotationId,
+                    idDoc: normalizedIdDoc,
+                    payload: {
+                        ...payload,
+                        descrizione: normalizedDescription,
+                        note: normalizedNote || null,
+                        codice_buyer: nextBuyerCode,
+                    },
+                });
+
+                if (!data || !data._id) {
+                    throw new Error("Risposta del server non valida.");
+                }
+
+                await fetchCart();
+                enqueueSnackbar("Richiesta descrittiva aggiornata.", { type: "success" });
+            } catch (err: any) {
+                if (err?.name === "AbortError") return;
+
+                console.error("[handleUpdateTextRequest] errore:", err);
+                const apiMsg =
+                    err?.response?.data?.msg ?? err?.msg ??
+                    "Ops, sembra che ci sia stato un problema nel salvataggio della richiesta testuale.";
+                setErrorMsg(apiMsg);
+                throw new Error(apiMsg);
+            } finally {
+                handleLoading("cart", false);
+                abortCartRef.current = null;
+            }
+        },
+        [
+            fetchCart,
+            isSharedMepaBridgeQuotation,
+            quotationId,
+            setErrorMsg,
+        ],
+    );
+
+
+    /**
+     * Rimuove una richiesta testuale esistente collegata alla quotazione
+     * @param idDoc L'id della richiesta testuale da rimuovere
+     */
+    const removeTextRequest = useCallback(
+        async (idDoc: string) => {
+            if (!quotationId) throw new Error("Quotazione non valida.");
+            const normalizedIdDoc = String(idDoc ?? "").trim();
+            if (!normalizedIdDoc) {
+                const message = "Richiesta descrittiva non valida.";
+                setErrorMsg(message);
+                throw new Error(message);
+            }
+
+            setErrorMsg(null);
+            abortCartRef.current?.abort();
+            const ac = new AbortController();
+            abortCartRef.current = ac;
+
+            try {
+                handleLoading("cart", true);
+                const data = await DeleteTextRequestAPI({ abortController: ac, quotationId, idDoc: normalizedIdDoc });
+                if (!data || !data._id) throw new Error("Risposta del server non valida.");
+                await fetchCart();
+                enqueueSnackbar("Richiesta descrittiva rimossa dalla quotazione.", { type: "success" });
+            } catch (err: any) {
+                if (err?.name === "AbortError") return;
+                const apiMsg = err?.response?.data?.msg ?? err?.message?.msg ?? err?.message ?? err?.msg ?? "Ops, sembra che ci sia stato un problema nella rimozione della richiesta testuale.";
+                setErrorMsg(apiMsg);
+                throw new Error(apiMsg);
+            } finally {
+                handleLoading("cart", false);
+                abortCartRef.current = null;
+            }
+        },
+        [fetchCart, quotationId, setErrorMsg],
     );
 
     /**
@@ -2118,9 +2609,9 @@ export function useDetailsQuotation() {
         if (!productId) { enqueueSnackbar("Ops.. il prodotto non presenta l'id e quindi non risulta essere valido", { type: 'error' }); return; }
         DeleteProductsToCartAPI({
             abortController: new AbortController(),
+            user: userState,
             quotationId,
             product_id: productId,
-            hasCap,
             HandleComplete: (_: AddProductsResponse) => {
                 enqueueSnackbar("Prodotto rimosso dal carrello.", { type: 'success' });
                 setCart((prevCart: Array<CartProductDTO | TextRequestCartDTO>) => {
@@ -2153,8 +2644,8 @@ export function useDetailsQuotation() {
         };
         AddProductsToCartAPI({
             abortController: new AbortController(),
+            user: userState,
             quotationId,
-            hasCap,
             HandleComplete: (_: AddProductsResponse) => {
                 setCart(prev => {
                     const index = prev.findIndex(i => i.kind === "PRODUCT" && (i as CartProductDTO).product_id === productId);
@@ -2520,7 +3011,7 @@ export function useDetailsQuotation() {
          */
         const handledByTourRuntime = tryUpdateTourMockQtsProductState({
             quotationId,
-            hasCap,
+            viewerRole: tourPersona,
             idDoc,
             nextState: state,
             setCart,
@@ -2580,6 +3071,12 @@ export function useDetailsQuotation() {
                     quotationState: response?.quotationState ?? null,
                     quotationValue: response?.quotationValue ?? null,
                 });
+                const isTextRequestApproval =
+                    state === "CONTROPROPOSTA_ACCETTATA" &&
+                    openProductQtsSettings?.kind === "TEXT_REQUEST";
+                const shouldRefetchCart =
+                    isTextRequestApproval ||
+                    (response?.acceptedCounterproposalIds?.length ?? 0) > 0;
 
                 // tutto ok → gestisco snackbar + eventi come prima
                 switch (state) {
@@ -2587,10 +3084,30 @@ export function useDetailsQuotation() {
                         enqueueSnackbar(prevState === "ATTESA_APPROVAZIONE" ? "Proposta di quotazione aggiornata con successo." : "Proposta di quotazione inviata con successo.", {
                             type: "success",
                         });
-                        appendEventToCurrentProduct("CAMBIO_STATO", {
-                            message: `Stato cambiato da ${prevState} a ${state}`,
-                            meta: { fromState: prevState, toState: state },
-                        });
+
+                        if (prevState === state && body.mode === "PRICE") {
+                            /**
+                             * L'evento PROPOSTA_PREZZO viene ora creato atomicamente dal back-end
+                             * insieme al cambio stato/prezzo.
+                             * Evitiamo quindi di creare un CAMBIO_STATO duplicato lato FE.
+                             */
+                            if (response?.event) {
+                                appendEventToCurrentProduct("PROPOSTA_PREZZO", {
+                                    message: response.event.message ?? 'Proposta prezzo aggiornata dal buyer.',
+                                    meta: response.event.meta,
+                                });
+                            } else {
+                                // riallinea con DB per prendere l'eventuale nuova proposta prezzo salvata da BE nel caso in cui 
+                                // non venga ritornato l'evento direttamente nella response (es: aggiornamento prezzo senza cambio stato)
+                                await fetchCart();
+                            };
+                        } else {
+                            appendEventToCurrentProduct("CAMBIO_STATO", {
+                                message: `Stato cambiato da ${prevState} a ${state}`,
+                                meta: { fromState: prevState, toState: state },
+                            });
+                        }
+
                         break;
 
                     case "VALUTAZIONE_COMPLETATA":
@@ -2671,14 +3188,34 @@ export function useDetailsQuotation() {
                         return { ...prev, stato: "DA_CHIUDERE" };
                     });
                 };
+                if (shouldRefetchCart) {
+                    await fetchCart();
+                }
             },
-            HandleError: async (msg: string) => {
+            HandleError: async (error: UpdateQtsProductStateError | string) => {
+                const normalizedError =
+                    typeof error === "string"
+                        ? { message: error }
+                        : error;
+                const message = normalizedError.message || "Impossibile aggiornare lo stato della quotazione per questo prodotto.";
+                const isStaleRow =
+                    normalizedError.code === "QUOTATION_PRODUCT_STALE" ||
+                    message.includes("stata aggiornata") ||
+                    message.includes("Ricarica i dati");
+                const shouldRefetchCart =
+                    normalizedError.status === 404 ||
+                    normalizedError.status === 409;
+
                 // rollback stato in memoria in caso di errore
                 changeQtsProductState(prevState);
-                enqueueSnackbar(msg, { type: "error" });
-                if (msg?.includes("stata aggiornata") || msg?.includes("Ricarica i dati")) {
+                enqueueSnackbar(message, { type: "error" });
+                if (isStaleRow) {
                     setOpenProductQtsSettings(null);
-                    fetchDetails({ avoidCategoriesFetch: true });
+                    await fetchDetails({ avoidCategoriesFetch: true });
+                    return;
+                }
+                if (shouldRefetchCart) {
+                    await fetchCart();
                     return;
                 }
                 await fetchCart();
@@ -2691,6 +3228,11 @@ export function useDetailsQuotation() {
      * La nota viene salvata come evento collegato al prodotto, viene inviata la notifica se la quotazione non è in stato BOZZA e viene mostrata una snackbar di conferma.
      * La nota viene resettata dopo l'invio.
      * @returns
+     */
+    /**
+     * Invia una nota di riga tramite l'audit prodotto.
+     * Se il Buyer sta operando in delega, Orders arricchisce server-side l'evento con actor reale e execution context;
+     * il client non costruisce né può falsificare tale snapshot.
      */
     const sendProductNote = () => {
         if (!openProductQtsSettings) {
@@ -2715,7 +3257,7 @@ export function useDetailsQuotation() {
                         tags: ["quotazioni", "prodotti-quotazione", "note"]
                     },
                     enqueueSnackbar: {
-                        message: "Nota aggiunta con successo.",
+                        message: "Nota inviata con successo.",
                         type: "success",
                     }
                 }
@@ -2740,6 +3282,7 @@ export function useDetailsQuotation() {
             meta?: ProductEventDTO["meta"];
             loading?: string; // opzionale, se vuoi mostrare uno stato di caricamento specifico per questo evento
             notify?: ProductEventNotifyOptions;
+            publishEvent?: boolean; // opzionale, se vuoi bypassare la logica di pubblicazione eventi (es. per il tour mock)
         } = {},
     ) => {
         if (!openProductQtsSettings) return;
@@ -2754,7 +3297,7 @@ export function useDetailsQuotation() {
             }));
         };
 
-        const actorRole = user.authz?.activeGroup?.key ?? "N/A";
+        const actorRole = user.authz?.activeGroupKey ?? user.authz?.activeGroup?.key ?? "N/A";
         const actorName = user?.nome ?? null;
         const actorUsername = user?.username ?? null;
         const event = buildProductEvent({
@@ -2795,44 +3338,46 @@ export function useDetailsQuotation() {
         });
 
         // 4) persistenza asincrona dell’evento sul BE
-        const productSnapshot = openProductQtsSettings as CartProductDTO;
-        const qtsSnapshot = qts;
-        const customerSnapshot = customer;
-        const abortController = new AbortController();
-        AddProductEventAPI({
-            abortController,
-            user: userState,
-            quotationId,
-            idDoc: openProductQtsSettings._id,
-            event: {
-                type,
-                message: options.message ?? null,
-                meta: options.meta ?? null,
-            },
-            HandleComplete: () => {
-                // opzionale: resync da BE in futuro
-                if (!userState.details) return;
-                if (options.loading && typeof options.loading == "string" && options.loading.trim() !== "") {
-                    // se viene passato uno stato di loading specifico per questo evento, lo mostro in UI.
-                    setLoading((prev) => ({
-                        ...prev,
-                        [options.loading!]: false,
-                    }));
-                };
-                return dispatchProductEventSideEffects({
-                    options,
-                    product: productSnapshot,
-                    qts: qtsSnapshot,
-                    customer: customerSnapshot,
-                });
-            },
-            HandleError: (msg) => {
-                console.error(
-                    "[appendEventToCurrentProduct] errore nel salvataggio evento:",
-                    msg,
-                );
-            },
-        });
+        if (options.publishEvent == undefined || options.publishEvent) {
+            const productSnapshot = openProductQtsSettings as CartProductDTO;
+            const qtsSnapshot = qts;
+            const customerSnapshot = customer;
+            const abortController = new AbortController();
+            AddProductEventAPI({
+                abortController,
+                user: userState,
+                quotationId,
+                idDoc: openProductQtsSettings._id,
+                event: {
+                    type,
+                    message: options.message ?? null,
+                    meta: options.meta ?? null,
+                },
+                HandleComplete: () => {
+                    // opzionale: resync da BE in futuro
+                    if (!userState.details) return;
+                    if (options.loading && typeof options.loading == "string" && options.loading.trim() !== "") {
+                        // se viene passato uno stato di loading specifico per questo evento, lo mostro in UI.
+                        setLoading((prev) => ({
+                            ...prev,
+                            [options.loading!]: false,
+                        }));
+                    };
+                    return dispatchProductEventSideEffects({
+                        options,
+                        product: productSnapshot,
+                        qts: qtsSnapshot,
+                        customer: customerSnapshot,
+                    });
+                },
+                HandleError: (msg) => {
+                    console.error(
+                        "[appendEventToCurrentProduct] errore nel salvataggio evento:",
+                        msg,
+                    );
+                },
+            });
+        }
     };
 
     /**
@@ -2951,13 +3496,13 @@ export function useDetailsQuotation() {
                 createdBy: {
                     nome: userState?.details?.nome ?? null,
                     username: userState?.details?.username ?? null,
-                    ruolo: userState?.details?.authz?.activeGroup?.key ?? null,
+                    ruolo: userState?.details?.authz?.activeGroupKey ?? userState?.details?.authz?.activeGroup?.key ?? null,
                 },
                 createdAt: new Date(),
                 updatedAt: new Date(),
             };
         },
-        [],
+        [quotationId, userState?.details],
     );
 
     /**
@@ -3068,6 +3613,20 @@ export function useDetailsQuotation() {
         };
 
         // controlla se il prodotto non è già in loading per le alternative commerciali, per evitare richieste duplicate in caso di click ripetuti
+        const currentProduct = openProductQtsSettings as CartProductDTO;
+
+        /**
+         * Fix bug:
+         * BUG: se il commerciale seleziona lo stesso prodotto della riga corrente,
+         * l'alternativa rimane in caricamento.
+         *
+         * Fermiamo quindi il caso scorretto prima ancora di accendere lo spinner.
+         */
+        if (currentProduct.product_id === replacement._id) {
+            enqueueSnackbar("Non puoi suggerire come alternativa lo stesso prodotto della riga corrente.", { type: "warning" });
+            return;
+        }
+
         const isLoadingAlternative = (loading.agents_alternatives as Map<string, boolean>)?.get(replacement._id);
         if (isLoadingAlternative) {
             enqueueSnackbar("Operazione in corso su questo prodotto, attendi prima di riprovare.", { type: "info" });
@@ -3086,8 +3645,28 @@ export function useDetailsQuotation() {
             };
         });
 
-        const currentProduct = openProductQtsSettings as CartProductDTO;
         const existing = currentProduct.alternativeSuggestions?.find((item) => item.product_id === replacement._id) ?? null;
+
+        /**
+         * Questo helper centralizza lo spegnimento del loader della singola card.
+         *
+         * prima il loader veniva acceso subito ma spento solo nel ramo di successo.
+         * Se la chiamata API falliva, la UI restava "appesa" in loading.
+         *
+         * Usando un solo helper possiamo richiamare la stessa pulizia
+         * sia nei successi sia negli errori, senza dimenticare nessun ramo.
+         */
+        const clearAlternativeLoading = () => {
+            setLoading(prev => {
+                const nextMap = new Map(prev.agents_alternatives as Map<string, boolean>);
+                nextMap.delete(replacement._id);
+
+                return {
+                    ...prev,
+                    agents_alternatives: nextMap,
+                };
+            });
+        };
 
         const payload = {
             product_id: replacement._id,
@@ -3119,16 +3698,8 @@ export function useDetailsQuotation() {
                 setOpenProductQtsSettings(refreshedCurrent);
             }
 
-            // rimuovi il loading state per questo prodotto
-            setLoading(prev => {
-                const nextMap = new Map(prev.agents_alternatives as Map<string, boolean>);
-                nextMap.delete(replacement._id);
-
-                return {
-                    ...prev,
-                    agents_alternatives: nextMap,
-                };
-            });
+            // Se la sincronizzazione va a buon fine, possiamo spegnere il loader locale della card.
+            clearAlternativeLoading();
             return refreshedCurrent;
         };
 
@@ -3144,6 +3715,7 @@ export function useDetailsQuotation() {
             }
 
             if (!suggestionId) {
+                clearAlternativeLoading();
                 enqueueSnackbar("Impossibile identificare l'alternativa da rimuovere. Ricarica i dati e riprova.", { type: "warning" });
                 return;
             }
@@ -3157,7 +3729,12 @@ export function useDetailsQuotation() {
                 HandleComplete: async () => {
                     await syncCurrentProductFromServer();
                 },
-                HandleError: (msg) => enqueueSnackbar(msg || "Errore durante la rimozione dell'alternativa commerciale.", { type: "error" }),
+                HandleError: (msg) => {
+                    // Anche in errore dobbiamo spegnere il loader:
+                    // senza questa pulizia la card resta in loading infinito.
+                    clearAlternativeLoading();
+                    enqueueSnackbar(msg || "Errore durante la rimozione dell'alternativa commerciale.", { type: "error" });
+                },
             });
             return;
         }
@@ -3171,9 +3748,14 @@ export function useDetailsQuotation() {
             HandleComplete: async () => {
                 await syncCurrentProductFromServer();
             },
-            HandleError: (msg) => enqueueSnackbar(msg || "Errore durante il salvataggio dell'alternativa commerciale.", { type: "error" }),
+            HandleError: (msg) => {
+                // Stessa protezione del ramo di delete:
+                // se la API respinge l'alternativa, la UI deve comunque uscire dal loading.
+                clearAlternativeLoading();
+                enqueueSnackbar(msg || "Errore durante il salvataggio dell'alternativa commerciale.", { type: "error" });
+            },
         });
-    }, [openProductQtsSettings, qts?.stato, userState, quotationId, fetchCart]);
+    }, [openProductQtsSettings, qts?.stato, userState, quotationId, fetchCart, loading.agents_alternatives]);
 
     /**
      * Gestisce la creazione di una controproposta a partire da un suggerimento commerciale selezionato per il prodotto attualmente aperto.
@@ -3206,6 +3788,7 @@ export function useDetailsQuotation() {
         selectSubstitutionProductForCurrent(replacement);
     }, [openProductQtsSettings, selectSubstitutionProductForCurrent]);
 
+    /** Aggiorna il draft locale del prezzo: la proposta diventa operativa solo con il successivo submit al backend. */
     const handleProposeQtsProductsPrice = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (!openProductQtsSettings) return;
         const raw = e.target.value.trim();
@@ -3383,12 +3966,11 @@ export function useDetailsQuotation() {
     // RETURN HOOK
     // ——————————————————————————————————————————————————————————
     return {
-        hasCap,
-        isAdminMode,
-        isAgentMode,
-        isBuyerMode,
+        CheckAdminDev,
+        canExportSupplierRequest,
 
         quotationId,
+        visibilityMode,
         userState,
         isRequester,
 
@@ -3447,11 +4029,13 @@ export function useDetailsQuotation() {
         restoreTourMockBuyerBeforeSubmitStep,
 
         //operazioni carrello
-        addToCart, addTextToCart,
+        addToCart, addTextToCart, updateTextRequest, removeTextRequest,
         removeFromCart,
         updateCartItemQuantity,
         clearCart,
         handleImportCartFromFile,
+        cartImportPreview, cancelCartImportPreview, confirmCartImportPreview, downloadCartImportRejectReport,
+        uploadingFromFile,
 
         handleReqQtsProductsChangeState,
         handleProposeQtsProductsPrice,
@@ -3464,6 +4048,8 @@ export function useDetailsQuotation() {
         onChangeProposalNote: handleChangeProposalNote, currentProposalNote,
         getFilteredEventsForCurrentProduct, // funzione per ottenere eventi filtrati
         setActiveCounterProposalForCurrent, // funzione per settare la controproposta attiva in fase di accettazione/rifiuto
+        handleUpdateGeneralNote, // modifica nota generale in BOZZA senza refetch completo
+        handleExportSupplierRequest, // export XLSX supplier-facing con scope buyer server-side
         handleUpdateValidityWindow, // funzione per aggiornare in bozza la finestra di validità dell'offerta
         handleReplacePlaceholderCustomer, // sostituisce il cliente placeholder con cliente reale su BID_PASSIVO
         sendProductNote, // funzione per inviare la nota legata alla proposta di sostituzione indipendentemente dall'invio della controproposta stessa

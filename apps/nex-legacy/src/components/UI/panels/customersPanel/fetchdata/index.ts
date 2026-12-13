@@ -15,6 +15,7 @@ import type {
     ScontiPayload,
     TrackingsDetailsPayload,
 } from "../types";
+import { normalizeCustomerCreditSafeResponse, normalizeLegacyCreditsResponse } from "../helpers/creditSafe";
 import { buildQueryString, ensureTrailingSlash } from "../helpers/panelUtils";
 import { asDigitString } from "../../customerNotes/utils";
 import { createEmptyStatementBusinessPayload, errMsg, extractActm, fetchCustomerDeadlinesByBusiness, hasObjectData, normalizeScontiDetailsPayload, throwIfAborted } from "../helpers/fetchUtils";
@@ -85,6 +86,7 @@ export async function getData({
     const creditsUrl = `${base}gt-cpd`;
     const creditsPayload = { ctm };
 
+    const creditSafeUrl = `${base}ctm-cs`;
     const creditsYearsUrl = `${base}gt-cpdyrs`;
 
     const backordersUrl = `${base}customers/backorders?ofs=0`;
@@ -100,9 +102,6 @@ export async function getData({
     try {
         const warnings: string[] = [];
 
-        const cmp = typeof body?.cmp === "number" || typeof body?.cmp === "string" ? body.cmp : undefined;
-        const ccom = typeof body?.ccom === "string" ? body.ccom : undefined;
-        const profilazioneUrl = `${base}customers/profilazione/${encodeURIComponent(ctm)}${buildQueryString({ cmp, ccom })}`;
         const trackingUrl = `${ensureTrailingSlash(import.meta.env.VITE_API_LOGISTICS)}trackings?ofs=0`;
 
         const anagraficaPromise = (async () => {
@@ -135,10 +134,10 @@ export async function getData({
                 const result = await FetchData(creditsUrl, "POST", creditsPayload, abortController);
                 throwIfAborted(abortController.signal);
 
-                const creditsProfile = hasObjectData(result) ? result : null;
+                const creditsProfile = normalizeLegacyCreditsResponse(result);
                 setData((prev: CustomerFullPayload) => ({ ...prev, creditsProfile }));
 
-                setFetchState?.("credits", "success");
+                setFetchState?.("credits", creditsProfile ? "success" : "error");
                 return creditsProfile;
             } catch (e: any) {
                 if (e?.name === "AbortError") throw e;
@@ -147,6 +146,29 @@ export async function getData({
                 return null;
             } finally {
                 setLoadingState?.("credits", false);
+            }
+        })();
+
+        // This loader is only invoked by the full OWN panel; external profile never calls it.
+        const creditSafePromise = (async () => {
+            setLoadingState?.("creditSafe", true);
+            try {
+                throwIfAborted(abortController.signal);
+                const result = await FetchData(creditSafeUrl, "POST", creditsPayload, abortController);
+                throwIfAborted(abortController.signal);
+                const creditSafe = normalizeCustomerCreditSafeResponse(result);
+                setData((prev: CustomerFullPayload) => ({ ...prev, creditSafe }));
+                setFetchState?.("creditSafe", "success");
+                return creditSafe;
+            } catch (error: unknown) {
+                throwIfAborted(abortController.signal);
+                if (error instanceof Error && error.name === "AbortError") throw error;
+                const status = (error as { status?: number } | null)?.status;
+                setData((prev: CustomerFullPayload) => ({ ...prev, creditSafe: null }));
+                setFetchState?.("creditSafe", status === 404 ? "success" : "error");
+                return null;
+            } finally {
+                setLoadingState?.("creditSafe", false);
             }
         })();
 
@@ -463,33 +485,6 @@ export async function getData({
             }
         })();
 
-        const profilazionePromise = (async () => {
-            setLoadingState?.("profilazione", true);
-            try {
-                throwIfAborted(abortController.signal);
-                const result = await FetchData(
-                    profilazioneUrl,
-                    "GET",
-                    undefined as any,
-                    abortController
-                );
-                throwIfAborted(abortController.signal);
-
-                const report = hasObjectData(result) ? result : null;
-                setData((prev: CustomerFullPayload) => ({ ...prev, profilazioneReport: report }));
-
-                setFetchState?.("profilazione", "success");
-                return report;
-            } catch (e: any) {
-                if (e?.name === "AbortError") throw e;
-                warnings.push(`profilazione: ${errMsg(e, "errore nel recupero report profilazione")}`);
-                setFetchState?.("profilazione", "error");
-                return null;
-            } finally {
-                setLoadingState?.("profilazione", false);
-            }
-        })();
-
         const trackingsPromise = (async () => {
             setLoadingState?.("trackings", true);
             try {
@@ -637,13 +632,13 @@ export async function getData({
         const settled = await Promise.allSettled([
             anagraficaPromise,
             creditsPromise,
+            creditSafePromise,
             creditsYearsPromise,
             statementPromise,
             backordersPromise,
             paymentsPromise,
             quotesPromise,
             purchasesPromise,
-            profilazionePromise,
             trackingsPromise,
             scontiPromise,
         ]);

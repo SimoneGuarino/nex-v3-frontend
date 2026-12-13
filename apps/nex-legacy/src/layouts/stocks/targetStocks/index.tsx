@@ -13,13 +13,13 @@ import { GeneralError } from "components/NoData/generalError";
 import ErrorIMG from 'assets/images/5203299_trasparent.webp';
 import { Tooltip } from "react-tooltip";
 import { FiltersBar } from "./extraBar/filtersBar";
+import { useMaterialUIController } from "context/index";
 import { MainTheme } from "assets/settingsTheme";
 import { ExtraFooter } from "./extraBar/extraFooter";
 import { icon_filter, icon_view } from "config/icons";
 import { GroupedDetails } from "./extraPanel/groupedDetails";
 import startSearchIcon from "assets/images/actions/start_yours_search.webp";
 import MDTypography from "components/MDTypography";
-import { useNexTheme } from "@nex/theme-system";
 
 
 
@@ -75,8 +75,8 @@ interface DataProps {
 
 
 const SkeletonTableLoad: React.FC<{}> = React.memo(() => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
 
     return <Fade in={true} timeout={400}><Stack gap={2} height='100%'>
         <Skeleton sx={{
@@ -86,8 +86,8 @@ const SkeletonTableLoad: React.FC<{}> = React.memo(() => {
     </Stack></Fade>
 });
 const SkeletonFiltersLoad: React.FC<{}> = React.memo(() => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
 
     return <Fade in={true} timeout={400}><Stack gap={2} mb={2}>
         <Skeleton sx={{
@@ -100,8 +100,8 @@ const SkeletonFiltersLoad: React.FC<{}> = React.memo(() => {
 
 
 const TargetStocks: React.FC<{}> = () => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = React.useContext<UserContextProps | any>(UserContext);

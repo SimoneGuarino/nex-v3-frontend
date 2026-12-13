@@ -7,11 +7,12 @@ import {
 import avatarNoChild from 'assets/images/emptyBox-removebg.png'
 import { icon_close } from 'config/icons';
 import MDTypography from 'components/MDTypography';
+import { useMaterialUIController } from 'context/index';
 import { MainTheme } from 'assets/settingsTheme';
 import { Tag } from 'components/Tag/Tag';
 import { NumberToEuro } from 'utils/numberToEuro';
 import { ExtraFooter } from '../extraBar/extraFooter';
-import { useNexTheme } from '@nex/theme-system';
+
 
 
 interface DataProps {
@@ -47,8 +48,8 @@ interface SingleButtonSupplierPorps {
 
 const Row: React.FC<SingleButtonSupplierPorps> = ({ index, item,
 }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const details = [
@@ -111,8 +112,8 @@ const Row: React.FC<SingleButtonSupplierPorps> = ({ index, item,
 }
 
 const GeneralDetails: React.FC<{ item: DataProps }> = ({ item }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const detailsToShow = ['buyer', 'marca', 'linea', 'descrizioneLinea']
@@ -169,8 +170,8 @@ interface EditPanelProps {
 }
 export const GroupedDetails: React.FC<EditPanelProps> = ({ statusMode, ChangeStatus, item_
 }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
 

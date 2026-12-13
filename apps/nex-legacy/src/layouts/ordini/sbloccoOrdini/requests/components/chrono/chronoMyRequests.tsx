@@ -5,21 +5,19 @@ import { ChronoAPI } from '../../fetchData/chronoData';
 import { GroupedVirtualized } from 'components/Virtualized/grouped';
 import { Tag } from 'components/Tag/Tag';
 import { statusList, StatusToColor } from '../../../statusToColor';
-
 import { NumberToEuro } from 'utils/numberToEuro';
 import { FiltersBar } from './filters';
+import { useMaterialUIController } from 'context/index';
 import { MainTheme } from 'assets/settingsTheme';
 import { InfiniteScrollAPI } from './fetchData/InfiniteScrollAPI';
 import { format } from 'date-fns';
 import { ConvertToItalianDate, DivideName, GetDate } from 'utils/index';
 import { Comments } from 'layouts/ordini/sbloccoOrdini/extraPanel/comments';
+import { FDIconButton } from '@nex/fd-ui';
 import { useGeneralDataContext } from 'context/GeneralDataContext';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { UserState } from 'types/UserContext';
 import { useTour } from "tour/TourProvider";
-import { useNexTheme } from '@nex/theme-system';
-import { FDIconButton } from '@nex/fd-ui';
-
 
 // ——————————————————————————————————————————————————————————
 // INTERFACES
@@ -93,8 +91,8 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
 
     const { isOpen, index: tourIndex, next } = useTour();
 
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const CreateChat = async () => {
@@ -215,17 +213,20 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
                     data-tour-allow
                     data-tooltip-id='general-confg-suppliers-tooltip'
                     data-tooltip-content='In questa richiesta sono presenti delle note.'
-                    icon={<span className="relative inline-flex">
-                        {icon_note({ width: 25, height: 25, color: `${darkMode ? palette.grey[400] : palette.grey[700]}` })}
-                    </span>} />}
+                    variant="text"
+                    ariaLabel="Visualizza note"
+                    icon={icon_note({ width: 25, height: 25, color: `${darkMode ? palette.grey[400] : palette.grey[700]}` })}
+                />}
             <div className="mx-6 h-[55px] w-px bg-neutral-300/70 dark:bg-white/10" />
-            <FDIconButton
-                icon={icon_forum({ width: 25, height: 25, color: `${darkMode ? palette.grey[400] : palette.grey[700]}` })}
-                onClick={handleChatClick}
+            <FDIconButton onClick={handleChatClick}
                 data-tour="sblocco-chat"
                 data-tour-allow
                 data-tooltip-id='general-confg-suppliers-tooltip'
-                data-tooltip-content='Apri e visualizza la chat avvenuta in questo blocco.' />
+                data-tooltip-content='Apri e visualizza la chat avvenuta in questo blocco.'
+                variant="text"
+                ariaLabel="Apri chat"
+                icon={icon_forum({ width: 25, height: 25, color: `${darkMode ? palette.grey[400] : palette.grey[700]}` })}
+            />
         </div>
     </div>
 };
@@ -275,7 +276,7 @@ export const ChronoMyRequests: React.FC<ChronoMyRequestsProps> = ({
     React.useEffect(() => {
         ChronoAPI({
             userContext, abortController, setData, setErr,
-            setOnLoad, searchParam: { com: userContext?.details?._id, stato: 0 }, setTableTotalData, setTableEuroTotal, ofs
+            setOnLoad, searchParam: { stato: 0 }, setTableTotalData, setTableEuroTotal, ofs
         });
 
         return () => cancelRequest();

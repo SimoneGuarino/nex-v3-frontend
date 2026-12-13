@@ -1,6 +1,7 @@
 import React, { memo } from "react";
+import { FDSelect } from "@nex/fd-ui";
 import { FiltersType } from "layouts/quotazioni/types/qts_product";
-import { FDButton, FDSelect } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
 import { MdSearch } from 'react-icons/md';
 import { useTour } from "tour/TourProvider";
 
@@ -105,7 +106,7 @@ const Filters: React.FC<{
                     />
                 )}
                 {/* Header */}
-                <div className="text-sm font-medium">Filter</div>
+                <div className="text-sm font-medium">Filtri</div>
 
                 {/* Disclaimer: se l'utente seleziona un filtro, i prodotti ricercati saranno tra quelli che attualmente Focelda possiede nel proprio Database, e non farà riferimento ai prodotti registrati nel database degli altri fornitori */}
                 <div className="text-xs text-yellow-500 border border-dashed border-yellow-700 p-2 rounded">

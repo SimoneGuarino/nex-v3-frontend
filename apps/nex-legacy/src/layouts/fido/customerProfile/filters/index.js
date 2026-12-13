@@ -15,10 +15,10 @@ import { ListCustomers } from '../fetch/list_customers_data';
 import { useParams } from 'react-router-dom';
 import { Tooltip } from 'react-tooltip';
 import { enqueueSnackbar } from 'components/MessageBox';
+import { useMaterialUIController } from 'context';
 import { MainTheme } from 'assets/settingsTheme';
 
 import { useSectionTour } from 'tour/useSectionTour';
-import { useNexTheme } from '@nex/theme-system';
 
 
 
@@ -37,8 +37,8 @@ export function FiltersFido({ abortController, setFidoStatusPanel,
     hasPendingFido,
     setTourOpen,
 }) {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const { id } = useParams();

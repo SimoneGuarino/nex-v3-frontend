@@ -1,3 +1,4 @@
+import { enqueueSnackbar } from "components/MessageBox";
 /**
  * props dei Filtri => 
  * cdl = codice listino dei select
@@ -28,9 +29,9 @@ import { GeneralError } from "components/NoData/generalError";
 import ErrorIMG from 'assets/images/5203299_trasparent.webp';
 import { Tooltip } from "react-tooltip";
 import { FiltersBar } from "./extraBar/filtersBar";
+import { useMaterialUIController } from "context/index";
 import { useSectionTour } from "tour/useSectionTour";
 import { Role } from "tour/types";
-import { useNexTheme } from "@nex/theme-system";
 
 
 interface UserContextProps {
@@ -74,8 +75,8 @@ interface DataProps {
 };
 
 const SkeletonTableLoad: React.FC<{}> = React.memo(() => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
 
     return <Fade in={true} timeout={400}><Stack gap={2} height='100%'>
         <Skeleton sx={{
@@ -85,8 +86,9 @@ const SkeletonTableLoad: React.FC<{}> = React.memo(() => {
     </Stack></Fade>
 });
 const SkeletonFiltersLoad: React.FC<{}> = React.memo(() => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
+
     return <Fade in={true} timeout={400}><Stack gap={2} mb={2}>
         <Skeleton sx={{
             borderRadius: 3, width: '100%', minHeight: 100,
@@ -101,6 +103,9 @@ const Promozioni: React.FC<{}> = () => {
 
     //Errore Fetch iniziale (Emoji Error)
     const [err, setErr] = React.useState(false);
+    const openErrorSB = (icon: string, message: string) => {
+        enqueueSnackbar(message, { title: "Focelda Dashboard", type: icon === "success" || icon === "error" || icon === "info" ? icon : "warning" });
+    };
 
     const tour = useSectionTour({
         id: "nex_v2_promozioni",
@@ -194,11 +199,11 @@ const Promozioni: React.FC<{}> = () => {
 
     const FiltersData = React.useCallback(() => {
         setFiltersLoad(true);
-        FiltersDataAPI({ userContext, abortController, setFiltersData, setFiltersLoad });
+        FiltersDataAPI({ userContext, abortController, setFiltersData, setFiltersLoad, openErrorSB });
     }, []);
 
     const DwdExcel = () => {
-        DwdExcelAPI(userContext, abortController, filtersInTable);
+        DwdExcelAPI(userContext, abortController, filtersInTable, openErrorSB);
     };
 
 
@@ -222,11 +227,13 @@ const Promozioni: React.FC<{}> = () => {
                         setData={setData}
                         results={data.length}
                     />
+
                 </Card>
 
                 </Fade>
                     : <SkeletonTableLoad />}
             </React.Fragment> : <GeneralError img={ErrorIMG} />}
+
             <Tooltip id="general-obiettivi-stocks-tooltip" place="bottom" style={{
                 maxWidth: "15vw", minWidth: 150, fontSize: '0.87rem', zIndex: 9999,
                 textAlign: 'center'

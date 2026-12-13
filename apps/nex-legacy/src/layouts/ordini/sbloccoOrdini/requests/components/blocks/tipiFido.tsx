@@ -1,11 +1,12 @@
 import React from 'react';
 import { MainTheme } from 'assets/settingsTheme';
+import { useMaterialUIController } from 'context/index';
 
 import { Card, Grid, Grow, Stack } from '@mui/material';
 import MDTypography from 'components/MDTypography';
 import { Tag } from 'components/Tag/Tag';
 import { icon_creditCard } from 'config/icons';
-import { useNexTheme } from '@nex/theme-system';
+
 
 
 interface BlocksProps {
@@ -16,8 +17,8 @@ interface BlocksProps {
     valore: number | null;
 }
 const Blocks: React.FC<BlocksProps> = ({ index, title, esito, scadenza, valore }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
 

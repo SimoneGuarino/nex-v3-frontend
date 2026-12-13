@@ -1,16 +1,19 @@
 import { Box, Grid, IconButton, Stack } from "@mui/material"
-import { useNexTheme } from "@nex/theme-system";
 import { MainTheme } from "assets/settingsTheme";
 import MDTypography from "components/MDTypography";
+import { TagFilter } from "components/Virtualized/grid/tag"
 import { icon_filter, icon_update } from "config/icons";
+import { useMaterialUIController } from "context/index";
+
+
 
 interface FiltersBarProps {
     setFilterStatus: (prev: boolean) => void;
     RetriveDataNoFilters: () => void;
 }
 export const FiltersBar: React.FC<FiltersBarProps> = ({setFilterStatus, RetriveDataNoFilters }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
 

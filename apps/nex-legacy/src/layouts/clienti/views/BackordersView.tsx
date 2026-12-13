@@ -3,7 +3,6 @@ import { TableVirtualized } from "components/Virtualized/table";
 import { getData as getBackordersData } from "../fetchData/backorders/getData";
 import type { ViewComponentProps, SearchParams } from "../types/view";
 import { useCustomerOptionsMenu } from "../components/useCustomerOptionsMenu";
-import { useTour } from "tour/TourProvider";
 
 type HeaderSortPayload = {
     columnKey: string;
@@ -69,6 +68,8 @@ export const BackordersView: React.FC<ViewComponentProps> = ({
     onNavigateToCustomerView,
     loadStatus,
     ChangeLoadStatus,
+    customerOptionsMenuOpen,
+    setCustomerOptionsMenuOpen,
 }) => {
     const [rows, setRows] = React.useState<any[]>([]);
     const [total, setTotal] = React.useState<number>(0);
@@ -81,9 +82,6 @@ export const BackordersView: React.FC<ViewComponentProps> = ({
     const offsetRef = React.useRef(0);
     const abortController = React.useRef<AbortController | null>(null);
 
-    const { isOpen, index: tourIndex } = useTour();
-    const lockInteractions = isOpen && tourIndex === 4;
-
     React.useEffect(() => {
         return () => {
             abortController.current?.abort();
@@ -95,8 +93,10 @@ export const BackordersView: React.FC<ViewComponentProps> = ({
         currentView: "backorders",
         userContext,
         companySelected: params.common.companySelected,
-        agentCode: params.common.agentCode || null,
+        agentCodes: params.common.agentCodes ?? [],
         onNavigateToCustomerView,
+        customerOptionsMenuOpen,
+        setCustomerOptionsMenuOpen,
     });
 
     const setRowsWithOptions = React.useCallback(
@@ -232,7 +232,7 @@ export const BackordersView: React.FC<ViewComponentProps> = ({
                 clientelaRif: c.clientelaRif,
             };
 
-            if (c.agentCode) body.ccom = c.agentCode;
+            if (c.agentCodes?.length) body.agentCodes = c.agentCodes;
 
             if (c.customerSelected?.codice) body.ccli = c.customerSelected.codice;
 
@@ -321,19 +321,6 @@ export const BackordersView: React.FC<ViewComponentProps> = ({
 
     return (
         <>
-            {lockInteractions && (
-                <div
-                    aria-hidden="true"
-                    style={{
-                        position: "absolute",
-                        inset: 0,
-                        zIndex: 10,
-                        pointerEvents: "auto",
-                    }}
-                    onClickCapture={(e) => e.stopPropagation()}
-                />
-            )}
-
             <TableVirtualized
                 key="backordersList"
                 data={rows}

@@ -9,10 +9,12 @@ import { Table } from './components/table';
 import { Fido } from './components/blocks/fido';
 import { Note } from '../extraPanel/note';
 import { CartBar } from './components/blocks/cartBar';
+import { calculateProductTotals, calculateSelectedFbTotals } from './utils/orderTotals';
 import { SendRequestAPI } from './fetchData/sendRequest';
 import { ChronoMyRequests } from './components/chrono/chronoMyRequests';
 import { Success } from 'components/Success';
 import { Comments } from '../extraPanel/comments';
+import { useMaterialUIController } from 'context/index';
 import { TipiFido } from './components/blocks/tipiFido';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { CustomersOrdersTable } from './customersOrdersTable';
@@ -20,9 +22,8 @@ import { useGeneralDataContext } from 'context/GeneralDataContext';
 import { FDBox } from '@nex/fd-ui';
 import { UserState } from 'types/UserContext';
 import { useTour } from "tour/TourProvider";
-import { FDIconButton } from "@nex/fd-ui";
+import { FDIconButton } from '@nex/fd-ui';
 import { IoReturnDownBack, IoCloseOutline } from "react-icons/io5";
-import { useNexTheme } from '@nex/theme-system';
 
 
 // ——————————————————————————————————————————————————————————
@@ -198,8 +199,8 @@ const IoCloseOutlineIcon = IoCloseOutline as React.FC<{ size?: number; className
 // COMPONENTS
 // ——————————————————————————————————————————————————————————
 const SkeletonLoad: React.FC<{}> = () => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
 
     return <Fade in={true} timeout={400}><Stack gap={2}>
         <Stack direction='row' gap={1}>
@@ -364,7 +365,7 @@ export const UsersRequests: React.FC<UsersRequestsProps> = ({ userContext, setEr
         let prepareObj: any;
         //creazione
         if (tp === 0 || !tp && generalData) {
-            const ordineTotale = generalData?.dati.reduce((acc: any, obj: any) => (obj.prezzo * obj.quantita) + acc, 0);
+            const ordineTotale = calculateProductTotals(generalData?.dati ?? []).totaleNetto;
             //controllo sul totale dell'ordine in modo da evitare ordini con importo 0€
             if (ordineTotale == 0) {
                 return enqueueSnackbar("Non è possibile richiedere uno sblocco se il totale ordine è uguale a zero.", {
@@ -386,7 +387,7 @@ export const UsersRequests: React.FC<UsersRequestsProps> = ({ userContext, setEr
                     }
                 },
                 prodotti: {
-                    ordineTotale: generalData?.dati.reduce((acc: any, obj: any) => (obj.prezzo * obj.quantita) + acc, 0),
+                    ordineTotale,
                     dati: JSON.stringify(generalData?.dati)
                 },
                 fido: {
@@ -407,9 +408,9 @@ export const UsersRequests: React.FC<UsersRequestsProps> = ({ userContext, setEr
         } else if (tp === 2) { //invia richiesta gruppo
             const fbOrderList = generalCheck ? Object.keys(generalCheck) : [];
             if (generalCheck && fbOrderList.length > 0) {
-                const ordineTotale = generalDataOrders?.dati
-                    .filter((x: { codice: string, data: string, totale: number }) => (generalCheck ? Object.keys(generalCheck) : []).includes(x.codice.toString()))
-                    .reduce((acc: any, obj: any) => obj.totale + acc, 0);
+                const selectedRows = (generalDataOrders?.dati ?? [])
+                    .filter((x: { codice: string | number }) => fbOrderList.includes(String(x.codice)));
+                const ordineTotale = calculateSelectedFbTotals(selectedRows).totaleNetto;
 
                 //controllo sul totale dell'ordine in modo da evitare ordini con importo 0€
                 if (ordineTotale == 0) {
@@ -435,7 +436,8 @@ export const UsersRequests: React.FC<UsersRequestsProps> = ({ userContext, setEr
                     ordiniFb: JSON.stringify(
                         generalDataOrders?.dati
                             .filter((x: { codice: string, data: string, totale: number }) => fbOrderList.includes(x.codice.toString()))
-                            .map((x) => ({ codice: x.codice, data: x.data, totale: x.totale }))
+                            .map((x) => ({ codice: x.codice, data: x.data, totale: x.totale,
+                                scontoIncondizionato: x.scontoIncondizionato ?? 0 }))
                     ),
                     fido: {
                         focelda: {
@@ -567,14 +569,13 @@ export const UsersRequests: React.FC<UsersRequestsProps> = ({ userContext, setEr
                         <CartBar companyActived={companyActived} companyList={companyList}
                             stato={data_.stato}
                             residuo={(generalDataOrders ? generalDataOrders.fido : data_.fido as any)[companyList[companyActived]].residuo}
-                            totaleOrdine={
-                                (!tableData || tableData && tableData.length == 0) ?
-                                    !checkAdminDev ?
-                                        generalDataOrders?.dati
-                                            .filter((x: { codice: string, data: string, totale: number }) => (generalCheck ? Object.keys(generalCheck) : []).includes(x.codice.toString()))
-                                            .reduce((acc: any, obj: any) => obj.totale + acc, 0)
-                                        : generalDataOrders?.dati.reduce((acc: any, obj: any) => obj.totale + acc, 0)
-                                    : data_.dati.reduce((acc: any, obj: any) => (obj.prezzo * obj.quantita) + acc, 0)
+                            totali={
+                                (!tableData || tableData.length === 0)
+                                    ? calculateSelectedFbTotals(
+                                        generalDataOrders?.dati ?? [],
+                                        checkAdminDev ? undefined : Object.keys(generalCheck ?? {})
+                                      )
+                                    : calculateProductTotals(data_.dati ?? [])
                             }
                             ChangeSendPanelStatus={ChangeSendPanelStatus}
                             ifFromGroup={Boolean(generalDataOrders && generalData)}

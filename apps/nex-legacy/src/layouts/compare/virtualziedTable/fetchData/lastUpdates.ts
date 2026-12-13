@@ -21,7 +21,9 @@ export async function LastUpdatesAPI({
     userContext: UserContext;
     abortController: any;
 }): Promise<Record<string, number>> {
-    if (!userContext?.token) return {};
+    // FetchData recupera il bearer token dalla source of truth auth (getAuthToken).
+    // Non blocchiamo la richiesta sulla copia di token presente nel context, che puo
+    // non essere ancora idratata durante il primo render del comparatore.
 
     // Usa env dedicata se presente, altrimenti fallback al SEARCH_ENDPOINT + /distributors/last-update
     const url =

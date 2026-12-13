@@ -1,5 +1,6 @@
 // modules/documents/hooks/useVirtualWindow.ts
-import { useMemo, useRef, useState, useEffect, useCallback } from 'react';
+// Manteniamo qui l'unico stato dello scroll, così il componente non reagisce due volte allo stesso movimento.
+import { useRef, useState, useEffect, useCallback } from 'react';
 
 type Mode = 'list' | 'grid';
 
@@ -23,9 +24,24 @@ export function useVirtualWindow({
     const scrollRef = useRef<HTMLDivElement | null>(null);
     const [scrollTop, setScrollTop] = useState(0);
 
+    // Conserviamo l'ultimo valore letto dal DOM senza causare subito un nuovo render.
+    const latestScrollTopRef = useRef(0);
+    // Conserviamo l'id del frame in attesa per accorpare gli eventi prodotti da uno scroll veloce.
+    const animationFrameRef = useRef<number | null>(null);
+
+    // Leggiamo lo scroll dal solo contenitore che possiede realmente la barra verticale.
     const onScroll = useCallback(() => {
-        const y = scrollRef.current ? scrollRef.current.scrollTop : 0;
-        setScrollTop(y);
+        // Se il contenitore non è ancora montato, la posizione iniziale corretta è zero.
+        latestScrollTopRef.current = scrollRef.current?.scrollTop ?? 0;
+        // Se un aggiornamento è già previsto per questo frame, non ne aggiungiamo un secondo.
+        if (animationFrameRef.current !== null) return;
+        // Aggiorniamo React una sola volta nel prossimo frame visibile del browser.
+        animationFrameRef.current = requestAnimationFrame(() => {
+            // Liberiamo il lock per permettere l'aggiornamento nel frame successivo.
+            animationFrameRef.current = null;
+            // Propaghiamo al virtualizzatore l'ultima posizione, inclusi gli scroll molto rapidi.
+            setScrollTop(latestScrollTopRef.current);
+        });
     }, []);
 
     useEffect(() => {
@@ -33,9 +49,17 @@ export function useVirtualWindow({
         if (!sc) return;
         const handler = () => onScroll();
         sc.addEventListener('scroll', handler, { passive: true });
-        // inizializza
+        // Inizializziamo lo stato usando la posizione reale eventualmente conservata dal browser.
         handler();
-        return () => sc.removeEventListener('scroll', handler);
+        // Alla chiusura rimuoviamo sia il listener sia un eventuale aggiornamento ancora in coda.
+        return () => {
+            // Evitiamo che il vecchio contenitore continui a notificare spostamenti dopo lo smontaggio.
+            sc.removeEventListener('scroll', handler);
+            // Annulliamo il frame pendente perché non deve aggiornare un componente smontato.
+            if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current);
+            // Ripristiniamo il riferimento per consentire una futura registrazione pulita.
+            animationFrameRef.current = null;
+        };
     }, [onScroll]);
     
     const indexAt = useCallback((i: number) => i, []);
@@ -51,6 +75,8 @@ export function useVirtualWindow({
 
         return {
             scrollRef,
+            // Esponiamo la stessa posizione usata nei calcoli, così tutta la UI resta sincronizzata.
+            scrollTop,
             startIndex,
             endIndex,
             range: [startIndex, endIndex] as const,
@@ -85,6 +111,8 @@ export function useVirtualWindow({
 
     return {
         scrollRef,
+        // Esponiamo la stessa posizione usata nei calcoli, così tutta la UI resta sincronizzata.
+        scrollTop,
         startIndex,
         endIndex,
         range: [startIndex, endIndex] as const,

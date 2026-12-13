@@ -28,6 +28,8 @@ export const OCFLogs: React.FC<ConfiguratoreFornitoriProps> = () => {
     //Errore Fetch iniziale (Emoji Error)
     const [err, setErr] = React.useState(false);
 
+
+
     const [tableData, setTableData] = React.useState<Array<Object>>([]);
     //statehook per i dati inseriti dall'utente.
     const [params, setParams] = React.useState<ParamProps>({
@@ -116,6 +118,7 @@ export const OCFLogs: React.FC<ConfiguratoreFornitoriProps> = () => {
                 }}
             />
         </Stack> : <GeneralError img={ErrorIMG} />}
+
         <Tooltip id="general-confg-suppliers-tooltip" place="bottom" style={{
             maxWidth: "15vw", minWidth: 150, fontSize: '0.87rem', zIndex: 9999,
             textAlign: 'center'

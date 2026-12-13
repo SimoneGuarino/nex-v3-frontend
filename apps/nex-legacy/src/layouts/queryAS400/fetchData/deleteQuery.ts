@@ -1,4 +1,7 @@
-//src\layouts\queryAS400\fetchData\deleteQuery.ts
+// src/layouts/queryAS400/fetchData/deleteQuery.ts
+/**
+ * Chiamata DELETE per rimuovere una query salvata.
+ */
 import { enqueueSnackbar } from "components/MessageBox";
 import { FetchData } from "examples/Fetch";
 import type { AbortLike } from "../types";
@@ -6,6 +9,11 @@ import type { DestroyQueryResponse } from "../types";
 
 const BASE = (import.meta.env.VITE_API_REGISTRY || "").replace(/\/+$/, "");
 
+/**
+ * Normalizza e mostra errore API su snackbar.
+ * @param err
+ * @param fallback
+ */
 function notifyApiError(err: any, fallback: string) {
     const status = err?.status ?? 0;
     const payload = err?.message;
@@ -24,7 +32,11 @@ function notifyApiError(err: any, fallback: string) {
     enqueueSnackbar(msg, { title: status >= 500 ? "Errore server" : "Ops...", type: "error" });
 }
 
-/** DELETE /queries/destroy/:id */
+/**
+ * DELETE /queries/destroy/:id
+ * @param args
+ * @returns risposta backend o null in caso errore
+ */
 export async function DeleteQueryAPI({
     id,
     abortLike,

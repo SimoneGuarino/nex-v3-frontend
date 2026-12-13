@@ -5,7 +5,7 @@ import type { CartProductDTO, ProductDoc, TextRequestCartDTO } from "layouts/quo
 import type { CustomerFullPayload } from "components/UI/panels/customersPanel/types";
 import type { QuotationOkLinkItemDTO } from "layouts/quotazioni/fetchdata/get/getQuotationOkLinks";
 import type { Role } from "tour/types";
-import { Cap, CAPS } from "authz/caps";
+import { getRolesMappedByIndex } from "utils/ruoli/index";
 
 // --------------------------------------------------
 // CONSTANTS
@@ -165,12 +165,19 @@ export function isTourMockQuotationId(value: unknown): boolean {
  * - ruolo testuale "Buyer"
  * - ruolo numerico che mappa a "Buyer" (da REACT_APP_ROLES)
  */
-export function isBuyerViewer(hasCap?: (cap: Cap | string) => boolean): boolean {
-    /**  Buyer mode alone must pass this client-side guard. */
-    return (
-        hasCap?.(CAPS.QUOTAZIONI_BUYER_MODE) ?? false
-    );
-};
+export function isBuyerViewer(viewerRole?: string | null): boolean {
+    const roleRaw = String(viewerRole ?? "").trim();
+    const roleNorm = roleRaw.toLowerCase();
+
+    if (roleNorm === "buyer" || roleNorm.includes("buyer")) return true;
+
+    if (/^\d+$/.test(roleRaw)) {
+        const label = String(getRolesMappedByIndex()[roleRaw] ?? "").trim().toLowerCase();
+        return label === "buyer" || label.includes("buyer");
+    }
+
+    return false;
+}
 
 // --------------------------------------------------
 // CORE BUILDERS
@@ -285,10 +292,10 @@ export function buildTourMockQuotationDetailsResponse(): QuotazioneDetailsRespon
  * - Altri ruoli: stato BOZZA (flusso pre-assegnazione)
  */
 export function buildTourMockQuotationDetailsResponseForViewer(
-    hasCap?: (cap: Cap | string) => boolean,
+    viewerRole?: string | null,
 ): QuotazioneDetailsResponse {
     const payload = buildTourMockQuotationDetailsResponse();
-    const isBuyer = isBuyerViewer(hasCap);
+    const isBuyer = isBuyerViewer(viewerRole);
     const listPhase = getTourMockQuotationListPhase();
 
     /**
@@ -405,7 +412,7 @@ function buildTourMockProductRowForBuyerWithCode(buyerCode: string): CartProduct
  * - Altri ruoli: cart vuoto
  */
 export function buildTourMockCartForViewer(
-    hasCap: (cap: Cap | string) => boolean,
+    viewerRole?: string | null,
     viewerBuyerCode?: string | null,
 ): Array<CartProductDTO | TextRequestCartDTO> {
     const listPhase = getTourMockQuotationListPhase();
@@ -421,10 +428,10 @@ export function buildTourMockCartForViewer(
      * - CAD: la riga fake sparisce perché il cart iniziale per quei ruoli è vuoto.
      */
     if (listPhase === "closed_ok") {
-        return buildTourMockClosedCartForViewer(hasCap, viewerBuyerCode);
+        return buildTourMockClosedCartForViewer(viewerRole, viewerBuyerCode);
     }
 
-    if (!isBuyerViewer(hasCap)) return [];
+    if (!isBuyerViewer(viewerRole)) return [];
     return [buildTourMockProductRowForBuyerWithCode(resolveTourBuyerCode(viewerBuyerCode))];
 }
 
@@ -436,10 +443,10 @@ export function buildTourMockCartForViewer(
  * mentre il Buyer deve vedere il progresso al 100%.
  */
 export function buildTourMockClosedCartForViewer(
-    hasCap?: (cap: Cap | string) => boolean,
+    viewerRole?: string | null,
     viewerBuyerCode?: string | null,
 ): Array<CartProductDTO | TextRequestCartDTO> {
-    const buyerCode = isBuyerViewer(hasCap)
+    const buyerCode = isBuyerViewer(viewerRole)
         ? resolveTourBuyerCode(viewerBuyerCode)
         : TOUR_STATIC_CART_PRODUCT.buyerCode;
 
@@ -466,10 +473,10 @@ export function buildTourMockClosedCartForViewer(
  *   quali OC/FB vengono mostrati nello step finale.
  */
 export function buildTourMockOkLinksForViewer(
-    hasCap: (cap: Cap | string) => boolean,
+    viewerRole?: string | null,
     viewerBuyerCode?: string | null,
 ): QuotationOkLinkItemDTO[] {
-    const closedCart = buildTourMockClosedCartForViewer(hasCap, viewerBuyerCode);
+    const closedCart = buildTourMockClosedCartForViewer(viewerRole, viewerBuyerCode);
     const productRows = closedCart.filter((row) => (row.kind ?? "PRODUCT") === "PRODUCT") as CartProductDTO[];
 
     /**
@@ -530,10 +537,10 @@ export function buildTourMockOkLinksForViewer(
  *   lavora direttamente su "Quotazione Prodotti".
  */
 export function buildTourMockProductsListForViewer(
-    hasCap: (cap: Cap | string) => boolean,
+    viewerRole?: string | null,
 ): ProductDoc[] {
     // Buyer escluso volutamente dal seed lista prodotti.
-    if (isBuyerViewer(hasCap)) return [];
+    if (isBuyerViewer(viewerRole)) return [];
 
     /**
      * Snapshot minimo ma completo per la ProductCard:
@@ -772,6 +779,7 @@ export function buildTourMockCustomerPanelPayload(): CustomerFullPayload {
                 Corrente: 3200,
             },
         },
+        creditSafe: null,
 
         // Sezione backorders: manteniamo una riga sample per rendere visibile la card nel tour.
         backordersSummary: {

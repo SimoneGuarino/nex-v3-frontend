@@ -1,6 +1,8 @@
-import { useState, useCallback, useRef, ChangeEvent } from 'react';
-import { FDBox, FDButton, FDInput, FDSelect, type FDSelectOption } from '@nex/fd-ui';
-
+import React, { useState, useCallback, useRef, ChangeEvent } from 'react';
+import { FDButton } from '@nex/fd-ui';
+import { FDBox } from '@nex/fd-ui';
+import { FDInput } from '@nex/fd-ui';
+import { FDSelect, type FDSelectOption } from '@nex/fd-ui';
 import { useUserContext } from 'context/UserContext';
 import { insertOrdineOFFB, type OrdineOFFB } from '../fetchdata';
 // icons
@@ -61,8 +63,10 @@ const validators: Record<keyof FormState, (value: string) => { valid: boolean; m
         message: 'Deve essere maggiore di zero e in formato numerico',
     }),
     descrizione: (value) => ({
-        valid: value.length > 4,
-        message: 'La richiesta deve contenere almeno 5 caratteri',
+        valid: value.length > 4 && value.length <= 100,
+        message: value.length > 100
+            ? 'La richiesta non può superare 100 caratteri'
+            : 'La richiesta deve contenere almeno 5 caratteri',
     }),
     note: () => ({ valid: true, message: '' }),
 };
@@ -216,8 +220,9 @@ export function TesisForm() {
                             name="descrizione"
                             className={`border rounded-md w-full h-32 p-2 text-sm resize-none dark:bg-neutral-900 dark:border-neutral-700 ${formState.descrizione.error ? 'border-red-500' : 'border-neutral-300'
                                 }`}
-                            placeholder='Inserire il codice prodotto oppure richiesta lavorazione "assemblaggio", "installazione" ecc..'
+                            placeholder='Inserire il codice prodotto oppure richiesta lavorazione "assemblaggio", "installazione" ecc.. (Max 100 caratteri)'
                             value={formState.descrizione.value}
+                            maxLength={100}
                             onChange={(e) => handleChange('descrizione', e.target.value)}
                         />
                         {formState.descrizione.error && (

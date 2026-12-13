@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { FDBox } from '../../../';
+import FDBox from '../box/FDBox';
 import { ContextMenu } from '../menu/ContextMenu';
 
 

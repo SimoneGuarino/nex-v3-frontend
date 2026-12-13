@@ -47,6 +47,7 @@ export async function advancedQuotationSearchData({
     const url = new URL(`${base}quotations/search/advanced`);
     url.searchParams.set("q", trimmedQuery);
 
+    setIfDefined(url.searchParams, "scopeMode", filters?.scopeMode);
     setIfDefined(url.searchParams, "stato", filters?.stato);
     setIfDefined(url.searchParams, "tipologia", filters?.tipologia);
     setIfDefined(url.searchParams, "limit", filters?.limit);

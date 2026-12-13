@@ -1,5 +1,20 @@
+/**
+ * Card di riepilogo della testata Quotazione.
+ *
+ * Contiene due superfici con lifecycle differente:
+ * - Nota generale: editabile inline solo in BOZZA secondo il permesso calcolato dal controller;
+ * - Finestra di validità: editing BOZZA oppure visualizzazione dello stato temporale.
+ *
+ * Gli hook della sezione validità vivono in un sotto-componente dedicato: preservare questa separazione evita
+ * early-return prima degli hook e regressioni `react-hooks/rules-of-hooks` durante il caricamento asincrono.
+ */
+
 import React from "react";
-import { FDBox, FDIconButton, FDButton, FDDate } from "@nex/fd-ui";
+import { FDBox } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
+import { FDDate } from "@nex/fd-ui";
+import { FDTextArea } from "@nex/fd-ui";
 import { QuotazioneDTO, STATE_COLOR_STYLES } from "layouts/quotazioni/types/quotations";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -8,18 +23,23 @@ import { ConvertToReadableString, CopyToClipboard } from "utils";
 // Icons
 import { BsBoxSeam } from "react-icons/bs";
 import { IoCopyOutline } from "react-icons/io5";
-import { FiChevronDown, FiChevronUp } from "react-icons/fi";
+import { FiChevronDown, FiChevronUp, FiEdit3, FiX } from "react-icons/fi";
 import { PiInvoiceLight } from "react-icons/pi";
 
-import { MdEuro } from "react-icons/md";
+import { MdEuro, MdOutlineStickyNote2, MdOutlineSwapHoriz } from "react-icons/md";
 import { UserAvatar } from "examples/Navbars/components/userInfo";
 import { toLocalDateTimeInputValue } from "utils/date/getDate";
+import { useNavigate } from "react-router-dom";
 
 const BsBoxSeamIcon = BsBoxSeam as React.FC<{ size?: number; className?: string }>;
 const IoCopyOutlineIcon = IoCopyOutline as React.FC<{ size?: number; className?: string }>;
 const FiChevronDownIcon = FiChevronDown as React.FC<{ size?: number; className?: string }>;
 const FiChevronUpIcon = FiChevronUp as React.FC<{ size?: number; className?: string }>;
+const FiEdit3Icon = FiEdit3 as React.FC<{ size?: number; className?: string }>;
+const FiXIcon = FiX as React.FC<{ size?: number; className?: string }>;
 const MdEuroIcon = MdEuro as React.FC<{ size?: number; className?: string }>;
+const MdOutlineStickyNote2Icon = MdOutlineStickyNote2 as React.FC<{ size?: number; className?: string }>;
+const MdOutlineSwapHorizIcon = MdOutlineSwapHoriz as React.FC<{ size?: number; className?: string }>;
 const PiInvoiceLightIcon = PiInvoiceLight as React.FC<{ size?: number; className?: string }>;
 
 
@@ -56,7 +76,18 @@ type QuotationDetailsCardProps = {
      * In BOZZA, al click su "Salva" verrà chiamata con:
      *   { fine: "YYYY-MM-DD" | undefined }
      */
-    onUpdateValidityWindow?: (range: { fine?: string }) => Promise<void> | void;
+    onUpdateValidityWindow?: (range: { fine?: string; reason?: string }) => Promise<void> | void;
+
+    /** Abilita l'editing ordinario della validità esclusivamente in BOZZA. */
+    canEditDraftValidity?: boolean;
+
+    /**
+     * La nota generale è modificabile esclusivamente in BOZZA dal requester
+     * oppure da Admin/Dev autorizzati. Il flag viene deciso dal parent: la card
+     * rimane presentation-only e non contiene logica ruoli/permessi.
+     */
+    canEditGeneralNote?: boolean;
+    onUpdateGeneralNote?: (note: string) => Promise<void>;
 };
 
 // ——————————————————————————————————————————————————————————
@@ -103,6 +134,217 @@ const InfoRow = React.memo(function InfoRow(props: {
 });
 
 
+type ValidityWindowSectionProps = {
+    quotation: QuotazioneDTO;
+    isMepa: boolean;
+    canEditDraftValidity: boolean;
+    loading: QuotationDetailsCardProps["loading"];
+    setLoading: QuotationDetailsCardProps["setLoading"];
+    onUpdateValidityWindow?: QuotationDetailsCardProps["onUpdateValidityWindow"];
+};
+
+/**
+ * Sezione autonoma per la finestra di validità.
+ *
+ * La separazione non è soltanto organizzativa: garantisce che gli hook relativi
+ * all'editing della validità appartengano a un componente con un proprio ciclo
+ * di rendering e vengano sempre invocati nello stesso ordine. La card padre può
+ * quindi decidere liberamente se renderizzare/null senza rendere condizionali
+ * gli hook della validità.
+ */
+/**
+ * Sotto-componente dedicato alla validità per mantenere stabile l'ordine degli hook della card principale.
+ * Calcola solamente presentazione/editabilità; la mutation e le regole di proroga restano nel controller/backend.
+ */
+const ValidityWindowSection = React.memo(function ValidityWindowSection({
+    quotation,
+    isMepa,
+    canEditDraftValidity,
+    loading,
+    setLoading,
+    onUpdateValidityWindow,
+}: ValidityWindowSectionProps) {
+    const rawValidFrom = (quotation as any)?.finestraValidita?.inizio;
+    const rawValidTo = (quotation as any)?.finestraValidita?.fine;
+    const initialEnd = toLocalDateTimeInputValue(rawValidTo);
+
+    const [editMode, setEditMode] = React.useState<boolean>(false);
+    const [validEnd, setValidEnd] = React.useState<string | undefined>(initialEnd);
+    const hasUserEditedEndRef = React.useRef(false);
+
+    React.useEffect(() => {
+        if (!hasUserEditedEndRef.current) {
+            setValidEnd(initialEnd);
+        }
+    }, [initialEnd]);
+
+    React.useEffect(() => {
+        if (!canEditDraftValidity && editMode) {
+            setEditMode(false);
+            hasUserEditedEndRef.current = false;
+            setValidEnd(initialEnd);
+        }
+    }, [canEditDraftValidity, editMode, initialEnd]);
+
+    const onSaveValidityEnd = React.useCallback(async () => {
+        if (!onUpdateValidityWindow) return;
+        if (validEnd === initialEnd) return;
+
+        try {
+            setLoading((prev) => ({ ...prev, change_validity_window: true }));
+            await onUpdateValidityWindow({ fine: validEnd });
+            hasUserEditedEndRef.current = false;
+            setEditMode(false);
+        } catch {
+            // Il parent mostra il feedback applicativo; teniamo aperto l'editor
+            // per non perdere la data selezionata in caso di errore/concorrenza.
+        } finally {
+            setLoading((prev) => ({ ...prev, change_validity_window: false }));
+        }
+    }, [onUpdateValidityWindow, validEnd, initialEnd, setLoading]);
+
+    const shouldShowValidityBox = isMepa || Boolean(rawValidFrom || rawValidTo);
+    if (!shouldShowValidityBox) return null;
+
+    const validFromHuman = toHumanDate(rawValidFrom);
+    const validToHuman = toHumanDate(rawValidTo);
+    const endDirty = validEnd !== initialEnd;
+
+    let isValidDate = true;
+    if (validEnd) {
+        const today = startOfDayLocal(new Date());
+        const selectedDate = startOfDayLocal(new Date(validEnd));
+        isValidDate = selectedDate.getTime() > today.getTime();
+    }
+
+    return (
+        <div className="relative mt-2 rounded-2xl border border-neutral-200/70 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/50 p-4">
+            <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                    <div className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+                        Finestra di validità
+                    </div>
+                    <div className="mt-1 text-xs text-neutral-600 dark:text-neutral-300">
+                        {isMepa ? (
+                            <>
+                                Obbligatoria per <span className="font-semibold">MEPA</span>.
+                            </>
+                        ) : (
+                            <>Opzionale (solo se impostata).</>
+                        )}
+                    </div>
+                </div>
+
+                {(isMepa && !rawValidTo) && (
+                    <span
+                        className={[
+                            "shrink-0 inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold shadow-sm",
+                            "border-amber-200 text-amber-800 bg-amber-50/70",
+                            "dark:border-amber-500/20 dark:text-amber-200 dark:bg-amber-500/10",
+                        ].join(" ")}
+                    >
+                        Da completare
+                    </span>
+                )}
+            </div>
+
+            {canEditDraftValidity && (
+                <FDButton
+                    variant="outline"
+                    color={editMode ? "primary" : "neutral"}
+                    size="xs"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        setEditMode((current) => !current);
+                    }}
+                    className="mt-2 rounded-xl absolute top-3 right-3"
+                    data-tooltip-id="general-quotations-tooltip"
+                    data-tooltip-content="Modifica la data fine della finestra di validità della bozza"
+                >
+                    Modifica
+                </FDButton>
+            )}
+
+            {!editMode && (
+                <div className="mt-3 text-sm text-neutral-700 dark:text-neutral-200 space-y-1">
+                    <div>
+                        <span className="font-medium">Inizio:</span>{" "}
+                        <span className="text-neutral-700 dark:text-neutral-300">{validFromHuman ?? "N/A"}</span>
+                    </div>
+                    <div>
+                        <span className="font-medium">Fine:</span>{" "}
+                        <span className="text-neutral-700 dark:text-neutral-300">{validToHuman ?? "N/A"}</span>
+                    </div>
+                </div>
+            )}
+
+            {(editMode && canEditDraftValidity) && (
+                <div className="mt-3">
+                    <div className="text-sm text-neutral-700 dark:text-neutral-200">
+                        <span className="font-medium">Inizio:</span>{" "}
+                        <span className="text-neutral-700 dark:text-neutral-300">{validFromHuman ?? "N/A"}</span>
+                    </div>
+
+                    <div className="mt-3" onClick={(e) => e.stopPropagation()}>
+                        <FDDate
+                            type="datetime-local"
+                            size="sm"
+                            label="Fine validità"
+                            value={toLocalDateTimeInputValue(validEnd) ?? undefined}
+                            onChange={(v) => {
+                                hasUserEditedEndRef.current = true;
+                                setValidEnd(v ? new Date(v).toISOString() : "");
+                            }}
+                            radius="xl"
+                            variant="outline"
+                            color="neutral"
+                            disabled={loading.change_validity_window as boolean}
+                            helperText={isMepa ? "Seleziona la data di scadenza della gara." : "Opzionale."}
+                            className="w-full"
+                        />
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-end gap-2">
+                        <FDButton
+                            variant="outline"
+                            size="sm"
+                            disabled={!endDirty || loading.change_validity_window as boolean}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                hasUserEditedEndRef.current = false;
+                                setValidEnd(initialEnd);
+                            }}
+                            data-tooltip-id="general-quotations-tooltip"
+                            data-tooltip-content="Resetta lo stato di validità"
+                            className="rounded-xl"
+                        >
+                            Reset
+                        </FDButton>
+
+                        <FDButton
+                            variant="solid"
+                            color="primary"
+                            size="sm"
+                            disabled={!onUpdateValidityWindow || !endDirty || loading.change_validity_window as boolean || !isValidDate}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                void onSaveValidityEnd();
+                            }}
+                            loading={loading.change_validity_window as boolean}
+                            className="rounded-xl"
+                            data-tooltip-id="general-quotations-tooltip"
+                            data-tooltip-content={!isValidDate ? "La data di fine deve essere sempre più grande della data attuale di almeno 1 giorno" : "Salva la data"}
+                        >
+                            {loading.change_validity_window as boolean ? "Salvataggio..." : "Salva"}
+                        </FDButton>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+});
+
+
 // ——————————————————————————————————————————————————————————
 // COMPONENT
 // ——————————————————————————————————————————————————————————
@@ -112,83 +354,80 @@ export default function QuotationDetailsCard({
     totalAmount,
     prog_num,
     loading,
-    isAgent,
     setLoading,
     setOpenOkLinksPanel,
     fetchQuotationOkLinks,
     onUpdateValidityWindow,
+    canEditDraftValidity = false,
+    canEditGeneralNote = false,
+    onUpdateGeneralNote,
 }: QuotationDetailsCardProps) {
     const [isOpen, setIsOpen] = React.useState<boolean>(true);
-    const [editMode, setEditMode] = React.useState<boolean>(false);
+    const [isEditingGeneralNote, setIsEditingGeneralNote] = React.useState<boolean>(false);
+    const navigate = useNavigate();
+    const [generalNoteDraft, setGeneralNoteDraft] = React.useState<string>(quotation?.note ?? "");
 
     // ——————————————————————————————————————————————————————————
     // FLAGS
     // ——————————————————————————————————————————————————————————
     const isMepa = (quotation as any)?.tipologia === "MEPA";
+    const delegationContext = quotation?.delegationContext;
+    const isDraftQuotation = quotation?.stato === "BOZZA";
+    const isGeneralNoteSaving = Boolean(loading?.update_general_note);
+    const normalizedCurrentNote = (quotation?.note ?? "").trim();
+    const normalizedDraftNote = generalNoteDraft.trim();
+    const isGeneralNoteDirty = normalizedDraftNote !== normalizedCurrentNote;
 
-
-    // ——————————————————————————————————————————————————————————
-    // FINESTRA DI VALIDITÀ
-    // Regole:
-    // - MEPA: sezione sempre visibile; finestra idealmente obbligatoria (ma gestiamo legacy)
-    // - Non MEPA: sezione visibile SOLO se una delle date è presente
-    // - In BOZZA: l'utente può modificare SOLO la data FINE (mai l'inizio)
-    // - Non BOZZA: mostra inizio + fine (read-only)
-    // ——————————————————————————————————————————————————————————
-    const rawValidFrom = (quotation as any)?.finestraValidita?.inizio;
-    const rawValidTo = (quotation as any)?.finestraValidita?.fine;
-
-    const shouldShowValidityBox = React.useMemo(() => {
-        return isMepa || Boolean(rawValidFrom || rawValidTo);
-    }, [isMepa, rawValidFrom, rawValidTo]);
-
-    const validFromHuman = React.useMemo(() => toHumanDate(rawValidFrom), [rawValidFrom]);
-    const validToHuman = React.useMemo(() => toHumanDate(rawValidTo), [rawValidTo]);
-
-    // BOZZA: editiamo SOLO "fine"
-    const initialEnd = React.useMemo(() => toLocalDateTimeInputValue(rawValidTo), [rawValidTo]);
-    const [validEnd, setValidEnd] = React.useState<string | undefined>(initialEnd);
-    const hasUserEditedEndRef = React.useRef(false);
-
-    const endDirty = React.useMemo(() => validEnd !== initialEnd, [validEnd, initialEnd]);
-
-    // la data di fine deve essere sempre piu grande della data attuale di almeno 1 giorno, quindi potrò selezionare da domani in poi
-    // esempio: se oggi è 1 giugno, la data di fine deve essere >= 2 giugno
-    const isValidDate = React.useMemo(() => {
-        if (!validEnd) return true; // accettiamo anche undefined (per rimuovere la data)
-        const today = startOfDayLocal(new Date());
-        const selectedDate = startOfDayLocal(new Date(validEnd));
-        return selectedDate.getTime() > today.getTime();
-    }, [validEnd]);
-
-    // riallineo da backend quando non sto editando
     React.useEffect(() => {
-        // Quando arriva initialEnd dal backend:
-        // - se l'utente NON ha ancora modificato manualmente, riallineo validEnd
-        // - se l'utente ha modificato, non sovrascrivo
-        if (!hasUserEditedEndRef.current) {
-            setValidEnd(initialEnd);
+        if (!isEditingGeneralNote) {
+            setGeneralNoteDraft(quotation?.note ?? "");
         }
-    }, [initialEnd]);
+    }, [quotation?.note, isEditingGeneralNote]);
 
-    const onSaveValidityEnd = React.useCallback(async () => {
-        if (!onUpdateValidityWindow) return;
-        if (!endDirty) return;
+    React.useEffect(() => {
+        // Se lo stato cambia mentre l'editor è aperto, chiudiamo l'editing.
+        // Il backend applica comunque la stessa guard atomica su BOZZA.
+        if (!isDraftQuotation && isEditingGeneralNote) {
+            setIsEditingGeneralNote(false);
+            setGeneralNoteDraft(quotation?.note ?? "");
+        }
+    }, [isDraftQuotation, isEditingGeneralNote, quotation?.note]);
+
+    const handleCancelGeneralNote = React.useCallback(() => {
+        if (isGeneralNoteSaving) return;
+        setGeneralNoteDraft(quotation?.note ?? "");
+        setIsEditingGeneralNote(false);
+    }, [isGeneralNoteSaving, quotation?.note]);
+
+    const handleSaveGeneralNote = React.useCallback(async () => {
+        if (!onUpdateGeneralNote || !canEditGeneralNote || !isDraftQuotation) return;
+        if (!isGeneralNoteDirty || isGeneralNoteSaving) return;
 
         try {
-            setLoading((prev) => ({ ...prev, change_validity_window: true }));
-            await onUpdateValidityWindow({ fine: validEnd });
-            hasUserEditedEndRef.current = false;
-        } finally {
-            setEditMode(false);
-            setLoading((prev) => ({ ...prev, change_validity_window: false }));
+            await onUpdateGeneralNote(generalNoteDraft);
+            setIsEditingGeneralNote(false);
+        } catch {
+            // Il controller/hook mostra già il feedback applicativo.
+            // Manteniamo l'editor aperto per non perdere il testo inserito.
         }
-    }, [onUpdateValidityWindow, endDirty, validEnd]);
+    }, [
+        onUpdateGeneralNote,
+        canEditGeneralNote,
+        isDraftQuotation,
+        isGeneralNoteDirty,
+        isGeneralNoteSaving,
+        generalNoteDraft,
+    ]);
+
+
 
 
     // ——————————————————————————————————————————————————————————
     // UI DATA
     // ——————————————————————————————————————————————————————————
+    const sourceTenderId = quotation?.integration?.mepa?.tenderId
+        ?? quotation?.integration?.mepa?.sourceNavigation?.tenderId
+        ?? null;
     const updatedAt = quotation?.updated_at ? new Date(quotation.updated_at).toLocaleDateString() : "-";
     const createdAt = quotation?.created_at ? new Date(quotation.created_at).toLocaleDateString() : "-";
 
@@ -202,6 +441,26 @@ export default function QuotationDetailsCard({
     const statoColor = quotation ? STATE_COLOR_STYLES[quotation.stato] : undefined;
 
     if (!quotation) return null;
+
+    /**
+     * BUGFIX LEGACY QUOTAZIONI (FE):
+     * Alcune quotazioni vecchie non hanno il nodo `extra`.
+     * In precedenza il JSX leggeva `quotation.extra.type` dentro una condizione con `&&` e `||`.
+     * Con quella combinazione, una parte della condizione veniva valutata comunque e causava:
+     * "Cannot read properties of undefined (reading 'type')".
+     *
+     * Soluzione:
+     * - Normalizziamo qui i riferimenti a `extra` con fallback sicuri.
+     * - Da questo punto in poi il rendering usa SOLO queste variabili, evitando accessi diretti non protetti.
+     * - Risultato: nessun crash su dati legacy, UI stabile anche con payload incompleti.
+     */
+    const extraType = quotation.extra?.type;
+    const extraDetails = quotation.extra?.details ?? {};
+    const hasExtraTypeFields = Boolean(
+        extraType?.CIG || extraType?.RDO || extraType?.ACCORDO_QUADRO
+    );
+    const hasExtraDetails = Object.keys(extraDetails).length > 0;
+    const hasAnyExtraSection = hasExtraTypeFields || hasExtraDetails;
 
     return (
         <FDBox
@@ -219,6 +478,33 @@ export default function QuotationDetailsCard({
             ].join(" ")}
         >
             {/* HEADER - sempre visibile */}
+            {sourceTenderId ? (
+                <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-violet-200 bg-violet-50 p-3 dark:border-violet-900/50 dark:bg-violet-950/20">
+                    <p className="text-sm text-purple-800 dark:text-white">Quotazione creata dal Tender Assistant MEPA.</p>
+                    <FDButton
+                        color="secondary"
+                        onClick={() => navigate(`/commerciale/gare_mepa_ai/${encodeURIComponent(sourceTenderId)}`)}
+                    >
+                        Vai alla gara
+                    </FDButton>
+                </div>
+            ) : null}
+            {delegationContext ? (
+                <div className="mb-3 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-3 dark:border-amber-900/60 dark:bg-amber-950/20">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                        <MdOutlineSwapHorizIcon size={18} />
+                    </div>
+                    <div className="min-w-0">
+                        <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
+                            Quotazione creata in sostituzione
+                        </p>
+                        <p className="mt-0.5 text-xs leading-5 text-amber-800/90 dark:text-amber-300/90">
+                            {delegationContext.delegateDisplayName ?? "Il sostituto"} ha creato questa pratica per conto di {delegationContext.principalDisplayName ?? "commerciale titolare"}.
+                            {delegationContext.capturedAt ? ` Operazione registrata il ${toHumanDate(delegationContext.capturedAt) ?? "-"}.` : ""}
+                        </p>
+                    </div>
+                </div>
+            ) : null}
             <div
                 className="flex items-start justify-between gap-4 cursor-pointer select-none"
                 onClick={() => setIsOpen((prev) => !prev)}
@@ -317,7 +603,151 @@ export default function QuotationDetailsCard({
                         <FDBox variant="ghost" className="mt-3 text-sm space-y-2">
                             <InfoRow label="Titolo:">{quotation.titolo || "N/A"}</InfoRow>
                             <InfoRow label="Stato:">{quotation.stato}</InfoRow>
-                            <InfoRow label="Note:">{quotation.note ?? "N/A"}</InfoRow>
+
+                            {/*
+                              Nota generale: in BOZZA è uno spazio operativo di primo livello,
+                              distinto dalle note/eventi delle singole righe prodotto.
+                              Dopo l'apertura resta visibile ma diventa read-only.
+                            */}
+                            <section
+                                className={[
+                                    "mt-3 rounded-2xl border p-3.5 transition-colors",
+                                    isDraftQuotation
+                                        ? "border-sky-200 bg-sky-50/80 dark:border-sky-900/60 dark:bg-sky-950/20"
+                                        : "border-neutral-200 bg-neutral-50/70 dark:border-neutral-800 dark:bg-neutral-950/30",
+                                ].join(" ")}
+                                aria-label="Nota generale della richiesta"
+                            >
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="flex min-w-0 items-start gap-3">
+                                        <div
+                                            className={[
+                                                "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl",
+                                                isDraftQuotation
+                                                    ? "bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-200"
+                                                    : "bg-neutral-200/70 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300",
+                                            ].join(" ")}
+                                        >
+                                            <MdOutlineStickyNote2Icon size={18} />
+                                        </div>
+
+                                        <div className="min-w-0">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <h4 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">
+                                                    Nota generale della richiesta
+                                                </h4>
+                                                {isDraftQuotation && (
+                                                    <span className="rounded-full border border-sky-200 bg-white/70 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.08em] text-sky-700 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-200">
+                                                        Modificabile in bozza
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
+                                                {isDraftQuotation
+                                                    ? "Aggiungi il contesto generale che i buyer devono conoscere prima dell'apertura della quotazione."
+                                                    : "Contesto generale definito durante la preparazione della quotazione."}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {canEditGeneralNote && normalizedCurrentNote && !isEditingGeneralNote && (
+                                        <FDIconButton
+                                            size="small"
+                                            icon={<FiEdit3Icon size={17} />}
+                                            onClick={() => setIsEditingGeneralNote(true)}
+                                            dataTooltipContent={normalizedCurrentNote ? "Modifica nota generale" : "Aggiungi nota generale"}
+                                            dataTooltipId="general-quotations-tooltip"
+                                            className="shrink-0"
+                                        />
+                                    )}
+                                </div>
+
+                                <AnimatePresence mode="wait" initial={false}>
+                                    {isEditingGeneralNote && canEditGeneralNote ? (
+                                        <motion.div
+                                            key="general-note-editor"
+                                            initial={{ opacity: 0, y: -4 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, y: -4 }}
+                                            transition={{ duration: 0.16 }}
+                                            className="mt-4"
+                                        >
+                                            <FDTextArea
+                                                value={generalNoteDraft}
+                                                onChange={(event) => setGeneralNoteDraft(event.target.value)}
+                                                placeholder="Es. contesto della richiesta, vincoli generali, indicazioni utili per i buyer..."
+                                                maxLength={2000}
+                                                showCount
+                                                autoResize
+                                                rows={4}
+                                                size="sm"
+                                                radius="xl"
+                                                fullWidth
+                                                disabled={isGeneralNoteSaving}
+                                                loading={isGeneralNoteSaving}
+                                                helperText="Questa nota è generale alla quotazione e non sostituisce le richieste descrittive sui prodotti non presenti a catalogo."
+                                                className="bg-white dark:bg-neutral-900"
+                                            />
+
+                                            <div className="mt-3 flex flex-wrap justify-end gap-2">
+                                                <FDButton
+                                                    variant="text"
+                                                    color="neutral"
+                                                    size="small"
+                                                    icon={<FiXIcon size={16} />}
+                                                    disabled={isGeneralNoteSaving}
+                                                    onClick={handleCancelGeneralNote}
+                                                >
+                                                    Annulla
+                                                </FDButton>
+                                                <FDButton
+                                                    color="primary"
+                                                    size="small"
+                                                    disabled={!isGeneralNoteDirty || isGeneralNoteSaving}
+                                                    loading={isGeneralNoteSaving}
+                                                    onClick={handleSaveGeneralNote}
+                                                >
+                                                    {normalizedDraftNote ? "Salva nota" : "Rimuovi nota"}
+                                                </FDButton>
+                                            </div>
+                                        </motion.div>
+                                    ) : (
+                                        <motion.div
+                                            key="general-note-readonly"
+                                            initial={{ opacity: 0 }}
+                                            animate={{ opacity: 1 }}
+                                            exit={{ opacity: 0 }}
+                                            transition={{ duration: 0.14 }}
+                                            className={[
+                                                "mt-3 rounded-xl border px-3 py-2.5 text-sm leading-6",
+                                                normalizedCurrentNote
+                                                    ? "border-black/5 bg-white/80 text-neutral-700 dark:border-white/10 dark:bg-neutral-900/60 dark:text-neutral-200"
+                                                    : "border-dashed border-neutral-300 bg-white/40 text-neutral-500 dark:border-neutral-700 dark:bg-neutral-900/30 dark:text-neutral-400",
+                                            ].join(" ")}
+                                        >
+                                            {normalizedCurrentNote ? (
+                                                normalizedCurrentNote
+                                            ) : canEditGeneralNote ? (
+                                                <div className="flex flex-col gap-2">
+                                                    <span>Nessuna nota generale inserita. Aggiungi il contesto utile ai buyer prima dell'apertura.</span>
+                                                    <FDButton
+                                                        variant="soft"
+                                                        color="primary"
+                                                        size="small"
+                                                        icon={<FiEdit3Icon size={16} />}
+                                                        className="self-start"
+                                                        onClick={() => setIsEditingGeneralNote(true)}
+                                                    >
+                                                        Aggiungi nota
+                                                    </FDButton>
+                                                </div>
+                                            ) : (
+                                                "Nessuna nota generale inserita."
+                                            )}
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+                            </section>
 
                             {/* Codice quotazione + copia */}
                             <div className="flex items-center gap-2">
@@ -368,6 +798,8 @@ export default function QuotationDetailsCard({
                                     <p>Agente creatore della quotazione:</p>
                                     <div className="flex gap-2 items-center">
                                         <UserAvatar
+                                            userId={quotation.agenteId}
+                                            profileSourceLabel="dettaglio quotazione"
                                             src={quotation.agente?.immagini?.avatar || ""}
                                             cover={{
                                                 src: quotation.agente?.immagini?.cover || "",
@@ -389,156 +821,62 @@ export default function QuotationDetailsCard({
                                 </div>
                             )}
 
-                            {/* Finestra di validità */}
-                            {shouldShowValidityBox && (
-                                <div className="relative mt-2 rounded-2xl border border-neutral-200/70 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/50 p-4">
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div className="min-w-0">
-                                            <div className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
-                                                Finestra di validità
-                                            </div>
-                                            <div className="mt-1 text-xs text-neutral-600 dark:text-neutral-300">
-                                                {isMepa ? (
-                                                    <>
-                                                        Obbligatoria per <span className="font-semibold">MEPA</span>.
-                                                    </>
-                                                ) : (
-                                                    <>Opzionale (solo se impostata).</>
-                                                )}
-                                            </div>
-                                        </div>
+                            {/* Finestra di validità: isolata in un componente dedicato per
+                                garantire l'ordine invariabile degli hook React. */}
+                            <ValidityWindowSection
+                                quotation={quotation}
+                                isMepa={isMepa}
+                                canEditDraftValidity={canEditDraftValidity}
+                                loading={loading}
+                                setLoading={setLoading}
+                                onUpdateValidityWindow={onUpdateValidityWindow}
+                            />
 
-                                        {(isMepa && !rawValidTo) && (
-                                            <span
-                                                className={[
-                                                    "shrink-0 inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold shadow-sm",
-                                                    "border-amber-200 text-amber-800 bg-amber-50/70",
-                                                    "dark:border-amber-500/20 dark:text-amber-200 dark:bg-amber-500/10",
-                                                ].join(" ")}
-                                            >
-                                                Da completare
-                                            </span>
-                                        )}
-                                    </div>
-
-                                    {(isAgent || isAdmin) && <FDButton
-                                        variant="outline"
-                                        color={editMode ? "primary" : "neutral"}
-                                        size="xs"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setEditMode(!editMode);
-                                        }}
-                                        className="mt-2 rounded-xl absolute top-3 right-3"
-                                        data-tooltip-id="general-quotations-tooltip"
-                                        data-tooltip-content="Modifica la data fine della finestra di validità della quotazione"
-                                    >
-                                        Estendi
-                                    </FDButton>}
-
-                                    {/* NON BOZZA: read-only, mostra inizio+fine */}
-                                    {!editMode && (
-                                        <div className="mt-3 text-sm text-neutral-700 dark:text-neutral-200 space-y-1">
-                                            <div>
-                                                <span className="font-medium">Inizio:</span>{" "}
-                                                <span className="text-neutral-700 dark:text-neutral-300">{validFromHuman ?? "N/A"}</span>
-                                            </div>
-                                            <div>
-                                                <span className="font-medium">Fine:</span>{" "}
-                                                <span className="text-neutral-700 dark:text-neutral-300">{validToHuman ?? "N/A"}</span>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* BOZZA: inizio read-only, fine editabile */}
-                                    {(editMode && (isAgent || isAdmin)) && (
-                                        <div className="mt-3">
-                                            <div className="text-sm text-neutral-700 dark:text-neutral-200">
-                                                <span className="font-medium">Inizio:</span>{" "}
-                                                <span className="text-neutral-700 dark:text-neutral-300">{validFromHuman ?? "N/A"}</span>
-                                            </div>
-
-                                            <div className="mt-3" onClick={(e) => e.stopPropagation()}>
-                                                <FDDate
-                                                    type="datetime-local"
-                                                    size="sm"
-                                                    label="Fine validità"
-                                                    value={toLocalDateTimeInputValue(validEnd) ?? undefined}
-                                                    onChange={(v) => {
-                                                        hasUserEditedEndRef.current = true;
-                                                        setValidEnd(v ? new Date(v).toISOString() : '');
-                                                    }}
-                                                    radius="xl"
-                                                    variant="outline"
-                                                    color="neutral"
-                                                    disabled={loading.change_validity_window as boolean}
-                                                    helperText={isMepa ? "Seleziona la data di scadenza della gara." : "Opzionale."}
-                                                    className="w-full"
-                                                />
-                                            </div>
-
-                                            <div className="mt-3 flex items-center justify-end gap-2">
-                                                <FDButton
-                                                    variant="outline"
-                                                    size="sm"
-                                                    disabled={!endDirty || loading.change_validity_window as boolean}
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        hasUserEditedEndRef.current = false; // torna "non editato"
-                                                        setValidEnd(initialEnd);
-                                                    }}
-                                                    data-tooltip-id="general-quotations-tooltip"
-                                                    data-tooltip-content="Resetta lo stato di validità"
-                                                    className="rounded-xl"
-                                                >
-                                                    Reset
-                                                </FDButton>
-
-                                                <FDButton
-                                                    variant="solid"
-                                                    color="primary"
-                                                    size="sm"
-                                                    disabled={!onUpdateValidityWindow || !endDirty || loading.change_validity_window as boolean || !isValidDate}
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        void onSaveValidityEnd();
-                                                    }}
-                                                    loading={loading.change_validity_window as boolean}
-                                                    className="rounded-xl"
-                                                    data-tooltip-id="general-quotations-tooltip"
-                                                    data-tooltip-content={!isValidDate ? "La data di fine deve essere sempre più grande della data attuale di almeno 1 giorno" : "Salva la data"}
-                                                >
-                                                    {loading.change_validity_window as boolean ? "Salvataggio..." : "Salva"}
-                                                </FDButton>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-
-                            {(((quotation.extra && (
-                                Object.keys(quotation.extra.details || {}).length > 0) 
-                                || (quotation.extra?.type && (quotation.extra.type?.CIG || quotation.extra.type?.RDO || quotation.extra.type?.ACCORDO_QUADRO))
-                            ))) && <div className="mt-6 flex gap-1 flex-col">
+                            {hasAnyExtraSection && <div className="mt-6 flex gap-1 flex-col">
                                 <span className="text-[11px] uppercase tracking-[0.16em] text-neutral-400">Dettagli extra:</span>
-                                
-                                {(quotation.extra?.type && (quotation.extra.type?.CIG || quotation.extra.type?.RDO || quotation.extra.type?.ACCORDO_QUADRO)) && <div>
-                                    {quotation.extra.type?.CIG && <InfoRow label="CIG:">{quotation.extra.type?.CIG || "N/A"}</InfoRow>}
-                                    {quotation.extra.type?.RDO && <InfoRow label="RDO:">{quotation.extra.type?.RDO || "N/A"}</InfoRow>}
-                                    {quotation.extra.type?.ACCORDO_QUADRO && <InfoRow label="Accordo Quadro:">{quotation.extra.type?.ACCORDO_QUADRO || "N/A"}</InfoRow>}
+
+                                {hasExtraTypeFields && <div>
+                                    {extraType?.CIG && <InfoRow label="CIG:">{extraType?.CIG || "N/A"}</InfoRow>}
+                                    {extraType?.RDO && <InfoRow label="RDO:">{extraType?.RDO || "N/A"}</InfoRow>}
+                                    {extraType?.ACCORDO_QUADRO && <InfoRow label="Accordo Quadro:">{extraType?.ACCORDO_QUADRO || "N/A"}</InfoRow>}
                                 </div>}
 
                                 {
-                                    Object.keys(quotation.extra.details || {}).map((key) => {
+                                    Object.keys(extraDetails).map((key) => {
                                         return (
                                             <InfoRow key={key} label={`${ConvertToReadableString(key)}:`}>
-                                                {String((quotation.extra.details as any)[key])}
+                                                {String((extraDetails as any)[key])}
                                             </InfoRow>
                                         );
                                     })
                                 }
 
                             </div>}
+
+                            {/*(((quotation.extra && (
+                                Object.keys(quotation.extra.details || {}).length > 0)
+                                || (quotation.extra?.type && (quotation.extra.type?.CIG || quotation.extra.type?.RDO || quotation.extra.type?.ACCORDO_QUADRO))
+                            ))) && <div className="mt-6 flex gap-1 flex-col">
+                                    <span className="text-[11px] uppercase tracking-[0.16em] text-neutral-400">Dettagli extra:</span>
+
+                                    {(quotation.extra?.type && (quotation.extra.type?.CIG || quotation.extra.type?.RDO || quotation.extra.type?.ACCORDO_QUADRO)) && <div>
+                                        {quotation.extra.type?.CIG && <InfoRow label="CIG:">{quotation.extra.type?.CIG || "N/A"}</InfoRow>}
+                                        {quotation.extra.type?.RDO && <InfoRow label="RDO:">{quotation.extra.type?.RDO || "N/A"}</InfoRow>}
+                                        {quotation.extra.type?.ACCORDO_QUADRO && <InfoRow label="Accordo Quadro:">{quotation.extra.type?.ACCORDO_QUADRO || "N/A"}</InfoRow>}
+                                    </div>}
+
+                                    {
+                                        Object.keys(quotation.extra.details || {}).map((key) => {
+                                            return (
+                                                <InfoRow key={key} label={`${ConvertToReadableString(key)}:`}>
+                                                    {String((quotation.extra.details as any)[key])}
+                                                </InfoRow>
+                                            );
+                                        })
+                                    }
+
+                                </div>*/
+                            }
 
                             <div className="pt-1 flex items-center justify-between gap-2">
                                 <span className="text-[11px] text-neutral-500">

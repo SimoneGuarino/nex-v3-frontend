@@ -1,15 +1,18 @@
 import React from "react";
-import { FDBox, FDButton, FDSelect, FDIconButton } from "@nex/fd-ui";
+import { FDBox } from "@nex/fd-ui";
 import { UserAvatar } from "examples/Navbars/components/userInfo";
 import { Customer } from "layouts/quotazioni/types/customers";
 import { CustomerQuickDetailsDTO } from "layouts/quotazioni/types/customers";
 import { motion, AnimatePresence } from "framer-motion";
+import { FDIconButton } from "@nex/fd-ui";
+import { FDSelect } from "@nex/fd-ui";
 import { SearchCustomersAPI } from "layouts/quotazioni/fetchdata/get/searchCustomers";
 
 import { FaRegBuilding } from "react-icons/fa";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 import { HiOutlineMail } from "react-icons/hi";
 import { HiOutlinePhone, HiOutlineCheckCircle, HiOutlineXCircle } from "react-icons/hi2";
+import { FDButton } from "@nex/fd-ui";
 
 const FaRegBuildingIcon = FaRegBuilding as React.FC<{ size?: number; className?: string }>;
 const FiChevronDownIcon = FiChevronDown as React.FC<{ size?: number; className?: string }>;
@@ -21,11 +24,10 @@ const HiOutlineXCircleIcon = HiOutlineXCircle as React.FC<{ size?: number; class
 
 // Props invariati per compatibilità
 type CustomersCardProps = {
-    customer: Customer;
+    customer: Customer | null;
     setOpenCustomersDetails: React.Dispatch<React.SetStateAction<boolean>>;
     canReplacePlaceholderCustomer?: boolean;
     onReplacePlaceholderCustomer?: (customerCode: string) => Promise<void> | void;
-    hasCap: (cap: string) => boolean;
 };
 
 export default function CustomersCard({
@@ -33,7 +35,6 @@ export default function CustomersCard({
     setOpenCustomersDetails,
     canReplacePlaceholderCustomer = false,
     onReplacePlaceholderCustomer,
-    hasCap,
 }: CustomersCardProps) {
     const [isOpen, setIsOpen] = React.useState(true);
     const [replaceMode, setReplaceMode] = React.useState(false);
@@ -66,7 +67,7 @@ export default function CustomersCard({
 
     const ragioneSociale = customer.RagioneSociale || "Cliente senza ragione sociale";
 
-    //const codiceCliente = customer.CodiceCliente?.Focelda ?? "N/A";
+    const codiceCliente = customer.CodiceCliente?.Focelda ?? "N/A";
     const codiceFiscale = customer.CodiceFiscale || "N/A";
     const partitaIVA = customer.PartitaIVA || "N/A";
     const canaleVendita = customer.CanaleVendita || "N/A";
@@ -104,9 +105,8 @@ export default function CustomersCard({
 
                 const items = await SearchCustomersAPI({
                     abortController: controller,
-                    query: params.toString(),
+                    params: params.toString(),
                     ChangeLoadStatus: () => { },
-                    hasCap
                 });
                 setCustomerOptions(items ?? []);
             } finally {

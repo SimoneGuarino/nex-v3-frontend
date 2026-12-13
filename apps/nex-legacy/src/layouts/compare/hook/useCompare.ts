@@ -1,10 +1,9 @@
 
 import { type FilterChip } from "@nex/fd-ui";
-import { MutableRefObject, useContext, useRef, useState } from "react";
+import { MutableRefObject, useEffect, useRef, useState } from "react";
 import { BrandNode, BrandPrefixNode, FamilyNode, GroupNode, LineNode } from "../types/types";
-import { CheckAdminPermissions } from "utils/checkAdminPermissions";
-import { UserState } from "types/UserContext";
-import { UserContext } from "context/UserContext";
+import { useAuthz } from "authz/useAuthz";
+import { CAPS } from "authz/caps";
 import { Buyer } from "context/GeneralDataContext";
 
 type Nullable<T> = T | null;
@@ -14,17 +13,14 @@ type Nullable<T> = T | null;
 // HOOK
 // ——————————————————————————————————————————————————————————
 export function useCompare() {
-    const [userContext] = useContext(UserContext) as unknown as [
-        UserState,
-        React.Dispatch<UserState>
-    ];
+    const { hasCap } = useAuthz();
 
     const [brandSelected, setBrandSelected] = useState<Nullable<BrandNode>>(null);
     const [brandPrefix, setBrandPrefix] = useState<Nullable<BrandPrefixNode>>(null);
     const [categorySelected, setCategorySelected] = useState<Nullable<LineNode>>(null);
     const [subcategorySelected, setSubCategorySelected] = useState<Nullable<GroupNode>>(null);
     const [familySelected, setFamilySelected] = useState<Nullable<FamilyNode>>(null);
-    const [buyerTarget, setBuyerTarget] = useState<Nullable<Buyer>>(null);
+    const [selectedBuyer, setBuyerTarget] = useState<Nullable<Buyer>>(null);
     const [priceFilter, setPriceFilter] = useState<number>(0);
     const [DispWithout0, setDispWithout0] = useState<boolean>(true);
     const [dfValue, setdfValue] = useState<boolean>(false);
@@ -33,12 +29,9 @@ export function useCompare() {
 
     const contextFiltersMenuRef: MutableRefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null); // per posizionare il context menu
 
-    const isAdmin = CheckAdminPermissions({
-        userRole: userContext?.details?.ruolo,
-        permissions: userContext?.details?.permissions,
-        panelToCheck: 'comparatore',
-        where: 0,
-    });
+    const isAdmin = hasCap(CAPS.COMPARATORE_BUYER_IMPERSONATE);
+    const buyerTarget = isAdmin ? selectedBuyer : null;
+    useEffect(() => { if (!isAdmin) setBuyerTarget(null); }, [isAdmin]);
 
     // chips per i filtri attivi
     // derivati dai filtri controllati

@@ -1,7 +1,8 @@
 import React from 'react';
 //components
-import { FDBox, FDButton, FDIconButton, type FilterChip } from '@nex/fd-ui';
-
+import { FDButton } from '@nex/fd-ui';
+import { FDBox } from '@nex/fd-ui';
+import { FDIconButton } from '@nex/fd-ui';
 //icons
 import { MdSearch, MdDownload, MdFilterList, MdSort, MdShare, MdClose, MdLink } from 'react-icons/md';
 import { IoGridOutline } from "react-icons/io5";
@@ -14,7 +15,7 @@ import { MdEmail } from 'react-icons/md';
 
 //types
 import type { DocumentItemMapped, GroupBy, ScopeTab, SortBy } from '../types';
-
+import { type FilterChip } from '@nex/fd-ui';
 
 const MdSearchIcon = MdSearch as React.FC<{ size?: number; className?: string }>;
 const MdFilterListIcon = MdFilterList as React.FC<{ size?: number; className?: string }>;
@@ -130,7 +131,7 @@ const TopBar: React.FC<Props> = ({
                         {Tabs.map(t => (
                             <FDButton
                                 variant={scope === t.key ? "outline" : "soft"}
-                                color={scope === t.key ? "neutral" : "none"}
+                                color={scope === t.key ? "neutral" : "transparent"}
                                 key={t.key}
                                 onClick={() => setScope(t.key)}
                                 className={`shrink-0 rounded-full !pl-2.5 !pr-2.5 !pb-1.5 !pt-1.5`}
@@ -154,14 +155,14 @@ const TopBar: React.FC<Props> = ({
                         {/* Sort */}
                         <div className="relative" onClick={(e: any) => menuRef.current = e.currentTarget} data-tour="docs-ord">
                             <FDButton variant="outline" color='neutral' size="small" onClick={() => setOpenSort(true)}>
-                                <BsViewStackedIcon className="mr-1.5" /> Vista
+                                <MdSortIcon className="mr-1.5" /> Ordina
                             </FDButton>
                         </div>
 
                         {/* View options (placeholder per densità, compact, ecc.) */}
                         <div className="relative" onClick={(e: any) => menuRef.current = e.currentTarget} data-tour="docs-vis">
                             <FDButton variant="outline" color='neutral' size="small" onClick={() => setOpenView(true)}>
-                                <MdSortIcon className="mr-1.5" /> Ordina
+                                <BsViewStackedIcon className="mr-1.5" /> Vista
                             </FDButton>
                         </div>
 

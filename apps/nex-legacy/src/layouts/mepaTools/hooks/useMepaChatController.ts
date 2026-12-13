@@ -64,7 +64,7 @@ export function useMepaChatController({
   const [ragElapsedMs, setRagElapsedMs] = useState<number | null>(null);
   const [fallbackUsed, setFallbackUsed] = useState<boolean>(false);
   const [retrievalMode, setRetrievalMode] = useState<
-    "LEXICAL" | "HYBRID_VECTOR" | undefined
+    "LEXICAL" | "HYBRID_VECTOR" | "DOCUMENT_BLOCKS" | undefined
   >(undefined);
   const [vespaQueryStrategy, setVespaQueryStrategy] = useState<
     MepaVespaQueryStrategy | undefined

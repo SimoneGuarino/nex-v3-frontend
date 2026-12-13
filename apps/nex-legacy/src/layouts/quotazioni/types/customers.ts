@@ -1,3 +1,11 @@
+/**
+ * Estensioni del contratto cliente usate dalla creazione Quotazione.
+ *
+ * Quando una ricerca avviene in sostituzione Commerciale, il payload può indicare che il cliente appartiene
+ * al titolare della delega. Questi metadati servono a spiegare la provenienza in UI e a inviare il riferimento
+ * della delega; non rappresentano un'autorizzazione client-side.
+ */
+
 export type Customer = {
     CodiceCliente: {
         "Focelda": string | null;
@@ -31,4 +39,12 @@ export interface CustomerQuickDetailsDTO {
         valoreOC: number;
         totaleMovimenti: number;
     } | null;
+    accessContext?: {
+        mode: "OWN" | "DELEGATED";
+        delegationId?: string;
+        principalUserId?: string;
+        principalAgentCode?: string;
+        principalDisplayName?: string | null;
+        validTo?: string;
+    };
 };

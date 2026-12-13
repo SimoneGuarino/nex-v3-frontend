@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiCheckCircle, FiDatabase, FiFileText, FiHash, FiLayers } from "react-icons/fi";
-import { SidePanelShell } from "components/UI/panels/SidePanelShell";
+import { SidePanelShell } from "@nex/fd-ui";
 import {
     SectionBlock,
     SectionContainer,
@@ -21,15 +21,16 @@ import type { MepaEvidenceDetail } from "../../types";
  * - the full indexed excerpt remains readable, but technical identifiers are demoted to audit metadata;
  * - the panel is read-only because validation actions belong to the product/tender workflow, not here.
  */
-export function EvidenceViewer({ evidence, loading, onClose }: { evidence: MepaEvidenceDetail["evidence"] | null; loading: boolean; onClose: () => void }) {
+export function EvidenceViewer({
+    evidence,
+    loading,
+    onClose,
+}: {
+    evidence: MepaEvidenceDetail["evidence"] | null;
+    loading: boolean;
+    onClose: () => void;
+}) {
     const open = Boolean(evidence || loading);
-
-    /**
-     * UI-facing projection of the backend evidence payload.
-     * Keeping this memoized prevents repeated string coercion on every render and gives the JSX a
-     * clean, business-readable vocabulary similar to CustomersPanel sections.
-     */
-    const vm = useMemo(() => buildEvidenceViewModel(evidence), [evidence]);
 
     return (
         <AnimatePresence>
@@ -51,21 +52,40 @@ export function EvidenceViewer({ evidence, loading, onClose }: { evidence: MepaE
                                 onClose={onClose}
                                 bodyClassName="bg-neutral-100/70 dark:bg-neutral-950/75"
                             >
-                                {loading ? (
-                                    <EvidenceLoadingState />
-                                ) : (
-                                    <div className="space-y-4">
-                                        <EvidenceHero vm={vm} />
-                                        <EvidenceContentSection vm={vm} />
-                                        <EvidenceTraceabilitySection vm={vm} />
-                                    </div>
-                                )}
+                                <EvidenceViewerContent evidence={evidence} loading={loading} />
                             </SidePanelShell>
                         </div>
                     </div>
                 </>
             ) : null}
         </AnimatePresence>
+    );
+}
+
+export function EvidenceViewerContent({
+    evidence,
+    loading,
+}: {
+    evidence: MepaEvidenceDetail["evidence"] | null;
+    loading: boolean;
+}) {
+    /**
+     * UI-facing projection of the backend evidence payload.
+     * Keeping this memoized prevents repeated string coercion on every render and gives the JSX a
+     * clean, business-readable vocabulary similar to CustomersPanel sections.
+     */
+    const vm = useMemo(() => buildEvidenceViewModel(evidence), [evidence]);
+
+    if (loading) {
+        return <EvidenceLoadingState />;
+    }
+
+    return (
+        <div className="space-y-4">
+            <EvidenceHero vm={vm} />
+            <EvidenceContentSection vm={vm} />
+            <EvidenceTraceabilitySection vm={vm} />
+        </div>
     );
 }
 

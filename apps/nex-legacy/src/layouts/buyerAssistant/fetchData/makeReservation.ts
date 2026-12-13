@@ -6,46 +6,81 @@ import { GeneralAPIProps } from "../types/types";
 // ——————————————————————————————————————————————————————————
 // TYPES & INTERFACE
 // ——————————————————————————————————————————————————————————
-export type ReservationPayload = {
-    brand: string | string[];
-    linea?: string | string[];
-    gruppo?: string | string[];
-    famiglia?: string | string[];
-    prefisso?: string | string[];
-    orizz_temporale: number;
-    data_esecuzione: string;   // "YYYY-MM-DD"
-    data_fine?: string;        // "YYYY-MM-DD" (opzionale, per intervallo)
-}
+
+// Modalità supportate dal menu di prenotazione.
+export type ReservationMode = "brand" | "linea" | "raggruppamento";
+
+// Campi presenti in tutte le modalità di prenotazione.
+type CommonReservationPayload = {
+    orizz_temporale: number;  // 1 = 30 giorni, 2 = 60 giorni.
+    buyer?: string; // Codice buyer opzionale. Viene inviato solamente quando un admin/dev vuole fare la prenotazione per un buyer.
+};
+
+// Configurazione dei filtri appartenenti a un singolo brand.
+export type SingleBrandFilters = {
+    brand: string; // Codice brand obbligatorio.
+    prefissi: string[]; // Uno o più prefissi obbligatori.
+    linea?: string; // Codice linea opzionale.
+    gruppo?: string; // Codice gruppo opzionale.
+    famiglia?: string; // Codice famiglia opzionale.
+};
+
+// Payload della prenotazione per brand.
+export type ReservationByBrandPayload = CommonReservationPayload & {
+  reservationType: "brand";
+  brands: SingleBrandFilters[]; // Filtri dei brand selezionati
+  linee?: never; // Impedisce di inviare contemporaneamente anche le linee.
+  raggruppamenti?: never; // Impedisce di inviare contemporaneamente anche i raggruppamenti.
+};
+
+// Payload della prenotazione per linea.
+export type ReservationByLinePayload = CommonReservationPayload & {
+  reservationType: "linea";
+  linee: string[]; // Codici linea selezionati.
+  brands?: never; // Impedisce di inviare contemporaneamente anche i brand.
+  raggruppamenti?: never; // Impedisce di inviare contemporaneamente anche i raggruppamenti
+};
+
+// Payload della prenotazione per raggruppamento
+export type ReservationByGroupingPayload = CommonReservationPayload & {
+  reservationType: "raggruppamento";
+  raggruppamenti: string[]; // Codici raggruppamento selezionati.
+  brands?: never; // Impedisce di inviare contemporaneamente anche i brand.
+  linee?: never; // Impedisce di inviare contemporaneamente anche le linee
+};
+
+// Il payload può avere una sola delle tre forme.
+export type ReservationPayload =
+    | ReservationByBrandPayload
+    | ReservationByLinePayload
+    | ReservationByGroupingPayload
+
 
 export type ReservationResult = {
-    orizz_temporale: number;
-    dates: string[];
-    filters: {
-        brand?: string[];
-        linea?: string[];
-        gruppo?: string[];
-        famiglia?: string[];
-        prefisso?: string[];
-    };
-    productsFound: number;
-    totalInserted: number;
-    totalUpdated: number;
-    totalSkipped: number;
-}
+  reservationType: ReservationMode; // Modalità di prenotazione.
+  orizz_temporale: number;
+  brands?: SingleBrandFilters[]; // Sarà valorizzato nelle prenotazioni per brand.
+  linee?: string[] // Sarà valorizzato nelle prenotazioni per linea.
+  raggruppamenti?: string[] // Sarà valorizzato nelle prenotazioni per raggruppamento.
+  productsFound: number;
+  totalInserted: number;
+  totalUpdated: number;
+  totalSkipped: number;
+};
 
 export type ReservationResponse = {
     success: boolean;
     message: string;
     data: ReservationResult;
-}
+};
 
 type MakeReservationAPIProps = GeneralAPIProps & {
     payload: ReservationPayload;
     onSuccess?: (data: ReservationResult) => void;
-}
+};
 
 /**
- * registra prodotti in product List sulla base di filtri brand e data (o intervallo)
+ * registra prodotti in product List sulla base dei filtri selezionati
  * @param abortController - controller to cancel the request
  * @param payload - ReservationPayload
  * @param onSuccess - callback with ReservationResult
@@ -64,16 +99,15 @@ export async function MakeReservationAPI({
         setLoading?.(true);
 
         const url = `${import.meta.env.VITE_API_PRODUCTS}noPromo/prenota`;
-
+      
         const res = await FetchData<ReservationResponse>(url, "POST", payload, abortController);
 
         if (res && res.success) {
-            const { totalInserted, totalUpdated, totalSkipped, productsFound, dates } = res.data;
+            const { totalInserted, totalUpdated, totalSkipped, productsFound } = res.data;
 
             let msg = `Operazione completata: prodotti trovati ${productsFound}. Inseriti: ${totalInserted}`;
             if (totalUpdated) msg += `, aggiornati: ${totalUpdated}`;
             if (totalSkipped) msg += `, saltati: ${totalSkipped}`;
-            if (Array.isArray(dates) && dates.length) msg += ` — date: ${dates.slice(0, 5).join(", ")}${dates.length > 5 ? "..." : ""}`;
 
             enqueueSnackbar(msg, {
                 title: "Successo",

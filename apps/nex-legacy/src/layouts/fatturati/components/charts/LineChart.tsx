@@ -9,32 +9,36 @@ import {
     XAxis,
     YAxis,
 } from "recharts";
-import { addDays, format, parseISO, subYears } from "date-fns";
+import { format, subYears } from "date-fns";
+import { FDButton } from "@nex/fd-ui";
 import { IoArrowBackCircleOutline } from "react-icons/io5";
-
-import { FDBox, ContextMenu, FDIconButton, FDButton } from "@nex/fd-ui";
-
+import { FDBox } from "@nex/fd-ui";
+import { ContextMenu } from "@nex/fd-ui";
 import { IoMdMore } from "react-icons/io";
-import { Granularity } from "layouts/fatturati/fetchdata/admin/series";
+import { FDIconButton } from "@nex/fd-ui";
+import type { Granularity } from "layouts/fatturati/fetchdata/common";
 import { useTour } from "tour/TourProvider";
 import { useUserContext } from "context/UserContext";
 import { Role } from "tour/types";
+// Le trasformazioni temporali sono condivise con la scheda utente per garantire confronti identici tra le due viste.
+import {
+    buildDenseDailyPoints,
+    extractYearMonthFromX,
+    mergeSeries,
+    normalizeDayKey,
+    parseIsoSafe,
+    parseXToDate,
+    safeTimeSeriesKey as safeKey,
+} from "components/UI/charts/timeSeriesComparison";
+import type { InputSeries, SeriesPoint } from "components/UI/charts/timeSeriesComparison";
+// Il re-export mantiene compatibili gli eventuali import esistenti dal modulo storico di Fatturati.
+export type { InputSeries, SeriesPoint } from "components/UI/charts/timeSeriesComparison";
 
 const IoMdMoreIcon = IoMdMore as React.FC<{ size?: number; className?: string }>;
 
 // ——————————————————————————————————————————————————————————
 // TYPES & INTERFACE
 // ——————————————————————————————————————————————————————————
-export interface SeriesPoint {
-    x: string;
-    y: number;
-};
-
-export interface InputSeries {
-    label: string;
-    points: SeriesPoint[];
-};
-
 export type CompareModeChart = "yoy" | "custom" | "none";
 
 export interface LineChartSeriesStats {
@@ -89,9 +93,6 @@ type Stats = LineChartSeriesStats;
 // ——————————————————————————————————————————————————————————
 const palette = ["#2563eb", "#ef44a2", "#e2d628", "#59af52", "#7c3aed", "#22d3ee"];
 
-const safeKey = (s: string) =>
-    s.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "");
-
 const nfEUR = new Intl.NumberFormat("it-IT", {
     style: "currency",
     currency: "EUR",
@@ -110,179 +111,7 @@ function fmtY(v: number, type: "currency" | "number") {
     return type === "currency" ? nfEUR.format(v) : nfNUM.format(v);
 };
 
-/**
- * Converte una X in timestamp UTC supportando 'YYYY-MM-DD', 'YYYYMMDD', 'YYYYMM'
- * @param x
- * @returns
- */
-function parseXToTs(x: string): number {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(x)) {
-        const [y, m, d] = x.split("-").map(Number);
-        return Date.UTC(y, m - 1, d);
-    }
-    if (/^\d{8}$/.test(x)) {
-        const y = Number(x.slice(0, 4));
-        const m = Number(x.slice(4, 6));
-        const d = Number(x.slice(6, 8));
-        return Date.UTC(y, m - 1, d);
-    }
-    if (/^\d{6}$/.test(x)) {
-        const y = Number(x.slice(0, 4));
-        const m = Number(x.slice(4, 6));
-        return Date.UTC(y, m - 1, 1);
-    }
-    const t = new Date(x).getTime();
-    return Number.isFinite(t) ? t : 0;
-}
-
-/**
- * Converte una X in Date (in UTC, tramite timestamp)
- * @param x
- * @returns
- */
-function parseXToDate(x: string): Date {
-    return new Date(parseXToTs(x));
-};
-
-function normalizeDayKey(x: string): string | null {
-    const d = parseXToDate(x);
-    const t = d.getTime();
-    if (!Number.isFinite(t)) return null;
-    return format(d, "yyyyMMdd");
-}
-
-/**
- * Estrae il mese (1..12) da una X (serve per overlap mensile YoY)
- * @param x
- * @returns
- */
-function monthIndexFromX(x: string): number {
-    if (/^\d{6}$/.test(x)) return Number(x.slice(4, 6));
-    if (/^\d{8}$/.test(x)) return Number(x.slice(4, 6));
-    if (/^\d{4}-\d{2}-\d{2}$/.test(x)) return Number(x.slice(5, 7));
-
-    const d = new Date(x);
-    const m = d.getUTCMonth();
-    if (Number.isNaN(m)) return 1;
-    return m + 1;
-};
-
-/**
- * Estrae anno e mese da una X generica
- * @param x
- * @returns
- */
-function extractYearMonthFromX(x: string): { year: number; month: number } {
-    if (/^\d{6}$/.test(x)) {
-        return { year: Number(x.slice(0, 4)), month: Number(x.slice(4, 6)) };
-    }
-    if (/^\d{8}$/.test(x)) {
-        return { year: Number(x.slice(0, 4)), month: Number(x.slice(4, 6)) };
-    }
-    if (/^\d{4}-\d{2}-\d{2}$/.test(x)) {
-        return { year: Number(x.slice(0, 4)), month: Number(x.slice(5, 7)) };
-    }
-    const d = parseXToDate(x);
-    return { year: d.getFullYear(), month: d.getMonth() + 1 };
-};
-
-/**
- * Parse ISO con fallback sicuro
- * @param s
- * @returns
- */
-function parseIsoSafe(s?: string): Date | null {
-    if (!s) return null;
-    try {
-        const d = parseISO(s);
-        return Number.isNaN(d.getTime()) ? null : d;
-    } catch {
-        return null;
-    }
-};
-
-/**
- * Padding giornaliero: genera i punti day-by-day da start a end, con y=0 se manca il giorno
- * @param points
- * @param start
- * @param end
- * @returns
- */
-function buildDenseDailyPoints(points: SeriesPoint[], start: Date, end: Date): SeriesPoint[] {
-    const map = new Map<string, number>();
-
-    for (const p of points) {
-        const d = parseXToDate(p.x);
-        const key = format(d, "yyyyMMdd");
-        map.set(key, (map.get(key) ?? 0) + p.y);
-    }
-
-    const result: SeriesPoint[] = [];
-    let cur = new Date(start.getTime());
-    const endNorm = new Date(end.getFullYear(), end.getMonth(), end.getDate());
-
-    while (cur.getTime() <= endNorm.getTime()) {
-        const key = format(cur, "yyyyMMdd");
-        result.push({ x: key, y: map.get(key) ?? 0 });
-        cur = addDays(cur, 1);
-    }
-
-    return result;
-};
-
-/**
- * Unisce più serie in un dataset unico (rows), indicizzando per ts e salvando meta per tooltip
- * @param series
- * @param granularity
- * @param overlapMonthYoY
- * @param overlapDayCurrentPrevious
- * @returns
- */
-function mergeSeries(
-    series: InputSeries[],
-    granularity: Granularity,
-    overlapMonthYoY: boolean,
-    overlapDayCurrentPrevious: boolean
-) {
-    const map = new Map<number, any>();
-    const keys: string[] = [];
-
-    const baseDayTs = Date.UTC(2000, 0, 1);
-
-    for (let i = 0; i < series.length; i++) {
-        const s = series[i];
-        const k = safeKey(s.label);
-        if (!keys.includes(k)) keys.push(k);
-
-        const pts = s.points || [];
-
-        for (let idx = 0; idx < pts.length; idx++) {
-            const p = pts[idx];
-            let ts: number;
-
-            if (overlapMonthYoY && granularity === "month") {
-                const m = monthIndexFromX(p.x);
-                ts = Date.UTC(2000, m - 1, 1);
-            } else if (overlapDayCurrentPrevious && granularity === "day") {
-                ts = baseDayTs + idx * 86400000;
-            } else {
-                ts = parseXToTs(p.x);
-            }
-
-            if (!map.has(ts)) {
-                map.set(ts, { ts, __meta: {} as Record<string, { x: string }> });
-            }
-            const row = map.get(ts);
-            row[k] = p.y;
-            row.__meta[k] = { x: p.x };
-        }
-    }
-
-    const rows = Array.from(map.values()).sort((a, b) => a.ts - b.ts);
-    return { rows, keys };
-};
-
-
+// Le utility temporali che prima vivevano qui sono ora condivise senza cambiare il comportamento del grafico.
 // ——————————————————————————————————————————————————————————
 // MAIN COMPONENT
 // ——————————————————————————————————————————————————————————
@@ -494,7 +323,9 @@ export const LineChart: React.FC<LineChartProps> = ({
 
     const monthWindows: Array<{ label: string; months: number | "ALL" }> = [
         { label: "3", months: 3 },
+        { label: "4", months: 4 },
         { label: "6", months: 6 },
+        { label: "8", months: 8 },
         { label: "9", months: 9 },
         { label: "12", months: 12 },
         { label: "Tutto", months: "ALL" },
@@ -669,12 +500,16 @@ export const LineChart: React.FC<LineChartProps> = ({
                 for (let i = filteredRows.length - 1; i >= 0; i -= 1) {
                     const row = filteredRows[i];
                     if (!isAllowedRow(row)) continue;
-                    return row[key];
+                    // Il controllo esplicito rende evidente a TypeScript che il valore dinamico della serie è numerico.
+                    const value = row[key];
+                    return typeof value === "number" ? value : 0;
                 }
                 return 0;
             };
 
-            const focusVal = focusRow && isAllowedRow(focusRow) ? focusRow[key] : null;
+            // La riga contiene anche metadati: soltanto un numero può partecipare ai calcoli statistici.
+            const rawFocusValue = focusRow && isAllowedRow(focusRow) ? focusRow[key] : null;
+            const focusVal = typeof rawFocusValue === "number" ? rawFocusValue : null;
             const sel = focusVal ?? getLastValidValue();
 
             const deltaAbs = sel - avg;
@@ -891,7 +726,7 @@ export const LineChart: React.FC<LineChartProps> = ({
     };
 
     return (<>
-        <FDBox pad="md" radius="lg" fullWidth data-tour="fatturati-charts-lineChart">
+        <FDBox variant="gradient" border={true} radius="md" pad="sm" fullWidth data-tour="fatturati-charts-lineChart">
             {lockInteractions && (
                 <div
                     aria-hidden="true"

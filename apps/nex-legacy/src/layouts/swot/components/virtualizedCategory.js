@@ -10,8 +10,8 @@ import { VariableSizeList } from 'react-window';
 import Typography from '@mui/material/Typography';
 
 import Stack from '@mui/material/Stack';
+import { useMaterialUIController } from 'context/index';
 import { MainTheme } from 'assets/settingsTheme';
-import { useNexTheme } from '@nex/theme-system';
 
 const LISTBOX_PADDING = 8; // px
 
@@ -126,8 +126,8 @@ const StyledPopper = React.memo(styled(Popper)({
 
 function VirtualizedList(props) {
     const { data, dataToInsert } = props;
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     //const [value, setValue] = useState();

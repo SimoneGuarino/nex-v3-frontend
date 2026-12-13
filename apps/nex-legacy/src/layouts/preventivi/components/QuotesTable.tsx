@@ -1,8 +1,8 @@
 import React from "react";
 import { TableVirtualized } from "components/Virtualized/table";
 import type { QuoteHeader } from "../types";
-import { FiEye } from "react-icons/fi";
 import { FDIconButton } from "@nex/fd-ui";
+import { FiEye } from "react-icons/fi";
 
 const FiEyeIcon = FiEye as React.FC<{ size?: number; className?: string }>;
 
@@ -52,15 +52,15 @@ export default function QuotesTable(props: QuotesTableProps) {
                 render: ({ row }: { row: QuoteHeader }) => (
                     <div className="w-full h-full flex items-center justify-center">
                         <FDIconButton
-                            icon={<FiEyeIcon />}
                             size="small"
+                            icon={<FiEyeIcon />}
                             onClick={(e: React.MouseEvent) => {
                                 e.stopPropagation();
                                 if (!row) return;
                                 onOpenDetails(row);
                             }}
-                            data-tooltip-id="preventivi-tooltip"
-                            data-tooltip-content="Apri dettaglio preventivo"
+                            dataTooltipId="preventivi-tooltip"
+                            dataTooltipContent="Apri dettaglio preventivo"
                         />
                     </div>
                 ),

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 //UI
-import { FDIconButton, FDButton, FDInput } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
 //componenti
 import { Markdown } from "layouts/AI/chat/module/markdown";
 import { GetBsgAPI, CreateBsgAPI, UpdateBsgAPI } from "../fetchData/BsgList";
@@ -13,6 +14,7 @@ import { IoChevronForwardOutline, IoChevronDownOutline, IoRefreshOutline } from 
 import { HiOutlineDocumentText } from "react-icons/hi";
 import { MdEdit } from "react-icons/md";
 import { FaPlus } from "react-icons/fa";
+import { FDInput } from "@nex/fd-ui";
 
 const ChevronRightIcon = IoChevronForwardOutline as React.FC<{ size?: number }>;
 const ChevronDownIcon = IoChevronDownOutline as React.FC<{ size?: number }>;

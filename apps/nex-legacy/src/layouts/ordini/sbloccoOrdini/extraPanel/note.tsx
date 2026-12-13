@@ -1,8 +1,10 @@
 import React from 'react';
 import MinLoader from '../../../../minLoader';
-import { FDButton, RichTextEditor, FDIconButton, FDBox} from '@nex/fd-ui';
-
+import { RichTextEditor } from '@nex/fd-ui';
+import { FDButton } from '@nex/fd-ui';
 import { LuSend } from "react-icons/lu";
+import { FDBox } from '@nex/fd-ui';
+import { FDIconButton } from '@nex/fd-ui';
 import { IoCloseOutline } from "react-icons/io5";
 import { useTour } from "tour/TourProvider";
 

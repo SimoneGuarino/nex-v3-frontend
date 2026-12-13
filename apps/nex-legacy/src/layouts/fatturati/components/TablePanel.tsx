@@ -1,284 +1,357 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { TableVirtualized } from "components/Virtualized/table";
 
 import {
-    AdminBreakdownDataAPI,
-    type AdminBreakdownResponse,
-} from "../fetchdata/admin/breakdown";
+    FatturatiBreakdownDataAPI,
+    extractBreakdownRevenueYearKeys,
+    normalizeBreakdownRevenueYearValues,
+    type FatturatiBreakdownResponse,
+    type RevenueYearKey,
+} from "../fetchdata/breakdown";
 import {
-    AgentsBreakdownDataAPI,
-    type AgentsBreakdownResponse,
-} from "../fetchdata/agents/breakdown";
-import type { Dimension } from "../fetchdata/admin/series";
+    FATTURATI_FORBIDDEN_MESSAGE,
+    hasCustomerOwnershipFilter,
+    notifyFatturatiApiError,
+    type CompareMode,
+    type Dimension,
+    type FatturatiBusinessFilters,
+} from "../fetchdata/common";
 
-
-// ——————————————————————————————————————————————————————————
-// TYPES & INTERFACE
-// ——————————————————————————————————————————————————————————
-type Mode = "admin" | "agent";
+export type HeaderSortPayload = {
+    columnKey: string;
+    sortDirection: number;
+};
 
 type TablePanelProps = {
-    breakdown: AdminBreakdownResponse | AgentsBreakdownResponse | null;
+    breakdown: FatturatiBreakdownResponse | null;
     loading: boolean;
-
+    canViewMargins: boolean;
     userState: any;
-    mode: Mode;
     dimension: Dimension;
     sysInfo: string;
     from: string;
     to: string;
-
-    businessFilters: Record<string, any>;
+    compareMode: CompareMode;
+    compareFrom: string;
+    compareTo: string;
+    businessFilters: FatturatiBusinessFilters;
+    isAgentOnly: boolean;
+    assignedCustomersOnly: boolean;
+    splitByAgent: boolean;
+    breakdownSort?: string;
+    sortState?: HeaderSortPayload;
+    onSortChange?: (sort: HeaderSortPayload) => void;
+    onForbidden?: () => void;
 };
 
-
-// ——————————————————————————————————————————————————————————
-// UTILS
-// ——————————————————————————————————————————————————————————
 const BREAKDOWN_PAGE_SIZE = 50;
+const FIXED_BREAKDOWN_COLUMNS = [
+    { label: "Codice", key: "code", sort: true, sortType: "string", width: 150 },
+    { label: "Descrizione", key: "label", sort: true, sortType: "string", width: 230 },
+    { label: "Q.ta", key: "qta", sort: true, sortType: "number", width: 150 },
+    {
+        label: "Fatturato",
+        key: "revenue",
+        sort: true,
+        sortType: "number",
+        type: "eur",
+        width: 230,
+        sx: { alignItems: "center" },
+    },
+    {
+        label: "Utile",
+        key: "profit",
+        sort: true,
+        sortType: "number",
+        type: "eur",
+        width: 230,
+        sx: { alignItems: "center" },
+    },
+    { label: "Margine %", key: "marginPct", sort: true, sortType: "number", width: 150 },
+] as const;
+const CLIENT_AGENT_CODES_COLUMN = {
+    label: "Codici agente",
+    key: "agentCodesDisplay",
+    sort: false,
+    sortType: "string",
+    width: 220,
+    onHover: true,
+    sxText: {
+        display: "-webkit-box",
+        WebkitBoxOrient: "vertical",
+        overflow: "hidden",
+        height: 'auto !important',
+        textOverflow: "ellipsis",
+        WebkitLineClamp: "2"
+    },
+} as const;
 
-/**
- * Normalizza gli item del breakdown in un formato coerente per la tabella
- * @param rawItems
- * @returns
- */
-function normalizeBreakdownItems(rawItems: any[]): any[] {
+function buildRevenueYearColumn(key: RevenueYearKey) {
+    return {
+        label: String(key).slice("revenue_".length),
+        key,
+        sort: false,
+        sortType: "number",
+        type: "eur",
+        width: 230,
+        sx: { alignItems: "center" },
+    };
+}
+
+function buildBreakdownColumns(
+    yearKeys: RevenueYearKey[],
+    dimension: Dimension,
+    canViewMargins: boolean
+) {
+    const visibleFixedColumns = canViewMargins
+        ? [...FIXED_BREAKDOWN_COLUMNS]
+        : FIXED_BREAKDOWN_COLUMNS.filter(
+            (column) => column.key !== "profit" && column.key !== "marginPct"
+        );
+    const fixedColumns =
+        dimension === "CLIENT"
+            ? [
+                visibleFixedColumns[0],
+                visibleFixedColumns[1],
+                CLIENT_AGENT_CODES_COLUMN,
+                ...visibleFixedColumns.slice(2),
+            ]
+            : visibleFixedColumns;
+    const revenueIndex = fixedColumns.findIndex((column) => column.key === "revenue");
+    if (revenueIndex < 0 || yearKeys.length === 0) return fixedColumns;
+
+    const dynamicColumns = yearKeys.map(buildRevenueYearColumn);
+
+    return [
+        ...fixedColumns.slice(0, revenueIndex + 1),
+        ...dynamicColumns,
+        ...fixedColumns.slice(revenueIndex + 1),
+    ];
+}
+
+function normalizeAgentCodes(raw: unknown): string[] {
+    if (!Array.isArray(raw)) return [];
+
+    return Array.from(
+        new Set(
+            raw
+                .map((entry) => String(entry ?? "").trim())
+                .filter(Boolean)
+        )
+    );
+}
+
+function normalizeBreakdownItems(
+    rawItems: any[],
+    splitByAgent: boolean,
+    canViewMargins: boolean
+): any[] {
     return (Array.isArray(rawItems) ? rawItems : []).map((raw) => {
         const code = String(raw.code ?? raw.CODE ?? "").trim();
-
         const backendLabelRaw = raw.label ?? raw.LABEL ?? "";
         const backendLabel = String(backendLabelRaw ?? "").trim();
-
         const label = backendLabel && backendLabel !== code ? backendLabel : "";
+        const yearValues = normalizeBreakdownRevenueYearValues(raw as Record<string, unknown>);
+        const agentCodes = normalizeAgentCodes(raw.agentCodes ?? raw.AGENTCODES);
+        const normalizedAgentCode = String(raw.agentCode ?? raw.AGENTCODE ?? "").trim();
+        const agentCode = normalizedAgentCode || agentCodes[0] || null;
+        const agentCodesDisplay = splitByAgent
+            ? agentCode ?? ""
+            : agentCodes.join(", ");
 
         return {
+            ...yearValues,
             code,
             label,
+            agentCode,
+            agentCodes,
+            agentCodesDisplay,
             qta: Number(raw.qta ?? raw.QTA ?? 0),
             revenue: Number(raw.revenue ?? raw.REVENUE ?? 0),
-            profit: Number(raw.profit ?? raw.PROFIT ?? 0),
-            marginPct: Number(raw.marginPct ?? raw.MARGINPCT ?? 0),
+            ...(canViewMargins
+                ? {
+                    profit: Number(raw.profit ?? raw.PROFIT ?? 0),
+                    marginPct: Number(raw.marginPct ?? raw.MARGINPCT ?? 0),
+                }
+                : {}),
         };
     });
 }
 
-
-// ——————————————————————————————————————————————————————————
-// MAIN COMPONENT
-// ——————————————————————————————————————————————————————————
-/**
- * Tabella breakdown: infinite scroll admin (paginazione BE) e slicing locale per agent
- * @param props
- * @returns
- */
 export default function TablePanel({
     breakdown,
     loading,
+    canViewMargins,
     userState,
-    mode,
     dimension,
     sysInfo,
     from,
     to,
+    compareMode,
+    compareFrom,
+    compareTo,
     businessFilters,
+    isAgentOnly,
+    assignedCustomersOnly,
+    splitByAgent,
+    breakdownSort,
+    sortState,
+    onSortChange,
+    onForbidden,
 }: TablePanelProps) {
-    const [tableData, setTableData] = useState<any[]>([]); //righe visualizzate in tabella
-    const [columns, setColumns] = useState<any[]>([
-        { label: "Codice", key: "code", sort: true, sortType: "string", width: 150 },
-        { label: "Descrizione", key: "label", sort: true, sortType: "string", width: 230 },
-        { label: "Q.tà", key: "qta", sort: true, sortType: "number", width: 150 },
-        {
-            label: "Fatturato",
-            key: "revenue",
-            sort: true,
-            sortType: "number",
-            type: "eur",
-            width: 230,
-            sx: { alignItems: "center" },
-        },
-        {
-            label: "Utile",
-            key: "profit",
-            sort: true,
-            sortType: "number",
-            type: "eur",
-            width: 230,
-            sx: { alignItems: "center" },
-        },
-        { label: "Margine %", key: "marginPct", sort: true, sortType: "number", width: 150 },
-    ]); //colonne configurabili e ordinabili della tabella
+    const [tableData, setTableData] = useState<any[]>([]);
+    const [columns, setColumns] = useState<any[]>(() =>
+        buildBreakdownColumns([], dimension, canViewMargins)
+    );
 
-    const [totalRows, setTotalRows] = useState<number | null>(null); //totale righe (se noto)
-    const [page, setPage] = useState<number>(1); //pagina corrente (1-based)
-    const [hasMore, setHasMore] = useState<boolean>(true); //flag infinite scroll
+    const [totalRows, setTotalRows] = useState<number | null>(null);
+    const [page, setPage] = useState<number>(1);
+    const [hasMore, setHasMore] = useState<boolean>(true);
 
-    const nextPageRef = useRef<number>(2); //prossima pagina da richiedere al BE (admin)
-    const fullAgentBreakdownRef = useRef<any[] | null>(null); //cache completa breakdown per agent
+    const nextPageRef = useRef<number>(2);
+    const revenueYearKeys = useMemo(
+        () => extractBreakdownRevenueYearKeys(breakdown),
+        [breakdown]
+    );
+
+    useEffect(() => {
+        setColumns(buildBreakdownColumns(revenueYearKeys, dimension, canViewMargins));
+    }, [canViewMargins, dimension, revenueYearKeys]);
 
     useEffect(() => {
         if (!breakdown) {
             setTableData([]);
+            setColumns(buildBreakdownColumns([], dimension, canViewMargins));
             setTotalRows(0);
             setPage(1);
             setHasMore(false);
             nextPageRef.current = 2;
-            fullAgentBreakdownRef.current = null;
             return;
         }
 
-        const normalized = normalizeBreakdownItems((breakdown as any).items);
+        const normalized = normalizeBreakdownItems(
+            breakdown.items,
+            splitByAgent,
+            canViewMargins
+        );
+        const currentPage = breakdown.page ?? 1;
+        const currentPageSize = breakdown.pageSize ?? BREAKDOWN_PAGE_SIZE;
+        const totalServer = typeof breakdown.total === "number" ? breakdown.total : null;
+        const loadedRows = normalized.length + (currentPage - 1) * currentPageSize;
+        const isLastPage =
+            totalServer != null
+                ? loadedRows >= totalServer
+                : normalized.length < currentPageSize;
 
-        if (mode === "admin") {
-            setTableData(normalized);
-
-            const firstPage = (breakdown as AdminBreakdownResponse).page ?? 1;
-            setPage(firstPage);
-            nextPageRef.current = firstPage + 1;
-
-            const totalServer =
-                typeof (breakdown as AdminBreakdownResponse).total === "number"
-                    ? (breakdown as AdminBreakdownResponse).total
-                    : null;
-
-            const isLastPage =
-                totalServer != null
-                    ? normalized.length >= totalServer
-                    : normalized.length < BREAKDOWN_PAGE_SIZE;
-
-            setTotalRows(totalServer ?? (isLastPage ? normalized.length : null));
-            setHasMore(!isLastPage);
-            return;
-        }
-
-        fullAgentBreakdownRef.current = normalized;
-
-        const firstChunk = normalized.slice(0, BREAKDOWN_PAGE_SIZE);
-        setTableData(firstChunk);
-
-        const rawTotal = (breakdown as any).total;
-        const total =
-            typeof rawTotal === "number" && Number.isFinite(rawTotal)
-                ? rawTotal
-                : normalized.length;
-
-        setTotalRows(total);
-        setHasMore(total > BREAKDOWN_PAGE_SIZE);
-        setPage(1);
-        nextPageRef.current = 2;
-    }, [breakdown, mode]);
+        setTableData(normalized);
+        setPage(currentPage);
+        setTotalRows(totalServer ?? (isLastPage ? loadedRows : null));
+        setHasMore(!isLastPage);
+        nextPageRef.current = currentPage + 1;
+    }, [breakdown, canViewMargins, dimension, splitByAgent]);
 
     const loadMoreBreakdownPage = async (): Promise<boolean> => {
         if (!hasMore) return false;
 
-        if (mode === "admin") {
-            const nextPage = nextPageRef.current;
-            if (!nextPage || nextPage <= page) return false;
-            if (!userState?.token) return false;
+        const nextPage = nextPageRef.current;
+        if (!nextPage || nextPage <= page || !userState?.token) return false;
 
-            const ac = new AbortController();
+        const ac = new AbortController();
 
-            try {
-                let loaded = false;
+        try {
+            const res = await FatturatiBreakdownDataAPI({
+                userContext: userState,
+                abortController: ac,
+                params: {
+                    from,
+                    to,
+                    sysInfo,
+                    dimension,
+                    compareMode,
+                    compareFrom,
+                    compareTo,
+                    page: nextPage,
+                    pageSize: BREAKDOWN_PAGE_SIZE,
+                    sort: breakdownSort,
+                    assignedCustomersOnly,
+                    splitByAgent: dimension === "CLIENT" ? splitByAgent : undefined,
+                    filters: businessFilters,
+                },
+                setStatus: () => undefined,
+            });
 
-                await AdminBreakdownDataAPI({
-                    userContext: userState,
-                    abortController: ac,
-                    params: {
-                        from,
-                        to,
-                        sysInfo,
-                        dimension,
-                        page: nextPage,
-                        pageSize: BREAKDOWN_PAGE_SIZE,
-                        sort: "-revenue",
-                        filters: businessFilters,
-                    },
-                    setData: (res) => {
-                        if (!res) {
-                            setHasMore(false);
-                            return;
-                        }
-
-                        const normalized = normalizeBreakdownItems(res.items);
-                        if (!normalized.length) {
-                            setHasMore(false);
-                            return;
-                        }
-
-                        loaded = true;
-
-                        const totalServer = typeof res.total === "number" ? res.total : null;
-
-                        setTableData((prev) => {
-                            const merged = [...prev, ...normalized];
-
-                            const isLastPage =
-                                totalServer != null
-                                    ? merged.length >= totalServer
-                                    : normalized.length < BREAKDOWN_PAGE_SIZE;
-
-                            setHasMore(!isLastPage);
-                            setPage(res.page ?? nextPage);
-
-                            setTotalRows((prevTotal) => {
-                                if (totalServer != null) return totalServer;
-                                if (isLastPage) return merged.length;
-                                return prevTotal;
-                            });
-
-                            return merged;
-                        });
-                    },
-                    setStatus: () => undefined,
-                });
-
-                return loaded;
-            } catch {
+            if (!res) {
+                setHasMore(false);
                 return false;
             }
-        }
 
-        const full = fullAgentBreakdownRef.current;
-        if (!full || !full.length) {
-            setHasMore(false);
-            setTotalRows(full ? full.length : 0);
+            const normalized = normalizeBreakdownItems(
+                res.items,
+                splitByAgent,
+                canViewMargins
+            );
+            if (!normalized.length) {
+                setHasMore(false);
+                return false;
+            }
+
+            const totalServer = typeof res.total === "number" ? res.total : null;
+
+            setTableData((prev) => {
+                const merged = [...prev, ...normalized];
+                const isLastPage =
+                    totalServer != null
+                        ? merged.length >= totalServer
+                        : normalized.length < (res.pageSize ?? BREAKDOWN_PAGE_SIZE);
+
+                setHasMore(!isLastPage);
+                setPage(res.page ?? nextPage);
+                setTotalRows((prevTotal) => {
+                    if (totalServer != null) return totalServer;
+                    if (isLastPage) return merged.length;
+                    return prevTotal;
+                });
+
+                return merged;
+            });
+
+            nextPageRef.current = (res.page ?? nextPage) + 1;
+            return true;
+        } catch (errorState: any) {
+            const serialized = notifyFatturatiApiError(
+                errorState,
+                "Sembra che ci sia stato un problema nel recupero del breakdown.",
+                {
+                    forbiddenMessage:
+                        isAgentOnly && hasCustomerOwnershipFilter(businessFilters)
+                            ? FATTURATI_FORBIDDEN_MESSAGE
+                            : undefined,
+                }
+            );
+
+            if (serialized.isForbidden) {
+                setHasMore(false);
+                onForbidden?.();
+            }
+
             return false;
         }
-
-        const startIndex = page * BREAKDOWN_PAGE_SIZE;
-        const endIndex = startIndex + BREAKDOWN_PAGE_SIZE;
-        const nextChunk = full.slice(startIndex, endIndex);
-
-        if (!nextChunk.length) {
-            setHasMore(false);
-            setTotalRows(full.length);
-            return false;
-        }
-
-        setTableData((prev) => {
-            const merged = [...prev, ...nextChunk];
-            const isLastPage = merged.length >= full.length;
-
-            setHasMore(!isLastPage);
-            setPage((p) => p + 1);
-            setTotalRows(full.length);
-
-            return merged;
-        });
-
-        return true;
     };
 
     if (!breakdown) return null;
 
     return (
-        <span data-tour="fatturati-table">
+        <span data-tour="fatturati-table" className="pb-6">
             <TableVirtualized
                 data={tableData}
                 setData={setTableData}
                 columns={columns}
                 setColumns={setColumns}
-                cookie="fatturati-breakdown-columns"
+                cookie={
+                    canViewMargins
+                        ? "fatturati-breakdown-columns"
+                        : "fatturati-breakdown-columns-masked"
+                }
                 results={totalRows ?? undefined}
                 tableType="bottom-line"
                 loadStatus={loading}
@@ -287,8 +360,12 @@ export default function TablePanel({
                 className="h-full text-center"
                 infiniteScroll={{
                     func: loadMoreBreakdownPage,
-                    offset: nextPageRef,
                 }}
-            /></span>
+                headerSettings={{
+                    onSortChange,
+                    sortState,
+                }}
+            />
+        </span>
     );
 }

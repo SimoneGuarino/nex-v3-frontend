@@ -177,7 +177,7 @@ const WelcomeBackWidget: React.FC<Props> = ({
                     {/* Header */}
                     <div className="flex items-center justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-3">
-                            <Avatar src={userContext.details?.immagini?.avatar} name={userContext.details.nome} />
+                            <Avatar src={userContext.details?.immagini?.avatar ?? undefined} name={userContext.details.nome} />
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
                                     <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-black/5 dark:bg-white/10">

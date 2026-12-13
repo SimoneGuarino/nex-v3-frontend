@@ -1,8 +1,10 @@
 import React, { Fragment } from 'react';
 
-import { icon_close, icon_reportProblem, icon_delete } from 'config/icons';
-import { FDIconButton, RichTextEditor } from "@nex/fd-ui";
 
+import LoadingButton from '@mui/lab/LoadingButton';
+import { icon_close, icon_reportProblem, icon_delete } from 'config/icons';
+import { RichTextEditor } from '@nex/fd-ui';
+import { FDIconButton } from '@nex/fd-ui';
 
 interface codTarget {
     nome: string;

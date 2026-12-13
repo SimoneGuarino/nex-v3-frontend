@@ -1,6 +1,7 @@
 import { FetchData } from "examples/Fetch";
 import type { MutableRefObject } from "react";
-import type { CartProductDTO } from "../../types/qts_product";
+import type { QuotationCartRowDTO } from "../../types/qts_product";
+import type { QuotationVisibilityMode } from "../../types/quotations";
 
 // ——————————————————————————————————————————————————————————
 // TYPES
@@ -10,7 +11,8 @@ type AbortLike = MutableRefObject<AbortController | null> | AbortController;
 export interface GetCartDataProps {
     abortController: AbortLike;
     quotationId: string;
-    HandleComplete: (payload: { data: CartProductDTO[] }) => void;
+    scopeMode?: QuotationVisibilityMode;
+    HandleComplete: (payload: { data: QuotationCartRowDTO[] }) => void;
     HandleError: (errorMessage: string) => void;
     ChangeLoadStatus?: (args: { from: string; bool: boolean }) => void;
 };
@@ -34,10 +36,11 @@ const isObjectId = (v: unknown): v is string =>
 export async function getCartData({
     abortController,
     quotationId,
+    scopeMode = "OPERATIONAL",
     HandleComplete,
     HandleError,
     ChangeLoadStatus,
-}: GetCartDataProps): Promise<{ data: CartProductDTO[] } | undefined> {
+}: GetCartDataProps): Promise<{ data: QuotationCartRowDTO[] } | undefined> {
     const FROM = "getCartData";
 
     try {
@@ -50,8 +53,9 @@ export async function getCartData({
 
         const base = import.meta.env.VITE_API_ORDER ?? "";
         const url = new URL(`${base}quotations/${quotationId}/cart`);
+        url.searchParams.set("scopeMode", scopeMode);
 
-        const res = await FetchData<{ data: CartProductDTO[] }>(
+        const res = await FetchData<{ data: QuotationCartRowDTO[] }>(
             url.toString(),
             "GET",
             null,

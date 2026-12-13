@@ -1,5 +1,5 @@
 import React from "react";
-import { isKeyInObject } from "vdck";
+import { isKeyInObject } from "utils/data/typeGuards";
 
 // Components
 import { enqueueSnackbar } from "components/MessageBox";

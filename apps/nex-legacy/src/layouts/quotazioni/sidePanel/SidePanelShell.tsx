@@ -1,6 +1,5 @@
 import React from "react";
-import clsx from "clsx";
-import {FDBox, type FDBoxProps } from "@nex/fd-ui";
+import { FDBox, type FDBoxProps, clsx } from "@nex/fd-ui";
 import { motion, type Variants } from "framer-motion";
 import { FiX } from "react-icons/fi";
 
@@ -107,7 +106,8 @@ export const SidePanelShell: React.FC<SidePanelShellProps> = ({
             }}
             className={clsx(
                 "pointer-events-auto",
-                "h-full w-full",
+                // Il pannello resta vincolato al viewport: sarà il body interno a scorrere.
+                "h-full min-h-0 w-full overflow-hidden",
                 "flex flex-col",
                 "will-change-transform",
                 className,
@@ -115,7 +115,7 @@ export const SidePanelShell: React.FC<SidePanelShellProps> = ({
             {...rest}
         >
             {/* HEADER */}
-            <header className="flex items-center justify-between px-5 py-4 border-b border-white/10 dark:border-neutral-800/80">
+            <header className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-4 dark:border-neutral-800/80">
                 <div className="min-w-0">
                     {title && (
                         <h2 className="text-sm font-semibold tracking-tight text-neutral-900 dark:text-neutral-50 truncate">
@@ -147,12 +147,16 @@ export const SidePanelShell: React.FC<SidePanelShellProps> = ({
             </header>
 
             {/* BODY */}
-            <div className="flex-1 overflow-y-auto px-5 py-4">
+            <div
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 touch-pan-y [scrollbar-gutter:stable]"
+                // Ferma lo scroll concatenato sulla pagina, senza bloccare quello interno del pannello.
+                onWheelCapture={(event) => event.stopPropagation()}
+            >
                 <motion.div
                     initial={false}
                     animate={contentState}
                     variants={contentVariants}
-                    className="h-full"
+                    className="min-h-full"
                 >
                     {children}
                 </motion.div>

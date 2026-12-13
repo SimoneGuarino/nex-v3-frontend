@@ -1,4 +1,4 @@
-import { isKeyInObject } from "vdck";
+import { isKeyInObject } from "utils/data/typeGuards";
 import { enqueueSnackbar } from "components/MessageBox";
 import { FetchData } from "examples/Fetch";
 
@@ -24,7 +24,7 @@ type GetCustomerAddressesArgs = {
 };
 
 function apiBase(): string {
-    const base = import.meta.env.VITE_API_API_CUSTOMERSFIDO || "";
+    const base = import.meta.env.VITE_API_CUSTOMERSFIDO || "";
     return base.endsWith("/") ? base : `${base}/`;
 }
 
@@ -50,6 +50,23 @@ function extractErrorMessage(error: any, fallback: string): string {
     return fallback;
 }
 
+export async function fetchCustomerAddresses({
+    abortController,
+    customerCode,
+}: {
+    abortController?: AbortController;
+    customerCode: string | number | null | undefined;
+}): Promise<CustomerAddressItem[]> {
+    const customer = asDigitString(customerCode);
+    if (!customer) {
+        throw new Error("Numero cliente non valido");
+    }
+
+    const url = `${apiBase()}customer/addresses/${encodeURIComponent(customer)}`;
+    const res = await FetchData<CustomerAddressItem[]>(url, "GET", null, abortController);
+    return Array.isArray(res) ? res : [];
+}
+
 export async function getCustomerAddresses({
     userContext,
     abortController,
@@ -69,13 +86,13 @@ export async function getCustomerAddresses({
         return [];
     }
 
-    const url = `${apiBase()}customer/addresses/${encodeURIComponent(customer)}`;
-
     ChangeLoadStatus?.({ from: "data", bool: true });
 
     try {
-        const res = await FetchData<CustomerAddressItem[]>(url, "GET", null, abortController);
-        const items = Array.isArray(res) ? res : [];
+        const items = await fetchCustomerAddresses({
+            customerCode: customer,
+            abortController,
+        });
         setData?.(items);
         return items;
     } catch (error: any) {

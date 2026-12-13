@@ -1,9 +1,11 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 
-import { FDBox, FDButton, FDSelect, ContextMenu } from "@nex/fd-ui";
-
-import { IoSearch, IoPersonSharp } from "react-icons/io5";
+import { FDBox } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
+import { IoSearch } from "react-icons/io5";
 import { MdFilterList, MdDownload } from "react-icons/md";
+import { FiMoreHorizontal, FiUserPlus, FiX } from "react-icons/fi";
 
 import { useGeneralDataContext } from "context/GeneralDataContext";
 import { UserContext } from "context/UserContext";
@@ -12,14 +14,14 @@ import { getFilters, FidoFiltersOptions } from "../fetchData/getFilters";
 import FiltersMenu from "./FiltersMenu";
 
 import type { ViewId, CommonFilters, CustomerOption } from "../types/view";
+import { ContextMenu } from "@nex/fd-ui";
+import { FDSelect } from "@nex/fd-ui";
 import { ChangeLoadStatusArgs, LoadStatus } from "../types/load";
 import { useTour } from "tour/TourProvider";
-import { useNexTheme } from "@nex/theme-system";
 
 const IoSearchIcon = IoSearch as React.FC<{ size?: number; className?: string }>;
 const MdFilterListIcon = MdFilterList as React.FC<{ size?: number; className?: string }>;
 const MdDownloadIcon = MdDownload as React.FC<{ size?: number; className?: string }>;
-const IoPersonIcon = IoPersonSharp as React.FC<{ size?: number; className?: string }>;
 
 
 // ——————————————————————————————————————————————————————————
@@ -46,7 +48,7 @@ interface TopbarProps {
     onSearch: () => void; //applica i filtri correnti (common + extra) e triggera fetch in view
 
     // azione export CSV (usa gli stessi filtri UI di "Cerca")
-    onExport: () => void; //export CSV con filtri correnti UI
+    onExport: (kind?: "table" | "profiling") => void; //export CSV con filtri correnti UI
 
     // contesto/permessi
     isAdmin: boolean; //true se utente ha permessi avanzati (es. filtro agente)
@@ -60,10 +62,13 @@ interface TopbarProps {
     ChangeLoadStatus: ({ from, bool }: ChangeLoadStatusArgs) => void; //funzione per cambiare lo stato di caricamento
 
     //stati utili per l'apertura e la chiusura dei menu durante il tour
-    reportOpen: boolean;
-    setReportOpen: React.Dispatch<React.SetStateAction<boolean>>;
     filtersOpen: boolean;
     setFiltersOpen: React.Dispatch<React.SetStateAction<boolean>>;
+
+    // azioni contestuali della view Anagrafica
+    canManageExternalAssignments: boolean;
+    externalAssignmentModeActive: boolean;
+    onExternalAssignmentModeChange: (active: boolean) => void;
 }
 
 
@@ -72,7 +77,7 @@ interface TopbarProps {
 // ——————————————————————————————————————————————————————————
 /**
  * Topbar Customer Situation:
- * - mostra le tab principali (Anagrafica/Fido/Backorders) e un menu per i report di profilazione
+ * - mostra le viste operative clienti, incluse le Note cliente, senza dipendenze dai report legacy AS400
  * - gestisce selezione company, apertura menu filtri, e azioni "Cerca" / "Scarica CSV"
  * - carica le opzioni dei filtri (getFilters) e le passa al FiltersMenu
  * - calcola badge + tooltip dei filtri attivi a partire da CommonFilters
@@ -90,52 +95,23 @@ const Topbar: React.FC<TopbarProps> = ({
     onExport,
     isAdmin,
     userContext,
-    reportOpen,
-    setReportOpen,
     filtersOpen,
     setFiltersOpen,
     customerOptions, setCustomerOptions,
-    loadStatus, ChangeLoadStatus
+    loadStatus, ChangeLoadStatus,
+    canManageExternalAssignments,
+    externalAssignmentModeActive,
+    onExternalAssignmentModeChange,
 }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-
-    const { globalData } = useGeneralDataContext() as {
-        globalData: { agents: { codici: { agente: string }; nome: string; cognome: string }[] };
-    }; //dati globali (es. lista agenti)
+    const { globalData } = useGeneralDataContext(); //dati globali (es. lista agenti)
     const [appUser] = useContext(UserContext) as any; //fallback se userContext non arriva da props
     const auth = userContext ?? appUser; //contesto auth usato per le chiamate (token)
 
     // *** SPLIT TABS: prime 3 in topbar, report nel menu ***
-    const primaryTabsIds: ViewId[] = ["anagrafica", "fido", "backorders"]; //tab "principali" sempre visibili
-
-    const primaryTabs = useMemo(
-        () => tabs.filter((t) => primaryTabsIds.includes(t.id)),
-        [tabs]
-    ); //tabs principali renderizzati come bottoni
-
-    const reportTabs = useMemo(
-        () => tabs.filter((t) => t.id.startsWith("report")),
-        [tabs]
-    ); //tabs report renderizzati in un ContextMenu
-    // ********************************************************
-
-    // opzioni statiche company
-    const companyOptions = useMemo(
-        () => [
-            { label: "Focelda", value: 0 },
-            { label: "IOT", value: 1 },
-        ],
-        []
-    ); //lista aziende selezionabili
-
-    // pannello filtri + pannello report
-    // const [filtersOpen, setFiltersOpen] = useState(false); //apertura menu filtri
-    const filterBtnRef = useRef<HTMLDivElement | null>(null); //anchor menu filtri
-    // const [reportOpen, setReportOpen] = useState(false); // apertura menu report
-    const reportBtnRef = useRef<HTMLDivElement | null>(null); //anchor menu report
+    const primaryTabsIds: ViewId[] = ["anagrafica", "fido", "backorders", "reportNoteClienti"]; // viste operative sempre visibili
 
     // opzioni menu filtri (arrivano da getFilters)
+    // cataloghi di opzioni per le select nel FiltersMenu
     const [filtersOptions, setFiltersOptions] = useState<FidoFiltersOptions>({
         statoCliente: [],
         statoCommerciale: [],
@@ -151,29 +127,35 @@ const Topbar: React.FC<TopbarProps> = ({
         province: [],
         microSettoreAgg: [],
         clientelaRif: [],
-    }); //cataloghi di opzioni per le select nel FiltersMenu
-
+    });
     const [loadingFilters, setLoadingFilters] = useState(false); //loading getFilters
 
+    // pannello filtri + menu azioni compatte
+    // const [filtersOpen, setFiltersOpen] = useState(false); //apertura menu filtri
+    const filterBtnRef = useRef<HTMLDivElement | null>(null); //anchor menu filtri
+    const extraActionsBtnRef = useRef<HTMLDivElement | null>(null); //anchor menu azioni Anagrafica
+    const [extraActionsOpen, setExtraActionsOpen] = useState(false);
+    const exportBtnRef = useRef<HTMLDivElement | null>(null);
+    const [exportOpen, setExportOpen] = useState(false);
+    useEffect(() => { setExportOpen(false); }, [view]);
     const abortController = useRef<AbortController | null>(null); //abort per chiamate filtri/opzioni (getFilters)
 
-    // options commerciali (admin)
-    const agentOptions = useMemo(
-        () =>
-            (globalData?.agents ?? []).map((a) => ({
-                value: a.codici.agente,
-                label: `${a.codici.agente} - ${a.nome} ${a.cognome}`,
-            })),
-        [globalData?.agents]
-    ); //opzioni agenti per filtro admin
+    //opzioni tipo ricerca fido
+    const searchTypeOptions = [
+        { label: "Tutti", value: 0 },
+        { label: "Fuori fido", value: 1 },
+        { label: "Scadenze fido", value: 2 },
+        { label: "Fido parzialmente utilizzato", value: 3 },
+    ];
 
-    /**
-     * Helper: patch parziale dei filtri comuni.
-     * @param patch
-     */
-    const patchCommon = (patch: Partial<CommonFilters>) =>
-        onChangeCommon({ ...common, ...patch });
+    /* TOUR SYSTEM */
+    //const per blocco interazioni durante gli step del tour
+    const { isOpen } = useTour();
 
+
+    // ——————————————————————————————————————————————————————————
+    // USE EFFECTS
+    // ——————————————————————————————————————————————————————————
     // load opzioni filtri (una volta disponibile il token)
     useEffect(() => {
         if (!auth?.token) return;
@@ -192,6 +174,10 @@ const Topbar: React.FC<TopbarProps> = ({
         });
     }, [auth?.token]);
 
+
+    // ——————————————————————————————————————————————————————————
+    // MEMO
+    // ——————————————————————————————————————————————————————————
     // badge filtri attivi + tooltip riepilogo
     const { filtersCount, filtersTooltip } = useMemo(() => {
         let count = 0;
@@ -249,7 +235,18 @@ const Topbar: React.FC<TopbarProps> = ({
             `Clientela rif. (${common.clientelaRif?.length ?? 0})`
         );
 
-        if (isAdmin && common.agentCode) add(true, `Commerciale ${common.agentCode}`);
+        if (isAdmin && common.agentIds?.length) {
+            add(true, `Commerciali (${common.agentIds.length})`);
+        }
+
+        if (view === "fido" && fidoTypes.tp !== 0) {
+            const selectedType = searchTypeOptions.find((option) => option.value === fidoTypes.tp);
+            const suffix =
+                (fidoTypes.tp === 2 || fidoTypes.tp === 3) && fidoTypes.val
+                    ? ` (${fidoTypes.val}${fidoTypes.tp === 3 ? "%" : ""})`
+                    : "";
+            add(true, `${selectedType?.label ?? "Filtro Fido"}${suffix}`);
+        }
 
         return {
             filtersCount: count,
@@ -257,8 +254,55 @@ const Topbar: React.FC<TopbarProps> = ({
                 ? `Filtri attivi: ${labels.join(" · ")}`
                 : "Nessun filtro aggiuntivo attivo",
         };
-    }, [common, isAdmin]);
+    }, [common, isAdmin, view, fidoTypes]);
 
+    // options commerciali (admin). Ogni utente espone tutti i suoi codici agente
+    // così la selezione di una persona può tradursi in un filtro SQL IN (...) completo.
+    const agentOptions = useMemo(() => {
+        return (globalData?.agents ?? []).flatMap((agent, index) => {
+            const primaryCode = String(agent?.codici?.agente ?? "").trim().toUpperCase();
+            const additionalCodes = Array.isArray(agent?.codici?.ulterioriAgente)
+                ? agent.codici.ulterioriAgente
+                    .map((code) => String(code ?? "").trim().toUpperCase())
+                    .filter(Boolean)
+                : [];
+
+            const codes = Array.from(
+                new Set([primaryCode, ...additionalCodes].filter(Boolean))
+            );
+            if (!codes.length) return [];
+
+            const id = String(agent?._id ?? "").trim() || `agent:${primaryCode}:${index}`;
+            const fullName = [agent?.nome, agent?.cognome].filter(Boolean).join(" ").trim();
+            const displayCode = primaryCode || codes[0];
+
+            return [{
+                value: id,
+                label: fullName ? `${displayCode} - ${fullName}` : displayCode,
+                codes,
+            }];
+        });
+    }, [globalData?.agents]); //opzioni agenti per filtro admin
+
+    const primaryTabs = useMemo(
+        () => tabs.filter((t) => primaryTabsIds.includes(t.id)),
+        [tabs]
+    ); //tabs principali renderizzati come bottoni
+
+    // opzioni statiche company 
+    // lista aziende selezionabili
+    const companyOptions = useMemo(
+        () => [
+            { label: "Focelda", value: 0 },
+            { label: "IOT", value: 1 },
+        ],
+        []
+    );
+
+
+    // ——————————————————————————————————————————————————————————
+    // FUNCTIONS & HANDLERS
+    // ——————————————————————————————————————————————————————————
     // handlers
     const handleCompanySelectChange = (selected: any) => {
         const raw =
@@ -267,12 +311,25 @@ const Topbar: React.FC<TopbarProps> = ({
     }; //cambio company (cmp) via select
 
     const handleAgentChange = (selected: unknown) => {
-        const value =
-            typeof selected === "string"
-                ? selected
-                : (selected as any)?.value ?? (selected as any) ?? "";
-        patchCommon({ agentCode: value ? String(value) : null });
-    }; //cambio agente (solo admin)
+        const selectedIds: string[] = (Array.isArray(selected)
+            ? selected
+            : selected === null || selected === undefined
+                ? []
+                : [selected])
+            .map((value) => String(value ?? "").trim())
+            .filter(Boolean);
+
+        const selectedIdSet = new Set(selectedIds);
+        const agentCodes = Array.from(
+            new Set<string>(
+                agentOptions
+                    .filter((option) => selectedIdSet.has(option.value))
+                    .flatMap((option) => option.codes)
+            )
+        );
+
+        patchCommon({ agentIds: selectedIds, agentCodes });
+    }; //cambio commerciali (solo admin)
 
     /**
      * Reset globale filtri:
@@ -301,23 +358,21 @@ const Topbar: React.FC<TopbarProps> = ({
             microSettoreAgg: [],
             clientelaRif: [],
             clientFilterCodes: [],
-            agentCode: null,
+            agentIds: [],
+            agentCodes: [],
             customerSelected: null,
         });
     }, [common, onChangeCommon, setFidoTypes]);
 
-    const searchTypeOptions = [
-        { label: "Tutti", value: 0 },
-        { label: "Fuori fido", value: 1 },
-        { label: "Scadenze fido", value: 2 },
-        { label: "Fido parzialmente utilizzato", value: 3 },
-    ]; //opzioni tipo ricerca fido
+    /**
+     * Helper: patch parziale dei filtri comuni.
+     * @param patch
+     */
+    const patchCommon = (patch: Partial<CommonFilters>) =>
+        onChangeCommon({ ...common, ...patch });
 
 
-    /* TOUR SYSTEM */
-    //const per blocco interazioni durante gli step del tour
-    const { isOpen, index: tourIndex } = useTour();
-    const lockInteractions = isOpen && (tourIndex === 6 || tourIndex === 7);
+
 
     //funzione per ignorare la chiusura dei menu contestuali durante il tour    
     type CloseReason = "clickAway" | "escapeKeyDown" | "backdropClick" | "itemClick";
@@ -334,8 +389,13 @@ const Topbar: React.FC<TopbarProps> = ({
         );
     };
 
+    React.useEffect(() => {
+        if (view === "anagrafica" && canManageExternalAssignments) return;
+        setExtraActionsOpen(false);
+    }, [view, canManageExternalAssignments]);
+
     return (
-        <FDBox pad="md" radius="lg" className="flex flex-col gap-3">
+        <FDBox variant="gradient-simple" border={true} radius="md" pad="sm" className="flex flex-col gap-3">
             {/* tabs + company + filtri + cerca + export */}
             <div className="flex flex-col md:flex-row md:justify-between w-full items-center gap-2 md:gap-0">
                 {/* tabs principali + bottone report */}
@@ -354,39 +414,27 @@ const Topbar: React.FC<TopbarProps> = ({
                         </FDButton>
                     ))}
 
-                    {/* apertura menu report */}
-                    <div ref={reportBtnRef} className="flex items-center w-full sm:w-auto">
-                        <FDButton
-                            data-tour="clienti-topbar-report"
-                            variant="outline"
-                            color="neutral"
-                            size="small"
-                            radius="md"
-                            fullWidth
-                            onClick={() => setReportOpen(true)}
-                        >
-                            <IoPersonIcon className="mr-1.5" />
-                            Report Profilazione
-                        </FDButton>
-                    </div>
                 </div>
 
-                {/* actions (company + filtri + export + cerca) */}
+                {/* actions (extra + company + filtri + export + cerca) */}
                 <div className="grid grid-cols-2 sm:flex gap-2 items-center w-full md:w-auto justify-end">
-                    {/* company */}
-                    <div className="min-w-[80px] text-base/7 flex items-center h-full" data-tour="clienti-topbar-company">
-                        {lockInteractions && (
-                            <div
-                                aria-hidden="true"
-                                style={{
-                                    position: "absolute",
-                                    inset: 0,
-                                    zIndex: 10,
-                                    pointerEvents: "auto",
-                                }}
-                                onClickCapture={(e) => e.stopPropagation()}
+                    {view === "anagrafica" && canManageExternalAssignments && (
+                        <div ref={extraActionsBtnRef} className="flex items-center w-full sm:w-auto">
+                            <FDIconButton
+                                icon={<FiMoreHorizontal size={18} />}
+                                variant={externalAssignmentModeActive ? "primary" : "outline"}
+                                size="medium"
+                                rounded="md"
+                                ariaLabel="Altre azioni clienti"
+                                dataTooltipId="customers-tooltip"
+                                dataTooltipContent="Altre azioni"
+                                onClick={() => setExtraActionsOpen((prev) => !prev)}
                             />
-                        )}
+                        </div>
+                    )}
+
+                    {/* company */}
+                    <div className="min-w-[100px] text-base/7 flex items-center h-full" data-tour="clienti-topbar-company">
                         <FDSelect
                             options={companyOptions as any}
                             size="xs"
@@ -421,19 +469,34 @@ const Topbar: React.FC<TopbarProps> = ({
                         </FDButton>
                     </div>
 
-                    {/* export csv (usa filtri UI correnti) */}
-                    <FDButton
-                        data-tour="clienti-topbar-scaricaCSV"
-                        size="small"
-                        radius="md"
-                        variant="outline"
-                        color="neutral"
-                        onClick={onExport}
-                        loading={loadStatus.export_data}
-                    >
-                        <MdDownloadIcon className="mr-1.5" />
-                        Scarica CSV
-                    </FDButton>
+                    {/* Anagrafica: preserve the legacy table export and add the INTERNAL export. */}
+                    <div ref={exportBtnRef}>
+                        <FDButton
+                            data-tour="clienti-topbar-scaricaCSV"
+                            size="small"
+                            radius="md"
+                            variant="outline"
+                            color="neutral"
+                            onClick={() => view === "anagrafica" ? setExportOpen(previous => !previous) : onExport("table")}
+                            loading={loadStatus.export_data}
+                            disabled={loadStatus.export_data || loadStatus.search}
+                            dataTooltipId="customers-tooltip"
+                            dataTooltipContent={view === "anagrafica" ? "Esporta tabella o profilazioni clienti" : "Scarica CSV"}
+                        >
+                            <MdDownloadIcon className="mr-1.5" />
+                            {view === "anagrafica" ? "Esporta" : "Scarica CSV"}
+                        </FDButton>
+                        <ContextMenu
+                            openFor={exportOpen && view === "anagrafica"}
+                            pos={exportBtnRef}
+                            placement="bottom-end"
+                            onClose={() => setExportOpen(false)}
+                            menuButtons={[
+                                { title: "Tabella", icon: <MdDownloadIcon size={16} />, disabled: loadStatus.export_data || loadStatus.search, onClick: () => { setExportOpen(false); onExport("table"); } },
+                                { title: "Profilazioni clienti", icon: <MdDownloadIcon size={16} />, disabled: loadStatus.export_data || loadStatus.search, onClick: () => { setExportOpen(false); onExport("profiling"); } },
+                            ]}
+                        />
+                    </div>
 
                     {/* cerca (applica filtri) */}
                     <FDButton
@@ -451,46 +514,34 @@ const Topbar: React.FC<TopbarProps> = ({
                 </div>
             </div>
 
-            {/* CONTEXT MENU: tabs report */}
+            {/* CONTEXT MENU: azioni compatte Anagrafica */}
             <ContextMenu
-                data-tour="clienti-topbar-report-2"
-                openFor={reportOpen}
-                pos={reportBtnRef}
-                // onClose={() => setReportOpen(false)}
+                openFor={extraActionsOpen}
+                pos={extraActionsBtnRef}
+                className="!w-[280px] !max-w-[calc(100vw-24px)]"
                 onClose={(_e?: any, reason?: CloseReason) => {
                     if (shouldIgnoreClose(reason)) return;
-                    setReportOpen(false);
+                    setExtraActionsOpen(false);
                 }}
-                placement="bottom-start"
+                placement="bottom-end"
                 panel={
-                    <div className="w-[260px] p-1 flex flex-col gap-2">
-                        {lockInteractions && (
-                            <div
-                                aria-hidden="true"
-                                style={{
-                                    position: "absolute",
-                                    inset: 0,
-                                    zIndex: 10,
-                                    pointerEvents: "auto",
-                                }}
-                                onClickCapture={(e) => e.stopPropagation()}
-                            />
-                        )}
-                        {reportTabs.map((t) => (
-                            <FDButton
-                                key={t.id}
-                                variant={view === t.id ? "solid" : "outline"}
-                                color={view === t.id ? "primary" : "dark"}
-                                size="small"
-                                radius="md"
-                                onClick={() => {
-                                    onChangeView(t.id);
-                                    setReportOpen(false);
-                                }}
-                            >
-                                {t.label}
-                            </FDButton>
-                        ))}
+                    <div className="w-[250px] p-1">
+                        <FDButton
+                            variant="outlined"
+                            color="dark"
+                            size="small"
+                            radius="md"
+                            fullWidth
+                            icon={externalAssignmentModeActive ? <FiX /> : <FiUserPlus />}
+                            onClick={() => {
+                                onExternalAssignmentModeChange(!externalAssignmentModeActive);
+                                setExtraActionsOpen(false);
+                            }}
+                        >
+                            {externalAssignmentModeActive
+                                ? "Esci dalla modalità assegnazione"
+                                : "Assegna commerciali esterni"}
+                        </FDButton>
                     </div>
                 }
             />
@@ -553,10 +604,9 @@ const Topbar: React.FC<TopbarProps> = ({
                 filtersOptions={filtersOptions}
                 checkAdmin={isAdmin}
                 agentOptions={agentOptions}
-                agentCode={common.agentCode ?? undefined}
+                agentIds={common.agentIds ?? []}
                 onAgentChange={handleAgentChange}
                 loadingFilters={loadingFilters}
-                darkMode={darkMode}
                 // reset globale
                 onResetFilters={handleResetFilters}
             />

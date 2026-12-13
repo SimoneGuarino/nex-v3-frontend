@@ -1,5 +1,6 @@
-import { memo, useMemo } from "react";
-import { FDSkeleton, FDSelect, type FDSelectOption } from "@nex/fd-ui";
+import React, { memo, useMemo } from "react";
+import { FDSelect, type FDSelectOption } from "@nex/fd-ui";
+import { FDSkeleton } from "@nex/fd-ui";
 
 export type CompareFilterOption = {
     value: string;

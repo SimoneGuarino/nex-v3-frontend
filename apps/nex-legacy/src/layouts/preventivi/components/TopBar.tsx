@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
-import { FDBox, FDButton } from "@nex/fd-ui";
+import { FDBox } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
 import { MdDownload, MdFilterList } from "react-icons/md";
 import FiltersMenu from "./FiltersMenu";
 

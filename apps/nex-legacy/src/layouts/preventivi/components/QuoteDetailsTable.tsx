@@ -3,10 +3,10 @@ import { MdDownload } from "react-icons/md";
 import { TableVirtualized } from "components/Virtualized/table";
 import { downloadCsvFromRows } from "utils/exportCsv";
 import type { QuoteDetailRow, QuoteDetailsResponse } from "../types";
-
-import { FDButton, FDSkeletonLayout, FDSkeletonSwitch, SidePanelShell } from "@nex/fd-ui";
-
-import { clsx } from "clsx";
+import { FDButton } from "@nex/fd-ui";
+import { SidePanelShell } from "@nex/fd-ui";
+import { FDSkeletonLayout, FDSkeletonSwitch } from "@nex/fd-ui";
+import { clsx } from "@nex/fd-ui";
 
 const DownloadIcon = MdDownload as React.FC<{ size?: number; className?: string }>;
 const DETAILS_PAGE_SIZE = 50;

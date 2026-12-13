@@ -1,6 +1,7 @@
 import React from "react";
 import type { WorkspaceTab } from "../../domain/workspace.types";
 import { WorkspaceTabErrorBoundary } from "./WorkspaceTabErrorBoundary";
+import { filterVisibleWorkspaceTabs } from "./workspaceTabs";
 
 /**
  * Central registry for all lazy workspace chunks.
@@ -12,24 +13,42 @@ import { WorkspaceTabErrorBoundary } from "./WorkspaceTabErrorBoundary";
  */
 const workspaceTabLoaders = {
     overview: () => import("../overview"),
+    timeline: () => import("../timeline"),
+    participation: () => import("../participation"),
+    adminDossier: () => import("../adminDossier"),
     documents: () => import("../documents"),
     dossier: () => import("../dossier"),
     products: () => import("../products"),
-    chat: () => import("../chat"),
     observability: () => import("../observability"),
-    quotation: () => import("../quotation"),
-} satisfies Record<WorkspaceTab, () => Promise<any>>;
+} satisfies Record<Exclude<WorkspaceTab, "decision" | "submission" | "chat">, () => Promise<any>>;
 
 // React.lazy declarations intentionally live next to the loader registry. This
 // prevents accidental static imports in the page shell and guarantees that heavy
 // tabs such as Products, Dossier and Observability stay outside the initial MEPA bundle.
-const OverviewTab = React.lazy(() => workspaceTabLoaders.overview().then((module) => ({ default: module.OverviewTab })));
-const DocumentsTab = React.lazy(() => workspaceTabLoaders.documents().then((module) => ({ default: module.DocumentsTab })));
-const DossierTab = React.lazy(() => workspaceTabLoaders.dossier().then((module) => ({ default: module.DossierTab })));
-const ProductsTab = React.lazy(() => workspaceTabLoaders.products().then((module) => ({ default: module.ProductsTab })));
-const ChatTab = React.lazy(() => workspaceTabLoaders.chat().then((module) => ({ default: module.ChatTab })));
-const ObservabilityTab = React.lazy(() => workspaceTabLoaders.observability().then((module) => ({ default: module.ObservabilityTab })));
-const QuotationTab = React.lazy(() => workspaceTabLoaders.quotation().then((module) => ({ default: module.QuotationTab })));
+const OverviewTab = React.lazy(() =>
+    workspaceTabLoaders.overview().then((module) => ({ default: module.OverviewTab }))
+);
+const TimelineTab = React.lazy(() =>
+    workspaceTabLoaders.timeline().then((module) => ({ default: module.TimelineTab }))
+);
+const ParticipationTab = React.lazy(() =>
+    workspaceTabLoaders.participation().then((module) => ({ default: module.ParticipationTab }))
+);
+const AdminDossierTab = React.lazy(() =>
+    workspaceTabLoaders.adminDossier().then((module) => ({ default: module.AdminDossierTab }))
+);
+const DocumentsTab = React.lazy(() =>
+    workspaceTabLoaders.documents().then((module) => ({ default: module.DocumentsTab }))
+);
+const DossierTab = React.lazy(() =>
+    workspaceTabLoaders.dossier().then((module) => ({ default: module.DossierTab as React.ComponentType<any> }))
+);
+const ProductsTab = React.lazy(() =>
+    workspaceTabLoaders.products().then((module) => ({ default: module.ProductsTab as React.ComponentType<any> }))
+);
+const ObservabilityTab = React.lazy(() =>
+    workspaceTabLoaders.observability().then((module) => ({ default: module.ObservabilityTab }))
+);
 
 // Module-level cache for chunks already requested in this browser session.
 // It avoids duplicate dynamic-import calls when hover, focus and idle preloading
@@ -45,9 +64,10 @@ const preloadedTabs = new Set<WorkspaceTab>();
  * eagerly loading every heavy MEPA feature at startup.
  */
 export function preloadWorkspaceTab(tab: WorkspaceTab) {
-    if (preloadedTabs.has(tab)) return;
+    const loader = (workspaceTabLoaders as Partial<Record<WorkspaceTab, () => Promise<any>>>)[tab];
+    if (!loader || preloadedTabs.has(tab)) return;
     preloadedTabs.add(tab);
-    void workspaceTabLoaders[tab]().catch(() => {
+    void loader().catch(() => {
         preloadedTabs.delete(tab);
     });
 }
@@ -55,7 +75,15 @@ export function preloadWorkspaceTab(tab: WorkspaceTab) {
 // Default priority order after Overview. These tabs represent the common buyer
 // workflow: inspect documents, review extracted products, open dossier, then
 // check infrastructure/AI observability if something looks inconsistent.
-const OVERVIEW_IDLE_PRELOAD_TABS: WorkspaceTab[] = ["documents", "products", "dossier", "observability"];
+const OVERVIEW_IDLE_PRELOAD_TABS: WorkspaceTab[] = [
+    "timeline",
+    "participation",
+    "adminDossier",
+    "documents",
+    "products",
+    "dossier",
+    "observability",
+];
 /**
  * Lightweight navigation graph used for speculative preload.
  *
@@ -65,12 +93,18 @@ const OVERVIEW_IDLE_PRELOAD_TABS: WorkspaceTab[] = ["documents", "products", "do
  */
 const TAB_NEIGHBOURS: Record<WorkspaceTab, WorkspaceTab[]> = {
     overview: OVERVIEW_IDLE_PRELOAD_TABS,
-    documents: ["overview", "dossier", "products"],
+    timeline: ["overview", "participation", "documents", "dossier"],
+    participation: ["overview", "adminDossier", "documents"],
+    // Legacy keys are retained for compatibility with old in-memory state;
+    // neither route is registered, rendered or preloaded.
+    decision: ["adminDossier", "documents", "products", "dossier"],
+    adminDossier: ["participation", "documents", "dossier", "overview"],
+    submission: ["adminDossier", "documents", "dossier"],
+    documents: ["overview", "adminDossier", "dossier", "products"],
     dossier: ["documents", "products", "overview"],
     products: ["dossier", "documents", "observability"],
     chat: ["overview", "dossier"],
     observability: ["products", "dossier", "overview"],
-    quotation: ["overview", "products"],
 };
 
 /**
@@ -84,7 +118,10 @@ const TAB_NEIGHBOURS: Record<WorkspaceTab, WorkspaceTab[]> = {
 function shouldUseConservativePreload() {
     if (typeof navigator === "undefined") return false;
     const connection = (navigator as any).connection;
-    return Boolean(connection?.saveData || ["slow-2g", "2g"].includes(String(connection?.effectiveType ?? "").toLowerCase()));
+    return Boolean(
+        connection?.saveData ||
+        ["slow-2g", "2g"].includes(String(connection?.effectiveType ?? "").toLowerCase())
+    );
 }
 
 /**
@@ -95,10 +132,13 @@ function shouldUseConservativePreload() {
  * intentionally backs off when the browser reports data-saver or very slow
  * connections, avoiding unnecessary network pressure on constrained devices.
  */
-export function scheduleWorkspaceTabPreload(activeTab: WorkspaceTab) {
+export function scheduleWorkspaceTabPreload(activeTab: WorkspaceTab, canViewObservability: boolean) {
     if (typeof window === "undefined" || shouldUseConservativePreload()) return () => undefined;
 
-    const tabs = (TAB_NEIGHBOURS[activeTab] ?? OVERVIEW_IDLE_PRELOAD_TABS).filter((tab) => tab !== activeTab);
+    const tabs = filterVisibleWorkspaceTabs(
+        (TAB_NEIGHBOURS[activeTab] ?? OVERVIEW_IDLE_PRELOAD_TABS).filter((tab) => tab !== activeTab),
+        canViewObservability,
+    );
     let cancelled = false;
 
     const run = () => {
@@ -106,7 +146,7 @@ export function scheduleWorkspaceTabPreload(activeTab: WorkspaceTab) {
         tabs.forEach(preloadWorkspaceTab);
     };
 
-    if ("requestIdleCallback" in window) {
+    if (typeof window.requestIdleCallback === "function") {
         const idleId = (window as any).requestIdleCallback(run, { timeout: 1800 });
         return () => {
             cancelled = true;
@@ -147,13 +187,18 @@ export function WorkspaceTabFallback() {
  * implementation details and to make future feature flags, access control or
  * chunk-level preloading changes isolated to the workspace feature boundary.
  */
-export function renderWorkspaceTab(tab: WorkspaceTab, workspaceProps: Record<string, any>) {
+export function renderWorkspaceTab(tab: WorkspaceTab, workspaceProps: Record<string, any> & { isDev: boolean }) {
+    if (tab === "observability" && workspaceProps.canViewObservability !== true) return null;
     // Keep tab-specific prop mapping here instead of leaking it into `index.tsx`.
-    // Dossier and Quotation require narrower contracts than the generic tabs,
-    // while the remaining tabs can safely receive the full workspace prop bag.
+    // Dossier richiede un contratto piu' stretto del resto del workspace,
+    // mentre gli altri tab possono ricevere in sicurezza il prop bag completo.
+    const { isDev: _isDev, ...tabProps } = workspaceProps;
     let tabContent: React.ReactNode = null;
 
     if (tab === "overview") tabContent = <OverviewTab {...workspaceProps} />;
+    if (tab === "timeline") tabContent = <TimelineTab {...tabProps} />;
+    if (tab === "participation") tabContent = <ParticipationTab {...tabProps} />;
+    if (tab === "adminDossier") tabContent = <AdminDossierTab {...workspaceProps} />;
     if (tab === "documents") tabContent = <DocumentsTab {...workspaceProps} />;
     if (tab === "dossier") {
         tabContent = (
@@ -162,9 +207,7 @@ export function renderWorkspaceTab(tab: WorkspaceTab, workspaceProps: Record<str
                 latestAgentRun={workspaceProps.latestAgentRun}
                 summary={workspaceProps.dossierSummary}
                 report={workspaceProps.dossierReport}
-                quality={workspaceProps.dossierQuality}
                 onLoadReport={workspaceProps.onLoadDossierReport}
-                onLoadQuality={workspaceProps.onLoadDossierQuality}
                 loading={workspaceProps.loading}
                 criticalities={workspaceProps.criticalities}
                 actions={workspaceProps.actions}
@@ -172,13 +215,18 @@ export function renderWorkspaceTab(tab: WorkspaceTab, workspaceProps: Record<str
             />
         );
     }
-    if (tab === "products") tabContent = <ProductsTab {...workspaceProps} />;
-    if (tab === "chat") tabContent = <ChatTab {...workspaceProps} />;
+    if (tab === "products") {
+        tabContent = (
+            <ProductsTab
+                {...workspaceProps}
+                tenderId={workspaceProps.selectedTender?._id ?? null}
+                readOnly={Boolean(workspaceProps.productsReadOnly)}
+            />
+        );
+    }
     if (tab === "observability") tabContent = <ObservabilityTab {...workspaceProps} />;
-    if (tab === "quotation") tabContent = <QuotationTab selectedTender={workspaceProps.selectedTender} />;
-
     return (
-        <WorkspaceTabErrorBoundary tab={tab}>
+        <WorkspaceTabErrorBoundary isDev={workspaceProps.isDev} tab={tab}>
             <React.Suspense fallback={<WorkspaceTabFallback />}>{tabContent}</React.Suspense>
         </WorkspaceTabErrorBoundary>
     );

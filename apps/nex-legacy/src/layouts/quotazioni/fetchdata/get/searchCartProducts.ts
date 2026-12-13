@@ -1,22 +1,24 @@
 import { enqueueSnackbar } from "components/MessageBox";
 import { FetchData } from "examples/Fetch";
 import { SearchResponse } from "layouts/quotazioni/types/qts_product";
-import { ChangeLoadStatusArgs } from "layouts/quotazioni/types/quotations";
+import { ChangeLoadStatusArgs, QuotationVisibilityMode } from "layouts/quotazioni/types/quotations";
 
 type GetCustomersDataAPIProps = {
     abortController: AbortController;
     quotationId: string;
     query: string;
+    scopeMode?: QuotationVisibilityMode;
     ChangeLoadStatus: ({ from, bool }: ChangeLoadStatusArgs) => void;
 }
 export async function SearchCartProductsAPI({
-    abortController, ChangeLoadStatus, query, quotationId
+    abortController, ChangeLoadStatus, query, quotationId, scopeMode = "OPERATIONAL"
 }: GetCustomersDataAPIProps): Promise<SearchResponse | undefined> {
     try {
         ChangeLoadStatus({ from: "get_cart_products", bool: true });
 
         const base = import.meta.env.VITE_API_ORDER ?? "";
         const url = new URL(`${base}quotations/${quotationId}/search?${query}`);
+        url.searchParams.set("scopeMode", scopeMode);
 
         const res = await FetchData(
             url.toString(),

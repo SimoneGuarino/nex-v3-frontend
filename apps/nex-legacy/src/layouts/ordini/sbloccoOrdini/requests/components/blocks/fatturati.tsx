@@ -1,12 +1,12 @@
 import React from 'react';
-import { Card, Divider, Grid, Grow, Stack, Typography } from '@mui/material';
+import { Card, Divider, Grid, Grow, Paper, Stack, Typography } from '@mui/material';
 import { NumberToEuro } from 'utils/numberToEuro';
 import { Tag } from 'components/Tag/Tag';
 import theme from 'assets/theme';
 import { icon_TrendingDown, icon_TrendingUp } from 'config/icons';
+import { useMaterialUIController } from 'context/index';
 import { MainTheme } from 'assets/settingsTheme';
 import MDTypography from 'components/MDTypography';
-import { useNexTheme } from '@nex/theme-system';
 
 
 
@@ -18,8 +18,8 @@ interface BlocksProps {
     insoluti: number;
 }
 const Blocks: React.FC<BlocksProps> = ({ year, percent, insoluti, amount, companyActived }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
 

@@ -32,11 +32,11 @@ import { IoPricetagsOutline, IoMailOutline, IoSettingsOutline } from "react-icon
 import { BsBoxSeam, BsPiggyBank, BsPeople } from "react-icons/bs";
 import { CiViewTable, CiDatabase, CiCircleList } from "react-icons/ci";
 import { TbReceiptEuro, TbTruckReturn } from "react-icons/tb";
-import { FiPrinter, FiSave, FiPhone } from "react-icons/fi";
+import { FiPrinter, FiSave, FiPhone, FiClipboard } from "react-icons/fi";
 import { GrDocumentConfig } from "react-icons/gr";
 import { FaLink, FaRegFilePdf } from "react-icons/fa6";
 import { SlDocs } from "react-icons/sl";
-import { VscGraph } from "react-icons/vsc";
+import { VscGraph, VscTag } from "react-icons/vsc";
 import { FaCloudDownloadAlt, FaWarehouse } from "react-icons/fa";
 import { LiaFileInvoiceDollarSolid } from "react-icons/lia";
 import { HiOutlineDocumentText } from "react-icons/hi2";
@@ -88,11 +88,13 @@ const ICONS_BY_KEY: Record<string, NavigationIconComponent> = {
     "fi:FiPrinter": FiPrinter,
     "fi:FiSave": FiSave,
     "fi:FiPhone": FiPhone,
+    "fi:FiClipboard": FiClipboard,
     "gr:GrDocumentConfig": GrDocumentConfig,
     "fa6:FaLink": FaLink,
     "fa6:FaRegFilePdf": FaRegFilePdf,
     "sl:SlDocs": SlDocs,
     "vsc:VscGraph": VscGraph,
+    "vsc:VscTag": VscTag,
     "fa:FaCloudDownloadAlt": FaCloudDownloadAlt,
     "fa:FaWarehouse": FaWarehouse,
     "lia:LiaFileInvoiceDollarSolid": LiaFileInvoiceDollarSolid,

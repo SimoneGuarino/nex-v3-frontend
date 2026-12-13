@@ -1,9 +1,8 @@
 import { FetchData } from "examples/Fetch";
 import type { MutableRefObject } from "react";
 import type { UserState } from "types/UserContext";
-import type { CartProductDTO, ContropropostaDTO } from "../../types/qts_product";
+import type { CartProductDTO, ContropropostaDTO, ProductEventDTO } from "../../types/qts_product";
 import { CreateTextRequestPayload, UpdateQtsProductBodyFE } from "../../hook/useDetailsQuotation";
-import { Cap, CAPS } from "authz/caps";
 
 // ——————————————————————————————————————————————————————————
 // TYPES
@@ -12,14 +11,10 @@ type AbortLike = MutableRefObject<AbortController | null> | AbortController;
 
 export interface AddProductsProps {
     abortController: AbortLike;
+    user?: UserState | null;
     quotationId: string;
     product_id?: string;
     item?: CartProductDTO; // verrà inviato come array puro nel body
-    /**
-     * Capability resolver provided by useAuthz().
-     * Keep this fetch helper hook-free and let the caller inject the current AuthZ runtime.
-     */
-    hasCap: (cap: Cap | string) => boolean;
     HandleComplete: (payload: AddProductsResponse) => void;
     HandleError: (errorMessage: string) => void;
     ChangeLoadStatus?: (args: { from: string; bool: boolean }) => void;
@@ -28,6 +23,12 @@ export interface AddProductsProps {
 export interface AddProductsResponse {
     msg: string;
     _id?: string;
+};
+
+export interface DeleteTextRequestResponse {
+    msg?: string;
+    _id?: string;
+    deletedLinks?: number;
 };
 
 export interface PriceQuotePayload {
@@ -40,19 +41,30 @@ export interface PriceQuotePayload {
 
 export interface SubstitutionQuotePayload extends ContropropostaDTO { }
 
+export type UpdateQtsProductStateResponse = {
+    updatedAt?: string;
+    quotationState?: string | null;
+    autoCompleted?: boolean;
+    quotationValue?: number | null;
+    event?: ProductEventDTO;
+    acceptedCounterproposalIds?: string[];
+};
+
+export type UpdateQtsProductStateError = {
+    status?: number;
+    code?: string;
+    message: string;
+    raw?: unknown;
+};
+
 type UpdateQtsProductStateAPIParams = {
     abortController: AbortController;
     user: any;                    // stesso tipo che passi a AddProductsToCartAPI (userState)
     quotationId: string;
     idDoc: string;
     body: UpdateQtsProductBodyFE;
-    HandleComplete?: (payload?: {
-        updatedAt?: string;
-        quotationState?: string | null;
-        autoCompleted?: boolean;
-        quotationValue?: number | null;
-    }) => void | Promise<void>;
-    HandleError?: (msg: string) => void;
+    HandleComplete?: (payload?: UpdateQtsProductStateResponse) => void | Promise<void>;
+    HandleError?: (error: UpdateQtsProductStateError | string) => void;
 };
 
 type ReassignQtsProductBuyerAPIParams = {
@@ -70,6 +82,21 @@ type CreateTextRequestAPIParams = {
     quotationId: string;
     payload: CreateTextRequestPayload;
 };
+
+type UpdateTextRequestAPIParams = {
+    abortController: AbortController;
+    quotationId: string;
+    idDoc: string;
+    // Il PATCH accetta anche il solo buyer, senza obbligare a reinviare descrizione e note.
+    payload: Partial<CreateTextRequestPayload>;
+};
+
+type DeleteTextRequestAPIParams = {
+    abortController: AbortController;
+    quotationId: string;
+    idDoc: string;
+};
+
 
 export type UpsertCommercialAlternativeSuggestionPayload = {
     product_id: string;
@@ -115,16 +142,28 @@ type DeleteCommercialAlternativeSuggestionAPIParams = {
 // ——————————————————————————————————————————————————————————
 // UTILS
 // ——————————————————————————————————————————————————————————
-const canDoOperation = (hasCap: AddProductsProps["hasCap"]): boolean => {
-    /**
-     * Creation is a commercial/agent action.
-     * Admin mode is intentionally accepted for operational back-office creation flows.
-     * Buyer mode alone must not pass this client-side guard.
-     */
-    return (
-        hasCap(CAPS.QUOTAZIONI_AGENT_MODE) ||
-        hasCap(CAPS.QUOTAZIONI_ADMIN_MODE)
-    );
+const norm = (s?: string) =>
+    String(s ?? "")
+        .normalize("NFD")
+        // @ts-ignore unicode property escapes
+        .replace(/\p{Diacritic}/gu, "")
+        .trim()
+        .toLowerCase();
+
+const AGENT_ROLE_NAMES = new Set(["commerciale", "agente", "agent"].map(norm));
+
+const isAgent = (user?: UserState | null): boolean => {
+    const details: any = user?.details ?? {};
+    if (AGENT_ROLE_NAMES.has(norm(details?.ruolo))) return true;
+
+    const mr = details?.multiRuolo;
+    if (Array.isArray(mr)) {
+        for (const entry of mr) {
+            if (typeof entry === "string" && AGENT_ROLE_NAMES.has(norm(entry))) return true;
+            if (entry && typeof entry === "object" && AGENT_ROLE_NAMES.has(norm(entry.ruolo))) return true;
+        }
+    }
+    return false;
 };
 
 const isObjectId = (v: unknown): v is string =>
@@ -133,6 +172,12 @@ const isObjectId = (v: unknown): v is string =>
 const isPositiveInteger = (n: unknown): n is number =>
     typeof n === "number" && Number.isFinite(n) && Math.floor(n) === n && n > 0;
 
+const getBackendMessage = (payload: any, fallback: string) => {
+    if (typeof payload?.message === "string" && payload.message.trim()) return payload.message;
+    if (typeof payload?.msg === "string" && payload.msg.trim()) return payload.msg;
+    return fallback;
+};
+
 
 // ——————————————————————————————————————————————————————————
 // API FUNCTIONS
@@ -140,6 +185,7 @@ const isPositiveInteger = (n: unknown): n is number =>
 /**
  * Aggiunge prodotti al carrello di una quotazione o modifica quelli esistenti in caso di QuoteProductKind "TEXT_REQUEST"
  * @param abortController Controller per abortire la richiesta
+ * @param user Stato utente corrente
  * @param quotationId Id della quotazione
  * @param item Dati del prodotto da aggiungere
  * @param HandleComplete Callback eseguita al completamento con successo
@@ -149,12 +195,12 @@ const isPositiveInteger = (n: unknown): n is number =>
  */
 export async function AddProductsToCartAPI({
     abortController,
+    user,
     quotationId,
     item,
     HandleComplete,
     HandleError,
     ChangeLoadStatus,
-    hasCap,
 }: AddProductsProps): Promise<void> {
     const FROM = "addProductsData";
 
@@ -162,10 +208,9 @@ export async function AddProductsToCartAPI({
         ChangeLoadStatus?.({ from: FROM, bool: true });
         const errors: string[] = [];
 
-        // Capability guard: role/multiRuolo are deprecated.
-        // The backend still remains the source of truth; this prevents invalid UI submissions early.
-        if (!canDoOperation(hasCap)) {
-            HandleError("permesso negato: l’utente non ha la capability per creare quotazioni.");
+        // ruolo
+        if (!isAgent(user)) {
+            HandleError("permesso negato: l’utente non ha il ruolo agente (Commerciale).");
             return;
         };
 
@@ -221,6 +266,7 @@ export async function AddProductsToCartAPI({
 /**
  * Elimina un prodotto dal carrello di una quotazione
  * @param abortController Controller per abortire la richiesta
+ * @param user Stato utente corrente
  * @param quotationId Id della quotazione
  * @param product_id Id del prodotto da eliminare
  * @param HandleComplete Callback eseguita al completamento con successo
@@ -230,9 +276,9 @@ export async function AddProductsToCartAPI({
  */
 export async function DeleteProductsToCartAPI({
     abortController,
+    user,
     quotationId,
     product_id,
-    hasCap,
     HandleComplete,
     HandleError,
     ChangeLoadStatus,
@@ -243,13 +289,11 @@ export async function DeleteProductsToCartAPI({
         ChangeLoadStatus?.({ from: FROM, bool: true });
         const errors: string[] = [];
 
-        // Capability guard: role/multiRuolo are deprecated.
-        // The backend still remains the source of truth; this prevents invalid UI submissions early.
-        if (!canDoOperation(hasCap)) {
-            HandleError("permesso negato: l’utente non ha la capability per creare quotazioni.");
+        // ruolo
+        if (!isAgent(user)) {
+            HandleError("permesso negato: l’utente non ha il ruolo agente (Commerciale).");
             return;
         };
-
 
         // id quotazione
         if (!isObjectId(quotationId)) {
@@ -297,6 +341,7 @@ export async function DeleteProductsToCartAPI({
 /**
  * Aggiorna lo stato di quotazione di un prodotto nel carrello
  * @param abortController Controller per abortire la richiesta
+ * @param user Stato utente corrente
  * @param quotationId Id della quotazione
  * @param productId Id del prodotto da modificare
  * @param body Corpo della richiesta contenente il nuovo stato e opzionali dati di quotazione o controproposta
@@ -306,6 +351,7 @@ export async function DeleteProductsToCartAPI({
  */
 export const ReassignQtsProductBuyerAPI = async ({
     abortController,
+    user,
     quotationId,
     idDoc,
     newBuyerCode,
@@ -348,6 +394,11 @@ export const ReassignQtsProductBuyerAPI = async ({
     }
 };
 
+/**
+ * Aggiorna lo stato di quotazione di un prodotto nel carrello
+ * @param param0 Parametri necessari per aggiornare lo stato del prodotto
+ * @returns void
+ */
 export const UpdateQtsProductStateAPI = async ({
     abortController,
     user,
@@ -379,25 +430,25 @@ export const UpdateQtsProductStateAPI = async ({
         );
 
         if (!res.ok) {
-            let msg = "Impossibile aggiornare lo stato della quotazione per questo prodotto.";
+            let payload: any;
             try {
-                const json = await res.json();
-                if (json?.msg) msg = json.msg;
+                payload = await res.json();
             } catch {
-                // ignore parse error
+                payload = undefined;
             }
-            HandleError?.(msg);
+            HandleError?.({
+                status: res.status,
+                code: typeof payload?.code === "string" ? payload.code : undefined,
+                message: getBackendMessage(
+                    payload,
+                    res.statusText?.trim() || "Impossibile aggiornare lo stato della quotazione per questo prodotto.",
+                ),
+                raw: payload,
+            });
             return;
         };
 
-        let json:
-            | {
-                updatedAt?: string;
-                quotationState?: string | null;
-                autoCompleted?: boolean;
-                quotationValue?: number | null;
-            }
-            | undefined;
+        let json: UpdateQtsProductStateResponse | undefined;
 
         try {
             json = await res.json();
@@ -415,7 +466,11 @@ export const UpdateQtsProductStateAPI = async ({
     };
 };
 
-
+/**
+ * Crea una controproposta commerciale per un prodotto nel carrello di una quotazione
+ * @param param0 Parametri necessari per creare la controproposta commerciale
+ * @returns void
+ */
 export const CreateCommercialAlternativeSuggestionAPI = async ({
     abortController,
     user,
@@ -539,4 +594,37 @@ export const CreateTextRequestAPI = async ({
         payload,
         abortController
     );
-}
+};
+
+export const UpdateTextRequestAPI = async ({
+    abortController,
+    quotationId,
+    idDoc,
+    payload,
+}: UpdateTextRequestAPIParams): Promise<{ _id: string } | null> => {
+    const base = import.meta.env.VITE_API_ORDER ?? "";
+    const url = new URL(`${base}quotations/${quotationId}/text-request/${idDoc}`);
+
+    return await FetchData<AddProductsResponse>(
+        url.toString(),
+        "PATCH",
+        payload,
+        abortController
+    );
+};
+
+export const DeleteTextRequestAPI = async ({
+    abortController,
+    quotationId,
+    idDoc,
+}: DeleteTextRequestAPIParams): Promise<DeleteTextRequestResponse | null> => {
+    const base = import.meta.env.VITE_API_ORDER ?? "";
+    const url = new URL(`${base}quotations/${quotationId}/text-request/${idDoc}`);
+
+    return await FetchData<DeleteTextRequestResponse>(
+        url.toString(),
+        "DELETE",
+        null,
+        abortController
+    );
+};

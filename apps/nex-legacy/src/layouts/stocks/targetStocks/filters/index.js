@@ -11,16 +11,15 @@ import { format } from 'date-fns';
 import { icon_close, icon_search } from 'config/icons';
 import LoadingButton from '@mui/lab/LoadingButton';
 import { MainTheme } from 'assets/settingsTheme';
-import { useNexTheme } from '@nex/theme-system';
-
+import { useMaterialUIController } from 'context/index';
 
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } };
 
 
 export function FiltersStock({ filterStatus, setFilterStatus, filtersData, DataRetrive, userContext,
 userChoose, setUserChoose, CheckAdminDev, categorySelected, setCategorySelected, tableLoad }) {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const handleFilterChange = React.useCallback((type, from, e) => {

@@ -2,11 +2,11 @@ import { Divider } from '@mui/material';
 import { icon_chrono, icon_delete, icon_expandMore, icon_verified } from '../../../config/icons';
 import React from 'react';
 import MinLoader from '../../../minLoader';
+import { useMaterialUIController } from 'context/index';
 import theme from 'assets/theme';
-import { FDIconButton } from "@nex/fd-ui";
+import { FDIconButton } from '@nex/fd-ui';
 import { FDBox } from '@nex/fd-ui';
 import { useTour } from "tour/TourProvider";
-import { useNexTheme } from '@nex/theme-system';
 
 
 interface ChronoProps {
@@ -49,8 +49,10 @@ const FindMeasureIndex = (name: string) => {
 }
 
 const ChronoBlock: React.FC<ChronoBlockFuncProps> = ({ DeleteRow, item, key_prop, ci }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const {
+        darkMode,
+    } = controller;
 
 
     return (

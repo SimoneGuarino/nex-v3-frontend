@@ -1,7 +1,6 @@
-import React, { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-import { getChatSocket } from '@nex/realtime-core';
-const chatSocket = getChatSocket();
+﻿import React, { useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { getChatSocket } from "@nex/realtime-core";
 // external libraries
 import { Tooltip } from 'react-tooltip';
 // components
@@ -9,14 +8,13 @@ import TopBar from './components/TopBar';
 import EmptyState from './components/EmptyState';
 import { useDocuments } from './hooks/useDocuments';
 import DashboardLayout from 'examples/LayoutContainers/DashboardLayout';
-
-import { ContextMenu, type FilterChip, FDSharePanel, type ShareDoc, type ShareTarget } from '@nex/fd-ui';
-
+import { ContextMenu } from '@nex/fd-ui';
 import DocumentsVirtualView from './components/DocumentsVirtualView';
 import DocumentCard from './components/DocumentCard';
 import DocumentRow from './components/DocumentRow';
 import DocumentsSearch from './components/DocumentsSearch';
 import FiltersPanelInMenu from './components/Filters';
+import { type FilterChip } from '@nex/fd-ui';
 import LoadingState from './components/LoadingState';
 // icons
 import { MdCheck, MdArrowUpward, MdArrowDownward, MdViewComfy, MdViewCompact, MdGridView, MdViewList, MdPictureAsPdf, MdDownload, MdShare, MdLink, MdOutlineEmail } from 'react-icons/md';
@@ -25,18 +23,19 @@ import { buildPdfUrl } from './lib/openPdf';
 import { downloadPdfSingleAPI } from './lib/downloadDocuments';
 import { downloadPdfBatch } from 'examples/Fetch/FetchFilePDF';
 import { DocumentItemMapped, ScopeTab } from './types';
+import { FDSharePanel, type ShareDoc, type ShareTarget } from '@nex/fd-ui';
 import { useUserContext } from 'context/UserContext';
 import { SearchUsersAPI } from 'examples/Navbars/components/chat/fetchData/search';
 import { useGeneralDataContext } from 'context/GeneralDataContext';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { ShareEmailAPI } from './fetchData/shareEmail';
 import { LuView } from "react-icons/lu";
-import defaultAvatar from "assets/images/blank-profile-picture-973460_960_720.webp";
 
 //tour
 import { useSectionTour } from 'tour/useSectionTour';
 import { Role } from 'tour/types';
-import { FDBox, FDButton } from '@nex/fd-ui';
+import { FDBox } from '@nex/fd-ui';
+import { FDButton } from '@nex/fd-ui';
 
 const MdCheckIcon = MdCheck as React.FC<{ size?: number; className?: string }>;
 const MdArrowUpwardIcon = MdArrowUpward as React.FC<{ size?: number; className?: string }>;
@@ -55,6 +54,7 @@ const MdShareIcon = MdShare as React.FC<{ size?: number; className?: string }>
 
 const DocumentsPage: React.FC = () => {
     const location = useLocation();
+    const navigate = useNavigate();
     const {
         items,
         counts,
@@ -114,26 +114,73 @@ const DocumentsPage: React.FC = () => {
     const [pdfDoc, setPdfDoc] = React.useState<{ id: string; name: string; company: "FOCELDA" | "IOT" } | null>(null);
     const [shareActive, setShareActive] = React.useState(true);
 
-    // Traccia se il filtro cc è stato impostato da URL per eseguire automaticamente la ricerca
+    // Indica che il filtro cliente è stato inizializzato da URL e va lanciata una ricerca iniziale.
     const isInitializedFromUrl = React.useRef(false);
+    // True solo se la pagina è stata aperta tramite deep-link con `?cc=...`.
+    const hasExternalCcInUrl = React.useRef(false);
+    /**
+     * Guardia one-shot:
+     * il valore `cc` dalla query string va applicato una sola volta all'ingresso.
+     * Evita che aggiornamenti successivi della URL reimpostino il filtro cliente
+     * dopo reset/rimozione manuale.
+     */
+    const hasAppliedUrlCcOnce = React.useRef(false);
 
-    // Leggi il parametro 'cc' dall'URL query string al mount
+    // Inizializzazione filtro cliente da query string (`?cc=`), solo al primo ingresso.
     useEffect(() => {
+        if (hasAppliedUrlCcOnce.current) return;
+        hasAppliedUrlCcOnce.current = true;
+
         const params = new URLSearchParams(location.search);
-        const ccFromUrl = params.get('cc');
-        if (ccFromUrl && !filterCc) {
+        const ccFromUrl = String(params.get("cc") ?? "").trim();
+
+        if (ccFromUrl) {
+            hasExternalCcInUrl.current = true;
             setFilterCc(ccFromUrl);
             isInitializedFromUrl.current = true;
         }
-    }, [location.search, filterCc]);
+    }, [location.search, setFilterCc]);
 
-    // Esegui automaticamente la ricerca quando filterCc viene impostato da URL
+    // Dopo init da URL, esegui una sola ricerca automatica.
     useEffect(() => {
         if (isInitializedFromUrl.current && filterCc) {
             search();
             isInitializedFromUrl.current = false;
         }
     }, [filterCc, search]);
+
+    /**
+     * Sync URL <-> filtro cliente SOLO nel flusso deep-link:
+     * - uso normale della pagina: non scriviamo `cc` in URL (comportamento storico);
+     * - ingresso con `?cc=...`: manteniamo `cc` coerente finché il filtro è attivo;
+     * - reset/rimozione cliente: eliminiamo `cc` dalla URL e disattiviamo il sync.
+     */
+    useEffect(() => {
+        if (!hasExternalCcInUrl.current) return;
+
+        const params = new URLSearchParams(location.search);
+        const urlCc = String(params.get("cc") ?? "").trim();
+        const nextCc = String(filterCc ?? "").trim();
+
+        if (nextCc) {
+            if (urlCc === nextCc) return;
+            params.set("cc", nextCc);
+        } else {
+            if (!urlCc) return;
+            params.delete("cc");
+            // Torna al comportamento standard: nessun sync URL automatico durante l'uso normale.
+            hasExternalCcInUrl.current = false;
+        }
+
+        const nextSearch = params.toString();
+        navigate(
+            {
+                pathname: location.pathname,
+                search: nextSearch ? `?${nextSearch}` : "",
+            },
+            { replace: true }
+        );
+    }, [filterCc, location.pathname, location.search, navigate]);
 
     //tour-system
     type CloseReason = "clickAway" | "escapeKeyDown" | "backdropClick" | "itemClick";
@@ -323,7 +370,7 @@ const DocumentsPage: React.FC = () => {
     /** Settings del card (menu dei 3 pallini) per ogni documento. */
     const settingsDocumentCardContextMenu = React.useMemo(() => {
         const it = singleSelected[0];
-        if(!it) return [];
+        if (!it) return [];
         return [
             { title: "Download", icon: <MdDownloadIcon />, onClick: () => downloadFiles([it]) },
             { title: "Visualizza", icon: <MdViewWeekIcon />, onClick: () => openPdfFor(it) },
@@ -362,8 +409,8 @@ const DocumentsPage: React.FC = () => {
     const loadMore = React.useCallback(() => {
         if (scope !== 'all') return;
         if (filterDocId) return;
-        search(true);
-    }, [inpagination, scope, filterDocId, search]);
+        return search(true);
+    }, [scope, filterDocId, search]);
 
     function openPdfFor(it: any) {
         if (!it) return;
@@ -710,7 +757,7 @@ const DocumentsPage: React.FC = () => {
             };
 
             await new Promise<void>((resolve) => {
-                chatSocket.emit("privateMessage", payload, () => resolve());
+                getChatSocket().emit("privateMessage", payload, () => resolve());
             });
         }
 
@@ -967,7 +1014,9 @@ const DocumentsPage: React.FC = () => {
                                     )}
                                     scope={scope}
                                     onEndReached={loadMore}
-                                    endReachedDisabled={!inpagination?.hasMore || inpagination?.loadingMore}
+                                    endReachedDisabled={!inpagination?.hasMore || loadingMore}
+                                    // Passiamo il valore originale della paginazione: `undefined` finché non arriva la risposta, poi `true` o `false`.
+                                    hasMore={inpagination?.hasMore}
                                     loadingMore={loadingMore}
                                 />
                             </div>
@@ -1034,6 +1083,7 @@ const DocumentsPage: React.FC = () => {
 
             <FDSharePanel
                 open={shareOpen || shareEmailOpen}
+                args={{ API_USERS: import.meta.env.VITE_API_USERS }}
                 onClose={(_e?: any, reason?: CloseReason) => {
                     if (shouldIgnoreClose(reason)) return;
                     setShareOpen(false);
@@ -1052,10 +1102,6 @@ const DocumentsPage: React.FC = () => {
                 onShare={shareOpen ? onShare : onShareByEmail}
                 title={`Condividi documenti ${shareOpen ? "in chat" : "via email"}`}
                 isActive={!tour.isOpen || shareActive}
-                defaultAvatar={defaultAvatar}
-                args={{
-                    API_USERS: import.meta.env.VITE_API_USERS,
-                }}
             />
         </DashboardLayout>
     );

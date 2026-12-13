@@ -1,3 +1,4 @@
+// src/components/Virtualized/table/index.tsx
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 
 import './ScrollSync.css';
@@ -82,8 +83,12 @@ function variantClasses(variant: variantBody, rowIndex: number, isSelected?: boo
 
         case "default":
             return clsx(
-                rowIndex % 2 === 0 ? 'bg-gray-100 dark:bg-neutral-800/30' : '',
-                "text-neutral-900 dark:text-neutral-100"
+                isSelected
+                    ? "bg-sky-100/80 dark:bg-sky-950/35"
+                    : rowIndex % 2 === 0
+                        ? 'bg-gray-100 dark:bg-neutral-800/30'
+                        : '',
+                "transition-colors text-neutral-900 dark:text-neutral-100"
             );
     }
 }
@@ -122,13 +127,28 @@ const RenderLeftSideCellMemo: React.FC<RenderLeftSideCellMemoProps> = ({
     const elm = data[rowIndex];
     const MIN = minColWidth ?? 100;
     const isSelected = bodySettings?.isSelected ? bodySettings.isSelected(elm) : false;
-    const onSelect = bodySettings?.onSelect ? bodySettings.onSelect : () => { };
+    const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+        bodySettings?.onSelect?.(elm, e.ctrlKey || e.metaKey);
+    };
 
-    const handleClick = useCallback((e: React.MouseEvent) => onSelect(elm, e.ctrlKey || e.metaKey), [onSelect]);
+    const handleDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+        const onDoubleClick = bodySettings?.onDoubleClick;
+        if (!onDoubleClick) return;
 
-    return <div key={rowIndex} onClick={handleClick} className={clsx(
+        const target = e.target;
+        if (target instanceof Element) {
+            const interactiveAncestor = target.closest("button, a, input, select, textarea, [role='button']");
+            if (interactiveAncestor && e.currentTarget.contains(interactiveAncestor)) {
+                return;
+            }
+        }
+
+        onDoubleClick(elm, e);
+    };
+
+    return <div key={rowIndex} onClick={handleClick} onDoubleClick={bodySettings?.onDoubleClick ? handleDoubleClick : undefined} className={clsx(
         bodySettings?.className?.main_container,
-        bodySettings?.onSelect ? 'cursor-pointer select-none' : '',
+        bodySettings?.onSelect || bodySettings?.onDoubleClick ? 'cursor-pointer select-none' : '',
         variantClasses(bodySettings?.variant || 'default', rowIndex, isSelected),
         'flex'
     )}>
@@ -236,6 +256,7 @@ interface VirtualizedTableProps {
      */
     headerSettings?: HeaderSettings;
     bodySettings?: BodySettings;
+    lockInteractions?: boolean
 };
 
 /**
@@ -263,6 +284,7 @@ export const TableVirtualized: React.FC<VirtualizedTableProps> = ({
     lastDateDist,
     minColWidth = 100,
     textCenter = false,
+    lockInteractions
 }) => {
     const palette = MainTheme().palette;
     const [internalColumns, setInternalColumns] = useState<any[]>(
@@ -559,7 +581,7 @@ export const TableVirtualized: React.FC<VirtualizedTableProps> = ({
             )}
             rangeChanged={handleRangeChanged}
         />
-    }, [data, columns, height, state.height, visibleColumns, copyData, formatData, addZeroes, tableType, blockCondition, whereToFindData, setData, lastDateDist, minColWidth, bodySettings, textCenter]); // deps complete
+    }, [data, columns, height, state.height, visibleColumns, copyData, formatData, addZeroes, tableType, blockCondition, whereToFindData, setData, lastDateDist, minColWidth, bodySettings, textCenter, headerSettings]); // deps complete
 
     return (<Card sx={{ height: '100%' }} className={className}>
         {!loadStatus ?
@@ -602,6 +624,7 @@ export const TableVirtualized: React.FC<VirtualizedTableProps> = ({
             data={data}
             footerSettings={footerSettings}
             infiniteScroll={infiniteScroll}
+            lockInteractions={lockInteractions}
         />}
 
         <Tooltip key={loadStatus ? 'loading' : 'loaded'} id="general-vi-table-virtualized-tooltip" place="bottom" className='!absolute' style={{

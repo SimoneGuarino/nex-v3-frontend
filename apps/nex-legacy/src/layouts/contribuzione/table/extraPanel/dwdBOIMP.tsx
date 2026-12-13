@@ -6,7 +6,7 @@ import MinLoader from '../../../../minLoader';
 import MDTypography from 'components/MDTypography';
 import { MainTheme } from 'assets/settingsTheme';
 import MDButton from 'components/MDButton';
-import { useNexTheme } from '@nex/theme-system';
+import { useMaterialUIController } from 'context/index';
 
 interface DwdBOIMPProps {
     children: React.ReactNode;
@@ -25,8 +25,8 @@ const InfoBox: React.FC = React.memo(() => {
 
 export const DwdBOIMP: React.FC<DwdBOIMPProps> = ({ ReqDwdBOIMP, BOIMPPanelVisibility, ChangeBOIMPPanleVisibility,
 onDownload, contribution_selected }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const [promo, setPromo] = React.useState<String>("");

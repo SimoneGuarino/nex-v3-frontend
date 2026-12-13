@@ -25,7 +25,7 @@ import { GetDate } from 'utils/index';
 
 
 interface ParamProps{
-    by: string | number;
+    by: string | null;
     cd: string; //codice articolo
     ls: string; //codice listino
     yy: {
@@ -46,7 +46,7 @@ export const ProductsLogs: React.FC<ProductsLogsProps> = () => {
     const [total, setTotal] = React.useState<number>(0);
     //statehook per i dati inseriti dall'utente.
     const [params, setParams] = React.useState<ParamProps>({
-        by: "",
+        by: null,
         cd: "", // numero dell'ordine
         ls: "",
         yy : {

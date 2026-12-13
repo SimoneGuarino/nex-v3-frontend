@@ -6,7 +6,7 @@ import { NumberToEuro } from 'utils/numberToEuro';
 import ProgressCharts from 'examples/Charts/ProgressCharts';
 import MDTypography from 'components/MDTypography';
 import { MainTheme } from 'assets/settingsTheme';
-import { useNexTheme } from '@nex/theme-system';
+import { useMaterialUIController } from 'context/index';
 
 
 interface FidoDetailsProps {
@@ -16,8 +16,8 @@ interface FidoDetailsProps {
     companyList: string[];
 };
 export const Fido: React.FC<FidoDetailsProps> = ({ totale, residuo, companyList, companyActived }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     return <Grow

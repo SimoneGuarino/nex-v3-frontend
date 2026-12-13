@@ -10,7 +10,6 @@ import { ContributionOnBar } from './components/contribution_comp';
 import { MainTheme } from 'assets/settingsTheme';
 import { Tag } from 'components/Tag/Tag';
 import { useMaterialUIController } from 'context/index';
-import { useNexTheme } from '@nex/theme-system';
 
 
 
@@ -56,8 +55,8 @@ const promoIndexToText = ['Misti (in Promo e Non)', 'in Promo', 'non in Promo']
 export const ExtraBar: React.FC<ExtraBarProps> = ({ totalOfData, ChangeAllCheckedState, selecteAllFilter,
 ChangeStatusTagP, warehouses_selected, sortFiltersIndex, sortFilterList, SwapSortData, promoFilterIndex, 
 PromoFilter, ChangeStatusContributionP, contribution_selected, contribution_company_selected, contributionsList}) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
 
     const palette = MainTheme().palette;
     const { info } = palette;

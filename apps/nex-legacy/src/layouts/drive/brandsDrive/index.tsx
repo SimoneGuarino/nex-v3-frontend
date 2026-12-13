@@ -20,12 +20,12 @@ import { DeleteAPI } from './fetchData/delete';
 import { CheckAdminPermissions } from 'utils/checkAdminPermissions';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { UploadAPI } from './fetchData/upload';
+import { useMaterialUIController } from 'context/index';
 import { MainTheme } from 'assets/settingsTheme';
 import { SendEmail } from 'components/SendEmail';
 import { SendMailAPI } from './fetchData/sendMail';
 import { useSectionTour } from 'tour/useSectionTour';
 import { Role } from 'tour/types';
-import { useNexTheme } from '@nex/theme-system';
 
 
 interface FolderProps {
@@ -46,7 +46,8 @@ interface FileFolderProps {
     nome: string,
     tipo: string,
     creato: Date,
-    dimensione: number
+    dimensione: number;
+    cartella: string;
 }
 
 //TP == 0 => delete
@@ -60,8 +61,8 @@ const Cloud: React.FC<{}> = () => {
         rolesToCheck: [0, 1, 6, 2],
     });
 
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     //tour
@@ -530,12 +531,12 @@ const Cloud: React.FC<{}> = () => {
         //bd => Body della mail.
         //files => string[]. Array di stringhe _id + estensione del file da inviare.
 
-        if (!folderSelected || !selectedFile || selectedFile.length == 0) {
+        /*if (!folderSelected || !selectedFile || (selectedFile && selectedFile.length == 0)) {
             return enqueueSnackbar("Seleziona una cartella e dei file per inviare un email con gli allegati selezionati.", {
                 title: 'Seleziona un File',
                 type: 'warning',
             });
-        };
+        };*/
 
         if (!emailRegex.test(sendToEmail)) {
             enqueueSnackbar("Perfavore inserisci un'email valida prima di inviare la mail.", {
@@ -556,7 +557,7 @@ const Cloud: React.FC<{}> = () => {
             return selectedFile.map((index: any) => {
                 const file = filesList[index];
                 const extension = getExtention(file.nome);
-                return `${file._id}.${extension}`;
+                return `${file.cartella}/${file._id}.${extension}`;
             });
         };
 
@@ -571,7 +572,7 @@ const Cloud: React.FC<{}> = () => {
                 tk: userContext.token,
                 em: sendToEmail,
                 bd: bodyEmail,
-                br: folderSelected.nome,
+                br: folderSelected?.nome ?? null,
                 files: attachments
             },
             setErr,

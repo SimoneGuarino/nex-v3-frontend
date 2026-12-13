@@ -1,13 +1,17 @@
 import React, { memo } from 'react';
+import { Tooltip } from 'react-tooltip'
 //@MUI Components
 import { Stack } from '@mui/material';
 
 //internal Components
 import MDTypography from "components/MDTypography";
+import CardMedia from '@mui/material/CardMedia';
 
+import ADJavatar from 'assets/icons/logo_ADJ_512x400px.svg';
+import Focavatar from 'assets/icons/logo-fc.svg'
+import { useMaterialUIController } from 'context/index';
 import { MainTheme } from 'assets/settingsTheme';
 import { icon_file, icon_folder } from 'config/icons';
-import { useNexTheme } from '@nex/theme-system';
 
 
 /**
@@ -23,8 +27,8 @@ import { useNexTheme } from '@nex/theme-system';
  */
 function ItemBoxStyled({ index, elm, selectedFile, SingleSelectionFile, folder, setFolder,
     FindFolderFiles, addFileToSelected }) {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const detailsData = [{

@@ -230,6 +230,7 @@ export interface CartDocumentDTO {
     textRequest: {
         titolo?: string | null;
         descrizione: string;
+        note?: string | null;
     };
     quantita: number;
     codice_buyer: string | null;
@@ -253,6 +254,12 @@ export interface CartDocumentDTO {
     };
     controproposte?: ContropropostaDTO[];
     alternativeSuggestions?: CommercialAlternativeSuggestionDTO[];
+    final_ok_link?: {
+        oc?: string | null;
+        fb?: string | null;
+        linked_at?: string | null;
+        linked_by?: string | null;
+    } | null;
     quotazione: QuotationeCart;
     updatedAt?: string | Date;
 };
@@ -297,3 +304,4 @@ export interface ProductDoc {
 
 export type TextRequestCartDTO = Omit<CartDocumentDTO, "dettagli_prodotto" | "quantita" | "product_id">;
 export type CartProductDTO = Omit<CartDocumentDTO, "textRequest">;
+export type QuotationCartRowDTO = CartProductDTO | TextRequestCartDTO;

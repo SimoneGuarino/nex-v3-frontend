@@ -1,10 +1,7 @@
-// src/layouts/clienti/components/BackordersDetailsPanel.tsx
 import React from "react";
 import { TableVirtualized } from "components/Virtualized/table";
 import { getData as getBackordersDetailsData } from "../fetchData/backorders/detailsData";
-import { FDBox } from "@nex/fd-ui";
-import { FDIconButton } from "@nex/fd-ui";
-import { IoCloseOutline } from "react-icons/io5";
+import { FDDialog } from "@nex/fd-ui";
 
 
 // ——————————————————————————————————————————————————————————
@@ -15,7 +12,7 @@ type BackordersDetailsPanelProps = {
     onClose: () => void; //chiusura modale
     userContext: { [key: string]: any }; //contesto utente (token/permessi)
     companySelected?: any; //params.common.companySelected
-    agentCode?: string | null; //params.common.agentCode
+    agentCodes?: string[]; //params.common.agentCodes
     customerCode?: string | null; //codice cliente selezionato
     customerLabel?: string | null; //ragione sociale (solo display)
 };
@@ -34,7 +31,7 @@ export const BackordersDetailsPanel: React.FC<BackordersDetailsPanelProps> = ({
     onClose,
     userContext,
     companySelected,
-    agentCode,
+    agentCodes,
     customerCode,
     customerLabel,
 }) => {
@@ -44,40 +41,16 @@ export const BackordersDetailsPanel: React.FC<BackordersDetailsPanelProps> = ({
     const offsetRef = React.useRef(0); //offset paging per infinite scroll
     const abortController = React.useRef<AbortController | null>(null); //abort fetch
 
-    const columns = React.useMemo(
-        () => [
-            { key: "TIPO", label: "Tipo", sort: true, sortType: "string", type: "string", width: 80, sx: { alignItems: "center" } },
-            { key: "CODICE_AGENTE", label: "Codice Agente", sort: true, sortType: "string", type: "string", width: 130, sx: { alignItems: "center" } },
-            { key: "CODICE_CLIENTE", label: "Codice Cliente", sort: true, sortType: "number", type: "string", width: 130, sx: { alignItems: "center" } },
-            { key: "RAGIONE_SOCIALE", label: "Ragione Sociale", sort: true, sortType: "string", type: "string", width: 200, sx: { alignItems: "center" } },
-            { key: "RAGIONE_SOCIALE_2", label: "Ragione Sociale 2", sort: true, sortType: "string", type: "string", width: 200, sx: { alignItems: "center" } },
-            { key: "PARTITA_IVA", label: "Partita IVA", sort: true, sortType: "number", type: "string", width: 160, sx: { alignItems: "center" } },
-            { key: "NUMERO_ORDINE", label: "Numero Ordine", sort: true, sortType: "number", type: "string", width: 160, sx: { alignItems: "center" } },
-            { key: "NUMERO_RIGA", label: "Numero Riga", sort: true, sortType: "number", width: 110, type: "string", sx: { alignItems: "center" } },
-            { key: "DATA_ORDINE", label: "Data Ordine", sort: false, type: "string", width: 120, sx: { alignItems: "center" } },
-            { key: "CODICE_MAGAZZINO", label: "Codice Magazzino", sort: true, sortType: "number", type: "string", width: 150, sx: { alignItems: "center" } },
-            { key: "CODICE_INTERNO", label: "Codice Interno", sortType: "number", sort: true, type: "string", width: 200, sx: { alignItems: "center" } },
-            { key: "CODICE_PRODUTTORE", label: "Codice Produttore", sort: true, type: "string", sortType: "number", width: 200, sx: { alignItems: "center" } },
-            { key: "DESCRIZIONE_PRODOTTO", label: "Descrizione", sort: false, type: "string", width: 250, sx: { alignItems: "center" } },
-            { key: "QUANTITA_ODINATA", label: "Quantità Ordinata", sort: false, type: "string", width: 100, sx: { alignItems: "center" } },
-            { key: "QUANTITA_EVASA", label: "Quantità Evasa", sort: false, type: "string", width: 100, sx: { alignItems: "center" } },
-            { key: "QUANTITA_RESIDUA", label: "Quantità Residua", sort: false, type: "string", width: 100, sx: { alignItems: "center" } },
-            { key: "QUANTITA_IN_CONSEGNA", label: "In Consegna", sort: false, type: "string", width: 100, sx: { alignItems: "center" } },
-            { key: "PREZZO", label: "Prezzo", sort: false, type: "eur", width: 100, sx: { alignItems: "center" } },
-        ],
-        []
-    );
-
     /**
-     * Costruisce il body per la rotta di dettaglio backorders (cmp + ccom + ccli).
+     * Costruisce il body per la rotta di dettaglio backorders (cmp + agentCodes + ccli).
      * @returns
      */
     const makeBody = React.useCallback(() => {
         const body: any = { cmp: companySelected };
-        if (agentCode) body.ccom = agentCode;
+        if (agentCodes?.length) body.agentCodes = agentCodes;
         if (customerCode) body.ccli = customerCode;
         return body;
-    }, [companySelected, agentCode, customerCode]);
+    }, [companySelected, agentCodes, customerCode]);
 
     /**
      * Fetch prima pagina (quando la modale si apre).
@@ -142,44 +115,29 @@ export const BackordersDetailsPanel: React.FC<BackordersDetailsPanelProps> = ({
     if (!open) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-            {/* overlay */}
-            <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-
-            {/* modal */}
-            <FDBox
-                radius="lg"
-                className="relative z-10 w-full max-w-6xl flex flex-col max-h-[90vh] "
+        <>
+            <FDDialog
+                open={open}
+                onClose={onClose}
+                hideActions
+                title={`Dettaglio backorders cliente ${customerCode ? `${customerCode}` : ""} ${customerLabel ? ` - ${customerLabel}` : ""}`}
+                size="full"
             >
-                <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-700">
-                    <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100">
-                        Dettaglio backorders cliente{" "}
-                        {customerCode ? `${customerCode}` : ""}
-                        {customerLabel ? ` - ${customerLabel}` : ""}
-                    </h2>
+                <TableVirtualized
+                    data={rows}
+                    setData={setRows}
+                    tableName="Backorder Details"
+                    textCenter
+                    results={total}
+                    loadStatus={loading}
+                    whereToFindData={false}
+                    footer
+                    infiniteScroll={{ func: infiniteScroll }}
+                    className="h-full"
+                />
+            </FDDialog>
 
-                    <FDIconButton
-                        icon={IoCloseOutline({})}
-                        variant="danger"
-                        onClick={onClose}
-                    />
-                </div>
+        </>
 
-                <div className="p-4 flex-1 min-h-[300px] overflow-y-auto">
-                    <TableVirtualized
-                        data={rows}
-                        setData={setRows}
-                        columns={columns}
-                        setColumns={() => { }}
-                        results={total}
-                        loadStatus={loading}
-                        whereToFindData={false}
-                        footer
-                        infiniteScroll={{ func: infiniteScroll }}
-                        className="h-full"
-                    />
-                </div>
-            </FDBox>
-        </div>
     );
 };

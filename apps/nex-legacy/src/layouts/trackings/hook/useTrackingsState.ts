@@ -26,6 +26,7 @@ import type {
 } from "layouts/trackings/types";
 
 import { CopyToClipboard } from "../../../utils/string/copy";
+import { TRACKINGS_DEFAULT_SORT, resolveTrackingSortChange } from "../utils/defaultSort";
 
 type UseTrackingsStateArgs = {
     userContext?: TrackingsUserContext | null;
@@ -83,10 +84,16 @@ export function useTrackingsState({
     const [dateRange, setDateRange] = useState<TrackingsDateRange>({});
 
     /** Stato sort corrente sincronizzato con l'header della tabella virtualizzata. */
-    const [serverSort, setServerSort] = useState<HeaderSortPayload>({
-        columnKey: "",
-        sortDirection: 0,
-    });
+    const [serverSort, setServerSort] = useState<HeaderSortPayload>(
+        () => ({ ...TRACKINGS_DEFAULT_SORT })
+    );
+
+    /** La ref evita di rendere la fetch di bootstrap dipendente dallo stato sort. */
+    const serverSortRef = useRef<HeaderSortPayload>({ ...TRACKINGS_DEFAULT_SORT });
+    const lastCommittedSortRef = useRef<HeaderSortPayload>({ ...TRACKINGS_DEFAULT_SORT });
+    /** Solo l'ultima generazione di richieste puo aggiornare righe, offset e loader. */
+    const requestGenerationRef = useRef(0);
+    const firstPageLoadingRef = useRef(false);
 
     /** Loader centralizzati del layout. */
     const [loadStatus, setLoadStatus] = useState<TrackingsLoadStatus>(
@@ -141,6 +148,7 @@ export function useTrackingsState({
         fbNumber: "",
         dateRange: {},
     });
+    const lastCommittedFiltersRef = useRef<AppliedTrackingsFilters>(appliedFiltersRef.current);
 
     /** URL tracking normalizzato usato da copia e apertura in una nuova tab. */
     const selectedTrackingHref = useMemo(
@@ -309,13 +317,18 @@ export function useTrackingsState({
     }, [closeTrackingMenu, selectedTrackingHref]);
 
     /**
-     * Richiede una pagina trackings al backend, con reset o append in base al contesto.
+     * Richiede una pagina tracking senza aggiornare il cursore globale finché
+     * la prima pagina nuova non è stata effettivamente ricevuta.
      */
     const fetchTrackingsPage = useCallback(
-        async (opts: { reset: boolean; uc?: UserChoose; sort?: HeaderSortPayload, includeTotals?: boolean }) => {
+        async (opts: {
+            reset: boolean;
+            uc?: UserChoose;
+            sort?: HeaderSortPayload;
+            includeTotals?: boolean;
+        }) => {
             const nextUserChoose = buildUserChooseWithFilters(opts.uc);
-            const nextSort = opts.sort ?? serverSort;
-            const normalizedSort = normalizeTrackingsSort(nextSort);
+            const normalizedSort = normalizeTrackingsSort(opts.sort ?? serverSortRef.current);
             const requestBody: UserChoose = { ...nextUserChoose };
 
             if (normalizedSort.sortField && normalizedSort.sortDirection) {
@@ -326,61 +339,81 @@ export function useTrackingsState({
                 delete requestBody.sortDirection;
             }
 
-            if (opts.reset) {
-                offsetRef.current = 0;
-            };
-
-            if (opts.includeTotals){
+            if (opts.includeTotals) {
                 requestBody.includeTotals = true;
             }
 
-            ensureAbortController();
-
-            return getData({
+            // L'offset della prima pagina è locale: su errore i dati precedenti
+            // restano navigabili e il cursore dell'infinite scroll rimane valido.
+            const pageOffset = opts.reset ? { current: 0 } : offsetRef;
+            const requestGeneration = requestGenerationRef.current;
+            const controller = ensureAbortController();
+            const result = await getData({
                 userContext: (userContext || {}) as Record<string, unknown>,
-                abortController,
+                abortController: controller,
                 body: requestBody,
-                offset: offsetRef,
+                offset: pageOffset,
                 setData: setRows,
                 ChangeLoadStatus: changeLegacyLoadStatus,
                 setTotal,
+                shouldCommit: () =>
+                    requestGeneration === requestGenerationRef.current && !controller.signal.aborted,
             });
+
+            if (opts.reset && result && requestGeneration === requestGenerationRef.current) {
+                offsetRef.current = pageOffset.current;
+            }
+
+            return result;
         },
-        [
-            buildUserChooseWithFilters,
-            changeLegacyLoadStatus,
-            ensureAbortController,
-            serverSort,
-            userContext,
-        ]
+        [buildUserChooseWithFilters, changeLegacyLoadStatus, ensureAbortController, userContext]
     );
 
     /**
-     * Ricarica la prima pagina trackings azzerando risultati, offset e loader tabella.
+     * Esegue un refresh senza cancellare righe o totale prima della risposta.
+     * In caso di errore del sort conserva i dati e ripristina l'indicatore precedente.
      */
     const fetchFirstPage = useCallback(
         async (uc?: UserChoose, sort?: HeaderSortPayload) => {
+            const generation = ++requestGenerationRef.current;
+            const requestedSort = sort ?? serverSortRef.current;
+            firstPageLoadingRef.current = true;
+
+            cancelRequest();
+            ensureAbortController();
             changeLoadStatus({ from: "table", bool: true });
             changeLoadStatus({ from: "search", bool: true });
             changeLoadStatus({ from: "infiniteScroll", bool: false });
 
-            cancelRequest();
-            ensureAbortController();
-
-            offsetRef.current = 0;
-            setRows([]);
-            setTotal(0);
-
+            let success = false;
             try {
-                await fetchTrackingsPage({ reset: true, uc, sort, includeTotals: true });
+                success = await fetchTrackingsPage({
+                    reset: true,
+                    uc,
+                    sort: requestedSort,
+                    includeTotals: true,
+                });
+                if (success && generation === requestGenerationRef.current) {
+                    lastCommittedSortRef.current = requestedSort;
+                    lastCommittedFiltersRef.current = appliedFiltersRef.current;
+                }
             } catch (error: any) {
                 if (error?.name !== "AbortError") {
                     console.error(error);
                 }
             } finally {
-                changeLoadStatus({ from: "table", bool: false });
-                changeLoadStatus({ from: "search", bool: false });
+                if (generation === requestGenerationRef.current) {
+                    firstPageLoadingRef.current = false;
+                    if (!success) {
+                        appliedFiltersRef.current = lastCommittedFiltersRef.current;
+                        serverSortRef.current = lastCommittedSortRef.current;
+                        setServerSort(lastCommittedSortRef.current);
+                    }
+                    changeLoadStatus({ from: "table", bool: false });
+                    changeLoadStatus({ from: "search", bool: false });
+                }
             }
+            return success;
         },
         [cancelRequest, changeLoadStatus, ensureAbortController, fetchTrackingsPage]
     );
@@ -389,7 +422,7 @@ export function useTrackingsState({
      * Carica il blocco successivo di righe quando la tabella arriva in fondo.
      */
     const infiniteScroll = useCallback(() => {
-        if (loadStatus.table || loadStatus.infiniteScroll) {
+        if (firstPageLoadingRef.current || loadStatus.table || loadStatus.infiniteScroll) {
             return Promise.resolve(false);
         }
 
@@ -397,11 +430,14 @@ export function useTrackingsState({
             return Promise.resolve(false);
         }
 
+        const generation = requestGenerationRef.current;
         changeLoadStatus({ from: "infiniteScroll", bool: true });
 
         return fetchTrackingsPage({ reset: false })
             .then((result) => {
-                changeLoadStatus({ from: "infiniteScroll", bool: false });
+                if (generation === requestGenerationRef.current) {
+                    changeLoadStatus({ from: "infiniteScroll", bool: false });
+                }
                 return Boolean(result);
             })
             .catch((error: any) => {
@@ -409,7 +445,9 @@ export function useTrackingsState({
                     console.error(error);
                 }
 
-                changeLoadStatus({ from: "infiniteScroll", bool: false });
+                if (generation === requestGenerationRef.current) {
+                    changeLoadStatus({ from: "infiniteScroll", bool: false });
+                }
                 return false;
             });
     }, [
@@ -441,21 +479,23 @@ export function useTrackingsState({
     ]);
 
     /**
-     * Sincronizza lo stato sort e forza il reload della prima pagina ordinata lato server.
+     * Un solo evento sort produce un solo refresh. Il bootstrap non si riattiva
+     * perché fetchTrackingsPage non dipende più da serverSort.
      */
     const handleServerSortChange = useCallback(
         ({ columnKey, sortDirection }: HeaderSortPayload) => {
-            setServerSort((prev) => {
-                if (prev.columnKey === columnKey && prev.sortDirection === sortDirection) {
-                    return prev;
-                }
-
-                return { columnKey, sortDirection };
-            });
-
-            fetchFirstPage(buildUserChooseWithFilters(), { columnKey, sortDirection });
+            const previous = serverSortRef.current;
+            const nextSort = resolveTrackingSortChange(
+                { columnKey, sortDirection }, previous
+            );
+            if (previous.columnKey === nextSort.columnKey && previous.sortDirection === nextSort.sortDirection) {
+                return;
+            }
+            serverSortRef.current = nextSort;
+            setServerSort(nextSort);
+            void fetchFirstPage(undefined, nextSort);
         },
-        [buildUserChooseWithFilters, fetchFirstPage]
+        [fetchFirstPage]
     );
 
     /**
@@ -468,9 +508,13 @@ export function useTrackingsState({
             try {
                 setCustomerLoading(true);
 
+                // Il pannello Tracking deve ricercare gli stessi clienti autorizzati
+                // nel pannello Clienti: OWNED oppure OWNED_AND_MEPA_CHANNELS.
+                // Il servizio Fido applica lo scope lato server; non utilizzare
+                // "quotations", che restringe la ricerca agli agenti delle quotazioni.
                 const params = new URLSearchParams({
                     query,
-                    context: "quotations",
+                    context: "customers_panel",
                     limit: "20",
                 });
 

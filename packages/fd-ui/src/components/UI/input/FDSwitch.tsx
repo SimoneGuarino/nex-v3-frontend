@@ -1,7 +1,7 @@
 import React, { forwardRef, memo, useState } from "react";
 
 export type FDSwitchSize = "sm" | "md" | "lg";
-export type FDSwitchColor = "primary" | "success" | "warning" | "error" | "neutral";
+export type FDSwitchColor = "primary" | "success" | "warning" | "error" | "neutral" | "purple";
 
 export interface FDSwitchProps extends Omit<
     React.ButtonHTMLAttributes<HTMLButtonElement>,
@@ -33,6 +33,7 @@ const checkedTrackByColor: Record<FDSwitchColor, string> = {
     warning: "bg-amber-500",
     error: "bg-rose-600",
     neutral: "bg-neutral-700 dark:bg-neutral-300",
+    purple: "bg-[#8b5cf6]"
 };
 
 const focusRingByColor: Record<FDSwitchColor, string> = {
@@ -41,6 +42,7 @@ const focusRingByColor: Record<FDSwitchColor, string> = {
     warning: "focus-visible:ring-amber-500/60",
     error: "focus-visible:ring-rose-500/60",
     neutral: "focus-visible:ring-neutral-500/60",
+    purple: "focus-visible:ring-[#8b5cf6]"
 };
 
 const FDSwitchInner = forwardRef<HTMLButtonElement, FDSwitchProps>(function FDSwitchInner(

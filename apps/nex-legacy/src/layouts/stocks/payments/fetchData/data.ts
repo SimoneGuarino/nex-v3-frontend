@@ -91,6 +91,8 @@ export function DataRetriveAPI(
         erd: userChoose.erd,
         ccli: userChoose.ccd ?? undefined,
         ccom: userChoose.acd ?? undefined,
+        sortField: userChoose.sortField ?? "DAMOV",
+        sortDirection: userChoose.sortDirection ?? "desc",
     });
 
     FetchData<PaymentsResponse>(

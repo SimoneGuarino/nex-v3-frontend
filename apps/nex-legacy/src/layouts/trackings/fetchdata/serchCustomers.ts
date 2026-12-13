@@ -19,7 +19,7 @@ export async function SearchCustomersAPI({
     try {
         ChangeLoadStatus({ from: "search_customers", bool: true });
 
-        const base = import.meta.env.VITE_API_API_CUSTOMERSFIDO ?? "";
+        const base = import.meta.env.VITE_API_CUSTOMERSFIDO ?? "";
         const url = new URL(`${base}/v2/customers/search?${params}`);
 
         const res = await FetchData(

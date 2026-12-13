@@ -1,7 +1,7 @@
-import React, { useState, memo, useCallback, useEffect } from 'react';
+import React, { useState, memo, useMemo, useCallback, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import TextField from '@mui/material/TextField';
-import Autocomplete from '@mui/material/Autocomplete';
+import Autocomplete, { autocompleteClasses } from '@mui/material/Autocomplete';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import ListSubheader from '@mui/material/ListSubheader';
 import Popper from '@mui/material/Popper';
@@ -11,7 +11,7 @@ import Typography from '@mui/material/Typography';
 
 import Stack from '@mui/material/Stack';
 import { MainTheme } from 'assets/settingsTheme';
-import { useNexTheme } from '@nex/theme-system';
+import { useMaterialUIController } from 'context/index';
 
 const LISTBOX_PADDING = 8; // px
 
@@ -125,8 +125,8 @@ const StyledPopper = React.memo(styled(Popper)({
 
 
 function Virtualize(props) {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const { data, dataToInsert } = props;

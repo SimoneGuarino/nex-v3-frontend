@@ -1,20 +1,18 @@
 import React from 'react';
 
 import {
-    Card, Divider, Grid, Grow, IconButton, Skeleton,
+    Button, Card, Divider, Grid, Grow, IconButton, Skeleton,
     Stack, ToggleButton, ToggleButtonGroup
 } from '@mui/material';
 import { icon_people, icon_view } from 'config/icons';
 import { statusList } from 'layouts/ordini/sbloccoOrdini/statusToColor';
 import { Tag } from 'components/Tag/Tag';
+import { useMaterialUIController } from 'context/index';
 import { MainTheme } from 'assets/settingsTheme';
 import MDTypography from 'components/MDTypography';
-
 import { FDButton } from '@nex/fd-ui';
-
 import { VscRequestChanges } from "react-icons/vsc";
 import { useTour } from "tour/TourProvider";
-import { useNexTheme } from '@nex/theme-system';
 
 const RequestChangesIcon = VscRequestChanges as React.FC<{ size?: number; className?: string }>;
 
@@ -47,8 +45,8 @@ interface ClientDetailsProps {
 }
 export const ClientDetails: React.FC<ClientDetailsProps> = ({ data, companyActived, HandleCompanyChange,
     companyList, ChangeSendPanelStatus, checkAdminDev, FBAlreadyInRequest, ChangeCommentsPanelStatus }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
     const { isOpen, index: tourIndex } = useTour();
     const lockInteractions = (isOpen && checkAdminDev && (tourIndex === 5 || tourIndex === 6)) ||

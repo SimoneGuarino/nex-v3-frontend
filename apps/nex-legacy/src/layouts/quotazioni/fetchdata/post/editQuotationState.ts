@@ -3,11 +3,26 @@ import { FetchData } from "examples/Fetch";
 import { Stato } from "layouts/quotazioni/types/quotations";
 import type { MutableRefObject } from "react";
 import type { UserState } from "types/UserContext";
+import type { ClosureDraft } from "../../types/closure";
 
 // ——————————————————————————————————————————————————————————
 // TYPES
 // ——————————————————————————————————————————————————————————
 type AbortLike = MutableRefObject<AbortController | null> | AbortController;
+
+export type OpenQuotationStateResponse = {
+    ok?: boolean;
+    msg?: string;
+    _id?: string;
+};
+
+export type OpenQuotationStateError = {
+    status?: number;
+    code?: string;
+    message: string;
+    textRequestIds?: string[];
+    duplicates?: { _id: string; codice?: string; cig?: string; cup?: string; stato?: Stato; created_at?: string }[];
+};
 
 export interface AddProductsProps {
     abortController: AbortLike;
@@ -16,51 +31,31 @@ export interface AddProductsProps {
     state: string;
     extraParams?: {
         closed_reason?: string;
+        forceOpen?: boolean;
+        closureDraft?: ClosureDraft;
     };
     duplicateCheck: {
         setDuplicateModalOpen: (open: boolean) => void;
         setDuplicateCandidates: (candidates: { _id: string; codice?: string; cig?: string; cup?: string; stato?: Stato; created_at?: string }[]) => void;
         pendingOpenRef: MutableRefObject<{ id: string; state: string } | null>;
     };
-    HandleComplete: (payload: AddProductsResponse) => void;
-    HandleError: (errorMessage: string) => void;
+    HandleComplete: (payload: OpenQuotationStateResponse) => void;
+    HandleError: (error: OpenQuotationStateError) => void;
     ChangeLoadStatus?: (args: { from: string; bool: boolean }) => void;
-};
-
-export interface AddProductsResponse {
-    msg: string;
-    _id?: string;
 };
 
 // ——————————————————————————————————————————————————————————
 // UTILS
 // ——————————————————————————————————————————————————————————
-// const norm = (s?: string) =>
-//     String(s ?? "")
-//         .normalize("NFD")
-//         // @ts-ignore unicode property escapes
-//         .replace(/\p{Diacritic}/gu, "")
-//         .trim()
-//         .toLowerCase();
-
-// const AGENT_ROLE_NAMES = new Set(["commerciale", "agente", "agent"].map(norm));
-
-// const isAgent = (user?: UserState | null): boolean => {
-//     const details: any = user?.details ?? {};
-//     if (AGENT_ROLE_NAMES.has(norm(details?.ruolo))) return true;
-
-//     const mr = details?.multiRuolo;
-//     if (Array.isArray(mr)) {
-//         for (const entry of mr) {
-//             if (typeof entry === "string" && AGENT_ROLE_NAMES.has(norm(entry))) return true;
-//             if (entry && typeof entry === "object" && AGENT_ROLE_NAMES.has(norm(entry.ruolo))) return true;
-//         }
-//     }
-//     return false;
-// };
 
 const isObjectId = (v: unknown): v is string =>
     typeof v === "string" && /^[0-9a-fA-F]{24}$/.test(v.trim());
+
+const getErrorMessage = (payload: any, fallback: string) => {
+    if (typeof payload?.message === "string" && payload.message.trim()) return payload.message;
+    if (typeof payload?.msg === "string" && payload.msg.trim()) return payload.msg;
+    return fallback;
+};
 
 /**
  * Aggiunge prodotti al carrello di una quotazione
@@ -86,60 +81,68 @@ export async function OpenQuotationAPI({
 
     try {
         ChangeLoadStatus?.({ from: FROM, bool: true });
-        const errors: string[] = [];
 
-        // id quotazione
         if (!isObjectId(quotationId)) {
-            HandleError("id quotazione non valido.");
+            HandleError({
+                message: "id quotazione non valido.",
+            });
             return;
-        };
+        }
 
-        // validazione items lato FE (coerente con BE)
         if (!state) {
-            HandleError("Si è verificato un errore interno: dati prodotto mancanti.");
+            HandleError({
+                message: "Si è verificato un errore interno: dati prodotto mancanti.",
+            });
             return;
-        };
-
-        if (errors.length > 0) {
-            HandleError(`validazione fallita: ${errors.join("; ")}`);
-            return;
-        };
+        }
 
         if (state.startsWith("VALIDAZIONE") && state.endsWith("RIFIUTATA") && !extraParams?.closed_reason) {
-            HandleError("Per rifiutare una quotazione è necessario inserire un motivo di rifiuto.");
+            HandleError({
+                message: "Per rifiutare una quotazione è necessario inserire un motivo di rifiuto.",
+            });
             return;
-        };
+        }
 
         const base = import.meta.env.VITE_API_ORDER ?? "";
         const url = new URL(`${base}quotations/${quotationId}/state`);
 
-        const res = await FetchData<AddProductsResponse>(
+        const res = await FetchData<OpenQuotationStateResponse>(
             url.toString(),
             "POST",
             { state, ...extraParams },
             abortController
         );
 
-        HandleComplete(res);
+        HandleComplete(res ?? {});
     } catch (err: unknown) {
-        const e = err as { name?: string; message?: any; };
-        if (e?.name !== "AbortError") {
-            console.log(e);
-            if (e.message.code === "DUPLICATE_QUOTATION") {
-                duplicateCheck.setDuplicateCandidates(e.message.duplicates ?? []);
-                duplicateCheck.setDuplicateModalOpen(true);
-                duplicateCheck.pendingOpenRef.current = { id: quotationId, state };
-                return;
-            } else {
-                const backendMsg =
-                    typeof e?.message === "string"
-                        ? e.message
-                        : e?.message?.msg || "Errore durante l’inserimento prodotti nel carrello.";
-                console.error("[addProductsData] error:", err);
-                HandleError(backendMsg);
-            };
+        const e = err as { name?: string; status?: number; message?: any };
+        if (e?.name === "AbortError") {
+            return;
+        }
+
+        const payload = e?.message;
+        const error: OpenQuotationStateError = {
+            status: e?.status,
+            code: payload?.code,
+            message: getErrorMessage(
+                payload,
+                "Errore durante il cambio di stato della quotazione.",
+            ),
+            textRequestIds: Array.isArray(payload?.textRequestIds) ? payload.textRequestIds : undefined,
+            duplicates: Array.isArray(payload?.duplicates) ? payload.duplicates : undefined,
         };
+
+        if (error.code === "DUPLICATE_QUOTATION") {
+            duplicateCheck.setDuplicateCandidates(error.duplicates ?? []);
+            duplicateCheck.setDuplicateModalOpen(true);
+            duplicateCheck.pendingOpenRef.current = { id: quotationId, state };
+            HandleError(error);
+            return;
+        }
+
+        console.error("[OpenQuotationAPI] error:", err);
+        HandleError(error);
     } finally {
         ChangeLoadStatus?.({ from: FROM, bool: false });
-    };
-};
+    }
+}

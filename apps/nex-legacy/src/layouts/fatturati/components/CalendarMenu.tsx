@@ -1,6 +1,8 @@
 import React, { useMemo } from "react";
-import { FDSelect, type FDSelectOption, FDButton, FDDate, type FDDateRangeValue} from "@nex/fd-ui";
-import type { CompareMode } from "../fetchdata/admin/series";
+import { FDDate, type FDDateRangeValue } from "@nex/fd-ui";
+import { FDSelect, type FDSelectOption } from "@nex/fd-ui";
+import type { CompareMode } from "../fetchdata/common";
+import { FDButton } from "@nex/fd-ui";
 import { useTour } from "tour/TourProvider";
 
 
@@ -21,7 +23,7 @@ export interface CalendarMenuProps {
 
     compareOptions: FDSelectOption[];
 
-    onResetAll?: () => void;
+    onResetAll: () => void;
 }
 
 
@@ -150,7 +152,7 @@ const CalendarMenu: React.FC<CalendarMenuProps> = ({
                     radius="md"
                     variant="outline"
                     color="dark"
-                    onClick={onResetAll}
+                    onClick={() => onResetAll()}
                 >
                     Reset
                 </FDButton>

@@ -62,6 +62,7 @@ type ContextMenuOwnProps = {
     repositionOnScroll?: boolean;
     closeOnResize?: boolean;
     ignoreOutsideClickSelectors?: string[];
+    disableOpenAnimation?: boolean;
 };
 
 type ContextMenuProps = ContextMenuOwnProps &
@@ -378,6 +379,7 @@ export function ContextMenu({
     stopMouseDownPropagation = false,
     repositionOnScroll = false,
     closeOnResize = false,
+    disableOpenAnimation = false,
     ignoreOutsideClickSelectors = ['[data-fd-select-portal="true"]'],
     ...rest
 }: ContextMenuProps & React.HTMLAttributes<HTMLDivElement>) {
@@ -609,10 +611,10 @@ export function ContextMenu({
                 key="context-menu"
                 ref={containerRef}
                 role="menu"
-                initial={{ scale: 0.96, opacity: 0 }}
+                initial={disableOpenAnimation ? false : { scale: 0.96, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.96, opacity: 0 }}
-                transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.55 }}
+                exit={disableOpenAnimation ? { scale: 1, opacity: 1 } : { scale: 0.96, opacity: 0 }}
+                transition={disableOpenAnimation ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32, mass: 0.55 }}
                 className={[
                     "fixed z-[1500] rounded-lg shadow-lg",
                     "bg-[#161616] text-white border border-[#2a2a2a]",
@@ -707,10 +709,10 @@ export function ContextMenu({
                                 key="context-submenu"
                                 ref={submenuRef}
                                 role="menu"
-                                initial={{ scale: 0.98, opacity: 0 }}
+                                initial={disableOpenAnimation ? false : { scale: 0.98, opacity: 0 }}
                                 animate={{ scale: 1, opacity: 1 }}
-                                exit={{ scale: 0.98, opacity: 0 }}
-                                transition={{
+                                exit={disableOpenAnimation ? { scale: 1, opacity: 1 } : { scale: 0.98, opacity: 0 }}
+                                transition={disableOpenAnimation ? { duration: 0 } : {
                                     type: "spring",
                                     stiffness: 420,
                                     damping: 32,

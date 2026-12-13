@@ -1,3 +1,10 @@
+/**
+ * Indicatore visuale dello stato temporale della Quotazione.
+ *
+ * Distingue validità, prossima scadenza e scadenza senza modificare il lifecycle. L'eventuale CTA di proroga
+ * viene mostrata solo quando il controller la considera raggiungibile; il backend rimane comunque autorità.
+ */
+
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuotationClosureGate } from "../../../hook/useQuotationClosureGate";
@@ -18,41 +25,47 @@ type Props = {
     isBuyer?: boolean;
 
     /**
-     * True quando tutti i prodotti della quotazione hanno raggiunto uno stato terminale "done"
-     * (VALUTAZIONE_COMPLETATA o CONTROPROPOSTA_ACCETTATA).
-     * Serve per rendere la quotazione chiudibile anche prima della scadenza.
+     * True quando tutti i prodotti della quotazione hanno raggiunto uno stato terminale "done".
      */
     allProductsDone: boolean;
 
     /** Azione: apri wizard chiusura */
     onOpenClosure: () => void;
+
+    /**
+     * Capability calcolata dal parent: Responsabile Buyer/Admin/Dev su una
+     * quotazione realmente scaduta e in stato prorogabile.
+     */
+    canExtendValidity?: boolean;
+    onExtendValidity?: () => void;
 };
 
 /**
- * ValidityBanner (nuova versione):
- * - Non è più solo MEPA.
- * - Mostra:
- *   A) info validità (countdown) se c’è una finestra validità attiva
- *   B) blocco operativo (requiresClosure) quando la quotazione è pronta da chiudere:
- *      - scaduta, oppure
- *      - tutti prodotti completati, oppure
- *      - stato quotazione "DA_CHIUDERE"
+ * Banner stato validità / chiusura.
  *
- * Nota UX:
- * - La navigazione resta permessa.
- * - Le azioni operative vanno bloccate altrove usando gate.locked.
- * - CTA apre il wizard governato SOLO da openClosure.
+ * La proroga è una recovery action distinta dalla chiusura: quando la scadenza
+ * è il motivo del lock e l'utente è autorizzato, mostriamo una CTA esplicita.
+ * Il backend resta comunque l'autorità su stato, scadenza e capability.
  */
-export const ValidityBanner: React.FC<Props> = ({ qts, isRequester, isBuyer = false, allProductsDone, onOpenClosure }) => {
+export const ValidityBanner: React.FC<Props> = ({
+    qts,
+    isRequester,
+    isBuyer = false,
+    allProductsDone,
+    onOpenClosure,
+    canExtendValidity = false,
+    onExtendValidity,
+}) => {
     const gate = useQuotationClosureGate(qts, allProductsDone);
 
-    // Esiste finestra validità se almeno uno tra inizio/fine è presente
     const hasValidityWindow = Boolean(qts?.finestraValidita?.inizio || qts?.finestraValidita?.fine);
-
-    // Mostriamo banner se:
-    // - c’è una finestra validità (per mostrare countdown / scadenza), oppure
-    // - la quotazione richiede chiusura (readyToClose ma non finalizzata)
     const shouldShow = Boolean(hasValidityWindow || gate.requiresClosure);
+    const canShowExtensionAction = Boolean(
+        canExtendValidity &&
+        onExtendValidity &&
+        gate.expired &&
+        gate.lockReason === "VALIDITY_EXPIRED",
+    );
 
     const baseClass =
         "w-full rounded-2xl border p-4 md:p-5 shadow-sm bg-white/60 backdrop-blur " +
@@ -60,11 +73,6 @@ export const ValidityBanner: React.FC<Props> = ({ qts, isRequester, isBuyer = fa
 
     const isLock = gate.requiresClosure;
 
-    /**
-     * Testi “enterprise”:
-     * - in lock: spieghiamo chiaramente che le azioni sono bloccate finché non si chiude
-     * - fuori lock: informiamo sulla finestra validità (se presente)
-     */
     const title = isLock
         ? "Quotazione pronta da chiudere"
         : "Validità quotazione";
@@ -104,11 +112,9 @@ export const ValidityBanner: React.FC<Props> = ({ qts, isRequester, isBuyer = fa
         </>
     );
 
-
-    //LockInteraction tour system
     const { isOpen, index: tourIndex } = useTour();
     const lockInteractions = isOpen && tourIndex === 71;
-    //
+
     return (
         <AnimatePresence>
             {shouldShow && (
@@ -162,8 +168,13 @@ export const ValidityBanner: React.FC<Props> = ({ qts, isRequester, isBuyer = fa
                                     {description}
                                 </p>
 
-                                {/* Info permessi */}
-                                {isLock && !isRequester && (
+                                {canShowExtensionAction && (
+                                    <p className="mt-2 text-xs font-medium text-sky-700 dark:text-sky-300">
+                                        Puoi prorogare la validità generale. Le condizioni prodotto scadute resteranno da riconfermare.
+                                    </p>
+                                )}
+
+                                {isLock && !isRequester && !canShowExtensionAction && (
                                     <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
                                         Solo il richiedente (agenteId) può completare la chiusura definitiva.
                                     </p>
@@ -172,15 +183,29 @@ export const ValidityBanner: React.FC<Props> = ({ qts, isRequester, isBuyer = fa
                         </div>
 
                         {isLock && (
-                            <FDButton
-                                data-tour="quotazioni-product-apri-chiudi"
-                                variant="outline"
-                                onClick={onOpenClosure}
-                                disabled={isBuyer || !isRequester || lockInteractions}
-                                radius="xl"
-                            >
-                                Apri chiusura
-                            </FDButton>
+                            <div className="flex shrink-0 flex-wrap items-center gap-2">
+                                {canShowExtensionAction && (
+                                    <FDButton
+                                        variant="solid"
+                                        color="primary"
+                                        onClick={onExtendValidity}
+                                        disabled={lockInteractions}
+                                        radius="xl"
+                                    >
+                                        Proroga validità
+                                    </FDButton>
+                                )}
+
+                                <FDButton
+                                    data-tour="quotazioni-product-apri-chiudi"
+                                    variant="outline"
+                                    onClick={onOpenClosure}
+                                    disabled={isBuyer || !isRequester || lockInteractions}
+                                    radius="xl"
+                                >
+                                    Apri chiusura
+                                </FDButton>
+                            </div>
                         )}
                     </div>
                 </motion.div>

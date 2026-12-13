@@ -1,11 +1,12 @@
 import React from 'react';
 import {
     Button,
-    Card, Checkbox, Collapse, Divider, Fade, FormControl, IconButton, InputLabel, MenuItem, Select, Skeleton, Stack
+    Divider, Skeleton
 } from '@mui/material';
 
-import { icon_filter, icon_info, icon_search, icon_travelExplore, icon_upload } from 'config/icons';
+import { icon_upload } from 'config/icons';
 import { MainTheme } from 'assets/settingsTheme';
+import { useMaterialUIController } from 'context/index';
 import SearchHere from 'components/FDSearch/searchHere';
 import HintBox from '../search/hintBox';
 import { enqueueSnackbar } from 'components/MessageBox';
@@ -18,7 +19,18 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { it } from 'date-fns/locale';
 import { PopupInfo } from 'components/PopupInfo';
 import { useTour } from "tour/TourProvider";
-import { useNexTheme } from '@nex/theme-system';
+import { FDSelect } from '@nex/fd-ui';
+import { FDBox, clsx } from "@nex/fd-ui";
+import { FDButton } from '@nex/fd-ui';
+
+import { MdSearch, MdFilterList } from "react-icons/md";
+import { ContextMenu } from '@nex/fd-ui';
+import { FDDate } from '@nex/fd-ui';
+import { FDSwitch } from '@nex/fd-ui';
+
+
+const FilterIcon = MdFilterList;
+const SearchIcon = MdSearch;
 
 
 export function FiltersDocumentsPDF({ folderList, typesList,
@@ -27,8 +39,8 @@ export function FiltersDocumentsPDF({ folderList, typesList,
     setFilesTypesSelected, setFileView, folderSelected, tour, extraFilters,
     setExtraFilters, filtersToggleLocked,
 }) {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const isTourOpen = !!tour?.isOpen;
@@ -41,36 +53,35 @@ export function FiltersDocumentsPDF({ folderList, typesList,
 
     //variabile per il pannello dei filtri extra
     //const [extraFilters, setExtraFilters] = React.useState(false);
+    const filterBtnRef = React.useRef(null);
+
     const filtersLocked = !!tour?.isOpen;
     //variabile per il pannello dei suggerimenti nel campo di ricerca
     const [hintsBoxActive, setHintBoxActive] = React.useState(false);
+    const [isRangedDate, setIsRangedDate] = React.useState(false);
     //dedicato all'animazione di loading del'infinite scroll
     const [infinteScrollAnim, setInfiniteScrollAnim] = React.useState(false);
 
-    const [filterTypes, setFilterTypes] = React.useState(''); //index della cartella selezionata nel filtro
-    const handleChangeTypes = (event) => {
-        setFilterTypes(event.target.value);
+    const [filterTypes, setFilterTypes] = React.useState(''); //index della tipologia selezionata nel filtro
+    const handleChangeTypes = (index) => {
+        setFilterTypes(index);
     };
 
-    const [filterFolder, setFilterFolder] = React.useState(''); //index della tipologia selezionata nel filtro
-    const handleChangeFolder = (event) => {
-        setFilterFolder(event.target.value);
+    const [filterFolder, setFilterFolder] = React.useState(''); //index della cartella selezionata nel filtro
+    const handleChangeFolder = (index) => {
+        setFilterFolder(index);
     };
 
     //variabile per la gestione del filtro data
     const [dateState, setDateState] = React.useState({
-        da: format(new Date(GetDate().today), 'yyyy-MM-dd'),
-        a: format(new Date(GetDate().today), 'yyyy-MM-dd'),
+        da: '',//format(new Date(GetDate().today), 'yyyy-MM-dd'),
+        a: '',//format(new Date(GetDate().today), 'yyyy-MM-dd'),
     });
-    const [dateRangeStatus, setDateRangeStatus] = React.useState({
-        da: false,
-        a: false,
-    });
-    const ChangeDateRangeStatus = (to) => setDateRangeStatus(prev => ({ ...prev, [to]: !prev[to] }));
+
     const handleFilterChange = React.useCallback((from, date) => {
-        if (date instanceof Date && !isNaN(date.getTime())) {
-            const formattedDate = format(date, 'yyyy-MM-dd');
-            setDateState(prev => ({ ...prev, [from]: formattedDate }));
+        if (date && date !== "") {
+            console.log(`Selected date for ${from}:`, date);
+            setDateState(prev => ({ ...prev, [from]: date }));
         } else {
             // Se l'utente cancella la data, impostiamo un valore di default o la rimuoviamo
             setDateState(prev => ({ ...prev, [from]: "" }));
@@ -78,27 +89,24 @@ export function FiltersDocumentsPDF({ folderList, typesList,
     }, []);
 
 
-
     const FindFiles = () => {
         if (folderSelected || (folderList[filterFolder] && folderList[filterFolder]._id !== undefined)
             || (typesList[filterTypes] && typesList[filterTypes]._id !== undefined)) {
             setFileView(true);
 
-            //setFolderSelected(folderList[filterFolder]);
-
             setFilesTypesSelected(typesList[filterFolder]);
             return FindFolderFiles({
                 folderID: (folderList[filterFolder]?._id || folderSelected?._id || null),
                 typesID: (typesList[filterTypes]?._id || null),
-                dateState: (dateRangeStatus.da || dateRangeStatus.a) ?
+                dateState: (dateState.da || dateState.a) ?
                     {
-                        da: dateRangeStatus.da ? new Date(dateState.da) : null,
-                        a: dateRangeStatus.a ? new Date(dateState.a).setHours(23, 59, 59, 999) : null
+                        da: dateState.da ? new Date(dateState.da) : null,
+                        a: dateState.a ? new Date(dateState.a).setHours(23, 59, 59, 999) : null
                     }
                     : null
             });
         } else {
-            return enqueueSnackbar("Per favore seleziona almeno un campo tra i filtri per eseguire la ricerca.", {
+            return enqueueSnackbar("Seleziona una cartella o un tipo di file per eseguire la ricerca.", {
                 title: "Seleziona un filtro",
                 type: "warning",
             });
@@ -121,58 +129,50 @@ export function FiltersDocumentsPDF({ folderList, typesList,
         FindFolderFiles({ folderID: folderData._id, dataToAdd: data });
     };
 
+    const onReset = () => {
+        setFilterFolder('');
+        setFilterTypes('');
+        setDateState({
+            da: null,
+            a: null,
+        });
+    };
+
+    const onSearch = () => {
+        FindFiles();
+        setExtraFilters(false);
+    };
+
+    const onClose = () => {
+        setExtraFilters(false);
+    };
+
+    const tags = React.useMemo(() => [
+        ...(folderSelected ? [{ label: `Cartella: ${folderSelected.nome}`, value: 'folder' }] : []),
+        ...(typesList[filterTypes] ? [{ label: `Tipo: ${typesList[filterTypes].descrizione}`, value: 'type' }] : []),
+        ...((dateState.da || dateState.a) ? [{ label: `Data: ${dateState.da ? `da ${format(new Date(dateState.da), 'dd/MM/yyyy')}` : ''} ${dateState.a ? `a ${format(new Date(dateState.a), 'dd/MM/yyyy')}` : ''}`, value: 'date' }] : []),
+    ], [folderSelected, filterTypes, dateState]);
+
     const { isOpen, index: tourIndex } = useTour();
     const lockInteractions = isOpen && (tourIndex === 1 || tourIndex === 3);
 
-    return <Fade in={true}>
-        <Card>
-            <Stack direction='row' sx={{
-                p: 1, alignItems: 'center', height: '100%',
-                borderRadius: 5
-            }}><Stack direction='row' data-tour="drive-filters" sx={{
-                alignItems: 'center', height: '100%',
-                borderRadius: 5
-            }}>{lockInteractions && (
-                <div
-                    aria-hidden="true"
-                    style={{
-                        position: 'absolute',
-                        inset: 0,
-                        zIndex: 10,
-                        pointerEvents: 'auto',
-                    }}
-                    onClickCapture={(e) => e.stopPropagation()}
-                />
-            )}
-                    {icon_travelExplore({ color: '#9f9f9f', width: 30, height: 30 })}
-
-
-                    <FormControl sx={{ width: 300, height: '100%', p: 0.5 }}>
-                        <InputLabel id="demo-simple-select-label" >Cartella</InputLabel>
-                        <Select
-                            labelId="demo-simple-select-label"
-                            sx={{ height: 40, '&.MuiInputBase-root': { height: '100%' } }}
-                            id="demo-simple-select"
-                            value={filterFolder}
-                            label="Cartella"
-                            onChange={handleChangeFolder}
-                            MenuProps={{
-                                disablePortal: true,
-                                PaperProps: { 'data-tour-allow': true },
+    return <>
+            <FDBox variant="gradient-simple" border={true} radius="md" pad="sm" className="w-full flex items-center gap-3 justify-between flex-wrap">
+                <div className='flex items-center gap-3 w-fit' data-tour="drive-filters">
+                    {lockInteractions && (
+                        <div
+                            aria-hidden="true"
+                            style={{
+                                position: 'absolute',
+                                inset: 0,
+                                zIndex: 10,
+                                pointerEvents: 'auto',
                             }}
-                        >
-                            <MenuItem value={""}>Nessuno</MenuItem>
-                            {folderList.map(((e, index) => (
-                                <MenuItem key={index} value={index}>{e.nome}</MenuItem>
-                            )))}
-                        </Select>
-                    </FormControl>
+                            onClickCapture={(e) => e.stopPropagation()}
+                        />
+                    )}
 
-                    <Divider
-                        orientation="vertical"
-                        sx={{ height: 28, backgroundColor: `${darkMode ? palette.grey[300] : palette.grey[800]}` }} />
-
-                    {(folderList && folderList.length > 0) ?
+                    {(folderList && folderList.length > 0) ? <>
                         <SearchHere hintsBoxActive={hintsBoxActive} setHintBoxActive={setHintBoxActive}
                             setInfiniteScrollAnim={setInfiniteScrollAnim} infinteScrollAnim={infinteScrollAnim}
                             HintBoxElement={HintBox}
@@ -180,64 +180,80 @@ export function FiltersDocumentsPDF({ folderList, typesList,
                             clickOnHintItem={clickOnHintItem}
                             fetchSettings={{
                                 url: `${import.meta.env.VITE_API_PDF_READER}brd/src-bd-fls`
-                            }} /> :
+                            }} />                    
+                            <Divider
+                            orientation="vertical"
+                            sx={{ height: 28, backgroundColor: `${darkMode ? palette.grey[300] : palette.grey[800]}` }} /> 
+                        </> :
                         <Skeleton sx={{ width: 300, height: 45, bgcolor: `${darkMode ? '#1c1c1c' : ''}` }} />
                     }
 
-                    <FormControl sx={{ width: 150, height: '100%', p: 0.5 }}>
-                        <InputLabel id="demo-simple-select-label">Tipologia Files</InputLabel>
-                        <Select
-                            labelId="demo-simple-select-label"
-                            sx={{ height: 40, '&.MuiInputBase-root': { height: '100%' } }}
-                            id="demo-simple-select"
-                            value={filterTypes}
-                            label="Tipologia Files"
-                            onChange={handleChangeTypes}
-                            MenuProps={{
-                                disablePortal: true,
-                                PaperProps: { 'data-tour-allow': true },
+                    <FDSelect
+                        options={folderList.map((e, index) => ({ label: e.nome, value: index }))}
+                        value={filterFolder ?? null}
+                        /** Fallback difensivo su preset default in caso di valore non-stringa. */
+                        onChange={handleChangeFolder}
+                        size="sm"
+                        radius="md"
+                        label="Cartella"
+                        placeholder=''
+                        searchable
+                        className='!w-50'
+                        
+                    />
+
+                    <FDSelect
+                        options={typesList.map((e, index) => ({ label: e.descrizione, value: index }))}
+                        value={filterTypes ?? null}
+                        /** Fallback difensivo su preset default in caso di valore non-stringa. */
+                        onChange={handleChangeTypes}
+                        size="sm"
+                        radius="md"
+                        label="Tipologia Files"
+                        placeholder=''
+                        className='!w-50'
+                    />
+                </div>
+
+                <div className='flex gap-2'>
+                    <div ref={filterBtnRef} data-tour="drive-filters-extra"
+                    >
+                        <FDButton
+                            variant="outline"
+                            color="neutral"
+                            size="small"
+                            radius="md"
+                            onClick={() => {
+                                setExtraFilters(true);
                             }}
+                            disabled={filtersLocked}
+                            icon={<FilterIcon className="mr-1.5" />}
                         >
-                            <MenuItem value={""}>Nessuno</MenuItem>
-                            {typesList.map(((e, index) => (
-                                <MenuItem key={index} value={index}>{e.descrizione}</MenuItem>
-                            )))}
-                        </Select>
-                    </FormControl></Stack>
+                            Filtri
+                            {tags.length > 0 ? <span className="ml-1 text-xs text-sky-500" data-tooltip-id='actionBar-tooltip' data-tooltip-content={`Filtri Attivi: (${tags.map(tag => tag.label).join(', ')})`}>
+                                ({tags.length ?? NaN})</span> : null}
+                        </FDButton>
+                    </div>
 
-
-                <Stack direction='row' alignItems='center' sx={{ ml: 'auto' }}>
-                    <IconButton data-tour="drive-filters-extra" onClick={() => {
-                        if (filtersLocked) return;
-                        setExtraFilters(prev => !prev);
-                    }} sx={{
-                        background: extraFilters ? palette.primary.main : "",
-                        "&:hover": { background: extraFilters ? palette.primary.light : "" }
-                    }}
-                        data-tooltip-id='general-situazione-fidi-tooltip' data-tooltip-content='Seleziona Altri filtri'>
-                        {icon_filter({
-                            width: 30, height: 30, color: darkMode ?
-                                extraFilters ?
-                                    palette.grey[300]
-                                    : "#7b809a"
-                                : ""
-                        })}
-                    </IconButton>
-
-                    <IconButton data-tour="drive-search" disabled={loadStatus.search} onClick={FindFiles}>
-                        {icon_search({
-                            width: 30, height: 30,
-                            color:
-                                `${loadStatus.data ?
-                                    !darkMode ? palette.grey[300] : palette.grey[800] :
-                                    !darkMode ? palette.grey[600] : palette.grey[500]
-                                }`
-                        })}
-                    </IconButton>
+                    <div data-tour="drive-search" className='ml-2'
+                        data-tooltip-id='actionBar-tooltip' data-tooltip-content='Cerca i file in base ai filtri selezionati'>
+                        <FDButton
+                            variant="solid"
+                            color="primary"
+                            size="small"
+                            radius="md"
+                            onClick={FindFiles}
+                            disabled={filtersLocked}
+                            icon={<SearchIcon />}
+                        >
+                            Cerca
+                        </FDButton>
+                    </div>
 
                     <Divider
                         orientation="vertical"
                         sx={{ height: 28, backgroundColor: `${darkMode ? palette.grey[300] : palette.grey[800]}` }} />
+
                     {CheckAdminDev && <Button data-tour="drive-upload"
                         disabled={loadStatus.upload}
                         color='secondary'
@@ -247,77 +263,122 @@ export function FiltersDocumentsPDF({ folderList, typesList,
                         endIcon={icon_upload({ width: 20, height: 20 })}>
                         Carica File
                     </Button>}
-                </Stack>
-            </Stack>
+                </div>
+            </FDBox>
 
-            <TransitionGroup>
-                {extraFilters && <Collapse>
-                    <Stack p={2} gap={1} data-tour="drive-filters-2">
-                        {lockInteractions && (
+            <ContextMenu
+                openFor={extraFilters}
+                pos={filterBtnRef}
+                onClose={onClose}
+                placement="bottom-end"
+                panel={
+                    <div className="w-[360px] max-w-full space-y-4 overflow-visible p-2">
+                        <div className="text-sm font-medium">Filtri</div>
+                        <div className="flex flex-col gap-4">
+                            {/* Disclaimer: se l'utente seleziona un filtro, i prodotti ricercati saranno tra quelli che attualmente Focelda possiede nel proprio Database, e non farà riferimento ai prodotti registrati nel database degli altri fornitori */}
+                            <div className="text-xs text-yellow-500 border border-dashed border-yellow-700 p-2 rounded">
+                                Seleziona un intervallo di date per filtrare i file in base alla loro data di validità.
+                                Selezionando solo la data di inizio, verranno mostrati i file validi a partire da quella data.
+                                Selezionando solo la data di fine, verranno mostrati i file validi fino a quella data.
+                            </div>
+
+                            {/* Picker per definire i range di date o singole date */}
                             <div
-                                aria-hidden="true"
-                                style={{
-                                    position: 'absolute',
-                                    inset: 0,
-                                    zIndex: 10,
-                                    pointerEvents: 'auto',
+                                className="inline-flex items-center gap-2 rounded-full border 
+                                border-neutral-700/70 bg-neutral-700/40 px-2 py-1 w-fit"
+                                onClick={(event) => event.stopPropagation()}
+                            >
+                                <button
+                                    type="button"
+                                    className={clsx(
+                                        "px-2 py-[3px] rounded-full text-[11px] font-medium transition",
+                                        !isRangedDate
+                                            ? "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-200"
+                                            : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+                                    )}
+                                    onClick={(event) => {
+                                        event.stopPropagation();
+                                        setIsRangedDate(false);
+                                    }}
+                                >
+                                    Data singola
+                                </button>
+
+                                <FDSwitch
+                                    size="sm"
+                                    color="primary"
+                                    checked={isRangedDate}
+                                    ariaLabel="Mostra range di date"
+                                    onClick={(event) => event.stopPropagation()}
+                                    onChange={(checked) => setIsRangedDate(checked)}
+                                />
+
+                                <button
+                                    type="button"
+                                    className={clsx(
+                                        "px-2 py-[3px] rounded-full text-[11px] font-medium transition",
+                                        isRangedDate
+                                            ? "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-200"
+                                            : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+                                    )}
+                                    onClick={(event) => {
+                                        event.stopPropagation();
+                                        setIsRangedDate(true);
+                                    }}
+                                >
+                                    Range di date
+                                </button>
+                            </div>
+
+                            {/* Range di date effettivo */}
+                            {isRangedDate ? <FDDate
+                                range
+                                value={{
+                                    from: dateState.da || null,
+                                    to: dateState.a || null,
                                 }}
-                                onClickCapture={(e) => e.stopPropagation()}
-                            />
-                        )}
-                        <Divider
-                            sx={{ backgroundColor: `${darkMode ? palette.grey[300] : palette.grey[800]}`, mt: 0 }} />
-                        <MDTypography variant='h5'>Filtri Extra</MDTypography>
-                        <Stack gap={1} width='fit-content'>
-                            <PopupInfo body='Seleziona la data di inizio e fine validità dei files' close={false} icon={icon_info()} />
-                            <Stack direction='row' gap={1} alignItems='center'>
-                                <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={it}>
-                                    <Stack alignItems='center'>
-                                        <MDTypography variant='body2' sx={{ fontWeight: 500 }}>inizio validità </MDTypography>
-                                        <Stack direction='row' gap={1} alignItems='center'>
-                                            <Checkbox className='checkbox-suppliers'
-                                                checked={dateRangeStatus.da}
-                                                onChange={() => ChangeDateRangeStatus("da")} color="secondary"
-                                            />
-                                            <DatePicker
-                                                className='transition-all-css-100'
-                                                sx={!dateRangeStatus.da ? {
-                                                    backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[300]}`,
-                                                    borderRadius: 2, cursor: 'no-drop', width: 150,
-                                                } : { cursor: 'no-drop', backgroundColor: palette.background.card, width: 150 }}
-                                                disabled={!dateRangeStatus.da}
-                                                defaultValue={new Date(dateState.da)}
-                                                onChange={e => handleFilterChange('da', e)}
-                                                minDate={new Date(GetDate().today)} />
-                                        </Stack>
-                                    </Stack>
+                                onChange={(range) => {
+                                    handleFilterChange('da', range.from ?? "");
+                                    handleFilterChange('a', range.to ?? "");
+                                }}
+                                size="sm"
+                                radius="md"
+                                variant="outline"
+                                color="dark"
+                                fullWidth
+                            /> : <FDDate
+                                value={dateState.da || null}
+                                onChange={(range) => {
+                                    handleFilterChange('da', range ?? "");
+                                }}
+                                size="sm"
+                                radius="md"
+                                variant="outline"
+                                color="dark"
+                                fullWidth
+                            />}
+                        </div>
 
-                                    <Stack alignItems='center'>
-                                        <MDTypography variant='body2' sx={{ fontWeight: 500 }}>fine validità </MDTypography>
-                                        <Stack direction='row' gap={1} alignItems='center'>
-                                            <Checkbox className='checkbox-suppliers'
-                                                checked={dateRangeStatus.a}
-                                                onChange={() => ChangeDateRangeStatus("a")} color="secondary"
-                                            />
-                                            <DatePicker
-                                                disabled={!dateRangeStatus.a}
-                                                className='transition-all-css-100'
-                                                sx={!dateRangeStatus.a ? {
-                                                    backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[300]}`,
-                                                    borderRadius: 2, cursor: 'no-drop', width: 150,
-                                                } : { cursor: 'no-drop', backgroundColor: palette.background.card, width: 150 }}
-                                                defaultValue={new Date(dateState.a)}
-                                                onChange={e => handleFilterChange('a', e)}
-                                            />
-                                        </Stack>
-                                    </Stack>
-
-                                </LocalizationProvider>
-                            </Stack>
-                        </Stack>
-                    </Stack>
-                </Collapse>}
-            </TransitionGroup>
-        </Card>
-    </Fade>
+                        <div className="flex justify-end gap-2 pt-2">
+                            <FDButton
+                                variant="outline"
+                                color="dark"
+                                size="small"
+                                onClick={() => {
+                                    // Il reset agisce su tutta la query e chiude il menu per mostrare subito il risultato.
+                                    onReset();
+                                    onClose();
+                                }}
+                            >
+                                Reset
+                            </FDButton>
+                            <FDButton variant="solid" color="primary" size="small" onClick={onSearch}
+                                disabled={(!folderSelected || !filterFolder) && !filterTypes}>
+                                Applica filtri
+                            </FDButton>
+                        </div>
+                    </div>
+                }
+            />
+    </>
 }

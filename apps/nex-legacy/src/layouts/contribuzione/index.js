@@ -3,6 +3,7 @@ import { SearchDataContext } from "../../context/SearchDataContext";
 
 import { UserContext } from "../../context/UserContext";
 
+
 // @mui material components
 import Grid from "@mui/material/Grid";
 
@@ -23,15 +24,15 @@ import ErrorIMG from 'assets/images/5203299_trasparent.webp';
 import { GeneralError } from "components/NoData/generalError";
 import { ContributionAPI } from "./table/fetchData/contributions";
 import { Fade, Skeleton, Stack } from "@mui/material";
+import { useMaterialUIController } from "context/index";
 import { MainTheme } from "assets/settingsTheme";
-import { useNexTheme } from "@nex/theme-system";
 
 
 const cookieNameColumns = "contribuzione_settings";
 
 function Tables() {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = useContext(UserContext);

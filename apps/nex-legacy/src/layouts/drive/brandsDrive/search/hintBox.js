@@ -2,13 +2,15 @@ import { memo } from "react";
 
 import { Stack } from "@mui/material";
 import MDTypography from "components/MDTypography";
+import { useMaterialUIController } from "context/index";
 import theme from "assets/theme";
 import { icon_file } from "config/icons";
-import { useNexTheme } from "@nex/theme-system";
+
+
 
 function HintBox(props) {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const { data, SendDataAPI, setInfiniteScrollAnim, setHandleSearchText } = props;
 
     const dataToDisplay = [

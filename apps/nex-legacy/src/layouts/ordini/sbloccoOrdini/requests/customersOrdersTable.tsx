@@ -4,8 +4,8 @@ import { TableVirtualized } from 'components/Virtualized/table';
 import { Fade, Stack } from '@mui/material';
 import { icon_view } from 'config/icons';
 import { ExitinigOrderAPI, FindOrderAPI } from './fetchData/findOrder';
+import { useMaterialUIController } from 'context/index';
 import { MainTheme } from 'assets/settingsTheme';
-import { useNexTheme } from '@nex/theme-system';
 
 
 interface TableProps {
@@ -29,8 +29,8 @@ export const CustomersOrdersTable: React.FC<TableProps> = ({
     userContext, onLoad, checkAdminDev, data, abortController, setGeneralCheck,
     setGeneralData, setTableData, setOnLoad, setErr, setFBAlreadyInRequest, setData, saveLastDetailForTour
 }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const HandleCheckChange = ({ index, bool }: { index: number, bool: boolean }) => {

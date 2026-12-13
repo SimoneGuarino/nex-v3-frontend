@@ -18,6 +18,7 @@ import ReportCompleteSnackbar from "./components/MessageBox/ReportComplete";
 import { AIProvider } from "context/AIContext";
 import { NTIFProvider } from "context/NotificationContext";
 import { TourProvider } from "tour/TourProvider";
+import { UserPanelProvider } from "context/UserPanelContext";
 import { notifyShellLoadingReady } from "@nex/shared-platform";
 import { NexThemeProvider } from "@nex/theme-system";
 
@@ -58,7 +59,9 @@ export default function LegacyRoot({
                                                     <Suspense fallback={null}>
                                                         <TourProvider>
                                                             <LegacyMountReadySignal />
-                                                            <App />
+                                                            <UserPanelProvider>
+                                                                <App />
+                                                            </UserPanelProvider>
                                                         </TourProvider>
                                                     </Suspense>
                                                 </SnackbarProvider>

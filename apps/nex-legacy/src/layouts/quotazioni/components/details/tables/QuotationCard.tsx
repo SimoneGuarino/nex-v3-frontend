@@ -4,7 +4,7 @@ import { FiAlertCircle, FiChevronDown } from "react-icons/fi";
 import { IoEllipsisVertical } from "react-icons/io5";
 
 import { NumberToEuro, TruncateText } from "utils";
-import { clsx } from "clsx";
+import { clsx } from "@nex/fd-ui";
 import { FDIconButton } from "@nex/fd-ui";
 
 import {
@@ -30,9 +30,9 @@ const IoEllipsisVerticalIcon = IoEllipsisVertical as React.FC<{ size?: number, c
  *
  * NOTE: OC/FB mapping must use the same "effective product" concept in quotationDetails.tsx productRows.
  */
-// -----------------------------------------------------------------------------
+// ——————————————————————————————————————————————————————————
 // UI primitives
-// -----------------------------------------------------------------------------
+// ——————————————————————————————————————————————————————————
 type PillVariant = "filled" | "outline";
 
 const Pill = memo(function Pill({
@@ -148,9 +148,9 @@ const ProductThumb = memo(function ProductThumb({
     );
 });
 
-// -----------------------------------------------------------------------------
+// ——————————————————————————————————————————————————————————
 // Domain helpers
-// -----------------------------------------------------------------------------
+// ——————————————————————————————————————————————————————————
 type AnyObj = Record<string, any>;
 
 function findAcceptedProposal(cps: ContropropostaDTO[] | undefined | null) {
@@ -174,9 +174,9 @@ function getEffectiveDetails(item: CartProductDTO, accepted: AnyObj | null) {
 };
 
 
-// -----------------------------------------------------------------------------
+// ——————————————————————————————————————————————————————————
 // Props
-// -----------------------------------------------------------------------------
+// ——————————————————————————————————————————————————————————
 interface Props {
     item: CartProductDTO;
     expanded?: boolean;
@@ -191,9 +191,9 @@ interface Props {
 };
 
 
-// -----------------------------------------------------------------------------
+// ——————————————————————————————————————————————————————————
 // Component
-// -----------------------------------------------------------------------------
+// ——————————————————————————————————————————————————————————
 const QuotationCard: React.FC<Props> = ({
     item,
     expanded,
@@ -297,7 +297,7 @@ const QuotationCard: React.FC<Props> = ({
     return (
         <motion.div layout className="relative w-full">
             {/* Collapsed row */}
-            <div className="flex gap-4 items-center w-full min-h-[64px] py-3" data-tour={tourRowAttr}>
+            <div className="flex gap-4 items-center w-full min-h-[64px] p-3" data-tour={tourRowAttr}>
                 <ProductThumb src={details?.anteprima} alt={effectiveDesc} />
 
                 {/* Price */}

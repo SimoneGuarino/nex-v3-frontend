@@ -1,15 +1,23 @@
-import React, { useRef } from "react";
-import { FDBox, FDButton, FDSelect, type FDSelectOption, ContextMenu, FDIconButton } from "@nex/fd-ui";
-
+import React, { useEffect, useRef, useState } from "react";
+import { FDBox } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
+import { FDSelect, type FDSelectOption } from "@nex/fd-ui";
+import { ContextMenu } from "@nex/fd-ui";
 import CalendarMenu from "./CalendarMenu";
 import FiltersMenu from "./FiltersMenu";
 import { IoCalendarNumberOutline, IoReloadOutline, IoSearch } from "react-icons/io5";
 import { MdDownload, MdFilterList } from "react-icons/md";
-import type { CompareMode, Dimension } from "../fetchdata/admin/series";
+import type { CompareMode, Dimension } from "../fetchdata/common";
 import type { BrandFiltersOut } from "./BrandsPanel";
+import type { BrandFilterSelection } from "./brandFilterSelection";
 import { useTour } from "tour/TourProvider";
 import { LoadStatus } from "../types/load";
 import { CustomerOption } from "types/customers";
+import { useUserContext } from "context/UserContext";
+import { FilterListAsOptionsAPI } from "../fetchdata/filterlist";
+import { BrandDoc } from "layouts/buyerAssistant/types/types";
+import { GetCategoriesAPI } from "../fetchdata/getCategories";
 
 const FilterIcon = MdFilterList as React.FC<{ size?: number; className?: string }>;
 const DownloadIcon = MdDownload as React.FC<{ size?: number; className?: string }>;
@@ -64,11 +72,15 @@ type TopBarProps = {
     setAge: (v: string[]) => void;
     buy: string[];
     setBuy: (v: string[]) => void;
+    assignedCustomersOnly: boolean;
+    setAssignedCustomersOnly: (next: boolean) => void;
+    disableAssignedCustomersOnly: boolean;
+    splitByAgent: boolean;
+    setSplitByAgent: (next: boolean) => void;
 
-    brandFilters: BrandFiltersOut;
     setBrandFilters: (v: BrandFiltersOut) => void;
-
-    sysInfoOptions: FDSelectOption[];
+    brandSelection: BrandFilterSelection;
+    setBrandSelection: React.Dispatch<React.SetStateAction<BrandFilterSelection>>;
 
     onResetFilters: () => void;
     onResetAllAndReload: () => void;
@@ -83,6 +95,15 @@ type TopBarProps = {
     setFiltersOpen: React.Dispatch<React.SetStateAction<boolean>>;
 
 };
+
+
+// ——————————————————————————————————————————————————————————
+// CONSTANTS
+// ——————————————————————————————————————————————————————————
+const FILTERLIST_CACHE = new Map<string, FDSelectOption<string>[]>();
+export const invalidateFilterCache = () => FILTERLIST_CACHE.clear();
+let BRANDS_CACHE: BrandDoc[] | null = null;
+
 
 // ——————————————————————————————————————————————————————————
 // UTILS
@@ -99,6 +120,74 @@ const TABS: ReadonlyArray<{ key: Dimension; label: string }> = [
     { key: "FAM", label: "Famiglia" },
     { key: "ARG", label: "Area geografica" },
 ];
+
+/**
+ * Hook con cache: carica e memorizza le opzioni per un filtro (per sysInfo e chiave filtro)
+ * @param filterKey
+ * @param sysInfo
+ * @param userState
+ * @param enabled
+ * @returns
+ */
+function useFilterOptions(
+    filterKey: "CAPO" | "CLI" | "MAG" | "CNV" | "ARG" | "CCA" | "AGE" | "BUY",
+    sysInfo: string,
+    userState?: any,
+    enabled: boolean = true
+) {
+    const [options, setOptions] = useState<FDSelectOption<string>[]>([]);
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        if (!enabled) return;
+
+        const cacheKey = `${filterKey}|${sysInfo}`;
+
+        const cached = FILTERLIST_CACHE.get(cacheKey);
+        if (cached && cached.length > 0) {
+            setOptions(cached);
+            return;
+        }
+
+        let cancelled = false;
+        const ac = new AbortController();
+
+        (async () => {
+            setLoading(true);
+            try {
+                const opts = await FilterListAsOptionsAPI({
+                    userContext: userState,
+                    abortController: ac,
+                    params: {
+                        filter: filterKey,
+                        sysInfo: String(sysInfo),
+                        page: 1,
+                        pageSize: 200,
+                        business: {},
+                    },
+                });
+
+                FILTERLIST_CACHE.set(cacheKey, opts);
+
+                if (!cancelled) {
+                    setOptions(opts);
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
+            }
+        })();
+
+        return () => {
+            cancelled = true;
+            ac.abort();
+        };
+    }, [filterKey, sysInfo, userState, enabled]);
+
+    return { options, loading };
+};
+
 
 // ——————————————————————————————————————————————————————————
 // MAIN COMPONENT
@@ -138,12 +227,17 @@ const TopBar: React.FC<TopBarProps> = ({
     cca, setCca,
     age, setAge,
     buy, setBuy,
-    sysInfoOptions,
+    assignedCustomersOnly,
+    setAssignedCustomersOnly,
+    disableAssignedCustomersOnly,
+    splitByAgent,
+    setSplitByAgent,
     onResetFilters,
     onResetAllAndReload,
     hiddenDimensions = [],
-    brandFilters,
     setBrandFilters,
+    brandSelection,
+    setBrandSelection,
     filtersCount,
     filtersTooltip,
     calendarMenuOpen,
@@ -151,6 +245,8 @@ const TopBar: React.FC<TopBarProps> = ({
     filtersOpen,
     setFiltersOpen,
 }) => {
+    const [userState] = useUserContext();
+
     //const [calendarMenuOpen, setCalendarMenuOpen] = useState(false); // stato apertura menu calendario
     //const [filtersOpen, setFiltersOpen] = useState(false); // stato apertura menu filtri
 
@@ -166,6 +262,46 @@ const TopBar: React.FC<TopBarProps> = ({
         value: t.key,
         label: t.label,
     }));
+
+    const [brands, setBrands] = useState<BrandDoc[]>([]);
+    const [brandsLoading, setBrandsLoading] = useState<boolean>(true);
+
+    const { options: capoOptions, loading: capoLoading } = useFilterOptions(
+        "CAPO",
+        String(sysInfo),
+        userState
+    );
+    const { options: magOptions, loading: magLoading } = useFilterOptions(
+        "MAG",
+        String(sysInfo),
+        userState
+    );
+    const { options: cnvOptions, loading: cnvLoading } = useFilterOptions(
+        "CNV",
+        String(sysInfo),
+        userState
+    );
+    const { options: argOptions, loading: argLoading } = useFilterOptions(
+        "ARG",
+        String(sysInfo),
+        userState
+    );
+    const { options: ccaOptions, loading: ccaLoading } = useFilterOptions(
+        "CCA",
+        String(sysInfo),
+        userState
+    );
+    const { options: ageOptions, loading: ageLoading } = useFilterOptions(
+        "AGE",
+        String(sysInfo),
+        userState
+    );
+    const { options: buyOptions, loading: buyLoading } = useFilterOptions(
+        "BUY",
+        String(sysInfo),
+        userState
+    );
+
 
     const handleSelectTab = (next: Dimension) => {
         if (next === dimension) return;
@@ -193,6 +329,41 @@ const TopBar: React.FC<TopBarProps> = ({
         );
     };
 
+    useEffect(() => {
+        let cancelled = false;
+
+        if (BRANDS_CACHE) {
+            setBrands(BRANDS_CACHE);
+            setBrandsLoading(false);
+            return;
+        }
+
+        setBrandsLoading(true);
+
+        const ac = new AbortController();
+
+        const ChangeLoadStatus = ({ bool }: { from: string; bool: boolean }) =>
+            setBrandsLoading(bool);
+
+        const setData = (res: any) => {
+            const arr = Array.isArray(res) ? (res as BrandDoc[]) : [];
+            BRANDS_CACHE = arr;
+            if (!cancelled) {
+                setBrands(arr);
+            }
+        };
+
+        GetCategoriesAPI({
+            abortController: ac,
+            setData,
+            ChangeLoadStatus,
+        });
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
     return (
         <>
             {lockInteractions && (
@@ -208,12 +379,9 @@ const TopBar: React.FC<TopBarProps> = ({
                 />
             )}
 
-            <FDBox
-                pad="md"
-                radius="xl"
-                className="sm:block md:flex gap-3 w-full items-center justify-between"
+            <FDBox variant="gradient" border={true} radius="md" pad="sm"
                 data-tour="fatturati-topbar"
-            >
+                className="sticky top-0 sm:block md:flex flex-wrap justify-between gap-2 items-center space-x-2 px-6 z-1">
                 <FDSelect
                     dataTour="fatturati-topbar-dimension"
                     options={mobileTabOptions}
@@ -392,22 +560,30 @@ const TopBar: React.FC<TopBarProps> = ({
                 panel={
                     <FiltersMenu
                         sysInfo={sysInfo} setSysInfo={setSysInfo}
-                        capo={capo} setCapo={setCapo}
 
                         cli={cli} setCli={setCli}
                         customerOptions={customerOptions} setCustomerOptions={setCustomerOptions}
 
-                        mag={mag} setMag={setMag}
-                        cnv={cnv} setCnv={setCnv}
-                        arg={arg} setArg={setArg}
-                        cca={cca} setCca={setCca}
-                        age={age} setAge={setAge}
-                        buy={buy} setBuy={setBuy}
-                        sysInfoOptions={sysInfoOptions}
+                        brands={brands} brandsLoading={brandsLoading}
+
+                        capo={capo} setCapo={setCapo} capoOptions={capoOptions} capoLoading={capoLoading}
+                        mag={mag} setMag={setMag} magOptions={magOptions} magLoading={magLoading}
+                        cnv={cnv} setCnv={setCnv} cnvOptions={cnvOptions} cnvLoading={cnvLoading}
+                        arg={arg} setArg={setArg} argOptions={argOptions} argLoading={argLoading}
+                        cca={cca} setCca={setCca} ccaOptions={ccaOptions} ccaLoading={ccaLoading}
+                        age={age} setAge={setAge} ageOptions={ageOptions} ageLoading={ageLoading}
+                        buy={buy} setBuy={setBuy} buyOptions={buyOptions} buyLoading={buyLoading}
+                        assignedCustomersOnly={assignedCustomersOnly}
+                        setAssignedCustomersOnly={setAssignedCustomersOnly}
+                        disableAssignedCustomersOnly={disableAssignedCustomersOnly}
+                        splitByAgent={splitByAgent}
+                        setSplitByAgent={setSplitByAgent}
+                        dimension={dimension}
                         onReset={onResetFilters}
                         canImpersonate={canImpersonate}
-                        brandFilters={brandFilters}
                         setBrandFilters={setBrandFilters}
+                        brandSelection={brandSelection}
+                        setBrandSelection={setBrandSelection}
                     />
                 }
             />

@@ -52,6 +52,7 @@ export function applyCustomersPanelTourMockPayload({
     setMockFetchState("anagrafica", Boolean(payload.anagrafica));
     setMockFetchState("credits", Boolean(payload.creditsProfile));
     setMockFetchState("creditsYears", Boolean(payload.creditsYears));
+    setMockFetchState("creditSafe", Boolean(payload.creditSafe));
     setMockFetchState("backorders", Boolean(payload.backordersSummary || payload.backordersDetails));
     setMockFetchState("payments", Boolean(payload.paymentsDetails));
 

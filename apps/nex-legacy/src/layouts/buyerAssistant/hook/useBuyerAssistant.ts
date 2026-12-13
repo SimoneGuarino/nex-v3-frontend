@@ -9,7 +9,7 @@ import { useUserContext } from "context/UserContext";
 // CONSTANTS
 // ——————————————————————————————————————————————————————————
 /** Colonne data da formattare in YYYY-MM-DD */
-const DATE_STRING_COLS = new Set(["ult_car", "ult_ven"]);
+const DATE_STRING_COLS = new Set(["ult_car", "ult_ven", "timestamp_ai"]);
 const PAGE_SIZE = 50;
 
 
@@ -21,7 +21,7 @@ const PAGE_SIZE = 50;
 // ——————————————————————————————————————————————————————————
 // UTILS
 // ——————————————————————————————————————————————————————————
-/** Normalizza colonne speciali (ult_car, ult_ven) come stringa YYYY-MM-DD */
+/** Normalizza colonne speciali come stringa YYYY-MM-DD */
 function normalizeSpecialColumns(rows: any[]): any[] {
     return rows.map((row) => {
         const r: any = { ...row };

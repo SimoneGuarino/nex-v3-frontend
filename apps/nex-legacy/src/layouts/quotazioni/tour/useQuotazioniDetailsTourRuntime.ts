@@ -7,7 +7,7 @@ import { computeTourStepNavigationDirection } from "./runtime";
 type SetBoolean = Dispatch<SetStateAction<boolean>>;
 type SetDetailsSearch = Dispatch<
     SetStateAction<
-        boolean | { from: "quotazioni" | "prodotti" | "descrivi_necessita" | "propose_qts_products"; bool: boolean }
+        boolean | { from: "quotazioni" | "prodotti" | "propose_qts_products"; bool: boolean }
     >
 >;
 
@@ -19,7 +19,9 @@ type UseQuotazioniDetailsTourRuntimeParams = {
     setOpenFilters: SetBoolean;
     setOpenSearch: SetDetailsSearch;
     setOpenCustomersDetails: SetBoolean;
-    setDetailsScope?: (next: "descrivi_necessita" | "prodotti" | "quotazioni") => void;
+    setDetailsScope?: (next: "prodotti" | "quotazioni") => void;
+    openTextRequestDialog?: () => void;
+    closeTextRequestDialog?: () => void;
     setOpenProductQtsSettings?: Dispatch<SetStateAction<any | null>>;
     getFirstCartProductForTour?: () => any | null;
     setTourProductPanelLock?: SetBoolean;
@@ -121,6 +123,8 @@ export function useQuotazioniDetailsTourRuntime(params: UseQuotazioniDetailsTour
             setOpenSearch: latest.setOpenSearch,
             setOpenCustomersDetails: latest.setOpenCustomersDetails,
             setDetailsScope: latest.setDetailsScope,
+            openTextRequestDialog: latest.openTextRequestDialog,
+            closeTextRequestDialog: latest.closeTextRequestDialog,
             setOpenProductQtsSettings: latest.setOpenProductQtsSettings,
             getFirstCartProductForTour: latest.getFirstCartProductForTour,
             setTourProductPanelLock: latest.setTourProductPanelLock,

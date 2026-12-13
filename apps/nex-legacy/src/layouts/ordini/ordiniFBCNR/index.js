@@ -1,5 +1,4 @@
 import { useContext, useEffect, useState, useRef, useCallback, memo } from "react";
-import { useFiltersContext } from "context/filtersContext";
 
 import { UserContext } from "../../../context/UserContext";
 
@@ -26,12 +25,13 @@ import { Tooltip } from "react-tooltip";
 import { TableVirtualized } from "components/Virtualized/table";
 import { enqueueSnackbar } from "components/MessageBox";
 
+//Modulo per sanificare gli elementi in input
+/*const sanitizeModule = require("../../../classes/sanitize");
+const Sanitize = new sanitizeModule(); */
+
 
 function OrdiniFBCNR() {
     const [userContext, setUserContext] = useContext(UserContext);
-    const {
-        panelMode,
-    } = useFiltersContext();
     //___________________Dati relativi al compare/search
     const [dataContext, setDataContext] = useState([]);
     //Copia del dataset iniziale
@@ -188,7 +188,6 @@ function OrdiniFBCNR() {
                                     data={(dataContext.dati || [])}
                                     setData={setDataContext}
                                     loadStatus={mainLoad}
-                                    panelMode={panelMode}
                                     results={(dataContext.dataLength || 0)}
                                     totWarehouse={parseFloat(parseFloat(dataContext.warehouseToT).toFixed(2)).toLocaleString("it-IT") + "€"}
                                     onTimeCallRef={onTimeCallRef}

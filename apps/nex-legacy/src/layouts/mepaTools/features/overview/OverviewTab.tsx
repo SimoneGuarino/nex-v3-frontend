@@ -1,25 +1,35 @@
 import React, { useEffect, useRef } from "react";
-import { FiCpu, FiFileText, FiMessageSquare, FiTarget } from "react-icons/fi";
+import { FiArrowRight, FiBookOpen, FiCalendar, FiFileText, FiFolder, FiMessageCircle, FiSearch } from "react-icons/fi";
 import { HiOutlineSparkles } from "react-icons/hi2";
 import { Panel } from "../../components/shared/Panel";
 import { InfoMini } from "../../components/shared/InfoMini";
 import { EmptyState } from "../../components/shared/EmptyState";
-import { ReadinessCard } from "../shell";
-import { ActionCard, CriticalityCard, ValidationSummary } from "../validation";
+import { ActionCard, CriticalityCard } from "../validation";
 import type { WorkspaceSnapshot } from "../../domain/workspace.types";
-import type { MepaAgentRunTrace, MepaTenderDocument, MepaTenderReadiness } from "../../types";
-import { formatDate } from "../../utils/formatters";
-import { providerBadgeClass, providerLabel } from "../../utils/status";
+import type { MepaTenderDocument } from "../../types";
+import { isTenderCorpusWorkspaceDocument } from "../../utils/workspaceDocuments";
+import { formatFileSize } from "../../utils/formatters";
+//import { providerBadgeClass, providerLabel } from "../../utils/status";
 import { readTenderBusinessSummary } from "../../utils/dossier";
-import { getLatestActiveTenderDocuments as getLatestActiveTenderDocumentRows, isTenderDocumentProcessed, OverviewDocumentPreviewRow } from "./documentPreview";
+import { getLatestActiveTenderDocuments as getLatestActiveTenderDocumentRows, getTenderDocumentVisual, isTenderDocumentProcessed } from "./documentPreview";
 import { DeferredEmbeddedAi } from "./DeferredEmbeddedAi";
+import type { MepaTimelineExperienceReadModel } from "../../domain/timeline.types";
+import { OperationalDeadlineSummary } from "../../components/shared/OperationalDeadlineSummary";
+import { formatTimelineDate, timelineCoverageLabel, timelineOriginLabel, timelineTemporalLabel } from "../timeline/timeline.utils";
 
 import {
     FiAlertTriangle, FiCheckCircle
 } from "react-icons/fi";
+import { PrequalificationOverview } from "../participation/PrequalificationOverview";
+import { FDIconButton } from "@nex/fd-ui";
 
 const FiCheckCircleIcon = FiCheckCircle as React.FC<{ className?: string }>;
 const FiAlertTriangleIcon = FiAlertTriangle as React.FC<{ className?: string }>;
+
+type OverviewTabProps = {
+    isDev: boolean;
+    [key: string]: any;
+};
 
 /**
  * The Overview is a dashboard, not the full operational workspace.
@@ -74,17 +84,16 @@ function overviewButtonClass(variant: "primary" | "secondary" = "secondary") {
  * Builds the document summary shown in the Overview card.
  *
  * The MEPA workspace can receive document signals from several read models: workspace snapshot,
- * readiness metrics, dossier evidence and latest agent runs. This adapter normalizes those sources
+ * dossier evidence and latest agent runs. This adapter normalizes those sources
  * into one dashboard-friendly object so the JSX does not need to know every backend shape.
  */
 function extractDocumentOverview(props: any) {
     const snapshot: WorkspaceSnapshot | null = props.snapshot ?? null;
-    const readiness: MepaTenderReadiness | null = props.readiness ?? null;
     const dossier = props.dossier ?? snapshot?.dossier ?? null;
     const latestAnalysisJob = props.latestAnalysisJob ?? snapshot?.latestAnalysisJob ?? null;
     const latestAgentRun = props.latestAgentRun ?? snapshot?.latestAgentRun ?? null;
 
-    const registeredDocuments = Array.isArray(props.tenderDocuments) ? props.tenderDocuments : Array.isArray(snapshot?.documents) ? snapshot.documents : [];
+    const registeredDocuments = (Array.isArray(props.tenderDocuments) ? props.tenderDocuments : Array.isArray(snapshot?.documents) ? snapshot.documents : []).filter((doc: MepaTenderDocument) => isTenderCorpusWorkspaceDocument(doc));
     const registeredSummary = props.tenderDocumentsSummary ?? snapshot?.documentsSummary ?? (snapshot?.statusSummary as any)?.documentsSummary ?? null;
 
     const documentCandidates = [
@@ -112,9 +121,7 @@ function extractDocumentOverview(props: any) {
         ? explicitTotal
         : uniqueCount(documentCandidates.map((doc: any) => doc?.documentId ?? doc?.id ?? doc?.storageKey ?? doc?.documentTitle ?? doc?.fileName ?? doc?.originalFileName ?? doc?.title));
 
-    const indexedChunks = compactCount(registeredSummary?.chunks ?? readiness?.metrics?.documentsChunksCount ?? dossier?.evidence?.totalChunks ?? latestAnalysisJob?.chunksCount ?? latestAnalysisJob?.documentChunksCount, 0);
-    const chunksWithPage = compactCount(readiness?.metrics?.documentsWithPageCount, 0);
-    const chunksWithSection = compactCount(readiness?.metrics?.documentsWithSectionCount, 0);
+    const indexedChunks = compactCount(registeredSummary?.chunks ?? dossier?.evidence?.totalChunks ?? latestAnalysisJob?.chunksCount ?? latestAnalysisJob?.documentChunksCount, 0);
     const failedDocuments = compactCount(registeredSummary?.failed ?? latestAnalysisJob?.failedDocumentsCount ?? latestAnalysisJob?.failedDocuments?.length ?? (snapshot?.statusSummary as any)?.failedDocumentsCount, 0);
     const processedDocuments = compactCount(registeredSummary?.processed, registeredDocuments.filter((doc: MepaTenderDocument) => isTenderDocumentProcessed(doc)).length);
     const processingDocuments = compactCount(registeredSummary?.processing, registeredDocuments.filter((doc: MepaTenderDocument) => ["UPLOADED", "PROCESSING"].includes(String(doc.processingStatus ?? "").toUpperCase())).length);
@@ -126,8 +133,6 @@ function extractDocumentOverview(props: any) {
     return {
         totalDocuments,
         indexedChunks,
-        chunksWithPage,
-        chunksWithSection,
         failedDocuments,
         processedDocuments,
         processingDocuments,
@@ -151,81 +156,75 @@ function OverviewLinkFooter({ shown, total, label, onClick }: { shown: number; t
     );
 }
 
-/**
- * Dashboard card for tender documents.
- *
- * It intentionally shows only operational counters and a small latest-documents preview. The full
- * registry remains in the Documenti tab to keep the Overview lightweight and usable on small screens.
- */
+/** A compact preview; document management remains exclusively in the Documenti tab. */
 function DocumentsOverviewCard(props: any) {
-    // Hidden file input ref: upload is triggered by the styled action button without causing renders.
-    const inputRef = useRef<HTMLInputElement | null>(null);
-    // Normalized document counters from multiple backend/read-model sources.
     const summary = extractDocumentOverview(props);
     const snapshot: WorkspaceSnapshot | null = props.snapshot ?? null;
-    const documentSource = Array.isArray(props.tenderDocuments) && props.tenderDocuments.length
+    const documentSource: MepaTenderDocument[] = Array.isArray(props.tenderDocuments) && props.tenderDocuments.length
         ? props.tenderDocuments
-        : Array.isArray(snapshot?.documents)
-            ? snapshot.documents
-            : [];
-    const documents = getLatestActiveTenderDocumentRows(documentSource, 5);
-    const hasDocuments = summary.totalDocuments > 0 || summary.indexedChunks > 0 || documents.length > 0;
-
-    const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const files = Array.from(event.target.files ?? []);
-        event.target.value = "";
-        if (files.length) void props.onUploadDocuments?.(files);
-    };
+        : Array.isArray(snapshot?.documents) ? snapshot.documents : [];
+    const documents = getLatestActiveTenderDocumentRows(documentSource, OVERVIEW_PREVIEW_LIMIT);
+    const documentCount = Math.max(summary.totalDocuments, documents.length);
+    const processedCount = summary.processedDocuments;
+    const pendingCount = summary.processingDocuments;
+    const failedCount = summary.failedDocuments;
+    const allReady = documentCount > 0 && failedCount === 0 && pendingCount === 0 && processedCount >= documentCount;
+    const statusLabel = failedCount > 0
+        ? `${failedCount} da verificare`
+        : pendingCount > 0
+            ? `${pendingCount} in elaborazione`
+            : allReady ? "Pronti" : documentCount > 0 ? "Da elaborare" : "Nessun file";
+    const statusTone: OverviewTone = failedCount > 0 ? "red" : pendingCount > 0 ? "blue" : allReady ? "emerald" : "slate";
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <p className="text-sm leading-6 text-slate-600 dark:text-neutral-300">
-                        Traccia sintetica dei documenti usati dall'AI per costruire dossier, evidenze e talk-with-documents. Qui vedi gli ultimi 5 file caricati, con stato agent e azioni rapide per mantenere operativo il set documentale.
-                    </p>
-                    {summary.lastUpdatedAt && <p className="mt-1 text-xs text-slate-400">Ultimo aggiornamento analisi: {formatDate(summary.lastUpdatedAt)}</p>}
-                </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-bold ring-1 ${toneBadgeClass(summary.statusTone)}`}>{summary.statusLabel}</span>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-slate-500 dark:text-neutral-400">
+                    {documentCount === 1 ? "1 documento caricato" : `${documentCount} documenti caricati`}
+                </p>
+                <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${toneBadgeClass(statusTone)}`}>
+                    {statusLabel}
+                </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <InfoMini label="Documenti" value={hasDocuments ? String(summary.totalDocuments || documents.length || "—") : "—"} />
-                <InfoMini label="Elaborati" value={String(summary.processedDocuments ?? documents.filter((doc) => isTenderDocumentProcessed(doc)).length)} />
-                <InfoMini label="In lavorazione" value={String(summary.processingDocuments ?? documents.filter((doc) => ["UPLOADED", "PROCESSING"].includes(String(doc.processingStatus ?? "").toUpperCase())).length)} />
-                <InfoMini label="Chunk RAG" value={String(summary.indexedChunks)} />
-            </div>
-
-            {documents.length ? (
-                <div className="overflow-hidden rounded-2xl border border-slate-100 dark:border-neutral-800">
-                    <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-slate-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-950">
-                        <span className="text-xs font-bold uppercase tracking-[0.08em] text-slate-400">Ultimi documenti caricati</span>
-                        <button type="button" onClick={() => props.setActiveTab?.("documents")} className="text-xs font-bold text-blue-600 hover:text-blue-700 dark:text-blue-300">
-                            Vai al registro
-                        </button>
-                    </div>
-                    <div className="divide-y divide-slate-100 dark:divide-neutral-800">
-                        {documents.map((doc) => <OverviewDocumentPreviewRow key={doc.documentId ?? doc._id ?? doc.storageKey ?? doc.originalFileName} doc={doc} onDelete={props.onDeleteDocument} loading={props.loading} />)}
-                    </div>
+            {documents.length > 0 ? (
+                <div className="divide-y divide-slate-100 dark:divide-neutral-800">
+                    {documents.map((doc) => {
+                        const visual = getTenderDocumentVisual(doc);
+                        const processed = isTenderDocumentProcessed(doc);
+                        const failed = String(doc.processingStatus ?? "").toUpperCase() === "FAILED";
+                        const name = String(doc.documentTitle || doc.originalFileName || doc.normalizedFileName || "Documento gara").trim();
+                        const size = formatFileSize(doc.sizeBytes);
+                        const meta = [visual.label, size !== "n.d." ? size : null].filter(Boolean).join(" · ");
+                        return (
+                            <div key={String(doc.documentId ?? doc._id ?? doc.storageKey ?? name)} className="flex min-w-0 items-center gap-3 py-3 first:pt-0 last:pb-0">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-600 ring-1 ring-slate-100 dark:bg-neutral-800 dark:text-neutral-300 dark:ring-neutral-700" aria-hidden="true">
+                                    <FiFileText className="h-5 w-5" />
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-sm font-semibold text-slate-900 dark:text-neutral-100" title={name}>{name}</p>
+                                    <p className="mt-0.5 text-xs text-slate-500 dark:text-neutral-400">{meta}</p>
+                                </div>
+                                <span className={`shrink-0 text-xs font-medium ${failed ? "text-red-600 dark:text-red-400" : processed ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}>
+                                    {failed ? "Errore" : processed ? "Pronto" : "In attesa"}
+                                </span>
+                            </div>
+                        );
+                    })}
                 </div>
             ) : (
-                <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-400">
-                    Nessun documento registrato nel workspace. Carica capitolato, disciplinare o allegati per alimentare l'analisi AI della gara.
+                <div className="rounded-xl bg-slate-50 px-4 py-6 text-sm text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
+                    {documentCount > 0 ? "Apri Documenti per consultare i file caricati." : "Nessun documento caricato per questa gara."}
                 </div>
             )}
 
-            {summary.failedDocuments > 0 && (
-                <div className="rounded-2xl border border-red-100 bg-red-50 p-3 text-xs leading-5 text-red-700 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-200">
-                    Sono presenti {summary.failedDocuments} documento/i con errore di elaborazione. Verifica il set documentale prima di considerare il dossier definitivo.
-                </div>
-            )}
-
-            <input ref={inputRef} type="file" multiple className="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.xml,.zip,application/pdf" onChange={handleInputChange} />
-            <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => inputRef.current?.click()} disabled={props.loading === "documents-upload"} className={overviewButtonClass("primary")}>Carica altri documenti</button>
-                <button type="button" onClick={() => props.setActiveTab?.("documents")} className={overviewButtonClass("secondary")}>Gestisci documenti</button>
-                <button type="button" onClick={props.onLoadDocuments ?? props.onRefresh} disabled={props.loading === "documents" || props.loading === "workspace"} className={overviewButtonClass("secondary")}>Aggiorna documenti</button>
-                <button type="button" onClick={props.onSyncTenderVespa} disabled={!props.onSyncTenderVespa || props.loading === "vespa-sync"} className={overviewButtonClass("secondary")}>Sincronizza RAG</button>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-neutral-800">
+                <span className="text-xs text-slate-500 dark:text-neutral-400">
+                    {failedCount > 0 ? "Alcuni documenti richiedono attenzione" : allReady ? "Tutti i documenti sono stati elaborati" : "Controlla lo stato dei documenti"}
+                </span>
+                <button type="button" onClick={() => props.setActiveTab?.("documents")} className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                    Apri documenti <FiArrowRight aria-hidden="true" />
+                </button>
             </div>
         </div>
     );
@@ -239,7 +238,7 @@ function CriticalitiesOverviewPreview({ items, onValidate, onViewAll }: { items:
         <div>
             {visibleItems.length ? (
                 <div className="flex flex-col gap-2">
-                    {visibleItems.map((item: any, index: number) => <CriticalityCard key={index} item={item} targetId={String(item?.id ?? item?.key ?? index)} onValidate={onValidate} />)}
+                    {visibleItems.map((item: any, index: number) => <CriticalityCard _key={index + ":" + String(item?.id ?? item?.key ?? index)} item={item} targetId={String(item?.id ?? item?.key ?? index)} onValidate={onValidate} />)}
                 </div>
             ) : <EmptyState text="Le criticità saranno disponibili al completamento dell'analisi agentica." />}
             <OverviewLinkFooter shown={visibleItems.length} total={safeItems.length} label="Visualizza altre" onClick={onViewAll} />
@@ -255,7 +254,7 @@ function ActionsOverviewPreview({ items, onValidate, onViewAll }: { items: any[]
         <div>
             {visibleItems.length ? (
                 <div className="flex flex-col gap-2">
-                    {visibleItems.map((item: any, index: number) => <ActionCard key={index} item={item} targetId={String(item?.id ?? item?.key ?? index)} onValidate={onValidate} />)}
+                    {visibleItems.map((item: any, index: number) => <ActionCard _key={index + ":" + String(item?.id ?? item?.key ?? index)} item={item} targetId={String(item?.id ?? item?.key ?? index)} onValidate={onValidate} />)}
                 </div>
             ) : <EmptyState text="Le azioni suggerite saranno disponibili nel dossier AI." />}
             <OverviewLinkFooter shown={visibleItems.length} total={safeItems.length} label="Visualizza altre" onClick={onViewAll} />
@@ -263,76 +262,127 @@ function ActionsOverviewPreview({ items, onValidate, onViewAll }: { items: any[]
     );
 }
 
-/**
- * Compact products status card.
- *
- * This must not duplicate the full product review board. It exposes only counts and navigation
- * because product matching/validation can be heavy and is handled in the lazy Products tab.
- */
-function ProductsOverviewCard(props: any) {
-    // Product counters can arrive from snapshot summaries, selected tender metadata or loaded rows.
-    const extractedCount = compactCount(props.snapshot?.statusSummary?.extractedItemsCount ?? props.selectedTender?.extractedItemsCount ?? props.extractedItems?.length, 0);
-    const validationSummary = props.snapshot?.statusSummary?.validationSummary ?? {};
-    const validated = compactCount(validationSummary.validated, 0);
-    const needsReview = compactCount(validationSummary.needsReview, 0);
-    const corrected = compactCount(validationSummary.corrected, 0);
-    const rejected = compactCount(validationSummary.rejected, 0);
-    // Matching summary may come from either batch matching or full agentic pipeline output.
-    const matchSummary = props.productBatchResult?.summary ?? props.productAgentsPipelineResult?.productCatalogMatchingSummary ?? {};
-    const recommended = compactCount(matchSummary.recommendedProducts ?? matchSummary.aiMatched ?? props.readiness?.metrics?.productMatchWithRecommendation, 0);
+function TimelineOverviewCard(props: any) {
+    const timeline = (props.timeline ?? null) as MepaTimelineExperienceReadModel | null;
+    const loading = Boolean(props.timelineLoading);
+    const error = props.timelineError ?? null;
 
-    return (
-        <div className="space-y-4">
-            <p className="text-sm leading-6 text-slate-600 dark:text-neutral-300">
-                Vista sintetica delle righe estratte e del governo prodotto. Il dettaglio operativo, editing riga, matching catalogo e validazione prodotto restano nella tab dedicata.
-            </p>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <InfoMini label="Righe estratte" value={String(extractedCount)} />
-                <InfoMini label="Validate" value={String(validated + corrected)} />
-                <InfoMini label="Da review" value={String(needsReview)} />
-                <InfoMini label="Match proposti" value={String(recommended)} />
+    if (loading && !timeline) {
+        return (
+            <div className="space-y-3">
+                <div className="h-4 w-36 animate-pulse rounded-full bg-slate-100 dark:bg-neutral-800" />
+                <div className="h-20 animate-pulse rounded-3xl bg-slate-100 dark:bg-neutral-800" />
+                <div className="h-10 animate-pulse rounded-2xl bg-slate-100 dark:bg-neutral-800" />
             </div>
-            {rejected > 0 && <p className="rounded-2xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-neutral-950 dark:text-neutral-400">{rejected} riga/e risultano rigettate e non dovrebbero alimentare automaticamente la quotazione.</p>}
-            <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => props.setActiveTab?.("products")} className={overviewButtonClass("primary")}>Apri prodotti estratti</button>
-                <button type="button" onClick={props.onLoadProducts} disabled={!props.onLoadProducts || props.loading === "items"} className={overviewButtonClass("secondary")}>Aggiorna prodotti</button>
-            </div>
-        </div>
-    );
-}
+        );
+    }
 
-/**
- * Compact agent pipeline progress card.
- * Raw payloads and detailed traces are intentionally kept in Osservabilità to avoid heavy rendering.
- */
-function AgentRunOverviewCard({ latestAgentRun, onOpenObservability }: { latestAgentRun?: MepaAgentRunTrace | null; onOpenObservability: () => void }) {
-    if (!latestAgentRun) return <EmptyState text="Trace agentico non ancora disponibile. L'esecuzione completa resta consultabile in Osservabilità appena disponibile." />;
-    // Steps are normalized defensively because traces can evolve independently from the UI.
-    const steps = Array.isArray(latestAgentRun.steps) ? latestAgentRun.steps : [];
-    const completed = steps.filter((step: any) => ["COMPLETED", "DONE", "SUCCESS"].includes(String(step?.status ?? "").toUpperCase())).length;
-    const failed = steps.filter((step: any) => ["FAILED", "ERROR"].includes(String(step?.status ?? "").toUpperCase())).length;
-    const total = steps.length || compactCount((latestAgentRun as any)?.totalSteps, 0);
-    const status = String(latestAgentRun.status ?? "N.D.").toUpperCase();
-    // Tone communicates operational health without exposing raw trace complexity in the dashboard.
-    const tone: OverviewTone = failed > 0 || status.includes("FAILED") ? "red" : status.includes("RUNNING") || status.includes("QUEUED") ? "blue" : status.includes("COMPLETED") ? "emerald" : "slate";
-
-    return (
-        <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-neutral-100">Pipeline AI</p>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-neutral-400">{completed}/{total || "—"} step completati{failed ? ` · ${failed} falliti` : ""}</p>
+    if (error && !timeline) {
+        return (
+            <div className="space-y-3">
+                <div className="rounded-3xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/50 dark:bg-amber-950/20">
+                    <p className="text-sm font-bold text-amber-900 dark:text-amber-100">Timeline non disponibile</p>
+                    <p className="mt-1 text-sm leading-6 text-amber-800 dark:text-amber-200">{error.message ?? "Riprova ad aprire la timeline operativa."}</p>
                 </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-bold ring-1 ${toneBadgeClass(tone)}`}>{status}</span>
+                <button type="button" onClick={() => props.setActiveTab?.("timeline")} className={overviewButtonClass("primary")}>Apri Timeline</button>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-800">
-                <div className="h-full rounded-full bg-blue-600" style={{ width: total ? `${Math.max(0, Math.min(100, Math.round((completed / total) * 100)))}%` : "0%" }} />
+        );
+    }
+
+    if (!timeline) {
+        return (
+            <div className="space-y-3">
+                <p className="text-sm leading-6 text-slate-500 dark:text-neutral-400">La timeline sarà disponibile dopo la pubblicazione del current-state semantico della gara.</p>
+                <button type="button" onClick={() => props.setActiveTab?.("timeline")} className={overviewButtonClass("primary")}>Apri Timeline</button>
             </div>
-            <button type="button" onClick={onOpenObservability} className={overviewButtonClass("secondary")}>Apri osservabilità</button>
+        );
+    }
+
+    const timelineBlocked = !timeline.consumerSafe || !timeline.coverage.consumerSafe || timeline.coverage.status === "BLOCKED";
+    if (timelineBlocked) {
+        return (
+            <div className="space-y-3">
+                <div className="rounded-3xl border border-red-200 bg-red-50 p-4 dark:border-red-900/50 dark:bg-red-950/20">
+                    <p className="text-sm font-bold text-red-900 dark:text-red-100">Timeline bloccata per sicurezza</p>
+                    <p className="mt-1 text-sm leading-6 text-red-800 dark:text-red-200">Lineage o copertura non consentono di presentare date operative come correnti.</p>
+                </div>
+                <button type="button" onClick={() => props.setActiveTab?.("timeline")} className={overviewButtonClass("primary")}>Verifica Timeline</button>
+            </div>
+        );
+    }
+
+    const event = timeline.nextCriticalEvent;
+    const date = event
+        ? formatTimelineDate(event.startsAt, event.datePrecision, { includeWeekday: true }) ?? event.displayValue ?? "Data non disponibile"
+        : null;
+    const coverageTone: OverviewTone = timeline.coverage.status === "PARTIAL"
+        ? "amber"
+        : timeline.coverage.status === "BLOCKED"
+            ? "red"
+            : "emerald";
+
+    return (
+        <div className="space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <p className="text-sm font-semibold text-slate-900 dark:text-neutral-100">Prossimo evento critico</p>
+                    <p className="mt-1 text-xs text-slate-400">Timezone {timeline.timezone} · stato governato</p>
+                </div>
+                <span className={`rounded-full px-3 py-1 text-xs font-bold ring-1 ${toneBadgeClass(coverageTone)}`}>
+                    Copertura {timelineCoverageLabel(timeline.coverage.status)}
+                </span>
+            </div>
+
+            <OperationalDeadlineSummary deadline={timeline.operationalDeadline} />
+
+            {event ? (
+                <div className="rounded-3xl border border-blue-100 bg-blue-50/70 p-4 dark:border-blue-900/50 dark:bg-blue-950/20">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-600 dark:text-blue-300">{timelineTemporalLabel(event.temporalStatus)}</p>
+                    <h4 className="mt-2 text-base font-bold text-slate-950 dark:text-white">{event.title}</h4>
+                    <p className="mt-1 text-sm font-semibold text-blue-800 dark:text-blue-200">{date}</p>
+                    <p className="mt-2 text-xs text-slate-500 dark:text-neutral-400">{timelineOriginLabel(event.origin)}</p>
+                </div>
+            ) : (
+                <div className="rounded-3xl border border-slate-100 bg-slate-50 p-4 dark:border-neutral-800 dark:bg-neutral-950/60">
+                    <p className="text-sm font-semibold text-slate-800 dark:text-neutral-100">Nessuna scadenza futura corrente</p>
+                    <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-neutral-400">Sono presenti {timeline.coverage.currentEventCount} eventi correnti e {timeline.coverage.reviewEventCount} elementi da verificare.</p>
+                </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-3">
+                <InfoMini label="Eventi correnti" value={String(timeline.coverage.currentEventCount)} />
+                <InfoMini label="Da verificare" value={String(timeline.coverage.reviewEventCount)} />
+            </div>
+            <button type="button" onClick={() => props.setActiveTab?.("timeline")} className={overviewButtonClass("primary")}>Apri Timeline completa</button>
         </div>
     );
 }
 
+function ParticipationScreeningOverviewCard(props: any) {
+    const projection = props.snapshot?.prequalification ?? null;
+
+    if (!projection) {
+        return (
+            <div className="space-y-3">
+                <p className="text-sm leading-6 text-slate-600 dark:text-neutral-300">
+                    La prequalifica automatica sarà disponibile quando la pipeline della workspace avrà terminato il quadro corrente.
+                </p>
+                <p className="text-xs font-medium text-slate-400">
+                    Nessuna valutazione legacy viene usata come fallback.
+                </p>
+            </div>
+        );
+    }
+
+    return (
+        <PrequalificationOverview
+            projection={projection}
+            onOpenWorkplan={() => props.setActiveTab?.("adminDossier")}
+            onOpenProducts={() => props.setActiveTab?.("products")}
+            onOpenDocuments={() => props.setActiveTab?.("documents")}
+        />
+    );
+}
 
 /**
  * Embedded AI assistant for quick contextual questions.
@@ -357,52 +407,17 @@ function OverviewAiChatCard(props: any) {
     }, [tenderId]);
 
     // Quick prompts open the global AI dock with a prefilled question, preserving the Overview role.
-    const askPrompt = (prompt: string) => {
+    /*const askPrompt = (prompt: string) => {
         props.setChatQuestion?.(prompt);
         props.onOpenGlobalAi?.();
-    };
+    };*/
 
-    return (
-        <Panel
-            title="Assistente AI"
-            icon={<FiMessageSquare className="text-blue-500" />}
-            className="flex h-[640px] max-h-[calc(100vh-80px)] min-h-[460px] flex-col overflow-hidden sm:h-[680px] xl:h-[720px] 2xl:h-[calc(100vh-150px)]"
-        >
-            <div className="mb-4 shrink-0 rounded-3xl border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-white p-4 dark:border-blue-900/40 dark:from-blue-950/30 dark:via-neutral-900 dark:to-neutral-900">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                        <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${providerBadgeClass(props.retrievalProvider ?? "VESPA")}`}>{providerLabel(props.retrievalProvider ?? "VESPA")}</span>
-                        <span className="rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-bold text-blue-700 ring-1 ring-blue-100 dark:bg-blue-950/40 dark:text-blue-200 dark:ring-blue-900/50">Beta</span>
-                    </div>
-                    <button type="button" onClick={() => props.setActiveTab?.("chat")} className="rounded-full border border-blue-100 bg-white px-3 py-1.5 text-[11px] font-bold text-blue-700 transition hover:bg-blue-50 dark:border-blue-900/50 dark:bg-neutral-950 dark:text-blue-200 dark:hover:bg-blue-950/20">
-                        Apri tab Chat AI
-                    </button>
-                </div>
-                <p className="text-sm font-semibold text-slate-900 dark:text-neutral-50">Chat contestuale sulla gara</p>
-                <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-neutral-400">
-                    Fai domande sui documenti caricati, sui requisiti, sulle criticità e sui prodotti estratti. L'assistente mantiene il contesto della pratica MEPA corrente.
-                </p>
-                <div className="mt-3 grid grid-cols-1 gap-2">
-                    {OVERVIEW_AI_QUICK_PROMPTS.slice(0, 3).map((prompt) => (
-                        <button
-                            key={prompt}
-                            type="button"
-                            onClick={() => askPrompt(prompt)}
-                            className="rounded-2xl border border-blue-100 bg-white px-3 py-2 text-left text-xs font-semibold leading-5 text-blue-700 transition hover:bg-blue-50 dark:border-blue-900/40 dark:bg-neutral-950 dark:text-blue-200 dark:hover:bg-blue-950/30"
-                        >
-                            {prompt}
-                        </button>
-                    ))}
-                </div>
-            </div>
-
-            <div
-                ref={chatShellRef}
-                className="min-h-0 flex-1 overflow-hidden rounded-[28px] bg-slate-50/40 dark:bg-neutral-950/20"
-            >
-                <DeferredEmbeddedAi tenderId={tenderId} />
-            </div>
-        </Panel>
+    return (<div
+        ref={chatShellRef}
+        className="flex h-[520px] w-full min-w-0 flex-col overflow-hidden rounded-[28px] shadow-sm sm:h-[580px] xl:h-[620px] 2xl:h-[680px]"
+    >
+        <DeferredEmbeddedAi tenderId={tenderId} interactionLock={props.workspaceInteractionLock ?? null} />
+    </div>
     );
 }
 
@@ -410,91 +425,102 @@ function OverviewAiChatCard(props: any) {
  * Overview tab composition root.
  *
  * This component coordinates dashboard cards only. Heavy workflows are delegated to lazy tabs and
- * controller hooks. The grid uses items-start/self-start to prevent one tall card from stretching
- * the entire dashboard, especially when the AI assistant returns long answers.
+ * controller hooks. The 12-column grid keeps Documents and AI assistant on a full-width first row,
+ * with the documents + summary stacked beside the assistant on desktop.
+ * Other operational cards remain full-width rows beneath that composition.
  */
-function OverviewTabBase(props: any) {
+function OverviewTabBase(props: OverviewTabProps) {
     // Local navigation helper: keeps preview cards declarative and avoids passing tab names around.
     const openDossier = () => props.setActiveTab?.("dossier");
     // Business summary merges dossier + latest run + generated report into a single user-facing text.
     const businessSummary = readTenderBusinessSummary(props.dossier, props.latestAgentRun, props.dossierReport);
-    // Technical summary is optional diagnostic text; trimmed once before rendering.
-    const technicalSummary = String(props.dossierSummary ?? "").trim();
     return (
-        <div className="mb-10 grid grid-cols-1 items-start gap-5 xl:grid-cols-12 xl:[grid-auto-flow:dense]">
-            <div className="min-w-0 xl:col-span-6 2xl:col-span-3 h-full">
-                <Panel title="Documenti gara" icon={<FiFileText className="text-blue-500" />} className="h-full">
-                    <DocumentsOverviewCard {...props} />
-                </Panel>
+        <div className="mb-10 grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
+            {/* Desktop: stacked content at left matches the height of the embedded assistant at right.
+                On narrow screens, cards flow naturally without fixed heights or clipped content. */}
+            <div className="min-w-0 space-y-5 xl:col-span-5 xl:flex xl:h-[620px] xl:flex-col xl:space-y-0 xl:gap-5 2xl:h-[680px]">
+                <div className="min-w-0 xl:shrink-0">
+                    <Panel title="Documenti della gara" onHoverTitle="Riepilogo dei documenti caricati. Per gestirli, apri la scheda Documenti." icon={<FiFolder className="text-blue-500" />}>
+                        <DocumentsOverviewCard {...props} />
+                    </Panel>
+                </div>
+
+                {/* Keep summary actions and header fixed; only the document-derived prose scrolls. */}
+                <section
+                    aria-label="Sintesi AI"
+                    className="min-w-0 rounded-[28px] border border-slate-100 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 xl:flex xl:min-h-0 xl:flex-1 xl:flex-col xl:overflow-hidden"
+                >
+                    <div className="mb-4 flex shrink-0 items-center gap-2">
+                        <HiOutlineSparkles className="text-blue-500" aria-hidden="true" />
+                        <h3 className="font-semibold">Sintesi AI</h3>
+                        <div className="ml-auto flex items-center gap-1.5">
+                            <FDIconButton
+                                variant="text"
+                                size="medium"
+                                rounded="lg"
+                                asMotion={false}
+                                onClick={openDossier}
+                                ariaLabel="Apri dossier completo"
+                                title="Apri dossier completo"
+                                dataTooltipId="general-mepa-ai-tooltip"
+                                dataTooltipContent="Apri dossier completo"
+                                className="h-9 w-9 shrink-0"
+                                icon={<FiBookOpen className="h-[18px] w-[18px]" aria-hidden="true" />}
+                            />
+                            <FDIconButton
+                                variant="text"
+                                size="medium"
+                                rounded="lg"
+                                asMotion={false}
+                                onClick={() => props.setActiveTab?.("chat")}
+                                ariaLabel="Fai una domanda all'AI"
+                                title="Fai una domanda all'AI"
+                                dataTooltipId="general-mepa-ai-tooltip"
+                                dataTooltipContent="Fai una domanda all'AI"
+                                className="h-9 w-9 shrink-0"
+                                icon={<FiMessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />}
+                            />
+                        </div>
+                    </div>
+                    <div
+                        className="min-w-0 xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:overscroll-contain xl:pr-1"
+                        role="region"
+                        aria-label="Testo della sintesi della gara"
+                        tabIndex={0}
+                    >
+                        {businessSummary ? (
+                            <p className="whitespace-pre-line text-sm leading-6 text-slate-700 dark:text-neutral-200">{businessSummary}</p>
+                        ) : (
+                            <p className="text-sm leading-6 text-slate-500 dark:text-neutral-400">La sintesi della gara sarà disponibile dopo l'elaborazione dei documenti.</p>
+                        )}
+                    </div>
+                </section>
+
             </div>
 
-            <div className="min-w-0 self-start xl:col-span-12 2xl:col-span-5 2xl:row-span-1 h-full">
+            <div className="min-w-0 xl:col-span-7 h-full">
                 <OverviewAiChatCard {...props} />
             </div>
 
-            <div className="min-w-0 xl:col-span-6 2xl:col-span-4 h-full">
-                <Panel title="Readiness operativa" icon={<FiCheckCircleIcon className="text-emerald-500" />} className="h-full">
-                    <ReadinessCard readiness={props.readiness} />
-                </Panel>
-            </div>
 
-            <div className="min-w-0 xl:col-span-6 2xl:col-span-6 h-full">
-                <Panel title="Sintesi AI" className="h-full" icon={<HiOutlineSparkles className="text-blue-500 h-full" />}>
-                    <div className="space-y-4">
-                        <div className="rounded-3xl border border-blue-100 bg-blue-50/60 p-4 dark:border-blue-900/60 dark:bg-blue-950/20">
-                            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                                <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-600 dark:text-blue-300">Sintesi gara</p>
-                                <span className="rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-bold text-blue-700 ring-1 ring-blue-100 dark:bg-blue-950/40 dark:text-blue-200 dark:ring-blue-900">Dossier AI</span>
-                            </div>
-                            {businessSummary ? (
-                                <p className="whitespace-pre-line text-sm leading-6 text-slate-700 dark:text-neutral-200">{businessSummary}</p>
-                            ) : (
-                                <p className="text-sm leading-6 text-slate-500 dark:text-neutral-400">La sintesi funzionale della gara sarà disponibile appena il Dossier AI avrà prodotto una descrizione operativa del contenuto documentale.</p>
-                            )}
-                        </div>
+            <Panel title="Vale la pena approfondire?" onHoverTitle="Prequalifica automatica costruita dal quadro governato della workspace, prima dell'approfondimento operativo." icon={<FiSearch className="text-blue-500" />}
+                className="min-w-0 xl:col-span-12 h-full">
+                <ParticipationScreeningOverviewCard {...props} />
+            </Panel>
 
-                        {technicalSummary && (
-                            <div className="rounded-3xl border border-slate-100 bg-slate-50/70 p-4 dark:border-neutral-800 dark:bg-neutral-950/70">
-                                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-400">Stato pipeline AI</p>
-                                <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-neutral-400">{technicalSummary}</p>
-                            </div>
-                        )}
-                    </div>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                        <button type="button" onClick={openDossier} className={overviewButtonClass("primary")}>Visualizza dossier completo</button>
-                        <button type="button" onClick={() => props.setActiveTab?.("chat")} className={overviewButtonClass("secondary")}>Fai una domanda all'AI</button>
-                    </div>
-                </Panel>
-            </div>
 
-            <div className="min-w-0 xl:col-span-6 2xl:col-span-6 space-y-4">
-                <Panel title="Orchestratore AI" icon={<FiCpu className="text-purple-500" />}>
-                    <AgentRunOverviewCard latestAgentRun={props.latestAgentRun} onOpenObservability={() => props.setActiveTab?.("observability")} />
-                </Panel>
+            <Panel title="Criticità principali" className="min-w-0 xl:col-span-6 2xl:col-span-6 h-full"
+                onHoverTitle="Le criticità rappresentano i punti critici del dossier che richiedono attenzione da parte del team operativo." icon={<FiAlertTriangleIcon className="text-amber-500" />}>
+                <CriticalitiesOverviewPreview items={props.criticalities} onValidate={props.onValidate} onViewAll={openDossier} />
+            </Panel>
 
-                <Panel title="Validazione human-in-the-loop" icon={<FiCheckCircleIcon className="text-emerald-500" />}>
-                    <ValidationSummary summary={props.snapshot?.statusSummary?.validationSummary} />
-                </Panel>
-
-                <Panel title="Prodotti/servizi rilevati" icon={<FiTarget className="text-blue-500" />}>
-                    <ProductsOverviewCard {...props} />
-                </Panel>
-            </div>
-
-            <div className="min-w-0 xl:col-span-6 2xl:col-span-6">
-                <Panel title="Criticità principali" icon={<FiAlertTriangleIcon className="text-amber-500" />} className="h-full">
-                    <CriticalitiesOverviewPreview items={props.criticalities} onValidate={props.onValidate} onViewAll={openDossier} />
-                </Panel>
-            </div>
-
-            <div className="min-w-0 xl:col-span-6 2xl:col-span-6">
-                <Panel title="Azioni suggerite" icon={<FiCheckCircleIcon className="text-emerald-500" />} className="h-full">
-                    <ActionsOverviewPreview items={props.actions} onValidate={props.onValidate} onViewAll={openDossier} />
-                </Panel>
-            </div>
+            <Panel title="Azioni suggerite" className="xl:col-span-6 2xl:col-span-6 h-full"
+                onHoverTitle="Le azioni suggerite rappresentano le attività consigliate per il team operativo." icon={<FiCheckCircleIcon className="text-emerald-500" />}>
+                <ActionsOverviewPreview items={props.actions} onValidate={props.onValidate} onViewAll={openDossier} />
+            </Panel>
         </div>
     );
-} 
+}
 
 
 /**

@@ -3,9 +3,11 @@ import React, { useContext, useMemo, useRef, useState } from "react";
 import { UserContext } from "context/UserContext";
 import { AddNote } from "../fetchData/actions/addNote";
 import { RemoveNote } from "../fetchData/actions/removeNote";
-import { FDIconButton, FDButton, ContextMenu } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
 import { getRolesMappedByLabel, Notifications } from "utils/index";
 import { BodyNotificationsProps } from "utils/notifications/notifications";
+import { ContextMenu } from "@nex/fd-ui";
 
 //icons
 import { IoIosSend } from "react-icons/io";

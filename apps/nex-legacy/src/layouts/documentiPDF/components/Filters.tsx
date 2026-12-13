@@ -1,7 +1,10 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FDSelect, FDSelectOption, FDDate, FDInput, FDIconButton } from "@nex/fd-ui";
+import { FDSelect, type FDSelectOption } from "@nex/fd-ui";
+import { FDDate } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
 import { IoCloseSharp } from "react-icons/io5";
 import { SerchCustomersAPI } from "../fetchData/serchCustomers";
+import { FDInput } from "@nex/fd-ui";
 
 const CloseIcon = IoCloseSharp as React.FC<{ size?: number; className?: string }>;
 const filterTypeOptions = ["Fattura", "Bolla", "Cliente"] as const;
@@ -310,6 +313,7 @@ const FiltersPanelInMenu: React.FC<{
                         value={filterCdar}
                         size="sm"
                         color="dark"
+                        radius="md"
                         onChange={(e) => {
                             /*
                             TASK: cdar è numerico (WCDAR è CHAR(6) con valori numerici)

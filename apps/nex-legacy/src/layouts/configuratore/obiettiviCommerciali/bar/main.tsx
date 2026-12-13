@@ -1,7 +1,7 @@
 import React from 'react';
 import { UserContext } from "context/UserContext";
 
-import { Autocomplete, Card, Collapse, Divider, Stack, TextField } from '@mui/material';
+import { Autocomplete, Card, Collapse, Divider, IconButton, Stack, TextField } from '@mui/material';
 import { icon_dateInvitation, icon_info, icon_search } from 'config/icons';
 import MDButton from 'components/MDButton';
 import { PopupInfo } from 'components/PopupInfo';
@@ -13,7 +13,6 @@ import { useMaterialUIController } from 'context/index';
 import { SearchAPI } from '../fetchData/search';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { InsertConfigAPI } from '../fetchData/insertConfig';
-import { useNexTheme } from '@nex/theme-system';
 
 
 const NumericFormatCustom = React.forwardRef(function NumericFormatCustom(
@@ -51,8 +50,8 @@ interface SearchProps {
     SearchData: ({line}: {line: { linea: string } | null}) => void;
 }
 export const Search: React.FC<SearchProps> = ({ mainData, lineToSearch, loadStatusSearch, setLineToSearch, SearchData }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
 
@@ -106,8 +105,8 @@ interface InsertProps {
 };
 export const Insert: React.FC<InsertProps> = ({ linee, lineList,
 setLinee, setInsertQuartersState }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
 
@@ -147,8 +146,8 @@ interface InsertQuartersProps {
     loadStatusCreate: boolean;
 }
 export const InsertQuarters: React.FC<InsertQuartersProps> = ({ InsertData, loadStatusCreate}) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const [quarters, setQuarters] = React.useState<any>({q1: 0, q2: 0, q3: 0, q4: 0}); //stato dei trimestri che stanno per essere inseriti.
@@ -221,8 +220,8 @@ interface MainBarProps {
 }
 export const MainBar: React.FC<MainBarProps> = ({ data, lineList, correlations, lineToSearch, QuartersDifference, 
 loadStatus, ChangeLoadStatus, setLineToSearch, setLineList, setLoadStatus, setData, setDataOnInspect, setBrandIndexOnInspect}) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = React.useContext<any>(UserContext);

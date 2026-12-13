@@ -2,26 +2,51 @@ import React, { useCallback, useState } from "react";
 import { format } from "date-fns";
 import { GetDate } from "utils/index";
 
-import { FDButton, FDSelect, FDInput, FDDate, ContextMenu} from "@nex/fd-ui";
+import { ContextMenu } from "@nex/fd-ui";
+import { FDInput } from "@nex/fd-ui";
+import { FDDate } from "@nex/fd-ui";
 
 import type { FidoFiltersOptions } from "../fetchData/getFilters";
 
 import { MdOutlinePercent } from "react-icons/md";
+import { FDButton } from "@nex/fd-ui";
+import { FDSelect } from "@nex/fd-ui";
 import { SearchCustomersAPI } from "../fetchData/V2/serchCustomers";
 import { enqueueSnackbar } from "components/MessageBox";
 import { CustomerOption } from "../types/view";
 import { useTour } from "tour/TourProvider";
 
+// ——————————————————————————————————————————————————————————
+// CONSTANTS & ICONS
+// ——————————————————————————————————————————————————————————
 const MdPercentIcon = MdOutlinePercent as React.FC<{
     size?: number;
     className?: string;
 }>;
 
+const baseMultiSelectProps = {
+    size: "sm" as const,
+    radius: "md" as const,
+    variant: "outline" as const,
+    color: "dark" as const,
+    fullWidth: true,
+    multiple: true,
+    clearable: true,
+    searchable: true,
+};
 
 // ——————————————————————————————————————————————————————————
 // TYPES & INTERFACE
 // ——————————————————————————————————————————————————————————
 type SearchTypeState = { tp: number; val: string | null }; //stato filtro Fido: tp=tipo, val=valore (data o percentuale)
+
+type MultiFilterConfig = {
+    key: string;
+    label: string;
+    options: any[];
+    value: string[];
+    setValue: (values: string[]) => void;
+};
 
 interface FiltersMenuProps {
     open: boolean; //apertura menu
@@ -82,19 +107,42 @@ interface FiltersMenuProps {
 
     // admin / commerciali
     checkAdmin: boolean; //abilita sezione admin
-    agentOptions: { value: string; label: string }[]; //lista agenti (value=codice agente)
-    agentCode?: string; //codice agente selezionato
-    onAgentChange: (selected: unknown) => void; //setter agente (si aspetta il codice reale o null)
+    agentOptions: { value: string; label: string; codes: string[] }[]; //lista commerciali + codici effettivi
+    agentIds: string[]; //utenti commerciali selezionati
+    onAgentChange: (selected: unknown) => void; //setter multiselezione commerciali
     loadingFilters: boolean; //loading getFilters
-    darkMode: boolean; //tema (per skeleton)
 
     // extra
     showFidoFilters: boolean; //mostra filtro fido solo in view "fido"
 
     // reset globale, gestito dal parent (Topbar)
     onResetFilters: () => void; //reset di tutti i filtri (common + fido)
-}
+};
 
+
+// ——————————————————————————————————————————————————————————
+// UTILS & HELPER COMPONENTS
+// ——————————————————————————————————————————————————————————
+function toArrayValue<T>(val: T | T[] | null | undefined): T[] {
+    if (Array.isArray(val)) return val;
+    if (val === null || val === undefined) return [];
+    return [val];
+};
+
+function renderField(args: {
+    key: string;
+    label: string;
+    child: React.ReactNode;
+}) {
+    const { key, label, child } = args;
+
+    return (
+        <div key={key} className="flex flex-col gap-1">
+            <span className="text-xs pl-2">{label}</span>
+            {child}
+        </div>
+    );
+};
 
 // ——————————————————————————————————————————————————————————
 // MAIN COMPONENT
@@ -113,10 +161,6 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
     searchTypeOptions,
     types,
     setSearchType,
-    pivaFilter,
-    setPivaFilter,
-    ragSocFilter,
-    setRagSocFilter,
     statoCliente,
     setStatoCliente,
     statoCommerciale,
@@ -148,10 +192,9 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
     filtersOptions,
     checkAdmin,
     agentOptions,
-    agentCode,
+    agentIds,
     onAgentChange,
     loadingFilters,
-    darkMode,
 
     customerOptions, setCustomerOptions,
 
@@ -165,23 +208,6 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
     const [customerSearch, setCustomerSearch] = useState("");
     const [customerLoading, setCustomerLoading] = useState(false);
 
-
-    // normalizzazione commerciale con indice (per evitare duplicati di value)
-    const agentOptionsIndexed = React.useMemo(
-        () =>
-            agentOptions.map((opt, index) => ({
-                value: index, //indice usato da FDSelect (evita collisioni su codici ripetuti)
-                label: opt.label,
-                code: opt.value, //codice agente reale usato nel payload dei filtri
-            })),
-        [agentOptions]
-    );
-
-    const selectedAgentIndex = React.useMemo(() => {
-        if (!agentCode) return null;
-        const found = agentOptionsIndexed.find((o) => o.code === agentCode);
-        return found?.value ?? null;
-    }, [agentCode, agentOptionsIndexed]); //indice attuale selezionato (derivato dal codice agente)
 
     /**
      * Cambio tipologia di ricerca Fido.
@@ -255,10 +281,24 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                     <span className="text-xs pl-2">Percentuale di fido libero</span>
                     <FDInput
                         type="number"
+                        min={0}
+                        max={100}
                         size="sm"
                         value={types.val ?? ""}
                         placeholder="Cifra"
-                        onChange={(e) => handleFilterTypeChange(e.target.value)}
+                        onChange={(e) => {
+                            const rawValue = e.target.value;
+                            if (rawValue === "") {
+                                handleFilterTypeChange("");
+                                return;
+                            }
+
+                            const numericValue = Number(rawValue);
+                            if (!Number.isFinite(numericValue)) return;
+
+                            const boundedValue = Math.min(100, Math.max(0, numericValue));
+                            handleFilterTypeChange(String(boundedValue));
+                        }}
                         leftIcon={MdPercentIcon({ size: 18 })}
                         variant="outline"
                         color="dark"
@@ -283,7 +323,7 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                 setCustomerLoading(true);
                 const params = new URLSearchParams({
                     query: q,
-                    context: "quotations",
+                    context: "customers_panel",
                     limit: "20",
                 });
 
@@ -318,7 +358,156 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
     /* TOUR SYSTEM */
     //const per blocco interazioni durante gli step del tour
     const { isOpen, index: tourIndex } = useTour();
-    const lockInteractions = isOpen && tourIndex >= 5 && tourIndex <= 12;
+    const lockInteractions = isOpen && tourIndex >= 17 && tourIndex <= 20;
+
+    const businessFilters = React.useMemo<MultiFilterConfig[]>(
+        () => [
+            {
+                key: "statoCliente",
+                label: "Stato amministrativo",
+                options: filtersOptions.statoCliente as any,
+                value: statoCliente,
+                setValue: setStatoCliente,
+            },
+            {
+                key: "statoCommerciale",
+                label: "Stato commerciale",
+                options: filtersOptions.statoCommerciale as any,
+                value: statoCommerciale,
+                setValue: setStatoCommerciale,
+            },
+            {
+                key: "microSettore",
+                label: "Microsettore",
+                options: filtersOptions.microSettore as any,
+                value: microSettore,
+                setValue: setMicroSettore,
+            },
+            {
+                key: "macroSettore",
+                label: "Macrosettore",
+                options: filtersOptions.macroSettore as any,
+                value: macroSettore,
+                setValue: setMacroSettore,
+            },
+            {
+                key: "areaGeografica",
+                label: "Area geografica",
+                options: filtersOptions.areaGeografica as any,
+                value: areaGeografica,
+                setValue: setAreaGeografica,
+            },
+            {
+                key: "province",
+                label: "Provincia",
+                options: filtersOptions.province as any,
+                value: province,
+                setValue: setProvince,
+            },
+            {
+                key: "canaleVendita",
+                label: "Canale di vendita",
+                options: filtersOptions.canaleVendita as any,
+                value: canaleVendita,
+                setValue: setCanaleVendita,
+            },
+            {
+                key: "categoriaSconto",
+                label: "Categoria sconto",
+                options: filtersOptions.categoriaSconto as any,
+                value: categoriaSconto,
+                setValue: setCategoriaSconto,
+            },
+        ],
+        [
+            filtersOptions,
+            statoCliente,
+            setStatoCliente,
+            statoCommerciale,
+            setStatoCommerciale,
+            microSettore,
+            setMicroSettore,
+            macroSettore,
+            setMacroSettore,
+            areaGeografica,
+            setAreaGeografica,
+            province,
+            setProvince,
+            canaleVendita,
+            setCanaleVendita,
+            categoriaSconto,
+            setCategoriaSconto,
+        ]
+    );
+
+    const brandFiltersConfig = React.useMemo<MultiFilterConfig[]>(
+        () => [
+            {
+                key: "brand",
+                label: "Brand",
+                options: filtersOptions.brand as any,
+                value: brand,
+                setValue: setBrand,
+            },
+            {
+                key: "partnership",
+                label: "Partnership",
+                options: filtersOptions.partnership as any,
+                value: partnership,
+                setValue: setPartnership,
+            },
+            {
+                key: "linee",
+                label: "Linee",
+                options: filtersOptions.linee as any,
+                value: linee,
+                setValue: setLinee,
+            },
+            {
+                key: "gruppi",
+                label: "Gruppi",
+                options: filtersOptions.gruppi as any,
+                value: gruppi,
+                setValue: setGruppi,
+            },
+            /**
+             * commentato retrive vecchio preso da ex web agenti dei filtri per microsettore aggiunto e clientela di riferimento
+             * in quanto segnalato da lorenzo che sono esattamente la stessa cosa solo che registrata in più tabelle.
+             * in particolare nelle tabelle da cui era recuperato manca la decodifica e si hanno record ripetuti usati per cose però diverse
+             * mentre in anta200f (con le decodifiche) risponderebbero entrambi al prefisso "MIS" che è lo stesso usato sopra per 
+             * recuperare i microsettori
+             */
+            // {
+            //     key: "microSettoreAgg",
+            //     label: "Microsettore aggiuntivo",
+            //     options: filtersOptions.microSettoreAgg as any,
+            //     value: microSettoreAgg,
+            //     setValue: setMicroSettoreAgg,
+            // },
+            // {
+            //     key: "clientelaRif",
+            //     label: "Clientela di riferimento",
+            //     options: filtersOptions.clientelaRif as any,
+            //     value: clientelaRif,
+            //     setValue: setClientelaRif,
+            // },
+        ],
+        [
+            filtersOptions,
+            brand,
+            setBrand,
+            partnership,
+            setPartnership,
+            linee,
+            setLinee,
+            gruppi,
+            setGruppi,
+            microSettoreAgg,
+            setMicroSettoreAgg,
+            clientelaRif,
+            setClientelaRif,
+        ]
+    );
 
     return (
         <ContextMenu
@@ -328,7 +517,7 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
             onClose={onClose}
             placement="left-start"
             panel={
-                <div className="p-1 pr-3 gap-3 flex flex-col w-[420px]  h-[70vh] max-h-[600px] min-h-[350px] overflow-y-auto">
+                <div className="p-2 pr-3 gap-3 flex flex-col w-[420px]  h-[70vh] max-h-[600px] min-h-[350px] overflow-y-auto">
                     {lockInteractions && (
                         <div
                             aria-hidden="true"
@@ -380,7 +569,7 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                                     options={customerOptions.map(c => ({
                                         id: c.id,
                                         value: c,
-                                        label: `${c.ragioneSociale} (${c.codiceCliente})`,
+                                        label: `${c.ragioneSociale} (${c.codiceCliente}) (${c.partitaIVA}) (${c.codiceFiscale})`,
                                     }))}
                                     value={clientFilterCodes}
                                     onChange={(v: any) => {
@@ -393,7 +582,7 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                                             return [...selected, ...unselected];
                                         });
                                     }}
-                                    placeholder="Cerca per ragione sociale, P.IVA, CF o codice…"
+                                    placeholder="Cerca per ragione sociale, P.IVA o codice cliente…"
                                     size="sm"
                                     variant="outline"
                                     color="dark"
@@ -438,185 +627,20 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs pl-2">Partita IVA</span>
-                                <FDInput
-                                    size="sm"
-                                    value={pivaFilter}
-                                    placeholder="Inserisci P. IVA"
-                                    onChange={(e) => setPivaFilter(e.target.value)}
-                                    variant="outline"
-                                    color="dark"
-                                    radius="md"
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs pl-2">Ragione sociale</span>
-                                <FDInput
-                                    size="sm"
-                                    value={ragSocFilter}
-                                    placeholder="Testo da cercare…"
-                                    onChange={(e) => setRagSocFilter(e.target.value)}
-                                    variant="outline"
-                                    color="dark"
-                                    radius="md"
-                                />
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs pl-2">Stato amministrativo</span>
-                                <FDSelect
-                                    options={filtersOptions.statoCliente as any}
-                                    size="sm"
-                                    radius="md"
-                                    multiple
-                                    clearable
-                                    value={statoCliente as any}
-                                    onChange={(val: any) =>
-                                        setStatoCliente(Array.isArray(val) ? val : [val])
-                                    }
-                                    variant="outline"
-                                    color="dark"
-                                    fullWidth
-                                    searchable
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs pl-2">Stato commerciale</span>
-                                <FDSelect
-                                    options={filtersOptions.statoCommerciale as any}
-                                    size="sm"
-                                    radius="md"
-                                    multiple
-                                    clearable
-                                    value={statoCommerciale as any}
-                                    onChange={(val: any) =>
-                                        setStatoCommerciale(Array.isArray(val) ? val : [val])
-                                    }
-                                    variant="outline"
-                                    color="dark"
-                                    fullWidth
-                                    searchable
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs pl-2">Microsettore</span>
-                                <FDSelect
-                                    options={filtersOptions.microSettore as any}
-                                    size="sm"
-                                    radius="md"
-                                    multiple
-                                    clearable
-                                    value={microSettore as any}
-                                    onChange={(val: any) =>
-                                        setMicroSettore(Array.isArray(val) ? val : [val])
-                                    }
-                                    variant="outline"
-                                    color="dark"
-                                    fullWidth
-                                    searchable
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs pl-2">Macrosettore</span>
-                                <FDSelect
-                                    options={filtersOptions.macroSettore as any}
-                                    size="sm"
-                                    radius="md"
-                                    multiple
-                                    clearable
-                                    value={macroSettore as any}
-                                    onChange={(val: any) =>
-                                        setMacroSettore(Array.isArray(val) ? val : [val])
-                                    }
-                                    variant="outline"
-                                    color="dark"
-                                    fullWidth
-                                    searchable
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs pl-2">Area geografica</span>
-                                <FDSelect
-                                    options={filtersOptions.areaGeografica as any}
-                                    size="sm"
-                                    radius="md"
-                                    multiple
-                                    clearable
-                                    value={areaGeografica as any}
-                                    onChange={(val: any) =>
-                                        setAreaGeografica(Array.isArray(val) ? val : [val])
-                                    }
-                                    variant="outline"
-                                    color="dark"
-                                    fullWidth
-                                    searchable
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs pl-2">Provincia</span>
-                                <FDSelect
-                                    options={filtersOptions.province as any}
-                                    size="sm"
-                                    radius="md"
-                                    multiple
-                                    clearable
-                                    value={province as any}
-                                    onChange={(val: any) =>
-                                        setProvince(Array.isArray(val) ? val : [val])
-                                    }
-                                    variant="outline"
-                                    color="dark"
-                                    fullWidth
-                                    searchable
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs pl-2">Canale di vendita</span>
-                                <FDSelect
-                                    options={filtersOptions.canaleVendita as any}
-                                    size="sm"
-                                    radius="md"
-                                    multiple
-                                    clearable
-                                    value={canaleVendita as any}
-                                    onChange={(val: any) =>
-                                        setCanaleVendita(Array.isArray(val) ? val : [val])
-                                    }
-                                    variant="outline"
-                                    color="dark"
-                                    fullWidth
-                                    searchable
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs pl-2">Categoria sconto</span>
-                                <FDSelect
-                                    options={filtersOptions.categoriaSconto as any}
-                                    size="sm"
-                                    radius="md"
-                                    multiple
-                                    clearable
-                                    value={categoriaSconto as any}
-                                    onChange={(val: any) =>
-                                        setCategoriaSconto(Array.isArray(val) ? val : [val])
-                                    }
-                                    variant="outline"
-                                    color="dark"
-                                    fullWidth
-                                    searchable
-                                />
-                            </div>
+                            {businessFilters.map((filter) =>
+                                renderField({
+                                    key: filter.key,
+                                    label: filter.label,
+                                    child: (
+                                        <FDSelect
+                                            {...baseMultiSelectProps}
+                                            options={filter.options}
+                                            value={filter.value as any}
+                                            onChange={(val: any) => filter.setValue(toArrayValue(val))}
+                                        />
+                                    ),
+                                })
+                            )}
                         </div>
                     </div>
 
@@ -624,116 +648,21 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                     <div data-tour="clienti-topbar-filter-brand">
                         <span className="text-lg mt-4">Brand</span>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" >
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs pl-2">Brand</span>
-                                <FDSelect
-                                    options={filtersOptions.brand as any}
-                                    size="sm"
-                                    radius="md"
-                                    multiple
-                                    clearable
-                                    value={brand as any}
-                                    onChange={(val: any) => setBrand(Array.isArray(val) ? val : [val])}
-                                    variant="outline"
-                                    color="dark"
-                                    fullWidth
-                                    searchable
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs pl-2">Partnership</span>
-                                <FDSelect
-                                    options={filtersOptions.partnership as any}
-                                    size="sm"
-                                    radius="md"
-                                    multiple
-                                    clearable
-                                    value={partnership as any}
-                                    onChange={(val: any) =>
-                                        setPartnership(Array.isArray(val) ? val : [val])
-                                    }
-                                    variant="outline"
-                                    color="dark"
-                                    fullWidth
-                                    searchable
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs pl-2">Linee</span>
-                                <FDSelect
-                                    options={filtersOptions.linee as any}
-                                    size="sm"
-                                    radius="md"
-                                    multiple
-                                    clearable
-                                    value={linee as any}
-                                    onChange={(val: any) => setLinee(Array.isArray(val) ? val : [val])}
-                                    variant="outline"
-                                    color="dark"
-                                    fullWidth
-                                    searchable
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs pl-2">Gruppi</span>
-                                <FDSelect
-                                    options={filtersOptions.gruppi as any}
-                                    size="sm"
-                                    radius="md"
-                                    multiple
-                                    clearable
-                                    value={gruppi as any}
-                                    onChange={(val: any) =>
-                                        setGruppi(Array.isArray(val) ? val : [val])
-                                    }
-                                    variant="outline"
-                                    color="dark"
-                                    fullWidth
-                                    searchable
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs pl-2">Microsettore aggiuntivo</span>
-                                <FDSelect
-                                    options={filtersOptions.microSettoreAgg as any}
-                                    size="sm"
-                                    radius="md"
-                                    multiple
-                                    clearable
-                                    value={microSettoreAgg as any}
-                                    onChange={(val: any) =>
-                                        setMicroSettoreAgg(Array.isArray(val) ? val : [val])
-                                    }
-                                    variant="outline"
-                                    color="dark"
-                                    fullWidth
-                                    searchable
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs pl-2">Clientela di riferimento</span>
-                                <FDSelect
-                                    options={filtersOptions.clientelaRif as any}
-                                    size="sm"
-                                    radius="md"
-                                    multiple
-                                    clearable
-                                    value={clientelaRif as any}
-                                    onChange={(val: any) =>
-                                        setClientelaRif(Array.isArray(val) ? val : [val])
-                                    }
-                                    variant="outline"
-                                    color="dark"
-                                    fullWidth
-                                    searchable
-                                />
-                            </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {brandFiltersConfig.map((filter) =>
+                                renderField({
+                                    key: filter.key,
+                                    label: filter.label,
+                                    child: (
+                                        <FDSelect
+                                            {...baseMultiSelectProps}
+                                            options={filter.options}
+                                            value={filter.value as any}
+                                            onChange={(val: any) => filter.setValue(toArrayValue(val))}
+                                        />
+                                    ),
+                                })
+                            )}
                         </div>
                     </div>
 
@@ -749,34 +678,23 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                                         <div className="flex flex-col w-full">
                                             <span className="text-xs pl-2">Commerciale</span>
                                             <FDSelect
-                                                options={agentOptionsIndexed as any}
+                                                options={agentOptions as any}
                                                 size="sm"
                                                 radius="md"
                                                 variant="outline"
                                                 color="dark"
                                                 fullWidth
+                                                multiple
                                                 clearable
                                                 placeholder="Tutti i commerciali"
-                                                value={selectedAgentIndex as any}
-                                                onChange={(v: any) => {
-                                                    if (v === null || v === undefined) {
-                                                        onAgentChange(null);
-                                                        return;
-                                                    }
-
-                                                    const idx =
-                                                        typeof v === "number"
-                                                            ? v
-                                                            : typeof v === "string"
-                                                                ? Number(v)
-                                                                : v?.value ?? v?.id;
-
-                                                    const selected =
-                                                        agentOptionsIndexed.find((o) => o.value === idx) ??
-                                                        null;
-
-                                                    onAgentChange(selected ? selected.code : null);
-                                                }}
+                                                value={agentIds as any}
+                                                onChange={(v: any) =>
+                                                    onAgentChange(
+                                                        toArrayValue(v)
+                                                            .map((value) => String(value ?? "").trim())
+                                                            .filter(Boolean)
+                                                    )
+                                                }
                                                 searchable
                                             />
                                         </div>
@@ -784,8 +702,7 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                                 </>
                             ) : (
                                 <div
-                                    className={`w-72 h-11 rounded-md ${darkMode ? "bg-neutral-900" : "bg-gray-200"
-                                        } animate-pulse`}
+                                    className={`w-72 h-11 rounded-md dark:bg-neutral-900 bg-gray-200 animate-pulse`}
                                 />
                             )}
                         </>

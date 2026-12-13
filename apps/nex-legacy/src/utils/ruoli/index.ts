@@ -55,3 +55,8 @@ export function getRolesMappedByIndex(options?: RoleOption[]): Record<string, st
 export function getRolesMappedByLabel(options?: RoleOption[]): Record<string, string> {
     return Object.fromEntries((options ?? getRolesOptionsFromEnv()).map((r) => [r.ruolo, String(r.id)]));
 };
+
+/** Historical audit display only. Never use to determine effective permissions. */
+export function getRoleLabelById(id: number | string): string | null {
+    return parseRolesEnv()?.[String(id)] ?? null;
+}

@@ -75,7 +75,7 @@ export const CAPS = {
     QUOTAZIONI_ADMIN_MODE: "legacy.quotazioni.admin_mode",
     QUOTAZIONI_DETAILS_MANAGE: "legacy.quotazioni.details.manage",
     QUOTAZIONI_PRICES_VIEW: "legacy.quotazioni.prices.view",
-    QUOTAZIONI_LOOK_MODERATE: "legacy.quotazioni.look.moderate",
+    QUOTAZIONI_LOOK_MODERATE: "quotazioni.look.moderate",
 
     /**
      * Ordini
@@ -105,6 +105,54 @@ export const CAPS = {
      */
     COMPARATORE_ADMIN_FILTERS_VIEW: "legacy.comparatore.admin_filters.view",
     COMPARATORE_BUYER_IMPERSONATE: "legacy.comparatore.buyer_impersonate",
+
+    /** Functional capabilities imported from v2; grants remain server-owned. */
+    WORKPLANE_VIEW: "logistics.workplane.view",
+    WORKPLANE_CREATE: "logistics.workplane.create",
+    WORKPLANE_ASSIGN: "logistics.workplane.assign",
+    WORKPLANE_PROJECTS_MANAGE: "logistics.workplane.projects.manage",
+    WORKPLANE_TASKS_MANAGE_VISIBLE: "logistics.workplane.tasks.manage.visible",
+    WORKPLANE_REOPEN: "logistics.workplane.reopen",
+    RUBRICA_EDIT: "legacy.registry.rubrica.edit",
+    CUSTOMER_ANAGRAFICA_READ_ALL: "legacy.customers.read.all",
+    LEGACY_CUSTOMERS_READ_ALL: "legacy.customers.read.all",
+    LEGACY_CUSTOMERS_FIDO_READ_ALL: "legacy.customers.fido.read.all",
+    LEGACY_CUSTOMERS_ORDERS_READ_ALL: "legacy.customers.orders.read.all",
+    CUSTOMER_PROFILE_EXTERNAL_ASSIGNMENT_MANAGE_ALL: "customers.profile.external.assignment.manage.all",
+    SHIPMENT_ADVANCED_AGENT_RESUME: "shipment.advanced.agent.resume",
+    SHIPMENT_MANUAL_MONETARY_COMPLETE: "shipment.manual.monetary.complete",
+    FATTURATI_MARGIN_MASK: "fatturati.margin.mask",
+    MEPA_TENDERS_CREATE: "mepa.tenders.create",
+    MEPA_TENDERS_EDIT_ALL: "mepa.tenders.editAll",
+    MEPA_TENDERS_MANAGE_DELEGATIONS: "mepa.tenders.manageDelegations",
+    MEPA_OBSERVABILITY_VIEW: "mepa.observability.view",
+    MEPA_DEV_CANONICAL: "mepa.dev",
+    MEPA_DEV: "legacy.tender_assistant.dev",
+    QUOTAZIONI_MANAGER_AGENT: "legacy.quotazioni.manager.agent",
+    QUOTAZIONI_MANAGER_BUYER: "legacy.quotazioni.manager.buyer",
+    SINISTRI_COFACE_CREATE: "legacy.sinistri_coface.create",
+    SINISTRI_COFACE_UPDATE: "legacy.sinistri_coface.update",
+    SINISTRI_COFACE_DELETE: "legacy.sinistri_coface.delete",
+    SINISTRI_COFACE_IMPORT: "legacy.sinistri_coface.import",
 } as const;
 
 export type Cap = typeof CAPS[keyof typeof CAPS];
+
+/** Developer diagnostics require an explicit effective grant in every environment. */
+export function resolveMepaDeveloperAccess(params: {
+    isReady: boolean;
+    hasCap: (cap: Cap | string) => boolean;
+    runtimeMode?: string;
+}): boolean {
+    return params.isReady && (
+        params.hasCap(CAPS.MEPA_DEV_CANONICAL) || params.hasCap(CAPS.MEPA_DEV)
+    );
+}
+
+/** Observability has its own explicit grant; developer access does not imply it. */
+export function resolveMepaObservabilityAccess(params: {
+    isReady: boolean;
+    hasCap: (cap: Cap | string) => boolean;
+}): boolean {
+    return params.isReady && params.hasCap(CAPS.MEPA_OBSERVABILITY_VIEW);
+}

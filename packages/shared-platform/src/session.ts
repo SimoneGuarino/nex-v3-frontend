@@ -67,8 +67,8 @@ export type SharedSessionDetails = {
         [key: string]: unknown;
     };
     immagini?: {
-        avatar?: string;
-        cover?: string;
+        avatar?: string | null;
+        cover?: string | null;
     };
     [key: string]: unknown;
 };

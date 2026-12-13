@@ -6,25 +6,31 @@ import {
     TextField,
 } from '@mui/material';
 
+
 import ConvertModule from 'classes/convert';
 import { icon_TrendingUp, icon_TrendingDown, icon_multiFunction, icon_info } from 'config/icons';
 import { icon_edit } from 'config/icons';
 import { icon_megaphone } from 'config/icons';
+import { FDIconButton } from "@nex/fd-ui";
 import { icon_save } from 'config/icons';
 import { icon_firstPlace } from 'config/icons';
 import { NumberToEuro } from 'utils/numberToEuro';
 import MDTypography from 'components/MDTypography';
 import { MainTheme } from 'assets/settingsTheme';
+import { useMaterialUIController } from 'context/index';
 import { Tag } from 'components/Tag/Tag';
-import { useNexTheme } from '@nex/theme-system';
 
 const Convert = new ConvertModule();
+
+
+
+
 
 export function TableViewCard({ index, elm, setData, key_prop, handleClick, selectedFile, PickLowest,
 checked, ChangeCheckedBlock, advicedPrice, Contribuzione, HandleProductExpandedDist, ChangeDetailsDistPanelVisibility,
 ReduceEuroContributions, setContribution_selected }) {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const [editPriceMode, setEditPriceMode] = React.useState(false);
@@ -163,11 +169,11 @@ ReduceEuroContributions, setContribution_selected }) {
                                         ))}
                                     </Stack>
                                     <FDIconButton onClick={_ => handleExpandClick(elm.contribuzioni, false)}
-                                    sx={{ borderRadius: 2, backgroundColor: `${darkMode ? palette.primary.dark : '#90d3ff87'}`,
-                                    "&:hover": { backgroundColor: `${darkMode ? palette.primary.light : palette.primary.light}` }}}>
-                                        {icon_multiFunction({width: 15, height: 15, color: `${darkMode ? palette.white.main : ''}` })}
-                                        {icon_info({width: 15, height: 15, color: `${darkMode ? palette.white.main : ''}` })}
-                                    </FDIconButton>
+                                        variant="primary" rounded="md" ariaLabel="Dettagli contribuzioni"
+                                        icon={<React.Fragment>
+                                            {icon_multiFunction({ width: 15, height: 15, color: "inherit" })}
+                                            {icon_info({ width: 15, height: 15, color: "inherit" })}
+                                        </React.Fragment>} />
                                 </Stack>}
 
                             {(Boolean(elm.margin) || Boolean(elm.ribasso) || Boolean(elm.contributed)) && <Stack sx={{ width: '100%', fontSize: '0.8rem' }}>
@@ -211,9 +217,9 @@ ReduceEuroContributions, setContribution_selected }) {
                                         PREZZO CONSIGLIATO</MDTypography>
                                     <Stack direction='row' gap={1}
                                         sx={{ flexBasis: '100%', justifyContent: 'flex-end', alignItems: 'center' }}>
-                                        <FDIconButton onClick={() => HandleEditPriceMode()}>
-                                            {!editPriceMode ? icon_edit({ width: 17.5, height: 17.5 }) : icon_save({ width: 17.5, height: 17.5 })}
-                                        </FDIconButton>
+                                        <FDIconButton onClick={() => HandleEditPriceMode()}
+                                            ariaLabel={!editPriceMode ? "Modifica prezzo" : "Salva prezzo"}
+                                            icon={!editPriceMode ? icon_edit({ width: 17.5, height: 17.5 }) : icon_save({ width: 17.5, height: 17.5 })} />
 
                                         {!editPriceMode ? <MDTypography   sx={{
                                             fontSize: '1rem', textAlign: 'right',
@@ -277,10 +283,9 @@ ReduceEuroContributions, setContribution_selected }) {
                             </Stack>
                             <CardActions disableSpacing sx={{mt: 'auto', ml: 'auto'}}>
                                 <FDIconButton onClick={_ => handleExpandClick(elm.Fornitori, true)}
-                                    data-tooltip-id="general-compare-tooltip"
-                                    data-tooltip-content='Dettagli dei Fornitori correlati'>
-                                    {icon_info()}
-                                </FDIconButton>
+                                    dataTooltipId="general-compare-tooltip"
+                                    dataTooltipContent="Dettagli dei Fornitori correlati"
+                                    ariaLabel="Dettagli dei fornitori correlati" icon={icon_info()} />
                                 {FocIsLower && <span
                                     data-tooltip-id="general-compare-tooltip"
                                     data-tooltip-content='Focelda ha il prezzo piu basso rispetto agli altri fornitori'

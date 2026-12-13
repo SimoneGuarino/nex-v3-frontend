@@ -1,4 +1,4 @@
-import { isKeyInObject } from "vdck";
+import { isKeyInObject } from "utils/data/typeGuards";
 import { enqueueSnackbar } from "components/MessageBox";
 import { FetchData } from "examples/Fetch";
 import { resolveTrackingsErrorMessage } from "../utils/helpers";
@@ -23,6 +23,7 @@ export function getData({
     setErr,
     ChangeLoadStatus,
     setTotal,
+    shouldCommit,
 }: {
     userContext: { [key: string]: any };
     abortController: any;
@@ -32,7 +33,9 @@ export function getData({
     setErr?: (prev: boolean) => void;
     ChangeLoadStatus: ({ from, bool }: ChangeLoadStatusArgs) => void;
     setTotal?: (n: number) => void;
-}): Promise<any> {
+    /** Ignora risposte obsolete durante sort, ricerca e cambi pagina concorrenti. */
+    shouldCommit?: () => boolean;
+}): Promise<boolean> {
     if (!isKeyInObject(userContext, "token", "s", { minLength: 1 })) {
         return Promise.resolve(false);
     }
@@ -42,11 +45,13 @@ export function getData({
             ? offset.current
             : 0;
 
-    const url = `${import.meta.env.VITE_API_API_LOGISTICS}trackings?ofs=${ofs}`;
+    const url = `${import.meta.env.VITE_API_LOGISTICS}trackings?ofs=${ofs}`;
     const payload = { ...body, offset: ofs, limit: PAGE_SIZE };
 
     return FetchData(url, "POST", payload, abortController)
         .then((res: any) => {
+            if (shouldCommit && !shouldCommit()) return false;
+
             const items = Array.isArray(res?.items) ? res.items : [];
 
             if (typeof setTotal === "function" && Number.isFinite(res?.total)) {
@@ -63,6 +68,7 @@ export function getData({
             return true;
         })
         .catch((error: any) => {
+            if (shouldCommit && !shouldCommit()) return false;
             if (error?.name !== "AbortError") {
                 ChangeLoadStatus({ from: "infiniteScroll", bool: false });
                 ChangeLoadStatus({ from: "search", bool: false });

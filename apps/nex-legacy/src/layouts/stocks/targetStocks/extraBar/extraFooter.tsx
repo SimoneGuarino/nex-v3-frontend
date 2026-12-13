@@ -3,17 +3,17 @@ import React from "react";
 import { Box, Divider, Grid, Stack } from "@mui/material"
 import { MainTheme } from "assets/settingsTheme";
 import MDTypography from "components/MDTypography";
+import { useMaterialUIController } from "context/index";
 import { NumberToEuro } from "utils/numberToEuro";
-import { useNexTheme } from "@nex/theme-system";
+
 
 
 interface ExtraFooterProps {
     data: Array<object>;
-};
-
+}
 export const ExtraFooter: React.FC<ExtraFooterProps> = ({ data }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
 

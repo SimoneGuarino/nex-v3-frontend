@@ -30,6 +30,7 @@ interface SettingsTableProps {
     loading?: boolean;
     open?: boolean; onOpenChange?: (open: boolean) => void;
     tourIsOpen?: boolean;
+    lockInteractions?: boolean
 }
 
 type CloseReason = 'clickAway' | 'escapeKeyDown' | 'backdropClick' | 'itemClick';
@@ -46,6 +47,7 @@ function SettingsTable(props: SettingsTableProps): JSX.Element {
         open = false,
         onOpenChange,
         tourIsOpen = false,
+        lockInteractions
     } = props;
 
     const allVisible = columns.length > 0 && columns.every((c) => visibleColumns.includes(c.label));
@@ -184,7 +186,7 @@ function SettingsTable(props: SettingsTableProps): JSX.Element {
                 onClick={handleOpenMenu}
                 data-tooltip-content="Impostazioni Tabella"
                 data-tooltip-id="general-vi-table-virtualized-tooltip"
-                disabled={loading}
+                disabled={loading || lockInteractions}
             >
                 {icon_moreSettings()}
             </IconButton>

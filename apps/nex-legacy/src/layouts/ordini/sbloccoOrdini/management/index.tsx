@@ -2,29 +2,18 @@ import React from 'react';
 
 import { Table } from './components/table/table';
 import { FiltersBar } from './components/filters';
-import { TableDataAPI } from './fetchData/tableData';
+import { TableDataAPI, type SearchParam } from './fetchData/tableData';
 import { InfiniteScrollAPI } from './fetchData/InfiniteScrollAPI';
 import { useGeneralDataContext } from 'context/GeneralDataContext';
 import { format } from 'date-fns';
 import { GetDate } from 'utils/index';
 import { UserState } from 'types/UserContext';
-import { getChatSocket } from '@nex/realtime-core';
-const chatSocket = getChatSocket();
+import { getChatSocket } from "@nex/realtime-core";
 
 interface ArrayDataProps {
     amministrativi: Array<any>;
     commerciali: Array<any>;
     customersFromRequest: Array<any>; //customers from requests
-};
-interface SearchParam {
-    stato: any;
-    com: string | null;
-    amm: string | null;
-    cli: string | number | null;
-    dateRange: {
-        da: any;
-        a: any;
-    } | null;
 };
 interface DataClientProps {
     _id: string;
@@ -101,6 +90,15 @@ export const ManagementsRequests: React.FC<ManagementsRequestsProps> = ({ userCo
         da: format(new Date('2024-01-01'), 'yyyy-MM-dd'),
         a: format(new Date(GetDate().today), 'yyyy-MM-dd'),
     });
+    // Perimetro dell'ultima ricerca completata con successo. Viene condiviso
+    // da infinite scroll ed export per evitare divergenze dai filtri mostrati.
+    const [appliedSearchParam, setAppliedSearchParam] = React.useState<SearchParam>({
+        stato: 0,
+        amm: null,
+        com: null,
+        cli: null,
+        dateRange: null,
+    });
 
     const abortController = React.useRef<AbortController | null>(null);
     const cancelRequest = () => {
@@ -131,9 +129,10 @@ export const ManagementsRequests: React.FC<ManagementsRequestsProps> = ({ userCo
 
         // entra nella room per ricevere gli update realtime dei badge
         // (serve perché il backend emette soUnread/soRead SOLO verso questa room)
-        chatSocket.emit("subscribeSbloccoOrdini", {}, (ack: any) => {
-            // console.log("[subscribeSbloccoOrdini]", ack); // debug opzionale
-        });
+        const chatSocket = getChatSocket();
+        const subscribe = () => { chatSocket.emit("subscribeSbloccoOrdini", {}, () => {}); };
+        chatSocket.on("connect", subscribe);
+        if (chatSocket.connected) subscribe();
 
         // Incremento badge su una specifica riga della tabella
         const onUnread = (ev: any) => {
@@ -183,7 +182,8 @@ export const ManagementsRequests: React.FC<ManagementsRequestsProps> = ({ userCo
 
         return () => {
             // Uscita dalla room quando lasciamo la pagina
-            chatSocket.emit("unsubscribeSbloccoOrdini", {});
+            chatSocket.off("connect", subscribe);
+            if (chatSocket.connected) chatSocket.emit("unsubscribeSbloccoOrdini", {});
             // cleanup
             window.removeEventListener("sbloccoOrdini:unread", onUnread as any);
             window.removeEventListener("sbloccoOrdini:read", onRead as any);
@@ -201,20 +201,10 @@ export const ManagementsRequests: React.FC<ManagementsRequestsProps> = ({ userCo
 
 
     const infiniteScroll = () => {
-        const searchParam: SearchParam = {
-            stato: ((stateSelected as number) !== undefined && stateSelected !== "") ? stateSelected : null,
-            amm: (arrayData.amministrativi[(userSelected_Amministrativi as number)]?._id || null),
-            com: ((globalData?.agents || arrayData.commerciali)[(userSelected_Commerciali as number)]?.username || null),
-            cli: (userSelected_Clienti !== undefined || arrayData?.customersFromRequest) ? arrayData.customersFromRequest[(userSelected_Clienti as number)]?.codiceCliente?.Focelda : null,
-            dateRange: dateRangeStatus ?
-                { da: new Date(dateState.da), a: new Date(dateState.a).setHours(23, 59, 59, 999) }
-                : null,
-        };
-
         return InfiniteScrollAPI({
             userContext, abortController, setTableData,
-            searchParam, setErr, offset: ofs.current
-        })
+            searchParam: appliedSearchParam, setErr, offset: ofs.current
+        });
     };
 
     //badge chat -> fare in modo che il badge sparisca dopo che i messaggi sono stati letti senza dover ricaricare la pagina
@@ -237,7 +227,8 @@ export const ManagementsRequests: React.FC<ManagementsRequestsProps> = ({ userCo
             dateState={dateState} setUserSelected_Commerciali={setUserSelected_Commerciali} setUserSelected_Clienti={setUserSelected_Clienti}
             setDateState={setDateState} ChangeDateRangeStatus={ChangeDateRangeStatus} setStateSelected={setStateSelected}
             setArrayData={setArrayData} setTableTotalData={setTableTotalData} loadedNumberData={tableData.length} tableTotalData={tableTotalData}
-            tableEuroTotal={tableEuroTotal} setTableEuroTotal={setTableEuroTotal} />
+            tableEuroTotal={tableEuroTotal} setTableEuroTotal={setTableEuroTotal}
+            appliedSearchParam={appliedSearchParam} onSearchApplied={setAppliedSearchParam} />
 
 
         <Table data={tableData} setData={setTableData} onLoad={onLoad} setErr={setErr}

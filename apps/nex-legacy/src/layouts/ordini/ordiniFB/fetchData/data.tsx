@@ -2,13 +2,9 @@ import { enqueueSnackbar } from 'components/MessageBox';
 import { FetchData } from '../../../../examples/Fetch';
 
 
-interface SafeUserContext {
-    token?: string;
-    details?: {
-        ruolo?: string;
-        permissions?: string[];
-    };
-}
+import type { UserState } from "types/UserContext";
+
+type SafeUserContext = Pick<UserState, "token" | "details">;
 
 interface DataContextType {
     dati: any[];

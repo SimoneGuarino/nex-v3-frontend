@@ -70,6 +70,7 @@ export interface FooterTableProps {
         func: () => void;
         loadStatus?: boolean;
     };
+    lockInteractions?: boolean
 }
 
 function FooterTable(props: FooterTableProps): JSX.Element {
@@ -94,6 +95,7 @@ function FooterTable(props: FooterTableProps): JSX.Element {
         loadStatus,
         totWarehouse, // legacy
         infiniteScroll,
+        lockInteractions
     } = props;
 
     const hasData = Array.isArray(data) && data.length !== 0;
@@ -187,6 +189,7 @@ function FooterTable(props: FooterTableProps): JSX.Element {
                         open={footerSettings?.colSettingsOpen ? !!footerSettings?.colSettingsOpen : colSettingsOpen}
                         onOpenChange={footerSettings?.setColSettingsOpen ? footerSettings?.setColSettingsOpen : setColSettingsOpen}
                         tourIsOpen={!!footerSettings?.tourIsOpen}
+                        lockInteractions={lockInteractions}
                     />
                 )}
             </Stack>

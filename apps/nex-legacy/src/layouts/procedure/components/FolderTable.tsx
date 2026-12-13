@@ -1,5 +1,5 @@
 import React from "react";
-import { clsx } from "clsx";
+import { clsx } from "@nex/fd-ui";
 import { FDButton } from "@nex/fd-ui";
 import { IoDocumentOutline } from "react-icons/io5";
 import { IoMdDownload } from "react-icons/io";

@@ -1,3 +1,4 @@
+//src\layouts\pesiVolumi\index.tsx
 import React, { useRef, useState } from 'react';
 
 import { useUserContext } from "../../context/UserContext";
@@ -20,17 +21,19 @@ import theme from 'assets/theme';
 import noDataWEBP from 'assets/images/noCategoryAssignedBg.webp';
 import { TableVirtualized } from 'components/Virtualized/table';
 import { downloadCsvFromRows } from 'utils/exportCsv';
-
-import { FDButton, ContextMenu, type FilterChip } from '@nex/fd-ui';
-
+import { ContextMenu } from '@nex/fd-ui';
+import { FDButton } from '@nex/fd-ui';
+import { MdFileDownload } from "react-icons/md";
 import { ExportWeightsVolumesCSV } from './fetchData/exportData';
 import { TagP } from './components/tagPanel';
+import { type FilterChip } from '@nex/fd-ui';
 
 //tour
 import { useSectionTour } from 'tour/useSectionTour';
 import { useTour } from "tour/TourProvider";
 import { Role } from 'tour/types';
 
+const DownloadIcon = MdFileDownload as React.FC<{ size?: number, className?: string }>;
 
 /* ===== tipi locali minimi (solo per questo file) ===== */
 
@@ -98,29 +101,24 @@ export default React.memo(function PesiVolumi(): JSX.Element {
     const contextMenuRef = useRef<HTMLDivElement>(null);
 
     const changeTab = React.useCallback((newTab: number) => {
-        // normalizzo il valore: se è un numero lo uso, altrimenti tengo quello attuale
-        const next = (typeof newTab === "number" ? newTab : btnActived) ?? btnActived;
-
         // durante il tour allo step 5 → non permettere il cambio tab
         if (isTourOpen && tourIndex === 5) {
             return;
         }
 
-        if (next !== btnActived) {
-            changeTab(next);
+        if (newTab !== btnActived) {
+            setBtnActived(newTab);
+            RetriveData(newTab);
+            if (newTab === 2) {
+                setColumns(() => ([
+                    { key: 'ci', label: 'Cod.Art', sort: true, width: 200, sortType: 'Number', type: 'default', sx: { alignSelf: 'center' } },
+                    { key: 'descrizione', label: 'descrizione', sort: true, width: 400, sortType: 'String', type: 'default', sx: { alignSelf: 'flex-start' } },
+                ]));
+            } else {
+                setColumns(() => columnsList);
+            }
         }
-
-        setBtnActived(newTab);
-        RetriveData(newTab);
-        if (newTab === 2) {
-            setColumns(() => ([
-                { key: 'ci', label: 'Cod.Art', sort: true, width: 200, sortType: 'Number', type: 'default', sx: { alignSelf: 'center' } },
-                { key: 'descrizione', label: 'descrizione', sort: true, width: 400, sortType: 'String', type: 'default', sx: { alignSelf: 'flex-start' } },
-            ]));
-        } else {
-            setColumns(() => columnsList);
-        }
-    }, []);
+    }, [btnActived]);
 
     //tour
     const [chronoOpen, setChronoOpen] = React.useState(false);

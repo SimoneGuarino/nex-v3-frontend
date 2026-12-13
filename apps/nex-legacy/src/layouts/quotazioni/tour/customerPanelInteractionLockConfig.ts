@@ -1,38 +1,15 @@
-import type { CustomersPanelInteractionLockConfig } from "components/UI/panels/customersPanel/tour-system-utils/types";
-import {
-    CUSTOMER_PANEL_CLOSE_STEP_SELECTOR,
-    CUSTOMER_PANEL_CONTENT_STEP_SELECTORS,
-} from "components/UI/panels/customersPanel/tour-system-utils/tours";
+import { buildCustomerPanelInteractionLockConfig } from "components/UI/panels/customersPanel/tour-system-utils/interactionLockConfig";
 
 /**
  * Config lock per la scheda cliente nel tour "quotazioni".
  *
- * Usiamo selector step (non indici) per avere una configurazione robusta
- * a riordini/aggiunte step e riutilizzabile nel tempo.
+ * Manteniamo questo file come entry point locale del layout quotazioni,
+ * ma la definizione reale delle regole vive ora nella factory condivisa.
+ *
+ * Vantaggio pratico:
+ * se in futuro cambiamo la logica di lock della CustomersPanel,
+ * aggiorniamo un solo punto e sia quotazioni sia altri tour restano allineati.
  */
-export const quotazioniCustomerPanelInteractionLockConfig: CustomersPanelInteractionLockConfig = {
-    enabled: true,
-    byTourKey: {
-        quotazioni: [
-            {
-                // Durante gli step contenuto scheda cliente blocchiamo interazioni interne e chiusure accidentali.
-                // Reuse diretto dei selector condivisi con il registry step.
-                // In questo modo lock e tour restano sempre coerenti.
-                stepSelectors: CUSTOMER_PANEL_CONTENT_STEP_SELECTORS,
-                lockBodyInteractions: true,
-                disablePrimaryClose: true,
-                blockBackdropClose: true,
-                blockEscClose: true,
-            },
-            {
-                // Step di chiusura: manteniamo lock sul body ma abilitiamo la X.
-                stepSelectors: [CUSTOMER_PANEL_CLOSE_STEP_SELECTOR],
-                lockBodyInteractions: true,
-                disablePrimaryClose: false,
-                blockBackdropClose: true,
-                blockEscClose: true,
-            },
-        ],
-    },
-};
+export const quotazioniCustomerPanelInteractionLockConfig =
+    buildCustomerPanelInteractionLockConfig("quotazioni");
 

@@ -4,9 +4,11 @@ import React from 'react';
 import { PickLowest } from '../../../../utils';
 
 import ConvertModule from '../../../../classes/convert';
-import { FDBackdrop, FDBox, FDIconButton } from '@nex/fd-ui';
-
+import { FDBackdrop } from '@nex/fd-ui';
+import { FDBox } from '@nex/fd-ui';
+import { FDIconButton } from '@nex/fd-ui';
 const Convert = new ConvertModule();
+
 
 
 interface Distributor {
@@ -14,6 +16,7 @@ interface Distributor {
     PrezzoListino: number;
     Disponibili: number;
 }
+
 
 
 interface DistBlockProps {

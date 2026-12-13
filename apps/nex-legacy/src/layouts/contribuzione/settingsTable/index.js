@@ -8,9 +8,9 @@ import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { FDIconButton } from "@nex/fd-ui";
 import { Button, Divider } from '@mui/material';
 import { MainTheme } from 'assets/settingsTheme';
-import { FDIconButton } from "@nex/fd-ui";
 
 
 function Settings({ columns, visibleColumns, setVisibleColumns, toggleColumnVisibility }) {
@@ -112,10 +112,10 @@ function Settings({ columns, visibleColumns, setVisibleColumns, toggleColumnVisi
         <Fragment>
             {infoMenu()}
             <FDIconButton
-                icon={<MoreVertIcon />}
-                data-tooltip-id="general-compare-tooltip"
-                data-tooltip-content='Impostazioni dei Fornitori'
-                aria-label="sort" onClick={(e) => handleOpenMenu(e)} />
+                dataTooltipId="general-compare-tooltip"
+                dataTooltipContent="Impostazioni dei Fornitori"
+                ariaLabel="Impostazioni dei fornitori" onClick={(e) => handleOpenMenu(e)}
+                icon={<MoreVertIcon />} />
         </Fragment>
     );
 }

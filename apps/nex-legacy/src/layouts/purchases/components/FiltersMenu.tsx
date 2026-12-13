@@ -1,5 +1,8 @@
 import React from "react";
-import { FDButton, FDDate, FDSelect, ContextMenu } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
+import { FDDate } from "@nex/fd-ui";
+import { FDSelect } from "@nex/fd-ui";
+import { ContextMenu } from "@nex/fd-ui";
 import type { PurchasesFiltersResponse, PurchasesQuery } from "../types";
 
 

@@ -35,6 +35,8 @@ export interface FDTextAreaProps
     autoResize?: boolean;
     /** Mostra il contatore caratteri se è presente maxLength */
     showCount?: boolean;
+    /** Definisce se l'etichetta deve essere animata o deve essere statica sopra al campo */
+    animatedLabel?: boolean;
 }
 
 // --- Variants & style maps ----------------------------------------------
@@ -138,6 +140,7 @@ export const FDTextArea = memo(
             onFocus,
             onBlur,
             maxLength,
+            animatedLabel = true,
             ...rest
         },
         ref
@@ -213,7 +216,7 @@ export const FDTextArea = memo(
                         initial="initial"
                         animate="animate"
                         whileFocus="focus"
-                        placeholder={placeholder}
+                        placeholder={(label && animatedLabel && !focused) ? " " : placeholder}
                         value={value as any}
                         defaultValue={defaultValue as any}
                         rows={rows}
@@ -230,7 +233,16 @@ export const FDTextArea = memo(
                         {...rest}
                     />
 
-                    {label && (
+                    {(label && !animatedLabel) && (
+                        <label
+                            htmlFor={inputId}
+                            className={`pointer-events-none select-none text-neutral-500 dark:text-neutral-400 ${sizeCfg.label}`}
+                        >
+                            {label}
+                        </label>
+                    )}
+
+                    {(label && animatedLabel) && (
                         <motion.label
                             htmlFor={inputId}
                             className={`absolute left-3 ${size === "lg" ? "top-2.5" : "top-3"} 

@@ -113,6 +113,7 @@ function runSearchByMode(params: {
                 abortLike: abortRef,
                 q,
                 offset: 0,
+                limit: 50,
                 onComplete: (data: RubricaResponse | null) => {
                     setLoading(false);
                     setResultsForMode("rubrica", Array.isArray(data?.items) ? data!.items : []);

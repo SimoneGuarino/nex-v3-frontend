@@ -10,7 +10,7 @@
  * ma quando applica il filtro salva comunque solo il codice agente.
  */
 import { FetchData } from "examples/Fetch";
-import { isKeyInObject } from "vdck";
+import { isKeyInObject } from "utils/data/typeGuards";
 import type { AgentWithQuotes, PaginatedResponse } from "../types";
 import { getPreventiviApiBase } from "./apiBase";
 

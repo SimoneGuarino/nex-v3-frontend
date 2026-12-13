@@ -2,10 +2,10 @@ import React from "react";
 import { Skeleton } from "@mui/material";
 import { CheckAdminPermissions } from "utils/checkAdminPermissions";
 import { useGeneralDataContext } from "context/GeneralDataContext";
-import { MainTheme } from "assets/settingsTheme";
-
-import { FDButton, FDDate, FDSelect, type FDSelectOption, FDInput } from "@nex/fd-ui";
-
+import { FDButton } from "@nex/fd-ui";
+import { FDDate } from "@nex/fd-ui";
+import { FDSelect, type FDSelectOption } from "@nex/fd-ui";
+import { FDInput } from "@nex/fd-ui";
 import { icon_search } from "config/icons";
 import type { UserChoose, Customer } from "../types";
 
@@ -58,7 +58,6 @@ export function FiltersPanel({
     loadStatus: LoadStatus;
     onApply: () => void;
 }) {
-    const palette = MainTheme().palette;
     const { globalData } = useGeneralDataContext() as { globalData: GlobalData };
 
     const checkAdmin = CheckAdminPermissions({
@@ -140,31 +139,11 @@ export function FiltersPanel({
         [userChoose.erd, userChoose.ird]
     );
 
+
     return (
-        <div className="w-[min(92vw,520px)] max-w-full space-y-4 p-1">
+        <div className="w-[360px] max-w-full space-y-4 p-2">
             {/* Header */}
-            <div className="flex w-full justify-between items-center">
-                <div className="text-sm font-medium">Filtri</div>
-                <FDButton
-                    variant="outline"
-                    color="dark"
-                    size="small"
-                    dataTour="payments-filters-reset"
-                    onClick={() =>
-                        setUserChoose((prev) => ({
-                            ...prev,
-                            nmv: "",
-                            acd: null,
-                            ccd: null,
-                            dateRange: false,
-                            ird: null,
-                            erd: null,
-                        }))
-                    }
-                >
-                    Reset
-                </FDButton>
-            </div>
+            <div className="text-sm font-medium">Filtri</div>
 
             {/* titolo / descrizione */}
             <div className="mb-3" data-tour="payments-filters-mov">
@@ -192,7 +171,7 @@ export function FiltersPanel({
 
                     <FDSelect
                         options={agentOptions}
-                        value={userChoose.acd ? String(userChoose.acd).toUpperCase() : undefined}
+                        value={userChoose.acd ? String(userChoose.acd).toUpperCase() : null}
                         onChange={(v) => {
                             const raw = v as string | undefined;
                             const val = raw ? raw.toUpperCase() : null;
@@ -222,7 +201,7 @@ export function FiltersPanel({
 
                     <FDSelect
                         options={clientOptions}
-                        value={userChoose.ccd ?? undefined}
+                        value={userChoose.ccd ?? null}
                         onChange={(v) => {
                             const val = (v as string | undefined) ?? null;
                             setUserChoose((prev) => ({ ...prev, ccd: val }));
@@ -288,6 +267,33 @@ export function FiltersPanel({
                     </div>
                 )}
             </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+                <FDButton
+                    variant="outline"
+                    color="dark"
+                    size="small"
+                    dataTour="payments-filters-reset"
+                    onClick={() =>
+                        setUserChoose((prev) => ({
+                            ...prev,
+                            nmv: "",
+                            acd: null,
+                            ccd: null,
+                            dateRange: false,
+                            ird: null,
+                            erd: null,
+                        }))
+                    }
+                >
+                    Reset
+                </FDButton>
+
+                <FDButton variant="solid" color="primary" size="small" onClick={onApply} 
+                disabled={loadStatus.search || loadStatus.filters}>
+                    Applica filtri
+                </FDButton>
+            </div>
         </div>
     );
 }
@@ -304,4 +310,4 @@ function prevClientNoLongerMatches(
     return !allCustomers.some(
         (c) => String(c.CodiceAgente).toUpperCase() === agent && String(c.CodiceCliente) === client
     );
-}
+};

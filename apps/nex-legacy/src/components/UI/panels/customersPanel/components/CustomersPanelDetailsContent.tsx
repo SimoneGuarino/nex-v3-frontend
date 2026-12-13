@@ -2,6 +2,7 @@ import React from "react";
 import { Anagrafica } from "../sections/Anagrafica";
 import { Backorders } from "../sections/Backorders";
 import { Credit } from "../sections/Credit";
+import { CreditSafe } from "../sections/CreditSafe";
 import { Fido } from "../sections/Fido";
 import { Payments, type PaymentsFooterStats } from "../sections/Payments";
 import { Profilazione } from "../sections/Profilazione";
@@ -27,6 +28,7 @@ export type CustomersPanelDetailsContentProps = {
     anagrafica: AnyRecord | null;
     creditsProfile: AnyRecord | null;
     creditsYears: AnyRecord | null;
+    creditSafe: AnyRecord | null;
     profilazioneReport: AnyRecord | null;
     backordersSummary: BackordersSummaryPayload | null;
     backordersDetails: BackordersDetailsPayload | null;
@@ -62,6 +64,7 @@ export const CustomersPanelDetailsContent: React.FC<CustomersPanelDetailsContent
     anagrafica,
     creditsProfile,
     creditsYears,
+    creditSafe,
     profilazioneReport,
     backordersSummary,
     backordersDetails,
@@ -93,6 +96,10 @@ export const CustomersPanelDetailsContent: React.FC<CustomersPanelDetailsContent
         case "credit":
             if (loadingStates.creditsYears) return <CustomersPanelSectionSkeleton />;
             return <Credit mode="details" creditsYears={creditsYears} />;
+        case "creditSafe":
+            if (loadingStates.creditSafe) return <CustomersPanelSectionSkeleton />;
+            if (!creditSafe) return <SectionUnavailableCard />;
+            return <CreditSafe mode="details" creditSafe={creditSafe} />;
         case "statement":
             if (loadingStates.statement) return <CustomersPanelSectionSkeleton />;
             if (!statement) return <SectionUnavailableCard />;

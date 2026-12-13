@@ -1,23 +1,37 @@
+/**
+ * Form di creazione Quotazione.
+ *
+ * In presenza di una sostituzione Commerciale il cliente può appartenere al titolare assente e il form porta
+ * con sé il `delegationId` necessario al backend per validare il contesto. La UI non trasferisce ownership:
+ * Orders decide il vero `agenteId` e collega la nuova pratica alla delega se tutti i guard risultano validi.
+ */
+
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { FDBackdrop, FDBox, FDSelect, FDInput, FDIconButton, FDButton, FDTextArea, FDDate, FDSwitch} from "@nex/fd-ui";
-import { clsx } from "clsx";
+import { FDBackdrop } from "@nex/fd-ui";
+import { FDBox, clsx } from "@nex/fd-ui";
 import { mepaTypes, OnCreateRequestType, quotationTypes } from "../pages";
+import { FDSelect } from "@nex/fd-ui";
 import { CustomerQuickDetailsDTO } from "layouts/quotazioni/types/customers";
-
+//components
+import { FDInput } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
+import { FDTextArea } from "@nex/fd-ui";
+import { FDDate } from "@nex/fd-ui";
 //icons
 import { MdClose } from "react-icons/md";
 import { CiSquareInfo } from "react-icons/ci";
 import { SearchCustomersAPI } from "../fetchdata/get/searchCustomers";
 import { formatISODate, toLocalDateTimeInputValue } from "utils/date/getDate";
+import { FDSwitch } from "@nex/fd-ui";
 import { useTour } from "tour/TourProvider";
-import { useAuthz } from "authz/useAuthz";
 
 
 const MdCloseIcon = MdClose as React.FC<{ size?: number; className?: string }>;
 const CiInfoIcon = CiSquareInfo as React.FC<{ size?: number; className?: string }>;
 
-const formDefaultState: FormStateProps = {
+const createInitialFormState = (): FormStateProps => ({
     isEndUser: false, // di default la quotazione è rivolta alla PA, l'utente può decidere di renderla valida per End User tramite switch
     type: {
         value: null, // va eliminato quando viene inviato nel al BE se la qts.state è diverso da PASSIVO & MEPA
@@ -33,7 +47,7 @@ const formDefaultState: FormStateProps = {
         email: "",
         sedeLegale: "",
     },
-};
+});
 
 
 // ——————————————————————————————————————————————————————————
@@ -143,7 +157,6 @@ function isValidateFromDetails(details: FormStateProps["details"]): { status: bo
 // ——————————————————————————————————————————————————————————
 /** modale minimale, senza stile: input titolo + Crea/Chiudi */
 export default function CreateQuotationModal({ open, loading, isMEPAUser, onClose, onCreate }: Props) {
-    const { hasCap } = useAuthz();
     const [customer, setCustomer] = useState<CustomerQuickDetailsDTO | null>(null);
 
     const [customerOptions, setCustomerOptions] = useState<CustomerQuickDetailsDTO[]>([]);
@@ -151,7 +164,7 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
     const [customerLoading, setCustomerLoading] = useState(false);
 
     /** Stato che gestisce lo switch, se true allora l'opzione è valida per l'endUser, se false è Pubblica amministrazione. */
-    const [formState, setFormState] = useState<FormStateProps>(formDefaultState);
+    const [formState, setFormState] = useState<FormStateProps>(createInitialFormState);
     const endUserForm: endUserFormProps[] = [
         {
             key: "nome",
@@ -220,13 +233,32 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
         [...quotationTypes, ...(isMEPAUser ? [mepaTypes] : [])]
         , [isMEPAUser]);
 
+    /**
+     * Reset stato formState ai valori iniziali (usato alla creazione quotazione per pulire i campi condizionali)
+     */
+    const resetFormState = React.useCallback(() => {
+        setFormState(createInitialFormState());
+    }, []);
+
+    // reset stati
+    const resetStates = React.useCallback(() => {
+        setTitolo("");
+        setNote("");
+        setQ_Type("");
+        setCustomer(null);
+        setDateTo("");
+        setCustomerSearch("");
+        setCustomerOptions([]);
+        setHasExistingCustomer(true);
+        setLocalErr(null);
+        resetFormState();
+    }, [resetFormState]);
+
     useEffect(() => {
         if (open) {
-            setTitolo("");
-            setLocalErr(null);
-            setHasExistingCustomer(true);
+            resetStates();
         }
-    }, [open]);
+    }, [open, resetStates]);
 
     useEffect(() => {
         // La checkbox vale solo in BID PASSIVO.
@@ -258,19 +290,15 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
         const timer = setTimeout(async () => {
             try {
                 setCustomerLoading(true);
-                /* const params = new URLSearchParams({
+                const params = new URLSearchParams({
                     query: q,
                     context: "quotations",
                     limit: "20",
-                });*/
+                });
 
                 const items = await SearchCustomersAPI({
                     abortController: controller,
-                    query: q,
-                    context: "quotations",
-                    limit: 20,
-                    requestedModules: ["basic", "fido"],
-                    hasCap,
+                    params: params.toString(),
                     ChangeLoadStatus: () => { },
                 });
                 if (!items) { return; }
@@ -289,30 +317,10 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
             clearTimeout(timer);
             controller.abort();
         };
-    }, [customerSearch, shouldShowCustomerSelect, hasCap]);
+    }, [customerSearch, shouldShowCustomerSelect]);
 
-    
+
     if (!open) return null;
-
-    // reset stati
-    const resetStates = () => {
-        setTitolo("");
-        setNote("");
-        setQ_Type("");
-        setCustomer(null);
-        setDateTo("");
-        setCustomerSearch("");
-        setCustomerOptions([]);
-        setHasExistingCustomer(true);
-        resetFormState();
-    };
-
-    /**
-     * Reset stato formState ai valori iniziali (usato alla creazione quotazione per pulire i campi condizionali)
-     */
-    const resetFormState = () => {
-        setFormState(formDefaultState);
-    };
 
     /**
      * Gestione creazione nuova quotazione
@@ -401,6 +409,9 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
             // Se il cliente non e richiesto (BID PASSIVO senza checkbox),
             // non inviamo il campo: il backend applica il placeholder.
             customer: shouldShowCustomerSelect ? customer?.codiceCliente : undefined,
+            delegationId: shouldShowCustomerSelect && customer?.accessContext?.mode === "DELEGATED"
+                ? customer.accessContext.delegationId
+                : undefined,
             dateTo,
             extraForm: formState,
             resetStates,
@@ -512,7 +523,7 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
                                                     <FDSelect
                                                         options={customerOptions.map(c => ({
                                                             value: c,
-                                                            label: `${c.ragioneSociale} (${c.codiceCliente})`,
+                                                            label: `${c.ragioneSociale} (${c.codiceCliente})${c.accessContext?.mode === "DELEGATED" ? " · In sostituzione" : ""}`,
                                                         }))}
                                                         value={customer}
                                                         onChange={(v) => setCustomer(v as CustomerQuickDetailsDTO)}
@@ -539,11 +550,22 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
                                                                             <span className="text-[10px] px-2 py-[2px] rounded-full bg-blue-500/20 text-blue-200">
                                                                                 {c.codiceCliente}
                                                                             </span>
+                                                                            {c.accessContext?.mode === "DELEGATED" && (
+                                                                                <span className="ml-2 text-[10px] px-2 py-[2px] rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/30">
+                                                                                    In sostituzione
+                                                                                </span>
+                                                                            )}
                                                                         </div>
                                                                     </div>
                                                                     <div className="flex flex-wrap gap-2 text-[10px] text-gray-500 dark:text-gray-400">
                                                                         {c.partitaIVA && <span>P.IVA {c.partitaIVA}</span>}
                                                                         {c.codiceFiscale && <span>CF {c.codiceFiscale}</span>}
+                                                                        {c.accessContext?.mode === "DELEGATED" && (
+                                                                            <span className="text-amber-700 dark:text-amber-300 font-medium">
+                                                                                Cliente di {c.accessContext.principalDisplayName || c.accessContext.principalAgentCode || "collega"}
+                                                                                {c.accessContext.validTo ? ` · fino al ${new Date(c.accessContext.validTo).toLocaleDateString("it-IT")}` : ""}
+                                                                            </span>
+                                                                        )}
                                                                         {c.fido && (
                                                                             <span className="ml-auto font-medium text-xs">
                                                                                 Fido: {c.fido.saldoCliente.toLocaleString("it-IT")} / {c.fido.fidoTotale.toLocaleString("it-IT")}
@@ -763,11 +785,13 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
                                                             if (key.maxLength && value.length > key.maxLength) {
                                                                 return;
                                                             }
-                                                            setFormState((prev: FormStateProps) => {
-                                                                const newForm = { ...prev };
-                                                                newForm.details[key.key as keyof FormStateProps["details"]] = value;
-                                                                return newForm;
-                                                            });
+                                                            setFormState((prev: FormStateProps) => ({
+                                                                ...prev,
+                                                                details: {
+                                                                    ...prev.details,
+                                                                    [key.key as keyof FormStateProps["details"]]: value,
+                                                                },
+                                                            }));
                                                         }}
                                                         variant="outline"
                                                         size="sm"

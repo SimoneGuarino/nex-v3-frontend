@@ -1,12 +1,12 @@
 import { Backdrop, Button, Card, Divider, Stack } from '@mui/material';
 import React from 'react';
 import VirtualizedList from "./virtualizedCategoryFilter";
+import { FDIconButton } from "@nex/fd-ui";
 import { icon_close } from 'config/icons';
 import { icon_info } from 'config/icons';
 
 import AdminFilter from './admin';
 import MDTypography from 'components/MDTypography';
-import { FDIconButton } from "@nex/fd-ui";
 
 
 
@@ -138,7 +138,8 @@ export function Filters(props) {
         <Stack dismissible="true" p={2} height='100%' width='100%' alignItems="center" translate="no">
             <Stack direction='row' width='100%'>
                 <MDTypography fontSize={'1.3em'} pl='10px'>Filtri</MDTypography>
-                <FDIconButton icon={icon_close()} className="ml-auto" onClick={() => ChangeStatusFilters()} />
+                <FDIconButton style={{ marginLeft: "auto" }} onClick={() => ChangeStatusFilters()}
+                    ariaLabel="Chiudi filtri" icon={icon_close()} />
             </Stack>
 
             <Divider sx={{backgroundColor: '#ccc', width: '100%'}}/>

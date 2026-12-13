@@ -3,6 +3,9 @@ import type { CustomersPanelInteractionLockConfig } from "./tour-system-utils/ty
 
 export type AnyRecord = Record<string, any>;
 
+/** Scope supplied by the Registry; not a client-side authorization grant. */
+export type CustomerAccessContext = "OWN" | "PROFILE_EXTERNAL";
+
 export type PanelMode = "summary" | "details";
 
 // Sezioni disponibili nel pannello secondario (details).
@@ -14,11 +17,13 @@ export type DetailsSection =
     | "anagrafica"
     | "fido"
     | "credit"
+    | "creditSafe"
     | "statement"
     | "backorders"
     | "payments"
     | "profilazione"
     | "trackings"
+    | "attachments"
     | "notes"
     | "sconti";
 
@@ -26,7 +31,7 @@ export type DetailsSection =
 // Note:
 // - le chiavi possono differire da `DetailsSection` (es. "credits" -> details "fido")
 // - mantenere allineamento con `createEmptyLoadingStates` e `createEmptySectionFetchStates`
-export type LoadingSection = "anagrafica" | "credits" | "creditsYears" | "statement" | "backorders" | "payments" | "profilazione" | "trackings" | "quotes" | "purchases" | "notes" | "sconti";
+export type LoadingSection = "anagrafica" | "credits" | "creditsYears" | "creditSafe" | "statement" | "backorders" | "payments" | "profilazione" | "trackings" | "quotes" | "purchases" | "notes" | "sconti";
 
 export type LoadingStates = Record<LoadingSection, boolean>;
 
@@ -152,6 +157,7 @@ export type CustomerFullPayload = {
     anagrafica: AnyRecord | null;
     creditsProfile: AnyRecord | null;
     creditsYears: AnyRecord | null;
+    creditSafe: AnyRecord | null;
     backordersSummary: BackordersSummaryPayload | null;
     backordersDetails: BackordersDetailsPayload | null;
     paymentsDetails: PaymentsDetailsPayload | null;
@@ -170,6 +176,10 @@ export type CustomersPanelProps = {
     cliente: string | number; //numero cliente
     openFor: CustomersPanelOpenFor; //state per cui è aperto il pannello
     onClose: () => void; //state da aggiornare alla chiusura
+    accessContext?: CustomerAccessContext;
+    customerSnapshot?: AnyRecord | null;
+    requestBody?: AnyRecord | null;
+    onCustomerProfileSummaryChange?: (code: string, summary: import("./customerProfile/types").CustomerProfileSummary) => void;
     sizeClassName?: string; //classe per gestire la larghezza
     closeOnBackdrop?: boolean; //se false impedisce la chiusura con click esterno
     closeOnEsc?: boolean; //se false impedisce la chiusura con esc

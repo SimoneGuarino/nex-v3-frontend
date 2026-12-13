@@ -3,7 +3,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import { MdSearch, MdClose, MdKeyboardArrowUp, MdKeyboardArrowDown } from "react-icons/md";
 import { IoClose, IoEllipsisVertical } from "react-icons/io5";
 // components
-import { FDBox, FDBackdrop, FDIconButton, FDInput, ContextMenu} from "../../../";
+import FDBox from "../box/FDBox";
+import FDBackdrop from "../box/FDBackdrop";
+import FDIconButton from "../buttons/FDIconButton";
+import FDInput from "../input/FDInput";
+import { ContextMenu } from "../menu/ContextMenu";
+import { readRecent, writeRecent, pushRecent } from "./recentSearch";
+
+export { writeRecent, pushRecent } from "./recentSearch";
 
 // tour system
 /*import { useTour } from "tour/TourProvider";
@@ -147,29 +154,6 @@ function useSimpleVirtual(len: number) {
     }, [compute]);
 
     return { containerRef, start: range.start, end: range.end };
-}
-
-// cookie JSON
-function readRecent(name: string): string[] {
-    const m = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
-    if (!m) return [];
-    try {
-        return JSON.parse(decodeURIComponent(m[1])) as string[];
-    } catch {
-        return [];
-    }
-}
-
-export function writeRecent(name: string, arr: string[]) {
-    const v = encodeURIComponent(JSON.stringify(arr));
-    document.cookie = `${name}=${v}; max-age=${60 * 60 * 24 * 180}; path=/; SameSite=Lax`;
-}
-
-export function pushRecent(list: string[], q: string, limit: number) {
-    const t = q.trim();
-    if (!t) return list;
-    const next = [t, ...list.filter((s) => s.toLowerCase() !== t.toLowerCase())];
-    return next.slice(0, limit);
 }
 
 // --------- Styles

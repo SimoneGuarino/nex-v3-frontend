@@ -23,8 +23,8 @@ import { format } from 'date-fns';
 import { GetDate } from 'utils/index';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { it } from 'date-fns/locale';
+import { useMaterialUIController } from 'context/index';
 import { useTour } from "tour/TourProvider";
-import { useNexTheme } from '@nex/theme-system';
 
 interface UploadProps {
     panelStatus: boolean;
@@ -48,8 +48,8 @@ interface UploadProps {
 
 export const UploadPanel: React.FC<UploadProps> = ({ panelStatus, folderSelected, filesTypesSelected, ChangeUploadPanelStatus,
     folderList, typesList, UploadFiles, loadStatus }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
     const { isOpen, index: tourIndex } = useTour();
     const lockInteractions = isOpen && tourIndex === 6;

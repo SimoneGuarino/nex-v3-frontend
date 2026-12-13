@@ -2,7 +2,8 @@ import React from "react";
 import clsx from "clsx";
 import { motion, type Variants } from "framer-motion";
 import { FiX } from "react-icons/fi";
-import { FDIconButton, FDBox, type FDBoxProps } from "../../../";
+import FDIconButton from "../buttons/FDIconButton";
+import FDBox, { type FDBoxProps } from "../box/FDBox";
 
 const slideFromRightVariants: Variants = {
     hidden: {

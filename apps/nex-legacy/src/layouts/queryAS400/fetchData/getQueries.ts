@@ -1,9 +1,8 @@
 // src/layouts/queryAS400/fetchData/getQueries.ts
 /**
- * descrizione: fetch delle query AS400. Per default ritorna ciò che fornisce il BE (che già filtra per ruolo).
- *              Opzionalmente può applicare un filtro client-side di sicurezza (clientFilter) coi role_id utente.
- * props:       abortLike, baseUrl?, parseDates?, onComplete(data),
- *              clientFilter?: { roles: number[]; isAdminDev: boolean } (opzionale, default disattivo)
+ * Fetch lista query AS400.
+ * Di default usa il filtro ruoli gia applicato dal backend.
+ * Opzionalmente puo applicare anche un filtro client-side di safety net.
  */
 import { enqueueSnackbar } from "components/MessageBox";
 import { FetchData } from "examples/Fetch";
@@ -17,6 +16,11 @@ import {
 
 const BASE = (import.meta.env.VITE_API_REGISTRY || "").replace(/\/+$/, "");
 
+/**
+ * Normalizza e mostra errore API su snackbar.
+ * @param err
+ * @param fallback
+ */
 function notifyApiError(err: any, fallback: string) {
     const status = err?.status ?? 0;
     const payload = err?.message;
@@ -35,7 +39,14 @@ function notifyApiError(err: any, fallback: string) {
     enqueueSnackbar(msg, { title: status >= 500 ? "Errore server" : "Ops...", type: "error" });
 }
 
-/** filtro client-side opzionale: applica la stessa logica del BE usando i role_id dell’utente */
+/**
+ * Filtro ruoli client-side opzionale.
+ * Replica la logica di visibilita del backend su `tags`.
+ * @param list
+ * @param roles
+ * @param isAdminDev
+ * @returns
+ */
 function filterByRolesClient<T extends { tags?: string[] }>(
     list: T[],
     roles: number[],
@@ -49,13 +60,16 @@ function filterByRolesClient<T extends { tags?: string[] }>(
     });
 }
 
-/** GET /queries/get */
+/**
+ * GET /queries/get
+ * @returns query raw o normalizzate in base a `parseDates`; null in caso errore
+ */
 export async function LoadQueriesAPI({
     abortLike,
     baseUrl = BASE,
     parseDates = false,
     onComplete,
-    clientFilter, // opzionale: { roles, isAdminDev }
+    clientFilter,
 }: {
     abortLike: AbortLike;
     baseUrl?: string;
@@ -67,10 +81,10 @@ export async function LoadQueriesAPI({
 
     await FetchData<QueryAS400API[]>(url, "GET", null, abortLike)
         .then((data) => {
-            // normalizzazione (anche dei tags) se richiesto
+            // normalizzazione shape/date se richiesta
             const normalized = parseDates ? normalizeQueriesMany(data) : data;
 
-            // filtro client-side opzionale (il BE già filtra; questo è un safety net)
+            // filtro safety net client-side opzionale
             const finalData =
                 clientFilter && Array.isArray(normalized)
                     ? filterByRolesClient(normalized as any[], clientFilter.roles, clientFilter.isAdminDev)

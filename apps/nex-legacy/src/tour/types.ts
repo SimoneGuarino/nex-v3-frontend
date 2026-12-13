@@ -15,6 +15,7 @@ export type Step = {
     when?: (ctx: { role: Role }) => boolean;
     //per differenziare i ruoli durante il tour
     roles?: Role[];
+    requiredCap?: string;
 
     // --- Guidare il passo con un'azione utente
     /** Condizione per avanzare allo step successivo */

@@ -1,6 +1,7 @@
 import { FetchData } from "examples/Fetch";
 import type { MutableRefObject } from "react";
-import type { CartProductDTO } from "../../types/qts_product";
+import type { QuoteProductKind, QuotationCartRowDTO } from "../../types/qts_product";
+import type { QuotationVisibilityMode } from "../../types/quotations";
 
 // ——————————————————————————————————————————————————————————
 // TYPES
@@ -10,8 +11,9 @@ type AbortLike = MutableRefObject<AbortController | null> | AbortController;
 export interface GetCartDataProps {
     abortController: AbortLike;
     quotationId: string;
+    scopeMode?: QuotationVisibilityMode;
     _id: string;
-    isProduct?: boolean;
+    kind?: QuoteProductKind;
     HandleError: (errorMessage: string) => void;
     ChangeLoadStatus?: (args: { from: string; bool: boolean }) => void;
 };
@@ -34,11 +36,12 @@ const isObjectId = (v: unknown): v is string =>
 export async function getCartProduct({
     abortController,
     quotationId,
+    scopeMode = "OPERATIONAL",
     _id,
-    isProduct,
+    kind,
     HandleError,
     ChangeLoadStatus,
-}: GetCartDataProps): Promise<{ data: CartProductDTO } | undefined> {
+}: GetCartDataProps): Promise<{ data: QuotationCartRowDTO } | undefined> {
     const FROM = "getCartData";
 
     try {
@@ -50,9 +53,13 @@ export async function getCartProduct({
         };
 
         const base = import.meta.env.VITE_API_ORDER ?? "";
-        const url = new URL(`${base}quotations/${quotationId}/cart/${_id}?kind=${isProduct ? "PRODUCT" : "TEXT_REQUEST"}`);
+        const url = new URL(`${base}quotations/${quotationId}/cart/${_id}`);
+        url.searchParams.set("scopeMode", scopeMode);
+        if (kind === "TEXT_REQUEST") {
+            url.searchParams.set("kind", "TEXT_REQUEST");
+        }
 
-        const res = await FetchData<{ data: CartProductDTO[] }>(
+        const res = await FetchData<{ data: QuotationCartRowDTO }>(
             url.toString(),
             "GET",
             null,

@@ -5,7 +5,7 @@
  * per popolare il drawer/tabella di dettaglio.
  */
 import { FetchData } from "examples/Fetch";
-import { isKeyInObject } from "vdck";
+import { isKeyInObject } from "utils/data/typeGuards";
 import type { QuoteDetailsResponse } from "../types";
 import { getPreventiviApiBase } from "./apiBase";
 

@@ -1,3 +1,4 @@
+import { enqueueSnackbar } from "components/MessageBox";
 // src/layouts/stocks/payments/index.tsx
 import React, {
     useContext,
@@ -9,8 +10,7 @@ import React, {
     useMemo,
 } from "react";
 
-import { getUserSocket } from '@nex/realtime-core';
-const socket = getUserSocket();
+import { getUserSocket } from "@nex/realtime-core";
 
 import { UserContext } from "../../../context/UserContext";
 
@@ -18,7 +18,7 @@ import { Tooltip } from "react-tooltip";
 
 // components
 import Loader from "../../../Loader";
-import { FDBox, FDButton, ContextMenu } from "@nex/fd-ui";
+import { FDBox } from "@nex/fd-ui";
 
 // fetch data
 import { FiltersDataAPI } from "./fetchData/filtersData";
@@ -33,15 +33,17 @@ import { IoSearch } from "react-icons/io5";
 
 // altri componenti
 import { TableVirtualized } from "components/Virtualized/table";
+import { Column } from "components/Virtualized/table/headerVirtualized";
 
 /* Context menu + pannello filtri */
+import { ContextMenu } from "@nex/fd-ui";
 import { FiltersPanel, type Customer } from "./filters/index";
-import type { UserChoose } from "./types";
+import type { PaymentsSortDirection, PaymentsSortField, UserChoose } from "./types";
 
 // tour
 import { useSectionTour } from "tour/useSectionTour";
 import { Role } from "tour/types";
-import { enqueueSnackbar } from "components/MessageBox";
+import { FDButton } from "@nex/fd-ui";
 
 
 /* =======================
@@ -56,19 +58,41 @@ type LoadStatus = {
 };
 
 type ChangeLoadArgs = { from: keyof LoadStatus; bool?: boolean };
-
-/** Riga tabella pagamenti (1 riga per NUMOV) */
-// PaymentRow è importato da ./fetchData/data
-
-type ColumnConfig = {
-    key: keyof PaymentRow | string;
-    label: string;
-    sort?: boolean;
-    sortType?: "Number" | "String" | "Date" | string;
-    type?: "default" | "euro" | string;
-    width?: number;
-    labelsx?: Record<string, unknown>;
+type HeaderSortPayload = {
+    columnKey: string;
+    sortDirection: number;
 };
+
+const SORT_FIELD_BY_COLUMN_KEY: Record<string, PaymentsSortField> = {
+    NUMOV: "NUMOV",
+    DAMOV: "DAMOV",
+    CDCLI: "CDCLI",
+    CLIFO: "CLIFO",
+    RASCL: "RASCL",
+    CDAGE: "CDAGE",
+    IMPMO: "IMPMO",
+    CAUSA: "CAUSA",
+    DERIG: "DERIG",
+};
+
+function normalizePaymentsSort(sort: HeaderSortPayload): {
+    sortField?: PaymentsSortField;
+    sortDirection?: PaymentsSortDirection;
+} {
+    const field = SORT_FIELD_BY_COLUMN_KEY[String(sort.columnKey || "").trim()];
+    if (!field) return {};
+
+    if (sort.sortDirection === 1) {
+        return { sortField: field, sortDirection: "asc" };
+    }
+
+    if (sort.sortDirection === 2) {
+        return { sortField: field, sortDirection: "desc" };
+    }
+
+    return {};
+}
+
 
 type UserContextMinimal = {
     details:
@@ -85,45 +109,6 @@ type UserContextMinimal = {
 
 type AbortRef = MutableRefObject<AbortController | null>;
 
-type PaymentsApiResponse = {
-    offset: number;
-    limit: number;
-    total: number;
-    items: PaymentRow[];
-};
-
-function toDdMmYyyyCompact(v: any): string | undefined {
-    if (v == null) return undefined;
-    const s = String(v).trim();
-    if (!s) return undefined;
-
-    // già ddmmyyyy
-    if (/^\d{8}$/.test(s)) return s;
-
-    // dd/MM/yyyy -> ddmmyyyy
-    if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s.split("/").join("");
-
-    return undefined;
-}
-
-function normalizeCodeLoose(v: any): string | undefined {
-    if (v == null) return undefined;
-    const s = String(v).trim();
-    if (!s) return undefined;
-    return s;
-}
-
-function buildQuery(params: Record<string, string | number | undefined | null>): string {
-    const qs = new URLSearchParams();
-    for (const [k, v] of Object.entries(params)) {
-        if (v === undefined || v === null) continue;
-        const s = String(v).trim();
-        if (!s) continue;
-        qs.set(k, s);
-    }
-    const out = qs.toString();
-    return out ? `?${out}` : "";
-}
 
 /* =======================
    Componente
@@ -198,6 +183,10 @@ function Payments() {
 
     // filtri scelti dall’utente
     const [userChoose, setUserChoose] = useState<UserChoose>(getDefaultUserChoose());
+    const [serverSort, setServerSort] = useState<HeaderSortPayload>({
+        columnKey: "",
+        sortDirection: 0,
+    });
 
     // chiave per forzare remount tabella
     const [tableKey, setTableKey] = useState(0);
@@ -210,78 +199,6 @@ function Payments() {
     const [total, setTotal] = useState<number>(0);
     const offsetRef = useRef(0); // offset “già caricato”
     const PAGE_SIZE = 50;
-
-    const [columns, setColumns] = useState<ColumnConfig[]>([
-        {
-            key: "NUMOV",
-            label: "N. Mov",
-            sort: true,
-            sortType: "Number",
-            type: "default",
-            labelsx: { textAlign: "center", width: "100%", fontWeight: 600 },
-        },
-        {
-            key: "DAMOV",
-            label: "Data",
-            type: "default",
-            labelsx: { textAlign: "center", fontWeight: 600 },
-            width: 150,
-        },
-        {
-            key: "CLIFO",
-            label: "Cod. Cliente",
-            sort: true,
-            sortType: "Number",
-            type: "default",
-            width: 200,
-            labelsx: { textAlign: "center" },
-        },
-        {
-            key: "RASCL",
-            label: "Ragione Sociale",
-            sort: true,
-            sortType: "String",
-            type: "default",
-            width: 250,
-            labelsx: { textAlign: "center" },
-        },
-        {
-            key: "CDAGE",
-            label: "Cod. Agente",
-            sort: true,
-            sortType: "Number",
-            type: "default",
-            width: 200,
-            labelsx: { fontWeight: 300, textAlign: "center" },
-        },
-        {
-            key: "CAUSA",
-            label: "Causale",
-            sort: true,
-            sortType: "String",
-            type: "default",
-            labelsx: { textAlign: "center", fontWeight: 600 },
-            width: 120,
-        },
-        {
-            key: "DERIG",
-            label: "Descrizione",
-            sort: true,
-            sortType: "String",
-            type: "default",
-            width: 280,
-            labelsx: { fontWeight: 300, textAlign: "center" },
-        },
-        {
-            key: "IMPMO",
-            label: "Imponibile",
-            sort: true,
-            sortType: "Number",
-            type: "eur",
-            width: 160,
-            labelsx: { textAlign: "center" },
-        },
-    ]);
 
     // stato pannello filtri in ContextMenu
     const [filterStatus, setFilterStatus] = useState<boolean>(false);
@@ -299,8 +216,15 @@ function Payments() {
         return abortController.current;
     };
 
-    // socket realtime
-    const socketRef = useRef<typeof socket | null>(null);
+    const openErrorSB = (icon: string, message: string) => {
+        enqueueSnackbar(message, { title: "Focelda Dashboard", type: icon === "success" || icon === "error" || icon === "info" ? icon : "warning" });
+    };
+
+    // Current committed view state for the shared socket callback.
+    const paymentViewRef = useRef({ userChoose, rowCount: rows.length });
+    React.useLayoutEffect(() => {
+        paymentViewRef.current = { userChoose, rowCount: rows.length };
+    }, [userChoose, rows.length]);
 
     /* ========= Calcola filtri attivi per tooltip ========= */
     const { filtersCount, filtersTooltip } = useMemo(() => {
@@ -345,25 +269,32 @@ function Payments() {
 
     /* ========= Fetch pagamenti (prima pagina o append) ========= */
     const fetchPaymentsPage = useCallback(
-        async (opts: { reset: boolean; uc?: UserChoose }) => {
+        async (opts: { reset: boolean; uc?: UserChoose; sort?: HeaderSortPayload }) => {
             const uc = opts.uc ?? userChoose;
+            const sort = opts.sort ?? serverSort;
 
             ensureAbort();
 
             const offset = opts.reset ? 0 : offsetRef.current;
+            const normalizedSort = normalizePaymentsSort(sort);
             const userChooseWithPagination: UserChoose = {
                 ...uc,
                 ofs: offset,
                 limit: PAGE_SIZE,
             };
+            if (normalizedSort.sortField && normalizedSort.sortDirection) {
+                userChooseWithPagination.sortField = normalizedSort.sortField;
+                userChooseWithPagination.sortDirection = normalizedSort.sortDirection;
+            } else {
+                delete userChooseWithPagination.sortField;
+                delete userChooseWithPagination.sortDirection;
+            }
 
             return new Promise<boolean>((resolve) => {
                 DataRetriveAPI(
                     { token: userContext.token, details: userContext.details } as any,
                     abortController as any,
                     (items: PaymentRow[]) => {
-                        const tot = Number(total ?? 0) || 0;
-
                         if (opts.reset) {
                             setRows(items);
                             offsetRef.current = items.length;
@@ -389,12 +320,12 @@ function Payments() {
                 );
             });
         },
-        [userChoose, PAGE_SIZE, userContext.token, userContext.details, ChangeLoadStatus, total]
+        [userChoose, serverSort, PAGE_SIZE, userContext.token, userContext.details, ChangeLoadStatus]
     );
 
     /* ========= Fetch prima pagina ========= */
     const fetchFirstPage = useCallback(
-        async (uc?: UserChoose) => {
+        async (uc?: UserChoose, sort?: HeaderSortPayload) => {
             try {
                 ChangeLoadStatus({ from: "table", bool: true });
                 ChangeLoadStatus({ from: "search", bool: true });
@@ -403,13 +334,13 @@ function Payments() {
                 setRows([]);
                 setTotal(0);
 
-                await fetchPaymentsPage({ reset: true, uc });
+                await fetchPaymentsPage({ reset: true, uc, sort });
 
                 ChangeLoadStatus({ from: "table", bool: false });
                 ChangeLoadStatus({ from: "search", bool: false });
             } catch (e: any) {
                 console.error(e);
-                enqueueSnackbar(e?.message || "Errore durante il recupero pagamenti", { title: "Errore", variant: "error" });
+                openErrorSB("error", e?.message || "Errore durante il recupero pagamenti");
                 ChangeLoadStatus({ from: "table", bool: false });
                 ChangeLoadStatus({ from: "search", bool: false });
             }
@@ -431,7 +362,7 @@ function Payments() {
             })
             .catch((e: any) => {
                 console.error(e);
-                enqueueSnackbar(e?.message || "Errore durante il recupero pagamenti", { title: "Errore", variant: "error" });
+                openErrorSB("error", e?.message || "Errore durante lo scroll infinito");
                 ChangeLoadStatus({ from: "infiniteScroll", bool: false });
                 return false;
             });
@@ -439,42 +370,32 @@ function Payments() {
 
     /* ========= Realtime socket ========= */
     useEffect(() => {
-        if (!userContext?.details?._id) return;
-
-        if (!socketRef.current) {
-            socketRef.current = socket;
-
-            socket.emit("paymentsUserConnected", (userContext?.details as any)?._id);
-
-            socket.on("paymentsData", (elements: any) => {
-                const found = [elements].find(
-                    (user: any) => user.userID === (userContext?.details as any)?._id
-                );
-
-                if (!found || !Array.isArray(found.data) || found.data.length === 0) return;
-
-                const incoming = found.data as PaymentRow[];
-                const hasRestrictiveFilters =
-                    !!userChoose?.ccd ||
-                    (userChoose?.dateRange && (!!userChoose?.ird || !!userChoose?.erd));
-
-                const isNearFirstPage = rows.length <= PAGE_SIZE;
-
-                if (!hasRestrictiveFilters && isNearFirstPage) {
-                    setRows((prev) => [...incoming, ...prev]);
-                    offsetRef.current += incoming.length;
-                }
-
+        const userId = userContext?.details?._id;
+        if (!userId || !userContext?.token) return;
+        const socket = getUserSocket();
+        const subscribe = () => socket.emit("paymentsUserConnected", userId);
+        const onPayments = (elements: { userID?: string; data?: PaymentRow[] }) => {
+            if (elements?.userID !== userId || !Array.isArray(elements.data) || !elements.data.length) return;
+            const incoming = elements.data;
+            const { userChoose: filters, rowCount } = paymentViewRef.current;
+            const hasRestrictiveFilters = !!filters.nmv || !!filters.acd || !!filters.ccd
+                || !!(filters.dateRange && (filters.ird || filters.erd));
+            // With an active filter or deeper pagination, don't splice unfiltered rows into the view.
+            if (!hasRestrictiveFilters && rowCount <= PAGE_SIZE) {
+                setRows((prev) => [...incoming, ...prev]);
+                offsetRef.current += incoming.length;
                 setTotal((prev) => prev + incoming.length);
-                enqueueSnackbar("Hai dei nuovi pagamenti!.", { title: "Successo", variant: "success" });
-            });
-        }
-
-        return () => {
-            socket.off("paymentsUserConnected");
-            socket.off("paymentsData");
+            }
+            openErrorSB("success", "Hai dei nuovi pagamenti!.");
         };
-    }, [userContext?.details?._id, userChoose, rows.length]);
+        socket.on("paymentsData", onPayments);
+        socket.on("connect", subscribe);
+        if (socket.connected) subscribe();
+        return () => {
+            socket.off("connect", subscribe);
+            socket.off("paymentsData", onPayments);
+        };
+    }, [userContext?.details?._id, userContext?.token]);
 
     /* ========= Fetch iniziali ========= */
     useEffect(() => {
@@ -489,7 +410,6 @@ function Payments() {
     }, [userContext.details]);
 
     /* ========= Azioni ========= */
-
     const Search = useCallback(
         (uc: UserChoose) => {
             setFilterStatus(false);
@@ -498,8 +418,21 @@ function Payments() {
         [fetchFirstPage]
     );
 
-    /* ========= Render ========= */
+    const handleServerSortChange = useCallback(
+        ({ columnKey, sortDirection }: HeaderSortPayload) => {
+            setServerSort((prev) => {
+                if (prev.columnKey === columnKey && prev.sortDirection === sortDirection) {
+                    return prev;
+                }
+                return { columnKey, sortDirection };
+            });
+            fetchFirstPage(userChoose, { columnKey, sortDirection });
+        },
+        [fetchFirstPage, userChoose]
+    );
 
+    
+    /* ========= Render ========= */
     return userContext.details === null ? (
         <>Error Loading User details</>
     ) : !userContext.details ? (
@@ -508,7 +441,7 @@ function Payments() {
         </div>
     ) : (
         <DashboardLayout>
-            <FDBox className="flex justify-between p-3 items-center" radius="xl">
+            <FDBox variant="gradient-simple" border={true} radius="md" pad="sm" className="w-full flex justify-between items-center gap-3">
                 <h1 className="text-xl font-bold">Pagamenti</h1>
 
                 <div className="flex gap-2 items-center">
@@ -552,20 +485,25 @@ function Payments() {
                     </span>
                 </div>
             </FDBox>
+            
             <div className="w-full h-full mt-3" data-tour="payments-now">
                 <TableVirtualized
                     key={tableKey}
                     footer={true}
                     data={rows as any}
                     setData={setRows as any}
-                    columns={columns as any}
-                    setColumns={setColumns as any}
+                    tableName="Pagamenti"
+                    textCenter
                     loadStatus={loadStatus.table as any}
                     results={total as any}
                     whereToFindData={false}
                     infiniteScroll={{
                         func: infiniteScroll as any,
                         loadStatus: loadStatus.infiniteScroll as any,
+                    }}
+                    headerSettings={{
+                        onSortChange: handleServerSortChange,
+                        sortState: serverSort,
                     }}
                     className="h-full"
                 />
@@ -595,6 +533,7 @@ function Payments() {
                     />
                 }
             />
+
 
             <Tooltip
                 id="payments-tooltip"

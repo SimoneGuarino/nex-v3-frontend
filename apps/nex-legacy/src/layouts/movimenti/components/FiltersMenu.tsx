@@ -1,7 +1,12 @@
 "use client";
-import { FDDate, FDSelect, FDButton, FDSkeletonLayout, FDSkeletonSwitch } from "@nex/fd-ui";
+import { FDDate } from "@nex/fd-ui";
+import { FDSelect } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
+import { FDSkeletonLayout, FDSkeletonSwitch } from "@nex/fd-ui";
 
+import { IoSearch } from "react-icons/io5";
 import { LuTriangleAlert } from "react-icons/lu";
+import { FDInput } from "@nex/fd-ui";
 
 const LuTriangleAlertIcon = LuTriangleAlert as React.FC<{ size?: number; className?: string }>;
 
@@ -16,6 +21,8 @@ interface SelectOption {
 interface FiltersMenuProps {
     causaliOptions: SelectOption[];
     loading: boolean;
+    numeroMovimento?: string;
+    setNumeroMovimento: (value: string) => void;
     causale1?: string | number;
     setCausale1: (value: string | number | undefined) => void;
     causale2?: string | number;
@@ -25,15 +32,19 @@ interface FiltersMenuProps {
     dataFine?: string;
     setDataFine: (value: string | undefined) => void;
     onReset?: () => void;
+    handleSearch?: () => void;
+    searchLoading?: boolean;
 };
 
 export interface ValidationErrors {
     causale1?: string;
     causale2?: string;
     dateRange?: string;
+    numeroMovimento?: string;
 };
 
 export interface FilterValues {
+    numeroMovimento?: string;
     causale1?: string | number;
     causale2?: string | number;
     dataInizio?: string;
@@ -65,6 +76,15 @@ function parseDate(dateStr: string | undefined): Date | null {
  */
 function validateFilters(filters: FilterValues): ValidationErrors {
     const errors: ValidationErrors = {};
+    const numeroMovimento = String(filters.numeroMovimento || "").trim();
+
+    // Se cerco per numero movimento, causali/range non sono obbligatori
+    if (numeroMovimento) {
+        if (numeroMovimento.length < 4) {
+            errors.numeroMovimento = "Il numero movimento deve essere più lungo di 3 caratteri"
+        }
+        else return errors
+    }
 
     // Causale 1 obbligatoria
     if (!filters.causale1) {
@@ -107,6 +127,8 @@ function validateFilters(filters: FilterValues): ValidationErrors {
 export function FiltersMenu({
     causaliOptions,
     loading,
+    numeroMovimento,
+    setNumeroMovimento,
     causale1,
     setCausale1,
     causale2,
@@ -116,10 +138,12 @@ export function FiltersMenu({
     dataFine,
     setDataFine,
     onReset,
+    handleSearch, searchLoading,
 }: FiltersMenuProps) {
     // Valida filtri ad ogni modifica
-    const filters: FilterValues = { causale1, causale2, dataInizio, dataFine };
+    const filters: FilterValues = { numeroMovimento, causale1, causale2, dataInizio, dataFine };
     const errors = validateFilters(filters);
+    const isNumeroMovimentoSearch = !!String(numeroMovimento || "").trim();
 
     // Data di oggi in formato YYYY-MM-DD (limite massimo per le date)
     const today = new Date().toISOString().split('T')[0];
@@ -138,7 +162,7 @@ export function FiltersMenu({
     // RENDER
     // ——————————————————————————————————————————————————————————
     return (
-        <div className="w-[360px] flex flex-col gap-2">
+        <div className="w-[360px] flex flex-col gap-2 p-2">
             {/* Header */}
             <div className="text-sm font-medium">Filtri</div>
 
@@ -146,12 +170,25 @@ export function FiltersMenu({
                 loading={loading}
                 skeleton={<FDSkeletonLayout layout={layout} />}
             >
+                <FDInput
+                    size="sm"
+                    color="dark"
+                    variant="outline"
+                    radius="md"
+                    minLength={4}
+                    maxLength={20}
+                    label={<span className="text-white/90">Numero Movimento</span>}
+                    animatedLabel={false}
+                    placeholder="Cerca un movimento specifico..."
+                    value={numeroMovimento ?? ""}
+                    onChange={(event) => setNumeroMovimento(event.target.value)}
+                />
                 <FDSelect
                     fullWidth
                     size="sm"
                     radius="md"
                     color="dark"
-                    label={<span>Causale 1 <span className="text-red-500">*</span></span>}
+                    label={<span>Causale 1 {!isNumeroMovimentoSearch && <span className="text-red-500">*</span>}</span>}
                     animatedLabel={false}
                     searchable
                     options={causaliOptions}
@@ -176,7 +213,7 @@ export function FiltersMenu({
 
             <div className="w-full flex flex-col">
                 <span className="text-xs ml-1.5">
-                    Range di date <span className="text-red-500">*</span>
+                    Range di date {!isNumeroMovimentoSearch && <span className="text-red-500">*</span>}
                 </span>
                 <FDDate
                     range
@@ -204,7 +241,7 @@ export function FiltersMenu({
                 border border-red-500 border-dashed 
                 text-xs rounded-md"
             >
-                <span><LuTriangleAlertIcon size={22} className="inline-block"/> I campi contrassegnati con (*) sono obbligatori e devono essere compilati correttamente.</span>
+                <span><LuTriangleAlertIcon size={22} className="inline-block" /> Inserisci un Numero Movimento oppure compila i campi obbligatori (*).</span>
                 <div className="flex flex-col mt-2">
                     {errors.causale1 && <span><strong>Causale 1:</strong> {errors.causale1}</span>}
                     {errors.causale2 && <span><strong>Causale 2:</strong> {errors.causale2}</span>}
@@ -212,7 +249,7 @@ export function FiltersMenu({
                 </div>
             </div>}
 
-            <div className="w-full flex justify-end">
+            <div className="w-full flex justify-end gap-2 mt-2">
                 <FDButton
                     size="small"
                     radius="md"
@@ -221,6 +258,17 @@ export function FiltersMenu({
                     onClick={onReset}
                 >
                     Reset
+                </FDButton>
+
+                <FDButton
+                    variant="solid"
+                    color="primary"
+                    size="small"
+                    onClick={handleSearch}
+                    disabled={searchLoading}
+                    loading={searchLoading}
+                >
+                    {searchLoading ? "Ricerca..." : "Applica filtri"}
                 </FDButton>
             </div>
         </div >

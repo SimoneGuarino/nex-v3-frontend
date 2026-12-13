@@ -1,13 +1,9 @@
 import { enqueueSnackbar } from 'components/MessageBox';
 import { FetchData } from '../../../../../examples/Fetch';
 
-interface UserContext {
-    token?: string;
-    details?: {
-        ruolo?: string;
-        permissions?: string[];
-    };
-}
+import type { UserState } from "types/UserContext";
+
+type UserContext = Pick<UserState, "token" | "details">;
 
 interface CopyDataContext {
     data: Record<string, any>[];

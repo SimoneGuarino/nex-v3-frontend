@@ -66,9 +66,9 @@ import CheckBoxOutlinedIcon from '@mui/icons-material/CheckBoxOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { Notifications } from 'utils/index';
+import { useMaterialUIController } from 'context/index';
 import { MainTheme } from 'assets/settingsTheme';
 import { icon_add, icon_info } from 'config/icons';
-import { useNexTheme } from '@nex/theme-system';
 
 
 
@@ -104,8 +104,8 @@ NumericFormatCustom.propTypes = {
 };
 
 function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisabled = false, closeDisabled = false, tourOpen = false, }) {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     //chiave del pannello attualmente attivo.

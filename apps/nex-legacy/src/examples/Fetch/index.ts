@@ -12,7 +12,8 @@ export type JSONValue = JSONPrimitive | { [k: string]: JSONValue } | JSONValue[]
 type AbortLike = MutableRefObject<AbortController | null> | AbortController;
 
 function ensureController(abortLike: AbortLike | undefined): AbortController {
-    if (typeof (abortLike as any).current !== "undefined" || !abortLike) {
+    if (!abortLike) return new AbortController();
+    if ("current" in abortLike) {
         const ref = abortLike as MutableRefObject<AbortController | null>;
         if (!ref.current) ref.current = new AbortController();
         return ref.current;

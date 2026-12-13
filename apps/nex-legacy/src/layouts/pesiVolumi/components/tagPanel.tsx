@@ -23,6 +23,21 @@ export const TagP: React.FC<TagPProps> = ({
     const selectedSafe = warehouses_selected ?? [];
     const listSafe = warehouses_list ?? [];
 
+    /*const AddElementToList = (name: string) => {
+        if (!loadingTable) {
+            const index = listSafe.indexOf(name);
+            setWarehouse(() => {
+                if (selectedSafe[0] == name) {
+                    WarehouseChange(null);
+                    return null;
+                } else {
+                    WarehouseChange(index >= 0 ? index : null);
+                    return index >= 0 ? index : null;
+                }
+            });
+        }
+    }*/
+
     const currentValue = selectedSafe?.[0] ?? '';
 
     return (

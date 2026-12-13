@@ -7,7 +7,8 @@ import { Tooltip } from 'react-tooltip';
 import { GeneralError } from 'components/NoData/generalError';
 import DashboardLayout from 'examples/LayoutContainers/DashboardLayout';
 import ErrorIMG from 'assets/images/5203299_trasparent.webp';
-import { CheckAdminPermissions } from 'utils/checkAdminPermissions';
+import { useAuthz } from 'authz/useAuthz';
+import { CAPS } from 'authz/caps';
 import { ManagementsRequests } from './management';
 
 //tour
@@ -34,15 +35,8 @@ const SbloccoOrdini: React.FC<{}> = () => {
         restoreLastDetail: ({ single, group, both }: { single?: boolean; group?: boolean; both?: boolean }) => void;
     } | null>(null);
 
-    const CheckAdminDev = userContext?.details
-        ? CheckAdminPermissions({
-            userRole: userContext.details.ruolo,
-            rolesToCheck: [0, 1, 4],
-            permissions: userContext.details.permissions,
-            panelToCheck: 'sblocco_ordini',
-            where: 0,
-        })
-        : false;
+    const { hasCap } = useAuthz();
+    const CheckAdminDev = hasCap(CAPS.ORDINI_SBLOCCO_MANAGE);
 
     const openComments = () => setCommentsOpen(true);
     const closeComments = () => setCommentsOpen(false);

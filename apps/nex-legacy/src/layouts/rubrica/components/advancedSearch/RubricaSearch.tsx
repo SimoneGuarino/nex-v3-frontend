@@ -1,8 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
-
-import { writeRecent } from "utils";
-import { FDSearchPanel, type SearchItem } from "@nex/fd-ui"
-
+import { FDSearchPanel, type SearchItem, writeRecent } from "@nex/fd-ui";
 import type { RubricaItem } from "../../fetchdatas/getRubricaData";
 import { MdPerson } from "react-icons/md";
 
@@ -70,6 +67,7 @@ function buildItems(results: RubricaItem[]): SearchItem<RubricaItem>[] {
         const subtitle = subtitleParts.join(" • ");
 
         const id =
+            r.id ||
             r.email ||
             (r.interno ? `interno-${r.interno}` : undefined) ||
             `${r.nome}-${r.cognome}-${idx}`;

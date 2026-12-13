@@ -1,6 +1,6 @@
 //src\layouts\clienti\fetchData\anagrafica\exportCSV.ts
 
-import { isKeyInObject } from "vdck";
+import { isKeyInObject } from "utils/data/typeGuards";
 import { enqueueSnackbar } from "components/MessageBox";
 import { FetchFileData } from "examples/Fetch/FetchFileDataV2";
 import { ChangeLoadStatusArgs } from "layouts/clienti/types/load";
@@ -11,19 +11,22 @@ export function exportAnagraficaCSV({
     body,
     ChangeLoadStatus,
     setErr,
+    kind = "table",
 }: {
     userContext: { [key: string]: any };
     abortController: any; // AbortRef di FetchFileDataV2 (ref o istanza)
     body: { [key: string]: any };
     ChangeLoadStatus: ({ from, bool }: ChangeLoadStatusArgs) => void;
     setErr: (prev: boolean) => void;
+    kind?: "table" | "profiling";
 }): Promise<any> {
     // ✅ gate autenticazione, come in getData
     if (!isKeyInObject(userContext, "token", "s", { minLength: 1 })) {
+        ChangeLoadStatus({ from: "export_data", bool: false });
         return Promise.resolve(false);
     }
 
-    const url = `${import.meta.env.VITE_API_CUSTOMERSFIDO}customers/anagrafica/export`;
+    const url = `${import.meta.env.VITE_API_CUSTOMERSFIDO}customers/anagrafica/${kind === "profiling" ? "export-profiling" : "export"}`;
     const payload = { ...body };
 
     return FetchFileData(url, {
@@ -33,7 +36,7 @@ export function exportAnagraficaCSV({
             "Content-Type": "application/json",
         },
         abortRef: abortController,
-        responseType: "blob", // ci aspettiamo un CSV
+        responseType: kind === "profiling" ? "auto" : "blob", // CSV oppure errore JSON
     })
         .then((res) => {
             ChangeLoadStatus({ from: "export_data", bool: false });
@@ -42,7 +45,7 @@ export function exportAnagraficaCSV({
                 const blobUrl = URL.createObjectURL(res.blob);
                 const link = document.createElement("a");
                 link.href = blobUrl;
-                link.download = res.filename || "anagrafica_clienti.csv";
+                link.download = res.filename || (kind === "profiling" ? "profilazioni_clienti.csv" : "anagrafica_clienti.csv");
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
@@ -59,9 +62,9 @@ export function exportAnagraficaCSV({
             return false;
         })
         .catch((error: any) => {
+            ChangeLoadStatus({ from: "export_data", bool: false });
             // gestisci solo errori reali, non gli abort
             if (error?.name !== "AbortError") {
-                ChangeLoadStatus({ from: "export_data", bool: false });
                 console.error(error);
                 let error_ =
                     "Sembra che ci sia stato un problema durante l'esportazione dei dati, perfavore contatta un tecnico.";

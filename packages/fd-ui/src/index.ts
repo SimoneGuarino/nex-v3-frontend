@@ -24,3 +24,19 @@ export { default as FDSharePanel, type ShareDoc, type ShareTarget } from "./comp
 export { default as SidePanelShell, type SidePanelShellProps } from "./components/UI/panels/SidePanelShell";
 
 export { FDColor, FDButtonVariant } from "./components/palette/palette";
+
+export { clsx } from "./components/UI/box/FDBox";
+export { writeRecent } from "./components/UI/search/recentSearch";
+export type { FDSkeletonNode } from "./components/UI/box/FDSkeleton";
+export type { CloseReason as ContextMenuCloseReason } from "./components/UI/menu/ContextMenu";
+
+// FE03e: recovered v3 public contracts.
+export { default as FDCheckbox, type FDCheckboxProps } from "./components/UI/input/FDCheckbox";
+export { default as FDCodeEditor, type FDCodeEditorProps, type FDCodeFormatter } from "./components/UI/input/FDCodeEditor";
+export { default as FDUserSearchPicker, type FDUserSearchPickerProps } from "./components/UI/share/FDUserSearchPicker";
+export type { DirectoryUser, DirectoryPage, DirectoryFetch } from "./components/UI/share/userSearchPage";
+export type { FDSelectProps } from "./components/UI/input/FDSelect";
+export type { FDDialogDismissReason, FDDialogProps } from "./components/UI/box/FDDialog";
+export type { FDSharePanelProps, ShareResult, FetchUsersFn } from "./components/UI/share/FDSharePanel";
+
+export { default as FDConfirmationDialog, type FDConfirmationTone } from "./components/UI/box/FDConfirmationDialog";

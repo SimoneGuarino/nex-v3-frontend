@@ -1,25 +1,29 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import { format, startOfYear } from "date-fns";
+import { enqueueSnackbar } from "components/MessageBox";
 
 import {
-    AdminSeriesDataAPI,
-    Granularity,
-    type AdminSeriesResponse,
+    FATTURATI_FORBIDDEN_MESSAGE,
+    hasCustomerOwnershipFilter,
+    notifyFatturatiApiError,
+    serializeFatturatiApiError,
     type CompareMode,
     type Dimension,
-} from "./fetchdata/admin/series";
-import { AgentsSeriesDataAPI } from "./fetchdata/agents/series";
+    type FatturatiBusinessFilters,
+    type Granularity,
+} from "./fetchdata/common";
 import {
-    AdminBreakdownDataAPI,
-    type AdminBreakdownResponse,
-} from "./fetchdata/admin/breakdown";
+    FatturatiSeriesDataAPI,
+    type FatturatiSeriesResponse,
+} from "./fetchdata/series";
 import {
-    AgentsBreakdownDataAPI,
-    type AgentsBreakdownResponse,
-} from "./fetchdata/agents/breakdown";
-import { AdminExportDataAPI } from "./fetchdata/admin/export";
-import { AgentsExportDataAPI } from "./fetchdata/agents/export";
+    FatturatiBreakdownDataAPI,
+    extractBreakdownRevenueYearKeys,
+    type FatturatiBreakdownResponse,
+    type RevenueYearKey,
+} from "./fetchdata/breakdown";
+import { FatturatiExportDataAPI } from "./fetchdata/export";
 
 import LineChart, { type LineChartPublicStats } from "./components/charts/LineChart";
 import BreakdownBarChart, { type BreakdownTotals } from "./components/charts/BarChart";
@@ -28,13 +32,19 @@ import TopBar from "./components/TopBar";
 import { useUserContext } from "context/UserContext";
 
 import { Tooltip } from "react-tooltip";
-import { type FDSelectOption } from "@nex/fd-ui";
+import type { FDSelectOption } from "@nex/fd-ui";
 
 import { CheckAdminPermissions } from "utils/checkAdminPermissions";
+import { useAuthz } from "authz/useAuthz";
+import { CAPS } from "authz/caps";
 
 import type { BrandFiltersOut } from "./components/BrandsPanel";
+import {
+    emptyBrandFilterSelection,
+    type BrandFilterSelection,
+} from "./components/brandFilterSelection";
 
-import TablePanel from "./components/TablePanel";
+import TablePanel, { type HeaderSortPayload } from "./components/TablePanel";
 import StatsPanels from "./components/StatsPanels";
 //tour
 import { useSectionTour } from "tour/useSectionTour";
@@ -47,7 +57,6 @@ import { CustomerOption } from "types/customers";
 // TYPES & INTERFACE
 // ——————————————————————————————————————————————————————————
 type SysInfo = "FOCELDA" | "ADJ";
-type Mode = "admin" | "agent";
 
 
 // ——————————————————————————————————————————————————————————
@@ -57,11 +66,6 @@ const COMPARE_OPTIONS: FDSelectOption[] = [
     { value: "none", label: "nessuno" },
     { value: "yoy", label: "anno su anno" },
     { value: "custom", label: "intervallo personalizzato" },
-];
-
-const SYSINFO_OPTIONS: FDSelectOption[] = [
-    { value: "FOCELDA", label: "FOCELDA" },
-    { value: "ADJ", label: "ADJ" },
 ];
 
 const VALID_DIMENSIONS: Dimension[] = [
@@ -79,6 +83,126 @@ const VALID_DIMENSIONS: Dimension[] = [
 
 const PANEL_KEY = "fatturati";
 const BREAKDOWN_PAGE_SIZE = 50;
+const BREAKDOWN_SORT_FIELD_BY_COLUMN_KEY: Record<string, string> = {
+    code: "code",
+    label: "label",
+    qta: "qta",
+    revenue: "revenue",
+    profit: "profit",
+    marginPct: "marginPct",
+};
+const BREAKDOWN_EXPORT_BASE_COLUMNS = [
+    "code",
+    "label",
+    "qta",
+    "revenue",
+    "profit",
+    "marginPct",
+] as const;
+
+function normalizeBreakdownSort(
+    sort: HeaderSortPayload,
+    canViewMargins = true
+): string | undefined {
+    const field = BREAKDOWN_SORT_FIELD_BY_COLUMN_KEY[String(sort.columnKey || "").trim()];
+    if (!field) return undefined;
+
+    if (!canViewMargins && (field === "profit" || field === "marginPct")) {
+        return "-revenue";
+    }
+
+    if (sort.sortDirection === 1) return field;
+    if (sort.sortDirection === 2) return `-${field}`;
+
+    return undefined;
+}
+
+function buildBreakdownExportColumns(
+    yearKeys: RevenueYearKey[],
+    dimension: Dimension,
+    canViewMargins: boolean
+): string[] {
+    const baseColumns =
+        dimension === "CLIENT"
+            ? [
+                "code",
+                "label",
+                "agentCode",
+                "agentCodes",
+                "qta",
+                "revenue",
+                "profit",
+                "marginPct",
+            ]
+            : [...BREAKDOWN_EXPORT_BASE_COLUMNS];
+    const effectiveBaseColumns = canViewMargins
+        ? baseColumns
+        : baseColumns.filter((column) => column !== "profit" && column !== "marginPct");
+    const revenueIndex = effectiveBaseColumns.indexOf("revenue");
+    if (revenueIndex < 0 || yearKeys.length === 0) {
+        return effectiveBaseColumns;
+    }
+
+    return [
+        ...effectiveBaseColumns.slice(0, revenueIndex + 1),
+        ...yearKeys,
+        ...effectiveBaseColumns.slice(revenueIndex + 1),
+    ];
+}
+
+function normalizeInitialCliFilters(searchParams: URLSearchParams): CustomerOption[] {
+    const values = searchParams
+        .getAll("CLI")
+        .flatMap((value) => String(value ?? "").split(","))
+        .map((value) => value.trim())
+        .filter((value) => {
+            const normalized = value.toLowerCase();
+            return value !== "" && normalized !== "undefined" && normalized !== "null";
+        });
+
+    return Array.from(new Set(values)).map((code) => ({
+        codiceCliente: code,
+        ragioneSociale: code,
+    }));
+}
+
+function cloneBrandFilters(filters: BrandFiltersOut): BrandFiltersOut {
+    return {
+        ...(filters.PRF?.length ? { PRF: [...filters.PRF] } : {}),
+        ...(filters.LIP?.length ? { LIP: [...filters.LIP] } : {}),
+        ...(filters.GRU?.length ? { GRU: [...filters.GRU] } : {}),
+        ...(filters.FAM?.length ? { FAM: [...filters.FAM] } : {}),
+    };
+}
+
+function buildBusinessFilters(args: {
+    capo: string[];
+    cli: CustomerOption[];
+    mag: string[];
+    cnv: string[];
+    arg: string[];
+    cca: string[];
+    age: string[];
+    buy: string[];
+    brandFilters: BrandFiltersOut;
+}): FatturatiBusinessFilters {
+    const { capo, cli, mag, cnv, arg, cca, age, buy, brandFilters } = args;
+
+    return {
+        ...(capo.length ? { CAPO: capo } : {}),
+        ...(cli.length ? { CLI: cli.map((customer) => customer.codiceCliente) } : {}),
+        ...(mag.length ? { MAG: mag } : {}),
+        ...(cnv.length ? { CNV: cnv } : {}),
+        ...(arg.length ? { ARG: arg } : {}),
+        ...(cca.length ? { CCA: cca } : {}),
+        ...(age.length ? { AGE: age } : {}),
+        ...(buy.length ? { BUY: buy } : {}),
+        ...(brandFilters.PRF?.length ? { PRF: brandFilters.PRF } : {}),
+        ...(brandFilters.LIP?.length ? { LIP: brandFilters.LIP } : {}),
+        ...(brandFilters.GRU?.length ? { GRU: brandFilters.GRU } : {}),
+        ...(brandFilters.FAM?.length ? { FAM: brandFilters.FAM } : {}),
+    };
+}
 
 
 /**
@@ -133,13 +257,6 @@ function canImpersonateForPanel(userState: any): boolean {
  * @param userState
  * @returns
  */
-function pickMode(userState: any): Mode {
-    return canImpersonateForPanel(userState)
-        ? "admin"
-        : resolveRoleLabel(userState?.details?.ruolo) === "Commerciale"
-            ? "agent"
-            : "admin";
-};
 
 
 // ——————————————————————————————————————————————————————————
@@ -152,6 +269,10 @@ function pickMode(userState: any): Mode {
 export function Fatturati() {
     const [userState] = useUserContext();
     const [userContext] = useUserContext() as any;
+    const { hasCap, isReady: authzReady } = useAuthz();
+    const authzAvailable = Boolean(userState?.details?.authz);
+    const hasMarginMaskCap =
+        authzReady && authzAvailable && hasCap(CAPS.FATTURATI_MARGIN_MASK);
 
     const today = new Date();
     const defaultFrom = format(startOfYear(today), "yyyy-MM-dd");
@@ -166,19 +287,18 @@ export function Fatturati() {
     const toParam = searchParams.get("to");
     const sysInfoParam = searchParams.get("sysInfo") as SysInfo | null;
     const dimensionParamRaw = searchParams.get("dimension");
-    const cliParam = searchParams.get("CLI");
 
     const initialDimension: Dimension =
         dimensionParamRaw && VALID_DIMENSIONS.includes(dimensionParamRaw as Dimension)
             ? (dimensionParamRaw as Dimension)
-            : "AGENT";
+            : "CLIENT";
 
     const initialSysInfo: SysInfo | string =
         sysInfoParam && (sysInfoParam === "FOCELDA" || sysInfoParam === "ADJ")
             ? sysInfoParam
             : "FOCELDA";
 
-    const initialCliFilter: CustomerOption[] = cliParam ? [{ codiceCliente: cliParam, ragioneSociale: cliParam }] : [];
+    const initialCliFilter = normalizeInitialCliFilters(searchParams);
 
     const [from, setFrom] = useState<string>(fromParam || defaultFrom); //date applicate (BE + grafici)
     const [to, setTo] = useState<string>(toParam || defaultTo); //date applicate (BE + grafici)
@@ -202,16 +322,39 @@ export function Fatturati() {
     const [cca, setCca] = useState<string[]>([]); //Filtro causale di vendita
     const [age, setAge] = useState<string[]>([]); //Filtro agente (ADMIN)
     const [buy, setBuy] = useState<string[]>([]); //Filtro buyer (ADMIN)
+    const [assignedCustomersOnly, setAssignedCustomersOnly] = useState<boolean>(false);
+    const [splitByAgent, setSplitByAgent] = useState<boolean>(false);
     const [brandFilters, setBrandFilters] = useState<BrandFiltersOut>({}); //filtri brand applicati
+    const [uiCapo, setUiCapo] = useState<string[]>([]);
+    const [uiCli, setUiCli] = useState<CustomerOption[]>(initialCliFilter);
+    const [uiMag, setUiMag] = useState<string[]>([]);
+    const [uiCnv, setUiCnv] = useState<string[]>([]);
+    const [uiArg, setUiArg] = useState<string[]>([]);
+    const [uiCca, setUiCca] = useState<string[]>([]);
+    const [uiAge, setUiAge] = useState<string[]>([]);
+    const [uiBuy, setUiBuy] = useState<string[]>([]);
+    const [uiAssignedCustomersOnly, setUiAssignedCustomersOnly] = useState<boolean>(false);
+    const [uiSplitByAgent, setUiSplitByAgent] = useState<boolean>(false);
+    const [uiBrandFilters, setUiBrandFilters] = useState<BrandFiltersOut>({});
+    const [uiBrandSelection, setUiBrandSelection] = useState<BrandFilterSelection>(emptyBrandFilterSelection);
 
     const [sysInfo, setSysInfo] = useState<SysInfo | string>(initialSysInfo); //sorgente dati (FOCELDA | ADJ)
     const [dimension, setDimension] = useState<Dimension>(initialDimension); //dimensione breakdown/tab
-    const [mode, setMode] = useState<Mode>("admin"); //modalità effettiva (admin/agent)
 
-    const [data, setData] = useState<AdminSeriesResponse | null>(null); //risposta serie temporale
-    const [breakdown, setBreakdown] = useState<
-        AdminBreakdownResponse | AgentsBreakdownResponse | null
-    >(null); //risposta breakdown
+    const [data, setData] = useState<FatturatiSeriesResponse | null>(null); //risposta serie temporale
+    const [breakdown, setBreakdown] = useState<FatturatiBreakdownResponse | null>(null); //risposta breakdown
+
+    // Il backend resta la fonte di verità per la protezione del dato.
+    // Il fallback su metadata evita che uno snapshot authz FE non ancora aggiornato
+    // faccia comparire colonne vuote (0) quando profit/marginPct sono già mascherati lato API.
+    const marginMaskedByBackend = Boolean(
+        breakdown?.metadata?.marginMasked ?? data?.metadata?.marginMasked
+    );
+    const canViewMargins =
+        authzReady &&
+        authzAvailable &&
+        !hasMarginMaskCap &&
+        !marginMaskedByBackend;
 
     /** Stato di caricamento per le serie temporali e il breakdown */
     const [seriesLoading, setSeriesLoading] = useState<boolean>(false); //loading serie
@@ -234,6 +377,12 @@ export function Fatturati() {
     const [filtersOpen, setFiltersOpen] = useState(false);
     const [ctxOpenFor, setCtxOpenFor] = useState(false);
 
+    //stato sort server-side della tabella breakdown
+    const [breakdownSortState, setBreakdownSortState] = useState<HeaderSortPayload>({
+        columnKey: "",
+        sortDirection: 0,
+    });
+
     const canImpersonate = useMemo(() => canImpersonateForPanel(userState), [userState]); //stato per definire se l'utente puo impersonare un agente
 
     const roleLabel = useMemo(
@@ -245,6 +394,10 @@ export function Fatturati() {
         () => roleLabel === "Commerciale" && !canImpersonate,
         [roleLabel, canImpersonate]
     );
+    const disableAssignedCustomersOnly = useMemo(
+        () => canImpersonate && uiAge.length === 0,
+        [canImpersonate, uiAge.length]
+    );
 
     const effectiveDimension: Dimension = useMemo(() => {
         if (isAgentOnly && (dimension === "AGENT" || dimension === "BUY")) return "CLIENT";
@@ -252,23 +405,81 @@ export function Fatturati() {
     }, [isAgentOnly, dimension]);
 
 
-    const businessFilters = useMemo<Record<string, any>>(
-        () => ({
-            ...(capo.length ? { CAPO: capo } : {}),
-            ...(cli.length ? { CLI: cli.map(c => c.codiceCliente) } : {}),
-            ...(mag.length ? { MAG: mag } : {}),
-            ...(cnv.length ? { CNV: cnv } : {}),
-            ...(arg.length ? { ARG: arg } : {}),
-            ...(cca.length ? { CCA: cca } : {}),
-            ...(age.length ? { AGE: age } : {}),
-            ...(buy.length ? { BUY: buy } : {}),
-            ...(brandFilters.PRF?.length ? { PRF: brandFilters.PRF } : {}),
-            ...(brandFilters.LIP?.length ? { LIP: brandFilters.LIP } : {}),
-            ...(brandFilters.GRU?.length ? { GRU: brandFilters.GRU } : {}),
-            ...(brandFilters.FAM?.length ? { FAM: brandFilters.FAM } : {}),
-        }),
-        [capo, cli, mag, cnv, arg, cca, age, buy, brandFilters]
+    const businessFilters = useMemo<FatturatiBusinessFilters>(
+        () =>
+            buildBusinessFilters({
+                capo,
+                cli,
+                mag,
+                cnv,
+                arg,
+                cca,
+                age,
+                buy,
+                brandFilters,
+            }),
+        [age, arg, brandFilters, buy, capo, cca, cli, cnv, mag]
     );
+
+    useEffect(() => {
+        if (isAgentOnly && (dimension === "AGENT" || dimension === "BUY")) {
+            setDimension("CLIENT");
+        }
+    }, [dimension, isAgentOnly]);
+
+    useEffect(() => {
+        if (disableAssignedCustomersOnly && uiAssignedCustomersOnly) {
+            setUiAssignedCustomersOnly(false);
+        }
+    }, [disableAssignedCustomersOnly, uiAssignedCustomersOnly]);
+
+    const clearLoadedData = useCallback(() => {
+        setData(null);
+        setBreakdown(null);
+        setLineStats(null);
+    }, []);
+
+    const clearCliSearchParam = useCallback(() => {
+        if (typeof window === "undefined") return;
+
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.delete("CLI");
+
+        const nextSearch = nextUrl.searchParams.toString();
+        const nextHref = `${nextUrl.pathname}${nextSearch ? `?${nextSearch}` : ""}${nextUrl.hash}`;
+
+        window.history.replaceState(window.history.state, "", nextHref);
+    }, []);
+
+    const handleFatturatiError = useCallback(
+        (
+            errorState: unknown,
+            fallbackMessage: string,
+            options?: { hasOwnershipCliFilter?: boolean; silent?: boolean }
+        ) =>
+            notifyFatturatiApiError(errorState, fallbackMessage, {
+                silent: options?.silent,
+                forbiddenMessage: options?.hasOwnershipCliFilter
+                    ? FATTURATI_FORBIDDEN_MESSAGE
+                    : undefined,
+            }),
+        []
+    );
+
+    const ensureAssignedCustomersOnlyRequirements = useCallback((args: {
+        assignedCustomersOnly: boolean;
+        age: string[];
+    }) => {
+        if (!(canImpersonate && args.assignedCustomersOnly && args.age.length === 0)) {
+            return true;
+        }
+
+        enqueueSnackbar("Seleziona almeno un agente per usare il filtro solo clienti assegnati.", {
+            title: "Attenzione",
+            type: "warning",
+        });
+        return false;
+    }, [canImpersonate]);
 
     /* TOUR SYSTEM  */
     // trick per aprire e chiudere il pannello filtri in base al ruolo commerciale o admin/amministrativo/dev
@@ -282,7 +493,7 @@ export function Fatturati() {
     const openCtxStep = isAuthorized ? 17 : 16;
     const closeCtxStep = isAuthorized ? 16 : 17;
 
-    const tour = useSectionTour({
+    useSectionTour({
         id: "nex_v2_fatturati",
         version: "2.0.0",
         user: {
@@ -335,23 +546,26 @@ export function Fatturati() {
         // FIX BUG (Stesso problema di intervallo date->cerca: reset + loadData nello stesso tick)
         // Stessa logica applicata per intervallo date -> cerca
         sysInfo?: SysInfo | string;
-        filters?: Record<string, any>;
+        filters?: FatturatiBusinessFilters;
+        assignedCustomersOnly?: boolean;
+        splitByAgent?: boolean;
+        onlyBreakdown?: boolean;
+        breakdownSortOverride?: string;
+        allowCliFallbackOnForbidden?: boolean;
     }) => {
         const ac = new AbortController();
         const onlySeries = overrides?.onlySeries === true;
+        const onlyBreakdown = overrides?.onlyBreakdown === true;
+        const breakdownSortValue =
+            overrides?.breakdownSortOverride ??
+            normalizeBreakdownSort(breakdownSortState, canViewMargins);
 
-        //setData(null);
         setLineStats(null);
         if (!onlySeries) setBreakdown(null);
 
-        const m = pickMode(userState);
-        setMode(m);
-
-        const agentCode = String(userState?.details?.codici?.agente || "").toUpperCase();
-
         let dim: Dimension = overrides?.dimensionOverride ?? dimension;
 
-        if (m === "agent" && (dim === "AGENT" || dim === "BUY")) {
+        if (isAgentOnly && (dim === "AGENT" || dim === "BUY")) {
             dim = "CLIENT";
         };
 
@@ -372,6 +586,33 @@ export function Fatturati() {
 
         const effectiveSysInfo = overrides?.sysInfo ?? sysInfo;
         const effectiveBusinessFilters = overrides?.filters ?? businessFilters;
+        const effectiveAssignedCustomersOnly =
+            overrides?.assignedCustomersOnly ?? assignedCustomersOnly;
+        const requestedSplitByAgent = overrides?.splitByAgent ?? splitByAgent;
+        const effectiveSplitByAgent = dim === "CLIENT" ? requestedSplitByAgent : undefined;
+        const hasOwnershipCliFilter =
+            isAgentOnly && hasCustomerOwnershipFilter(effectiveBusinessFilters);
+
+        const retryWithoutCliOnForbidden = async () => {
+            if (!overrides?.allowCliFallbackOnForbidden || !hasOwnershipCliFilter) {
+                return false;
+            }
+
+            const fallbackFilters = { ...effectiveBusinessFilters };
+            delete fallbackFilters.CLI;
+
+            setCli([]);
+            setUiCli([]);
+            clearCliSearchParam();
+
+            await loadData({
+                ...overrides,
+                filters: fallbackFilters,
+                allowCliFallbackOnForbidden: false,
+            });
+
+            return true;
+        };
 
         // Base params riutilizzabili per evitare duplicazioni.
         // In questo modo, se in futuro aggiungiamo/ritocchiamo un parametro del range, lo facciamo in un solo punto.
@@ -386,6 +627,8 @@ export function Fatturati() {
                 : {}),
             sysInfo: effectiveSysInfo,
             dimension: dim,
+            assignedCustomersOnly: effectiveAssignedCustomersOnly,
+            splitByAgent: effectiveSplitByAgent,
             filters: effectiveBusinessFilters,
         };
 
@@ -394,111 +637,193 @@ export function Fatturati() {
             to: effectiveTo,
             sysInfo: effectiveSysInfo,
             dimension: dim,
+            compareMode: effectiveCompareMode,
+            compareFrom: effectiveCompareFrom,
+            compareTo: effectiveCompareTo,
+            page: 1,
+            pageSize: BREAKDOWN_PAGE_SIZE,
+            sort: breakdownSortValue,
+            assignedCustomersOnly: effectiveAssignedCustomersOnly,
+            splitByAgent: effectiveSplitByAgent,
             filters: effectiveBusinessFilters,
         };
 
-        // La serie in modalità "agent" non passa dimension/filters (nel codice attuale),
-        // quindi teniamo un params dedicato e minimale.
-        const agentSeriesParams = {
-            from: effectiveFrom,
-            to: effectiveTo,
-            granularity: effectiveGran,
-            compareMode: effectiveCompareMode,
-            ...(effectiveCompareMode === "custom" && effectiveCompareFrom && effectiveCompareTo
-                ? { compareFrom: effectiveCompareFrom, compareTo: effectiveCompareTo }
-                : {}),
-            sysInfo: effectiveSysInfo,
-        };
-
-
-        if (m === "admin") {
-            if (onlySeries) {
-                console.log(" - only series");
-                await AdminSeriesDataAPI({
+        // La serie in modalità "agent" non passa dimension,
+        // ma deve ereditare i filtri business applicati (es. CLI).
+        if (onlySeries) {
+            try {
+                const response = await FatturatiSeriesDataAPI({
                     userContext: userState,
                     abortController: ac,
                     params: seriesBaseParams,
-                    setData: (res) => setData(res),
                     setStatus: (on) => setSeriesLoading(on),
                 });
-                return;
+                setData(response);
+            } catch (errorState: unknown) {
+                const serialized = serializeFatturatiApiError(
+                    errorState,
+                    "Sembra che ci sia stato un problema nel recupero della serie temporale.",
+                    {
+                        forbiddenMessage: hasOwnershipCliFilter
+                            ? FATTURATI_FORBIDDEN_MESSAGE
+                            : undefined,
+                    }
+                );
+
+                if (serialized.isForbidden) {
+                    if (await retryWithoutCliOnForbidden()) return;
+
+                    clearLoadedData();
+                    handleFatturatiError(
+                        errorState,
+                        "Sembra che ci sia stato un problema nel recupero della serie temporale.",
+                        { hasOwnershipCliFilter }
+                    );
+                    return;
+                }
+
+                setData(null);
+                handleFatturatiError(
+                    errorState,
+                    "Sembra che ci sia stato un problema nel recupero della serie temporale."
+                );
             }
-
-            await Promise.all([
-                AdminSeriesDataAPI({
-                    userContext: userState,
-                    abortController: ac,
-                    params: seriesBaseParams,
-                    setData: (res) => setData(res),
-                    setStatus: (on) => setSeriesLoading(on),
-                }),
-                AdminBreakdownDataAPI({
-                    userContext: userState,
-                    abortController: ac,
-                    params: {
-                        ...breakdownBaseParams,
-                        page: 1,
-                        pageSize: BREAKDOWN_PAGE_SIZE,
-                    },
-                    setData: (res) => setBreakdown(res),
-                    setStatus: (on) => setBreakdownLoading(on),
-                }),
-            ]);
-
             return;
-        };
+        }
 
-        const agentForBreakdown = agentCode || undefined;
+        if (onlyBreakdown) {
+            try {
+                const response = await FatturatiBreakdownDataAPI({
+                    userContext: userState,
+                    abortController: ac,
+                    params: breakdownBaseParams,
+                    setStatus: (on) => setBreakdownLoading(on),
+                });
+                setBreakdown(response);
+            } catch (errorState: unknown) {
+                const serialized = serializeFatturatiApiError(
+                    errorState,
+                    "Sembra che ci sia stato un problema nel recupero del breakdown.",
+                    {
+                        forbiddenMessage: hasOwnershipCliFilter
+                            ? FATTURATI_FORBIDDEN_MESSAGE
+                            : undefined,
+                    }
+                );
 
-        if (onlySeries) {
-            await AgentsSeriesDataAPI({
+                if (serialized.isForbidden) {
+                    if (await retryWithoutCliOnForbidden()) return;
+
+                    clearLoadedData();
+                    handleFatturatiError(
+                        errorState,
+                        "Sembra che ci sia stato un problema nel recupero del breakdown.",
+                        { hasOwnershipCliFilter }
+                    );
+                    return;
+                }
+
+                setBreakdown(null);
+                handleFatturatiError(
+                    errorState,
+                    "Sembra che ci sia stato un problema nel recupero del breakdown."
+                );
+            }
+            return;
+        }
+
+        const [seriesResult, breakdownResult] = await Promise.allSettled([
+            FatturatiSeriesDataAPI({
                 userContext: userState,
                 abortController: ac,
-                params: agentSeriesParams,
-                setData: (res) => setData(res as AdminSeriesResponse),
+                params: seriesBaseParams,
                 setStatus: (on) => setSeriesLoading(on),
+            }),
+            FatturatiBreakdownDataAPI({
+                userContext: userState,
+                abortController: ac,
+                params: breakdownBaseParams,
+                setStatus: (on) => setBreakdownLoading(on),
+            }),
+        ]);
+
+        const rejectedResults = [
+            seriesResult.status === "rejected"
+                ? {
+                    reason: seriesResult.reason,
+                    fallback: "Sembra che ci sia stato un problema nel recupero della serie temporale.",
+                }
+                : null,
+            breakdownResult.status === "rejected"
+                ? {
+                    reason: breakdownResult.reason,
+                    fallback: "Sembra che ci sia stato un problema nel recupero del breakdown.",
+                }
+                : null,
+        ].filter(Boolean) as Array<{ reason: unknown; fallback: string }>;
+
+        const forbiddenResult = rejectedResults.find(({ reason, fallback }) =>
+            serializeFatturatiApiError(reason, fallback, {
+                forbiddenMessage: hasOwnershipCliFilter
+                    ? FATTURATI_FORBIDDEN_MESSAGE
+                    : undefined,
+            }).isForbidden
+        );
+
+        if (forbiddenResult) {
+            if (await retryWithoutCliOnForbidden()) return;
+
+            clearLoadedData();
+            handleFatturatiError(forbiddenResult.reason, forbiddenResult.fallback, {
+                hasOwnershipCliFilter,
             });
             return;
         }
 
-        await Promise.all([
-            AgentsSeriesDataAPI({
-                userContext: userState,
-                abortController: ac,
-                params: agentSeriesParams,
-                setData: (res) => setData(res as AdminSeriesResponse),
-                setStatus: (on) => setSeriesLoading(on),
-            }),
-            AgentsBreakdownDataAPI({
-                userContext: userState,
-                abortController: ac,
-                params: {
-                    // usa effectiveFrom/effectiveTo (quindi 1 click su Cerca basta)
-                    ...breakdownBaseParams,
-                    agent: agentForBreakdown as string,
-                },
-                setData: (res) => setBreakdown(res),
-                setStatus: (on) => setBreakdownLoading(on),
-            }),
-        ]);
-    },
-        [
-            userState,
-            from,
-            to,
-            granularity,
-            compareMode,
-            compareFrom,
-            compareTo,
-            sysInfo,
-            dimension,
-            businessFilters,
-        ]
-    );
+        if (seriesResult.status === "fulfilled") {
+            setData(seriesResult.value);
+        } else {
+            setData(null);
+            handleFatturatiError(
+                seriesResult.reason,
+                "Sembra che ci sia stato un problema nel recupero della serie temporale."
+            );
+        }
+
+        if (breakdownResult.status === "fulfilled") {
+            setBreakdown(breakdownResult.value);
+        } else {
+            setBreakdown(null);
+            handleFatturatiError(
+                breakdownResult.reason,
+                "Sembra che ci sia stato un problema nel recupero del breakdown."
+            );
+        }
+    }, [
+        assignedCustomersOnly,
+        breakdownSortState,
+        businessFilters,
+        canViewMargins,
+        clearCliSearchParam,
+        clearLoadedData,
+        compareFrom,
+        compareMode,
+        compareTo,
+        dimension,
+        from,
+        granularity,
+        handleFatturatiError,
+        isAgentOnly,
+        splitByAgent,
+        sysInfo,
+        to,
+        userState,
+    ]);
 
     useEffect(() => {
         if (!userState?.token) return;
-        loadData();
+        void loadData({ allowCliFallbackOnForbidden: true });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [userState?.token]);
 
     const canLoad = useMemo(() => {
@@ -520,8 +845,18 @@ export function Fatturati() {
                 : granularity,
         [data, granularity]
     );
-
-    const agentCode = String(userState?.details?.codici?.agente || "").toUpperCase();
+    const breakdownRevenueYearKeys = useMemo(
+        () => extractBreakdownRevenueYearKeys(breakdown),
+        [breakdown]
+    );
+    const breakdownExportColumns = useMemo(
+        () => buildBreakdownExportColumns(
+            breakdownRevenueYearKeys,
+            effectiveDimension,
+            canViewMargins
+        ),
+        [breakdownRevenueYearKeys, canViewMargins, effectiveDimension]
+    );
 
     const tabLabelMap: Record<Dimension, string> = {
         AGENT: "Agenti",
@@ -537,6 +872,8 @@ export function Fatturati() {
     };
 
     const currentTabLabel = tabLabelMap[effectiveDimension];
+    const mode = isAgentOnly ? "agent" : "admin";
+    const agentCode = "";
 
     const chartTitle = useMemo(() => {
         const range = `${format(new Date(from), "dd/MM/yyyy")} → ${format(new Date(to), "dd/MM/yyyy")}`;
@@ -546,6 +883,13 @@ export function Fatturati() {
         }
         return `Fatturato (Tutti i commerciali)${dimSuffix} – ${range}`;
     }, [mode, from, to, agentCode, currentTabLabel]);
+
+    const resolvedChartTitle = useMemo(() => {
+        const range = `${format(new Date(from), "dd/MM/yyyy")} -> ${format(new Date(to), "dd/MM/yyyy")}`;
+        const dimSuffix = currentTabLabel ? ` - ${currentTabLabel}` : "";
+        const scopeLabel = isAgentOnly ? "Perimetro commerciale" : "Tutti i commerciali";
+        return `Fatturato (${scopeLabel})${dimSuffix} - ${range}`;
+    }, [currentTabLabel, from, isAgentOnly, to]);
 
     const breakdownTitle = useMemo(() => {
         if (!currentTabLabel) return "Breakdown";
@@ -576,8 +920,24 @@ export function Fatturati() {
         setCompareTo("");
     };
 
-    /** Reset dei filtri business (contenuti all'interno della tab/pannello filtri) */
-    const resetBusinessFilters = () => {
+    /** Reset dei filtri business visibili nel pannello, senza toccare il dataset corrente */
+    const resetUiBusinessFilters = () => {
+        setUiCapo([]);
+        setUiCli([]);
+        setUiMag([]);
+        setUiCnv([]);
+        setUiArg([]);
+        setUiCca([]);
+        setUiAge([]);
+        setUiBuy([]);
+        setUiAssignedCustomersOnly(false);
+        setUiSplitByAgent(false);
+        setUiBrandFilters({});
+        setUiBrandSelection(emptyBrandFilterSelection());
+    };
+
+    /** Reset dei filtri business applicati al dataset */
+    const resetAppliedBusinessFilters = () => {
         setCapo([]);
         setCli([]);
         setMag([]);
@@ -586,12 +946,15 @@ export function Fatturati() {
         setCca([]);
         setAge([]);
         setBuy([]);
+        setAssignedCustomersOnly(false);
+        setSplitByAgent(false);
         setBrandFilters({});
     };
 
     const resetAllFilters = () => {
         setSysInfo("FOCELDA");
-        resetBusinessFilters();
+        resetUiBusinessFilters();
+        resetAppliedBusinessFilters();
     };
 
     /** Reset di tutti i filtri con reload dei dati */
@@ -606,7 +969,7 @@ export function Fatturati() {
         resetAllFilters();
 
         // Override completo: evita qualsiasi valore "stale" (date + filtri + sysInfo)
-        loadData({
+        void loadData({
             // date/compare reset (coerente con resetDatesApplied)
             from: nextFrom,
             to: nextTo,
@@ -616,6 +979,8 @@ export function Fatturati() {
             // sysInfo + filtri business resettati
             sysInfo: "FOCELDA",
             filters: {},
+            assignedCustomersOnly: false,
+            splitByAgent: false,
         });
     };
 
@@ -636,30 +1001,90 @@ export function Fatturati() {
         if (isAgentOnly && (next === "AGENT" || next === "BUY")) return;
         if (next === dimension) return;
         setDimension(next);
-        loadData({ dimensionOverride: next });
+        void loadData({ dimensionOverride: next });
     };
 
     const applyFiltersAndSearch = () => {
-        // "next" sono i valori scelti nella UI (bozza).
-        // Li salviamo negli state applicati per coerenza dell'interfaccia,
-        // ma passiamo anche gli override a loadData per evitare che la fetch legga lo stato "vecchio".
-        const next = {
+        const nextCapo = [...uiCapo];
+        const nextCli = [...uiCli];
+        const nextMag = [...uiMag];
+        const nextCnv = [...uiCnv];
+        const nextArg = [...uiArg];
+        const nextCca = [...uiCca];
+        const nextAge = [...uiAge];
+        const nextBuy = [...uiBuy];
+        const nextAssignedCustomersOnly = uiAssignedCustomersOnly;
+        const nextSplitByAgent = uiSplitByAgent;
+        const nextBrandFilters = cloneBrandFilters(uiBrandFilters);
+        const nextBusinessFilters = buildBusinessFilters({
+            capo: nextCapo,
+            cli: nextCli,
+            mag: nextMag,
+            cnv: nextCnv,
+            arg: nextArg,
+            cca: nextCca,
+            age: nextAge,
+            buy: nextBuy,
+            brandFilters: nextBrandFilters,
+        });
+
+        if (!ensureAssignedCustomersOnlyRequirements({
+            assignedCustomersOnly: nextAssignedCustomersOnly,
+            age: nextAge,
+        })) {
+            return;
+        }
+
+        setFrom(uiFrom);
+        setTo(uiTo);
+        setCompareMode(uiCompareMode);
+        setCompareFrom(uiCompareFrom);
+        setCompareTo(uiCompareTo);
+        setCapo(nextCapo);
+        setCli(nextCli);
+        setMag(nextMag);
+        setCnv(nextCnv);
+        setArg(nextArg);
+        setCca(nextCca);
+        setAge(nextAge);
+        setBuy(nextBuy);
+        setAssignedCustomersOnly(nextAssignedCustomersOnly);
+        setSplitByAgent(nextSplitByAgent);
+        setBrandFilters(nextBrandFilters);
+
+        void loadData({
             from: uiFrom,
             to: uiTo,
             compareMode: uiCompareMode,
             compareFrom: uiCompareFrom,
             compareTo: uiCompareTo,
-        };
-
-        setFrom(next.from);
-        setTo(next.to);
-        setCompareMode(next.compareMode);
-        setCompareFrom(next.compareFrom);
-        setCompareTo(next.compareTo);
-
-        // fondamentale: così la fetch usa subito i valori "next" al primo click.
-        loadData(next);
+            sysInfo,
+            filters: nextBusinessFilters,
+            assignedCustomersOnly: nextAssignedCustomersOnly,
+            splitByAgent: nextSplitByAgent,
+            allowCliFallbackOnForbidden: true,
+        });
     };
+
+    const handleBreakdownSortChange = useCallback(
+        ({ columnKey, sortDirection }: HeaderSortPayload) => {
+            if (
+                breakdownSortState.columnKey === columnKey &&
+                breakdownSortState.sortDirection === sortDirection
+            ) {
+                return;
+            }
+
+            const nextSortState = { columnKey, sortDirection };
+            setBreakdownSortState(nextSortState);
+
+            void loadData({
+                onlyBreakdown: true,
+                breakdownSortOverride: normalizeBreakdownSort(nextSortState, canViewMargins),
+            });
+        },
+        [breakdownSortState, canViewMargins, loadData]
+    );
 
     /**
      * Gestione export CSV dei dati visualizzati
@@ -667,40 +1092,41 @@ export function Fatturati() {
      */
     const handleExport = () => {
         if (!breakdown) return;
+        if (!ensureAssignedCustomersOnlyRequirements({ assignedCustomersOnly, age })) return;
 
         const ac = new AbortController();
 
-        if (mode === "admin") {
-            AdminExportDataAPI({
-                userContext: userState,
-                abortController: ac,
-                params: {
-                    from,
-                    to,
-                    sysInfo: String(sysInfo),
-                    dimension,
-                    filters: businessFilters,
-                },
-                setStatus: (on) => ChangeLoadStatus({ from: "export_data", bool: on }),
-            });
-            return;
-        }
-
-        const agentCodeExport = String(userState?.details?.codici?.agente || "").toUpperCase();
-        if (!agentCodeExport) return;
-
-        AgentsExportDataAPI({
+        void FatturatiExportDataAPI({
             userContext: userState,
             abortController: ac,
             params: {
                 from,
                 to,
                 sysInfo: String(sysInfo),
-                agent: agentCodeExport,
-                dimension,
+                dimension: effectiveDimension,
+                compareMode,
+                compareFrom,
+                compareTo,
+                sort: normalizeBreakdownSort(breakdownSortState, canViewMargins),
+                assignedCustomersOnly,
+                splitByAgent: effectiveDimension === "CLIENT" ? splitByAgent : undefined,
                 filters: businessFilters,
+                columns: breakdownExportColumns,
             },
             setStatus: (on) => ChangeLoadStatus({ from: "export_data", bool: on }),
+        }).catch((errorState: unknown) => {
+            const serialized = handleFatturatiError(
+                errorState,
+                "Sembra che ci sia stato un problema durante l'export, contatta un tecnico.",
+                {
+                    hasOwnershipCliFilter:
+                        isAgentOnly && hasCustomerOwnershipFilter(businessFilters),
+                }
+            );
+
+            if (serialized.isForbidden) {
+                clearLoadedData();
+            }
         });
     };
 
@@ -717,6 +1143,8 @@ export function Fatturati() {
         cca.forEach((value) => labels.push(`C&C: ${value}`));
         age.forEach((value) => labels.push(`Agente: ${value}`));
         buy.forEach((value) => labels.push(`Buyer: ${value}`));
+        if (assignedCustomersOnly) labels.push("Solo clienti assegnati");
+        if (effectiveDimension === "CLIENT" && splitByAgent) labels.push("Dividi per agente");
 
         (brandFilters.PRF ?? []).forEach((value) => labels.push(`Brand: ${value}`));
         (brandFilters.LIP ?? []).forEach((value) => labels.push(`Linea: ${value}`));
@@ -729,7 +1157,20 @@ export function Fatturati() {
             : "";
 
         return { filtersCount: count, filtersTooltip: tooltip };
-    }, [capo, cli, mag, cnv, arg, cca, age, buy, brandFilters]);
+    }, [
+        age,
+        arg,
+        assignedCustomersOnly,
+        brandFilters,
+        buy,
+        capo,
+        cca,
+        cli,
+        cnv,
+        effectiveDimension,
+        mag,
+        splitByAgent,
+    ]);
 
     const breakdownTotals = useMemo<BreakdownTotals | null>(() => {
         const raw: any = (breakdown as any)?.totals;
@@ -781,20 +1222,25 @@ export function Fatturati() {
                     onResetDates={resetDatesUI}
                     sysInfo={sysInfo as string} setSysInfo={(s) => setSysInfo(s)}
 
-                    capo={capo} setCapo={setCapo}
+                    capo={uiCapo} setCapo={setUiCapo}
 
-                    cli={cli} setCli={setCli}
+                    cli={uiCli} setCli={setUiCli}
 
-                    mag={mag} setMag={setMag}
-                    cnv={cnv} setCnv={setCnv}
-                    arg={arg} setArg={setArg}
-                    cca={cca} setCca={setCca}
-                    age={age} setAge={setAge}
-                    buy={buy} setBuy={setBuy}
-                    brandFilters={brandFilters}
-                    setBrandFilters={setBrandFilters}
-                    sysInfoOptions={SYSINFO_OPTIONS}
-                    onResetFilters={resetAllFilters}
+                    mag={uiMag} setMag={setUiMag}
+                    cnv={uiCnv} setCnv={setUiCnv}
+                    arg={uiArg} setArg={setUiArg}
+                    cca={uiCca} setCca={setUiCca}
+                    age={uiAge} setAge={setUiAge}
+                    buy={uiBuy} setBuy={setUiBuy}
+                    assignedCustomersOnly={uiAssignedCustomersOnly}
+                    setAssignedCustomersOnly={setUiAssignedCustomersOnly}
+                    disableAssignedCustomersOnly={disableAssignedCustomersOnly}
+                    splitByAgent={uiSplitByAgent}
+                    setSplitByAgent={setUiSplitByAgent}
+                    setBrandFilters={setUiBrandFilters}
+                    brandSelection={uiBrandSelection}
+                    setBrandSelection={setUiBrandSelection}
+                    onResetFilters={resetUiBusinessFilters}
                     onResetAllAndReload={resetAllAndReload}
                     hiddenDimensions={isAgentOnly ? ["AGENT", "BUY"] : []}
                     filtersCount={filtersCount}
@@ -806,10 +1252,13 @@ export function Fatturati() {
                     data={data}
                     breakdownTotals={breakdownTotals}
                     lineStats={lineStats}
+                    granularity={chartGran}
+                    compareMode={compareMode}
                     from={from}
                     to={to}
                     showCharts={showCharts}
                     onToggleCharts={() => setShowCharts((prev) => !prev)}
+                    canViewMargins={canViewMargins}
                 />
 
                 {showCharts && (
@@ -823,7 +1272,7 @@ export function Fatturati() {
                                     setCtxOpenFor={setCtxOpenFor}
                                     series={chartSeries}
                                     granularity={chartGran}
-                                    title={chartTitle}
+                                    title={resolvedChartTitle || chartTitle}
                                     valueType="currency"
                                     onToggleGranularity={handleChartToggleGranularity}
                                     from={from}
@@ -844,7 +1293,8 @@ export function Fatturati() {
                                     items={(breakdown as any).items}
                                     totals={(breakdown as any).totals}
                                     title={breakdownTitle}
-                                    maxItems={20}
+                                    maxItems={10}
+                                    canViewMargins={canViewMargins}
                                 />
                             )}
                         </div>
@@ -857,13 +1307,23 @@ export function Fatturati() {
                     <TablePanel
                         breakdown={breakdown}
                         loading={breakdownLoading}
+                        canViewMargins={canViewMargins}
                         userState={userState}
-                        mode={mode}
-                        dimension={dimension}
+                        dimension={effectiveDimension}
                         sysInfo={String(sysInfo)}
                         from={from}
                         to={to}
+                        compareMode={compareMode}
+                        compareFrom={compareFrom}
+                        compareTo={compareTo}
                         businessFilters={businessFilters}
+                        isAgentOnly={isAgentOnly}
+                        assignedCustomersOnly={assignedCustomersOnly}
+                        splitByAgent={splitByAgent}
+                        breakdownSort={normalizeBreakdownSort(breakdownSortState, canViewMargins)}
+                        sortState={breakdownSortState}
+                        onSortChange={handleBreakdownSortChange}
+                        onForbidden={clearLoadedData}
                     />
                 )}
             </div>

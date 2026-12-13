@@ -2,9 +2,11 @@
 import { useEffect, useMemo } from "react";
 import { useTour } from "./TourProvider";
 import { getStepsFor, TourKey, Role } from "./tours";
+import { useAuthz } from "authz/useAuthz";
+import type { Step } from "./types";
 
 export function useSectionTour({
-    id, version, user, keys, autoStart = false, autoStartDelay = 800, actions
+    id, version, user, keys, autoStart = false, autoStartDelay = 800, steps: stepsOverride, actions
 }: {
     id: string;
     version: string;
@@ -12,11 +14,13 @@ export function useSectionTour({
     keys: TourKey[] | TourKey;        // qui passi "dashboard" o ["dashboard","comparator"]
     autoStart?: boolean;
     autoStartDelay?: number;
+    steps?: Step[];
     actions?: { [stepIndex: number]: (currStep?: number, skip?: (to: number) => void) => void };
 }) {
     const tour = useTour();
+    const { hasCap } = useAuthz();
 
-    const steps: any = useMemo(() => getStepsFor(keys, user.role).map(s => ({
+    const steps: any = useMemo(() => (stepsOverride ?? getStepsFor(keys, user.role, hasCap)).filter(s => !s.requiredCap || hasCap(s.requiredCap)).map(s => ({
         selector: s.selector,
         title: s.title,
         description: s.description,
@@ -30,7 +34,7 @@ export function useSectionTour({
         enterDelayMs: s.enterDelayMs,
         onEnter: s.onEnter,
         onLeave: s.onLeave,
-    })), [keys, user.role]);
+    })), [stepsOverride, keys, user.role, hasCap]);
 
     useEffect(() => {
         if (!autoStart) return;

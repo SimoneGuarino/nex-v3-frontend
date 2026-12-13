@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 //UI
-import { FDDialog, FDSelect, type FDSelectOption, MarkdownEditor } from "@nex/fd-ui";
+import { FDDialog } from "@nex/fd-ui";
+import { FDSelect, type FDSelectOption } from "@nex/fd-ui";
+import { MarkdownEditor } from "@nex/fd-ui";
 import { enqueueSnackbar } from "components/MessageBox";
 import { BsgItem } from "../types/types";
 
@@ -124,7 +126,7 @@ export default function BsgEditDialog({
                             fullWidth
                             searchable
                             clearable={!isEdit}
-                            color="dark"
+                            color="neutral"
                             placeholder={supplierCodeLoading ? "Caricamento codici..." : "Seleziona codice fornitore"}
                             disabled={isEdit || supplierCodeLoading}
                         />

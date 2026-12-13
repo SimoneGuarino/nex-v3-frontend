@@ -7,6 +7,7 @@
  * hooks.
  */
 export { MepaPageHeader } from "./MepaPageHeader";
-export { ReadinessCard } from "./ReadinessCard";
 export { TenderListScreen } from "./TenderListScreen";
 export { WorkspaceStatusStrip } from "./WorkspaceStatusStrip";
+
+export { TimelineWorkspaceHero } from "./TimelineWorkspaceHero";

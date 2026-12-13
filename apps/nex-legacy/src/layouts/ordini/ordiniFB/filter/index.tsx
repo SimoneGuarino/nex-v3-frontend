@@ -12,10 +12,11 @@ import FBFiltersVI from './FBFiltersVI';
 import { SendEmail } from 'layouts/ordini/sendEmail';
 import { Success } from 'components/Success';
 import { icon_send } from 'config/icons';
-import { CheckAdminPermissions } from 'utils/checkAdminPermissions';
+import { useAuthz } from 'authz/useAuthz';
+import { CAPS } from 'authz/caps';
 import { useGeneralDataContext } from 'context/GeneralDataContext';
 import { Autocomplete, TextField } from '@mui/material';
-import { FDIconButton } from "@nex/fd-ui";
+import { FDIconButton } from '@nex/fd-ui';
 
 
 interface Agent {
@@ -65,12 +66,8 @@ function Filters({ copyDataContext, codiceCommerciale, setCodiceCommerciale, Upd
     // Abort il panding del fetch all server
     const abortController = useRef<AbortController | null>(null);
     // Controllo permessi admin
-    const checkAdmin = CheckAdminPermissions({
-        userRole: userContext?.details?.ruolo ?? "",
-        permissions: userContext?.details?.permissions,
-        panelToCheck: "fb",
-        where: 0
-    });
+    const { hasCap } = useAuthz();
+    const checkAdmin = hasCap(CAPS.ORDINI_FB_MANAGE);
 
 
     // Callback invio email
@@ -89,7 +86,7 @@ function Filters({ copyDataContext, codiceCommerciale, setCodiceCommerciale, Upd
                 abortController.current,
                 tp,
                 copyDataContext,
-                codiceCommerciale?.codici.agente ?? null,
+                checkAdmin ? codiceCommerciale?.codici.agente ?? null : userContext?.details?.codici?.agente ?? null,
                 commentBody,
                 closePanelClean,
                 setSendingEmailStatus
@@ -97,7 +94,7 @@ function Filters({ copyDataContext, codiceCommerciale, setCodiceCommerciale, Upd
 
 
         },
-        [codiceCommerciale, copyDataContext, commentBody]
+        [codiceCommerciale, copyDataContext, commentBody, userContext, checkAdmin]
     );
 
     // Filtro solo agenti con codice valido per evitare errori TS

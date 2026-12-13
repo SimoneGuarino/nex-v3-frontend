@@ -125,8 +125,8 @@ export const GlobalProgressCell: React.FC<GlobalProgressCellProps> = React.memo(
 
         for (const bp of buyersProgress) {
             total += bp.total ?? 0;
-            pending += (bp as any).pending ?? 0;
-            completed += (bp as any).completed ?? 0;
+            pending += (bp as any).pending ?? bp.toDo ?? 0;
+            completed += (bp as any).completed ?? bp.done ?? 0;
             rejected += (bp as any).rejected ?? 0;
         }
 
@@ -137,8 +137,8 @@ export const GlobalProgressCell: React.FC<GlobalProgressCellProps> = React.memo(
             // prendo il primo come base per i campi non usati (es. codice_buyer)
             ...(buyersProgress[0] as any),
             total,
-            pending,
-            completed,
+            toDo: pending,
+            done: completed,
             rejected,
             hasPending,
         };

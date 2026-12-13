@@ -1,3 +1,5 @@
+import { profileObjectId } from 'components/UI/panels/userPanel/profileIngress';
+import { useOptionalUserPanel } from "context/UserPanelContext";
 import React from 'react';
 
 // Global State Hook User
@@ -49,24 +51,30 @@ export const UserAvatar: React.FC<{
         src: string | undefined | null;
         active: boolean;
     };
-    name?: string; cognome?: string; size?: number; bio?: string;
-}> = ({ src, name, cognome, className, textSize = 'md', size = 10, cover, bio }) => {
+    name?: string; cognome?: string; size?: number; bio?: string; userId?: string | null; profileSourceLabel?: string;
+}> = ({ src, name, cognome, className, textSize = 'md', size = 10, cover, bio, userId, profileSourceLabel = "Anteprima utente" }) => {
+        const userPanel = useOptionalUserPanel();
         const [userMenu, setUserMenu] = React.useState(false);
         const userMenuRef = React.useRef<HTMLDivElement>(null);
+        const targetId = profileObjectId(userId);
+        const canOpenProfile = !!(targetId && userPanel?.available);
+        const openProfile = () => { if (!canOpenProfile || !targetId || !userPanel) return; setUserMenu(false); userPanel.openUserPanel({target:{kind:"user",userId:targetId},sourceLabel:profileSourceLabel}); };
+        const profileInteraction = canOpenProfile ? {role:"button",tabIndex:0,"aria-label":`Apri scheda utente ${name??""} ${cognome??""}`,onClick:(e:React.MouseEvent<HTMLDivElement>)=>{e.stopPropagation();openProfile();},onDoubleClick:(e:React.MouseEvent<HTMLDivElement>)=>e.stopPropagation(),onKeyDown:(e:React.KeyboardEvent<HTMLDivElement>)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();openProfile();}}} : {};
         const contextMenuUSER = [
             {
                 title: '',
                 className: '!p-0 !w-60',
                 icon: <CoverWithAvatar src={src} coverSrc={cover?.src} nome={name} cognome={cognome} bio={bio} />,
                 action: false
-            }
+            },
+            ...(canOpenProfile ? [{title:"Scheda utente",onClick:openProfile}] : [])
         ];
 
         const initials = (name ?? "?")
             .split(" ").map(s => s[0]?.toUpperCase()).slice(0, 2).join("");
 
         return <>
-            {!!src ? (<div ref={userMenuRef}
+            {!!src ? (<div {...profileInteraction} ref={userMenuRef}
                 onMouseEnter={() => cover?.active && setUserMenu(true)} onMouseLeave={() => cover?.active && setUserMenu(false)}
                 className={`cursor-pointer ${className}`}>
                 <img
@@ -77,7 +85,7 @@ export const UserAvatar: React.FC<{
                     data-tooltip-content={!!!(cover?.active) ? (name + " " + (cognome ?? "") || "Utente senza nome") : ""}
                 /></div>
             ) : (
-                <div
+                <div {...profileInteraction}
                     data-tooltip-id='btn-sidenav-icon-tooltip'
                     data-tooltip-content={!!!(cover?.active) ? (name + " " + (cognome ?? "") || "Utente senza nome") : ""}
                     ref={userMenuRef}

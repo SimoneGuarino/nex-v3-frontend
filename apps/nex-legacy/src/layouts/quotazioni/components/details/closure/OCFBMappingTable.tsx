@@ -1,8 +1,6 @@
 import React, { useCallback, useMemo } from "react";
-import { FDBox, FDInput } from "@nex/fd-ui";
-import { FiLink2 } from "react-icons/fi";
-
-const FiLink2Icon = FiLink2 as React.FC<{ size?: number; className?: string }>;
+import { FDBox } from "@nex/fd-ui";
+import { FDInput } from "@nex/fd-ui";
 
 /**
  * Riga prodotto su cui effettuare il mapping.
@@ -12,6 +10,7 @@ const FiLink2Icon = FiLink2 as React.FC<{ size?: number; className?: string }>;
 export type OCFBRow = {
     quotation_product_docId: string;
     label: string;
+    kind?: "PRODUCT" | "TEXT_REQUEST";
 };
 
 /**
@@ -29,6 +28,7 @@ type Props = {
     rows: OCFBRow[];
     value: OcFbLink[];
     onChange: (next: OcFbLink[]) => void;
+    highlightedRowIds?: string[];
 
     /**
      * Facoltativo:
@@ -48,7 +48,7 @@ type Props = {
  *   - desktop: tabella
  *   - mobile: cards (senza perdere leggibilità)
  */
-export const OCFBMappingTable: React.FC<Props> = ({ rows, value, onChange, disabled }) => {
+export const OCFBMappingTable: React.FC<Props> = ({ rows, value, onChange, disabled, highlightedRowIds }) => {
     /**
      * Mappa lookup per evitare scansioni ripetute dell’array value.
      * - useMemo garantisce che la Map si ricrea solo quando cambia "value".
@@ -107,7 +107,7 @@ export const OCFBMappingTable: React.FC<Props> = ({ rows, value, onChange, disab
             {/* Desktop table */}
             <div className="hidden md:block">
                 <div className="grid grid-cols-12 gap-0 px-4 py-2 text-[11px] font-semibold text-neutral-600 dark:text-neutral-300">
-                    <div className="col-span-6">Prodotto</div>
+                    <div className="col-span-6">Riga quotazione</div>
                     <div className="col-span-3">OC</div>
                     <div className="col-span-3">FB</div>
                 </div>
@@ -116,6 +116,7 @@ export const OCFBMappingTable: React.FC<Props> = ({ rows, value, onChange, disab
                     {rows.map((r) => {
                         const l = valueMap.get(r.quotation_product_docId);
                         const isMissing = !(l?.oc || l?.fb);
+                        const isHighlighted = highlightedRowIds?.includes(r.quotation_product_docId) ?? false;
 
                         return (
                             <RowDesktop
@@ -124,6 +125,7 @@ export const OCFBMappingTable: React.FC<Props> = ({ rows, value, onChange, disab
                                 oc={l?.oc ?? ""}
                                 fb={l?.fb ?? ""}
                                 isMissing={isMissing}
+                                isHighlighted={isHighlighted}
                                 disabled={disabled}
                                 onChange={updateField}
                             />
@@ -137,6 +139,7 @@ export const OCFBMappingTable: React.FC<Props> = ({ rows, value, onChange, disab
                 {rows.map((r) => {
                     const l = valueMap.get(r.quotation_product_docId);
                     const isMissing = !(l?.oc || l?.fb);
+                    const isHighlighted = highlightedRowIds?.includes(r.quotation_product_docId) ?? false;
 
                     return (
                         <RowMobile
@@ -145,6 +148,7 @@ export const OCFBMappingTable: React.FC<Props> = ({ rows, value, onChange, disab
                             oc={l?.oc ?? ""}
                             fb={l?.fb ?? ""}
                             isMissing={isMissing}
+                            isHighlighted={isHighlighted}
                             disabled={disabled}
                             onChange={updateField}
                         />
@@ -160,6 +164,7 @@ type RowCommonProps = {
     oc: string;
     fb: string;
     isMissing: boolean;
+    isHighlighted: boolean;
     disabled?: boolean;
     onChange: (quotation_product_docId: string, field: "oc" | "fb", nextVal: string) => void;
 };
@@ -169,6 +174,7 @@ const RowDesktop = React.memo(function RowDesktop({
     oc,
     fb,
     isMissing,
+    isHighlighted,
     disabled,
     onChange,
 }: RowCommonProps) {
@@ -177,9 +183,17 @@ const RowDesktop = React.memo(function RowDesktop({
             className={[
                 "grid grid-cols-12 gap-3 px-4 py-3 items-center",
                 isMissing ? "bg-amber-50/40 dark:bg-amber-500/5" : "",
+                isHighlighted ? "ring-1 ring-rose-400/70 bg-rose-50/60 dark:bg-rose-950/20" : "",
             ].join(" ")}
         >
             <div className="col-span-6 min-w-0">
+                {row.kind === "TEXT_REQUEST" && (
+                    <div className="mb-1">
+                        <span className="inline-flex items-center rounded-full border border-sky-200 px-2 py-[2px] text-[10px] text-sky-700 dark:border-sky-800 dark:text-sky-200">
+                            Richiesta descrittiva
+                        </span>
+                    </div>
+                )}
                 <div data-tooltip-id="general-quotations-tooltip"
                 data-tooltip-content={row.label} 
                 className="text-sm text-neutral-900 dark:text-neutral-50 truncate">{row.label}</div>
@@ -218,13 +232,21 @@ const RowMobile = React.memo(function RowMobile({
     oc,
     fb,
     isMissing,
+    isHighlighted,
     disabled,
     onChange,
 }: RowCommonProps) {
     return (
-        <div className={["px-4 py-3", isMissing ? "bg-amber-50/40 dark:bg-amber-500/5" : ""].join(" ")}>
+        <div className={["px-4 py-3", isMissing ? "bg-amber-50/40 dark:bg-amber-500/5" : "", isHighlighted ? "ring-1 ring-rose-400/70 bg-rose-50/60 dark:bg-rose-950/20" : ""].join(" ")}>
             <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
+                    {row.kind === "TEXT_REQUEST" && (
+                        <div className="mb-1">
+                            <span className="inline-flex items-center rounded-full border border-sky-200 px-2 py-[2px] text-[10px] text-sky-700 dark:border-sky-800 dark:text-sky-200">
+                                Richiesta descrittiva
+                            </span>
+                        </div>
+                    )}
                     <div className="text-sm text-neutral-900 dark:text-neutral-50 truncate">{row.label}</div>
                     {isMissing && (
                         <div className="mt-0.5 text-[11px] text-amber-700 dark:text-amber-200">

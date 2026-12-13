@@ -8,12 +8,10 @@ import {Typography, Stack, Popper, ListSubheader,
 import MDTypography from "components/MDTypography";
 
 import { VariableSizeList } from 'react-window';
-import { useFiltersContext } from '../../../../context/filtersContext';
-
-
 
 
 const LISTBOX_PADDING = 8; // px
+
 
 const renderRow = ({ data, index, style }) => {
     const dataSet = data[index];
@@ -125,15 +123,6 @@ const StyledPopper = React.memo(styled(Popper)({
 
 
 function FBFiltersVI(props) {
-    const {
-        setBrandSelected,
-        brandSelected,
-        setBrandPrefix,
-        setCategorySelected,
-        setSubCategorySelected,
-    } = useFiltersContext();
-
-    //const { setSubCategorySelected, setCategorySelected, setBrandSelected, setBrandPrefix } = props;
     const { data = [], existValue, setUTMTarget } = props;
     const { minWidth, maxWidth, placeholder, type, valueToTake, valueToInsert } = props;
 
@@ -160,12 +149,6 @@ function FBFiltersVI(props) {
     }, [data]);
 
     const handleChange = (event, newValue) => {
-        setBrandSelected(() => null);
-        setBrandPrefix(null);
-        setSubCategorySelected(null);
-        setCategorySelected(null);
-
-
         setValue(newValue);
 
         if(type === 'Object'){

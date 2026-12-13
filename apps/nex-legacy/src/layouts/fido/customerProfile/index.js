@@ -40,22 +40,21 @@ import { StringAvatar } from 'utils';
 import { Card } from '@mui/material';
 
 import { MainTheme } from 'assets/settingsTheme.tsx';
+import { useMaterialUIController } from 'context';
 import { PaymentsMethodAPI } from './fetch/paymentsMethod';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { PopupInfo } from 'components/PopupInfo';
 import { icon_info } from 'config/icons.js';
 
-import sanitizeModule from "classes/sanitize";
-import ConvertModule from "classes/convert";
-import { useNexTheme } from '@nex/theme-system';
-
+const ConvertModule = require('classes/convert');
 const Convert = new ConvertModule();
 //Modulo per sanificare gli elementi in input
+const sanitizeModule = require("../../../classes/sanitize.js");
 const Sanitize = new sanitizeModule();
 
 function FidoCliente() {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = useContext(UserContext);

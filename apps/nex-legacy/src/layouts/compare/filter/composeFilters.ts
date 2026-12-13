@@ -1,5 +1,7 @@
+import { FamilyNode } from "../types/types";
+
 // tipi accettati dai parametri (coprono sia stringa che oggetto o null/undefined)
-type BrandSelected = { Brand: string } | string | null | undefined;
+type BrandSelected = { Brand?: string | null; Marca?: string | null } | string | null | undefined;
 type CategorySelected = { Linea?: string | null | undefined } | string | null | undefined;
 type SubcategorySelected = { Gruppo?: string | null | undefined } | string | null | undefined;
 type CodiceListino = { codice?: string | number } | null | undefined;
@@ -25,6 +27,7 @@ export function ComposeFilters({
     brandPrefix?: string | null | undefined,
     categorySelected?: CategorySelected,
     subcategorySelected?: SubcategorySelected,
+    familySelected: FamilyNode | null,
     priceFilter?: number | undefined,
     DispWithout0?: boolean,
     dfValue?: boolean,
@@ -38,8 +41,8 @@ export function ComposeFilters({
     const brandName =
         typeof brandSelected === 'string'
             ? brandSelected
-            : brandSelected && typeof brandSelected === 'object' && 'Brand' in brandSelected
-                ? String((brandSelected as any).Brand ?? '')
+            : brandSelected && typeof brandSelected === 'object'
+                ? String((brandSelected as any).Brand ?? (brandSelected as any).Marca ?? '')
                 : null;
 
     if (brandName) {
@@ -47,10 +50,10 @@ export function ComposeFilters({
         const brandEscapeSpace = brandName.replace(/ /g, '%');
         const brandEscapeAnd = brandEscapeSpace.replace(/&/g, '%26');
         queryArr[0] = 'brand=' + brandEscapeAnd;
+    }
 
-        if (brandPrefix !== null && brandPrefix !== undefined) {
-            queryArr[6] = 'prx=' + String(brandPrefix);
-        }
+    if (brandPrefix !== null && brandPrefix !== undefined && String(brandPrefix).trim() !== '') {
+        queryArr[6] = 'prx=' + String(brandPrefix);
     }
 
     // --- categoria ---

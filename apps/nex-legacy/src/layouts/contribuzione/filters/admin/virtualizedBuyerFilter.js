@@ -1,7 +1,7 @@
 import React, { useState, memo, useMemo, useCallback, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import TextField from '@mui/material/TextField';
-import Autocomplete, { autocompleteClasses } from '@mui/material/Autocomplete';
+import Autocomplete from '@mui/material/Autocomplete';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import ListSubheader from '@mui/material/ListSubheader';
 import Popper from '@mui/material/Popper';
@@ -10,9 +10,7 @@ import { VariableSizeList } from 'react-window';
 import Typography from '@mui/material/Typography';
 
 import Stack from '@mui/material/Stack';
-import MDTypography from "components/MDTypography";
 
-import { useFiltersContext } from '../../../../context/filtersContext';
 
 const LISTBOX_PADDING = 8; // px
 
@@ -126,14 +124,6 @@ const StyledPopper = React.memo(styled(Popper)({
 
 
 function Virtualize(props) {
-    const {
-        setBrandSelected,
-        brandSelected,
-        setBrandPrefix,
-        setCategorySelected,
-        setSubCategorySelected,
-      } = useFiltersContext();
-
     //const { setSubCategorySelected, setCategorySelected, setBrandSelected, setBrandPrefix } = props;
     const { data, setBuyerTarget, buyerTarget} = props;
 
@@ -150,11 +140,6 @@ function Virtualize(props) {
     }, [data]);
 
     const handleChange = (event, newValue) => {
-        setBrandSelected(() => null);
-        setBrandPrefix(null);
-        setSubCategorySelected(null);
-        setCategorySelected(null);
-
         //setValue(newValue);
         
         if(newValue === null){

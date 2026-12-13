@@ -2,6 +2,7 @@ import React from 'react';
 import { Autocomplete, Button, Card, Collapse, IconButton, Stack, TextField } from '@mui/material';
 
 import { MainTheme } from 'assets/settingsTheme';
+import { useMaterialUIController } from 'context/index';
 import MDTypography from 'components/MDTypography';
 import { icon_add, icon_delete, icon_info, icon_settings, icon_view } from 'config/icons';
 import { NumberToEuro } from 'utils/numberToEuro';
@@ -12,7 +13,6 @@ import { PopupInfo } from 'components/PopupInfo';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { DeleteRowAPI } from '../../fetchData/deleteItem';
 import { UserContext } from 'context/UserContext';
-import { useNexTheme } from '@nex/theme-system';
 
 
 interface Brands {
@@ -29,8 +29,8 @@ interface Brands {
 
 interface AltroDetailsProps { dataOnInspect: any; quartersList: string[]; quartersDiff: any };
 export const AltroDetails: React.FC<AltroDetailsProps> = ({ dataOnInspect, quartersList, quartersDiff }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
 
@@ -62,8 +62,8 @@ interface ConfigurationsProps {
     RemoveBrand: ({ item } : { item: any }) => void;
 };
 export const Configurations: React.FC<ConfigurationsProps> = ({ dataOnInspect, marche, brandIndexOnInspect, setBrandIndexOnInspect, RemoveBrand }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = React.useContext<any>(UserContext);
@@ -139,8 +139,8 @@ interface FooterProps {
     AddConfig: (brands: any) => void;
 };
 export const Footer: React.FC<FooterProps> = ({ correlations, brandsInsereted, selectedLine, AddConfig }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const [brands, setBrands] = React.useState<any>([]);
@@ -210,8 +210,8 @@ interface LineaSettingsProps {
 export const LineaSettings: React.FC<LineaSettingsProps> = ({ dataOnInspect, brandIndexOnInspect, correlations, quartersDiff,
 QuartersDifference, setDataOnInspect, setBrandIndexOnInspect, SaveData, RemoveFullConfig }) => {
     //TODO: RICORDATI DI AGGIUNGE LA FUNZIONE CHE ELIMINA I BRAND INSERITI DALL'ARRAY DELLA LISTA PER L'AUTOCOMPLETE.
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const quartersList = ['q1', 'q2', 'q3', 'q4'];

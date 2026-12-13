@@ -1,5 +1,5 @@
 //src\layouts\clienti\fetchData\reportProfilazione\richCambioAgente\getData.ts
-import { isKeyInObject } from "vdck";
+import { isKeyInObject } from "utils/data/typeGuards";
 import { enqueueSnackbar } from "components/MessageBox";
 import { FetchData } from "examples/Fetch";
 import { ChangeLoadStatusArgs } from "layouts/clienti/types/load";

@@ -1,6 +1,7 @@
+// src/layouts/fatturati/fetchdata/filterlist.ts
 import { FetchData } from 'examples/Fetch';
 import { enqueueSnackbar } from 'components/MessageBox';
-import { type FDSelectOption } from '@nex/fd-ui';
+import type { FDSelectOption } from '@nex/fd-ui';
 
 // === Tipi ===
 

@@ -5,7 +5,6 @@ import { UsersRequests } from '../../requests';
 import { useMaterialUIController } from 'context/index';
 import { MainTheme } from 'assets/settingsTheme';
 import { useTour } from "tour/TourProvider";
-import { useNexTheme } from '@nex/theme-system';
 
 interface DataClientToPassProps {
     _id: string;
@@ -123,8 +122,8 @@ export const Overview: React.FC<OverviewProps> = ({ overviewStatus, element, ind
     isGroupedItems,
     closeCommentsPanel, requestPanelStatus, openRequestPanel, closeRequestPanel
 }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const isGroup = (element.codiciFb && Array.isArray(element.codiciFb) && element.codiciFb.length > 0);

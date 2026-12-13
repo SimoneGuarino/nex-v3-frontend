@@ -1,9 +1,9 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import { TableVirtualized } from "components/Virtualized/table";
 import Topbar from "./components/Topbar";
-import type { MovimentiResponse, Movimento, MovimentiPayload } from "./fetchdata/listaMovimenti";
-import { getListaMovimenti } from "./fetchdata/listaMovimenti";
+import type { HeaderSortPayload, MovimentiResponse, Movimento, MovimentiPayload } from "./fetchdata/listaMovimenti";
+import { getListaMovimenti, normalizeMovimentiSort } from "./fetchdata/listaMovimenti";
 import { Tooltip } from "react-tooltip";
 
 
@@ -14,6 +14,11 @@ import { Tooltip } from "react-tooltip";
 interface MovimentoFormatted extends Omit<Movimento, 'DATA_MOVIMENTO'> {
     DATA_MOVIMENTO: string;
     DATA_MOVIMENTO_NUM: number;
+};
+
+const DEFAULT_SORT_STATE: HeaderSortPayload = {
+    columnKey: "",
+    sortDirection: 0,
 };
 
 
@@ -47,16 +52,21 @@ export function Movimenti() {
     const [loadingResults, setLoadingResults] = useState(false); //state di loading
     const [hasSearched, setHasSearched] = useState(false); //state per determinare se si ha già effettuato una ricerca (usata per esportare i valori effettivamente cercati)
     const [loadMoreLoading, setLoadMoreLoading] = useState(false); //ulteriore stato di loading per infinite scroll
+    const [serverSort, setServerSort] = useState<HeaderSortPayload>(DEFAULT_SORT_STATE); //stato sort server-side tabella
 
     // Offset e payload corrente per infinite scroll
     const offsetRef = useRef(0); //gestisce offset in infinite scroll
     const currentPayloadRef = useRef<MovimentiPayload | null>(null); //mantiene lo stesso payload per le chiamate successive alla prima durante infinitescroll
     const loadMoreAbortRef = useRef<AbortController | null>(null); //loading in infinite scroll
+    const sortAbortRef = useRef<AbortController | null>(null); //loading del sort server-side
 
     /**
      * handler della ricerca, aggiorna i 2 stati
      */
     const handleSearchStart = () => {
+        loadMoreAbortRef.current?.abort();
+        sortAbortRef.current?.abort();
+
         setLoadingResults(true);
         setHasSearched(true);
     };
@@ -67,9 +77,12 @@ export function Movimenti() {
      * @param payload 
      */
     const handleSearchComplete = (data: MovimentiResponse, payload: MovimentiPayload) => {
+        sortAbortRef.current?.abort();
+
         // Reset offset per nuova ricerca
         offsetRef.current = data.pageSize;
         currentPayloadRef.current = payload;
+        setServerSort(DEFAULT_SORT_STATE);
 
         // Trasforma DATA_MOVIMENTO da YYMMDD a stringa formattata + mantieni valore numerico per sort
         const formattedData = data.data.map(movimento => ({
@@ -117,6 +130,62 @@ export function Movimenti() {
     }, [movimenti.length, totalMovimenti, loadMoreLoading]);
 
     /**
+     * gestisce il sort server-side proveniente dall'header della tabella virtualized
+     * @param sortPayload
+     */
+    const handleServerSortChange = useCallback(async (sortPayload: HeaderSortPayload) => {
+        if (!currentPayloadRef.current) return;
+
+        try {
+            // interrompe eventuale fetch infinite-scroll in corso
+            loadMoreAbortRef.current?.abort();
+            setLoadMoreLoading(false);
+
+            setLoadingResults(true);
+            setServerSort(sortPayload);
+
+            // crea payload ricerca corrente + sort richiesto
+            const normalizedSort = normalizeMovimentiSort(sortPayload);
+            const payloadToSend: MovimentiPayload = { ...currentPayloadRef.current };
+
+            if (normalizedSort.sortField && normalizedSort.sortDirection) {
+                payloadToSend.sortField = normalizedSort.sortField;
+                payloadToSend.sortDirection = normalizedSort.sortDirection;
+            } else {
+                delete payloadToSend.sortField;
+                delete payloadToSend.sortDirection;
+            }
+
+            sortAbortRef.current?.abort();
+            sortAbortRef.current = new AbortController();
+            const response = await getListaMovimenti(
+                payloadToSend,
+                0,
+                sortAbortRef.current
+            );
+
+            // aggiorna payload corrente con i dati di sort, utile anche per infinite scroll
+            currentPayloadRef.current = payloadToSend;
+            offsetRef.current = response.pageSize;
+
+            const formattedData = response.data.map(movimento => ({
+                ...movimento,
+                DATA_MOVIMENTO: yymmddToString(movimento.DATA_MOVIMENTO),
+                DATA_MOVIMENTO_NUM: movimento.DATA_MOVIMENTO
+            }));
+
+            setMovimenti(formattedData);
+            setTotalMovimenti(response.total);
+        } catch (err: any) {
+            if (err?.name !== "AbortError") {
+                console.error("Errore sort server-side:", err);
+            }
+        } finally {
+            setLoadingResults(false);
+        }
+    }, []);
+
+    /**
      * gestisce gli errori in fase di ricerca
      * @param error 
      */
@@ -125,25 +194,15 @@ export function Movimenti() {
         setLoadingResults(false);
         setMovimenti([]);
         setTotalMovimenti(0);
+        setServerSort(DEFAULT_SORT_STATE);
     };
 
-    // Colonne della tabella
-    const columns = [
-        { label: "CODICE ARTICOLO", key: "COD_ARTICOLO", sort: true, sortType: "string", type: "string", width: 180, sx: { alignItems: "center" } },
-        { label: "DESCRIZIONE", key: "DESCRIZIONE", width: 250, onHover: true, sx: { alignItems: "center" } },
-        { label: "LINEA", key: "LINEA", sort: true, sortType: "string", type: "string", width: 120, sx: { alignItems: "center" } },
-        { label: "GRUPPO", key: "GRUPPO", sort: true, sortType: "string", type: "string", width: 120, sx: { alignItems: "center" } },
-        { label: "FAMIGLIA", key: "FAMIGLIA", sort: true, sortType: "string", type: "string", width: 120, sx: { alignItems: "center" } },
-        { label: "QUANTITA", key: "QUANTITA", sort: true, sortType: "number", type: "number", width: 100, sx: { alignItems: "center" } },
-        { label: "PREZZO", key: "PREZZO", type: "eur", sort: true, sortType: "number", width: 120, sx: { alignItems: "center" } },
-        { label: "DATA MOVIMENTO", key: "DATA_MOVIMENTO", sort: true, sortType: "string", width: 150, sx: { alignItems: "center" } },
-        { label: "CAUSALE", key: "CAUSALE", sort: true, sortType: "number", width: 100, sx: { alignItems: "center" } },
-        { label: "NUMERO DOCUMENTO", key: "NUM_DOCUMENTO", sort: true, sortType: "string", width: 180, sx: { alignItems: "center" } },
-        { label: "CODICE CLIENTE", key: "COD_CLIENTE", sort: true, sortType: "string", width: 150, sx: { alignItems: "center" } },
-        { label: "RAGIONE SOCIALE", key: "RAG_SOCIALE", width: 200, onHover: true, sx: { alignItems: "center" } },
-        { label: "MAGAZZINO", key: "MAGAZZINO", sort: true, sortType: "string", width: 120, sx: { alignItems: "center" } },
-        { label: "CODICE AGENTE", key: "COD_AGENTE", sort: true, sortType: "string", width: 130, sx: { alignItems: "center" } },
-    ];
+    useEffect(() => {
+        return () => {
+            loadMoreAbortRef.current?.abort();
+            sortAbortRef.current?.abort();
+        };
+    }, []);
 
 
     // ——————————————————————————————————————————————————————————
@@ -173,8 +232,8 @@ export function Movimenti() {
                     <TableVirtualized
                         data={movimenti}
                         setData={setMovimenti}
-                        columns={columns}
-                        setColumns={() => { }}
+                        tableName="Movimenti"
+                        textCenter
                         results={totalMovimenti}
                         loadStatus={loadingResults}
                         className="h-full w-full"
@@ -182,6 +241,10 @@ export function Movimenti() {
                             func: handleLoadMore,
                             loadStatus: loadMoreLoading,
                             numberToFetch: 50
+                        }}
+                        headerSettings={{
+                            onSortChange: handleServerSortChange,
+                            sortState: serverSort,
                         }}
                     />
                 )}

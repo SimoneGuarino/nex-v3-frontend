@@ -6,9 +6,10 @@ import { FDBox } from "@nex/fd-ui";
 
 export interface DashboardLayoutProps {
     children: React.ReactNode;
+    overflowY?: boolean;
 }
 
-const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
+const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, overflowY }) => {
     const [controller, dispatch] = useMaterialUIController() as any;
     const { miniSidenav } = controller ?? {};
     const { pathname } = useLocation();
@@ -22,7 +23,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
 
     return (
         <FDBox
-            className={`p-3 relative h-full flex flex-col ${xlMargin}`}
+            className={`p-3 relative h-full flex flex-col ${xlMargin} ${overflowY === undefined ? "" : overflowY ? "overflow-y-auto" : "overflow-y-hidden"}`}
             variant="ghost"
             color="light"
             asMotion={true}

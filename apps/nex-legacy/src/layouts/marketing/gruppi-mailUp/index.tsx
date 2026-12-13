@@ -1,25 +1,27 @@
 import "./style/index.css";
 
 import React from "react";
-import { isKeyInObject, isString } from "vdck";
+import { isKeyInObject, isString } from "utils/data/typeGuards";
 
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import { Checkbox, IconButton, TextField } from '@mui/material';
 import { Tooltip } from "react-tooltip";
 
-import { useUserContext } from "context/UserContext";
+import { UserContext, UserContextValue, useUserContext } from "context/UserContext";
 
 import { icon_add, icon_delete, icon_edit, icon_save, icon_search, icon_send, icon_update } from "../../../config/icons";
 import DeleteImage from "assets/images/delete-concept-tiny-people.webp";
 
 import fetchGroups from "./fetch/fetchGroups";
 import fetchTotalGroups from "./fetch/fetchTotalsGroups";
+import { useMaterialUIController } from "context/index";
+import { MainTheme } from "assets/settingsTheme";
 import MDTypography from "components/MDTypography";
 import MDButton from "components/MDButton";
 import editGroup from "./fetch/editGroup";
 import Allert from "examples/Allert";
 import { CheckAdminPermissions } from "utils/checkAdminPermissions";
-import { useNexTheme } from "@nex/theme-system";
+import { UserContextType } from "types/UserContext";
 
 // Types & interfaces
 interface groupTableInterface {
@@ -64,8 +66,8 @@ const TableData: React.FC<{
 }) => {
     // User context
     const [userContext, setUserContext] = useUserContext();
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const CheckAdminDev: boolean = CheckAdminPermissions({
         userRole: (userContext as any)?.details?.ruolo,
         permissions: (userContext as any)?.details?.permissions, panelToCheck: 'gruppi_mailUp', where: 0
@@ -191,8 +193,9 @@ export const GruppiMailUpClienti: React.FC<{}> = () => {
     };
 
     // Dark mode
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
+    const palette = MainTheme().palette;
 
     // Main table
     const [groupsTable, setGroupsTable]: [groupTableInterface[], React.Dispatch<React.SetStateAction<groupTableInterface[]>>] = React.useState([{}]);

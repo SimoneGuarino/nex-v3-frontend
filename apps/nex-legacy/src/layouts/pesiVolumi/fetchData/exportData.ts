@@ -10,7 +10,7 @@ interface ExportCSVProps {
  * Scarica il CSV completo pesi/volumi da backend.
  *
  * Endpoint:
- *   GET ${import.meta.env.VITE_API_LOGISTICS}wgtvlm/export
+ *   GET ${process.env.REACT_APP_API_LOGISTICS}wgtvlm/export
  * che deve puntare alla rotta exportProducts.ts
  * (l'Authorization viene gestita da FetchFileData via getAuthToken -> header Bearer)
  */

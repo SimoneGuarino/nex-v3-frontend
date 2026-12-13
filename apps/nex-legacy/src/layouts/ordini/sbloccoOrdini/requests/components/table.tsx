@@ -27,6 +27,8 @@ export const Table: React.FC<TableProps> = ({ data, setData }) => {
             { key: 'promo', sort: true, sortType:'String', label: 'Promo', type: 'default', info: {text: 'Promo'}, sx: {fontWeight: '600'}},
             { key: 'finePromo', label: 'Fine Promo', type: 'default', info: {text: 'Data Fine Promo'}, sx: {fontWeigth: '300'}},
         ], type: 'multiple'},
+
+         { key: 'scontoIncondizionato', label: 'ToT Sconto Inc.', sort:true, sortType: 'Number', type: 'eur', sx:{textAlign: 'left'}},
       
         { key: 'magazzino', label: 'Magazzino', sort: true, sortType:'String', type:'default', sx: {textAlign: 'center',width:'100%'}, width: 200},
     ]);

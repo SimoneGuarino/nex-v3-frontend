@@ -22,8 +22,10 @@ import { ChronoAPI } from '../../../fetchData/chronoData';
 import { CustomersAPI } from '../../../fetchData/customers';
 import { Tag } from 'components/Tag/Tag';
 import { MainTheme } from 'assets/settingsTheme';
+import { useMaterialUIController } from 'context/index';
 import MDTypography from 'components/MDTypography';
-import { useNexTheme } from '@nex/theme-system';
+
+
 
 
 interface GenSelectProps {
@@ -115,8 +117,8 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
     setTableEuroTotal,
     setTableTotalData
 }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
 

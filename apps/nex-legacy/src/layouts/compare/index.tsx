@@ -9,8 +9,6 @@ import React, {
 import { SearchDataContext } from "context/SearchDataContext";
 
 import { ComposeFilters } from "./filter/composeFilters";
-import { useFiltersContext } from "context/filtersContext";
-
 import { UserContext } from "context/UserContext";
 
 //  components
@@ -28,9 +26,8 @@ import Button from "@mui/material/Button";
 import { Stack } from "@mui/material";
 import { Tooltip } from "react-tooltip";
 
-import FiltersPanel from "./filter/panel/index";
-//import { GeneralError } from "components/NoData/generalError";
 import { icon_download, icon_filter, icon_update, icon_upload } from "config/icons";
+import { useMaterialUIController } from "context/index";
 import { InfiniteScrollAPI } from "./virtualziedTable/fetchData/InfiniteScrollAPI";
 import { enqueueSnackbar } from "components/MessageBox";
 
@@ -47,16 +44,21 @@ import CircularWithValueLabel from "./virtualziedTable/CircularWithValueLabel";
 import { TagFilter } from "./virtualziedTable/tag";
 import { SendFilters } from "./virtualziedTable/fetchData/sendFilters";
 import { DownloadDistFileAPI } from "./virtualziedTable/fetchData/distListExport";
+import { ContextMenu } from "@nex/fd-ui";
 import { AiOutlineInfoCircle } from "react-icons/ai";
-
-import { FDBox, ContextMenu } from "@nex/fd-ui";
-
+import { FDBox } from "@nex/fd-ui";
 import { useSectionTour } from "tour/useSectionTour";
 import { Role } from "tour/types";
 import { Variation } from "./virtualziedTable/distVariations";
 import { Buyer, useGeneralDataContext } from "context/GeneralDataContext";
 import { UserState } from "types/UserContext";
-import { useNexTheme } from "@nex/theme-system";
+import { FDButton } from "@nex/fd-ui";
+
+import { MdFilterList } from 'react-icons/md';
+import { useCompare } from "./hook/useCompare";
+import Filter from "./filter";
+const MdFilterListIcon = MdFilterList as React.FC<{ size?: number; className?: string }>;
+
 
 // ---------------- tipi locali ----------------
 export type SearchDataContextLike = {
@@ -65,6 +67,7 @@ export type SearchDataContextLike = {
     warehouseToT?: number | string;
     brand?: unknown[];
     categories?: unknown[];
+    categoryTree?: unknown[];
     [k: string]: any;
 };
 
@@ -75,8 +78,8 @@ type PriceListOption = { codice?: string | number; descrizione: string };
 function Tables() {
     // 1) contesti
     const { globalData } = useGeneralDataContext();
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller] = useMaterialUIController() as any;
+    const { darkMode } = controller || { darkMode: false };
 
     const [userContext] = useContext(UserContext) as [
         UserState,
@@ -88,6 +91,10 @@ function Tables() {
     ) as unknown as [SearchDataContextLike, React.Dispatch<React.SetStateAction<SearchDataContextLike>>];
 
     const {
+        isAdmin,
+
+        contextFiltersMenuRef,
+        chips,
         brandSelected,
         setBrandSelected,
         brandPrefix,
@@ -96,10 +103,9 @@ function Tables() {
         setCategorySelected,
         subcategorySelected,
         setSubCategorySelected,
+        familySelected, setFamilySelected,
         buyerTarget,
         setBuyerTarget,
-        buyerTargetObject,
-        setBuyerTargetObject,
         priceFilter,
         setPriceFilter,
         DispWithout0,
@@ -109,7 +115,8 @@ function Tables() {
         setPanelMode,
         noteWith,
         setNoteWith,
-    } = useFiltersContext();
+        setdfValue
+    } = useCompare();
 
     // 2) stati locali
     const [variationData, setVariationData] = React.useState<Variation[]>([]); //contenitore dati variazioni per pannello distVariation
@@ -118,7 +125,7 @@ function Tables() {
         codice: "03",
         descrizione: "03 - Dealer",
     });
-    const [lastDateDist, setLastDateDist] = useState<any[]>([]);
+    const [lastDateDist, setLastDateDist] = useState<Record<string, unknown>>({});
     const [progressUpload, setProgressUpload] = useState<number>(0);
     // Lista dei progressi di caricamento dei vari componenti
     const [loadStatus, setLoadStatus] = React.useState<{ [key: string]: any }>({
@@ -226,7 +233,7 @@ function Tables() {
 
     useEffect(() => {
         if (!userContext?.details) return;
-        setBuyerTargetObject(null); // resetta il filtro buyer all'inizio per evitare conflitti con i parametri URL in caso di cambio utente
+        setBuyerTarget(null); // resetta il filtro buyer all'inizio per evitare conflitti con i parametri URL in caso di cambio utente
         const query = AssaignURLParametsToState();
         UpdateTablePrice(query, { reset: true });
         return () => cancelRequest();
@@ -243,8 +250,7 @@ function Tables() {
             const buyerFromGlobal = globalData.buyers.find((buyer: Buyer) => buyer?.codici?.buyer === userContext.details?.codici?.buyer);
             // controlla se il buyer esiste nella globalData prima di settarlo nel contesto, confermando quindi che è un buyer valido
             if (buyerFromGlobal) {
-                setBuyerTarget(buyerFromGlobal._id);
-                setBuyerTargetObject(buyerFromGlobal ?? null); // sarà il filtro admin a popolare l'oggetto buyer completo
+                setBuyerTarget(buyerFromGlobal);
                 //una volta caricato togli widget dall'url per evitare side effect
                 const url = new URL(window.location.href);
                 url.searchParams.delete("widget");
@@ -317,7 +323,7 @@ function Tables() {
             DispWithout0: obj?.setDispWithout0 ? false : DispWithout0,
             dfValue,
             noteWith: obj?.setNoteWith ? false : noteWith,
-
+            familySelected: obj?.setFamilySelected ? null : familySelected
         });
 
         if (from === "csv") {
@@ -354,7 +360,7 @@ function Tables() {
         ChangeLoadStatus({ from: "table", bool: true });
 
         DataRetrive({
-            buyerTarget: opts?.reset ? null : buyerTarget ?? null,
+            buyerTarget: opts?.reset ? null : buyerTarget?._id ?? null,
             abortController,
             query,
             offset,
@@ -423,7 +429,7 @@ function Tables() {
         (query: string, buyrTrg: Record<string, boolean> | null) => {
             offset.current = 0;
             ChangeLoadStatus({ from: 'table', bool: true });
-            const buyerTargetTAG_cond = ((buyrTrg && buyrTrg?.setBuyerTargetObject) || !buyrTrg) ? null : buyerTarget ?? null;
+            const buyerTargetTAG_cond = ((buyrTrg && buyrTrg?.setBuyerTargetObject) || !buyrTrg) ? null : buyerTarget?._id ?? null;
             SendFilters({
                 userContext: (userContext as unknown) as { token: string; details?: any | null },
                 buyerTarget: buyerTargetTAG_cond,
@@ -446,7 +452,7 @@ function Tables() {
         (query: string) => {
             CSVDataRequest(
                 (userContext as unknown) as { token: string; details?: any | null },
-                buyerTarget ?? null,
+                buyerTarget?._id ?? null,
                 abortController,
                 query
             );
@@ -466,6 +472,7 @@ function Tables() {
             DispWithout0,
             dfValue,
             noteWith,
+            familySelected
         });
 
         return InfiniteScrollAPI({
@@ -570,14 +577,16 @@ function Tables() {
                                 filterPanelStatus={filterPanelStatus || variationPanel}
                                 visibilityPanel={visibilityPanel}
                                 loadStatus={loadStatus.table}
-                            /></span>
-                        <span data-tour="comp-tagfilter">
+                            />
+                        </span>
+
+                        {/*<span data-tour="comp-tagfilter">
                             <TagFilter
                                 filterSelected={{
-                                    setBrandSelected: (brandSelected as any)?.Brand,
+                                    setBrandSelected: (brandSelected as any)?.Brand ?? (brandSelected as any)?.Marca,
                                     setBrandPrefix: brandPrefix,
-                                    setCategorySelected: (categorySelected as any)?.DescrizioneLinea,
-                                    setSubCategorySelected: (subcategorySelected as any)?.DescrizioneGruppo,
+                                    setCategorySelected: (categorySelected as any)?.DescrizioneLinea ?? (categorySelected as any)?.Linea,
+                                    setSubCategorySelected: (subcategorySelected as any)?.DescrizioneGruppo ?? (subcategorySelected as any)?.Gruppo,
                                     setBuyerTargetObject: buyerTargetObject as any,
                                     setPriceFilter: priceFilter,
                                     setDispWithout0: DispWithout0,
@@ -593,7 +602,9 @@ function Tables() {
                                 setPriceFilter={setPriceFilter}
                                 setDispWithout0={setDispWithout0}
                                 setNoteWith={setNoteWith}
-                            /></span>
+                            />
+                        </span>*/}
+
                         {/* PATCH: solo className per controllare il layout con tailwind */}
                         <Stack
                             sx={{ marginLeft: "auto" }}
@@ -601,7 +612,6 @@ function Tables() {
                             alignItems="center"
                             className="ml-0 md:ml-auto flex flex-row flex-wrap items-center gap-1 justify-start md:justify-end"
                         >
-
                             <IconButton
                                 aria-label="informazioni"
                                 data-tooltip-id="general-compare-tooltip"
@@ -612,15 +622,22 @@ function Tables() {
                             >
                                 {AiOutlineInfoCircle({ size: "1.3em", color: darkMode ? "#8b8b8b" : "#6e6e6e" })}
                             </IconButton>
-                            <IconButton
+
+                            {/* Filters */}
+                            <div className="relative" onClick={(e: any) => contextFiltersMenuRef.current = e.currentTarget}
                                 aria-label="filter"
                                 data-tour="comp-filters-button"
-                                data-tooltip-id="general-compare-tooltip"
-                                data-tooltip-content="Filtri"
-                                onClick={() => ChangeFilterPanelStatus()}
-                            >
-                                {icon_filter()}
-                            </IconButton>
+                                data-tooltip-id='general-compare-tooltip'
+                                data-tooltip-content="Filtri Avanzati che verranno applicati in base al pannello corrente e nella ricerca mirata">
+                                <FDButton icon={<MdFilterListIcon />} variant="outline" color='neutral' size="small" onClick={ChangeFilterPanelStatus}>
+                                    Filtri {chips.length > 0 && (
+                                        <span
+                                            data-tooltip-id='general-compare-tooltip'
+                                            data-tooltip-content={`${chips.length} filtr${chips.length > 1 ? "i" : "o"} attiv${chips.length > 1 ? "i" : "o"} - ${chips.map(c => c.value).join(", ")}`}
+                                            className="text-xs text-sky-500 ml-1 font-bold">({chips.length})</span>
+                                    )}
+                                </FDButton>
+                            </div>
 
                             <IconButton
                                 aria-label="update"
@@ -636,7 +653,6 @@ function Tables() {
                                     ]);
                                     // [FIX] sblocca l’impersonificazione buyer
                                     setBuyerTarget(null);
-                                    setBuyerTargetObject(null);
 
                                     // [FIX] rimuove widget dall’URL PRIMA di ricostruire la query, così AssaignURLParametsToState() non lo rilegge e non lo rimette nello stato
                                     const url = new URL(window.location.href);
@@ -712,7 +728,7 @@ function Tables() {
                             }
                             infiniteScroll={infiniteScroll}
                             abortController={abortController as any}
-                            lastDateDist={lastDateDist as any}
+                            lastDateDist={lastDateDist}
                             UpdateTablePrice={UpdateTablePrice} AssaignURLParametsToState={AssaignURLParametsToState}
                             impTableStatus={impTableStatus}
                             setImpTableStatus={setImpTableStatus as any}
@@ -730,21 +746,6 @@ function Tables() {
                     </div>
                 </FDBox>
             </DashboardLayout>
-
-            {/* pannello filtri */}
-            {filterPanelStatus && (
-                <FiltersPanel
-                    //ChangeFilterPanelStatus={ChangeFilterPanelStatus}
-                    ChangeFilterPanelStatus={guardedToggleFromFiltersPanel}
-                    loadStatus={loadStatus}
-                    ChangeLoadStatus={ChangeLoadStatus}
-                    codicePromo={codicePromo ?? ""}
-                    setCodicePromo={setCodicePromo as React.Dispatch<React.SetStateAction<string>>}
-                    codiceListino={codiceListino as any}
-                    setCodiceListino={setCodiceListino as any}
-                    offset={offset}
-                />
-            )}
 
             {hintsBoxActive && (
                 <span
@@ -824,6 +825,49 @@ function Tables() {
                 }}
                 menuButtons={contextMenuDownload}
                 data-tour="comp-select-download-menu"
+            />
+
+            {/* Context Menu per i filtri */}
+            <ContextMenu
+                openFor={!!filterPanelStatus}
+                pos={contextFiltersMenuRef}
+                onClose={ChangeFilterPanelStatus}
+                panel={
+                    <Filter
+                        isAdmin={isAdmin}
+                        //ChangeFilterPanelStatus={ChangeFilterPanelStatus}
+                        ChangeFilterPanelStatus={guardedToggleFromFiltersPanel}
+                        loadStatus={loadStatus}
+                        ChangeLoadStatus={ChangeLoadStatus}
+                        codicePromo={codicePromo ?? ""}
+                        setCodicePromo={setCodicePromo as React.Dispatch<React.SetStateAction<string>>}
+                        codiceListino={codiceListino as any}
+                        setCodiceListino={setCodiceListino as any}
+                        offset={offset}
+
+                        brandSelected={brandSelected}
+                        setBrandSelected={setBrandSelected}
+                        brandPrefix={brandPrefix}
+                        setBrandPrefix={setBrandPrefix}
+                        categorySelected={categorySelected}
+                        setCategorySelected={setCategorySelected}
+                        subcategorySelected={subcategorySelected}
+                        setSubCategorySelected={setSubCategorySelected}
+                        familySelected={familySelected} setFamilySelected={setFamilySelected}
+                        DispWithout0={DispWithout0}
+                        setDispWithout0={setDispWithout0}
+                        noteWith={noteWith}
+                        setNoteWith={setNoteWith}
+                        priceFilter={priceFilter}
+                        setPriceFilter={setPriceFilter}
+                        buyerTarget={buyerTarget}
+                        dfValue={dfValue}
+                        setdfValue={setdfValue}
+                        setPanelMode={setPanelMode}
+
+                        setBuyerTarget={setBuyerTarget}
+                    />
+                }
             />
         </Fragment>
     );

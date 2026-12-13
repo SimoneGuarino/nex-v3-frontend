@@ -12,6 +12,7 @@ import { applyCustomersPanelTourMockPayload } from "../tour-system-utils/applyTo
 type UseCustomersPanelControllerArgs = {
     open: boolean;
     customerCode: string | number;
+    requestBody?: AnyRecord | null;
     /**
      * Payload opzionale usato nel tour quotazioni:
      * - evita fetch reali backend durante il tour;
@@ -24,6 +25,7 @@ export function useCustomersPanelController({
     open,
     customerCode,
     tourMockPayload = null,
+    requestBody = null,
 }: UseCustomersPanelControllerArgs) {
     /** Contesto autenticazione utente usato dalle fetch del panel. */
     const [userContext] = useUserContext();
@@ -95,7 +97,7 @@ export function useCustomersPanelController({
             userContext,
             abortController,
             customerCode,
-            body: {},
+            body: requestBody ?? {},
             setData: (updater: any) => {
                 if (!isCurrentRequest()) return;
                 setPanelData(updater);
@@ -133,6 +135,7 @@ export function useCustomersPanelController({
         setSectionFetchState,
         userContext,
         tourMockPayload,
+        requestBody,
     ]);
 
     return {

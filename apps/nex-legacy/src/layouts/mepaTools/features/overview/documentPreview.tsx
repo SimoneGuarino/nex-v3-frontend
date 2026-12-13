@@ -1,6 +1,7 @@
 import React from "react";
 import { FiAlertTriangle, FiArchive, FiCheckCircle, FiCode, FiFile, FiFileText, FiGrid, FiImage, FiTrash2 } from "react-icons/fi";
 import type { MepaTenderDocument } from "../../types";
+import { isTenderCorpusWorkspaceDocument } from "../../utils/workspaceDocuments";
 import { formatDate, formatFileSize } from "../../utils/formatters";
 import { documentStatusBadgeClass } from "../../utils/status";
 
@@ -161,7 +162,7 @@ export function getTenderDocumentTimestamp(doc: MepaTenderDocument) {
  */
 export function getLatestActiveTenderDocuments(source: MepaTenderDocument[] = [], limit = 5): MepaTenderDocument[] {
     return [...source]
-        .filter((doc) => !["DELETED", "SUPERSEDED"].includes(String(doc.processingStatus ?? "").toUpperCase()))
+        .filter((doc) => isTenderCorpusWorkspaceDocument(doc) && !["DELETED", "SUPERSEDED"].includes(String(doc.processingStatus ?? "").toUpperCase()))
         .sort((a, b) => getTenderDocumentTimestamp(b) - getTenderDocumentTimestamp(a))
         .slice(0, limit);
 }
@@ -197,7 +198,7 @@ function DocumentFileIcon({ visual }: { visual: DocumentVisual }) {
  * narrow cards. This preserves filename readability on constrained layouts and
  * avoids the badge cluster stealing horizontal space from the primary content.
  */
-export const OverviewDocumentPreviewRow = React.memo(function OverviewDocumentPreviewRow({ doc, onDelete, loading }: { doc: MepaTenderDocument; onDelete?: (documentId: string) => void; loading?: string | null }) {
+export const OverviewDocumentPreviewRow = React.memo(function OverviewDocumentPreviewRow({ _key, doc, onDelete, loading }: { _key: string; doc: MepaTenderDocument; onDelete?: (documentId: string) => void; loading?: string | null }) {
     // All values below are derived once per row render to keep JSX readable and
     // prevent repeating defensive fallback logic in multiple markup locations.
     const status = String(doc.processingStatus ?? "UPLOADED").toUpperCase();
@@ -210,7 +211,7 @@ export const OverviewDocumentPreviewRow = React.memo(function OverviewDocumentPr
     const processingLabel = getProcessingLabel(status, processed);
 
     return (
-        <article className="group px-3 py-3 transition hover:bg-slate-50/80 dark:hover:bg-neutral-900/60">
+        <article key={_key} className="group px-3 py-3 transition hover:bg-slate-50/80 dark:hover:bg-neutral-900/60">
             <div className="flex min-w-0 items-start gap-3">
                 <DocumentFileIcon visual={visual} />
 

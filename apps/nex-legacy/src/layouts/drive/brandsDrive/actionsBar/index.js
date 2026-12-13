@@ -7,9 +7,11 @@ import LoadingButton from '@mui/lab/LoadingButton';
 // @internal components
 import MDTypography from 'components/MDTypography';
 import { icon_fileDownload, icon_close, icon_delete, icon_email } from 'config/icons';
+import { useMaterialUIController } from 'context/index';
 import { MainTheme } from 'assets/settingsTheme';
 import { useTour } from "tour/TourProvider";
-import { useNexTheme } from '@nex/theme-system';
+import { FDBox } from '@nex/fd-ui';
+import { FDIconButton } from '@nex/fd-ui';
 
 
 
@@ -17,8 +19,8 @@ export function ActionsBar({ selectedFile, loadStatus,
     DeleteFile, CheckAdminDev, openMailPanel,
     MakeEmptySelection, numFileSelected, downloadFile,
 }) {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
     const { isOpen, index: tourIndex } = useTour();
     const lockInteractions = (isOpen && CheckAdminDev && tourIndex === 9) || (isOpen && !CheckAdminDev && tourIndex === 6);
@@ -28,12 +30,7 @@ export function ActionsBar({ selectedFile, loadStatus,
         let elmToReturn;
         switch (type) {
             case 'IconButton':
-                elmToReturn = <IconButton sx={{ padding: 0 }}
-                    data-tooltip-id="actionBar-tooltip"
-                    data-tooltip-content={tooltip_content}
-                    onClick={func}>
-                    {icon}
-                </IconButton>
+                elmToReturn = <FDIconButton icon={icon} onClick={func} dataTooltipId="actionBar-tooltip" dataTooltipContent={tooltip_content} loading={status}/>
                 break;
             case 'LoadingButton':
                 elmToReturn = <LoadingButton sx={{ padding: 0, width: 25, height: 25, minWidth: 25, color: '#666b72' }}
@@ -49,10 +46,8 @@ export function ActionsBar({ selectedFile, loadStatus,
     }, [])
 
 
-    return <Fade in={selectedFile.length > 0}>
-        <Stack direction='row' data-tour="drive-selected-element" sx={selectedFile.length > 0 ? { display: 'flex' } : { display: 'none' }}
-            style={{ backgroundColor: `${darkMode ? palette.primary.main : palette.primary.light}`, padding: '2px 10px', borderRadius: 15 }}
-            alignItems='center' gap={3}>
+    return selectedFile.length > 0 &&
+        <FDBox variant="gradient-simple" border radius="md" pad="xs" data-tour="drive-selected-element" className='flex items-center gap-4'>
             {lockInteractions && (
                 <div
                     aria-hidden="true"
@@ -84,6 +79,6 @@ export function ActionsBar({ selectedFile, loadStatus,
             {CheckAdminDev && genIconButton('cancella i file', 'LoadingButton',
                 icon_delete({ width: 'inherit', height: 'inherit', color: `${darkMode ? palette.white.main : ''}` }),
                 DeleteFile, (loadStatus.delete || loadStatus.upload))}
-        </Stack>
-    </Fade>
+        </FDBox>
+
 }

@@ -9,8 +9,11 @@ import {
     QuotazioneDTOExtended,
 } from "layouts/quotazioni/types/closure";
 
-import { FDButton, FDSelect, FDInput, FDIconButton, FDBox } from "@nex/fd-ui";
-
+import { FDButton } from "@nex/fd-ui";
+import { FDSelect } from "@nex/fd-ui";
+import { FDInput } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
+import { FDBox } from "@nex/fd-ui";
 import { computeTourClosureWizardOrchestration } from "layouts/quotazioni/tour/runtime";
 import { useTour } from "tour/TourProvider";
 
@@ -22,6 +25,7 @@ const FiXCircleIcon = FiXCircle as React.FC<{ size?: number; className?: string 
 type ProductRow = {
     quotation_product_docId: string; // ID documento quotations_products (_id)
     label: string;
+    kind?: "PRODUCT" | "TEXT_REQUEST";
 };
 
 type Props = {
@@ -61,6 +65,7 @@ export const ClosureWizard: React.FC<Props> = ({
     const [step, setStep] = useState<number>(STEP_ESITO);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [blockedTextRequestIds, setBlockedTextRequestIds] = useState<string[]>([]);
 
     const [draft, setDraft] = useState<ClosureDraft>({
         lost_reason_code: qts?.final_outcome?.lost_reason_code,
@@ -79,6 +84,7 @@ export const ClosureWizard: React.FC<Props> = ({
 
         setError(null);
         setSaving(false);
+        setBlockedTextRequestIds([]);
 
         setDraft({
             lost_reason_code: qts?.final_outcome?.lost_reason_code,
@@ -116,6 +122,11 @@ export const ClosureWizard: React.FC<Props> = ({
         setDraft(result.nextDraft);
     }, [isOpen, activeStepSelector, draft, productRows]);
 
+    useEffect(() => {
+        if (!open) return;
+        setBlockedTextRequestIds([]);
+    }, [draft.finalOutcome, draft.okLinks, open]);
+
     /**
      * Titolo dinamico step Esito: se MEPA è VINTA(OK)/PERSA(KO), allora “Esito gara (MEPA)”, altrimenti “Esito finale
      */
@@ -126,7 +137,7 @@ export const ClosureWizard: React.FC<Props> = ({
      */
     const needsMapping = useMemo(() => {
         return draft.finalOutcome === "OK";
-    }, [isMepa, draft.finalOutcome]);
+    }, [draft.finalOutcome]);
 
     const isFinalNoteRequired = useMemo(() => {
         return !isMepa && draft.finalOutcome === "KO";
@@ -168,7 +179,7 @@ export const ClosureWizard: React.FC<Props> = ({
         // se la quotazione selezionata è OK e se nei prodotti della quotazione non è presente nemmeno 1 prodotto con esito quotazione positivo allora mostro 
         // un messaggio di warning che avvisa l'utente che non potrà associare OC/FB ai prodotti (perché non ci sono prodotti con esito positivo) e che quindi la chiusura avverrà senza associazione OC/FB DONE_PRODUCT_STATES
         if (draft.finalOutcome === "OK" && (!productRows || (productRows && Array.isArray(productRows) && productRows.length === 0))) {
-            return "Hai selezionato esito OK ma nessun prodotto quotato ha esito positivo. Seleziona KO per chiudere la quotazione senza associazione OC/FB.";
+            return "Hai selezionato esito OK ma nessuna riga della quotazione ha esito positivo. Seleziona KO per chiudere la quotazione senza associazione OC/FB.";
         };
 
         return null;
@@ -177,8 +188,8 @@ export const ClosureWizard: React.FC<Props> = ({
         isMepa,
         draft.finalOutcome,
         draft.lost_reason_code,
-        draft.finalOutcome,
         draft.finalNote,
+        productRows,
     ]);
 
     /**
@@ -187,7 +198,7 @@ export const ClosureWizard: React.FC<Props> = ({
     const validateMapping = useCallback((): string | null => {
         if (!needsMapping) return null;
         if (missingOkLinks.length > 0) {
-            return "Per chiudere con esito positivo devi associare almeno OC o FB per ogni prodotto.";
+            return "Per chiudere con esito positivo devi associare almeno OC o FB per ogni riga positiva.";
         }
         return null;
     }, [needsMapping, missingOkLinks.length]);
@@ -209,7 +220,11 @@ export const ClosureWizard: React.FC<Props> = ({
             await onConfirm(draft);
             onClose();
         } catch (e: any) {
-            setError(String(e?.message ?? "Errore durante il salvataggio della chiusura."));
+            const backendMessage = String(e?.message ?? "Errore durante il salvataggio della chiusura.");
+            setError(backendMessage);
+            if (e?.code === "TEXT_REQUEST_NOT_RESOLVED" && Array.isArray(e?.textRequestIds)) {
+                setBlockedTextRequestIds(e.textRequestIds);
+            }
         } finally {
             setSaving(false);
         }
@@ -549,12 +564,18 @@ export const ClosureWizard: React.FC<Props> = ({
                                             </div>
 
                                             <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
-                                                Per procedere devi associare almeno un valore tra OC o FB per ogni prodotto quotato.
+                                                Per procedere devi associare almeno un valore tra OC o FB per ogni riga positiva della quotazione.
                                             </p>
 
                                             {missingOkLinks.length > 0 && (
                                                 <div className="mt-2 text-xs text-rose-700 dark:text-rose-200">
                                                     Mancano OC/FB per: {missingOkLinks.join(", ")}
+                                                </div>
+                                            )}
+
+                                            {blockedTextRequestIds.length > 0 && (
+                                                <div className="mt-2 text-xs text-rose-700 dark:text-rose-200">
+                                                    Alcune richieste descrittive non sono ancora risolte: assegna OC/FB solo dopo averle completate con almeno una controproposta accettata.
                                                 </div>
                                             )}
 
@@ -576,6 +597,7 @@ export const ClosureWizard: React.FC<Props> = ({
                                                     disabled={lockInteractions}
                                                     rows={productRows}
                                                     value={draft.okLinks}
+                                                    highlightedRowIds={blockedTextRequestIds}
                                                     onChange={(next) => setDraft((d) => ({ ...d, okLinks: next }))}
                                                 />
                                             </div>

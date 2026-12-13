@@ -1,7 +1,14 @@
+/**
+ * Adapter FE per la creazione di una Quotazione.
+ *
+ * Responsabilità del client: validare/normalizzare il form e inviare l'eventuale `delegationId` selezionato.
+ * Responsabilità del server: derivare actor, proprietario effettivo e autorizzazione. Per questo `agenteId`
+ * proveniente dal browser non deve mai essere trattato come fonte di verità per una creazione delegata.
+ */
+
 import { FetchData } from "examples/Fetch";
 import { filterTypeOptions } from "layouts/quotazioni/types/quotations";
 import type { MutableRefObject } from "react";
-import { CAPS, type Cap } from "authz/caps";
 import type { UserState } from "types/UserContext";
 import { OnCreateRequestType } from "../../pages";
 
@@ -20,35 +27,34 @@ export interface CreateQuotationDataProps {
     HandleComplete: (payload: { _id: string; msg: string; titolo?: string; prog_num?: number }) => void; // il BE può restituire anche 'titolo'
     HandleError: (errorMessage: string) => void;
     ChangeLoadStatus?: (args: { from: string; bool: boolean }) => void;
-    /**
-     * Capability resolver provided by useAuthz().
-     * Keep this fetch helper hook-free and let the caller inject the current AuthZ runtime.
-     */
-    hasCap: (cap: Cap | string) => boolean;
 };
 
 
 // ——————————————————————————————————————————————————————————
 // HELPERS
 // ——————————————————————————————————————————————————————————
-const canCreateQuotation = (hasCap: CreateQuotationDataProps["hasCap"]): boolean => {
-    /**
-     * Creation is a commercial/agent action.
-     * Admin mode is intentionally accepted for operational back-office creation flows.
-     * Buyer mode alone must not pass this client-side guard.
-     */
-    return (
-        hasCap(CAPS.QUOTAZIONI_AGENT_MODE) ||
-        hasCap(CAPS.QUOTAZIONI_ADMIN_MODE)
-    );
-};
+const norm = (s?: string) =>
+    String(s ?? "")
+        .normalize("NFD")
+        // @ts-ignore unicode property escapes
+        .replace(/\p{Diacritic}/gu, "")
+        .trim()
+        .toLowerCase();
 
-// usa SOLO l'id utente (stringa)
-const getAgenteId = (user?: UserState | null, override?: string) => {
-    if (override && override.trim()) return override.trim();
+const AGENT_ROLE_NAMES = new Set(["commerciale", "agente", "agent"].map(norm));
+
+const isAgent = (user?: UserState | null): boolean => {
     const details: any = user?.details ?? {};
-    const id = details?._id ?? details?.id;
-    return typeof id === "string" && id.trim() ? id.trim() : undefined;
+    if (AGENT_ROLE_NAMES.has(norm(details?.ruolo))) return true;
+
+    const mr = details?.multiRuolo;
+    if (Array.isArray(mr)) {
+        for (const entry of mr) {
+            if (typeof entry === "string" && AGENT_ROLE_NAMES.has(norm(entry))) return true;
+            if (entry && typeof entry === "object" && AGENT_ROLE_NAMES.has(norm(entry.ruolo))) return true;
+        }
+    }
+    return false;
 };
 
 const isValidTipologia = (t: unknown): t is Tipologia =>
@@ -79,6 +85,11 @@ const extractClienteCode = (customer: any): string | null => {
 // ——————————————————————————————————————————————————————————
 // MAIN FUNCTION
 // ——————————————————————————————————————————————————————————
+/**
+ * Esegue la creazione dopo la validazione del form e costruisce un payload minimale.
+ * In caso di sostituzione invia solo il `delegationId` come riferimento verificabile: il server recupera titolare,
+ * codici e validità direttamente dalla collection delle deleghe.
+ */
 export async function createQuotationData({
     abortController,
     user,
@@ -86,7 +97,6 @@ export async function createQuotationData({
     HandleComplete,
     HandleError,
     ChangeLoadStatus,
-    hasCap,
 }: CreateQuotationDataProps): Promise<void> {
     const FROM = "createQuotationData";
     try {
@@ -102,10 +112,9 @@ export async function createQuotationData({
             extra: payload.extraForm
         };
 
-        // Capability guard: role/multiRuolo are deprecated.
-        // The backend still remains the source of truth; this prevents invalid UI submissions early.
-        if (!canCreateQuotation(hasCap)) {
-            HandleError("permesso negato: l’utente non ha la capability per creare quotazioni.");
+        // controllo ruolo
+        if (!isAgent(user)) {
+            HandleError("permesso negato: l’utente non ha il ruolo agente (Commerciale).");
             return;
         };
 
@@ -141,6 +150,11 @@ export async function createQuotationData({
         if (clienteCode) {
             body.cliente = clienteCode;
         };
+
+        const delegationId = safeTrim((payload as any).delegationId);
+        if (delegationId) {
+            body.delegationId = delegationId;
+        }
 
         //controllo e sanificazione se è presente le note
         const noteTrim = safeTrim((payload as any).note);
@@ -183,9 +197,8 @@ export async function createQuotationData({
         const base = import.meta.env.VITE_API_ORDER ?? "";
         const url = new URL(`${base}quotations/create`);
 
-        // body: titolo + tipologia + SOLO id agente (stringa)
-        const agenteId = getAgenteId(user);
-        if (agenteId) body.agenteId = agenteId;
+        // L'owner business viene risolto esclusivamente dal backend.
+        // Il client non invia piu agenteId, evitando attribution manipolabile.
 
         // POST
         const res = await FetchData<{ _id: string; msg: string; titolo?: string; prog_num?: number }>(

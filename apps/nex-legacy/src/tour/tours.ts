@@ -1,12 +1,14 @@
 ﻿// src/routes/tours.ts
 
 import { Step } from "./types";
+import { CAPS } from "authz/caps";
+import { buildSinistriCofaceTourSteps } from "layouts/sinistriCoface/tour/steps";
 import { buildCustomerPanelTourSteps } from "components/UI/panels/customersPanel/tour-system-utils/tours";
 
 // Definisci una chiave per ogni "sezione" o gruppo di step
 export type TourKey = "dashboard" | "comparator" | "documents" | "gestioneRichiesteFido" | "fido" |
     "situazioneFidi" | "payments" | "sbloccoOrdini" | "sellout" | "drive" | "promozioni" |
-    "pesiEvolumi" | "fornitori" | "rubrica" | "procedure" | "fatturati" | "clienti" | "listiniPromo" | "quotazioni";
+    "pesiEvolumi" | "fornitori" | "rubrica" | "procedure" | "fatturati" | "clienti" | "listiniPromo" | "quotazioni" | "shipmentCosts" | "queriesAS400" | "sinistri";
 
 export type Role =
     | "Dev" | "Admin" | "Buyer" | "Commerciale" | "Amministrativo" | "Logistica" | "Marketing" | "Tester";
@@ -3343,15 +3345,712 @@ export const TOUR_STEPS: Record<TourKey, Step[]> = {
             description: "Se vuoi davvero ripartire dalla prima schermata del tour, clicca qui su “Avvia”.",
             side: "bottom",
         },
-    ]
+    ],
+    shipmentCosts: [
+        {
+            //0
+            selector: '[data-tour="shipment-welcome"]',
+            title: "Costi di Spedizione",
+            description: `
+                Benvenuto in Costi di Spedizione. Da questa pagina potrai analizzare i costi relativi alle spedizioni, con dati analitici e statistici.
+                Per calcolare i costi reali effettivi vengono eseguiti automaticamente dei confronti tra dai presenti nel nostro database con dati di report
+                inviati mensilmente dai vari corrieri.
+                `,
+            side: "center",
+        },
+        {
+            //1
+            selector: '[data-tour="shipment-topbar"]',
+            title: "Topbar",
+            description: `
+                Questa è la Topbar, da quì avrai rapido accesso a funzionalità di ricerca e export.
+                `,
+            side: "bottom",
+        },
+        {
+            //2
+            selector: '[data-tour="shipment-topbar-filters"]',
+            title: "Filtri",
+            description: `Cliccando sul pulsante aprirai il menù dei filtri da dove potrai affinare la tua ricerca.`,
+            side: "bottom",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-topbar-filters"]',
+            blockNextUntilAdvance: true,
+        },
+        {
+            //3
+            selector: '[data-tour="shipment-filters-fb"]',
+            title: "Numero FB",
+            description: `
+                Da qui puoi cercare direttamente un ordine FB inserendo direttamente il numero dell'ordine in questione.
+                `,
+            side: "left",
+        },
+        {
+            //4
+            selector: '[data-tour="shipment-filters-corriere"]',
+            title: "Corriere",
+            description: `
+                Da qui puoi selezionare uno tra i corrieri utilizzati dall'azienda.
+                `,
+            side: "left",
+        },
+        {
+            //5
+            selector: '[data-tour="shipment-filters-periodo"]',
+            title: "Periodo",
+            description: `
+                Da qui puoi cercare un periodo temporale specifico.
+                `,
+            side: "left",
+            hint: "Tieni a mente che questa pagina è stata introdotta a maggio 2026, dunque non troverai risultati precedenti.",
+        },
+        {
+            //6
+            selector: '[data-tour="shipment-filters-pulsanti"]',
+            title: "Applica",
+            description: `
+                Una volta impostati i filtri di ricerca premi "Applica Filtri" oppure "Reset" se vuoi riniziare.
+                `,
+            side: "left",
+        },
+        {
+            //7
+            selector: '[data-tour="shipment-topbar-export"]',
+            title: "Export",
+            description: `
+            Tramite il pulsante “Download” puoi esportare i dati degli ordini riconciliati (Matched), degli ordini non riconciliati (Unmatched) — distinti tra righe corriere senza ordine AS400 e ordini AS400 senza riga corriere — e della lista agenti.                `,
+            side: "bottom",
+        },
+        {
+            //8
+            selector: '[data-tour="shipment-phase-one-summary"]',
+            title: "Stato riconciliazione ordini AS400",
+            description: `
+                In questa sezione puoi consultare lo stato di riconciliazione e le statistiche degli ordini AS400, con il dettaglio degli ordini riconciliati, ancora aperti e della copertura dei corrieri nel periodo selezionato.
+                `,
+            side: "bottom",
+        },
+        {
+            //9
+            selector: '[data-tour="shipment-reportCorrieri"]',
+            title: "Report Corrieri",
+            description: `
+                Qui puoi analizzare i costi in base ai corrieri.
+                Nella parte di sinistra puoi vedere quanto è stato speso per ciascun corriere. Nella parte centrale puoi vedere
+                l'incidenza sul totale degli ordini, il costo medio e il numero totale di ordini. Nella parte di destra abbiamo i dati
+                sommativi dei 3 corrieri e degli altri fornitori per il periodo selezionato.
+                `,
+            hint: "Cliccando sul tasto 'Come leggere le statistiche' puoi avere un aiuto su come leggere i dati anche fuori dal tour.",
+            side: "bottom",
+        },
+        {
+            //10
+            selector: '[data-tour="shipment-reportCorrieri-select"]',
+            title: "Report Corrieri",
+            description: `
+                Da qui puoi selezionare il corriere da mettere in evidenza per la visualizzazione dei dati.
+                `,
+            side: "bottom",
+        },
+        {
+            //11
+            selector: '[data-tour="shipment-reportAgente"]',
+            title: "Report Agente",
+            description: `
+            Qui trovi una sintesi dei principali indicatori economici legati al trasporto: il costo stimato, calcolato sugli ordini riconciliati, il fatturato addebitato ai clienti, il costo effettivamente fatturato dai corrieri e la differenza tra ricavi e costi, che evidenzia il margine o l’eventuale perdita.
+                `,
+            side: "bottom",
+        },
+        {
+            //12
+            selector: '[data-tour="shipment-reportAgente-select"]',
+            title: "Report Agente",
+            description: `
+                Da qui puoi selezionare il corriere da mettere in evidenza per la visualizzazione dei dati.
+                `,
+            side: "bottom",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-reportAgente-select"]',
+            blockNextUntilAdvance: true,
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //13
+            selector: '[data-tour="shipment-reportAgente-dialog"]',
+            title: "Report Agente",
+            description: `
+                Questa sezione è visibile solo ad alcuni utenti autorizzati. Qui puoi trovare un report nel dettaglio per ogni agente.
+                `,
+            side: "bottom",
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //14
+            selector: '[data-tour="shipment-reportAgente-overview"]',
+            title: "Report Agente",
+            description: `
+                Qui, nella parte alta, trovi i stessi dati comulativi che puoi trovare anche nell'anteprima che hai visto prima.
+                `,
+            side: "bottom",
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //15
+            selector: '[data-tour="shipment-reportAgente-lista"]',
+            title: "Report Agente",
+            description: `
+                Qui, nella parte bassa, trovi il dettaglio per ogni agente con possibilità di cercare un agente specifico o di ordinare secondo uno dei valori.
+                `,
+            side: "top",
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //16
+            selector: '[data-tour="shipment-reportAgente-close"]',
+            title: "Report Agente",
+            description: `
+                Chiudi la lista per continuare con il Tour.
+                `,
+            side: "bottom",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-reportAgente-close"]',
+            blockNextUntilAdvance: true,
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //17
+            selector: '[data-tour="shipment-reportClienti"]',
+            title: "Report Clienti",
+            description: `
+                In questo pannello puoi trovare l'analisi dei costi di spedizione suddivisa per clienti.
+                `,
+            side: "top",
+        },
+        {
+            //18
+            selector: '[data-tour="shipment-reportClienti-select"]',
+            title: "Report Clienti",
+            description: `
+                Da questo menù a tendina puoi selezionare il numero di clienti da mostrare, fino ad un massimo di 20.
+                `,
+            side: "bottom",
+        },
+        {
+            //19
+            selector: '[data-tour="shipment-reportClienti-overview"]',
+            title: "Report Clienti",
+            description: `
+                In questa parte del pannello statistico puoi trovare i dati comulativi di tutti i clienti mostrati.
+                `,
+            side: "bottom",
+        },
+        {
+            //20
+            selector: '[data-tour="shipment-reportClienti-chart"]',
+            title: "Report Clienti",
+            description: `
+                Qui nella parte centrale del pannello puoi trovare il dettaglio effettivo dei clienti.
+                `,
+            side: "top",
+            hint: "Prova a passare con il mouse sopra ad una o più delle barre.",
+        },
+        {
+            //21
+            selector: '[data-tour="shipment-reportClienti-hide"]',
+            title: "Nascondi grafici",
+            description: `
+                Con questo pulsante puoi ridurre i pannelli statistici per averne una versione ridotta.
+                `,
+            side: "bottom",
+        },
+        {
+            //22
+            selector: '[data-tour="shipment-table"]',
+            title: "Tabella",
+            description: `
+            In questa tabella trovi tutti gli ordini riconciliati, sia automaticamente tramite il confronto con i report dei corrieri, sia manualmente mediante l’associazione di una riga fornitore o la compilazione dei valori monetari. Per ogni ordine puoi consultare i dati della spedizione, i costi e l’origine della riconciliazione.                `,
+            side: "top",
+        },
+        {
+            //23
+            selector: '[data-tour="shipment-table-options"]',
+            title: "Opzioni tabella",
+            description: `
+                Cliccando qui puoi aprire le opzioni della tabella.
+                `,
+            side: "bottom",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-table-options"]',
+            blockNextUntilAdvance: true,
+        },
+        {
+            //24
+            selector: '[data-tour="shipment-table-options-details"]',
+            title: "Apri i dettagli",
+            side: "bottom",
+            description: "Cliccando su questa voce potrai aprire i dettagli dell'ordine selezionato.",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-table-options"]',
+            blockNextUntilAdvance: true,
+        },
+        {
+            //25
+            selector: '[data-tour="shipment-orderdetails"]',
+            title: "Dettagli Ordine",
+            side: "right",
+            description: "In questa scheda sono disponibili i dettagli completi di un ordine",
+        },
+        {
+            //26
+            selector: '[data-tour="shipment-orderDetails-internal"]',
+            title: "Dettagli Interni",
+            side: "top",
+            description:
+                "In questa prima sezione sono disponibili i dettagli dell'ordine con i dati recuperati direttamente da AS400.",
+        },
+        {
+            //27
+            selector: '[data-tour="shipment-orderDetails-reportBtn"]',
+            title: "Vai ai dettagli del report",
+            side: "bottom",
+            description: "Clicca per passare ai dettagli del report",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-orderDetails-reportBtn"]',
+            blockNextUntilAdvance: true,
+        },
+        {
+            //28
+            selector: '[data-tour="shipment-orderDetails-report"]',
+            title: "Dettagli Report",
+            side: "top",
+            description:
+                "In questa seconda sezione sono disponibili i dettagli dell'ordine sulla base del report inviato dal corriere in questione.",
+            hint: "Le informazioni possono variare leggermente da corriere a corriere.",
+        },
+        {
+            //29
+            selector: '[data-tour="shipment-orderDetails-customerBtn"]',
+            title: "Vai ai dettagli del cliente",
+            side: "bottom",
+            description: "Clicca per passare ai dettagli del cliente",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-orderDetails-customerBtn"]',
+            blockNextUntilAdvance: true,
+        },
+        {
+            //30
+            selector: '[data-tour="shipment-orderDetails-customer"]',
+            title: "Dettagli Cliente",
+            side: "top",
+            description:
+                "In quest'ultima sezione sono disponibili in via riassuntiva i dettagli del cliente a cui era destinata la spedizione.",
+        },
+        {
+            //31
+            selector: '[data-tour="shipment-orderDetails-customer-schedaCliente"]',
+            title: "Scheda Cliente",
+            side: "top",
+            description:
+                "Anche qui, come in altre pagine di NEX, hai accesso alla scheda cliente. Nella Scheda Cliente sono disponibili tutti i dettagli di un cliente relativi a Fido, Anagrafica e tanto altro.",
+        },
+        {
+            //32
+            selector: '[data-tour="shipment-orderDetails-close"]',
+            title: "Chiudi i dettagli dell'ordine",
+            side: "bottom",
+            description: "Clicca per chiudere la scheda cliente e proseguire con il tour.",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-orderDetails-customerBtn"]',
+            blockNextUntilAdvance: true,
+        },
+        {
+            //33
+            selector: '[data-tour="shipment-topbar-switch"]',
+            title: "Cambia Tab",
+            side: "bottom",
+            description:
+                "Cliccando lo switch nella topbar sarà possibile passare dalla modalità 'Matched', vista fino ad ora, alla modalità 'Unmatched'.",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-topbar-switch"]',
+            blockNextUntilAdvance: true,
+        },
+        {
+            //34
+            selector: '[data-tour="shipment-unmatched"]',
+            title: "Ordini Unmatched",
+            side: "center",
+            description: `Adesso che abbiamo cambiato tab stiamo visualizzando gli ordini "Unamtched", ossia tutti quegli ordini che non hanno trovato corrispondenza tra fonte interna (AS400) e il report inviato dal corriere. Spesso la mancata associazione è dovuta solo al fatto che il singolo ordine non è ancora stato inserito nel dettaglio della fattura emessa dal corriere e, probabilmente, troverà un match nei mesi successivi.`,
+        },
+        {
+            //35
+            selector: '[data-tour="shipment-unmatched-orphan"]',
+            title: "Righe corriere senza ordine AS400",
+            side: "center",
+            description: `Le Righe corriere o "Orphnan Rows" rappresentano tutti quegli ordini presenti nel report inviato dal corriere che non hanno trovato corrispondenza su AS400.`,
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //36
+            selector: '[data-tour="shipment-unmatched-internal"]',
+            title: "Ordini AS400 senza riga corriere",
+            side: "center",
+            description: `Gli “Ordini AS400 senza riga corriere” rappresentano gli ordini presenti in AS400 per cui non è stata trovata una corrispondenza nei report inviati dai corrieri. La motivazione “Nessun match nel file corriere” indica che il corriere è integrato, ma non è stata individuata una riga compatibile; “Corriere non configurato” indica invece che il confronto non è stato eseguito perché il corriere non dispone ancora di un’integrazione con il sistema.`,
+        },
+        {
+            //37
+            selector: '[data-tour="shipment-orphan-options"]',
+            title: "Opzioni",
+            side: "bottom",
+            description:
+                "Cliccando le opzioni per un ordine unmatched avrai la possibilità di associarlo manualmente.",
+            hint: "Questa opzione è disponibile solo per gli utenti autorizzati.",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-orphan-options"]',
+            blockNextUntilAdvance: true,
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //38
+            selector: '[data-tour="shipment-orphan-options-link"]',
+            title: "Associazione Manuale",
+            side: "bottom",
+            description: `Clicca sul pulsante "Associa" per aprire il menù di associazione.`,
+            hint: "Questa opzione è disponibile solo per gli utenti autorizzati.",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-orphan-options-link"]',
+            blockNextUntilAdvance: true,
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //39
+            selector: '[data-tour="shipment-association"]',
+            title: "Associazione Manuale",
+            side: "left",
+            description: `Da questo pannello sarà possibile associare manualmente un unmatched di tipologia "Righe Fornitore" con uno di tipologia "Righe Interne.`,
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //40
+            selector: '[data-tour="shipment-association-steps"]',
+            title: "Steps Associazione",
+            side: "bottom",
+            description: `In questa sezione puoi monitorare passo passo i steps da seguire per una corretta associazione di 2 ordini.`,
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //41
+            selector: '[data-tour="shipment-association-steps-completed"]',
+            title: "Step Completo",
+            side: "bottom",
+            description: `Quando avrai completato una delle fasi dell'associazione (step), questa si colorerà di verde.`,
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //42
+            selector: '[data-tour="shipment-association-details"]',
+            title: "Dettaglio Ordine",
+            side: "top",
+            description: `In questa parte trovi i dettagli dell'ordine in base alla fonte di provenienza (AS 400 o Report Fornitore), consulta attentamente i dati prima di eseguire un'associazione.`,
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //43
+            selector: '[data-tour="shipment-association-candidate"]',
+            title: "Sezione Cadidati",
+            side: "top",
+            description: `In questa parte invece trovi la ricerca del candidato ideale al match. In alto hai la possibilità di filtrare per i stessi parametri visti prima nel menù dei filtri.`,
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //44
+            selector: '[data-tour="shipment-association-candidate-list"]',
+            title: "Lista Candidati",
+            side: "left",
+            description: `Nella parte sinistra è presente la lista dei candidati eventualmente già filtrata.`,
+            hint: "In base al tipo di unmatched scelto in origine, verranno mostrati solo elementi della tipologia opposta.",
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //45
+            selector: '[data-tour="shipment-association-candidate-pickCandidate"]',
+            title: "Seleziona un candidato dalla lista",
+            side: "bottom",
+            description: `Clicca sull'elemento evidenziato per selezionarlo.`,
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-association-candidate-details"]',
+            blockNextUntilAdvance: true,
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //46
+            selector: '[data-tour="shipment-association-candidate-details"]',
+            title: "Dettagli Candidato",
+            side: "left",
+            description: `Nella parte di destra soni disponibili i dettagli del candidato selezionato.`,
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //47
+            selector: '[data-tour="shipment-association-preview"]',
+            title: "Anteprima associazione",
+            side: "bottom",
+            description: `Clicca sul pulsante "Apri anteprima" per visualizzare come sarebbe l'ordine una volta associato.`,
+            hint: "La visualizzazione dell'anteprima è OBBLIGATORIA per poter associare due ordini.",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-association-preview"]',
+            blockNextUntilAdvance: true,
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //48
+            selector: '[data-tour="shipment-association-preview-details"]',
+            title: "Anteprima associazione",
+            side: "left",
+            description: `Qui trovi l'anteprima della scheda di dettaglio ordine (la stessa che abbiamo visto prima) con i dati dei 2 ordini selezionati.`,
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //49
+            selector: '[data-tour="shipment-association-confirm"]',
+            title: "Conferma Associazione",
+            side: "top",
+            description: `Una volta verificati i dati sarà possibile procedere all'associazione.`,
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //50
+            selector: '[data-tour="shipment-association-abort"]',
+            title: "Chiudi Pannello",
+            side: "top",
+            description: `Cliccando invece il pulsante "Annulla" chiuderai il pannello dell'associazione manuale.`,
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-association-abort"]',
+            blockNextUntilAdvance: true,
+            enterDelayMs: 400,
+            requiredCap: CAPS.SHIPMENT_ADVANCED_AGENT_RESUME,
+        },
+        {
+            //51
+            selector: '[data-tour="shipment-internal-options"]',
+            title: "Opzioni ordine AS400",
+            side: "bottom",
+            description:
+                "Clicca sulle opzioni di un ordine AS400 senza riga corriere per vedere le operazioni disponibili.",
+            hint: "La compilazione dei valori monetari è disponibile solo per gli utenti autorizzati.",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-internal-options-link"]',
+            blockNextUntilAdvance: true,
+            requiredCap: CAPS.SHIPMENT_MANUAL_MONETARY_COMPLETE,
+        },
+        {
+            //52
+            selector: '[data-tour="shipment-internal-options-link"]',
+            title: "Associa o compila valori",
+            side: "bottom",
+            description:
+                "Apri il pannello di riconciliazione manuale per scegliere come completare l'ordine.",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-monetary-mode"]',
+            blockNextUntilAdvance: true,
+            requiredCap: CAPS.SHIPMENT_MANUAL_MONETARY_COMPLETE,
+        },
+        {
+            //53
+            selector: '[data-tour="shipment-monetary-mode"]',
+            title: "Compila valori monetari",
+            side: "bottom",
+            description:
+                "Seleziona questa modalità per inserire il costo REAL e una motivazione, mantenendo NOLO e TTRAS in sola lettura.",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="shipment-monetary-form"]',
+            blockNextUntilAdvance: true,
+            enterDelayMs: 400,
+            requiredCap: CAPS.SHIPMENT_MANUAL_MONETARY_COMPLETE,
+        },
+        {
+            //54
+            selector: '[data-tour="shipment-monetary-form"]',
+            title: "Compilazione valori monetari",
+            side: "left",
+            description:
+                "Da questo form puoi controllare i dati dell'ordine, inserire REAL, modificare o inserire il TTRAS e indicare la motivazione che verrà registrata nell'audit della riconciliazione (il valore REAL è obbligatorio). Una volta compilati i campi sarà necessario cliccare su Conferma compilazione per completare la procedura, se invece si vuole annullare l'operazione basterà cliccare sul tasto Annulla.",
+            hint: "Durante il tour il form è bloccato per evitare modifiche accidentali ai dati reali.",
+            enterDelayMs: 400,
+            important:
+                "Quando verranno confermati i valori di compilazione l'ordine passerà dalla tabella Unmatched alla tabella Matched ma sarà possibile modificarli in seguito, in caso di necessità, dalla tabella matched.",
+            requiredCap: CAPS.SHIPMENT_MANUAL_MONETARY_COMPLETE,
+        },
+        {
+            //55
+            selector: '[data-tour="global-tour-entry"]',
+            title: "Apri il menu utente",
+            description:
+                "Clicca qui sul tuo avatar per aprire il menu. Nel menu troverai anche il comando per avviare il tour.",
+            side: "bottom",
+            advanceOn: { selector: '[data-tour="global-tour-entry"]', event: "click" },
+            blockNextUntilAdvance: true,
+        },
+        {
+            //56
+            selector: ".tour-menu-start",
+            title: "Avvia o ricomincia il tour",
+            description:
+                "Da questa voce puoi far partire (o rifare) il tour guidato di questa pagina in qualsiasi momento.",
+            side: "left",
+            advanceOn: { selector: ".tour-menu-start", event: "click" },
+            blockNextUntilAdvance: true,
+        },
+        {
+            //57
+            selector: '[data-tour="tour-modal-start"]',
+            title: "Conferma e ricomincia il tour",
+            description:
+                "Se vuoi davvero ripartire dalla prima schermata del tour, clicca qui su “Avvia”.",
+            side: "bottom",
+        },
+    ],
+
+    queriesAS400: [
+        {
+            //0
+            selector: '[data-tour="queriesAS400-welcome"]',
+            title: "Queries AS400",
+            description:
+                "Benvenuto nella pagina di Queries AS400. Qui avrai la possibilità di eseguire operazioni di vario tipo che spesso e volentieri saranno realizzate dal nostro Data Manager su misura per te.",
+            side: "center",
+        },
+        {
+            //1
+            selector: '[data-tour="queriesAS400-topbar-search"]',
+            title: "Ricerca",
+            description:
+                "Qui nella TopBar puoi trovare una barra di ricerca per incontrare più velocemente una query specifica.",
+            side: "bottom",
+        },
+        {
+            //2
+            selector: '[data-tour="queriesAS400-topbar-reset"]',
+            title: "Cancella",
+            description:
+                "Con il pulsante reset puoi cancellare velocemente ciò che hai scritto nella barra di ricerca, facendo così riapparire tutti i risultati nella lista.",
+            side: "bottom",
+        },
+        {
+            //3
+            selector: '[data-tour="queriesAS400-savedList"]',
+            title: "Lista Queries",
+            description:
+                "Qui puoi trovare la lista di tutte le queries che sono state create e che sono visibili per il tuo ruolo.",
+            side: "top",
+        },
+        {
+            //4
+            selector: '[data-tour="queriesAS400-query"]',
+            title: "Query",
+            description:
+                "Una query è un'azione che viene eseguita direttamente sul DB. In questo pannello ci sono solo queries per visualizzare dati, per ciascuna hai a disposizione un titolo, i ruoli per cui è disponibile e eventualmente una descrizione.",
+            hint: `Il titolo è quello che devi usare per cercare una query nella barra di ricerca. Se non ricordi il titolo, prova ad usare delle parole chiave di riferimento (Es: "Cliente", "Prodotti")`,
+            side: "bottom",
+        },
+        {
+            //5
+            selector: '[data-tour="queriesAS400-query-play"]',
+            title: "Esegui la query",
+            description: `Cliccando il tasto "play" verrà eseguita la query. In alcuni casi sarà necessario inserire anche dei parametri.`,
+            side: "bottom",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="queriesAS400-execDialog"]',
+            blockNextUntilAdvance: true,
+        },
+        {
+            //6
+            selector: '[data-tour="queriesAS400-execDialog"]',
+            title: "Inserisci il valore",
+            description:
+                "Quando ti si aprirà questo popup in seguito al click del pulsante play sarà sempre per inserire uno o più valori obbligatori e/o facoltativi.",
+            hint: "I possibili valori saranno di tipo testuale, numerico, date o opzioni multiple.",
+            side: "left",
+            enterWaitFor: '[data-tour="queriesAS400-execDialog"]',
+        },
+        {
+            //7
+            selector: '[data-tour="queriesAS400-execDialog-execBtn"]',
+            title: "Clicca per eseguire",
+            side: "top",
+            enterWaitFor: '[data-tour="queriesAS400-execDialog-execBtn"]',
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="queriesAS400-execDialog-execBtn"]',
+            blockNextUntilAdvance: true,
+        },
+        {
+            //8
+            selector: '[data-tour="queriesAS400-savedList-reduceBtn"]',
+            title: "Riduci la lista",
+            description: `Prima di procedere, nel caso di schermi più piccoli, può far comodo ridurre la lista per avere visione completa sulla tabella che stiamo per vedere.`,
+            side: "bottom",
+            advanceOn: { event: "click" },
+            afterAdvanceWaitFor: '[data-tour="queriesAS400-resultsList"]',
+            blockNextUntilAdvance: true,
+        },
+        {
+            //9
+            selector: '[data-tour="queriesAS400-resultsList"]',
+            title: "Ristultati",
+            description:
+                "Il risultato della query verrà mostrato in questa tabella, potrebbero essere più righe, non esiste un limite se non ciò che il Data Manager ha scritto nella query stessa.",
+            hint: "Ciò che stai vedendo in tabella è solo un esempio, non sono dati reali.",
+            enterDelayMs: 200,
+            side: "top",
+        },
+        {
+            //10
+            selector: '[data-tour="queriesAS400-resultsList-downloadBtn"]',
+            title: "Scarica il report",
+            description:
+                "Se può esserti utile, cliccando questo pulsante verrà scaricato il report in CSV",
+            side: "bottom",
+        },
+        {
+            //11
+            selector: '[data-tour="global-tour-entry"]',
+            title: "Apri il menu utente",
+            description:
+                "Clicca qui sul tuo avatar per aprire il menu. Nel menu troverai anche il comando per avviare il tour.",
+            side: "bottom",
+            advanceOn: { selector: '[data-tour="global-tour-entry"]', event: "click" },
+            blockNextUntilAdvance: true,
+        },
+        {
+            //12
+            selector: ".tour-menu-start",
+            title: "Avvia o ricomincia il tour",
+            description:
+                "Da questa voce puoi far partire (o rifare) il tour guidato di questa pagina in qualsiasi momento.",
+            side: "left",
+            advanceOn: { selector: ".tour-menu-start", event: "click" },
+            blockNextUntilAdvance: true,
+        },
+        {
+            //13
+            selector: '[data-tour="tour-modal-start"]',
+            title: "Conferma e ricomincia il tour",
+            description:
+                "Se vuoi davvero ripartire dalla prima schermata del tour, clicca qui su “Avvia”.",
+            side: "bottom",
+        },
+    ],
+
+    sinistri: buildSinistriCofaceTourSteps({ canCreate: false, canUpdate: false, canDelete: false }),
 };
 
 // Helper per ottenere gli step da una o più chiavi
-export function getStepsFor(keys: TourKey[] | TourKey, role: Role) {
+export function getStepsFor(keys: TourKey[] | TourKey, role: Role, hasCap?: (cap: string) => boolean) {
     const list = Array.isArray(keys) ? keys : [keys];
     const steps = list.flatMap((k) => TOUR_STEPS[k] ?? []);
     return steps
         .filter((s) => !s.roles || s.roles.includes(role))
+        .filter((s) => !s.requiredCap || hasCap?.(s.requiredCap) === true)
         .filter((s) => (s.when ? s.when({ role }) : true))
         .map((s): Step => {
             const override = s.perRoleText?.[role];

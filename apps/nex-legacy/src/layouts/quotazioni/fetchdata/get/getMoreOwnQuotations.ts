@@ -20,6 +20,7 @@ export function GetMoreOwnQuotations({
     const base = import.meta.env.VITE_API_ORDER ?? "";
     const url = new URL(`${base}quotations/get/own`);
 
+    setIfDefined(url.searchParams, "scopeMode", filters?.scopeMode);
     setIfDefined(url.searchParams, "stato", filters?.stato);
     setIfDefined(url.searchParams, "tipologia", filters?.tipologia);
     setIfDefined(url.searchParams, "limit", filters?.limit);

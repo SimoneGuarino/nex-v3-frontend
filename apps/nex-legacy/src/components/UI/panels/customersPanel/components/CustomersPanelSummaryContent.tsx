@@ -2,6 +2,7 @@ import React from "react";
 import { Anagrafica } from "../sections/Anagrafica";
 import { Backorders } from "../sections/Backorders";
 import { Credit } from "../sections/Credit";
+import { CreditSafe } from "../sections/CreditSafe";
 import { Fido } from "../sections/Fido";
 import { Payments } from "../sections/Payments";
 import { Profilazione } from "../sections/Profilazione";
@@ -39,6 +40,7 @@ export type CustomersPanelSummaryContentProps = {
     creditsProfile: AnyRecord | null;
     creditsYears: AnyRecord | null;
     profilazioneReport: AnyRecord | null;
+    showLegacyProfile?: boolean;
     onOpenDetails: (section: DetailsSection) => void;
     onStatementChange?: (
         updater: (prev: CustomerStatementPayload | null) => CustomerStatementPayload | null
@@ -56,6 +58,7 @@ export const CustomersPanelSummaryContent: React.FC<CustomersPanelSummaryContent
     creditsProfile,
     creditsYears,
     profilazioneReport,
+    showLegacyProfile = true,
     onOpenDetails,
     onStatementChange,
 }) => {
@@ -99,8 +102,8 @@ export const CustomersPanelSummaryContent: React.FC<CustomersPanelSummaryContent
         },
         {   //profilazione
             key: "profilazione",
-            loading: loadingStates.profilazione,
-            content: canShowSection("profilazione") ? (
+            loading: showLegacyProfile && loadingStates.profilazione,
+            content: showLegacyProfile && canShowSection("profilazione") ? (
                 <Profilazione
                     mode="summary"
                     report={profilazioneReport}
@@ -129,6 +132,13 @@ export const CustomersPanelSummaryContent: React.FC<CustomersPanelSummaryContent
                     creditsYears={creditsYears}
                     onOpenDetails={() => onOpenDetails("credit")}
                 />
+            ) : null,
+        },
+        {
+            key: "creditSafe",
+            loading: loadingStates.creditSafe,
+            content: canShowSection("creditSafe") ? (
+                <CreditSafe mode="summary" creditSafe={data.creditSafe} onOpenDetails={() => onOpenDetails("creditSafe")} />
             ) : null,
         },
         {   //statement

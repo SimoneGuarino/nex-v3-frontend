@@ -2,9 +2,10 @@ import { icon_send } from 'config/icons';
 import React from 'react';
 import { SearchItemAPI } from '../fetchData/SearchItem';
 import { enqueueSnackbar } from 'components/MessageBox';
-
-import { FDBox, FDButton, FDIconButton, FDInput } from '@nex/fd-ui';
-
+import { FDInput } from '@nex/fd-ui';
+import { FDBox } from '@nex/fd-ui';
+import { FDIconButton } from '@nex/fd-ui';
+import { FDButton } from '@nex/fd-ui';
 import { useTour } from "tour/TourProvider";
 
 interface InsertDataProps {

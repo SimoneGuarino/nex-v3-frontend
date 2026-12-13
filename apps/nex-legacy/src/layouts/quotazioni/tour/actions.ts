@@ -34,7 +34,7 @@ type SetRaw = Dispatch<SetStateAction<any[]>>;
 type SetBoolean = Dispatch<SetStateAction<boolean>>;
 type SetDetailsSearch = Dispatch<
     SetStateAction<
-        boolean | { from: "quotazioni" | "prodotti" | "descrivi_necessita" | "propose_qts_products"; bool: boolean }
+        boolean | { from: "quotazioni" | "prodotti" | "propose_qts_products"; bool: boolean }
     >
 >;
 
@@ -67,11 +67,14 @@ type BuildQuotazioniDetailsStepActionsParams = {
      * Callback opzionale per cambiare tab/scope nel dettaglio quotazione.
      *
      * Scope supportati in questa regia:
-     * - "descrivi_necessita" (tab Necessità)
      * - "prodotti" (tab Lista Prodotti)
      * - "quotazioni" (tab Quotazione Prodotti)
      */
-    setDetailsScope?: (next: "descrivi_necessita" | "prodotti" | "quotazioni") => void;
+    setDetailsScope?: (next: "prodotti" | "quotazioni") => void;
+    /** Apre il dialog "Descrivi la necessità". */
+    openTextRequestDialog?: () => void;
+    /** Chiude il dialog "Descrivi la necessità". */
+    closeTextRequestDialog?: () => void;
     /**
      * Setter del pannello "Quotazione prodotto" nel dettaglio quotazione.
      *
@@ -852,6 +855,8 @@ export function applyQuotazioniDetailsStepAction({
     setOpenSearch,
     setOpenCustomersDetails,
     setDetailsScope,
+    openTextRequestDialog,
+    closeTextRequestDialog,
     setOpenProductQtsSettings,
     getFirstCartProductForTour,
     setTourProductPanelLock,
@@ -921,6 +926,9 @@ export function applyQuotazioniDetailsStepAction({
         if (typeof setTourSubstitutionProposalPanelLock === "function") {
             setTourSubstitutionProposalPanelLock(false);
         }
+        if (typeof closeTextRequestDialog === "function") {
+            closeTextRequestDialog();
+        }
         return;
     }
 
@@ -974,19 +982,32 @@ export function applyQuotazioniDetailsStepAction({
         }, 260);
     };
 
+    const isTextRequestDialogStep = [
+        '[data-tour="quotazioni-necessita-panel"]',
+        '[data-tour="quotazioni-necessita-ass"]',
+        '[data-tour="quotazioni-necessita-add"]',
+        '[data-tour="quotazioni-necessita-quot"]',
+    ].includes(String(activeStepSelector ?? ""));
+
+    if (isTextRequestDialogStep) {
+        if (typeof openTextRequestDialog === "function") {
+            openTextRequestDialog();
+        }
+    } else if (typeof closeTextRequestDialog === "function") {
+        closeTextRequestDialog();
+    }
+
     /**
      * Backward tab-sync CAD #1:
      * quando torniamo indietro da "Lista Prodotti" allo step
-     * "Apri la quotazione" dobbiamo rimettere visibile la tab "Descrivi la necessità".
+     * "Aggiungi" dobbiamo riaprire il dialog "Descrivi la necessità".
      */
     if (
         activeStepSelector === '[data-tour="quotazioni-necessita-quot"]' &&
         navigationDirection === "backward" &&
-        typeof setDetailsScope === "function"
+        typeof openTextRequestDialog === "function"
     ) {
-        // Porta la UI sulla tab "Descrivi la necessità" (scenario pre-lista prodotti).
-        setDetailsScope("descrivi_necessita");
-        // Evitiamo pannelli residui che possono coprire CTA nella tab necessità.
+        openTextRequestDialog();
         setOpenSearch(false);
         setOpenFilters(false);
     }

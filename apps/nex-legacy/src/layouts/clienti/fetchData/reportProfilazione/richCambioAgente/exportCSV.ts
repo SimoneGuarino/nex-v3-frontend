@@ -1,4 +1,4 @@
-import { isKeyInObject } from "vdck";
+import { isKeyInObject } from "utils/data/typeGuards";
 import { enqueueSnackbar } from "components/MessageBox";
 import { FetchFileData } from "examples/Fetch/FetchFileDataV2";
 import { ChangeLoadStatusArgs } from "layouts/clienti/types/load";

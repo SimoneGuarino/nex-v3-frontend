@@ -1,10 +1,12 @@
-import { useNexTheme } from "@nex/theme-system";
+import { MainTheme } from "assets/settingsTheme";
+import { useMaterialUIController } from "context/index";
 
 export const listOfRequestStatus = ["in attesa", "in lavorazione", "approvata", "rifiutata"];
 
 export function GenStatusColor (type){
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [ controller ] = useMaterialUIController();
+    const { darkMode } = controller;
+    const palette = MainTheme().palette;
 
     let style = {};
 

@@ -91,7 +91,7 @@ export const ReportCambioAgenteView: React.FC<ViewComponentProps> = ({
         currentView: "reportCambioAgente",
         userContext,
         companySelected: params.common.companySelected,
-        agentCode: params.common.agentCode || null,
+        agentCodes: params.common.agentCodes ?? [],
         onNavigateToCustomerView,
     });
 
@@ -230,7 +230,7 @@ export const ReportCambioAgenteView: React.FC<ViewComponentProps> = ({
             clientelaRif: c.clientelaRif,
         };
 
-        if (c.agentCode) body.ccom = c.agentCode;
+        if (c.agentCodes?.length) body.agentCodes = c.agentCodes;
 
         // cliente selezionato
         if (c.customerSelected?.codice) body.ccli = c.customerSelected.codice;

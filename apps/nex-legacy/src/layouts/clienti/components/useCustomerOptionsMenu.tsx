@@ -7,29 +7,43 @@ import {
     IoPersonSharp,
     IoMapSharp
 } from "react-icons/io5";
-import { LuChartNoAxesCombined } from "react-icons/lu";
+import { LuBoxes, LuChartNoAxesCombined, LuShoppingCart } from "react-icons/lu";
 import { HiOutlineDocumentText } from "react-icons/hi2";
 import { FiTruck } from "react-icons/fi";
 import { BiNote } from "react-icons/bi";
+import { useTour } from "tour/TourProvider";
 
-import { FDIconButton, ContextMenu } from "@nex/fd-ui";
+import { ContextMenu } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
 import { CustomersPanel } from "components/UI/panels/customersPanel";
+import type { CustomerAccessContext } from "components/UI/panels/customersPanel/types";
+import type { CustomerProfileSummary } from "components/UI/panels/customersPanel/customerProfile/types";
+import { canUseFullCustomerMenu, normalizeCustomerAccessContext } from "components/UI/panels/customersPanel/customerProfile/access";
 
 import { BackordersDetailsPanel } from "./BackordersDetailsPanel";
 import AddressesDialog from "./AddressesDialog";
 import type { ViewId } from "../types/view";
 import CustomerNotesPanel from "components/UI/panels/customerNotes";
+import { IoIosMore } from "react-icons/io";
 
 type CustomerPayload = {
     codice: string;
     denominazione?: string;
+    accessContext?: CustomerAccessContext;
+    rowSnapshot?: Record<string, any> | null;
 };
 
 type UseCustomerOptionsMenuArgs = {
-    currentView: ViewId;
+    currentView: ViewId | "reportAltriProblemi" | "reportCambioAgente" | "reportDiffEconomica";
     userContext: any;
     companySelected?: any;
-    agentCode?: string | null;
+    agentCodes?: string[];
+    customerOptionsMenuOpen?: boolean;
+    setCustomerOptionsMenuOpen?: React.Dispatch<React.SetStateAction<boolean>>;
+    onCustomerProfileSummaryChange?: (
+        customerCode: string,
+        summary: CustomerProfileSummary
+    ) => void;
     onNavigateToCustomerView: (
         targetView: ViewId,
         customer: { codice: string; denominazione?: string }
@@ -40,11 +54,15 @@ type RenderOptionsTriggerArgs = {
     codice: string;
     denominazione?: string | null;
     rowKey: string;
+    accessContext?: CustomerAccessContext | string | null;
+    rowSnapshot?: Record<string, any> | null;
 };
 
 type CustomerMenuButton = {
     title: string;
     icon?: React.ReactNode;
+    disabled?: boolean;
+    "data-tour"?: string;
     onClick?: () => void;
     childrenMenu?: { component: React.ReactNode }[];
 };
@@ -53,7 +71,10 @@ export function useCustomerOptionsMenu({
     currentView,
     userContext,
     companySelected,
-    agentCode,
+    agentCodes,
+    customerOptionsMenuOpen,
+    setCustomerOptionsMenuOpen,
+    onCustomerProfileSummaryChange,
     onNavigateToCustomerView,
 }: UseCustomerOptionsMenuArgs) {
     const navigate = useNavigate();
@@ -63,6 +84,8 @@ export function useCustomerOptionsMenu({
     const [selectedCustomer, setSelectedCustomer] = useState<CustomerPayload | null>(null);
 
     const [customerPanelCode, setCustomerPanelCode] = useState("");
+    const [customerPanelAccessContext, setCustomerPanelAccessContext] = useState<CustomerAccessContext>("OWN");
+    const [customerPanelSnapshot, setCustomerPanelSnapshot] = useState<Record<string, any> | null>(null);
     const [openCustomerPanel, setOpenCustomerPanel] = useState(false);
     const [openCustomerNotes, setOpenCustomerNotes] = useState(false);
 
@@ -78,10 +101,41 @@ export function useCustomerOptionsMenu({
         denominazione: string | null;
     }>({ codice: null, denominazione: null });
 
+    const customerPanelRequestBody = useMemo(
+        () => ({
+            ...(companySelected !== undefined ? { cmp: companySelected } : {}),
+            ...(agentCodes?.length ? { agentCodes } : {}),
+        }),
+        [companySelected, agentCodes]
+    );
+
     const closeOptionsMenu = useCallback(() => {
         setOpenOption(null);
         setSelectedCustomer(null);
-    }, []);
+        setCustomerOptionsMenuOpen?.(false);
+    }, [setCustomerOptionsMenuOpen]);
+
+    //tour
+    const { isOpen: isTourOpen, index: tourIndex, activeKeys } = useTour();
+    const isClientiCustomerMenuTour =
+        isTourOpen &&
+        !!activeKeys?.includes("clienti") && tourIndex >= 4 && tourIndex <= 15;
+
+    //funzione per ignorare la chiusura dei menu contestuali durante il tour
+    type CloseReason = "clickAway" | "escapeKeyDown" | "backdropClick" | "itemClick";
+    const shouldIgnoreClose = (reason?: CloseReason) => {
+        if (!isClientiCustomerMenuTour) return false;
+        // se chiudo da codice (no reason) → NON bloccare
+        if (!reason) return false;
+        // durante il tour: ignora solo click fuori ed ESC
+        return (
+            reason === "backdropClick" ||
+            reason === "clickAway" ||
+            reason === "escapeKeyDown" ||
+            reason === "itemClick"
+        );
+    };
+
 
     const openOptionsMenu = useCallback(
         (
@@ -93,14 +147,17 @@ export function useCustomerOptionsMenu({
             optionBtnRef.current = e.currentTarget;
             setSelectedCustomer(customer);
             setOpenOption(menuKey);
+            setCustomerOptionsMenuOpen?.(true);
         },
-        []
+        [setCustomerOptionsMenuOpen]
     );
 
     const openCustomerPanelFor = useCallback((customer: CustomerPayload) => {
         const codice = String(customer.codice ?? "").trim();
         if (!codice) return;
         setCustomerPanelCode(codice);
+        setCustomerPanelAccessContext(normalizeCustomerAccessContext(customer.accessContext));
+        setCustomerPanelSnapshot(customer.rowSnapshot ?? null);
         setOpenCustomerPanel(true);
     }, []);
 
@@ -142,35 +199,40 @@ export function useCustomerOptionsMenu({
         const denominazione = String(selectedCustomer.denominazione ?? "").trim();
         if (!codice) return [];
 
-        const customerPayload = {
+        const customerPayload: CustomerPayload = {
             codice,
             denominazione,
+            accessContext: normalizeCustomerAccessContext(selectedCustomer.accessContext),
+            rowSnapshot: selectedCustomer.rowSnapshot ?? null,
         };
 
         const buttons: CustomerMenuButton[] = [];
 
-        const mainTabTargets: Array<{ id: ViewId; title: string; icon: React.ReactNode }> = [
-            { id: "anagrafica", title: "Anagrafica", icon: IoPersonSharp({}) },
-            { id: "fido", title: "Fido", icon: BsPiggyBank({}) },
-            { id: "backorders", title: "Backorders", icon: BsBoxSeam({}) },
-        ];
-
-        const reportTargets: Array<{ id: ViewId; title: string }> = [
-            { id: "reportCambioAgente", title: "Report Cambio Agente" },
-            { id: "reportDiffEconomica", title: "Report Difficolta Economica" },
-            { id: "reportAltriProblemi", title: "Report Altri Problemi" },
-            // { id: "reportNoteClienti", title: "Report Note Clienti" },
+        const mainTabTargets: Array<{ id: ViewId; title: string; icon: React.ReactNode; dataTour: string }> = [
+            { id: "anagrafica", title: "Anagrafica", icon: IoPersonSharp({}), dataTour: "clienti-customer-menu-anagrafica" },
+            { id: "fido", title: "Fido", icon: BsPiggyBank({}), dataTour: "clienti-customer-menu-fido" },
+            { id: "backorders", title: "Backorders", icon: BsBoxSeam({}), dataTour: "clienti-customer-menu-backorders-view" },
         ];
 
         buttons.push({
             title: "Scheda Cliente",
             icon: IoInformation({}),
+            disabled: isClientiCustomerMenuTour,
+            "data-tour": "clienti-customer-menu-scheda",
             onClick: () => openCustomerPanelFor(customerPayload),
         });
+
+        // Un cliente visibile esclusivamente per PROFILE_EXTERNAL non eredita le azioni
+        // degli altri domini (note, fido, ordini, fatturato, backorders, indirizzi...).
+        if (!canUseFullCustomerMenu(customerPayload.accessContext)) {
+            return buttons;
+        }
 
         buttons.push({
             title: "Note Cliente",
             icon: BiNote({}),
+            disabled: isClientiCustomerMenuTour,
+            "data-tour": "clienti-customer-menu-note",
             onClick: () => openCustomerNotesFor(customerPayload),
         });
 
@@ -178,12 +240,16 @@ export function useCustomerOptionsMenu({
             {
                 title: "Dettagli Backorders",
                 icon: FiTruck({}),
+                disabled: isClientiCustomerMenuTour,
+                "data-tour": "clienti-customer-menu-backorders",
                 onClick: () => openBackordersDetailsFor(customerPayload),
             });
 
         buttons.push({
             title: "Trackings",
             icon: FiTruck({}),
+            disabled: isClientiCustomerMenuTour,
+            "data-tour": "clienti-customer-menu-trackings",
             onClick: () => {
                 navigate(`/logistica/trackings`, {
                     state: {
@@ -199,6 +265,8 @@ export function useCustomerOptionsMenu({
         buttons.push({
             title: "Fatturato",
             icon: LuChartNoAxesCombined({}),
+            disabled: isClientiCustomerMenuTour,
+            "data-tour": "clienti-customer-menu-fatturato",
             onClick: () => {
                 const searchParams = new URLSearchParams({
                     CLI: codice,
@@ -213,6 +281,8 @@ export function useCustomerOptionsMenu({
         buttons.push({
             title: "Preventivi",
             icon: HiOutlineDocumentText({}),
+            disabled: isClientiCustomerMenuTour,
+            "data-tour": "clienti-customer-menu-preventivi",
             onClick: () => {
                 navigate("/contabilita/preventivi", {
                     state: {
@@ -225,6 +295,8 @@ export function useCustomerOptionsMenu({
         buttons.push({
             title: "Acquisti cliente",
             icon: HiOutlineDocumentText({}),
+            disabled: isClientiCustomerMenuTour,
+            "data-tour": "clienti-customer-menu-acquisti",
             onClick: () => {
                 /**
                  * Apriamo la vista completa acquisti con filtro cliente preimpostato.
@@ -243,6 +315,8 @@ export function useCustomerOptionsMenu({
         buttons.push({
             title: "Indirizzi Cliente",
             icon: IoMapSharp({}),
+            disabled: isClientiCustomerMenuTour,
+            "data-tour": "clienti-customer-menu-indirizzi",
             onClick: () => openAddressesFor(customerPayload),
         });
 
@@ -252,45 +326,11 @@ export function useCustomerOptionsMenu({
             buttons.push({
                 title: target.title,
                 icon: target.icon,
+                disabled: isClientiCustomerMenuTour,
+                "data-tour": target.dataTour,
                 onClick: () => onNavigateToCustomerView(target.id, customerPayload),
             });
         });
-
-        const availableReportTargets = reportTargets.filter(
-            (target) => currentView !== target.id
-        );
-
-        if (availableReportTargets.length > 0) {
-            buttons.push({
-                title: "Report",
-                icon: IoPersonSharp({}),
-                childrenMenu: [
-                    {
-                        component: (
-                            <div className="flex flex-col items-stretch min-w-[220px]">
-                                {availableReportTargets.map((target) => (
-                                    <button
-                                        key={target.id}
-                                        type="button"
-                                        className="w-full text-left text-sm px-3 py-2 rounded-md hover:bg-[#2e2e2e] focus:bg-[#2e2e2e] focus:outline-none cursor-pointer"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            onNavigateToCustomerView(target.id, customerPayload);
-                                            closeOptionsMenu();
-                                        }}
-                                    >
-                                        {target.title}
-                                    </button>
-                                ))}
-                            </div>
-                        ),
-                    },
-                ],
-            });
-        }
-
-
-
 
 
         return buttons;
@@ -304,10 +344,11 @@ export function useCustomerOptionsMenu({
         openBackordersDetailsFor,
         openAddressesFor,
         closeOptionsMenu,
+        isClientiCustomerMenuTour,
     ]);
 
     const renderOptionsTrigger = useCallback(
-        ({ codice, denominazione, rowKey }: RenderOptionsTriggerArgs) => {
+        ({ codice, denominazione, rowKey, accessContext, rowSnapshot }: RenderOptionsTriggerArgs) => {
             const customerCode = String(codice ?? "").trim();
             if (!customerCode) return null;
 
@@ -316,13 +357,20 @@ export function useCustomerOptionsMenu({
             return (
                 <div className="w-full h-full flex justify-center items-center">
                     <FDIconButton
+                        data-tour="clienti-topbar-backorders-short-cut"
                         icon={IoEllipsisVertical({})}
                         dataTooltipId="customers-tooltip"
                         dataTooltipContent="Opzioni cliente"
+                        asMotion={false}
                         onClick={(e) =>
                             openOptionsMenu(
                                 e,
-                                { codice: customerCode, denominazione: customerLabel },
+                                {
+                                    codice: customerCode,
+                                    denominazione: customerLabel,
+                                    accessContext: normalizeCustomerAccessContext(accessContext),
+                                    rowSnapshot: rowSnapshot ?? null,
+                                },
                                 rowKey
                             )
                         }
@@ -336,9 +384,19 @@ export function useCustomerOptionsMenu({
     const optionsOverlays = (
         <>
             <ContextMenu
-                openFor={openOption && selectedCustomer ? openOption : null}
+                data-tour="clienti-customer-menu"
+                openFor={
+                    (customerOptionsMenuOpen ?? Boolean(openOption)) &&
+                        openOption &&
+                        selectedCustomer
+                        ? openOption
+                        : null
+                }
                 pos={optionBtnRef}
-                onClose={closeOptionsMenu}
+                onClose={(_e?: any, reason?: CloseReason) => {
+                    if (shouldIgnoreClose(reason)) return;
+                    closeOptionsMenu();
+                }}
                 placement="bottom"
                 className="min-w-[220px]"
                 menuButtons={menuButtons}
@@ -348,6 +406,10 @@ export function useCustomerOptionsMenu({
                 cliente={customerPanelCode}
                 openFor={openCustomerPanel}
                 onClose={() => setOpenCustomerPanel(false)}
+                onCustomerProfileSummaryChange={onCustomerProfileSummaryChange}
+                requestBody={customerPanelRequestBody}
+                accessContext={customerPanelAccessContext}
+                customerSnapshot={customerPanelSnapshot}
             />
 
             <CustomerNotesPanel
@@ -361,7 +423,7 @@ export function useCustomerOptionsMenu({
                 onClose={() => setOpenBackordersDetails(false)}
                 userContext={userContext}
                 companySelected={companySelected}
-                agentCode={agentCode ?? null}
+                agentCodes={agentCodes ?? []}
                 customerCode={detailsCustomer.codice}
                 customerLabel={detailsCustomer.denominazione}
             />

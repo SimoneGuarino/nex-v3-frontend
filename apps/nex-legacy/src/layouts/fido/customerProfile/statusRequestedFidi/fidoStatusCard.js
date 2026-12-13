@@ -14,12 +14,13 @@ import { listOfRequestStatus, GenStatusColor } from 'layouts/fido/status';
 import MDTypography from 'components/MDTypography';
 
 import ConvertModule from 'classes/convert';
+import { useMaterialUIController } from 'context/index';
 import { MainTheme } from 'assets/settingsTheme';
 import { icon_chat, icon_note } from 'config/icons';
 import { StringToHTML } from 'utils/stringToHTML';
-import { useNexTheme } from '@nex/theme-system';
 import { FDIconButton } from "@nex/fd-ui";
 const Convert = new ConvertModule();
+
 
 const paragraph_secondary_css = {
     fontSize: '0.8rem'
@@ -42,8 +43,8 @@ const ExpandMore = styled((props) => {
 
 function FidoStatusCard({ index, elm, key_prop, CreateChat }) {
     const [expanded, setExpanded] = React.useState(false);
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
 
@@ -253,7 +254,7 @@ function FidoStatusCard({ index, elm, key_prop, CreateChat }) {
                     </Stack>
                     {elm?.CommentoEsito && <Stack direction='row' gap={1} alignItems='center' justifyContent='space-between'>
                         <MDTypography sx={paragraph_secondary_css}>Commento Esito</MDTypography>
-                        <FDIconButton icon={icon_note()} onClick={handleExpandClick} />
+                        <FDIconButton onClick={handleExpandClick} ariaLabel="Mostra commento esito" icon={icon_note()} />
                     </Stack>}
                 </Stack>
 

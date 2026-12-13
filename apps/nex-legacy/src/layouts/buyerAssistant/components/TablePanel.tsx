@@ -38,7 +38,7 @@ interface TablePanelProps {
 const PAGE_SIZE = 50;
 
 /** Colonne data da formattare in YYYY-MM-DD */
-const DATE_STRING_COLS = new Set(["ult_car", "ult_ven"]);
+const DATE_STRING_COLS = new Set(["ult_car", "ult_ven", "timestamp_ai"]);
 
 /**
  * wrapper per troncare ogni colonna a max 2 righe
@@ -56,7 +56,7 @@ const TRUNCATE_2_LINES: React.CSSProperties = {
 // ——————————————————————————————————————————————————————————
 // UTILS
 // ——————————————————————————————————————————————————————————
-/** Normalizza colonne speciali (ult_car, ult_ven) come stringa YYYY-MM-DD */
+/** Normalizza colonne speciali come stringa YYYY-MM-DD */
 function normalizeSpecialColumns(rows: any[]): any[] {
     return rows.map((row) => {
         const r: any = { ...row };
@@ -239,6 +239,7 @@ export default function TablePanel({ tableData, setTableData, tableTotalData, fi
                     tableName="Buyer Assistant"
                     data={tableData}
                     setData={setTableData}
+                    textCenter
                     columns={columns}
                     setColumns={setColumnsWithRules}
                     results={tableTotalData}

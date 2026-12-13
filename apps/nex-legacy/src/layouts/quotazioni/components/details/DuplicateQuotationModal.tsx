@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { FDBox, FDButton } from "@nex/fd-ui";
+import { FDBox } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
 import { FiAlertTriangle, FiExternalLink } from "react-icons/fi";
 
 const FiAlertTriangleIcon = FiAlertTriangle as React.FC<{ size?: number; className?: string }>;

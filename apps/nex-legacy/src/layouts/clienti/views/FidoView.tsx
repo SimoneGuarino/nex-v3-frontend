@@ -21,9 +21,14 @@ type HeaderSortPayload = {
 type FidoSortField =
     | "codiceCliente"
     | "ragioneSociale"
-    | "residuoFB"
+    /*| "residuoFB"
     | "residuoNFB"
-    | "totale"
+    | "totale"*/
+    | "saldo"
+    | "esposizione"
+    | "rischio"
+    | "scaduto"
+    | "insoluto"
     | "fatturatoAnnuale";
 
 type FidoSortDirection = "asc" | "desc";
@@ -31,9 +36,14 @@ type FidoSortDirection = "asc" | "desc";
 const FIDO_SORT_FIELD_BY_COLUMN_KEY: Record<string, FidoSortField> = {
     codiceCliente: "codiceCliente",
     ragioneSociale: "ragioneSociale",
-    "fido.residuoFB": "residuoFB",
+    /*"fido.residuoFB": "residuoFB",
     "fido.residuoNFB": "residuoNFB",
-    "fido.totale": "totale",
+    "fido.totale": "totale",*/
+    "fido.saldo": "saldo",
+    "fido.esposizione": "esposizione",
+    "fido.rischio": "rischio",
+    "fido.scaduto": "scaduto",
+    "fido.insoluto": "insoluto",
     fatturatoAnnuale: "fatturatoAnnuale",
 };
 
@@ -118,7 +128,7 @@ export const FidoView: React.FC<ViewComponentProps<FidoExtra>> = ({
         currentView: "fido",
         userContext,
         companySelected: params.common.companySelected,
-        agentCode: params.common.agentCode || null,
+        agentCodes: params.common.agentCodes ?? [],
         onNavigateToCustomerView,
     });
 
@@ -178,15 +188,60 @@ export const FidoView: React.FC<ViewComponentProps<FidoExtra>> = ({
                 sortType: "string",
                 width: 250,
                 type: "string",
-                sx: { alignItems: "center" },
+                sx: { alignItems: "center", textAlign: 'center' },
             },
             {
+                key: "fido.saldo",
+                sort: true,
+                sortType: "number",
+                type: "eur",
+                sx: { alignItems: "center" },
+                label: "Saldo",
+                width: 200,
+            },
+            {
+                key: "fido.esposizione",
+                sort: true,
+                sortType: "number",
+                type: "eur",
+                sx: { alignItems: "center" },
+                label: "Esposizione",
+                width: 200,
+            },
+            {
+                key: "fido.rischio",
+                sort: true,
+                sortType: "number",
+                type: "eur",
+                sx: { alignItems: "center" },
+                label: "Rischio",
+                width: 200,
+            },
+            {
+                key: "fido.scaduto",
+                sort: true,
+                sortType: "number",
+                type: "eur",
+                sx: { alignItems: "center" },
+                label: "Scaduto",
+                width: 200,
+            },
+            {
+                key: "fido.insoluto",
+                sort: true,
+                sortType: "number",
+                type: "eur",
+                sx: { alignItems: "center" },
+                label: "Insoluto",
+                width: 200,
+            },
+            /*{
                 key: "fido.residuoFB",
                 sort: true,
                 sortType: "number",
                 type: "eur",
                 sx: { alignItems: "center" },
-                label: "Saldo (con FB)",
+                label: "Fido Libero", //Saldo (con FB)
                 width: 200,
             },
             {
@@ -195,7 +250,7 @@ export const FidoView: React.FC<ViewComponentProps<FidoExtra>> = ({
                 sortType: "number",
                 type: "eur",
                 sx: { alignItems: "center" },
-                label: "Saldo (senza FB)",
+                label: "Saldo (senza FB)", 
                 width: 200,
             },
             {
@@ -206,7 +261,7 @@ export const FidoView: React.FC<ViewComponentProps<FidoExtra>> = ({
                 sx: { alignItems: "center" },
                 label: "Fido Totale",
                 width: 200,
-            },
+            },*/
             {
                 key: "fatturatoAnnuale",
                 label: "Fatturato annuale",
@@ -234,7 +289,7 @@ export const FidoView: React.FC<ViewComponentProps<FidoExtra>> = ({
                         sx: { alignItems: "center" },
                     },
                 ],
-                label: "Fido cliente",
+                label: "Fido Focelda", //Fido cliente
                 width: 200,
                 sx: { alignItems: "center" },
             },
@@ -260,7 +315,7 @@ export const FidoView: React.FC<ViewComponentProps<FidoExtra>> = ({
                 width: 200,
                 sx: { alignItems: "center" },
             },
-            {
+            /*{
                 key: ["tipiFido.TopLine"],
                 fieldToTake: [
                     {
@@ -325,10 +380,7 @@ export const FidoView: React.FC<ViewComponentProps<FidoExtra>> = ({
                 label: "Fido Factoring",
                 width: 200,
                 sx: { alignItems: "center" },
-            },
-
-
-
+            },*/
         ],
         []
     ); //definizione colonne tabella fido
@@ -360,7 +412,7 @@ export const FidoView: React.FC<ViewComponentProps<FidoExtra>> = ({
             clientelaRif: c.clientelaRif,
         };
 
-        if (c.agentCode) body.ccom = c.agentCode;
+        if (c.agentCodes?.length) body.agentCodes = c.agentCodes;
 
         // filtro “lista clienti”
         if (c.clientFilterCodes?.length) {

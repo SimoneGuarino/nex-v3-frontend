@@ -21,6 +21,7 @@ import {
     icon_ArrowLeft, icon_ArrowUp, icon_close, icon_eurSymbol, icon_filter, icon_info,
     icon_search, icon_Shuffle, icon_sort, icon_TrendingDown, icon_TrendingUp
 } from "config/icons";
+import { useMaterialUIController } from "context/index";
 import { MainTheme } from "assets/settingsTheme";
 import { NumberToEuro } from "utils/numberToEuro";
 import { Tag } from "components/Tag/Tag";
@@ -28,7 +29,6 @@ import { CheckAdminPermissions } from "utils/checkAdminPermissions";
 import { UserContext } from "context/UserContext";
 import MDButton from "components/MDButton";
 import MinLoader from "../../../../minLoader";
-import { useNexTheme } from "@nex/theme-system";
 
 
 interface UserContextProps {
@@ -59,8 +59,8 @@ interface HeaderProps {
     BridgeClose: () => void;
 };
 export const Header: React.FC<HeaderProps> = ({ q_, item_, brandSelected, setBrandSelected, BridgeClose }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
 
@@ -106,8 +106,8 @@ interface FiltersProps {
     SortElements: (parms: any) => void;
 };
 export const Filters: React.FC<FiltersProps> = ({ item_, dataCopy, brandSelected, SortElements }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = React.useContext<UserContextProps | any>(UserContext);
@@ -321,8 +321,8 @@ interface LineInspectProps {
     SumBrandTarget: ({ index }: { index: number }) => { quarters: any; fatturati: any; } | null;
 };
 export const LineInspect: React.FC<LineInspectProps> = ({ q_, item_, SumBrandTarget, setBrandSelected }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
 
@@ -377,8 +377,8 @@ interface AgentsInspectProps {
     brandSelected: any;
 };
 export const AgentsInspect: React.FC<AgentsInspectProps> = ({ brandSelected }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
 
@@ -439,8 +439,8 @@ export const AgentsInspect: React.FC<AgentsInspectProps> = ({ brandSelected }) =
 
 
 const SkeletonTableLoad: React.FC<{ BridgeClose: () => void; }> = React.memo(({ BridgeClose }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
 
     return <Fade in={true} timeout={400}><Stack gap={2} height='100%' width={'100%'} alignItems='center' justifyContent='center'>
         <IconButton sx={{position: 'absolute', top: 10, right: 10, zIndex: 1}} onClick={() => BridgeClose()}>

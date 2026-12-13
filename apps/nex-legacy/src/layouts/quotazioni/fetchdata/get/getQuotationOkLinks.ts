@@ -1,9 +1,10 @@
 import { enqueueSnackbar } from "components/MessageBox";
 import { FetchData } from "examples/Fetch";
-import { ChangeLoadStatusArgs } from "layouts/quotazioni/types/quotations";
+import { ChangeLoadStatusArgs, QuotationVisibilityMode } from "layouts/quotazioni/types/quotations";
 
 export type QuotationOkLinkItemDTO = {
     _id: string;
+    kind?: "PRODUCT" | "TEXT_REQUEST";
     product_id?: string | null;
     quantita?: number | null;
     codice_buyer?: string | null;
@@ -35,6 +36,11 @@ export type QuotationOkLinkItemDTO = {
         linked_at?: string | null;
         linked_by?: string | null;
     };
+    textRequest?: {
+        titolo?: string | null;
+        descrizione?: string | null;
+        note?: string | null;
+    };
     derivedFromAcceptedCounterproposal?: boolean;
     originalProductLabel?: string | null;
     createdAt?: string | null;
@@ -53,12 +59,14 @@ export type GetQuotationOkLinksResponse = {
 type GetQuotationOkLinksAPIProps = {
     abortController: AbortController;
     quotationId: string;
+    scopeMode?: QuotationVisibilityMode;
     ChangeLoadStatus: ({ from, bool }: ChangeLoadStatusArgs) => void;
 };
 
 export async function GetQuotationOkLinksAPI({
     abortController,
     quotationId,
+    scopeMode = "OPERATIONAL",
     ChangeLoadStatus,
 }: GetQuotationOkLinksAPIProps): Promise<GetQuotationOkLinksResponse | undefined> {
     try {
@@ -66,6 +74,7 @@ export async function GetQuotationOkLinksAPI({
 
         const base = import.meta.env.VITE_API_ORDER ?? "";
         const url = new URL(`${base}quotations/get/${quotationId}/ok-links`);
+        url.searchParams.set("scopeMode", scopeMode);
 
         const res = await FetchData(
             url.toString(),

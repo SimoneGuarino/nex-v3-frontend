@@ -1,21 +1,13 @@
-// src/layouts/quotazioni/agents/fetchdata/kpis/topOperator.ts
+// src/layouts/quotazioni/fetchdata/kpis/topOperator.ts
 import { FetchData } from "examples/Fetch";
 import type { MutableRefObject } from "react";
 import type { UserState } from "types/UserContext";
+import { appendKpiCommonQuery, type KpiCommonQuery } from "./common";
 
 type AbortLike = MutableRefObject<AbortController | null> | AbortController;
 
-export interface KpiTopOperatorQuery {
-    month?: string; // YYYY-MM
-    from?: string;  // ISO
-    to?: string;    // ISO
-
-    // admin/dev: view=agent|buyer (per gli altri ruoli viene forzato dal BE)
+export interface KpiTopOperatorQuery extends KpiCommonQuery {
     view?: "agent" | "buyer";
-
-    // filtri admin/dev
-    agentId?: string;
-    buyerCode?: string;
 }
 
 export interface KpiTopOperatorResponse {
@@ -26,9 +18,27 @@ export interface KpiTopOperatorResponse {
         totalValue: number;
         previousTotalValue: number;
         trendPct: number | null;
-        topByQuotations: null | { id: string; label: string; quotations: number; completed: number; value: number };
-        topByCompleted: null | { id: string; label: string; quotations: number; completed: number; value: number };
-        ranking: Array<{ id: string; label: string; quotations: number; completed: number; value: number }>;
+        topByQuotations: null | {
+            id: string;
+            label: string;
+            quotations: number;
+            completed: number;
+            value: number;
+        };
+        topByCompleted: null | {
+            id: string;
+            label: string;
+            quotations: number;
+            completed: number;
+            value: number;
+        };
+        ranking: Array<{
+            id: string;
+            label: string;
+            quotations: number;
+            completed: number;
+            value: number;
+        }>;
     };
 }
 
@@ -44,28 +54,14 @@ export interface GetKpiTopOperatorProps {
 const isObjectId = (v: unknown): v is string =>
     typeof v === "string" && /^[0-9a-fA-F]{24}$/.test(v.trim());
 
-const isISODate = (v: unknown): v is string =>
-    typeof v === "string" && !Number.isNaN(new Date(v).getTime());
-
-const isMonth = (v: unknown): v is string =>
-    typeof v === "string" && /^\d{4}-\d{2}$/.test(v.trim());
-
 const buildUrl = (base: string, query?: KpiTopOperatorQuery) => {
     const url = new URL(`${base}quotations/kpis/top-operator`);
 
     if (!query) return url;
 
-    if (query.month && isMonth(query.month)) url.searchParams.set("month", query.month.trim());
-
-    if (query.from && query.to && isISODate(query.from) && isISODate(query.to)) {
-        url.searchParams.set("from", query.from.trim());
-        url.searchParams.set("to", query.to.trim());
-    }
+    appendKpiCommonQuery(url, query);
 
     if (query.view === "agent" || query.view === "buyer") url.searchParams.set("view", query.view);
-
-    if (query.agentId && isObjectId(query.agentId)) url.searchParams.set("agentId", query.agentId.trim());
-    if (query.buyerCode && query.buyerCode.trim()) url.searchParams.set("buyerCode", query.buyerCode.trim());
 
     return url;
 };
@@ -81,16 +77,8 @@ export async function getKpiTopOperator({
     try {
         ChangeLoadStatus?.({ from: FROM, bool: true });
 
-        if (query?.agentId && !isObjectId(query.agentId)) {
-            HandleError("agentId non valido.");
-            return;
-        }
-        if (query?.month && !isMonth(query.month)) {
-            HandleError("month non valido (formato atteso YYYY-MM).");
-            return;
-        }
-        if ((query?.from || query?.to) && !(query?.from && query?.to && isISODate(query.from) && isISODate(query.to))) {
-            HandleError("range date non valido (from/to ISO richiesti).");
+        if (query?.agenteId && !isObjectId(query.agenteId)) {
+            HandleError("agenteId non valido.");
             return;
         }
 

@@ -1,5 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FiEdit3 } from "react-icons/fi";
 import { TableVirtualized } from "components/Virtualized/table";
+import { CAPS } from "authz/caps";
+import { useAuthz } from "authz/useAuthz";
+import RubricaEditDialog from "../components/RubricaEditDialog";
 
 import {
     LoadRubricaAPI,
@@ -20,7 +24,7 @@ interface RubricaViewProps {
     };
 }
 
-const COLUMNS = [
+const BASE_COLUMNS: any[] = [
     { label: "Interno", key: "interno", sort: true, sortType: "string", width: 100 },
     { label: "Nome", key: "nome", sort: true, sortType: "string", width: 150 },
     { label: "Cognome", key: "cognome", sort: true, sortType: "string", width: 180 },
@@ -44,12 +48,16 @@ export function RubricaView({
     searchQuery,
     footerSettings,
 }: RubricaViewProps) {
+    const { isReady, hasCap } = useAuthz();
+    const canEditRubrica = isReady && hasCap(CAPS.RUBRICA_EDIT);
+
     const [tableData, setTableData] = useState<RubricaItem[]>([]);
-    const [columns, setColumns] = useState(COLUMNS);
+    const [columns, setColumns] = useState<any[]>(BASE_COLUMNS);
     const [totalRows, setTotalRows] = useState<number | null>(null);
     const [initialLoading, setInitialLoading] = useState(false);
     const [loadingMore, setLoadingMore] = useState(false);
     const [hasMore, setHasMore] = useState(true);
+    const [editTarget, setEditTarget] = useState<RubricaItem | null>(null);
 
     const abortRef = useRef<AbortController | null>(null);
     const nextPageIndexRef = useRef<number>(1);
@@ -57,6 +65,40 @@ export function RubricaView({
     const abortInFlight = useCallback(() => {
         if (abortRef.current) abortRef.current.abort();
     }, []);
+
+    const openEditor = useCallback((index: number, allData: RubricaItem[]) => {
+        if (!canEditRubrica) return;
+        const target = allData?.[index];
+        if (target?.id) setEditTarget(target);
+    }, [canEditRubrica]);
+
+    const desiredColumns = useMemo<any[]>(() => {
+        if (!canEditRubrica) return BASE_COLUMNS;
+        return [
+            {
+                key: [],
+                label: " ",
+                type: "info",
+                excludeLogic: true,
+                width: 72,
+                fieldToTake: [
+                    {
+                        key: "edit",
+                        type: "button",
+                        title: "Modifica contatto",
+                        ariaLabel: "Modifica contatto Rubrica",
+                        icon: <FiEdit3 />,
+                        funcAction: openEditor,
+                    },
+                ],
+            },
+            ...BASE_COLUMNS,
+        ];
+    }, [canEditRubrica, openEditor]);
+
+    useEffect(() => {
+        setColumns(desiredColumns);
+    }, [desiredColumns]);
 
     const showSelectedOnly = useCallback(
         (item: RubricaItem) => {
@@ -77,7 +119,6 @@ export function RubricaView({
         nextPageIndexRef.current = 1;
 
         abortInFlight();
-
         const controller = new AbortController();
         abortRef.current = controller;
 
@@ -92,22 +133,20 @@ export function RubricaView({
             }
 
             const items = data.items;
-            const total =
-                typeof data.total === "number" && Number.isFinite(data.total)
-                    ? data.total
-                    : items.length;
+            const total = typeof data.total === "number" && Number.isFinite(data.total)
+                ? data.total
+                : items.length;
 
             setTableData(items);
             setTotalRows(total);
-
-            const alreadyLoaded = (data.offset ?? 0) + items.length;
-            setHasMore(alreadyLoaded < total);
+            setHasMore((data.offset ?? 0) + items.length < total);
         };
 
-        LoadRubricaAPI({
+        void LoadRubricaAPI({
             abortLike: abortRef,
             q: searchQuery || "",
             offset: 0,
+            limit: PAGE_SIZE,
             onComplete: handleComplete,
         });
 
@@ -115,11 +154,10 @@ export function RubricaView({
     }, [abortInFlight, searchQuery]);
 
     const loadMore = useCallback(async (): Promise<boolean> => {
-        if (selectedItem || !hasMore) return false;
+        if (selectedItem || !hasMore || loadingMore) return false;
 
         const pageIndex = nextPageIndexRef.current;
         const offset = pageIndex * PAGE_SIZE;
-
         let loaded = false;
         setLoadingMore(true);
 
@@ -135,17 +173,17 @@ export function RubricaView({
             loaded = items.length > 0;
 
             setTableData((prev) => {
-                const merged = [...prev, ...items];
+                // Id-based merge difensivo: evita duplicati in caso di refresh/variazioni tra pagine.
+                const byId = new Map(prev.map((row) => [row.id, row]));
+                items.forEach((row) => byId.set(row.id, row));
+                const merged = Array.from(byId.values());
                 const baseOffset = data.offset ?? offset;
-                const total =
-                    typeof data.total === "number" && Number.isFinite(data.total)
-                        ? data.total
-                        : merged.length;
+                const total = typeof data.total === "number" && Number.isFinite(data.total)
+                    ? data.total
+                    : merged.length;
 
-                const alreadyLoaded = baseOffset + items.length;
                 setTotalRows(total);
-                setHasMore(alreadyLoaded < total);
-
+                setHasMore(baseOffset + items.length < total);
                 return merged;
             });
         };
@@ -154,11 +192,12 @@ export function RubricaView({
             abortLike: abortRef,
             q: searchQuery || "",
             offset,
+            limit: PAGE_SIZE,
             onComplete: handleComplete,
         });
 
         return loaded;
-    }, [selectedItem, hasMore, searchQuery]);
+    }, [selectedItem, hasMore, loadingMore, searchQuery]);
 
     useEffect(() => {
         if (selectedItem) {
@@ -170,30 +209,46 @@ export function RubricaView({
         return cleanup;
     }, [selectedItem, loadFirstPage, resetToken, showSelectedOnly]);
 
+    const handleSaved = useCallback((updated: RubricaItem) => {
+        setTableData((prev) => prev.map((row) => row.id === updated.id ? updated : row));
+        setEditTarget(updated);
+    }, []);
+
     return (
-        <TableVirtualized
-            data={tableData}
-            setData={setTableData}
-            columns={columns}
-            setColumns={setColumns}
-            cookie="rubrica-columns"
-            results={totalRows ?? undefined}
-            tableType="bottom-line"
-            loadStatus={initialLoading}
-            footer
-            whereToFindData={false}
-            className="h-full text-center"
-            infiniteScroll={
-                selectedItem
-                    ? undefined
-                    : {
-                        func: loadMore,
-                        offset: nextPageIndexRef,
-                        numberToFetch: PAGE_SIZE,
-                    }
-            }
-            footerSettings={footerSettings}
-        />
+        <>
+            <TableVirtualized
+                data={tableData}
+                setData={setTableData}
+                columns={columns}
+                setColumns={setColumns}
+                cookie="rubrica-columns"
+                results={totalRows ?? undefined}
+                tableType="bottom-line"
+                loadStatus={initialLoading}
+                footer
+                whereToFindData={false}
+                className="h-full text-center"
+                infiniteScroll={
+                    selectedItem
+                        ? undefined
+                        : {
+                            func: loadMore,
+                            offset: nextPageIndexRef,
+                            numberToFetch: PAGE_SIZE,
+                        }
+                }
+                footerSettings={footerSettings}
+            />
+
+            {canEditRubrica && (
+                <RubricaEditDialog
+                    open={Boolean(editTarget)}
+                    item={editTarget}
+                    onClose={() => setEditTarget(null)}
+                    onSaved={handleSaved}
+                />
+            )}
+        </>
     );
 }
 

@@ -1,12 +1,16 @@
 import { useCallback, useMemo } from "react";
 import type { SetStateAction } from "react";
 
-import { FDButton, ContextMenu } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
+import { ContextMenu } from "@nex/fd-ui";
 import { TableVirtualized } from "components/Virtualized/table";
 
 import { IoCopy } from "react-icons/io5";
 import { RxOpenInNewWindow } from "react-icons/rx";
+import { TbTruckDelivery } from "react-icons/tb";
 
+import { orderTrackingsColumns } from "../utils/columnOrder";
+import { formatFbOrderDate } from "../utils/fbOrderDate";
 import {
     renderCourierCell,
     TRACKINGS_COURIER_COLUMN_KEY,
@@ -45,13 +49,13 @@ export default function TablePanel({ table, trackingMenu }: TablePanelProps) {
     const { openMenu: openTrackingMenu } = trackingMenu;
 
     /**
-     * Colonna fissa che espone il bottone per aprire il menu tracking della riga.
+     * Colonna fissa che apre il menu tracking tramite l'IconButton condiviso NEX.
      */
     const optionsColumn = useMemo<TrackingsTableColumn>(
         () => ({
             label: TRACKINGS_OPTIONS_COLUMN_LABEL,
             key: TRACKINGS_OPTIONS_COLUMN_KEY,
-            width: 140,
+            width: 88,
             sort: false,
             type: "custom",
             render: ({ row }: { row: TrackingRow }) => {
@@ -59,16 +63,18 @@ export default function TablePanel({ table, trackingMenu }: TablePanelProps) {
 
                 return (
                     <div className="flex justify-center">
-                        <FDButton
-                            size="small"
-                            radius="md"
-                            variant="solid"
-                            color="primary"
+                        <FDIconButton
+                            icon={TbTruckDelivery({ size: 18 })}
+                            variant="secondary"
+                            rounded="md"
+                            size="medium"
+                            className="h-9 w-9"
+                            ariaLabel={hasTrackingUrl ? "Azioni tracking spedizione" : "Tracking non disponibile"}
+                            dataTooltipId="trackings-tooltip"
+                            dataTooltipContent={hasTrackingUrl ? "Copia o apri il tracking della spedizione" : "Tracking non disponibile"}
                             disabled={!hasTrackingUrl}
                             onClick={(event) => openTrackingMenu(event, row)}
-                        >
-                            Tracking
-                        </FDButton>
+                        />
                     </div>
                 );
             },
@@ -121,11 +127,27 @@ export default function TablePanel({ table, trackingMenu }: TablePanelProps) {
                     return acc;
                 }
 
-                acc.push(column);
+                if (key === "DATA_ORDINE_FB" || label === "DATA ORDINE FB") {
+                    // Solo il rendering cambia: i dati YYMMDD restano intatti e
+                    // l'header invia DATA_ORDINE_FB al sort server-side su TDTOR.
+                    acc.push({
+                        ...column,
+                        key: "DATA_ORDINE_FB",
+                        type: "custom",
+                        sort: true,
+                        render: ({ row }: { row: TrackingRow }) => {return <p className="text-sm font-light">{formatFbOrderDate(row?.DATA_ORDINE_FB)}</p>},
+                    });
+                } else if (key === "ANNO" || label === "ANNO") {
+                    acc.push({ ...column, sort: true });
+                } else {
+                    acc.push(column);
+                }
                 return acc;
             }, []);
 
-            return [optionsColumn, ...nextColumns];
+            // Il catalogo colonne resta gestito da Configurators: applichiamo
+            // soltanto la priorita' di visualizzazione specifica dei Tracking.
+            return orderTrackingsColumns([optionsColumn, ...nextColumns]);
         },
         [courierColumn, optionsColumn]
     );
@@ -144,6 +166,11 @@ export default function TablePanel({ table, trackingMenu }: TablePanelProps) {
         [setColumns, withFixedColumns]
     );
 
+    const trackingsHeaderSettings = useMemo(
+        () => ({ onSortChange, sortState: serverSort }),
+        [onSortChange, serverSort]
+    );
+
     /** Fallback iniziale minimo per evitare una tabella totalmente priva di colonne prima del bootstrap. */
     const resolvedColumns = useMemo(
         () => (columns.length > 0 ? columns : [optionsColumn]),
@@ -152,13 +179,18 @@ export default function TablePanel({ table, trackingMenu }: TablePanelProps) {
 
     return (
         <>
+            {loadStatus.table && rows.length > 0 && (
+                <div className="text-xs text-neutral-500 dark:text-neutral-400" role="status" aria-live="polite">
+                    Aggiornamento risultati in corso…
+                </div>
+            )}
             <TableVirtualized
                 footer={true}
                 data={rows}
                 setData={setRows as any}
                 columns={resolvedColumns}
                 setColumns={setColumnsWithFixedColumns as any}
-                loadStatus={loadStatus.table}
+                loadStatus={loadStatus.table && rows.length === 0}
                 results={total}
                 textCenter
                 whereToFindData={false}
@@ -167,10 +199,7 @@ export default function TablePanel({ table, trackingMenu }: TablePanelProps) {
                     func: infiniteScroll as any,
                     loadStatus: loadStatus.infiniteScroll as any,
                 }}
-                headerSettings={{
-                    onSortChange,
-                    sortState: serverSort,
-                }}
+                headerSettings={trackingsHeaderSettings}
                 className="h-full"
             />
 

@@ -15,8 +15,7 @@ interface DataAPIProps {
 };
 export async function AgentAPI({ abortController, prompt, HandleComplete, HandleError, ChangeLoadStatus }: DataAPIProps) {
     //andleError('Qualcosa è andato storto, se questo errore persiste, perfavore contatta il nostro supporto tecnico.');
-    /*${import.meta.env.VITE_API_AI} */
-    return await FetchData(`${import.meta.env.VITE_API_AI}v2/chat/start`, 'POST', prompt, abortController)
+    return await FetchData(`${import.meta.env.VITE_API_AI}chat/start`, 'POST', prompt, abortController)
     .then((res: { session_id: string; response: string }) => {
         console.log("AgentAPI response:", res);
         return HandleComplete(res);

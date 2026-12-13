@@ -34,7 +34,7 @@ export const buildCustomerNotesQueryBody = (
         clientelaRif: c.clientelaRif,
     };
 
-    if (c.agentCode) body.ccom = c.agentCode;
+    if (c.agentCodes?.length) body.agentCodes = c.agentCodes;
 
     if (c.customerSelected?.codice) {
         body.ccli = c.customerSelected.codice;

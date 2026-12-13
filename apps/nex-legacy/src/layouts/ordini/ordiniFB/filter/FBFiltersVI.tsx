@@ -1,6 +1,5 @@
 //src\layouts\ordini\ordiniFB\filter\FBFiltersVI.tsx
 import React, { useState, useEffect, memo } from 'react';
-import { useFiltersContext } from '../../../../context/filtersContext';
 
 interface FBFiltersVIProps<T> {
     data: T[];                   // Array di dati da filtrare
@@ -25,9 +24,6 @@ function FBFiltersVI<T extends object | string>({
     valueToTake,
     valueToInsert
 }: FBFiltersVIProps<T>) {
-
-    const { setBrandSelected, setBrandPrefix, setCategorySelected, setSubCategorySelected } = useFiltersContext();
-
     // Stato interno del valore selezionato
     const [value, setValue] = useState<T | null>(() => {
         if (existValue === undefined) return null;
@@ -59,12 +55,6 @@ function FBFiltersVI<T extends object | string>({
     // Funzione quando cambia il filtro
     const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
         const selected = event.target.value;
-
-        // Reset dei filtri contestuali
-        setBrandSelected(null);
-        setBrandPrefix(null);
-        setCategorySelected(null);
-        setSubCategorySelected(null);
 
         setValue(selected as any);
 

@@ -26,7 +26,7 @@ export interface UserContextValue {
 };
 
 export interface Agent {
-    codici?: { agente: string | null; buyer?: string | null } | null;
+    codici?: { agente: string | null; buyer?: string | null; ulterioriAgente?: string[] } | null;
     username?: string;
     nome?: string;
     cognome?: string;

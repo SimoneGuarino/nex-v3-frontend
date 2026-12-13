@@ -1,119 +1,153 @@
-// src/layouts/queryAS400/index.tsx
-/**
- * descrizione: pagina contenitore del layout "Queries AS400"; gestisce stato, permessi e chiamate API,
- *              delegando la presentazione ai componenti estratti (header, lista, risultati, modali, editor).
- * dipendenze:  context utente/tema, fetcher (Load/Exec/Update/Delete/Create), componenti in ./components, hook use-surface-tokens.
- */
-import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
-import { FDBox } from "@nex/fd-ui";
 import { enqueueSnackbar } from "components/MessageBox";
-import { CheckAdminPermissions } from "utils/checkAdminPermissions";
-import { UserContext } from "context/UserContext";
-
-import { LoadQueriesAPI } from "./fetchData/getQueries";
+import { useUserContext } from "context/UserContext";
 import { UpdateQueryAPI } from "./fetchData/updateQuery";
 import { DeleteQueryAPI } from "./fetchData/deleteQuery";
-import { ExecSavedQueryAPI, ExecAdHocQueryAPI } from "./fetchData/execQuery";
 import { CreateQueryAPI } from "./fetchData/postQuery";
-
-import type { QueryAS400, ExecSavedResponse, ExecAdHocResponse } from "./types";
-
-import HeaderBar from "./components/header-bar";
-import ResultsViewer from "./components/results-viewer";
-import EditQueryDialog from "./components/edit-query-dialog";
-import DeleteQueryDialog from "./components/delete-query-dialog";
-import SaveAdhocDialog from "./components/save-adhoc-dialog";
-import SavedQueriesList from "./components/saved-queries-list";
-import AdhocEditor from "./components/adhoc-editor";
-import { useSurfaceTokens } from "./hooks/use-surface-tokens";
-
-// Tooltip globale (solo per pulsanti, NON per le celle: le celle sono gestite da TableVirtualized)
+import {
+    alignParamsAndQueryForBackend,
+    type QueryAS400 as QueryAS400Type,
+    type QueryExecutionValues,
+    type QueryParamDef,
+    QUERY_AS400_ADHOC_EXECUTION_ID,
+} from "./types";
+import ResultsViewer from "./components/shared/results-viewer";
+import SaveAdhocDialog from "./components/BuilderTab/save-adhoc-dialog";
+import SavedQueriesList from "./components/SavedTab/saved-queries-list";
+import ExecuteQueryDialog from "./components/SavedTab/execute-query-dialog";
+import TopBar from "./components/shared/TopBar";
+import Metadatas from "./components/BuilderTab/Metadatas";
+import InternalBar from "./components/BuilderTab/InternalBar";
+import { useMediaQueryKey } from "./hooks/useMediaQueryKey";
+import { FDCodeEditor } from "@nex/fd-ui";
+import { formatText } from "utils/string/format";
+import TagsBar from "./components/BuilderTab/TagsBar";
+import { FDDialog } from "@nex/fd-ui";
+import EditQuery, { type EditQueryHandle } from "./components/SavedTab/EditQuery";
+import { filterParamsUsedInSql } from "./components/shared/sql-params-utils";
+import { BsDatabase } from "react-icons/bs";
+import { FDIconButton } from "@nex/fd-ui";
+import { IoCloseOutline } from "react-icons/io5";
 import { Tooltip } from "react-tooltip";
-import "react-tooltip/dist/react-tooltip.css";
-import { getRolesOptionsFromEnv } from "utils";
-import { getRolesMappedByIndex, RoleOption } from "utils/ruoli";
+import { useSectionTour } from "tour/useSectionTour";
+import { Role } from "tour/types";
+import { useQueryAS400Permissions } from "./hooks/use-query-as400-permissions";
+import { useQueryAS400SavedQueries } from "./hooks/use-query-as400-saved-queries";
+import { useQueryAS400AdhocDraft } from "./hooks/use-query-as400-adhoc-draft";
+import { useQueryAS400Execution } from "./hooks/use-query-as400-execution";
+import { useTour } from "tour/TourProvider";
+import LockInteractions from "tour/components/LockInteractions";
+import {
+    QUERY_AS400_TOUR_MOCK_QUERY_ID,
+    buildQueryAS400TourMockQuery,
+    buildQueryAS400TourMockResult,
+    isQueryAS400TourMockQueryId,
+} from "./tour/mock-query";
 
-// * util */
-const startsWithSelect = (v: string) => /^\s*select\b/i.test(v || "");
+// ——————————————————————————————————————————————————————————
+// ICONS
+// ——————————————————————————————————————————————————————————
+const DBIcon = BsDatabase as React.FC<{ size?: number; className?: string }>;
 
-type ExecResult =
-    | ({ mode: "saved"; titolo?: string; title?: string; queryId?: string } & ExecSavedResponse)
-    | ({ mode: "adhoc" } & ExecAdHocResponse)
-    | null;
 
-// componente principale
+// ——————————————————————————————————————————————————————————
+// MAIN COMPONENT
+// ——————————————————————————————————————————————————————————
+/**
+ * QueryAS400:
+ * layout principale per gestione query salvate e query ad-hoc.
+ * Coordina:
+ * - permessi e visibilita azioni
+ * - caricamento/manutenzione lista query
+ * - esecuzione query salvate/ad-hoc e rendering risultati
+ * - flussi di modifica, cancellazione e salvataggio
+ * - integrazione con tour guidato
+ * @returns
+ */
 export function QueryAS400() {
-    const abortRef = useRef<AbortController | null>(null); // ref per abort delle chiamate fetch di alcune API
+    // abort controller condiviso per chiamate API in corso
+    const abortRef = useRef<AbortController | null>(null);
+    // contesto utente autenticato
+    const [userContext] = useUserContext();
+    // tab attiva: lista query salvate o builder ad-hoc
+    const [activeView, setActiveView] = useState<"saved" | "adhoc">("saved");
+    // stato espansione pannello lista query
+    const [expandSavedList, setExpandSavedList] = useState<boolean>(true);
+    // stato espansione pannello risultati
+    const [expandResults, setExpandResults] = useState<boolean>(true);
 
-    // context utente
-    const ctx = useContext(UserContext);
-    const userState = ctx?.[0] ?? null; // stato utente (null se non loggato)
+    // media query globale dal controller UI
+    const mediaQuery = useMediaQueryKey();
 
-    // permessi (string-based per CheckAdminPermissions)
-    const userRole = useMemo(
-        () =>
-            String(
-                (userState as any)?.details?.ruolo ??
-                (userState as any)?.ruolo ??
-                (userState as any)?.role ??
-                ""
-            ).trim(),
-        [userState]
-    );
-    const permissions = useMemo(
-        () =>
-            (userState as any)?.permissions ??
-            (userState as any)?.details?.permissions ??
-            {},
-        [userState]
-    );
-    // controllo permessi admin/dev
-    // (se fallisce il controllo, si assume "non admin/dev" per sicurezza)
-    // (dipendenze: userRole, permissions)
-    const isAdminDev = useMemo(() => {
-        try {
-            return CheckAdminPermissions({
-                userRole,
-                permissions,
-                panelToCheck: "QueriesAS400",
-                where: 0,
-            });
-        } catch {
-            return false;
-        }
-    }, [userRole, permissions]);
+    // permessi e mapping ruoli per visibilita/modifica query
+    const { userRole, isAdminDev, rolesOptions, rolesMap } =
+        useQueryAS400Permissions(userContext);
 
-    // ref per ruolo corrente in async
-    const userRoleRef = useRef(userRole);
-    useEffect(() => {
-        userRoleRef.current = userRole;
-    }, [userRole]);
+    // stato lista query salvate + filtro e helper CRUD locale
+    const {
+        loadingList,
+        visibleQueries,
+        prependQuery,
+        updateQueryById,
+        removeQueryById,
+        filter,
+        setFilter,
+    } = useQueryAS400SavedQueries(userRole);
 
-    // theme tokens
-    const { mutedText } = useSurfaceTokens(); // per stili coerenti col layout
+    // stato draft ad-hoc (sql, metadata, params, validazione, inserimento token)
+    const {
+        adhocSql,
+        setAdhocSql,
+        adhocError,
+        setAdhocError,
+        adhocTitolo,
+        adhocDescrizione,
+        adhocTags,
+        adhocParams,
+        adhocParamKeys,
+        askConfirmSave,
+        setAskConfirmSave,
+        saveLoading,
+        setSaveLoading,
+        expandEditor,
+        setExpandEditor,
+        codeEditorRef,
+        insertParamTokenAtCursor,
+        clearEditorContent,
+        submitAdhocSave,
+        onMetadataDraftChange,
+        getAdhocExecutableSql,
+    } = useQueryAS400AdhocDraft();
 
-    // stati
-    const [activeView, setActiveView] = useState<"saved" | "adhoc">("saved"); // view attiva
-    const [loadingList, setLoadingList] = useState<boolean>(false); // stato di caricamento lista queries salvate
-    const [queries, setQueries] = useState<QueryAS400[]>([]); // raw delle queries salvate
-    const [execLoading, setExecLoading] = useState<string | null>(null); // mantiene l'id della query in esecuzione (o "__adhoc__" per ad-hoc), o null se nessuna in modo da disabilitare bottoni di esecuzione eventualmente
-    const [result, setResult] = useState<ExecResult>(null); // risultato dell'ultima esecuzione (saved o ad-hoc)
+    // stato e azioni di esecuzione query (saved + ad-hoc)
+    const {
+        execLoading,
+        result,
+        execDialogOpen,
+        setExecDialogOpen,
+        execTarget,
+        execSaved,
+        runSavedWithValues,
+        execAdhoc,
+        runAdhocWithValues,
+        setResult,
+    } = useQueryAS400Execution({
+        abortLike: abortRef,
+    });
 
-    const [filter, setFilter] = useState<string>(""); // filtro locale (testo) per lista queries salvate, mantiene il testo del input di ricerca.
-
-    // ruoli (UI select): solo da .env
-    const [rolesOptions] = useState<RoleOption[]>(() => getRolesOptionsFromEnv());
-    const rolesMap = useMemo(() => getRolesMappedByIndex(rolesOptions), [rolesOptions]); // mappa i ruoli per permettere la visualizzazione di tali su i singoli risultati.
-
-    // modali
-    const [editOpen, setEditOpen] = useState<boolean>(false); // stato di apertura dialog modifica query salvata
+    // dialog edit query salvata
+    const [editOpen, setEditOpen] = useState<boolean>(false);
     const [editTarget, setEditTarget] =
         useState<
-            Pick<QueryAS400, "id" | "titolo" | "query" | "descrizione" | "tags"> | null
-        >(null); // stato che mantiene l'elemento selezionato per modifica
+            Pick<QueryAS400Type, "id" | "titolo" | "query" | "descrizione" | "tags" | "params"> | null
+        >(null);
+    // loading submit edit
+    const [editLoading, setEditLoading] = useState<boolean>(false);
+    // ref al form interno per trigger submit dal dialog parent
+    const editFormRef = useRef<EditQueryHandle | null>(null);
 
-    // conferma eliminazione modale
+    // dialog conferma cancellazione query
     const [confirmDelete, setConfirmDelete] = useState<{
         open: boolean;
         id?: string;
@@ -121,180 +155,136 @@ export function QueryAS400() {
         loading?: boolean;
     }>({ open: false });
 
-    // editor ad-hoc
-    const [adhocSql, setAdhocSql] = useState<string>(""); // stato che tiene traccia del testo query in editor (input utente controllato)
-    const [adhocError, setAdhocError] = useState<string | null>(null); // stato che tiene traccia dell'errore di validazione (se presente)
-    const [adhocTitolo, setAdhocTitolo] = useState<string>(""); // stato che tiene traccia del titolo in editor (input utente controllato)
-    const [adhocTitoloError, setAdhocTitoloError] = useState<string | null>(null); // stato che tiene traccia dell'errore di validazione (se presente)
-    const [adhocDescrizione, setAdhocDescrizione] = useState<string>(""); // descrizione (opzionale)
-    const [adhocTags, setAdhocTags] = useState<string[]>([]); // tags (opzionale)
-    const [askConfirmSave, setAskConfirmSave] = useState<boolean>(false); // stato di apertura dialog conferma salvataggio
-    const [saveLoading, setSaveLoading] = useState<boolean>(false); // stato di caricamento salvataggio
+    // flag loading dedicato all'esecuzione ad-hoc
+    const execAdhocLoading = execLoading === QUERY_AS400_ADHOC_EXECUTION_ID;
 
-    // load iniziale
-    useEffect(() => {
-        setLoadingList(true); //caricamento iniziale generale
-        // API dedicata al caricamento delle queries salvate in precedenza
-        LoadQueriesAPI({
-            abortLike: abortRef,
-            parseDates: true,
-            onComplete: (data) => {
-                setLoadingList(false);
-                if (Array.isArray(data)) setQueries(data as QueryAS400[]);
-            },
+
+    // ——————————————————————————————————————————————————————————
+    // CALLBACKS
+    // ——————————————————————————————————————————————————————————
+    /**
+     * Apre dialog di modifica precompilando i dati della query selezionata.
+     * @param query
+     */
+    const openEdit = useCallback((query: QueryAS400Type) => {
+        setEditTarget({
+            id: query.id,
+            titolo: query.titolo,
+            query: query.query,
+            descrizione: query.descrizione,
+            tags: query.tags,
+            params: query.params,
         });
-        return () => abortRef.current?.abort(); //abort su unmount della chiamata
+        setEditLoading(false);
+        setEditOpen(true);
     }, []);
 
-    // reload su cambio ruolo (con guardia "stale")
-    useEffect(() => {
-        if (!userRole) return;
-        setLoadingList(true);
-        const roleAtStart = userRole;
+    /**
+     * Chiude il dialog edit se non e in submit.
+     */
+    const closeEditDialog = useCallback(() => {
+        if (editLoading) return;
+        setEditOpen(false);
+        setEditTarget(null);
+    }, [editLoading]);
 
-        LoadQueriesAPI({
-            abortLike: abortRef,
-            parseDates: true,
-            onComplete: (data) => {
-                if (userRoleRef.current !== roleAtStart) return;
-                setLoadingList(false);
-                if (Array.isArray(data)) setQueries(data as QueryAS400[]);
-            },
-        });
-    }, [userRole]);
+    /**
+     * Applica patch di modifica query e aggiorna la lista locale.
+     * @param patch
+     * @returns
+     */
+    const submitEdit = useCallback(
+        async (patch: {
+            titolo: string;
+            query: string;
+            descrizione: string | null;
+            tags: string[];
+            params: QueryParamDef[];
+        }) => {
+            if (!editTarget) return;
+            const { id } = editTarget;
+            setEditLoading(true);
 
-    // azioni
-    const refreshList = () => {
-        setLoadingList(true);
-        LoadQueriesAPI({
-            abortLike: abortRef,
-            parseDates: true,
-            onComplete: (data) => {
-                setLoadingList(false);
-                if (Array.isArray(data)) setQueries(data as QueryAS400[]);
-            },
-        });
-    };
-
-    const execSaved = async (id: string) => {
-        setExecLoading(id);
-        try {
-            let res = await ExecSavedQueryAPI({ id, abortLike: abortRef });
-            if (!res) {
-                // @ts-expect-error
-                res = await ExecSavedQueryAPI({ queryId: id, abortLike: abortRef });
-            }
-            if (res) {
-                const titolo = queries.find((q) => q.id === id)?.titolo;
-                setResult({ mode: "saved", ...(titolo ? { titolo, title: titolo } : {}), ...res });
-            } else {
-                enqueueSnackbar("impossibile eseguire la query salvata", {
-                    title: "Ops…",
-                    type: "error",
+            try {
+                const updated = await UpdateQueryAPI({
+                    id,
+                    patch,
+                    abortLike: abortRef,
+                    parseDates: true,
                 });
+
+                if (updated) {
+                    updateQueryById(id, updated as QueryAS400Type);
+                    enqueueSnackbar("query aggiornata", { title: "ok", type: "success" });
+                    setEditOpen(false);
+                    setEditTarget(null);
+                }
+            } finally {
+                setEditLoading(false);
             }
-        } catch (err) {
-            console.error("ExecSavedQueryAPI error:", err);
-            enqueueSnackbar("errore durante l’esecuzione della query salvata", {
-                title: "Errore",
-                type: "error",
-            });
-        } finally {
-            setExecLoading(null);
-        }
-    };
+        },
+        [editTarget, updateQueryById]
+    );
 
-    const execAdhoc = async () => {
-        setAdhocError(null);
-        if (!adhocSql.trim()) {
-            setAdhocError("query obbligatoria");
-            return;
-        }
-        if (!/^\s*select\b/i.test(adhocSql)) {
-            setAdhocError("la query deve iniziare con SELECT");
-            return;
-        }
-        setExecLoading("__adhoc__");
-        const res = await ExecAdHocQueryAPI({
-            sql: adhocSql.trim(),
-            abortLike: abortRef,
+    /**
+     * Apre dialog di conferma eliminazione per la query selezionata.
+     * @param query
+     */
+    const askDelete = useCallback((query: QueryAS400Type) => {
+        setConfirmDelete({
+            open: true,
+            id: query.id,
+            titolo: query.titolo,
+            loading: false,
         });
-        setExecLoading(null);
-        if (res) setResult({ mode: "adhoc", ...res });
-    };
+    }, []);
 
-    const openEdit = (q: QueryAS400) => {
-        setEditTarget({
-            id: q.id,
-            titolo: q.titolo,
-            query: q.query,
-            descrizione: q.descrizione,
-            tags: q.tags,
-        });
-        setEditOpen(true);
-    };
-
-    const submitEdit = async (patch: {
-        titolo: string;
-        query: string;
-        descrizione: string | null;
-        tags: string[];
-    }) => {
-        if (!editTarget) return;
-        const { id } = editTarget;
-        const updated = await UpdateQueryAPI({
-            id,
-            patch,
-            abortLike: abortRef,
-            parseDates: true,
-        });
-        if (updated) {
-            setQueries((prev) => prev.map((x) => (x.id === id ? (updated as QueryAS400) : x)));
-            enqueueSnackbar("query aggiornata", { title: "ok", type: "success" });
-            setEditOpen(false);
-            setEditTarget(null);
-        }
-    };
-
-    const askDelete = (q: QueryAS400) =>
-        setConfirmDelete({ open: true, id: q.id, titolo: q.titolo, loading: false });
-
-    const doDelete = async () => {
+    /**
+     * Conferma eliminazione query via API e sincronizza lista locale.
+     * @returns
+     */
+    const doDelete = useCallback(async () => {
         if (!confirmDelete.id) return;
-        setConfirmDelete((s) => ({ ...s, loading: true }));
-        const res = await DeleteQueryAPI({ id: confirmDelete.id, abortLike: abortRef });
-        setConfirmDelete((s) => ({ ...s, loading: false }));
-        if (res?.deleted) {
-            setQueries((prev) => prev.filter((x) => x.id !== confirmDelete.id));
+
+        setConfirmDelete((state) => ({ ...state, loading: true }));
+        const response = await DeleteQueryAPI({
+            id: confirmDelete.id,
+            abortLike: abortRef,
+        });
+        setConfirmDelete((state) => ({ ...state, loading: false }));
+
+        if (response?.deleted) {
+            removeQueryById(confirmDelete.id);
             enqueueSnackbar("query eliminata", { title: "ok", type: "success" });
             setConfirmDelete({ open: false });
         }
-    };
+    }, [confirmDelete.id, removeQueryById]);
 
-    const validateAdhocForSave = () => {
-        let ok = true;
-        setAdhocTitoloError(null);
+    /**
+     * Formatta il SQL ad-hoc e resetta eventuali errori.
+     */
+    const handleFormatAdhoc = useCallback(() => {
+        setAdhocSql((prevSql) => formatText("sql", prevSql));
         setAdhocError(null);
-        if (!adhocTitolo.trim()) {
-            setAdhocTitoloError("titolo obbligatorio");
-            ok = false;
-        }
-        if (!adhocSql.trim()) {
-            setAdhocError("query obbligatoria");
-            ok = false;
-        } else if (!startsWithSelect(adhocSql)) {
-            setAdhocError("la query deve iniziare con SELECT");
-            ok = false;
-        }
-        return ok;
-    };
+    }, [setAdhocError, setAdhocSql]);
 
-    const submitAdhocSave = () => {
-        if (!validateAdhocForSave()) return;
-        setAskConfirmSave(true);
-    };
+    /**
+     * Aggiorna SQL ad-hoc e pulisce errore appena l'utente modifica il testo.
+     * @param nextValue
+     */
+    const handleAdhocSqlChange = useCallback(
+        (nextValue: string) => {
+            setAdhocSql(nextValue);
+            if (adhocError) setAdhocError(null);
+        },
+        [adhocError, setAdhocError, setAdhocSql]
+    );
 
-    const doAdhocSave = async () => {
+    /**
+     * Salva la query ad-hoc corrente e la prepende alla lista locale.
+     * @returns
+     */
+    const doAdhocSave = useCallback(async () => {
         setSaveLoading(true);
         const created = await CreateQueryAPI({
             body: {
@@ -302,50 +292,194 @@ export function QueryAS400() {
                 query: adhocSql.trim(),
                 descrizione: adhocDescrizione.trim() ? adhocDescrizione.trim() : null,
                 tags: adhocTags,
+                params: adhocParams,
             },
             abortLike: abortRef,
             parseDates: true,
         });
         setSaveLoading(false);
         setAskConfirmSave(false);
+
         if (created) {
-            setQueries((prev) => [created as QueryAS400, ...prev]);
+            prependQuery(created as QueryAS400Type);
             enqueueSnackbar("query salvata", { title: "ok", type: "success" });
-            // opzionale: pulizia campi
-            // setAdhocTitolo(""); setAdhocDescrizione(""); setAdhocSql(""); setAdhocTags([]);
         }
-    };
+    }, [
+        adhocDescrizione,
+        adhocParams,
+        adhocSql,
+        adhocTags,
+        adhocTitolo,
+        prependQuery,
+        setAskConfirmSave,
+        setSaveLoading,
+    ]);
 
-    // filtro locale (testo)
-    const visibleQueries = useMemo(() => {
-        const f = filter.trim().toLowerCase();
-        if (!f) return queries;
-        return queries.filter(
-            (q) =>
-                q.titolo.toLowerCase().includes(f) ||
-                (q.descrizione ?? "").toLowerCase().includes(f)
-        );
-    }, [queries, filter]);
+    /**
+     * Esegue il test della query ad-hoc:
+     * - valida il SQL corrente
+     * - allinea params/query come nel salvataggio
+     * - apre il dialog runtime se servono valori
+     */
+    const handleExecAdhoc = useCallback(() => {
+        const executableSql = getAdhocExecutableSql();
+        if (!executableSql) return;
 
+        const aligned = alignParamsAndQueryForBackend(executableSql, adhocParams);
+        const usedParams = filterParamsUsedInSql(aligned.query, aligned.params);
+        void execAdhoc({
+            sql: aligned.query,
+            titolo: adhocTitolo.trim() || "Query ad-hoc",
+            params: usedParams,
+        });
+    }, [adhocParams, adhocTitolo, execAdhoc, getAdhocExecutableSql]);
+
+    /**
+     * Callback conferma dialog parametri runtime.
+     * In tour esegue risposta mock senza chiamare il backend.
+     * @param values
+     */
+    const handleExecDialogConfirm = useCallback(
+        (values: QueryExecutionValues) => {
+            if (!execTarget) return;
+            if (execTarget.mode === "saved" && isQueryAS400TourMockQueryId(execTarget.id)) {
+                setExecDialogOpen(false);
+                setResult(buildQueryAS400TourMockResult());
+                return;
+            }
+            if (execTarget.mode === "saved") {
+                void runSavedWithValues(execTarget, values);
+                return;
+            }
+            void runAdhocWithValues(execTarget, values);
+        },
+        [execTarget, runAdhocWithValues, runSavedWithValues, setExecDialogOpen, setResult]
+    );
+
+    // stato corrente tour globale
+    const { isOpen, index: tourIndex, activeKeys } = useTour();
+
+
+    // ——————————————————————————————————————————————————————————
+    // MEMO & EFFECT
+    // ——————————————————————————————————————————————————————————
+    // true quando e attivo il tour di questa sezione
+    const isQueriesAS400TourActive = useMemo(
+        () => isOpen && Array.isArray(activeKeys) && activeKeys.includes("queriesAS400"),
+        [activeKeys, isOpen]
+    );
+
+    /**
+     * Durante il tour forza in testa una query mock per garantire step stabili.
+     */
+    const savedQueriesForView = useMemo(() => {
+        if (!isQueriesAS400TourActive) return visibleQueries;
+
+        const mockQuery = buildQueryAS400TourMockQuery();
+        const realQueries = visibleQueries.filter((query) => !isQueryAS400TourMockQueryId(query.id));
+        return [mockQuery, ...realQueries];
+    }, [isQueriesAS400TourActive, visibleQueries]);
+
+    /**
+     * Assicura apertura dialog esecuzione per la query mock tour.
+     * Evita riaperture ridondanti se gia aperto sul target mock.
+     */
+    const ensureTourMockExecDialogOpen = useCallback(() => {
+        const isMockDialogAlreadyOpen =
+            execDialogOpen && isQueryAS400TourMockQueryId(execTarget?.id);
+        if (isMockDialogAlreadyOpen) return;
+
+        void execSaved(buildQueryAS400TourMockQuery());
+    }, [execDialogOpen, execSaved, execTarget?.id]);
+
+    /**
+     * Chiude il dialog esecuzione usato nel flusso tour.
+     */
+    const closeTourExecDialog = useCallback(() => {
+        setExecDialogOpen(false);
+    }, [setExecDialogOpen]);
+
+    // azioni imperative collegate agli step del tour sezione query AS400
+    useSectionTour({
+        id: "nex_v2_Queries AS 400",
+        version: "2.0.0",
+        user: {
+            id: userContext?.details?._id ?? "",
+            role: (userContext?.details?.ruolo as Role) ?? "Tester",
+        },
+        keys: "queriesAS400",
+        actions: {
+            0: () => {
+                setActiveView("saved");
+                setExpandSavedList(true);
+                setExpandResults(true);
+                setFilter("");
+                closeTourExecDialog();
+            },
+            5: () => {
+                closeTourExecDialog();
+            },
+            6: () => {
+                ensureTourMockExecDialogOpen();
+            },
+            7: () => {
+                ensureTourMockExecDialogOpen();
+            },
+            8: () => {
+                closeTourExecDialog();
+                setExpandSavedList(true);
+            },
+        },
+    });
+
+    // traccia lo stato precedente del tour per intercettare chiusura
+    const wasQueriesTourOpenRef = useRef<boolean>(false);
+    /**
+     * Cleanup alla chiusura tour:
+     * - chiude dialog di esecuzione
+     * - rimuove eventuale risultato mock lasciando eventuali risultati reali
+     */
+    useEffect(() => {
+        const wasOpen = wasQueriesTourOpenRef.current;
+        if (wasOpen && !isQueriesAS400TourActive) {
+            setExecDialogOpen(false);
+            setResult((prev) => {
+                if (!prev) return prev;
+                return isQueryAS400TourMockQueryId((prev as any).queryId) ? null : prev;
+            });
+        }
+        wasQueriesTourOpenRef.current = isQueriesAS400TourActive;
+    }, [isQueriesAS400TourActive, setExecDialogOpen, setResult]);
+
+    // lock interazioni su specifici step per guidare l'utente nel tour
+    const lockInteractions = isQueriesAS400TourActive && (
+        (tourIndex > 0 && tourIndex < 5) ||
+        tourIndex === 6 ||
+        tourIndex === 9 ||
+        tourIndex === 10
+    );
+
+
+    // ——————————————————————————————————————————————————————————
+    // RENDER
+    // ——————————————————————————————————————————————————————————
     return (
-        <DashboardLayout>
-            <FDBox variant="ghost" className="flex flex-col space-y-4 h-full px-2 md:px-4">
-                <HeaderBar
-                    className="shrink-0"
-                    activeView={activeView}
-                    canAdhoc={isAdminDev}
-                    onChangeView={setActiveView}
-                    onRefresh={refreshList}
-                    refreshDisabled={loadingList}
-                    filter={filter}
-                    onFilterChange={setFilter}
-                />
+        <>
+            {lockInteractions && (<LockInteractions />)}
+            <DashboardLayout>
+                <div className="flex w-full h-auto lg:h-full min-h-full lg:min-h-0 flex-col gap-2">
+                    <TopBar
+                        activeView={activeView}
+                        canAdhoc={isAdminDev}
+                        onChangeView={setActiveView}
+                        filter={filter}
+                        onFilterChange={setFilter}
+                    />
 
-                {activeView === "saved" ? (
-                    <div className="grid grid-cols-12 gap-2 md:gap-4">
-                        <div className="col-span-12 md:col-span-6 lg:col-span-5">
+                    {activeView === "saved" ? (
+                        <div className="flex-1 min-h-0 w-full flex flex-col gap-2">
                             <SavedQueriesList
-                                queries={visibleQueries}
+                                queries={savedQueriesForView}
                                 loading={loadingList}
                                 onExec={execSaved}
                                 onEdit={openEdit}
@@ -353,101 +487,176 @@ export function QueryAS400() {
                                 execLoadingId={execLoading}
                                 canManage={isAdminDev}
                                 rolesMap={rolesMap}
+                                expanded={expandSavedList}
+                                onExpandedChange={setExpandSavedList}
+                                tourMockQueryId={QUERY_AS400_TOUR_MOCK_QUERY_ID}
                             />
-                        </div>
 
-                        <div className="col-span-12 md:col-span-6 lg:col-span-7">
                             <ResultsViewer
                                 result={result}
-                                style={{ color: mutedText }}
                                 mode="auto"
                                 virtualizeAt={50}
-                                height="60vh"
+                                className={expandSavedList ? "" : "flex-1"}
+                                reduceButton
+                                expanded={expandResults}
+                                setExpanded={setExpandResults}
                             />
                         </div>
-                    </div>
-                ) : (
-                    isAdminDev && (
-                        <div className="grid grid-cols-12 gap-2 md:gap-4">
-                            <div className="col-span-12">
-                                <AdhocEditor
-                                    titolo={adhocTitolo}
-                                    descrizione={adhocDescrizione}
-                                    sql={adhocSql}
-                                    selectedTags={adhocTags}
-                                    rolesOptions={rolesOptions}
-                                    onChangeTitolo={(v) => {
-                                        setAdhocTitolo(v);
-                                        if (adhocTitoloError) setAdhocTitoloError(null);
-                                    }}
-                                    onChangeDescrizione={setAdhocDescrizione}
-                                    onChangeSql={(v) => {
-                                        setAdhocSql(v);
-                                        if (adhocError) setAdhocError(null);
-                                    }}
-                                    onChangeTags={setAdhocTags}
-                                    onExec={execAdhoc}
-                                    onAskSave={submitAdhocSave}
-                                    execLoading={execLoading === "__adhoc__"}
-                                    saveLoading={saveLoading}
-                                    titoloError={adhocTitoloError}
-                                    sqlError={adhocError}
-                                />
-                            </div>
+                    ) : (
+                        isAdminDev && (
+                            <div className="flex flex-col gap-1 lg:gap-0 lg:grid lg:grid-cols-12 lg:items-stretch lg:h-full lg:flex-1 lg:min-h-0">
+                                <div className="w-full lg:col-span-3 lg:min-h-0 lg:h-full">
+                                    <Metadatas
+                                        rolesOptions={rolesOptions}
+                                        initialTitolo={adhocTitolo}
+                                        initialDescrizione={adhocDescrizione}
+                                        initialTags={adhocTags}
+                                        initialParams={adhocParams}
+                                        onChange={onMetadataDraftChange}
+                                        mediaQuery={mediaQuery}
+                                    />
+                                </div>
 
-                            <div className="col-span-12">
-                                <ResultsViewer result={result} />
-                            </div>
-                        </div>
-                    )
-                )}
+                                <div className="w-full lg:col-span-9 flex flex-col h-auto lg:h-full min-h-0">
+                                    <InternalBar
+                                        mediaQuery={mediaQuery}
+                                        onClear={clearEditorContent}
+                                        onFormat={handleFormatAdhoc}
+                                        onSave={submitAdhocSave}
+                                        onExecute={handleExecAdhoc}
+                                        disableClear={!adhocSql.trim()}
+                                        disableFormat={!adhocSql.trim()}
+                                        saveLoading={saveLoading}
+                                        executeLoading={execAdhocLoading}
+                                        expandEditor={expandEditor}
+                                        setExpandEditor={setExpandEditor}
+                                    />
 
-                {/* dialog modifica */}
-                {editTarget && (
-                    <EditQueryDialog
-                        open={editOpen}
-                        initial={editTarget}
+                                    <div className="flex flex-1 flex-col gap-2 p-3 h-auto lg:h-full min-h-0">
+                                        {expandEditor && (
+                                            <>
+                                                <FDCodeEditor
+                                                    ref={codeEditorRef}
+                                                    language="SQL"
+                                                    value={adhocSql}
+                                                    onValueChange={handleAdhocSqlChange}
+                                                    error={adhocError ?? undefined}
+                                                    helperText={
+                                                        !adhocError
+                                                            ? "Inserisci una query SQL che inizi con SELECT."
+                                                            : undefined
+                                                    }
+                                                    rows={
+                                                        mediaQuery === "sm" || mediaQuery === "md"
+                                                            ? 10
+                                                            : mediaQuery === "lg"
+                                                                ? 12
+                                                                : 17
+                                                    }
+                                                />
+
+                                                <TagsBar
+                                                    paramNames={adhocParamKeys}
+                                                    onTagClick={insertParamTokenAtCursor}
+                                                />
+                                            </>
+                                        )}
+
+                                        <div className="flex-1 min-h-[260px] overflow-hidden">
+                                            <ResultsViewer result={result} className="h-full" expanded={true} setExpanded={setExpandResults} />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )
+                    )}
+
+                    {editTarget && (
+                        <FDDialog
+                            open={editOpen}
+                            onClose={closeEditDialog}
+                            onConfirm={() => editFormRef.current?.submit()}
+                            disableBackdropClose
+                            hideCancel
+                            confirmText="Aggiorna"
+                            loading={editLoading}
+                            size="3xl"
+                            title={
+                                <div className="w-full flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                        <div className="p-2 rounded-xl bg-[#5442f5] flex items-center justify-center text-white">
+                                            <DBIcon size={24} />
+                                        </div>
+                                        <span>Modifica</span>
+                                    </div>
+                                    <FDIconButton
+                                        variant="danger"
+                                        icon={IoCloseOutline({ size: 20 })}
+                                        disabled={editLoading}
+                                        onClick={closeEditDialog}
+                                    />
+                                </div>
+                            }
+                        >
+                            <EditQuery
+                                ref={editFormRef}
+                                mediaQuery={mediaQuery}
+                                initial={editTarget}
+                                rolesOptions={rolesOptions}
+                                onSubmit={submitEdit}
+                            />
+                        </FDDialog>
+                    )}
+
+                    <FDDialog
+                        open={confirmDelete.open}
+                        onClose={() => setConfirmDelete({ open: false })}
+                        title="Confermi eliminazione?"
+                        confirmText="Elimina"
+                        loading={!!confirmDelete.loading}
+                        onConfirm={doDelete}
+                        color="error"
+                    >
+                        <p className="mt-2">
+                            Vuoi eliminare definitivamente la query <b>{confirmDelete.titolo ?? "(senza titolo)"}</b>?
+                        </p>
+                    </FDDialog>
+
+                    <SaveAdhocDialog
+                        open={askConfirmSave}
+                        onClose={() => setAskConfirmSave(false)}
+                        onConfirm={doAdhocSave}
+                        loading={saveLoading}
+                        titolo={adhocTitolo}
+                        sql={adhocSql}
+                        descrizione={adhocDescrizione}
+                        tags={adhocTags}
+                        params={adhocParams}
                         rolesOptions={rolesOptions}
-                        onClose={() => setEditOpen(false)}
-                        onSubmit={submitEdit}
                     />
-                )}
 
-                {/* conferma eliminazione */}
-                <DeleteQueryDialog
-                    open={confirmDelete.open}
-                    title={confirmDelete.titolo ?? confirmDelete.id}
-                    onClose={() => setConfirmDelete({ open: false })}
-                    onConfirm={doDelete}
-                    loading={!!confirmDelete.loading}
+                    <ExecuteQueryDialog
+                        open={execDialogOpen}
+                        target={execTarget}
+                        loading={execLoading === execTarget?.id}
+                        onClose={() => setExecDialogOpen(false)}
+                        onConfirm={handleExecDialogConfirm}
+                    />
+                </div>
+
+                <Tooltip
+                    id="queriesAs400-tooltip"
+                    place="bottom"
+                    style={{
+                        maxWidth: "15vw",
+                        minWidth: 150,
+                        fontSize: "0.87rem",
+                        textAlign: "center",
+                        zIndex: 999999,
+                    }}
                 />
-
-                {/* conferma salvataggio ad-hoc */}
-                <SaveAdhocDialog
-                    open={askConfirmSave}
-                    onClose={() => setAskConfirmSave(false)}
-                    onConfirm={doAdhocSave}
-                    loading={saveLoading}
-                    titolo={adhocTitolo}
-                    sql={adhocSql}
-                    descrizione={adhocDescrizione}
-                    tags={adhocTags}
-                    rolesOptions={rolesOptions}
-                />
-            </FDBox>
-
-            <Tooltip
-                anchorSelect='[data-tt="btn"]'
-                place="bottom"
-                style={{
-                    maxWidth: "15vw",
-                    minWidth: 150,
-                    fontSize: "0.87rem",
-                    textAlign: "center",
-                    zIndex: 999999,
-                }}
-            />
-        </DashboardLayout>
+            </DashboardLayout>
+        </>
     );
 }
 

@@ -1,7 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback, useContext, useRef } from 'react';
 
-import { FDIconButton, ContextMenu } from "@nex/fd-ui";
-
 import { UserContext } from "context/UserContext";
 import { ReintegrateItem } from './fetchData/actions/reintegrateItem';
 import { ExcludeItem } from './fetchData/actions/excludeItem';
@@ -18,7 +16,9 @@ import { Product } from 'config/interfaces';
 import { Badge, Fade, Skeleton } from '@mui/material';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { useTour } from "tour/TourProvider";
+import { ContextMenu } from '@nex/fd-ui';
 import CommentsPanel from './comments/CommentsPanel';
+import { FDIconButton } from '@nex/fd-ui';
 
 
 // ——————————————————————————————————————————————————————————
@@ -84,7 +84,7 @@ interface VirtualizedTableProps {
     dataTotal: number;
     totWarehouse?: any;
     panelMode: number;
-    lastDateDist?: Record<string, string | number | Date>; // ← può arrivare dal parent
+    lastDateDist?: Record<string, unknown>; // mappa ultimo aggiornamento, normalizzata localmente
     distList: string[];
     setDistList: React.Dispatch<React.SetStateAction<string[]>>;
     infiniteScroll: () => Promise<any>;
@@ -294,7 +294,7 @@ export function VirtualizedTable(props: VirtualizedTableProps) {
                 multiSort: true,
                 width: 140,
                 color: { prop: ['Prezzo', 'PrezzoListino'], type: 'lowest', cond: '>=', exclude: [0, null, undefined], true: '#ff62621f', false: '#9bc3ff29' },
-                sx: { alignItems: 'flex-end' }
+                sx: { alignItems: 'flex-end', textAlign: 'right' }
             },
             // c.m. gestionale — solo sort su CostoMedioGestionale (no multisort, no campo nascosto)
             {
@@ -384,19 +384,48 @@ export function VirtualizedTable(props: VirtualizedTableProps) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    // fallback: se la prima fetch non porta date, prova con LastUpdatesAPI
+    // La rotta /distributors/last-update è la source of truth della freshness.
+    // Non usarla soltanto come fallback: /distributors/list può restituire una mappa
+    // parziale e, in quel caso, il vecchio controllo "length === 0" impediva di
+    // recuperare l'aggiornamento di alcuni fornitori (es. ComputerGross).
+    const distListKey = useMemo(
+        () => [...(distList ?? [])].sort((a, b) => a.localeCompare(b)).join('|'),
+        [distList]
+    );
+
     useEffect(() => {
-        if (Object.keys(lastUpdatesFetched).length === 0 && distList && distList.length > 0) {
-            (async () => {
-                try {
-                    const m = await LastUpdatesAPI({ userContext, abortController });
-                    if (m && Object.keys(m).length > 0) setLastUpdatesFetched(m);
-                } catch (e) {
-                    // noop
+        if (!distListKey) return;
+
+        // IMPORTANTE: non riutilizzare l'AbortController condiviso della tabella.
+        // Quel controller viene sostituito/abortito durante refresh, filtri e retrive dati;
+        // se il signal risulta gia abortito, fetch() fallisce prima di partire e la
+        // richiesta /distributors/last-update non compare nemmeno nel Network panel.
+        const freshnessController = new AbortController();
+
+        (async () => {
+            try {
+                const latest = await LastUpdatesAPI({
+                    userContext,
+                    abortController: freshnessController,
+                });
+
+                if (freshnessController.signal.aborted) return;
+                if (!latest || Object.keys(latest).length === 0) return;
+
+                // Merge additivo: preserva eventuali date ricevute con /distributors/list,
+                // ma la source of truth prevale per le chiavi presenti.
+                setLastUpdatesFetched((previous) => ({ ...previous, ...latest }));
+            } catch (error) {
+                if ((error as any)?.name !== 'AbortError') {
+                    console.warn('[ComparatorFreshness] impossibile recuperare gli ultimi aggiornamenti', error);
                 }
-            })();
-        }
-    }, [distList, lastUpdatesFetched, userContext, abortController]);
+            }
+        })();
+
+        return () => {
+            freshnessController.abort();
+        };
+    }, [distListKey, userContext]);
 
     const normalizeKey = (s: string) =>
         (s || '')
@@ -405,18 +434,28 @@ export function VirtualizedTable(props: VirtualizedTableProps) {
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, '');
 
-    const normalizeMap = (src?: Record<string, string | number | Date>) => {
+    const parseLastUpdate = (value: unknown): number | null => {
+        if (value == null) return null;
+        if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+        if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.getTime();
+
+        if (typeof value === 'object') {
+            const objectValue = value as Record<string, unknown>;
+            if ('$date' in objectValue) return parseLastUpdate(objectValue.$date);
+            if ('Aggiornato' in objectValue) return parseLastUpdate(objectValue.Aggiornato);
+        }
+
+        const parsed = Date.parse(String(value));
+        return Number.isFinite(parsed) ? parsed : null;
+    };
+
+    const normalizeMap = (src?: Record<string, unknown>) => {
         const out: Record<string, number> = {};
-        if (!src) return out;
+        if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+
         Object.entries(src).forEach(([k, v]) => {
             const key = normalizeKey(k);
-            let ms: number | null = null;
-            if (typeof v === 'number') ms = Number.isFinite(v) ? v : null;
-            else if (v instanceof Date) ms = isNaN(v.getTime()) ? null : v.getTime();
-            else {
-                const p = Date.parse(String(v));
-                ms = Number.isFinite(p) ? p : null;
-            }
+            const ms = parseLastUpdate(v);
             if (ms != null && key) out[key] = ms;
         });
         return out;

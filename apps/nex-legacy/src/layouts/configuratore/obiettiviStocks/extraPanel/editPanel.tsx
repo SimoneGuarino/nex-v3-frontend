@@ -1,23 +1,25 @@
 import React from 'react';
 
 import {
-    Backdrop, Card, Checkbox, Divider, IconButton, InputAdornment,
+    Backdrop, Button, Card, Checkbox, Divider, IconButton, InputAdornment,
     Stack, TextField
 } from '@mui/material';
 import { PopupInfo } from 'components/PopupInfo';
 import { icon_close, icon_eurSymbol } from 'config/icons';
 import './EditPanel-style.css';
 import MDTypography from 'components/MDTypography';
+import { useMaterialUIController } from 'context/index';
 import { MainTheme } from 'assets/settingsTheme';
 import { Tag } from 'components/Tag/Tag';
 import MDButton from 'components/MDButton';
-import { useNexTheme } from '@nex/theme-system';
 
 
 interface distSelectedProps {
     name: string;
     value?: number;
 }
+
+
 
 
 interface SingleButtonSupplierPorps {
@@ -41,8 +43,8 @@ const period: object = {
 const SingleButtonSupplier: React.FC<SingleButtonSupplierPorps> = ({ data, quarter, index, HandleDistToInsert,
     ChangeValueOnQuarters, openedBy, DeletePropsOnItem,
 }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const CheckedBox_init = data(quarter) ?
@@ -128,8 +130,8 @@ export const EditPanel: React.FC<EditPanelProps> = ({ statusMode, ChangeStatus, 
     ChangeValueOnQuarters, UpdateSuppliersActived, openedBy,
     DeletePropsOnItem, RetriveDistData, SaveChangedConfiguration
 }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const quarter: string[] = ['Q1', 'Q2', 'Q3', 'Q4']

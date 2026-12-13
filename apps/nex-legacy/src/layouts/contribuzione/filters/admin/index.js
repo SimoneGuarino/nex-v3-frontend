@@ -1,8 +1,6 @@
-import React, { useState, memo, useRef, useEffect, useContext} from 'react';
+import { useState, memo, useRef, useEffect, useContext} from 'react';
 
 import { UserContext } from "../../../../context/UserContext";
-import { useFiltersContext } from "context/filtersContext";
-
 
 import Stack from '@mui/material/Stack';
 import VirtualizedBuyerFilter from './virtualizedBuyerFilter';

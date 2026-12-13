@@ -1,4 +1,4 @@
-import { isKeyInObject } from "vdck";
+import { isKeyInObject } from "utils/data/typeGuards";
 import { enqueueSnackbar } from "components/MessageBox";
 import { FetchData } from "examples/Fetch";
 import { ChangeLoadArgs, ImpaginationState } from "components/UI/panels/customerNotes/types";

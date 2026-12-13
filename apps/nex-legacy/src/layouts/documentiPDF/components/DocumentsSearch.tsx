@@ -1,8 +1,6 @@
 import React from "react";
 import { DocumentItemMapped } from "../types";
-
 import { FDSearchPanel, type SearchItem, type FilterChip } from "@nex/fd-ui";
-
 import { MdFilePresent, MdDownload, MdShare, MdStarBorder, MdLink, MdOutlineEmail } from "react-icons/md";
 import { LuView } from "react-icons/lu";
 

@@ -9,7 +9,7 @@
  * anche se l'endpoint v2 non espone paginazione server-side.
  */
 import { FetchData } from "examples/Fetch";
-import { isKeyInObject } from "vdck";
+import { isKeyInObject } from "utils/data/typeGuards";
 import type { PaginatedResponse } from "../types";
 import { getPreventiviApiBase } from "./apiBase";
 

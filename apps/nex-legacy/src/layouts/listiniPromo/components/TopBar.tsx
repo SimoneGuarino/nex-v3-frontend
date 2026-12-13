@@ -1,13 +1,18 @@
+// src/layouts/listiniPromo/components/TopBar.tsx
 import React from "react";
 import { motion } from "framer-motion";
 
-import { FDIconButton, FDButton, FDDate, FDSelect, FDSelectOption, FDBox } from "@nex/fd-ui";
-
+import { FDBox } from "@nex/fd-ui";
+import { FDSelect, type FDSelectOption } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
+import { FDDate } from "@nex/fd-ui";
 import { IoSearch } from "react-icons/io5";
 
 import type { PromoPeriod } from "../fetchdatas/promos/detailsData";
 import type { PromoListPeriod } from "../fetchdatas/promos/listData";
 import { useTour } from "tour/TourProvider";
+
 
 const IoSearchIcon = IoSearch as React.FC<{ size?: number; className?: string }>;
 
@@ -24,14 +29,14 @@ type Props = {
     period: PromoPeriod; //periodo “logico” per i dettagli (non include CUSTOM)
 
     // periodo usato per la lista promo (ATTUALI | SCADUTE | FUTURE | CUSTOM)
-    listPeriod: PromoListPeriod; //periodo per listare le promo (include CUSTOM)
+    listPeriod: PromoListPeriod | null; //periodo per listare le promo (include CUSTOM)
     listCustomFrom?: string; //from per intervallo custom (solo se listPeriod === "CUSTOM")
     listCustomTo?: string; //to per intervallo custom (solo se listPeriod === "CUSTOM")
 
     promoOptions: FDSelectOption<string>[]; //opzioni promo per la select
     loadingPromos: boolean; //stato loading della lista promo
-    selectedPromoCode?: string; //promo attualmente selezionata
-    onPromoChange: (value?: string) => void; //callback quando cambia la promo selezionata
+    selectedPromoCode: string | null; //promo attualmente selezionata
+    onPromoChange: (value: string | null) => void; //callback quando cambia la promo selezionata
 
     // cambio periodo "logico" (dettagli/search) → solo ATTUALI/SCADUTE/FUTURE
     onPeriodChange: (value: PromoPeriod) => void; //callback cambio periodo dettagli
@@ -43,6 +48,9 @@ type Props = {
     onListCustomRangeChange: (range: { from?: string; to?: string }) => void; //callback cambio date custom
 
     onSubmit: () => void; //submit ricerca (carica dettagli promo)
+    forceEmptySelectors?: boolean; //se true mostra select vuote (usato in risultati magazzino)
+
+    submitLoading: boolean;
 };
 
 // ——————————————————————————————————————————————————————————
@@ -80,9 +88,11 @@ const TopBar: React.FC<Props> = ({
     onListPeriodChange,
     onListCustomRangeChange,
     onSubmit,
+    forceEmptySelectors = false,
+    submitLoading
 }) => {
     const periodOptions: FDSelectOption<PromoListPeriod>[] = [
-        { value: "SCADUTE", label: "Scadute" },
+        // { value: "SCADUTE", label: "Scadute" },
         { value: "ATTUALI", label: "Attuali" },
         { value: "FUTURE", label: "Future" },
         { value: "CUSTOM", label: "Intervallo personalizzato" },
@@ -107,8 +117,8 @@ const TopBar: React.FC<Props> = ({
         }
     };
 
-    const { isOpen, index: tourIndex } = useTour();
-    const lockInteractions = isOpen && (tourIndex === 3 || tourIndex === 5);
+    const { isOpen, activeStepSelector } = useTour();
+    const lockInteractions = isOpen && activeStepSelector === '[data-tour="listiniPromo-bar"]';
 
     return (
         <motion.div
@@ -127,6 +137,8 @@ const TopBar: React.FC<Props> = ({
                     ${expanded ? "w-full" : "md:w-[75%] lg:w-[50%] mx-auto"}
                     flex items-center
                 `}
+                variant="gradient-simple"
+                border={true}
                 pad="md"
                 radius="lg"
             >
@@ -135,10 +147,8 @@ const TopBar: React.FC<Props> = ({
                     <div className="w-full flex gap-2 items-center" data-tour="listiniPromo-scegliPromo">
                         <FDSelect
                             options={promoOptions}
-                            value={selectedPromoCode}
-                            onChange={(v) =>
-                                onPromoChange(typeof v === "string" ? v : undefined)
-                            }
+                            value={selectedPromoCode ?? null}
+                            onChange={(v) => onPromoChange(typeof v === "string" ? v : null)}
                             placeholder="Cerca una promo o selezionane una dalla lista"
                             fullWidth
                             searchable
@@ -150,6 +160,9 @@ const TopBar: React.FC<Props> = ({
                         {/* cerca mobile */}
                         <div className="flex sm:hidden justify-center items-center">
                             <FDIconButton
+                                disabled={
+                                    submitLoading || !selectedPromoCode || lockInteractions || loadingPromos
+                                }
                                 icon={<IoSearchIcon size={18} />}
                                 onClick={onSubmit}
                                 dataTooltipId="ListiniPromo-tooltip"
@@ -160,28 +173,17 @@ const TopBar: React.FC<Props> = ({
                         {/* cerca desktop */}
                         <div className="hidden sm:flex justify-center items-center relative">
                             <FDButton
-                                data-tour="listiniPromo-scegliPromo-search"
                                 variant="solid"
                                 color="primary"
                                 onClick={onSubmit}
                                 size="medium"
-                                disabled={!selectedPromoCode}
+                                disabled={
+                                    submitLoading || !selectedPromoCode || lockInteractions || loadingPromos
+                                }
                             >
                                 <IoSearchIcon className="mr-1.5" />
                                 Cerca
                             </FDButton>
-                            {lockInteractions && (
-                                <div
-                                    aria-hidden="true"
-                                    style={{
-                                        position: "absolute",
-                                        inset: 0,
-                                        zIndex: 10,
-                                        pointerEvents: "auto",
-                                    }}
-                                    onClickCapture={(e) => e.stopPropagation()}
-                                />
-                            )}
                         </div>
                     </div>
                 )}
@@ -190,34 +192,29 @@ const TopBar: React.FC<Props> = ({
                     - a sinistra: periodo + eventuale date range + select promo
                     - a destra: solo il pulsante Cerca (responsive) */}
                 {expanded && (
-                    <div className="w-full flex flex-col md:flex-row gap-3 items-stretch" data-tour="listiniPromo-bar">
-                        {lockInteractions && (
-                            <div
-                                aria-hidden="true"
-                                style={{
-                                    position: "absolute",
-                                    inset: 0,
-                                    zIndex: 10,
-                                    pointerEvents: "auto",
-                                }}
-                                onClickCapture={(e) => e.stopPropagation()}
-                            />
-                        )}
-                        <div className="w-full flex flex-col md:flex-row gap-2 items-center">
+                    <div
+                        className="w-full flex flex-col md:flex-row md:flex-wrap gap-3 items-center"
+                        data-tour="listiniPromo-bar"
+                    >
+                        <div className="w-full md:w-auto md:flex-[0_0_210px]">
                             <FDSelect
+                                dataTour="listiniPromo-scegliPeriodo"
                                 options={periodOptions}
-                                value={listPeriod}
-                                onChange={handleListPeriodChange}
+                                value={forceEmptySelectors ? null : (listPeriod ?? null)}
+                                onChange={forceEmptySelectors ? () => null : handleListPeriodChange}
                                 fullWidth
                                 placeholder="Seleziona il periodo"
-                                clearable={false}
+                                clearable={forceEmptySelectors}
                                 size="sm"
                                 radius="md"
                                 searchable={false}
+                                disabled={submitLoading || lockInteractions}
                             />
+                        </div>
 
-                            {/* range date visibile solo in CUSTOM */}
-                            {listPeriod === "CUSTOM" && (
+                        {/* range date visibile solo in CUSTOM */}
+                        {!forceEmptySelectors && listPeriod === "CUSTOM" && (
+                            <div className="w-full md:w-auto md:flex-[0_0_350px]">
                                 <FDDate
                                     range
                                     value={{
@@ -230,16 +227,23 @@ const TopBar: React.FC<Props> = ({
                                     variant="outline"
                                     color="neutral"
                                     fullWidth
+                                    disabled={submitLoading || lockInteractions}
                                 />
-                            )}
+                            </div>
+                        )}
 
-                            {/* select promo */}
+                        {/* select promo */}
+                        <div className="w-full md:w-auto md:min-w-[200px] md:flex-[999_1_300px]">
                             <FDSelect
-                                options={promoOptions}
-                                value={selectedPromoCode}
+                                dataTourMenu="listiniPromo-scegliPromo"
+                                dataTourMenuScope="firstOption"
+                                options={forceEmptySelectors ? [] : promoOptions}
+                                value={forceEmptySelectors ? null : selectedPromoCode}
                                 radius="md"
-                                onChange={(v) =>
-                                    onPromoChange(typeof v === "string" ? v : undefined)
+                                onChange={(value) =>
+                                    forceEmptySelectors
+                                        ? undefined
+                                        : onPromoChange(typeof value === "string" ? value : null)
                                 }
                                 placeholder="Cerca una promo o selezionane una dalla lista"
                                 fullWidth
@@ -247,19 +251,41 @@ const TopBar: React.FC<Props> = ({
                                 clearable
                                 loading={loadingPromos}
                                 size="sm"
+                                disabled={submitLoading || lockInteractions}
                             />
                         </div>
 
                         {/* CTA submit */}
-                        <div className="flex justify-end items-center w-auto">
+                        <div className="relative flex w-full items-center justify-end md:ml-auto md:w-auto md:flex-none">
+                            {lockInteractions && (
+                                <div
+                                    aria-hidden="true"
+                                    style={{
+                                        position: "absolute",
+                                        inset: 0,
+                                        zIndex: 10,
+                                        pointerEvents: "auto",
+                                    }}
+                                    onClickCapture={(e) => e.stopPropagation()}
+                                />
+                            )}
                             <FDButton
+                                data-tour="listiniPromo-scegliPromo-search"
                                 variant="solid"
                                 color="primary"
                                 onClick={onSubmit}
                                 size="small"
+                                disabled={
+                                    submitLoading ||
+                                    forceEmptySelectors ||
+                                    loadingPromos ||
+                                    !selectedPromoCode ||
+                                    !listPeriod ||
+                                    (listPeriod === "CUSTOM" && (!listCustomFrom || !listCustomTo))
+                                }
                             >
                                 <IoSearchIcon className="mr-1.5" />
-                                Cerca
+                                Applica
                             </FDButton>
                         </div>
                     </div>

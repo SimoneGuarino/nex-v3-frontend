@@ -16,7 +16,6 @@ import { UserContext } from 'context/UserContext';
 import { DeleteRowAPI } from '../../fetchData/deleteItem';
 import { NumericFormat } from 'react-number-format';
 import MDButton from 'components/MDButton';
-import { useNexTheme } from '@nex/theme-system';
 
 
 
@@ -67,8 +66,8 @@ interface ConfigItemProps {
     ChangeQuartersAgents: ({trimestriUpdated, indexConfigToEdit, isAnnual}: { trimestriUpdated: any, indexConfigToEdit: number; isAnnual: boolean }) => void;
 };
 export const ConfigItem: React.FC<ConfigItemProps> = ({ i, data, quartersList, DeleteItem, ChangeQuartersAgents}) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const [editMode, setEditMode] = React.useState<Boolean>(false);
@@ -190,8 +189,8 @@ interface ConfigurationsProps {
 };
 export const Configurations: React.FC<ConfigurationsProps> = ({ dataOnInspect, quartersList, brandOnInspect, marche, 
 RemoveAssegnazione, ChangeQuartersAgents }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = React.useContext<any>(UserContext);
@@ -229,8 +228,8 @@ interface InsertQuartersProps {
     AddConfigBridge: (prev: any) => void;
 }
 export const InsertQuarters: React.FC<InsertQuartersProps> = ({ setQuarters, quarters, loadStatusInsertAgents, AddConfigBridge }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
     const quartersList = ['q1', 'q2', 'q3', 'q4'];
 
@@ -289,8 +288,8 @@ interface FooterProps {
 };
 export const Footer: React.FC<FooterProps> = ({ loadStatus, sellerCHList, quartersDiff, assegnazioni, AddConfig }) => {
     const { globalData } = useGeneralDataContext();
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const [agent, setAgent] = React.useState<null | {nome: string; cognome: string; codici: {agente: string}}>(null);
@@ -447,8 +446,8 @@ interface BrandSettingsProps {
 };
 export const BrandSettings: React.FC<BrandSettingsProps> = ({ brandIndex, brandOnInspect, dataOnInspect, loadStatus, sellerCHList, 
 quartersDiff, setQuartersDiff, QuartersDifference, setDataOnInspect, SaveData }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const quartersList = ['q1', 'q2', 'q3', 'q4'];

@@ -1,7 +1,8 @@
 // src\layouts\documentiPDF\components\DocumentsVirtualView.tsx
-import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
+// Lo stato dello scroll vive nel relativo hook; qui servono solo effetti, memo e riferimenti stabili.
+import React, { memo, useEffect, useMemo, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-//internal components
+// internal components
 import type { DocumentItemMapped } from '../types';
 import { useMeasure } from '../hooks/useMeasure';
 import { useVirtualWindow } from '../hooks/useVirtualWindow';
@@ -13,45 +14,53 @@ type Props = {
     view: ViewMode;
 
     // renderer
-    renderCard: (item: DocumentItemMapped, index: number) => React.ReactNode; // grid
-    renderRow: (item: DocumentItemMapped, index: number) => React.ReactNode;  // list
+    renderCard: (item: DocumentItemMapped, index: number) => React.ReactNode;
+    renderRow: (item: DocumentItemMapped, index: number) => React.ReactNode;
 
     // layout
-    cardHeight?: number;   // px (grid) – es. 140/160
-    itemHeight?: number;   // px (list)
-    minColWidth?: number;  // px – default 320
-    gapX?: number;         // px – default 16 (grid col gap)
-    gapY?: number;         // px – default 16 (grid row gap)
-    overscan?: number;     // elementi/righe extra – default 4
+    cardHeight?: number;
+    itemHeight?: number;
+    minColWidth?: number;
+    gapX?: number;
+    gapY?: number;
+    overscan?: number;
     className?: string;
 
-    // grouping (coerente con l’ordine in 'items')
-    groupCounts?: number[]; // #item per gruppo
-    groupLabels?: string[]; // label gruppo
+    // grouping (coerente con l'ordine in `items`)
+    groupCounts?: number[];
+    groupLabels?: string[];
 
-    scope: string;                  // tab attivo - favorites, shared, deleted (per ora solo in "tutti")
+    // tab attivo; la paginazione remota vive solo su "all"
+    scope: string;
 
-    onEndReached?: () => void;        // chiamata quando il sentinel entra in viewport
-    endReachedDisabled?: boolean;     // disabilita il trigger (es. no hasMore o throttling)
-    loadingMore?: boolean;            // mostra spinner di coda
-    endOffsetPx?: number;             // margine di prefetch (default 800px)
+    // infinite scroll:
+    // trigger comune a grid/list basato sulla distanza dal fondo del contenitore.
+    onEndReached?: () => void | Promise<void>;
+    endReachedDisabled?: boolean;
+    // `hasMore` arriva dalla paginazione: `true` indica altre pagine, `false` indica la fine certa dei documenti.
+    hasMore?: boolean;
+    loadingMore?: boolean;
+    endOffsetPx?: number;
 };
 
 const ROW_H_HEADER = 40; // altezza header piatto (non sticky)
 
 /**
  * Strategia stile "Virtuoso":
- * - Dentro la lista virtualizzata: SOLO elementi "piatti" (header + item fissi), NO sticky.
- * - Unico "floating header" sticky sopra la lista, che mostra il label del gruppo corrente
- *   e viene spinto verso l’alto quando entra il gruppo successivo.
+ * - dentro la lista virtualizzata: solo elementi "piatti" (header + item fissi), no sticky
+ * - un solo floating header sticky sopra la lista, che mostra il label del gruppo corrente
+ * - infinite scroll comune a grid e list, attivato quando la distanza dal fondo
+ *   del contenitore scende sotto `endOffsetPx`
  *
- * Fix chiave:
- * 1) In GRID i groupStartPx sono calcolati a **righe** usando v.cols, cardHeight e gapY ⇒
+ * Note chiave:
+ * 1) in GRID i groupStartPx sono calcolati a righe usando v.cols, cardHeight e gapY:
  *    il floating header cambia label esattamente al confine reale del gruppo.
- * 2) L’overlay è visibile solo dopo aver **superato** l’header piatto del gruppo corrente
- *    (niente doppio header in cima).
- * 3) Throttle dello scroll con rAF + niente backdrop-blur sull’overlay ⇒ scroll liscio.
+ * 2) l'overlay e visibile solo dopo aver superato l'header piatto del gruppo corrente,
+ *    evitando il doppio header in cima.
+ * 3) il load more usa un lock locale e un reset coordinato su scope/view/count
+ *    per evitare burst di richieste quando si resta vicini al fondo.
  */
+
 const DocumentsVirtualView: React.FC<Props> = ({
     items,
     view,
@@ -69,17 +78,22 @@ const DocumentsVirtualView: React.FC<Props> = ({
     scope,
     onEndReached,
     endReachedDisabled = false,
+    // Leggiamo lo stato della paginazione per distinguere una pausa di caricamento dalla fine reale dell'elenco.
+    hasMore,
     loadingMore = false,
     endOffsetPx,
 }) => {
-    const { ref, rect } = useMeasure<HTMLDivElement>();
+    // Misuriamo la viewport con la scrollbar, non il contenuto che cambia durante la virtualizzazione.
+    const { ref: setMeasuredViewportRef, rect } = useMeasure<HTMLDivElement>();
     const count = items.length;
     const isGrouped = !!(groupCounts && groupCounts.length);
 
-    const endRef = React.useRef<HTMLDivElement | null>(null);
-    const lockRef = React.useRef(false);
+    // Lock del load more:
+    // evita richieste duplicate mentre il fondo resta entro la soglia di prefetch.
+    const lockRef = useRef(false);
 
     // === Virtual window ===
+    // Un solo virtualizer gestisce entrambe le modalita; cambia solo il layout.
     const v = useVirtualWindow({
         mode: view === 'grid' ? 'grid' : 'list',
         count,
@@ -92,38 +106,18 @@ const DocumentsVirtualView: React.FC<Props> = ({
         overscan,
     });
 
-    // === Stato scroll con throttle rAF (niente jank) ===
-    const [scrollTop, setScrollTop] = useState(0);
-    const rafRef = useRef<number | null>(null);
-    const latestY = useRef(0);
+    // Assegniamo lo stesso nodo sia al misuratore sia al virtualizzatore, evitando due contenitori discordanti.
+    const setScrollViewportRef = React.useCallback((node: HTMLDivElement | null) => {
+        // Il virtualizzatore usa questo riferimento per leggere la posizione della barra.
+        v.scrollRef.current = node;
+        // Il misuratore usa lo stesso riferimento per leggere solo larghezza e altezza visibili.
+        setMeasuredViewportRef(node);
+    }, [setMeasuredViewportRef, v.scrollRef]);
 
-    useEffect(() => {
-        const sc = v.scrollRef.current;
-        if (!sc) return;
+    // Tutti i calcoli locali usano lo stesso scrollTop già limitato a un aggiornamento per frame.
+    const scrollTop = v.scrollTop;
 
-        const onScroll = () => {
-            latestY.current = sc.scrollTop;
-            if (rafRef.current == null) {
-                rafRef.current = requestAnimationFrame(() => {
-                    rafRef.current = null;
-                    setScrollTop(latestY.current);
-                });
-            }
-        };
-
-        sc.addEventListener('scroll', onScroll, { passive: true });
-        // inizializza
-        latestY.current = sc.scrollTop;
-        setScrollTop(sc.scrollTop);
-
-        return () => {
-            sc.removeEventListener('scroll', onScroll);
-            if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
-            rafRef.current = null;
-        };
-    }, [v.scrollRef]);
-
-    // === Prefix: indice primo item per gruppo ===
+    // === Prefix: indice del primo item per gruppo ===
     const itemIndexBase = useMemo(() => {
         if (!isGrouped) return null;
         const base: number[] = new Array(groupCounts!.length);
@@ -135,16 +129,9 @@ const DocumentsVirtualView: React.FC<Props> = ({
         return base;
     }, [isGrouped, groupCounts]);
 
-    const prefix = useMemo(() => {
-        if (!isGrouped) return null;
-        const p: number[] = [0];
-        for (let i = 0; i < groupCounts!.length; i++) p.push(p[i] + groupCounts![i]);
-        return p; // p[i] = start index del gruppo i
-    }, [isGrouped, groupCounts]);
-
-    // *** GRID: calcolo groupStartPx in **righe**
-    // Ogni gruppo: header (ROW_H_HEADER) + N righe di card (rows * (cardHeight + gapY)).
-    // rows = ceil(groupCounts[i] / v.cols). Questo allinea l'overlay al layout reale.
+    // Gli indici iniziali calcolati sopra bastano anche alla Grid e sostituiscono il vecchio secondo conteggio cumulativo.
+    // GRID: calcolo groupStartPx in righe.
+    // Ogni gruppo occupa: header + N righe di card + gap verticale.
     const groupStartPxGrid = useMemo(() => {
         if (!isGrouped) return null;
         const cols = Math.max(1, v.cols || 1);
@@ -153,13 +140,14 @@ const DocumentsVirtualView: React.FC<Props> = ({
         for (let i = 0; i < groupCounts!.length; i++) {
             starts[i] = acc;
             const rows = Math.ceil(groupCounts![i] / cols);
-            // header + tutte le righe del gruppo i
+            // Header + tutte le righe del gruppo i.
             acc += ROW_H_HEADER + (rows > 0 ? (rows * cardHeight + rows * gapY) : 0);
         }
         return starts;
     }, [isGrouped, groupCounts, v.cols, cardHeight, gapY]);
 
-    // LIST: calcolo groupStartPx a pixel (header + items * itemHeight)
+    // LIST: calcolo groupStartPx a pixel.
+    // Qui ogni riga ha altezza fissa, quindi basta header + itemHeight * count.
     const groupStartPxList = useMemo(() => {
         if (!isGrouped) return null;
         const starts: number[] = new Array(groupCounts!.length);
@@ -173,182 +161,98 @@ const DocumentsVirtualView: React.FC<Props> = ({
 
     const groupStartPx = view === 'grid' ? groupStartPxGrid : groupStartPxList;
 
-    // --- Hysteresis per visibilità header in viewport (pixel-based, stabile)
-    const ENTER_HYST = 8; // px: entra in-view
-    const EXIT_HYST = 12; // px: esce da in-view (maggiore di ENTER per evitare ping-pong)
-
-    const inViewSetRef = useRef<Set<number>>(new Set());
-    const [inViewVersion, setInViewVersion] = useState(0);
-
-    useEffect(() => {
-        if (!isGrouped || !groupStartPx?.length) {
-            inViewSetRef.current.clear();
-            setInViewVersion(v => v + 1);
-            return;
-        }
-
-        const starts = groupStartPx;
-        const yTop = scrollTop;
-        const yBot = scrollTop + rect.height;
-
-        // Aggiorna lo stato "in-view" con isteresi:
-        // - ENTER: se header overlap con viewport estesa di ENTER_HYST
-        // - EXIT:  se header NON overlap con viewport estesa di EXIT_HYST
-        const s = inViewSetRef.current;
-
-        // Trova un range minimo di gruppi da controllare (intorno alla viewport)
-        // Partiamo dal primo il cui start < yBot + EXIT_HYST
-        let lastIdx = 0;
-        {
-            let lo = 0, hi = starts.length - 1, ans = -1;
-            while (lo <= hi) {
-                const mid = (lo + hi) >> 1;
-                if (starts[mid] < yBot + EXIT_HYST) { ans = mid; lo = mid + 1; }
-                else hi = mid - 1;
+    // Calcoliamo l'header flottante direttamente dallo scroll, senza effetti che causano render intermedi.
+    const floatingHeader = useMemo(() => {
+        // Senza gruppi non esiste alcun header da mostrare sopra la lista.
+        if (!isGrouped || !groupStartPx?.length) return { activeGroup: 0, pushY: 0, visible: false };
+        // Partiamo dal primo gruppo e cerchiamo l'ultimo che inizia prima della posizione corrente.
+        let activeGroup = 0;
+        // La ricerca binaria evita di attraversare tutti i gruppi a ogni movimento della rotella.
+        let low = 0;
+        // L'ultimo indice disponibile delimita la parte alta della ricerca.
+        let high = groupStartPx.length - 1;
+        // Continuiamo finché rimane almeno un gruppo da controllare.
+        while (low <= high) {
+            // Controlliamo il gruppo centrale per dimezzare ogni volta l'intervallo.
+            const middle = (low + high) >> 1;
+            // Un gruppo già superato può essere quello attualmente visibile.
+            if (groupStartPx[middle] <= scrollTop) {
+                // Memorizziamo il candidato più vicino alla posizione corrente.
+                activeGroup = middle;
+                // Cerchiamo un eventuale gruppo successivo ancora più vicino.
+                low = middle + 1;
+            } else {
+                // Se il gruppo è più in basso dello scroll, continuiamo nella metà precedente.
+                high = middle - 1;
             }
-            lastIdx = Math.max(0, ans);
         }
-        // e scendiamo finché stiamo sopra yTop - EXIT_HYST
-        for (let gi = lastIdx; gi >= 0; gi--) {
-            const top = starts[gi];
-            const bottom = top + ROW_H_HEADER;
+        // Il prossimo header serve a spingere gradualmente fuori quello corrente.
+        const nextStart = groupStartPx[activeGroup + 1] ?? Number.POSITIVE_INFINITY;
+        // La distanza diventa negativa soltanto durante la sovrapposizione tra i due header.
+        const distanceFromNextHeader = nextStart - (scrollTop + ROW_H_HEADER);
+        // Arrotondiamo il movimento per evitare tremolii dovuti ai mezzi pixel.
+        const pushY = Math.round(Math.min(0, distanceFromNextHeader));
+        // L'header flottante compare soltanto dopo che il primo header normale è stato superato.
+        const visible = scrollTop >= ROW_H_HEADER;
+        // Restituiamo insieme tutti i valori derivati dalla stessa fotografia dello scroll.
+        return { activeGroup, pushY, visible };
+    }, [isGrouped, groupStartPx, scrollTop]);
 
-            const overlapsEnter =
-                bottom > (yTop - ENTER_HYST) && top < (yBot + ENTER_HYST);
-
-            const overlapsExit =
-                bottom > (yTop - EXIT_HYST) && top < (yBot + EXIT_HYST);
-
-            if (overlapsEnter) {
-                s.add(gi);           // entra / resta
-            } else if (!overlapsExit) {
-                s.delete(gi);        // esce davvero
-            } // altrimenti: zona di isteresi → mantieni stato precedente
-            if (top < yTop - rect.height) break; // piccolo cut-off
-        }
-
-        setInViewVersion(v => v + 1); // forza re-render dove serve
-    }, [isGrouped, groupStartPx, scrollTop, rect.height]);
-
-    // Set stabile da usare nel render
-    const groupsWithHeaderInView = inViewSetRef.current;
-
-    // === Floating header: gruppo attivo + pushY + visibilità ===
-    const [activeGroup, setActiveGroup] = useState(0);
-    const [pushY, setPushY] = useState(0);
-    const [showFloating, setShowFloating] = useState(false);
-
+    // === Infinite scroll ===
+    // Nessun sentinel: il trigger parte quando il fondo del contenitore entra
+    // nella soglia di prefetch `(endOffsetPx ?? 800)`.
     useEffect(() => {
-        if (!isGrouped || !groupStartPx?.length) {
-            setActiveGroup(0);
-            setPushY(0);
-            setShowFloating(false);
-            return;
-        }
-        const starts = groupStartPx;
-        const y = scrollTop;
+        if (scope !== 'all' || !onEndReached || endReachedDisabled) return;
 
-        // ultimo 'start <= y' (cambio label esatto alla soglia del gruppo successivo)
-        let lo = 0, hi = starts.length - 1, gi = 0;
-        while (lo <= hi) {
-            const mid = (lo + hi) >> 1;
-            if (starts[mid] <= y) { gi = mid; lo = mid + 1; }
-            else hi = mid - 1;
-        }
-        setActiveGroup(gi);
+        const sc = v.scrollRef.current;
+        if (!sc) return;
 
-        // push: quanto manca al prossimo header per "spingere" l'overlay
-        const nextStart = starts[gi + 1] ?? Number.POSITIVE_INFINITY;
-        const dist = nextStart - (y + ROW_H_HEADER);
-        const py = dist < 0 ? dist : 0;
-        // riduci sub-pixel jitter:
-        setPushY(Math.round(py));
+        // Quanto spazio manca tra il viewport bottom e il contenuto totale.
+        const remaining = sc.scrollHeight - (sc.scrollTop + sc.clientHeight);
+        if (remaining > (endOffsetPx ?? 800)) return;
 
-        // Sticky visibile solo se l'header PIATTO del primo gruppo NON è "in-view".
-        // Così il passaggio sticky↔piatto è sincronizzato con i padding (niente snap).
-        const firstHeaderInView = groupsWithHeaderInView.has(0);
-        setShowFloating(!firstHeaderInView);
-    }, [isGrouped, groupStartPx, scrollTop, inViewVersion]);
+        if (lockRef.current) return;
+        lockRef.current = true;
 
-    useEffect(() => {
-        if (!onEndReached || endReachedDisabled) return;
-        const root = v.scrollRef.current;
-        const target = endRef.current;
-        if (!root || !target) return;
-
-        // IntersectionObserver con rootMargin bottom per triggerare in anticipo
-        // rispetto al fondo (endOffsetPx)
-        // Lock per evitare chiamate multiple finché non viene rilasciato
-        // (visto che può fare più fire in rapida successione)
-
-        const io = new IntersectionObserver((entries) => {
-            const e = entries[0];
-            if (e.isIntersecting && !lockRef.current) {
-                lockRef.current = true;
-                Promise.resolve(onEndReached()).finally(() => {
-                    // rilascia il lock nel prossimo frame: evita doppio fire nella stessa paint
-                    requestAnimationFrame(() => { lockRef.current = false; });
-                });
-            }
-        }, {
-            root,
-            //la posizione effettiva del target deve venir presa in considerazione, quindi
-            //si usa direttamente target invece di 0
-            rootMargin: `0px 0px ${(endOffsetPx ?? target.getBoundingClientRect().height)}px 0px`,
-            threshold: 0.01
+        Promise.resolve(onEndReached()).finally(() => {
+            requestAnimationFrame(() => {
+                lockRef.current = false;
+            });
         });
+    }, [scrollTop, count, rect.height, rect.width, scope, onEndReached, endReachedDisabled, endOffsetPx, v.scrollRef]);
 
-        io.observe(target);
-        return () => io.disconnect();
-    }, [onEndReached, endReachedDisabled, endOffsetPx, v.scrollRef]);
+    // Se cambiano view/scope/count, il prossimo passaggio vicino al fondo deve poter ritentare il load more.
+    useEffect(() => {
+        lockRef.current = false;
+    }, [scope, view, count]);
 
-    // === GRID: padding che compensano gli header fuori slice ===
-    // NB: in grid il virtualizer lavora a items; noi aggiungiamo l’altezza degli header
-    // SOLO per quelli che non renderizziamo (prima/dopo la slice).
-    const gridPadding = useMemo(() => {
-        if (!isGrouped || !groupCounts || !groupStartPx) {
-            return { top: v.paddingTop, bottom: v.paddingBottom };
-        }
-        const yTop = scrollTop;
-        const yBot = scrollTop + rect.height;
+    // L'altezza della Grid raggruppata dipende solo dai dati e dalle colonne, mai dalla posizione dello scroll.
+    const groupedGridHeight = useMemo(() => {
+        // Senza gruppi il normale virtualizzatore possiede già l'altezza totale corretta.
+        if (!isGrouped || !groupCounts?.length || !groupStartPxGrid?.length) return 0;
+        // L'ultimo gruppo permette di ricavare la fine esatta dell'intero contenuto.
+        const lastGroupIndex = groupCounts.length - 1;
+        // Ogni gruppo ricomincia da una nuova riga dopo il proprio titolo.
+        const lastGroupRows = Math.ceil(groupCounts[lastGroupIndex] / Math.max(1, v.cols));
+        // Manteniamo anche il gap finale previsto dal calcolo degli inizi dei gruppi.
+        return groupStartPxGrid[lastGroupIndex] + ROW_H_HEADER + lastGroupRows * (cardHeight + gapY);
+    }, [isGrouped, groupCounts, groupStartPxGrid, v.cols, cardHeight, gapY]);
 
-        let headersAbove = 0;  // completamente sopra (neanche in isteresi)
-        let headersBelow = 0;  // completamente sotto
+    // Feedback di coda condiviso: se stiamo paginando in "all", il messaggio compare
+    // sia in list sia in grid.
+    const showLoadMoreFeedback = scope === 'all' && loadingMore;
+    // Mostriamo la fine solo nel tab paginato "Tutti", quando il backend conferma che non esistono altre pagine.
+    // Nascondiamo il messaggio durante un caricamento e quando non è presente alcun documento da mostrare.
+    const showEndFeedback = scope === 'all' && hasMore === false && !loadingMore && count > 0;
 
-        for (let gi = 0; gi < groupCounts.length; gi++) {
-            const top = groupStartPx[gi];
-            const bottom = top + ROW_H_HEADER;
-
-            const overlapsExit =
-                bottom > (yTop - EXIT_HYST) && top < (yBot + EXIT_HYST);
-
-            if (!overlapsExit) {
-                // fuori anche dalla fascia EXIT → sta nei padding
-                if (bottom <= yTop - EXIT_HYST) headersAbove++;
-                else if (top >= yBot + EXIT_HYST) headersBelow++;
-            }
-            // se overlapsExit == true → consideralo "in-slice" (o in isteresi) → non nei padding
-        }
-
-        return {
-            top: v.paddingTop + headersAbove * (ROW_H_HEADER + gapY),
-            bottom: v.paddingBottom + headersBelow * (ROW_H_HEADER + gapY),
-        };
-    }, [isGrouped, groupCounts, groupStartPx, v.paddingTop, v.paddingBottom, scrollTop, rect.height, gapY]);
-
-    /*const headerStarts = useMemo(() => {
-        if (!isGrouped || !itemIndexBase) return new Set<number>();
-        return new Set<number>(itemIndexBase);
-    }, [isGrouped, itemIndexBase]);*/
-
-    
-    // ——————————————————————————————————————————————————————————
+    // ------------------------------------------------------------------
     // RENDER LIST
-    // ——————————————————————————————————————————————————————————
+    // ------------------------------------------------------------------
     let listContent: React.ReactNode = null;
     if (view === 'list') {
         if (isGrouped && groupStartPxList && itemIndexBase) {
-            // Finestra pixel-based
+            // Finestra pixel-based: oltre alla virtualizzazione a item fissi
+            // dobbiamo tenere conto anche degli header di gruppo.
             const totalHeightPx =
                 groupCounts!.length * ROW_H_HEADER +
                 (itemIndexBase[itemIndexBase.length - 1] + groupCounts![groupCounts!.length - 1]) * itemHeight;
@@ -361,14 +265,19 @@ const DocumentsVirtualView: React.FC<Props> = ({
             let renderedTop = Number.POSITIVE_INFINITY;
             let renderedBottom = 0;
 
-            // primo gruppo visibile (binary search su groupStartPxList)
+            // Primo gruppo visibile (binary search su groupStartPxList).
             let gi = 0;
             {
-                let lo = 0, hi = groupCounts!.length - 1;
+                let lo = 0;
+                let hi = groupCounts!.length - 1;
                 while (lo <= hi) {
                     const mid = (lo + hi) >> 1;
-                    if (groupStartPxList[mid] <= winStart) { gi = mid; lo = mid + 1; }
-                    else hi = mid - 1;
+                    if (groupStartPxList[mid] <= winStart) {
+                        gi = mid;
+                        lo = mid + 1;
+                    } else {
+                        hi = mid - 1;
+                    }
                 }
             }
 
@@ -376,7 +285,7 @@ const DocumentsVirtualView: React.FC<Props> = ({
                 const gStart = groupStartPxList[gi];
                 if (gStart > winEnd) break;
 
-                // HEADER piatto
+                // Header piatto del gruppo.
                 if (gStart + ROW_H_HEADER > winStart) {
                     renderedTop = Math.min(renderedTop, gStart);
                     renderedBottom = Math.max(renderedBottom, gStart + ROW_H_HEADER);
@@ -391,7 +300,7 @@ const DocumentsVirtualView: React.FC<Props> = ({
                     );
                 }
 
-                // ITEMS visibili del gruppo
+                // Item visibili del gruppo corrente.
                 const base = itemIndexBase[gi];
                 const itemsStartY = gStart + ROW_H_HEADER;
                 const lastY = gStart + ROW_H_HEADER + groupCounts![gi] * itemHeight;
@@ -421,10 +330,16 @@ const DocumentsVirtualView: React.FC<Props> = ({
                     <div style={{ height: paddingTopPx }} />
                     <div>{nodes}</div>
                     <div style={{ height: paddingBottomPx }} />
+                    {showLoadMoreFeedback && (
+                        <div className="w-full py-3 text-center text-xs text-neutral-500">
+                            {/* Stesso feedback del grid: nessuna differenza di UX tra le due viste. */}
+                            Carico altri documenti...
+                        </div>
+                    )}
                 </>
             );
         } else {
-            // LIST flat: usa la finestra del virtualizer
+            // LIST flat: delega la slice direttamente al virtualizer.
             const slice = items.slice(v.startIndex, v.endIndex);
             listContent = (
                 <>
@@ -440,108 +355,168 @@ const DocumentsVirtualView: React.FC<Props> = ({
                         })}
                     </div>
                     <div style={{ height: v.paddingBottom }} />
+                    {showLoadMoreFeedback && (
+                        <div className="w-full py-3 text-center text-xs text-neutral-500">
+                            Carico altri documenti...
+                        </div>
+                    )}
                 </>
             );
-        };
-    };
+        }
+    }
 
-    // ——————————————————————————————————————————————————————————
+    // ------------------------------------------------------------------
     // RENDER GRID
-    // ——————————————————————————————————————————————————————————
+    // ------------------------------------------------------------------
     let gridContent: React.ReactNode = null;
     if (view === 'grid') {
-        const slice = items.slice(v.startIndex, v.endIndex);
+        // La Grid raggruppata usa coordinate assolute per non cambiare altezza durante lo scroll.
+        if (isGrouped && groupCounts && groupStartPxGrid && itemIndexBase) {
+            // L'overscan mantiene già pronte alcune righe sopra e sotto la parte visibile.
+            const gridOverscanPx = overscan * (cardHeight + gapY) + ROW_H_HEADER;
+            // Il limite superiore non può mai diventare negativo.
+            const gridWindowStart = Math.max(0, scrollTop - gridOverscanPx);
+            // Il limite inferiore non può superare l'altezza totale e stabile della Grid.
+            const gridWindowEnd = Math.min(groupedGridHeight, scrollTop + rect.height + gridOverscanPx);
+            // Raccogliamo soltanto header e righe che intersecano la finestra estesa.
+            const groupedGridNodes: React.ReactNode[] = [];
 
-        // Trova il gruppo di un indice item globale con prefix (p[i] <= idx < p[i+1])
-        /*const findGroupOfIndex = (idx: number) => {
-            if (!isGrouped || !prefix) return -1;
-            let lo = 0, hi = prefix.length - 2, gi = 0;
-            while (lo <= hi) {
-                const mid = (lo + hi) >> 1;
-                if (prefix[mid] <= idx && idx < prefix[mid + 1]) { gi = mid; break; }
-                if (idx < prefix[mid]) hi = mid - 1; else lo = mid + 1;
-            }
-            return gi;
-        };*/
+            // Ogni gruppo conserva sempre le stesse coordinate, anche quando non è renderizzato.
+            for (let groupIndex = 0; groupIndex < groupCounts.length; groupIndex++) {
+                // Questa coordinata è calcolata una volta dai dati e non dipende dallo scroll corrente.
+                const groupTop = groupStartPxGrid[groupIndex];
+                // Il numero di righe riparte per ciascun gruppo, come avviene visivamente dopo un titolo.
+                const groupRows = Math.ceil(groupCounts[groupIndex] / Math.max(1, v.cols));
+                // La fine del gruppo permette di saltare subito quelli completamente fuori schermo.
+                const groupBottom = groupTop + ROW_H_HEADER + groupRows * (cardHeight + gapY);
+                // I gruppi terminati prima dell'overscan non hanno nodi utili da creare.
+                if (groupBottom < gridWindowStart) continue;
+                // I gruppi successivi sono ordinati più in basso, quindi possiamo terminare la scansione.
+                if (groupTop > gridWindowEnd) break;
 
-        const shownInSlice = new Set<number>();
+                // Il titolo normale viene creato solo quando è vicino alla viewport.
+                if (groupTop + ROW_H_HEADER >= gridWindowStart) {
+                    // L'header è assoluto e quindi non aggiunge o sottrae spazio durante lo scroll.
+                    groupedGridNodes.push(
+                        <div
+                            // La chiave identifica stabilmente il titolo del gruppo.
+                            key={`grid-header-${groupIndex}`}
+                            // Il titolo occupa tutta la larghezza disponibile sopra le relative card.
+                            className="absolute left-0 w-full px-4 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-300"
+                            // Top e altezza coincidono esattamente con quelli usati nei calcoli virtuali.
+                            style={{ top: groupTop, height: ROW_H_HEADER }}
+                        >
+                            {/* Mostriamo la stessa etichetta usata dall'header flottante. */}
+                            {groupLabels?.[groupIndex] ?? ''}
+                        </div>
+                    );
+                }
 
-        gridContent = (
-            <>
-                <div style={{ height: gridPadding.top }} />
-                <div className="flex flex-wrap p-0.5 w-full" style={{ rowGap: `${gapY}px`, columnGap: `${gapX}px` }}>
-                    {slice.map((it, i) => {
-                        const globalIndex = v.startIndex + i;
+                // La prima riga parte subito sotto il titolo del gruppo.
+                const rowsTop = groupTop + ROW_H_HEADER;
+                // Limitiamo l'indice iniziale alle righe realmente appartenenti al gruppo.
+                const firstVisibleRow = Math.max(0, Math.floor((gridWindowStart - rowsTop) / (cardHeight + gapY)));
+                // Includiamo l'ultima riga che interseca l'overscan, senza oltrepassare il gruppo.
+                const lastVisibleRow = Math.min(groupRows, Math.ceil((gridWindowEnd - rowsTop) / (cardHeight + gapY)));
 
-                        // Trova il gruppo dell'item corrente
-                        const gi = isGrouped && prefix ? (() => {
-                            let lo = 0, hi = prefix.length - 2, g = 0;
-                            while (lo <= hi) {
-                                const mid = (lo + hi) >> 1;
-                                if (prefix[mid] <= globalIndex && globalIndex < prefix[mid + 1]) { g = mid; break; }
-                                if (globalIndex < prefix[mid]) hi = mid - 1; else lo = mid + 1;
-                            }
-                            return g;
-                        })() : -1;
+                // Renderizziamo una riga completa alla volta per mantenere colonne e spazi sempre coerenti.
+                for (let rowIndex = firstVisibleRow; rowIndex < lastVisibleRow; rowIndex++) {
+                    // L'indice globale collega la posizione virtuale all'elemento corretto dell'array piatto.
+                    const rowStartIndex = itemIndexBase[groupIndex] + rowIndex * v.cols;
+                    // L'ultima riga può contenere meno card del numero massimo di colonne.
+                    const rowItems = items.slice(rowStartIndex, Math.min(rowStartIndex + v.cols, itemIndexBase[groupIndex] + groupCounts[groupIndex]));
+                    // Ogni riga possiede una coordinata verticale immutabile.
+                    const rowTop = rowsTop + rowIndex * (cardHeight + gapY);
 
-                        // Mostra l'header SOLO se quel gruppo ha l'header "in viewport" (pixel-based)
-                        // e se non lo abbiamo già mostrato in questa slice
-                        let showHeader = false;
-                        let headerIdx = -1;
-
-                        if (isGrouped && gi !== -1 && groupsWithHeaderInView.has(gi) && !shownInSlice.has(gi)) {
-                            headerIdx = gi;
-                            showHeader = true;
-                            shownInSlice.add(gi);
-                        }
-
-                        return (
-                            <React.Fragment key={it.id}>
-                                {showHeader && (
+                    // La riga assoluta preserva l'altezza totale senza padding che cambiano durante il movimento.
+                    groupedGridNodes.push(
+                        <div
+                            // Gruppo e indice riga formano una chiave stabile anche quando arrivano nuovi documenti.
+                            key={`grid-row-${groupIndex}-${rowIndex}`}
+                            // Flex viene usato solo all'interno della riga e non decide più quante righe esistono.
+                            className="absolute left-0 flex w-full"
+                            // Posizione, altezza e gap corrispondono ai valori usati dal virtualizzatore.
+                            style={{ top: rowTop, height: cardHeight, columnGap: `${gapX}px` }}
+                        >
+                            {/* Ogni card riceve la propria identità e il proprio indice globale. */}
+                            {rowItems.map((item, columnIndex) => {
+                                // L'indice globale rimane corretto anche nell'ultima riga incompleta.
+                                const globalIndex = rowStartIndex + columnIndex;
+                                // La card usa la stessa divisione in colonne adottata per calcolare le righe.
+                                return (
                                     <div
-                                        // key distinta per evitare che React “ricicli” header tra gruppi nella stessa slice
-                                        key={`hdr-${headerIdx}`}
-                                        className="w-full px-4 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-300"
-                                        style={{ height: ROW_H_HEADER }}
+                                        // L'id del documento impedisce a React di scambiare contenuti tra box diversi.
+                                        key={item.id}
+                                        // La card non può restringersi quando la riga viene aggiornata.
+                                        className="shrink-0"
+                                        // La larghezza sottrae tutti i gap prima di dividere lo spazio disponibile.
+                                        style={{ width: `calc((100% - ${(v.cols - 1) * gapX}px) / ${v.cols})`, height: cardHeight }}
                                     >
-                                        {groupLabels?.[headerIdx] ?? ''}
+                                        {/* Il renderer riceve sempre il documento associato a questa posizione stabile. */}
+                                        {renderCard(item, globalIndex)}
                                     </div>
-                                )}
+                                );
+                            })}
+                        </div>
+                    );
+                }
+            }
 
+            // Lo spacer conserva sempre la stessa altezza mentre cambiano soltanto i nodi al suo interno.
+            gridContent = (
+                <>
+                    {/* Questo elemento rappresenta l'intera Grid e impedisce alla scrollbar di accorciarsi o allungarsi durante lo scroll. */}
+                    <div className="relative w-full" style={{ height: groupedGridHeight }}>
+                        {/* I nodi visibili vengono posizionati senza influenzare l'altezza dello spacer. */}
+                        {groupedGridNodes}
+                    </div>
+                    {/* Il feedback viene aggiunto soltanto sotto l'altezza stabile dei documenti già caricati. */}
+                    {showLoadMoreFeedback && <div className="w-full py-3 text-center text-xs text-neutral-500">Carico altri documenti...</div>}
+                </>
+            );
+        } else {
+            // La Grid senza gruppi può continuare a usare la finestra lineare del virtualizzatore.
+            const slice = items.slice(v.startIndex, v.endIndex);
+            // Il padding superiore rappresenta tutte le righe non montate sopra la finestra corrente.
+            gridContent = (
+                <>
+                    {/* Questo spazio rimane coerente con la prima riga virtuale renderizzata. */}
+                    <div style={{ height: v.paddingTop }} />
+                    {/* Flex dispone le card usando lo stesso numero di colonne calcolato dal virtualizzatore. */}
+                    <div className="flex flex-wrap w-full" style={{ rowGap: `${gapY}px`, columnGap: `${gapX}px` }}>
+                        {/* Renderizziamo soltanto i documenti compresi nella finestra corrente. */}
+                        {slice.map((item, sliceIndex) => {
+                            // Sommiamo l'inizio della finestra per ottenere l'indice reale del documento.
+                            const globalIndex = v.startIndex + sliceIndex;
+                            // Ogni box mantiene una chiave legata al documento, non alla posizione visiva riciclata.
+                            return (
                                 <div
-                                    // key distinta per card (aiuta nei casi limite di slice che inseriscono header prima della card)
-                                    key={`card-${it.id}`}
-                                    className="w-full md:w-[calc((100%-16px)/2)] xl:w-[calc((100%-64px)/4)]"
-                                    style={{ height: cardHeight }}
+                                    // L'id stabile evita che titoli e anteprime vengano associati al box sbagliato.
+                                    key={item.id}
+                                    // Impediamo a Flex di modificare la larghezza calcolata.
+                                    className="shrink-0"
+                                    // Altezza e larghezza corrispondono esattamente ai calcoli della finestra virtuale.
+                                    style={{ width: `calc((100% - ${(v.cols - 1) * gapX}px) / ${v.cols})`, height: cardHeight }}
                                 >
-                                    {renderCard(it, globalIndex)}
+                                    {/* Il renderer riceve il documento e il suo indice globale corretto. */}
+                                    {renderCard(item, globalIndex)}
                                 </div>
-                            </React.Fragment>
-                        );
-                    })}
+                            );
+                        })}
+                    </div>
+                    {/* Questo spazio rappresenta tutte le righe non montate sotto la finestra corrente. */}
+                    <div style={{ height: v.paddingBottom }} />
+                    {/* Durante la paginazione rendiamo esplicito che il fondo non è ancora definitivo. */}
+                    {showLoadMoreFeedback && <div className="w-full py-3 text-center text-xs text-neutral-500">Carico altri documenti...</div>}
+                </>
+            );
+        }
+    }
 
-                    {/* Sentinel di fine lista per l’infinite scroll */}
-                    {scope === 'all' && /* per ora, funziona solo in "Tutti" */ (
-                        <>
-                            <div ref={endRef} style={{ height: 1 }} />
-                            {loadingMore && (
-                                <div className="w-full py-3 text-center text-xs text-neutral-500">
-                                    Carico altri documenti…
-                                </div>
-                            )}
-                        </>
-                    )}
-                </div>
-                <div style={{ height: gridPadding.bottom }} />
-            </>
-        );
-    };
-
-
-    // ——————————————————————————————————————————————————————————
+    // ------------------------------------------------------------------
     // Sanity checks
-    // ——————————————————————————————————————————————————————————
-    if (import.meta.env.VITE_NODE_ENV !== 'production' && isGrouped && groupCounts && items) {
+    // ------------------------------------------------------------------
+    if (import.meta.env.MODE !== 'production' && isGrouped && groupCounts && items) {
         const sum = groupCounts.reduce((a, b) => a + b, 0);
         if (sum !== items.length) {
             console.warn('[DocumentsVirtualView] groupCounts sum != items.length', { sum, items: items.length });
@@ -549,42 +524,59 @@ const DocumentsVirtualView: React.FC<Props> = ({
         if (groupLabels && groupLabels.length !== groupCounts.length) {
             console.warn('[DocumentsVirtualView] groupLabels length != groupCounts length', { labels: groupLabels.length, groups: groupCounts.length });
         }
-    };
+    }
 
-
-    // ——————————————————————————————————————————————————————————
+    // ------------------------------------------------------------------
     // Render finale
-    // ——————————————————————————————————————————————————————————
+    // ------------------------------------------------------------------
     return (
-        <div ref={v.scrollRef} className={`relative w-full h-full overflow-auto ${className}`}>
-            {/* Floating header (UNICO sticky). Nascosto se l'header piatto del gruppo corrente è visibile. */}
+        // Questo è l'unico contenitore con altezza stabile e l'unico proprietario dello scroll.
+        <div
+            // Lo stesso nodo continua a essere condiviso tra misura e gestione dello scroll.
+            ref={setScrollViewportRef}
+            // Altezza e overflow restano confinati alla viewport disponibile della pagina.
+            className={`relative w-full h-full min-h-0 overflow-auto overscroll-contain ${className}`}
+            // Disattiviamo la correzione automatica del browser perché la posizione è già gestita dal virtualizzatore.
+            style={{ overflowAnchor: 'none' }}
+        >
+            {/* Floating header unico. Resta nascosto quando e visibile l'header piatto corrente. */}
             {isGrouped && groupLabels && groupStartPx && (
-                <div className="pointer-events-none sticky top-0 z-1">
+                // Il wrapper ha altezza zero: mostrare o nascondere l'overlay non sposta mai le card sottostanti.
+                <div className="pointer-events-none sticky top-0 z-1 h-0 overflow-visible">
                     <AnimatePresence initial={false}>
-                        {showFloating && (
+                        {floatingHeader.visible && (
                             <motion.div
-                                key={activeGroup} // re-animate quando cambia gruppo
+                                // Re-animate quando cambia gruppo attivo.
+                                key={floatingHeader.activeGroup}
                                 initial={{ opacity: 0, y: -8 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.16, ease: 'easeOut' }}
-                                className="px-4 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-300
-                                    bg-white/80 dark:bg-neutral-900/80"
+                                // Anche il contenuto dell'overlay è assoluto e non può modificare l'altezza della lista.
+                                className="absolute left-0 top-0 w-full px-4 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-300 bg-white/80 dark:bg-neutral-900/80"
                                 style={{
                                     height: ROW_H_HEADER,
-                                    // push liscio (già arrotondato) su un wrapper esterno:
-                                    transform: `translate3d(0, ${pushY}px, 0)`,
+                                    // Push liscio, gia arrotondato a intero.
+                                    transform: `translate3d(0, ${floatingHeader.pushY}px, 0)`,
                                 }}
                             >
-                                {groupLabels[activeGroup] ?? ''}
+                                {groupLabels[floatingHeader.activeGroup] ?? ''}
                             </motion.div>
                         )}
                     </AnimatePresence>
                 </div>
             )}
 
-            {/* Contenuto virtualizzato (solo elementi piatti) */}
-            <div ref={ref} className="relative w-full h-full">
+            {/* Contenuto virtualizzato: solo elementi piatti, nessun secondo sticky interno. */}
+            {/* Il contenuto può crescere liberamente, ma non viene più usato per misurare la viewport. */}
+            <div className="relative w-full min-h-full">
                 {view === 'grid' ? gridContent : listContent}
+                {/* Questa condizione evita di confondere il fondo momentaneo di un batch con la fine definitiva dell'elenco. */}
+                {showEndFeedback && (
+                    // Il messaggio resta dentro il contenitore scrollabile, subito dopo l'ultimo documento disponibile.
+                    <p className="w-full py-3 text-center text-xs text-neutral-500 dark:text-neutral-400">
+                        Hai raggiunto la fine dei documenti.
+                    </p>
+                )}
             </div>
         </div>
     );

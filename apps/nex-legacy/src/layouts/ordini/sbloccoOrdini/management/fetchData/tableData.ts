@@ -3,7 +3,7 @@ import { FetchData } from 'examples/Fetch';
 import { UserState } from 'types/UserContext';
 
 
-interface SearchParam {
+export interface SearchParam {
     stato: any;
     com: string | null;
     amm: string | null;
@@ -24,10 +24,11 @@ interface FindOrderAPIProps {
     setTableData: (prev: any) => void;
     setTableTotalData: (prev: number) => void;
     setTableEuroTotal: (prev: number) => void;
+    onSuccess?: () => void;
 };
 
 export function TableDataAPI({ userContext, abortController, setTableData,
-    setErr, setOnLoad, setTableTotalData, setTableEuroTotal, searchParam, ofs }: FindOrderAPIProps): void {
+    setErr, setOnLoad, setTableTotalData, setTableEuroTotal, searchParam, ofs, onSuccess }: FindOrderAPIProps): void {
     if (userContext.details === undefined) { return; }
 
     let filters = { ofs: 0, tk: userContext.token, stato: 0, fsc: true };
@@ -60,6 +61,7 @@ export function TableDataAPI({ userContext, abortController, setTableData,
         };
         ++ofs.current;
         setOnLoad(false);
+        onSuccess?.();
     }).catch((error: any) => {
         setOnLoad(false);
         setErr(true);

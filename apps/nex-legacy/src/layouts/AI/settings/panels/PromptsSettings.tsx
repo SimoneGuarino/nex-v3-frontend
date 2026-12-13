@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 //UI
-import { FDIconButton, FDButton, ContextMenu } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
+import { FDIconButton } from "@nex/fd-ui";
+import { ContextMenu } from "@nex/fd-ui";
 //context
 import { useUserContext } from "context/UserContext";
 //icons

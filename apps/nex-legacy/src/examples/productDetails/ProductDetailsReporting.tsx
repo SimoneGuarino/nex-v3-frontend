@@ -30,6 +30,8 @@ const FiAlertTriangleIcon = FiAlertTriangle as React.FC<{ className?: string }>;
 type ProductDetailsReportingProps = {
     onClose: () => void;
     productId: string | null;
+    /** Se true disabilita la X della scheda prodotto (tour guided flow). */
+    closeDisabled?: boolean;
     onReportProductAnomaly?: (payload: {
         note: string;
         original: Record<string, any>;
@@ -190,6 +192,7 @@ const draftToPreviewProduct = (
 export const ProductDetailsReporting: React.FC<ProductDetailsReportingProps> = ({
     onClose,
     productId,
+    closeDisabled = false,
     onReportProductAnomaly,
     reportingAnomaly = false,
     abortController,
@@ -277,6 +280,8 @@ export const ProductDetailsReporting: React.FC<ProductDetailsReportingProps> = (
                 title={previewProduct?.codiceProduttore || previewProduct?.codice || "Dettagli prodotto"}
                 animateVariant="visible"
                 contentState="front"
+                closeButtonDataTour="quotazioni-product-sheet-close"
+                closeDisabled={closeDisabled}
                 headerRight={
                     <button
                         type="button"
@@ -315,26 +320,34 @@ export const ProductDetailsReporting: React.FC<ProductDetailsReportingProps> = (
 
                 {!isLoading && !error && previewProduct && draft && (
                     <div className="flex h-full flex-col gap-4 overflow-y-auto p-4 md:p-5">
-                        <HeaderSection product={previewProduct} />
+                        <div data-tour="quotazioni-product-sheet-header">
+                            <HeaderSection product={previewProduct} />
+                        </div>
 
                         {!reportMode && (
                             <>
                                 {canSeePrices && (
-                                    <SuppliersSection
-                                        product={previewProduct}
-                                        variationHistory={variationHistory}
-                                        isVariationLoading={isVariationLoading}
-                                        variationError={variationError}
-                                        selectedKey={selectedSupplier}
-                                        onChangeSelectedKey={selectSupplier}
-                                        trendRange={variationRange}
-                                        onChangeTrendRange={setVariationRange}
-                                    />
+                                    <div data-tour="quotazioni-product-sheet-suppliers">
+                                        <SuppliersSection
+                                            product={previewProduct}
+                                            variationHistory={variationHistory}
+                                            isVariationLoading={isVariationLoading}
+                                            variationError={variationError}
+                                            selectedKey={selectedSupplier}
+                                            onChangeSelectedKey={selectSupplier}
+                                            trendRange={variationRange}
+                                            onChangeTrendRange={setVariationRange}
+                                        />
+                                    </div>
                                 )}
 
                                 <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]">
-                                    <MainInfoSection product={previewProduct} />
-                                    <SideInfoSection product={previewProduct} canSeePrices={canSeePrices} />
+                                    <div data-tour="quotazioni-product-sheet-main-info">
+                                        <MainInfoSection product={previewProduct} />
+                                    </div>
+                                    <div data-tour="quotazioni-product-sheet-side-info">
+                                        <SideInfoSection product={previewProduct} canSeePrices={canSeePrices} />
+                                    </div>
                                 </div>
                             </>
                         )}
@@ -448,10 +461,14 @@ export const ProductDetailsReporting: React.FC<ProductDetailsReportingProps> = (
                         )}
 
                         {previewProduct.relatedProducts && previewProduct.relatedProducts.length > 0 && (
-                            <RelatedProductsSection related={previewProduct.relatedProducts} />
+                            <div data-tour="quotazioni-product-sheet-related-products">
+                                <RelatedProductsSection related={previewProduct.relatedProducts} /></div>
                         )}
 
-                        <section className="rounded-2xl border border-neutral-200 bg-white/95 p-4 shadow-sm dark:border-neutral-700 dark:bg-neutral-900/80 dark:shadow-none">
+                        <section
+                            data-tour="quotazioni-product-sheet-report"
+                            className="rounded-2xl border border-neutral-200 bg-white/95 p-4 shadow-sm dark:border-neutral-700 dark:bg-neutral-900/80 dark:shadow-none"
+                        >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">

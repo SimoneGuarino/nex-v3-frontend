@@ -1,7 +1,10 @@
+// src/layouts/sellout/components/FiltersPanel.tsx
 import { useRef, useState, useMemo, useEffect } from "react";
-
-import { ContextMenu, FDButton, FDDate, type FDDateSingleValue, FDBox, FDSelect, type FDSelectOption } from "@nex/fd-ui";
-
+import { FDSelect, type FDSelectOption } from "@nex/fd-ui";
+import { FDBox } from "@nex/fd-ui";
+import { FDDate, type FDDateSingleValue } from "@nex/fd-ui";
+import { ContextMenu } from "@nex/fd-ui";
+import { FDButton } from "@nex/fd-ui";
 import { fetchSelloutFilters } from "layouts/sellout/fetchdata/filters";
 import { Tooltip } from "react-tooltip";
 //icons
@@ -137,7 +140,7 @@ export function FiltersPanel({ values, onChange, onApply, onReset, open, onOpenC
         () => (
             <div className="flex flex-col gap-2 p-1">
                 <div className="text-sm font-medium">Filtri</div>
-                
+
                 <div className="flex flex-col gap-1 w-full">
                     <div className="flex flex-col w-full">
                         <span className="text-xs pl-1.5">Fornitore</span>

@@ -1,3 +1,34 @@
+/**
+ * 
+
+    {
+        linea: "Tastiere Mouse",
+        trimestri: {
+          q1: 200,
+          q2: 200,
+          q3: 300,
+          q4: 300,
+        },
+        marche: [{
+            nome: 'SAMSUNG',
+            assegnazioni: [
+                {
+                    commerciale: 'SMI',
+                    canaleVendita: 'TEST1',
+                    trimestri: {
+                        q1: 200,
+                        q2: 200,
+                        q3: 300,
+                        q4: 300,
+                    },
+                }
+            ]
+        }]
+    }
+
+ */
+
+
 import React from "react";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout"
 import { UserContext } from "context/UserContext";
@@ -8,12 +39,13 @@ import { CheckAdminPermissions } from "utils/index";
 import { GeneralError } from "components/NoData/generalError";
 import ErrorIMG from 'assets/images/5203299_trasparent.webp';
 import { Tooltip } from "react-tooltip";
+import { useMaterialUIController } from "context/index";
 import { MainTheme } from "assets/settingsTheme";
 import { icon_view } from "config/icons";
 import { ViewDetails } from "./extraPanel/viewDetails";
 import { DetailsAPI } from "./fetch/details";
 import MinLoader from "../../../minLoader";
-import { useNexTheme } from "@nex/theme-system";
+
 
 
 interface UserContextProps {
@@ -69,8 +101,8 @@ interface DataProps {
 
 
 const SkeletonTableLoad: React.FC<{}> = React.memo(() => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
 
     return <Fade in={true} timeout={400}><Stack gap={2} height='100%' alignItems='center' justifyContent='center'>
         <Skeleton sx={{
@@ -82,8 +114,8 @@ const SkeletonTableLoad: React.FC<{}> = React.memo(() => {
 });
 
 const TargetAgents: React.FC<{}> = () => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
+    const [controller, dispatch] = useMaterialUIController();
+    const { darkMode } = controller;
     const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = React.useContext<UserContextProps | any>(UserContext);

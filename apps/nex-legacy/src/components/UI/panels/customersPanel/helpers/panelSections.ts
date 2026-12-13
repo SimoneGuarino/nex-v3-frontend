@@ -28,6 +28,8 @@ export function getDetailsPanelMeta(
             return { title: "dettagli fido", bodyScrollable: true };
         case "credit":
             return { title: "dettagli dati creditizi", bodyScrollable: true };
+        case "creditSafe":
+            return { title: "dettagli CreditSafe", bodyScrollable: true };
         case "statement":
             return { title: "dettagli statement", bodyScrollable: true };
         case "backorders":
@@ -42,6 +44,8 @@ export function getDetailsPanelMeta(
             return { title: "dettagli profilazione", bodyScrollable: true };
         case "sconti":
             return { title: "dettagli sconti", bodyScrollable: true };
+        case "attachments":
+            return { title: `allegati - ${customerTitle}`, bodyScrollable: false };
         case "notes":
             return { title: `note - ${customerTitle}`, bodyScrollable: true };
         default:

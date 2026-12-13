@@ -1,9 +1,7 @@
 // shareToChat.ts
-import { getChatSocket } from '@nex/realtime-core';
-const chatSocket = getChatSocket();
-
+import { getChatSocket } from "@nex/realtime-core";
+import { ActionsOnRemoteBlocksAPI } from "examples/Navbars/components/chat/fetchData/actionsOnRemoteBlocks";
 import { type ShareDoc } from '@nex/fd-ui';
-
 import { enqueueSnackbar } from 'components/MessageBox';
 import { ChatBlock } from 'context/GeneralDataContext';
 import { Dispatch, SetStateAction } from 'react';
@@ -92,7 +90,7 @@ export async function shareDocumentsToUsers({
         };
 
         await new Promise<void>((resolve) => {
-            chatSocket.emit('privateMessage', payload, (response: { status: boolean; message_id: string }) => {
+            getChatSocket().emit('privateMessage', payload, (response: { status: boolean; message_id: string }) => {
                 if (response && !response.status) {
                     enqueueSnackbar("Sembra che ci sia stato un problema durante l'invio del messaggio, riprova tra qualche istante.", {
                         title: 'Ops.. Errore in risposta dal server',
