@@ -1,7 +1,6 @@
 import React from 'react';
 import { Autocomplete, Button, Card, Checkbox, Collapse, Divider, IconButton, Stack, TextField } from '@mui/material';
 
-import { MainTheme } from 'assets/settingsTheme';
 import { useMaterialUIController } from 'context/index';
 import MDTypography from 'components/MDTypography';
 import { icon_add, icon_delete, icon_edit, icon_info, icon_reset, icon_save, icon_settings } from 'config/icons';
@@ -68,7 +67,6 @@ interface ConfigItemProps {
 export const ConfigItem: React.FC<ConfigItemProps> = ({ i, data, quartersList, DeleteItem, ChangeQuartersAgents}) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const [editMode, setEditMode] = React.useState<Boolean>(false);
     const [editedQuarters, setEditedQuarters] = React.useState<any>(data.trimestri);
@@ -97,7 +95,7 @@ export const ConfigItem: React.FC<ConfigItemProps> = ({ i, data, quartersList, D
 
 
     return <Stack direction='row' key={i} minWidth={250} height='100%' sx={{
-        borderRadius: 4, width: 'fit-content', backgroundColor: `${darkMode ? palette.grey[900] : palette.grey[200]}`,
+        borderRadius: 4, width: 'fit-content', backgroundColor: "var(--nex-color-surface-subtle)",
     }}>
         <Stack p={2} width='100%'>
             <Stack direction='row' gap={2} alignItems='center' justifyContent='space-between'>
@@ -111,7 +109,7 @@ export const ConfigItem: React.FC<ConfigItemProps> = ({ i, data, quartersList, D
             <Stack direction='row' gap={2} alignItems='center' justifyContent='space-between'>
                 <MDTypography variant='body2'>Annuale:</MDTypography>
                 {editMode ? <Checkbox defaultChecked={isAnnual} value={isAnnual} onChange={(e: any) => setIsAnnual(e.target.checked)} />
-                : <Tag text={data.annuale == 0 ? "Non Attivo" : "Attivo"} color={darkMode ? palette.grey[700] : palette.grey[300]}/>}
+                : <Tag text={data.annuale == 0 ? "Non Attivo" : "Attivo"} color={"var(--nex-color-surface-elevated)"}/>}
             </Stack>
             <Divider />
 
@@ -191,7 +189,6 @@ export const Configurations: React.FC<ConfigurationsProps> = ({ dataOnInspect, q
 RemoveAssegnazione, ChangeQuartersAgents }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = React.useContext<any>(UserContext);
     const abortController = React.useRef(null);
@@ -209,7 +206,7 @@ RemoveAssegnazione, ChangeQuartersAgents }) => {
         DeleteRowAPI({ userContext, abortController, item: item_, tp: 2 });
     };
 
-    return <Stack gap={2} p={2} direction='row' sx={{ borderTop: `1px solid ${darkMode ? palette.grey[800] : palette.grey[400]}` }}
+    return <Stack gap={2} p={2} direction='row' sx={{ borderTop: `1px solid var(--nex-color-border)` }}
         flexWrap='wrap' maxHeight={300} minHeight={100} overflow='auto'>
         {(marche && Array.isArray(marche) && marche.length > 0) ?
             marche.map((config: Agents, i: number) => (
@@ -230,7 +227,6 @@ interface InsertQuartersProps {
 export const InsertQuarters: React.FC<InsertQuartersProps> = ({ setQuarters, quarters, loadStatusInsertAgents, AddConfigBridge }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
     const quartersList = ['q1', 'q2', 'q3', 'q4'];
 
     const ResetQuarters = () => { setQuarters({ q1: 0, q2: 0, q3: 0, q4: 0 }); };
@@ -268,7 +264,7 @@ export const InsertQuarters: React.FC<InsertQuartersProps> = ({ setQuarters, qua
                 onClick={AddConfigBridge}
                 data-tooltip-id='general-confg-obiettivi-commerciali-tooltip'
                 data-tooltip-content="Aggiungi l'agente e il canele di vendita attualmente selezionate."
-                sx={{ color: '#000', "&:Disabled": { color: `${darkMode ? palette.grey[600] : palette.grey[300]}`, backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[600]}` } }}>
+                sx={{ color: "var(--nex-color-info-contrast)", "&.Mui-disabled": { color: "var(--nex-color-disabled-text)", backgroundColor: "var(--nex-color-disabled-bg)" } }}>
                 Inserisci
             </MDButton>
         </Stack>
@@ -290,7 +286,6 @@ export const Footer: React.FC<FooterProps> = ({ loadStatus, sellerCHList, quarte
     const { globalData } = useGeneralDataContext();
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const [agent, setAgent] = React.useState<null | {nome: string; cognome: string; codici: {agente: string}}>(null);
     const [sellerCh, setSellerCh] = React.useState<null | {codice: string; descrizione: string}>(null);
@@ -361,15 +356,15 @@ export const Footer: React.FC<FooterProps> = ({ loadStatus, sellerCHList, quarte
                         <TextField {...params} sx={{
                             '&.MuiFormControl-root div .MuiButtonBase-root ': {
                                 fontSize: '1.1rem',
-                                color: `${darkMode ? palette.grey[500] : palette.black.main}`,
-                                backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[400]}`
+                                color: "var(--nex-color-text-primary)",
+                                backgroundColor: "var(--nex-color-surface-subtle)"
                             },
                             '&.MuiFormControl-root div .MuiInputBase-input': { fontSize: '0.8rem' },
                             '&.MuiFormControl-root div .MuiOutlinedInput-notchedOutline': { border: 'none' }
                         }}
                             placeholder="Commerciali" />
                     )}
-                    sx={{ width: '100%', backgroundColor: `${darkMode ? palette.dark.light : palette.grey[200]}`, borderRadius: 5 }}
+                    sx={{ width: '100%', backgroundColor: "var(--nex-color-surface-subtle)", borderRadius: 5 }}
                 />
                 <PopupInfo title='Inserimento' close={false} icon={icon_info()}
                     body="Inserisci una nuova Marca all'interno della configurazione per la linea selezionata." />
@@ -397,15 +392,15 @@ export const Footer: React.FC<FooterProps> = ({ loadStatus, sellerCHList, quarte
                         <TextField {...params} sx={{
                             '&.MuiFormControl-root div .MuiButtonBase-root ': {
                                 fontSize: '1.1rem',
-                                color: `${darkMode ? palette.grey[500] : palette.black.main}`,
-                                backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[400]}`
+                                color: "var(--nex-color-text-primary)",
+                                backgroundColor: "var(--nex-color-surface-subtle)"
                             },
                             '&.MuiFormControl-root div .MuiInputBase-input': { fontSize: '0.8rem' },
                             '&.MuiFormControl-root div .MuiOutlinedInput-notchedOutline': { border: 'none' }
                         }}
                             placeholder="Canali di vendita" />
                     )}
-                    sx={{ width: '100%', backgroundColor: `${darkMode ? palette.dark.light : palette.grey[200]}`, borderRadius: 5 }}
+                    sx={{ width: '100%', backgroundColor: "var(--nex-color-surface-subtle)", borderRadius: 5 }}
                 />
                 <PopupInfo title='Inserimento' close={false} icon={icon_info()}
                     body="Inserisci i canali di vendita all'interno della categoria." />
@@ -448,7 +443,6 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ brandIndex, brandO
 quartersDiff, setQuartersDiff, QuartersDifference, setDataOnInspect, SaveData }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const quartersList = ['q1', 'q2', 'q3', 'q4'];
 
@@ -530,7 +524,7 @@ quartersDiff, setQuartersDiff, QuartersDifference, setDataOnInspect, SaveData })
 
 
     return <Card sx={{ mt: '1rem' }}>
-        <Stack direction='row' sx={{ borderBottom: `1px solid ${darkMode ? palette.grey[800] : palette.grey[400]}` }} >
+        <Stack direction='row' sx={{ borderBottom: `1px solid var(--nex-color-border)` }} >
             <Stack width='100%'>
                 <Stack direction='row' alignItems='center' gap={2} p={2}>
                     <Stack direction='row' alignItems='center'>

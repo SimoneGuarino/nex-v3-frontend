@@ -6,7 +6,7 @@ import VirtualizedList from "../virtualizedCategoryFilter";
 import { icon_save, icon_search } from 'config/icons';
 import { CategoryListAPI } from '../fetchData/categoryList';
 import LoadingButton from '@mui/lab/LoadingButton';
-import { MainTheme } from 'assets/settingsTheme';
+
 import { useMaterialUIController } from 'context/index';
 import MDButton from 'components/MDButton';
 
@@ -42,7 +42,6 @@ export const FiltersBar: React.FC<AddElementsProps> = ({ ChangeStatusPanelSuppli
 }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = React.useContext<any>(UserContext);
     const [data, setData] = React.useState<Array<object>>([]);
@@ -128,7 +127,7 @@ export const FiltersBar: React.FC<AddElementsProps> = ({ ChangeStatusPanelSuppli
             width: '100%',
             flexWrap: "wrap",
             padding: "20px",
-            backgroundColor: `${darkMode ? palette.grey[700] : palette.primary.light}`,
+            backgroundColor: `var(--nex-color-surface-subtle)`,
             borderRadius: "20px",
         }}>
             {dataSelects.map((elements, index) => {
@@ -282,7 +281,7 @@ export const FiltersBar: React.FC<AddElementsProps> = ({ ChangeStatusPanelSuppli
                     {icon_search({ width: 20, height: 20, })}
                 </LoadingButton>
             </Stack>
-            <Divider orientation='vertical' sx={{ backgroundColor: '#7c7c7c', margin: 0, mr: 3 }} />
+            <Divider orientation='vertical' sx={{ backgroundColor: 'var(--nex-color-border)', margin: 0, mr: 3 }} />
 
             <Stack direction='row' gap={1} mr='auto'>
                 <MDButton variant='contained' color={`${darkMode ? "primary" : "secondary"}`}
@@ -293,12 +292,12 @@ export const FiltersBar: React.FC<AddElementsProps> = ({ ChangeStatusPanelSuppli
             </Stack>
 
             <Stack direction='row'>
-                <Divider orientation='vertical' sx={{ backgroundColor: '#7c7c7c' }} />
+                <Divider orientation='vertical' sx={{ backgroundColor: 'var(--nex-color-border)' }} />
                 <IconButton disabled={!saveBtnState} onClick={() => Save()}>
                     {icon_save({
                         color: `${!saveBtnState ?
-                            darkMode ? palette.grey[800] : palette.grey[300]
-                            : darkMode ? palette.grey[500] : palette.grey[600]}`
+                            'var(--nex-color-disabled-text)'
+                            : 'var(--nex-color-text-muted)'}`
                     })}
                 </IconButton>
             </Stack>

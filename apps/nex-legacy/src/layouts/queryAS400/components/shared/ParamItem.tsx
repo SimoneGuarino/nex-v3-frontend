@@ -222,7 +222,7 @@ export function ParamItem({ param, onChange, onRemove, onAdd }: ParamItemProps) 
                             }
                         />
                     </div>
-                    <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                    <span className="text-xs nex-op-muted">
                         {param.dateValueType === "NUMBER"
                             ? "Senza apici: per colonne DECIMAL/NUMERIC (es. 261001). Formato senza separatori."
                             : "Con apici: per colonne CHAR/VARCHAR (es. '261001')."}
@@ -234,7 +234,7 @@ export function ParamItem({ param, onChange, onRemove, onAdd }: ParamItemProps) 
                 <div className="col-span-2 flex flex-col gap-2">
                     <span className="text-sm font-semibold">Opzioni Select</span>
                     {(param.selectOptions ?? []).map((option, optionIdx) => (
-                        <div key={`${param.id}-select-option-${optionIdx}`} className="flex flex-col w-full gap-1 border border-neutral-200 rounded-xl p-2">
+                        <div key={`${param.id}-select-option-${optionIdx}`} className="flex flex-col w-full gap-1 border nex-op-border rounded-xl p-2">
                             <div className="w-full flex flex-col">
                                 <span className="text-sm">Valore</span>
                                 <FDInput
@@ -268,7 +268,7 @@ export function ParamItem({ param, onChange, onRemove, onAdd }: ParamItemProps) 
                             </div>
 
                             <div className="col-span-2 flex justify-between">
-                                <span className="text-xs text-neutral-500">Opzione {optionIdx + 1}</span>
+                                <span className="text-xs nex-op-muted">Opzione {optionIdx + 1}</span>
                                 <FDButton
                                     size="small"
                                     variant="outline"

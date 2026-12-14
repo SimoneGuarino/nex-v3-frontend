@@ -15,24 +15,24 @@ type SideInfoSectionProps = {
 
 const getStatusBadgeClasses = (status?: string | null) => {
     if (!status) {
-        return "bg-neutral-100 text-neutral-800 border border-neutral-200 dark:bg-neutral-900 dark:text-neutral-100 dark:border-neutral-700";
+        return "nex-op-panel-subtle nex-op-text border nex-op-border";
     }
     const normalized = status.toUpperCase();
 
     if (normalized === "ATTIVO") {
-        return "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-200 dark:border-emerald-900";
+        return "nex-op-panel-success-bg nex-op-panel-success-text border nex-op-panel-success-border";
     }
     if (
         normalized.includes("ESAURITO") ||
         normalized.includes("NON_CODIFICATO") ||
         normalized.includes("INATTIVO")
     ) {
-        return "bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/70 dark:text-rose-200 dark:border-rose-900";
+        return "nex-op-panel-danger-bg nex-op-danger border nex-op-panel-danger-border";
     }
     if (normalized.includes("ARRIVO")) {
-        return "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-900";
+        return "nex-op-panel-warning-bg nex-op-warning border nex-op-panel-warning-border";
     }
-    return "bg-neutral-100 text-neutral-800 border border-neutral-200 dark:bg-neutral-900 dark:text-neutral-100 dark:border-neutral-700";
+    return "nex-op-panel-subtle nex-op-text border nex-op-border";
 };
 
 const SideInfoSection: React.FC<SideInfoSectionProps> = ({ product, canSeePrices }) => {
@@ -58,15 +58,15 @@ const SideInfoSection: React.FC<SideInfoSectionProps> = ({ product, canSeePrices
             {/* STATO + CATEGORIA */}
             <section
                 className="
-                    rounded-2xl border border-neutral-200
-                    bg-white/95
+                    rounded-2xl border nex-op-border
+                    nex-op-panel-surface
                     p-4 shadow-sm
-                    dark:border-neutral-700 dark:bg-neutral-900/80 dark:shadow-none
+ dark:shadow-none
                 "
             >
                 <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-col gap-1">
-                        <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+                        <span className="text-[11px] font-medium uppercase tracking-[0.14em] nex-op-muted">
                             Stato prodotto
                         </span>
                         <span
@@ -81,10 +81,10 @@ const SideInfoSection: React.FC<SideInfoSectionProps> = ({ product, canSeePrices
 
                     {id && (
                         <div className="text-right">
-                            <div className="text-[11px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+                            <div className="text-[11px] uppercase tracking-[0.14em] nex-op-muted">
                                 ID NEX
                             </div>
-                            <div className="mt-0.5 max-w-[180px] truncate font-mono text-xs text-neutral-800 dark:text-neutral-100">
+                            <div className="mt-0.5 max-w-[180px] truncate font-mono text-xs nex-op-text">
                                 {id}
                             </div>
                         </div>
@@ -93,18 +93,18 @@ const SideInfoSection: React.FC<SideInfoSectionProps> = ({ product, canSeePrices
 
                 {categoryPath && categoryPath.length > 0 && (
                     <div className="mt-4">
-                        <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+                        <div className="text-[11px] font-medium uppercase tracking-[0.14em] nex-op-muted">
                             Categoria
                         </div>
-                        <div className="mt-1 flex flex-wrap gap-1 text-[11px] text-neutral-800 dark:text-neutral-100">
+                        <div className="mt-1 flex flex-wrap gap-1 text-[11px] nex-op-text">
                             {categoryPath.map((segment, idx) => (
                                 <React.Fragment key={`${segment}-${idx}`}>
                                     {idx > 0 && (
-                                        <span className="px-0.5 text-neutral-400 dark:text-neutral-600">
+                                        <span className="px-0.5 nex-op-muted">
                                             ›
                                         </span>
                                     )}
-                                    <span className="rounded-full bg-neutral-50 px-2 py-0.5 dark:bg-neutral-800">
+                                    <span className="rounded-full nex-op-panel-subtle px-2 py-0.5">
                                         {segment}
                                     </span>
                                 </React.Fragment>
@@ -115,8 +115,8 @@ const SideInfoSection: React.FC<SideInfoSectionProps> = ({ product, canSeePrices
             </section>
 
             {/* IDENTIFICATIVI */}
-            <section className="rounded-2xl border border-neutral-200 bg-white/95 p-4 shadow-sm dark:border-neutral-700 dark:bg-neutral-900/80 dark:shadow-none">
-                <h3 className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-300">
+            <section className="rounded-2xl border nex-op-border nex-op-panel-surface p-4 shadow-sm dark:shadow-none">
+                <h3 className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] nex-op-secondary">
                     <FiHashIcon className="h-3 w-3" />
                     Identificativi
                 </h3>
@@ -124,36 +124,36 @@ const SideInfoSection: React.FC<SideInfoSectionProps> = ({ product, canSeePrices
                 <dl className="mt-2 space-y-1.5 text-xs">
                     {codice && (
                         <div className="flex justify-between gap-2">
-                            <dt className="text-neutral-500 dark:text-neutral-400">
+                            <dt className="nex-op-muted">
                                 Codice interno
                             </dt>
-                            <dd className="max-w-[65%] truncate font-mono text-neutral-900 dark:text-neutral-50">
+                            <dd className="max-w-[65%] truncate font-mono nex-op-text">
                                 {codice}
                             </dd>
                         </div>
                     )}
                     {codiceProduttore && (
                         <div className="flex justify-between gap-2">
-                            <dt className="text-neutral-500 dark:text-neutral-400">
+                            <dt className="nex-op-muted">
                                 Codice produttore
                             </dt>
-                            <dd className="max-w-[65%] truncate font-mono text-neutral-900 dark:text-neutral-50">
+                            <dd className="max-w-[65%] truncate font-mono nex-op-text">
                                 {codiceProduttore}
                             </dd>
                         </div>
                     )}
                     {ean && (
                         <div className="flex justify-between gap-2">
-                            <dt className="text-neutral-500 dark:text-neutral-400">EAN</dt>
-                            <dd className="max-w-[65%] truncate font-mono text-neutral-900 dark:text-neutral-50">
+                            <dt className="nex-op-muted">EAN</dt>
+                            <dd className="max-w-[65%] truncate font-mono nex-op-text">
                                 {ean}
                             </dd>
                         </div>
                     )}
                     {brand && (
                         <div className="flex justify-between gap-2">
-                            <dt className="text-neutral-500 dark:text-neutral-400">Brand</dt>
-                            <dd className="max-w-[65%] truncate font-semibold text-neutral-900 dark:text-neutral-50">
+                            <dt className="nex-op-muted">Brand</dt>
+                            <dd className="max-w-[65%] truncate font-semibold nex-op-text">
                                 {brand}
                             </dd>
                         </div>
@@ -163,15 +163,15 @@ const SideInfoSection: React.FC<SideInfoSectionProps> = ({ product, canSeePrices
 
             {/* PRICING SINTETICO (SE DISPONIBILE) */}
             {canSeePrices && pricing && (
-                <section className="rounded-2xl border border-emerald-100 bg-emerald-50/80 p-4 shadow-sm dark:border-emerald-900 dark:bg-emerald-950/70 dark:shadow-none">
-                    <h3 className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-800 dark:text-emerald-200">
+                <section className="rounded-2xl border nex-op-panel-success-border nex-op-panel-success-bg p-4 shadow-sm dark:shadow-none">
+                    <h3 className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] nex-op-panel-success-text">
                         <FiDollarSignIcon className="h-3 w-3" />
                         Sintesi prezzi
                     </h3>
-                    <div className="mt-2 grid grid-cols-2 gap-2 text-[11px] text-emerald-900 dark:text-emerald-100">
+                    <div className="mt-2 grid grid-cols-2 gap-2 text-[11px] nex-op-panel-success-text">
                         {pricing.listPrice !== undefined && (
                             <div className="space-y-0.5">
-                                <span className="text-emerald-800/80 dark:text-emerald-300">
+                                <span className="nex-op-panel-success-text">
                                     Listino
                                 </span>
                                 <div className="font-medium">
@@ -184,7 +184,7 @@ const SideInfoSection: React.FC<SideInfoSectionProps> = ({ product, canSeePrices
                         )}
                         {pricing.netPrice !== undefined && (
                             <div className="space-y-0.5">
-                                <span className="text-emerald-800/80 dark:text-emerald-300">
+                                <span className="nex-op-panel-success-text">
                                     Netto migliore
                                 </span>
                                 <div className="font-semibold">
@@ -198,7 +198,7 @@ const SideInfoSection: React.FC<SideInfoSectionProps> = ({ product, canSeePrices
                         {pricing.minNetPrice !== undefined &&
                             pricing.maxNetPrice !== undefined && (
                                 <div className="space-y-0.5 space-x-2 col-span-2">
-                                    <span className="text-emerald-800/80 dark:text-emerald-300">
+                                    <span className="nex-op-panel-success-text">
                                         Range fornitori
                                     </span>
                                     <div className="inline-flex items-center gap-1 font-medium">
@@ -207,7 +207,7 @@ const SideInfoSection: React.FC<SideInfoSectionProps> = ({ product, canSeePrices
                                             pricing.minNetPrice,
                                             pricing.currency ?? "€"
                                         )}
-                                        <span className="text-emerald-800/70 dark:text-emerald-300/80">
+                                        <span className="nex-op-panel-success-text">
                                             –
                                         </span>
                                         {formatMoney(
@@ -218,7 +218,7 @@ const SideInfoSection: React.FC<SideInfoSectionProps> = ({ product, canSeePrices
                                 </div>
                             )}
                         {pricing.supplierCount !== undefined && (
-                            <div className="col-span-2 text-[10px] text-emerald-900/80 dark:text-emerald-200/80">
+                            <div className="col-span-2 text-[10px] nex-op-panel-success-text">
                                 Basato su {pricing.supplierCount}{" "}
                                 {pricing.supplierCount === 1
                                     ? "fornitore"
@@ -231,8 +231,8 @@ const SideInfoSection: React.FC<SideInfoSectionProps> = ({ product, canSeePrices
 
             {/* KEYWORDS */}
             {keywords.length > 0 && (
-                <section className="rounded-2xl border border-neutral-200 bg-white/95 p-4 shadow-sm dark:border-neutral-700 dark:bg-neutral-900/80 dark:shadow-none">
-                    <h3 className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-300">
+                <section className="rounded-2xl border nex-op-border nex-op-panel-surface p-4 shadow-sm dark:shadow-none">
+                    <h3 className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] nex-op-secondary">
                         <FiTagIcon className="h-3 w-3" />
                         Keywords &amp; tag
                     </h3>
@@ -240,13 +240,13 @@ const SideInfoSection: React.FC<SideInfoSectionProps> = ({ product, canSeePrices
                         {keywords.slice(0, 12).map((keyword) => (
                             <span
                                 key={keyword}
-                                className="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[11px] text-neutral-800 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                                className="inline-flex items-center rounded-full border nex-op-border nex-op-panel-subtle px-2 py-0.5 text-[11px] nex-op-text"
                             >
                                 #{keyword}
                             </span>
                         ))}
                         {keywords.length > 12 && (
-                            <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                            <span className="text-[11px] nex-op-muted">
                                 +{keywords.length - 12} altri
                             </span>
                         )}
@@ -256,8 +256,8 @@ const SideInfoSection: React.FC<SideInfoSectionProps> = ({ product, canSeePrices
 
             {/* SPECIFICHE IN EVIDENZA */}
             {mainAttributes && mainAttributes.length > 0 && (
-                <section className="rounded-2xl border border-neutral-200 bg-white/95 p-4 shadow-sm dark:border-neutral-700 dark:bg-neutral-900/80 dark:shadow-none">
-                    <h3 className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-300">
+                <section className="rounded-2xl border nex-op-border nex-op-panel-surface p-4 shadow-sm dark:shadow-none">
+                    <h3 className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] nex-op-secondary">
                         <FiTagIcon className="h-3 w-3" />
                         Specifiche in evidenza
                     </h3>
@@ -268,11 +268,11 @@ const SideInfoSection: React.FC<SideInfoSectionProps> = ({ product, canSeePrices
                                 key={idx ?? `${attr.name}-${attr.value}`}
                                 className="flex justify-between gap-2"
                             >
-                                <dt className="max-w-[55%] truncate text-neutral-500 dark:text-neutral-400">
+                                <dt className="max-w-[55%] truncate nex-op-muted">
                                     {attr.group ? `${attr.group} · ` : ""}
                                     {attr.name}
                                 </dt>
-                                <dd className="max-w-[45%] truncate text-neutral-900 dark:text-neutral-50">
+                                <dd className="max-w-[45%] truncate nex-op-text">
                                     {attr.value}
                                 </dd>
                             </div>
@@ -280,7 +280,7 @@ const SideInfoSection: React.FC<SideInfoSectionProps> = ({ product, canSeePrices
                     </dl>
 
                     {extraAttributesCount > 0 && (
-                        <div className="mt-2 text-[11px] text-neutral-500 dark:text-neutral-400">
+                        <div className="mt-2 text-[11px] nex-op-muted">
                             +{extraAttributesCount} specifiche aggiuntive
                         </div>
                     )}

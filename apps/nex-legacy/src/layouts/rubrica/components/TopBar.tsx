@@ -124,7 +124,7 @@ export function TopBar({ activeTab, onTabChange, onResetClick, searchOpen, setSe
                         dataTooltipContent="Ricerca Mirata"
                         dataTooltipId="general-rubrica-tooltip"
                         size="small"
-                        className="border border-neutral-200 dark:border-neutral-800"
+                        className="border nex-op-doc-control-border"
                         onClick={() => setSearchOpen(true)} // command semplice: “open”
                         icon={<SearchIcon size={18} />}
                     />

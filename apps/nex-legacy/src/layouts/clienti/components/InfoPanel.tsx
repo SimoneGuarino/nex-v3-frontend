@@ -50,7 +50,7 @@ export const InfoPanel: React.FC<InfoPanelProps> = ({ data, extraTotalprops }) =
             ret_.push(
                 <div key={i} className="flex flex-col items-center gap-1">
                     <span
-                        className={`${darkMode ? "bg-gray-700" : "bg-gray-300"
+                        className={`${darkMode ? "nex-op-panel-subtle" : "nex-op-panel-subtle"
                             } px-2 rounded-full text-sm py-1 flex items-center justify-center`}
                     >
                         {name}

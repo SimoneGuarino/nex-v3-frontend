@@ -113,7 +113,7 @@ export function Filters(props) {
             {data.map((data, index) => {
                 let component;
                 if(data.label == 'Tipo Flag'){
-                    component = <Stack key={index} width='100%' color='#979797' gap={0.5}>
+                    component = <Stack key={index} width='100%' color='var(--nex-color-text-muted)' gap={0.5}>
                         <Stack direction='row' alignItems='center' gap={1}>
                             {icon_info({color: 'inherit', width: 15, height: 15})}
                             <MDTypography sx={{color:'inherit', fontSize:'0.665em'}}>
@@ -142,14 +142,14 @@ export function Filters(props) {
                     ariaLabel="Chiudi filtri" icon={icon_close()} />
             </Stack>
 
-            <Divider sx={{backgroundColor: '#ccc', width: '100%'}}/>
+            <Divider sx={{backgroundColor: 'var(--nex-color-border)', width: '100%'}}/>
 
             <MDTypography fontSize='0.765em' mb={3}>
                 {icon_info()} Seleziona un brand o una categoria in modo da far apparire gli altri box correlati.</MDTypography>
             {filterRender}
             <AdminFilter buyerTarget={buyerTarget} setBuyerTarget={setBuyerTarget}/>
             <Button disabled={loadState} onClick={() => composeFiltersFunc()} 
-            sx={{marginTop: 'auto', marginLeft: 'auto', color: '#fff', marginBottom: 2}}  variant="contained">
+            sx={{marginTop: 'auto', marginLeft: 'auto', color: 'var(--nex-color-accent-contrast)', marginBottom: 2}}  variant="contained">
                 Cerca
             </Button>
         </Stack></Card>

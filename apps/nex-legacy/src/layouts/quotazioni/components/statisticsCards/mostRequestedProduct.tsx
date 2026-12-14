@@ -112,8 +112,8 @@ export function MostRequestedProduct({
             <motion.div
                 className={clsx(
                     "grid w-full p-2 px-3 pb- rounded-md",
-                    "bg-gradient-to-br from-white/90 to-white/60 dark:from-neutral-900/80 dark:to-neutral-900/60",
-                    "border border-black/5 dark:border-white/10",
+                    "nex-op-panel-surface",
+                    "border nex-op-border",
                     "shadow-sm",
                     "h-[200px] max-h-[200px]"
                 )}
@@ -130,7 +130,7 @@ export function MostRequestedProduct({
                     <div className="flex flex-col h-full overflow-hidden">
                         <div className={`flex items-center justify-between`}>
                             <div className="flex flex-col gap-1">
-                                <span className="text-xs text-gray-600 dark:text-gray-400">
+                                <span className="text-xs nex-op-secondary">
                                     Prodotto più richiesto:
                                 </span>
                                 <span className="font-bold text-lg">{loading ? "…" : label}</span>
@@ -138,7 +138,7 @@ export function MostRequestedProduct({
                             <span
                                 data-tooltip-id="general-quotations-tooltip"
                                 data-tooltip-content="Incremento % rispetto al mese precedente"
-                                className={`flex items-center cursor-default border border-solid rounded-xl px-2 py-1 text-sm ${isUp ? "border-emerald-400 bg-emerald-500/40 text-emerald-700 dark:text-emerald-200" : "border-red-400 bg-red-500/40 text-red-700 dark:text-red-200"}`}
+                                className={`flex items-center cursor-default border border-solid rounded-xl px-2 py-1 text-sm ${isUp ? "nex-op-status-success" : "nex-op-status-danger"}`}
                             >
                                 {isUp ? <LineUp className="mr-1.5" /> : <LineDown className="mr-1.5" />}
                                 {loading ? "…" : trendText}

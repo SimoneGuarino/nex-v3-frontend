@@ -8,7 +8,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nex-mui-presentation-'));
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 const src = path.resolve(__dirname, '../src');
 const legacy = path.resolve(__dirname, '../../../apps/nex-legacy/src');
-for (const name of ['tokens', 'muiPalette', 'legacyConsumerPalette', 'legacyMdPresentation', 'legacyMuiPresentation']) {
+for (const name of ['tokens', 'muiPalette', 'legacyMdPresentation', 'legacyMuiPresentation']) {
     const source = fs.readFileSync(path.join(src, `${name}.ts`), 'utf8');
     const out = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 }, reportDiagnostics: true });
     assert.equal(out.diagnostics.filter(d => d.category === ts.DiagnosticCategory.Error).length, 0, name);

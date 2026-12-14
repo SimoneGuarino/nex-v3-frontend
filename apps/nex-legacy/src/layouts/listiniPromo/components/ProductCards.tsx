@@ -143,7 +143,7 @@ const PromoProductCard: React.FC<Props> = ({ product, mode = "PROMO", onOpenWare
             data-tour="listiniPromo-card"
             radius="lg"
             pad="md"
-            className="w-full flex flex-col gap-2 bg-white dark:bg-neutral-900/60 dark:border dark:border-white/10 dark:shadow-xl shadow-sm h-full"
+            className="w-full flex flex-col gap-2 nex-op-commercial-product-card dark:border nex-op-border dark:shadow-xl shadow-sm h-full"
         >
             {lockInteractions && (
                 <div
@@ -166,7 +166,7 @@ const PromoProductCard: React.FC<Props> = ({ product, mode = "PROMO", onOpenWare
                     <div>
                         {/* Riga 1: codice prodotto + link Focelda.*/}
                         <div className="h-7 flex items-center justify-between gap-2">
-                            <span className="min-w-0 text-sm leading-4 font-semibold text-neutral-600 dark:text-neutral-400 truncate">
+                            <span className="min-w-0 text-sm leading-4 font-semibold nex-op-secondary truncate">
                                 Codice {product.productCode}
                             </span>
                             <a
@@ -195,24 +195,24 @@ const PromoProductCard: React.FC<Props> = ({ product, mode = "PROMO", onOpenWare
                         </h4>
                     </div>
                     {/* Riga 3: descrizione */}
-                    <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2 min-h-8">
+                    <p className="text-xs nex-op-secondary line-clamp-2 min-h-8">
                         {product.descrizioneArticolo}
                     </p>
                 </div>
             </div>
 
             {/* Disponibilità e quantità in arrivo */}
-            <div className="w-full min-h-9 flex items-center justify-between gap-2 text-xs text-neutral-600 dark:text-neutral-400">
+            <div className="w-full min-h-9 flex items-center justify-between gap-2 text-xs nex-op-secondary">
                 <div className="flex flex-col items-start gap-0.5">
                     <span>
                         Disponibilità totale:{" "}
-                        <strong className="text-neutral-900 dark:text-neutral-100 tabular-nums">
+                        <strong className="nex-op-text tabular-nums">
                             {availabilityTotal === null ? "-" : availabilityTotal.toLocaleString("it-IT")}
                         </strong>
                     </span>
                     <span>
                         Quantità in arrivo totale:{" "}
-                        <strong className="text-neutral-900 dark:text-neutral-100 tabular-nums">
+                        <strong className="nex-op-text tabular-nums">
                             {incomingTotal === null ? "-" : incomingTotal.toLocaleString("it-IT")}
                         </strong>
                     </span>
@@ -243,10 +243,10 @@ const PromoProductCard: React.FC<Props> = ({ product, mode = "PROMO", onOpenWare
 
             {/* Blocco prezzi */}
             <div
-                className={`mt-auto pt-2 border-t border-neutral-200 dark:border-neutral-800 w-full flex flex-col justify-between ${showPromoRow ? "h-[125px]" : "h-[105px]"}`}
+                className={`mt-auto pt-2 border-t nex-op-border w-full flex flex-col justify-between ${showPromoRow ? "h-[125px]" : "h-[105px]"}`}
             >
                 {/* Riga 1: chip del listino +  pulsante "Vedi listini". */}
-                <div className="h-7 w-full flex items-center justify-between gap-2 pl-2 rounded-md bg-neutral-100 dark:bg-neutral-800">
+                <div className="h-7 w-full flex items-center justify-between gap-2 pl-2 rounded-md nex-op-panel-subtle">
                     <div
                         data-tooltip-id="ListiniPromo-tooltip"
                         data-tooltip-content={`${product.codiceListino}${product.descrizioneListino ? ` - ${product.descrizioneListino}` : ""}`}
@@ -286,7 +286,7 @@ const PromoProductCard: React.FC<Props> = ({ product, mode = "PROMO", onOpenWare
                 >
                     {customerPriceRequested && (
                         <div className="min-w-0 flex flex-col justify-between">
-                            <span className="h-5 flex items-center text-[11px] font-bold text-neutral-600 dark:text-neutral-400">
+                            <span className="h-5 flex items-center text-[11px] font-bold nex-op-secondary">
                                 Prezzo cliente
                             </span>
 
@@ -294,21 +294,21 @@ const PromoProductCard: React.FC<Props> = ({ product, mode = "PROMO", onOpenWare
                                 {customerPrice != null ? (
                                     <span
                                         className={`truncate text-[14px] font-bold tabular-nums ${hasActivePromoPrice
-                                                ? "text-neutral-500 line-through decoration-1"
-                                                : "text-sky-800 dark:text-sky-200"
+                                                ? "nex-op-muted line-through decoration-1"
+                                                : "nex-op-info"
                                             }`}
                                     >
                                         {formatPrice(customerPrice)}
                                     </span>
                                 ) : (
-                                    <span className="text-sm font-semibold text-neutral-500">Non disponibile</span>
+                                    <span className="text-sm font-semibold nex-op-muted">Non disponibile</span>
                                 )}
                             </div>
                         </div>
                     )}
 
                     <div className="min-w-0 flex flex-col justify-between">
-                        <span className="h-5 flex items-center text-[11px] font-bold text-neutral-600 dark:text-neutral-400">
+                        <span className="h-5 flex items-center text-[11px] font-bold nex-op-secondary">
                             {rightColumnLabel}
                         </span>
 
@@ -317,20 +317,20 @@ const PromoProductCard: React.FC<Props> = ({ product, mode = "PROMO", onOpenWare
                                 {hasActivePromoPrice ? (
                                     <>
                                         {listinoPrice != null && (
-                                            <span className="min-w-0 truncate text-[12px] tabular-nums text-neutral-500 line-through decoration-1">
+                                            <span className="min-w-0 truncate text-[12px] tabular-nums nex-op-muted line-through decoration-1">
                                                 {formatPrice(listinoPrice)}
                                             </span>
                                         )}
-                                        <span className="shrink-0 text-[14px] font-bold tabular-nums text-red-600 dark:text-red-400">
+                                        <span className="shrink-0 text-[14px] font-bold tabular-nums nex-op-warning">
                                             {formatPrice(promoPrice)}
                                         </span>
                                     </>
                                 ) : listinoPrice != null ? (
-                                    <span className="truncate text-[14px] font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                                    <span className="truncate text-[14px] font-bold tabular-nums nex-op-panel-success-text">
                                         {formatPrice(listinoPrice)}
                                     </span>
                                 ) : (
-                                    <span className="text-sm font-semibold text-neutral-500">Non disponibile</span>
+                                    <span className="text-sm font-semibold nex-op-muted">Non disponibile</span>
                                 )}
                             </div>
                         </div>
@@ -341,7 +341,7 @@ const PromoProductCard: React.FC<Props> = ({ product, mode = "PROMO", onOpenWare
                 {showPromoRow && (
                     <div className="h-5 w-full">
                         {hasActivePromoPrice && (
-                            <div className="h-5 w-full flex items-center justify-between gap-2 px-2 rounded-md bg-amber-200 text-amber-900 dark:bg-amber-300 dark:text-amber-950 text-[11px] font-semibold">
+                            <div className="h-5 w-full flex items-center justify-between gap-2 px-2 rounded-md nex-op-panel-warning-bg nex-op-warning text-[11px] font-semibold">
                                 <span
                                     className="min-w-0 truncate"
                                     data-tooltip-id="ListiniPromo-tooltip"

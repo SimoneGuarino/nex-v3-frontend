@@ -58,7 +58,7 @@ const TableSubObj: React.FC<TableSubObjProps> = ({ data, loadStatus, backUpTable
     const [columns, setColumns] = React.useState<any>([
         {
             key: [], fieldToTake: [
-                { key: 'View', type: 'button', title: 'Vedi in dettaglio', ariaLabel: 'escludi', icon: icon_view(), funcAction: handleChangeOverviewData, onHoverColor: '#b7b7b76b' },
+                { key: 'View', type: 'button', title: 'Vedi in dettaglio', ariaLabel: 'escludi', icon: icon_view(), funcAction: handleChangeOverviewData, onHoverColor: 'var(--nex-color-hover)' },
             ], label: 'Opzioni', type: 'info', excludeLogic: true, sx: { alignItems: 'flex-start' }
         },
         { key: 'brand', label: 'Brand', type: 'default', sort: true, sortType: 'string', width: 200, sx: { textAlign: 'center' } },
@@ -118,7 +118,7 @@ const TableSubObj: React.FC<TableSubObjProps> = ({ data, loadStatus, backUpTable
                     <select
                         value={filters.brand || ''}
                         onChange={e => handleFilterChange('brand', e.target.value)}
-                        className="border border-gray-300 dark:border-gray-600 rounded px-2 py-1"
+                        className="border nex-op-field-border rounded px-2 py-1"
                     >
                         <option value="">Tutti</option>
                         {uniqueBrands.map(b => (
@@ -132,7 +132,7 @@ const TableSubObj: React.FC<TableSubObjProps> = ({ data, loadStatus, backUpTable
                     <select
                         value={filters.linea || ''}
                         onChange={e => handleFilterChange('linea', e.target.value)}
-                        className="border border-gray-300 dark:border-gray-600 rounded px-2 py-1"
+                        className="border nex-op-field-border rounded px-2 py-1"
                     >
                         <option value="">Tutte</option>
                         {uniqueLinee.map(l => (
@@ -146,7 +146,7 @@ const TableSubObj: React.FC<TableSubObjProps> = ({ data, loadStatus, backUpTable
                     <select
                         value={filters.gruppo || ''}
                         onChange={e => handleFilterChange('gruppo', e.target.value)}
-                        className="border border-gray-300 dark:border-gray-600 rounded px-2 py-1"
+                        className="border nex-op-field-border rounded px-2 py-1"
                     >
                         <option value="">Tutti</option>
                         {uniqueGruppi.map(g => (
@@ -160,7 +160,7 @@ const TableSubObj: React.FC<TableSubObjProps> = ({ data, loadStatus, backUpTable
                     <select
                         value={filters.famiglia || ''}
                         onChange={e => handleFilterChange('famiglia', e.target.value)}
-                        className="border border-gray-300 dark:border-gray-600 rounded px-2 py-1"
+                        className="border nex-op-field-border rounded px-2 py-1"
                     >
                         <option value="">Tutte</option>
                         {uniqueFamiglie.map(f => (
@@ -185,7 +185,7 @@ const TableSubObj: React.FC<TableSubObjProps> = ({ data, loadStatus, backUpTable
                     offset: offset
                 }}*/
             />
-        </div> : <div className="min-h-[600px] lg:w-3/4 sm:w-full bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />
+        </div> : <div className="min-h-[600px] lg:w-3/4 sm:w-full nex-op-skeleton rounded animate-pulse" />
     );
 };
 

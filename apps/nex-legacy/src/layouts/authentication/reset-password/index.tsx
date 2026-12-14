@@ -5,7 +5,6 @@ import {
     Stack, Fade, Slide, IconButton, Box, FormControl,
     InputLabel, Input, InputAdornment, TextField, Button
 } from "@mui/material"
-import { MainTheme } from "assets/settingsTheme";
 import MDTypography from "components/MDTypography";
 import { icon_done, icon_info, icon_logout } from "config/icons";
 import MDButton from "components/MDButton";
@@ -131,7 +130,7 @@ const IntroMessage: React.FC<{
                     <LoadingButton
                         variant="contained"
                         loading={loadStatus.sendEmail}
-                        sx={{ ml: 'auto', maxWidth: 150, mt: 5, color: '#fff' }}
+                        sx={{ ml: 'auto', maxWidth: 150, mt: 5, color: 'var(--nex-color-accent-contrast)' }}
                         onClick={sendEmail}
                     >
                         Reset
@@ -162,10 +161,6 @@ export const ResetPassword: React.FC<{
         changePassword: false,
     }, ChangeLoadStatus: ({ from, bool }: { from: "sendEmail" | "checkVCode" | "changePassword"; bool?: boolean }) => void
 }> = ({ indexStep, setIndexStep, abortController, loadStatus, ChangeLoadStatus }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
-
     const [userContext, setUserContext] = React.useContext<UserContextProps | any>(UserContext);
 
     const [open, setOpen] = React.useState(true);
@@ -252,11 +247,11 @@ export const ResetPassword: React.FC<{
 
     const css_icon_psdres = {
         borderRadius: "100%",
-        background: palette.primary.main,
+        background: "var(--nex-color-accent)",
         width: "5em",
         height: "5em",
         padding: "15px",
-        boxShadow: `0rem 0rem 0.8rem 0.5rem rgb(255 255 255 / 44%), 0rem 0rem 0rem 0.7rem rgb(${darkMode ? "193 100 100" : "100 189 193"} / 10%) !important`,
+        boxShadow: "0rem 0rem 0.8rem 0.5rem var(--nex-color-accent-soft), 0rem 0rem 0rem 0.7rem var(--nex-color-accent-soft)",
         color: "var(--nex-color-accent-contrast)",
         marginBottom: "25px",
     };
@@ -268,7 +263,7 @@ export const ResetPassword: React.FC<{
             <Stack>
                 <Box component="div"  display="flex" flexDirection="column" alignItems="center" mb={5}>
                     {icon_done({ ...css_icon_psdres })}
-                    <MDTypography variant="h3" fontWeight="medium" sx={{ color: "#4b365a", fontWeight: "500", mt: 1 }}>
+                    <MDTypography variant="h3" fontWeight="medium" sx={{ color: "var(--nex-color-text-primary)", fontWeight: "500", mt: 1 }}>
                         Password Reset
                     </MDTypography>
                     <MDTypography fontWeight="medium" sx={{ fontWeight: "200", fontSize: "0.7em", marginBottom: "30px", mt: 1 }}>
@@ -286,10 +281,10 @@ export const ResetPassword: React.FC<{
                     {/**
                      * Tap 2 -- Inserisci il VCode
                      */}
-                    <TabPanel value="1" style={{ color: "#344767" }} id="emailCodeTextField">
+                    <TabPanel value="1" style={{ color: "var(--nex-color-text-secondary)" }} id="emailCodeTextField">
                         <Box component="div"  display="flex" flexDirection="column" alignItems="center" mb={5}>
                             <EmailIcon sx={{ ...css_icon_psdres, transform: "rotate(321deg)" }} />
-                            <MDTypography variant="h3" fontWeight="medium" sx={{ color: "#4b365a", fontWeight: "500", mt: 1 }}>
+                            <MDTypography variant="h3" fontWeight="medium" sx={{ color: "var(--nex-color-text-primary)", fontWeight: "500", mt: 1 }}>
                                 Controlla la tua email
                             </MDTypography>
                             <MDTypography fontWeight="medium" sx={{ fontWeight: "200", fontSize: "0.7em", marginBottom: "30px", mt: 1 }}>
@@ -302,10 +297,10 @@ export const ResetPassword: React.FC<{
                     {/**
                      * Tap 3 -- Inserisci la password
                      */}
-                    <TabPanel value="2" style={{ color: "#344767" }}>
+                    <TabPanel value="2" style={{ color: "var(--nex-color-text-secondary)" }}>
                         <Box component="div"  display="flex" flexDirection="column" alignItems="center">
                             <VpnKeyIcon sx={{ ...css_icon_psdres, transform: "rotate(321deg)" }} />
-                            <MDTypography variant="h3" fontWeight="medium" sx={{ color: "#4b365a", fontWeight: "500", mt: 1 }}>
+                            <MDTypography variant="h3" fontWeight="medium" sx={{ color: "var(--nex-color-text-primary)", fontWeight: "500", mt: 1 }}>
                                 Inserisci la nuova Password
                             </MDTypography>
                             <MDTypography fontWeight="medium" sx={{ fontWeight: "200", fontSize: "0.7em", marginBottom: "30px", textAlign: "center", mt: 1 }}>
@@ -372,14 +367,14 @@ export const ResetPassword: React.FC<{
                         ) : (
                             <TabContext value={indexStep.toString()}>
                                 <TabPanel value="1">
-                                    <LoadingButton variant="contained" loading={loadStatus.checkVCode} sx={{ color: '#fff' }} onClick={() => CheckRCode()}>
+                                    <LoadingButton variant="contained" loading={loadStatus.checkVCode} sx={{ color: 'var(--nex-color-accent-contrast)' }} onClick={() => CheckRCode()}>
                                         {completedSteps() === totalSteps()
                                             ? 'Finish'
                                             : 'Verifica'}
                                     </LoadingButton>
                                 </TabPanel>
                                 <TabPanel value="2">
-                                    <LoadingButton variant="contained" loading={loadStatus.checkVCode} sx={{ color: '#fff' }} onClick={() => ChangePassword(handlePassField, handleConfPassField)}>
+                                    <LoadingButton variant="contained" loading={loadStatus.checkVCode} sx={{ color: 'var(--nex-color-accent-contrast)' }} onClick={() => ChangePassword(handlePassField, handleConfPassField)}>
                                         {completedSteps() === totalSteps()
                                             ? 'Finish'
                                             : 'Resetta la Password'}

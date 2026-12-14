@@ -105,7 +105,40 @@ test('six MEPA document consumers preserve complete non-color source and structu
  }
 });
 test('document drag, selection, upload classification and tag content contracts remain intact',()=>{
- for(const [f,hash] of Object.entries(protectedHashes)) assert.equal(crypto.createHash('sha256').update(read(f)).digest('hex'),hash,f);
+ for(const [f,hash] of Object.entries(protectedHashes)) {
+  let body=read(f);
+  // P02.3e.3c.3d.3: restore only the explicitly approved picker chrome edits.
+  // Keep the original protected hash, palette, callbacks and content check logic.
+  if(f.endsWith('/FDColorPicker.tsx')) for(const [after,before] of [
+  [
+    "`h-5 w-5 shrink-0 rounded-full border nex-op-field-border shadow-sm ${",
+    "`h-5 w-5 shrink-0 rounded-full border border-black/10 shadow-sm ${"
+  ],
+  [
+    "\"truncate text-xs font-semibold nex-fd-overlay-text\"",
+    "\"truncate text-xs font-semibold text-slate-700 dark:text-neutral-200\""
+  ],
+  [
+    "`h-3.5 w-3.5 shrink-0 nex-fd-overlay-secondary transition-transform ${",
+    "`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform ${"
+  ],
+  [
+    "`h-5 w-5 rounded-full border nex-op-field-border shadow-sm ${",
+    "`h-5 w-5 rounded-full border border-black/10 shadow-sm ${"
+  ],
+  [
+    "`relative flex h-7 w-7 items-center justify-center rounded-full border nex-op-field-border shadow-sm transition-transform group-hover:scale-110 ${",
+    "`relative flex h-7 w-7 items-center justify-center rounded-full border border-black/10 shadow-sm transition-transform group-hover:scale-110 ${"
+  ],
+  [
+    "`h-4 w-4 shrink-0 rounded-full border nex-op-field-border ${",
+    "`h-4 w-4 shrink-0 rounded-full border border-black/10 ${"
+  ]
+]) {
+   assert.equal(body.split(after).length-1,1,after);body=body.replace(after,before);
+  }
+  assert.equal(crypto.createHash('sha256').update(body).digest('hex'),hash,f);
+ }
  const f=Object.keys(contracts).find(f=>f.endsWith('/DocumentsTab.tsx')),body=read(f),expected=contracts[f];
  assert.deepEqual(fingerprint(f,body.replace(/\n/g,'\r\n')),expected);
  for(const [a,b] of [['onDragEnd={resetDrag}','onDragEnd={() => {}}'],['min-h-[140px]','min-h-[130px]']]) {assert.ok(body.includes(a));assert.notEqual(fingerprint(f,body.replace(a,b)).sha256,expected.sha256);}

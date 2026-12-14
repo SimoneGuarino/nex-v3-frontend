@@ -5,7 +5,7 @@ import { icon_cart, icon_saveMoney } from 'config/icons';
 import { NumberToEuro } from 'utils/numberToEuro';
 import { Tag } from 'components/Tag/Tag';
 import { statusList } from 'layouts/ordini/sbloccoOrdini/statusToColor';
-import { MainTheme } from 'assets/settingsTheme';
+
 import { useMaterialUIController } from 'context/index';
 import MDTypography from 'components/MDTypography';
 import { VscRequestChanges } from "react-icons/vsc";
@@ -34,7 +34,6 @@ export const CartBar: React.FC<CartBarProps> = ({ stato, residuo, totali, compan
     ifFromGroup, elementSelected, FBAlreadyInRequest, ChangeSendPanelStatus }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
     const { isOpen, index: tourIndex } = useTour();
     const lockInteractions =
         (isOpen && checkAdminDev && tourIndex === 17) ||
@@ -62,7 +61,7 @@ export const CartBar: React.FC<CartBarProps> = ({ stato, residuo, totali, compan
                     {!checkAdminDev && <React.Fragment><MDTypography variant='body2'>
                         FB Selezionati: {elementSelected}
                     </MDTypography>
-                        <Divider orientation='vertical' sx={{ backgroundColor: '#000', height: 45 }} /></React.Fragment>}
+                        <Divider orientation='vertical' sx={{ backgroundColor: 'var(--nex-color-border)', height: 45 }} /></React.Fragment>}
 
                     <Stack direction='row' alignItems='center'>
                         {icon_saveMoney({ width: 35, height: 35 })}
@@ -90,7 +89,7 @@ export const CartBar: React.FC<CartBarProps> = ({ stato, residuo, totali, compan
                     </div>
 
                     {!ifFromGroup && <React.Fragment>
-                        <Divider orientation='vertical' sx={{ backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}`, height: 45, }} />
+                        <Divider orientation='vertical' sx={{ backgroundColor: `var(--nex-color-border-strong)`, height: 45, }} />
                         {(stato === 0 || !stato) ?
                             !FBAlreadyInRequest ?
                                 <FDButton color='primary' className="!py-3 !min-h-[36px]" icon={<RequestChangesIcon size={16} />} onClick={() => ChangeSendPanelStatus()} disabled={lockInteractions}>

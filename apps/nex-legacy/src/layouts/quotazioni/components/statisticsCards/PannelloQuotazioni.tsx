@@ -57,8 +57,8 @@ function TrendBadge({ trend, loading, tooltip, className }: TrendBadgeProps) {
             className={clsx(
                 "flex items-center border border-solid rounded-xl px-2 py-1 text-xs cursor-default",
                 isUp
-                    ? "border-emerald-400 bg-emerald-500/40 text-emerald-700 dark:text-emerald-200"
-                    : "border-red-400 bg-red-500/40 text-red-700 dark:text-red-200",
+                    ? "nex-op-status-success"
+                    : "nex-op-status-danger",
                 className
             )}
         >
@@ -128,8 +128,8 @@ export function PannelloQuotazioni({
             <motion.div
                 className={clsx(
                     "grid w-full p-2 px-3 rounded-md",
-                    "bg-gradient-to-br from-white/90 to-white/60 dark:from-neutral-900/80 dark:to-neutral-900/60",
-                    "border border-black/5 dark:border-white/10",
+                    "nex-op-panel-surface",
+                    "border nex-op-border",
                     "shadow-sm",
                     "h-[200px] max-h-[200px]"
                 )}
@@ -145,7 +145,7 @@ export function PannelloQuotazioni({
 
                     <div className="flex flex-col h-full overflow-auto">
                         <div className="mt-1 h-full flex flex-col gap-2 text-xs">
-                            <div className="rounded-md border border-black/10 bg-black/[0.03] p-1 dark:border-white/10 dark:bg-white/[0.04]">
+                            <div className="rounded-md border nex-op-border nex-op-panel-subtle p-1">
                                 <div className="flex justify-between">
                                     {/* <div className="min-w-0"> */}
                                     <p className="text-base">
@@ -160,14 +160,14 @@ export function PannelloQuotazioni({
                                 </div>
                                 <p className="text-[11px] leading-4">
                                     Mese precedente:{" "}
-                                    <span className="font-semibold text-gray-800 dark:text-gray-200">
+                                    <span className="font-semibold nex-op-text">
                                         {renderCount(previousTotal)}
                                     </span>
                                 </p>
                             </div>
 
                             <div className="flex min-h-0 justify-between w-full gap-2">
-                                <section className="w-full rounded-md border border-black/10 bg-black/[0.03] p-1 dark:border-white/10 dark:bg-white/[0.04] text-[11px] leading-4">
+                                <section className="w-full rounded-md border nex-op-border nex-op-panel-subtle p-1 text-[11px] leading-4">
                                     <p>
                                         Aperte: <span className="font-semibold">{renderCount(aperte)}</span>
                                     </p>
@@ -184,7 +184,7 @@ export function PannelloQuotazioni({
                                     </p>
                                 </section>
 
-                                <section className=" w-full rounded-md border border-black/10 bg-black/[0.03] p-1 dark:border-white/10 dark:bg-white/[0.04]">
+                                <section className=" w-full rounded-md border nex-op-border nex-op-panel-subtle p-1">
                                     <div className="flex items-center justify-between">
                                         <p className="text-[11px] leading-4">
                                             Chiuse:{" "}
@@ -233,7 +233,7 @@ export function PannelloQuotazioni({
                         {!loading ? (
                             <LineChart kpi={kpi} labelCurrent={mese} labelPrevious="Mese precedente" />
                         ) : (
-                            <div className="flex-1 flex items-center justify-center text-xs text-gray-600 dark:text-gray-400">
+                            <div className="flex-1 flex items-center justify-center text-xs nex-op-secondary">
                                 Caricamento...
                             </div>
                         )}

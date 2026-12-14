@@ -168,13 +168,13 @@ function useInjectedHtmlEnhancements(
         if (!dlg) {
             dlg = document.createElement("dialog");
             dlg.id = lightboxId;
-            dlg.className = "backdrop:bg-black/80 rounded-xl open:backdrop:backdrop-blur-sm p-0 place-self-center";
+            dlg.className = "nex-op-release-lightbox rounded-xl open:backdrop:backdrop-blur-sm p-0 place-self-center";
             dlg.innerHTML = `
                 <div class="relative">
                   <img alt="" src="" class="max-h-[85vh] max-w-[90vw] object-contain">
                   <form method="dialog">
                     <button
-                      class="absolute right-2 top-2 rounded-md bg-slate-900/90 px-2 py-1 text-xs font-medium text-slate-200 bg-red-400 shadow hover:bg-slate-900">
+                      class="absolute right-2 top-2 rounded-md nex-workspace-action nex-workspace-action-active px-2 py-1 text-xs font-medium shadow">
                       Chiudi ✕
                     </button>
                   </form>
@@ -326,22 +326,22 @@ const ReleaseDetailsModal: React.FC<{
                             >
                                 <FDBox
                                     color="dark"
-                                    className="relative rounded-2xl shadow-2xl shadow-black/30 ring-1 ring-white/10 overflow-hidden"
+                                    className="relative rounded-2xl shadow-2xl nex-op-release-shell-shadow ring-1 nex-op-release-shell-ring overflow-hidden"
                                 >
                                     <div className="relative max-h-[min(92vh,1200px)] overflow-y-auto">
                                         {loading ? (
                                             /* scheletro */
-                                            <div className="animate-pulse text-white">
+                                            <div className="animate-pulse nex-op-text">
                                                 {/* ... il tuo skeleton come prima ... */}
                                             </div>
                                         ) : (
                                             note && (
-                                                <main className="relative text-white antialiased">
+                                                <main className="relative nex-op-text antialiased">
                                                     <FDIconButton
                                                         className="fixed right-4 top-2 z-10"
                                                         variant="danger"
                                                         size="small"
-                                                        icon={<CloseIcon size={20} className="text-gray-100" />}
+                                                        icon={<CloseIcon size={20} className="text-inherit" />}
                                                         onClick={onClose}
                                                         aria-label="Chiudi"
                                                     />
@@ -353,7 +353,7 @@ const ReleaseDetailsModal: React.FC<{
                                                     </div>
 
                                                     <section
-                                                        className="relative mx-auto flex max-w-6xl flex-col gap-8 px-6 py-10 md:flex-row md:items-start md:gap-10 md:py-10"
+                                                        className="relative mx-auto flex nex-op-pinned-dark nex-workspace-canvas max-w-6xl flex-col gap-8 px-6 py-10 md:flex-row md:items-start md:gap-10 md:py-10"
                                                         id="release-modal-title"
                                                     >
                                                         <div
@@ -438,7 +438,7 @@ const ReleaseDetailsModal: React.FC<{
 
                                                     <div className="p-6 z-[10] relative">
                                                         <p className="text-3xl">{note?.titolo ?? ""}</p>
-                                                        {note.descrizione && <p className="mb-4 mt-2 text-lg text-white/80">{note.descrizione}</p>}
+                                                        {note.descrizione && <p className="mb-4 mt-2 text-lg nex-op-secondary">{note.descrizione}</p>}
 
                                                         <div
                                                             ref={contentRef}
@@ -455,7 +455,7 @@ const ReleaseDetailsModal: React.FC<{
                                                             onClick={handleToggle}
                                                             disabled={saving}
                                                             loading={saving}
-                                                            className="fixed bottom-4 right-4 ml-auto block md:absolute hover:bg-gray-800 z-[20]"
+                                                            className="fixed bottom-4 right-4 ml-auto block md:absolute nex-op-release-action z-[20]"
                                                         >
                                                             {saving ? "Salvataggio..." : isBozza ? "Pubblica" : "Archivia"}
                                                         </FDButton>

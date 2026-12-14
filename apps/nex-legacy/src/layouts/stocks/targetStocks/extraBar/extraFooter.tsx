@@ -1,7 +1,7 @@
 import React from "react";
 
 import { Box, Divider, Grid, Stack } from "@mui/material"
-import { MainTheme } from "assets/settingsTheme";
+
 import MDTypography from "components/MDTypography";
 import { useMaterialUIController } from "context/index";
 import { NumberToEuro } from "utils/numberToEuro";
@@ -14,7 +14,6 @@ interface ExtraFooterProps {
 export const ExtraFooter: React.FC<ExtraFooterProps> = ({ data }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
 
     const GenereteTotals = () => {
@@ -38,7 +37,7 @@ export const ExtraFooter: React.FC<ExtraFooterProps> = ({ data }) => {
             ret_.push(<React.Fragment key={i}>
                 <Stack ml='auto' alignItems='center' gap={1}>
                     <MDTypography component='span' sx={{
-                        fontSize: '0.7rem', backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[300]}`,
+                        fontSize: '0.7rem', backgroundColor: `var(--nex-color-surface-subtle)`,
                         fontWeight: 700, borderRadius: 2, padding: 0.5
                     }}>
                         {name}
@@ -48,7 +47,7 @@ export const ExtraFooter: React.FC<ExtraFooterProps> = ({ data }) => {
                     </MDTypography>
                 </Stack>
                 {propToTake.length !== (i + 1) && 
-                    <Divider orientation="vertical" sx={{ backgroundColor: `${darkMode ? palette.grey[300] : palette.grey[800]}`}}/>}
+                    <Divider orientation="vertical" sx={{ backgroundColor: `var(--nex-color-border)`}}/>}
             </React.Fragment>)
         }
 

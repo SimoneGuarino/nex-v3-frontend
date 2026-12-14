@@ -8,7 +8,6 @@ import { PopupInfo } from 'components/PopupInfo';
 import { NumericFormat } from 'react-number-format';
 import MDTypography from 'components/MDTypography';
 import { TransitionGroup } from 'react-transition-group';
-import { MainTheme } from 'assets/settingsTheme';
 import { useMaterialUIController } from 'context/index';
 import { SearchAPI } from '../fetchData/search';
 import { enqueueSnackbar } from 'components/MessageBox';
@@ -52,13 +51,12 @@ interface SearchProps {
 export const Search: React.FC<SearchProps> = ({ mainData, lineToSearch, loadStatusSearch, setLineToSearch, SearchData }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
 
-    return <Stack sx={{ borderLeft: `1px solid ${darkMode ? palette.grey[800] : palette.grey[400]}` }} width='50%' padding={2} gap={1}>
+    return <Stack sx={{ borderLeft: `1px solid var(--nex-color-border)` }} width='50%' padding={2} gap={1}>
         <Stack direction='row' gap={2}>
             <Stack direction='row' width='80%' alignItems='center'>
-                {icon_search({ width: 45, height: 45, color: `${darkMode ? palette.grey[800] : palette.grey[300]}` })}
+                {icon_search({ width: 45, height: 45, color: "var(--nex-color-text-muted)" })}
                 <Autocomplete
                     value={lineToSearch}
                     onChange={(_, e: any) => setLineToSearch(e)}
@@ -76,8 +74,8 @@ export const Search: React.FC<SearchProps> = ({ mainData, lineToSearch, loadStat
             </Stack>
             <Stack direction='row' alignItems='center' gap={0.5}>
                 <MDButton variant='contained' color='secondary' sx={{ 
-                    color: '#fff', 
-                    "&:Disabled": {    color: `${darkMode ? palette.grey[600] : palette.grey[300]}`, backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[600]}`    } 
+                    color: "var(--nex-color-evolution-contrast)",
+                    "&.Mui-disabled": {    color: "var(--nex-color-disabled-text)", backgroundColor: "var(--nex-color-disabled-bg)"    }
                 }} 
                 disabled={loadStatusSearch}
                 onClick={() => SearchData({line: lineToSearch})}
@@ -107,7 +105,6 @@ export const Insert: React.FC<InsertProps> = ({ linee, lineList,
 setLinee, setInsertQuartersState }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
 
     React.useEffect(() => {
@@ -117,7 +114,7 @@ setLinee, setInsertQuartersState }) => {
 
     return <Stack width='50%' padding={2} gap={1}>
         <Stack direction='row' gap={2} alignItems='center'>
-            {icon_dateInvitation({ width: 45, height: 45, color: `${darkMode ? palette.grey[800] : palette.grey[300]}` })}
+            {icon_dateInvitation({ width: 45, height: 45, color: "var(--nex-color-text-muted)" })}
             <Autocomplete
                 value={linee}
                 onChange={(_, e: any) => setLinee(e)}
@@ -148,7 +145,6 @@ interface InsertQuartersProps {
 export const InsertQuarters: React.FC<InsertQuartersProps> = ({ InsertData, loadStatusCreate}) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const [quarters, setQuarters] = React.useState<any>({q1: 0, q2: 0, q3: 0, q4: 0}); //stato dei trimestri che stanno per essere inseriti.
     const quartersList = ['q1', 'q2', 'q3', 'q4'];
@@ -191,7 +187,7 @@ export const InsertQuarters: React.FC<InsertQuartersProps> = ({ InsertData, load
             </MDButton>
             <MDButton variant='contained' color='info' disabled={loadStatusCreate}
             onClick={() => BrdigeInsertData()}
-            sx={{ color: '#000', "&:Disabled": {    color: `${darkMode ? palette.grey[600] : palette.grey[300]}`, backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[600]}`    } }}>
+            sx={{ color: "var(--nex-color-info-contrast)", "&.Mui-disabled": {    color: "var(--nex-color-disabled-text)", backgroundColor: "var(--nex-color-disabled-bg)"    } }}>
                 Inserisci
             </MDButton>
         </Stack>
@@ -222,7 +218,6 @@ export const MainBar: React.FC<MainBarProps> = ({ data, lineList, correlations, 
 loadStatus, ChangeLoadStatus, setLineToSearch, setLineList, setLoadStatus, setData, setDataOnInspect, setBrandIndexOnInspect}) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = React.useContext<any>(UserContext);
     const abortController = React.useRef(null);
@@ -310,7 +305,7 @@ loadStatus, ChangeLoadStatus, setLineToSearch, setLineList, setLoadStatus, setDa
 
 
     return <Card>
-        <Stack ref={containerRef} direction='row' justifyContent='space-around' sx={{ borderBottom: `${insertQuartersState ? "1" : "0"}px solid ${darkMode ? palette.grey[800] : palette.grey[400]}` }} >
+        <Stack ref={containerRef} direction='row' justifyContent='space-around' sx={{ borderBottom: `${insertQuartersState ? "1" : "0"}px solid var(--nex-color-border)` }} >
             <Insert setInsertQuartersState={setInsertQuartersState}
             linee={linee} setLinee={setLinee} lineList={lineList}/>
             <Search mainData={data} SearchData={SearchData} loadStatusSearch={loadStatus.search}

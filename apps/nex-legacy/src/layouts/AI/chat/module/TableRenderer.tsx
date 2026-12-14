@@ -142,7 +142,7 @@ const TableRendererInner: React.FC<TableRendererProps> = ({ table }) => {
 
     return (<div className="my-5 space-y-2">
         <div
-            className="text-black dark:text-white bg-white dark:bg-neutral-700 rounded-md shadow-sm max-w-full w-fit"
+            className="nex-op-text nex-op-panel-surface rounded-md shadow-sm max-w-full w-fit"
         >
             <div
                 ref={containerRef}
@@ -151,7 +151,7 @@ const TableRendererInner: React.FC<TableRendererProps> = ({ table }) => {
                     maxHeight: viewportHeight,
                     position: "relative",
                     borderRadius: 6,
-                    border: "1px solid rgba(0,0,0,0.08)",
+                    border: "1px solid var(--nex-color-border)",
                 }}
             >
                 <table
@@ -164,13 +164,13 @@ const TableRendererInner: React.FC<TableRendererProps> = ({ table }) => {
                 >
                     <thead
                         style={{ position: "sticky", top: 0, zIndex: 2 }}
-                        className="bg-gray-100 dark:bg-neutral-800"
+                        className="nex-op-panel-subtle"
                     >
                         <tr>
                             {table.columns.map((col, index) => (
                                 <th
                                     key={col + index}
-                                    className="border-b border-gray-300 dark:border-neutral-700 px-3 py-2 text-left align-top"
+                                    className="border-b nex-op-field-border px-3 py-2 text-left align-top"
                                     style={{
                                         fontWeight: 600,
                                         position: "relative",
@@ -198,15 +198,15 @@ const TableRendererInner: React.FC<TableRendererProps> = ({ table }) => {
                                     key={globalIndex}
                                     className={
                                         globalIndex % 2 === 0
-                                            ? "bg-white dark:bg-neutral-700"
-                                            : "bg-gray-50 dark:bg-neutral-800"
+                                            ? "nex-op-panel-surface"
+                                            : "nex-op-panel-subtle"
                                     }
                                     style={{ height: ROW_ESTIMATED_HEIGHT, lineHeight: `${ROW_ESTIMATED_HEIGHT - 16}px` }}
                                 >
                                     {row.map((cell, ci) => (
                                         <td
                                             key={ci}
-                                            className="border-b border-gray-200 dark:border-neutral-600 px-3 py-2 align-top"
+                                            className="border-b nex-op-border px-3 py-2 align-top"
                                             style={{ verticalAlign: "top", minWidth: MIN_COLUMN_WIDTH }}
                                         >
                                             {renderCellContent(cell)}

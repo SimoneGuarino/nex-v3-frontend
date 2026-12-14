@@ -105,4 +105,52 @@ test('all thirteen application stylesheets use canonical color tokens, with no a
  for(const p of files){postcss.parse(read(p)).walkDecls(d=>{assert.ok(!d.prop.startsWith('--'),p+' '+d.prop);assert.doesNotMatch(d.value,/#(?:[\da-f]{3,8})\b|rgba?\(\s*\d|\b(?:white|black|red)\b/i,p);for(const m of d.value.matchAll(/var\((--[\w-]+)\)/g))assert.match(m[1],/^--nex-/,p);});}
  const s=read(newsletter);assert.match(s,/\.news-active-row,\s*\.active-dot-f\s*\{\s*background-color: var\(--nex-color-success-soft\)/);assert.match(s,/\.news-disabled-row,\s*\.disabled-dot-f\s*\{\s*background-color: var\(--nex-color-warning-soft\)/);assert.match(s,/\.news-unknown-row\s*\{\s*background-color: var\(--nex-color-surface-subtle\)/);assert.match(s,/\.news-active-group,\s*\.active-dot-m\s*\{\s*background-color: color-mix/);assert.match(s,/\.news-disabled-group,\s*\.disabled-dot-m\s*\{\s*background-color: color-mix/);
 });
-test('Marketing inline migration preserves entire normalized source, excluding explicitly enumerated color values',()=>{for(const p of Object.keys(jsxExpected)){const s=read(p);assert.equal(hash(normalizeMarketing(s)),jsxExpected[p],p);assert.equal(ts.createSourceFile(p,s,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX).parseDiagnostics.length,0,p);}});
+// Preserve the historical contract by reversing the exact approved financial presentation edits.
+const financialPresentationEdits=[
+  {
+    "offset": 746,
+    "before": "import { MainTheme } from \"assets/settingsTheme\";\n",
+    "after": "\n"
+  },
+  {
+    "offset": 8137,
+    "before": "    const palette = MainTheme().palette;\n",
+    "after": ""
+  },
+  {
+    "offset": 17451,
+    "before": "    // darkMode ? palette.grey[800] : palette.grey[200]\n",
+    "after": "    // Use the shared surface-subtle role when an explicit background is needed.\n"
+  }
+];
+function historicalFinancialSource(f,s){
+ if(f!=="apps/nex-legacy/src/layouts/marketing/gruppi-mailUp/index.tsx")return s;
+ s=s.replace(/\r\n/g,"\n");
+ for(const e of [...financialPresentationEdits].sort((a,b)=>b.offset-a.offset)){assert.equal(s.slice(e.offset,e.offset+e.after.length),e.after,"financial edit drift");s=s.slice(0,e.offset)+e.before+s.slice(e.offset+e.after.length);}
+ return s;
+}
+// MainTheme removal: reverse the exact three comment deletions, retain the original Marketing hash.
+const mainThemeCommentEdits=[
+  {
+    "offset": 2974,
+    "before": "  // const palette = MainTheme().palette;\n",
+    "after": ""
+  },
+  {
+    "offset": 4448,
+    "before": "  // const palette = MainTheme().palette;\n",
+    "after": ""
+  },
+  {
+    "offset": 5999,
+    "before": "  // const palette = MainTheme().palette;\n",
+    "after": ""
+  }
+];
+function historicalMainThemeSource(f,s){
+ if(f!=="apps/nex-legacy/src/layouts/marketing/anagrafica/index.tsx")return s;
+ s=s.replace(/\r\n/g,"\n");
+ for(const e of [...mainThemeCommentEdits].sort((a,b)=>b.offset-a.offset)){assert.equal(s.slice(e.offset,e.offset+e.after.length),e.after,"MainTheme comment edit drift");s=s.slice(0,e.offset)+e.before+s.slice(e.offset+e.after.length);}
+ assert.equal(hash(s),"100240eab3c836e39b1b92d7f69f101122e7fa9835a78337806d1b3026480048","Marketing preimage");return s;
+}
+test('Marketing inline migration preserves entire normalized source, excluding explicitly enumerated color values',()=>{for(const p of Object.keys(jsxExpected)){const s=read(p);assert.equal(hash(normalizeMarketing(historicalFinancialSource(p,historicalMainThemeSource(p,s)))),jsxExpected[p],p);assert.equal(ts.createSourceFile(p,s,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX).parseDiagnostics.length,0,p);}});

@@ -72,21 +72,21 @@ const ReasoningStatus: React.FC<ReasoningStatusProps> = ({ isActive }) => {
 
     return (
         <motion.div
-            className="flex items-start gap-3 text-xs text-neutral-500 dark:text-neutral-400 pt-2 pb-60"
+            className="flex items-start gap-3 text-xs nex-op-muted pt-2 pb-60"
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
         >
             {/* Icona “cervello” con glow morbido */}
             <motion.div
-                className="mt-[2px] flex h-7 w-7 items-center justify-center rounded-full bg-neutral-100/80 dark:bg-neutral-800/70 border border-neutral-200/70 dark:border-neutral-700/80 shadow-sm"
+                className="mt-[2px] flex h-7 w-7 items-center justify-center rounded-full nex-op-panel-subtle border nex-op-border shadow-sm"
                 animate={{ rotate: 360 }}
                 transition={{ repeat: Infinity, duration: 8, ease: "linear" }}
             >
-                <PiBrainBoldIcon className="text-neutral-700 dark:text-neutral-200" size={16} />
+                <PiBrainBoldIcon className="nex-op-profile-evolution-text" size={16} />
             </motion.div>
 
             <div className="flex flex-col gap-1">
-                <span className="text-[10px] uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">
+                <span className="text-[10px] uppercase tracking-[0.14em] nex-op-muted">
                     AI reasoning
                 </span>
 
@@ -98,7 +98,7 @@ const ReasoningStatus: React.FC<ReasoningStatusProps> = ({ isActive }) => {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -4 }}
                             transition={{ duration: 0.25, ease: "easeOut" }}
-                            className="text-[11px] leading-snug text-neutral-600 dark:text-neutral-300"
+                            className="text-[11px] leading-snug nex-op-secondary"
                         >
                             {REASONING_MESSAGES[index]}
                         </motion.span>
@@ -142,7 +142,7 @@ const ScrollToBottomButton: React.FC<{ onClick: () => void, showHistoryTab?: boo
         variant="general"
         onClick={onClick}
         aria-label="Vai all'ultimo messaggio"
-        className="absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 border border-gray-300 bg-white shadow-md transition hover:shadow-lg dark:border-neutral-600 dark:bg-neutral-800"
+        className="absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 border nex-op-field-border nex-op-panel-surface shadow-md transition hover:shadow-lg"
     />
 );
 
@@ -182,14 +182,14 @@ const MessageItem = memo(
                 key={msg._id}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className={`flex flex-col gap-1 max-w-[75%] w-fit text-black/80 dark:text-white ${msg.type === "user" ? "ml-auto" : "mr-auto"
+                className={`flex flex-col gap-1 max-w-[75%] w-fit nex-op-text ${msg.type === "user" ? "ml-auto" : "mr-auto"
                     } ${isLast ? "pb-20" : ""}`}
             >
                 <div
                     className={`rounded-xl text-base ${msg.type === "user"
-                        ? `py-3 px-4 bg-gray-200/30 dark:bg-neutral-700/40 border border-gray-200 dark:border-neutral-700`
+                        ? `py-3 px-4 nex-op-panel-subtle border nex-op-border`
                         : msg.isError
-                            ? "flex align-center gap-2 p-5 bg-red-100/50 dark:bg-red-800/20 border border-red-200 dark:border-red-800/50"
+                            ? "flex align-center gap-2 p-5 nex-op-panel-danger-bg border nex-op-panel-danger-border"
                             : "py-2"
                         }`}
                 >

@@ -1,6 +1,6 @@
 import { Stack } from "@mui/material";
 import { useMaterialUIController } from "context/index";
-import { MainTheme } from "assets/settingsTheme";
+
 import OverView from "./components/overview";
 import React, { useEffect, useState } from "react";
 import { DataAPI } from "./fetchData/getSummaryFile";
@@ -113,7 +113,6 @@ const SwotDashboard: React.FC<{}> = () => {
 
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     // Stato per il tab attivo
     // Questo stato gestisce quale tab è attivo nella dashboard SWOT
@@ -212,13 +211,13 @@ const SwotDashboard: React.FC<{}> = () => {
 
     const defaultStyles = {
         bg: {
-            100: `${darkMode ? palette.grey[900] : palette.grey[100]}`,
-            200: `${darkMode ? palette.grey[800] : palette.grey[200]}`,
+            100: `var(--nex-color-surface-subtle)`,
+            200: `var(--nex-color-surface-elevated)`,
         },
-        icon: `${darkMode ? palette.common.white : palette.grey[900]}`,
+        icon: `var(--nex-color-text-primary)`,
         button: {
-            default: "text-gray-500 dark:text-gray-400 bg-gray-200 dark:bg-neutral-900 hover:bg-gray-300 dark:hover:bg-gray-700",
-            active: "text-gray-800 dark:text-gray-200 bg-gray-300 dark:bg-neutral-800 hover:bg-gray-400 dark:hover:bg-neutral-700",
+            default: "nex-op-muted nex-op-panel-subtle nex-op-hover",
+            active: "nex-op-accent nex-op-commercial-selection-bg nex-op-commercial-selection-hover",
         }
     };
 

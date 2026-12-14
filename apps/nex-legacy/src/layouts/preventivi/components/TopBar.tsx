@@ -94,7 +94,7 @@ export default function TopBar(props: TopBarProps) {
                     >
                         Filtri
                         {filtersCount > 0 ? (
-                            <span className="ml-1 text-xs text-sky-500">({filtersCount})</span>
+                            <span className="ml-1 text-xs nex-op-accent">({filtersCount})</span>
                         ) : null}
                     </FDButton>
                 </div>

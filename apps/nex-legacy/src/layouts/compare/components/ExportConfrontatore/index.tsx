@@ -160,7 +160,7 @@ const ExportConfrontatore = ({
         ease-in 
         pointer-events-none
         ${isOpen ? "rotate-0" : "rotate-180"}
-        ${darkMode ? "text-white" : "text-[#555]"}
+        nex-op-secondary
       `}
         />
     );
@@ -170,7 +170,7 @@ const ExportConfrontatore = ({
         <ExportConfrontatoreRoot ownerState={ownerState} open={open} onClose={() => handleClose(false)}>
             <div className="flex flex-auto flex-col items-center h-full w-full">
                 <div className="p-2 mb-5">
-                    <p className="text-sm italic border-2 border-dashed border-blue-500 bg-blue-100 text-blue-800 rounded-md px-4 py-2">
+                    <p className="text-sm italic border-2 border-dashed nex-op-panel-info-border nex-op-panel-info-bg nex-op-info rounded-md px-4 py-2">
                         <NewIcon size={20} className="inline-block mr-2 mb-1" /> Novità: il file di esportazione ora include le colonne
                         <strong> Venduto Focelda</strong> e <strong>Media del venduto dei fornitori</strong>, entrambi in base al
                         periodo temporale selezionato.
@@ -232,7 +232,7 @@ const ExportConfrontatore = ({
                                   -translate-y-1/2
                                   transform-gpu
                                   z-10
-                                  ${darkMode ? "text-white" : "text-[#555]"}
+                                  nex-op-secondary
                                 `}
                             >
                                 <CloseIcon />

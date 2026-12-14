@@ -2,7 +2,7 @@ import { Backdrop, Card, Divider, IconButton, Stack, Typography } from "@mui/mat
 import { PopupInfo } from "components/PopupInfo";
 import { icon_close, icon_info } from "config/icons";
 import MinLoader from "../../../../minLoader";
-import { MainTheme } from "assets/settingsTheme";
+
 import { RichTextEditor } from "@nex/fd-ui";
 import { FDButton } from "@nex/fd-ui";
 import { FDBox } from "@nex/fd-ui";
@@ -25,7 +25,6 @@ export const NotePanel: React.FC<NotePanelProps> = ({
     Send,
     ChangeComments,
 }) => {
-    const palette = MainTheme().palette;
 
     return (
         <FDDialog open={status} onClose={ChangePanelStatus} title="Completa la Richiesta" size="2xl"

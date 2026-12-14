@@ -48,13 +48,13 @@ const TagDist: React.FC<TagDistProps> = ({ distSelected }) => {
     return <Stack direction='row' gap={0.5} alignItems='center' alignContent='flex-start'>
         {distSelected.length > 0 ? distSelected.filter(e => e.value).map((data, index) => (
             <Typography key={index} sx={{
-                backgroundColor: '#e9e9e9', fontSize: '0.7rem',
+                backgroundColor: 'var(--nex-color-surface-subtle)', fontSize: '0.7rem',
                 height: 'fit-content', p: "3px 10px", borderRadius: 5
             }}>
                 {data.name}
             </Typography>
         )) : <Typography sx={{
-            backgroundColor: '#e9e9e9', fontSize: '0.7rem',
+            backgroundColor: 'var(--nex-color-surface-subtle)', fontSize: '0.7rem',
             height: 'fit-content', p: "3px 10px", borderRadius: 5
         }}>
             Nessun Valore Inserito
@@ -197,11 +197,11 @@ export const StocksTargetConfigurator: React.FC<ConfiguratoreFornitoriProps> = (
             key: [], fieldToTake: [
                 {
                     key: 'Edit', type: 'button', title: 'Modifica', ariaLabel: 'edit', icon: icon_settings(),
-                    funcAction: EditConditionsOfItems, onHoverColor: '#efb530a3'
+                    funcAction: EditConditionsOfItems, onHoverColor: 'var(--nex-color-accent-soft)'
                 },
                 {
                     key: 'Delete', type: 'button', title: 'Elimina', ariaLabel: 'edit', icon: icon_delete(),
-                    funcAction: DeleteItem, onHoverColor: '#ff8080'
+                    funcAction: DeleteItem, onHoverColor: 'var(--nex-color-danger-soft)'
                 },
             ], label: 'Opzioni', type: 'info', width: 100, excludeLogic: true, sx: { alignItems: 'center', flexDirection: 'row' }
         },

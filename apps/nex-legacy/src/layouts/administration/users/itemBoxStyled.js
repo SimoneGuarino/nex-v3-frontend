@@ -15,7 +15,6 @@ import Switch from '@mui/material/Switch';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import { styled } from '@mui/material/styles';
 import { icon_moreSettings } from 'config/icons';
-import { MainTheme } from 'assets/settingsTheme';
 
 
 const UISwitch = styled((props) => (
@@ -28,9 +27,9 @@ const UISwitch = styled((props) => (
         padding: 0,
         transitionDuration: '300ms',
         '&.Mui-checked': {
-            color: '#fff',
+            color: "var(--nex-color-danger-contrast)",
             '& + .MuiSwitch-track': {
-                backgroundColor: theme.palette.mode === 'dark' ? '#65C466 !important' : '#cd8282 !important',
+                backgroundColor: "var(--nex-color-danger) !important",
                 opacity: 1,
                 border: 0,
             },
@@ -42,7 +41,7 @@ const UISwitch = styled((props) => (
 
     '& .MuiSwitch-track': {
         margin: 2,
-        backgroundColor: theme.palette.mode === 'light' ? '#abcb9a' : '#39393D',
+        backgroundColor: "var(--nex-color-border-strong)",
         opacity: 1,
         transition: theme.transitions.create(['background-color'], {
             duration: 500,
@@ -62,7 +61,6 @@ const UISwitch = styled((props) => (
  */
 function ItemBoxStyled({ index, elm, stringAvatar, handleOpenMenu,
 setIndexUserSelected, Ban_Callback, setCAStatus }) {
-    const palette = MainTheme().palette;
 
     const [banStatus, setBanStatus] = useState(elm.disabilitato);
     const checkStatus = elm.stato?.codice == 'Offline';
@@ -97,11 +95,11 @@ setIndexUserSelected, Ban_Callback, setCAStatus }) {
     const Body = React.memo(() => (
         <Stack translate="no"
             sx={checkStatus ?
-                !banStatus ? { opacity: 0.5, filter: 'grayscale(1)', backgroundColor: '#4f69b41f' }
-                    : { backgroundColor: '#e7e9ecì' }
-                : banStatus && { backgroundColor: palette.error.main }}
+                !banStatus ? { opacity: 0.5, filter: 'grayscale(1)', backgroundColor: "var(--nex-color-surface-subtle)" }
+                    : { backgroundColor: "var(--nex-color-danger-soft)" }
+                : { backgroundColor: banStatus ? "var(--nex-color-danger-soft)" : "var(--nex-color-surface-subtle)" }}
             style={{
-                display: 'flex', minWidth: 400, width: '100%', borderRadius: 20, backgroundColor: '#4f69b41f',
+                display: 'flex', minWidth: 400, width: '100%', borderRadius: 20,
                 transition: 'background-color 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms !important', padding: 15, justifyContent: "flex-start", gap: 10
             }}
             direction='row'
@@ -153,7 +151,7 @@ setIndexUserSelected, Ban_Callback, setCAStatus }) {
     const AddMoreBox = React.memo(() => (
         <Button translate="no"
             onClick={() => setCAStatus(true)}
-            sx={{ opacity: 0.5, filter: 'grayscale(1)', backgroundColor: '#4f69b41f', '&:hover': { backgroundColor: '#ccc' } }}
+            sx={{ opacity: 0.5, filter: 'grayscale(1)', backgroundColor: "var(--nex-color-surface-subtle)", '&:hover': { backgroundColor: 'var(--nex-color-hover)' } }}
             style={{
                 display: 'flex', minWidth: 400, width: '100%', borderRadius: 20,
                 transition: 'background-color 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms !important', padding: 15,

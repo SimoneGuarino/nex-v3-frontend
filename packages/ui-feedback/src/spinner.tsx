@@ -7,7 +7,7 @@ interface SpinnerProps {
     className?: string;
 }
 
-const Spinner: React.FC<SpinnerProps> = ({ size = 50, color = "#3498db", className = "" }) => (
+const Spinner: React.FC<SpinnerProps> = ({ size = 50, color = "var(--nex-color-accent)", className = "" }) => (
     <motion.div
         className={className}
         style={{

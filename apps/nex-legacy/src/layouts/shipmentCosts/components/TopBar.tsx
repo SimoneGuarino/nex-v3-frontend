@@ -268,7 +268,7 @@ export function TopBar({
                 {/* switch per cambiare tab matched/unmatched */}
                 <FDBox variant="gradient-simple" border={true} radius="md" pad="sm" className="flex items-center gap-4 w-max text-[0.8em]">
                     <span
-                        className={`text-sm font-medium ${tab === "MATCHED" ? "text-neutral-800 dark:text-neutral-200" : "text-neutral-500"
+                        className={`text-sm font-medium ${tab === "MATCHED" ? "nex-op-text" : "nex-op-secondary"
                             }`}
                     >
                         Matched
@@ -282,8 +282,8 @@ export function TopBar({
                     />
                     <span
                         className={`text-sm font-medium ${isTabUnMatched
-                            ? "text-neutral-900 dark:text-neutral-200"
-                            : "text-neutral-500"
+                            ? "nex-op-text"
+                            : "nex-op-secondary"
                             }`}
                     >
                         Unmatched

@@ -210,11 +210,11 @@ const CompactTableCard = <T extends AnyRecord>({
     columns,
     emptyLabel,
 }: CompactTableCardProps<T>) => (
-    <div className="rounded-2xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/70 dark:bg-neutral-900/40 overflow-hidden">
-        <div className="px-4 py-3 border-b border-neutral-200/60 dark:border-neutral-800/70">
-            <p className="text-[12px] font-semibold text-neutral-900 dark:text-neutral-100">{title}</p>
+    <div className="rounded-2xl border nex-op-border nex-op-panel-surface overflow-hidden">
+        <div className="px-4 py-3 border-b nex-op-border">
+            <p className="text-[12px] font-semibold nex-op-text">{title}</p>
             {description && (
-                <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">{description}</p>
+                <p className="mt-1 text-[11px] nex-op-muted">{description}</p>
             )}
         </div>
 
@@ -222,7 +222,7 @@ const CompactTableCard = <T extends AnyRecord>({
             <div className="overflow-x-auto">
                 <table className="w-full text-[11px]">
                     <thead>
-                        <tr className="text-left text-neutral-500 dark:text-neutral-400">
+                        <tr className="text-left nex-op-muted">
                             {columns.map((column) => (
                                 <th
                                     key={column.key}
@@ -233,11 +233,11 @@ const CompactTableCard = <T extends AnyRecord>({
                             ))}
                         </tr>
                     </thead>
-                    <tbody className="text-neutral-800 dark:text-neutral-100">
+                    <tbody className="nex-op-text">
                         {rows.map((row, rowIndex) => (
                             <tr
                                 key={`${title}-${rowIndex}`}
-                                className="border-t border-neutral-200/60 dark:border-neutral-800/60 align-top"
+                                className="border-t nex-op-border align-top"
                             >
                                 {columns.map((column) => (
                                     <td
@@ -254,7 +254,7 @@ const CompactTableCard = <T extends AnyRecord>({
             </div>
         ) : (
             <div className="px-4 py-3">
-                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{emptyLabel}</p>
+                <p className="text-[11px] nex-op-muted">{emptyLabel}</p>
             </div>
         )}
     </div>
@@ -267,11 +267,11 @@ const DetailsGroup: React.FC<{
 }> = ({ title, description, children }) => (
     <section className="space-y-3">
         <div>
-            <h4 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+            <h4 className="text-[12px] font-semibold uppercase tracking-[0.08em] nex-op-muted">
                 {title}
             </h4>
             {description && (
-                <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">{description}</p>
+                <p className="mt-1 text-[11px] nex-op-muted">{description}</p>
             )}
         </div>
         {children}
@@ -287,7 +287,7 @@ const SelectorBar: React.FC<{
 }> = ({ ariaLabel, items, activeKey, onChange, className }) => (
     <div className={cn("overflow-x-auto", className)}>
         <div
-            className="flex min-w-max items-center gap-1 rounded-2xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/70 dark:bg-neutral-900/40 p-1"
+            className="flex min-w-max items-center gap-1 rounded-2xl border nex-op-border nex-op-panel-surface p-1"
             role="tablist"
             aria-label={ariaLabel}
         >
@@ -430,8 +430,8 @@ function renderKeyValueRows(rows: KeyValueRow[]) {
 
 function renderFallbackCard(message: string) {
     return (
-        <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 bg-white/80 dark:bg-neutral-900/60 p-4">
-            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{message}</p>
+        <div className="rounded-2xl border nex-op-border nex-op-panel-surface p-4">
+            <p className="text-[11px] nex-op-muted">{message}</p>
         </div>
     );
 }
@@ -659,7 +659,7 @@ function renderKpiCategoryTable(option: KpiCategoryOption | null, title: string,
                                     humanizeCreditSafeKey(String(row?.type ?? ""))
                                 )}
                             </p>
-                            <p className="mt-1 text-[10px] text-neutral-500 dark:text-neutral-400">
+                            <p className="mt-1 text-[10px] nex-op-muted">
                                 {toDisplayText(row?.type, "-")}
                             </p>
                         </div>
@@ -772,7 +772,7 @@ function CreditSafeSummaryView({ creditSafe, onOpenDetails }: CreditSafeSectionP
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <SectionBlock
                         title="dimensione"
-                        className="bg-white/70 dark:bg-neutral-900/40"
+                        className="nex-op-panel-surface"
                         contentClassName="space-y-2"
                     >
                         <SectionKeyValue k="Ultimo fatturato" v={formatFigureCurrency(turnover)} />
@@ -780,7 +780,7 @@ function CreditSafeSummaryView({ creditSafe, onOpenDetails }: CreditSafeSectionP
                         <SectionKeyValue k="Dipendenti" v={formatPeopleCount(employeeCount)} />
                     </SectionBlock>
 
-                    <SectionBlock title="alert sintetici" className="bg-white/70 dark:bg-neutral-900/40">
+                    <SectionBlock title="alert sintetici" className="nex-op-panel-surface">
                         <div className="flex flex-wrap gap-2">
                             {summaryFlags.map((item) => (
                                 <SectionPill key={item.key} tone={item.tone}>
@@ -1007,23 +1007,23 @@ function CreditSafeDetailsView({ creditSafe, onOpenDetails }: CreditSafeSectionP
                 title="Credit Safe"
                 description="Vista a tab per consultare anagrafica, segnalazioni, analisi e struttura di gruppo"
                 showDot={true}
-                dotClassName="bg-emerald-500"
+                dotClassName="nex-op-profile-success-dot"
             />
 
             <div className="px-4 pb-4 overflow-y-hidden">
-                <div className="sticky top-0 z-10 -mx-4 px-4 pt-4 pb-4 space-y-3 border-b border-neutral-200/70 dark:border-neutral-800/70 bg-white/95 dark:bg-neutral-950/95 backdrop-blur">
+                <div className="sticky top-0 z-10 -mx-4 px-4 pt-4 pb-4 space-y-3 border-b nex-op-border nex-op-panel-translucent backdrop-blur">
                     {(failedSections.length > 0 || metaError !== "") && (
-                        <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-3">
-                            <p className="text-[11px] font-semibold text-amber-800 dark:text-amber-200">
+                        <div className="rounded-xl border nex-op-panel-warning-border nex-op-panel-warning-bg p-3">
+                            <p className="text-[11px] font-semibold nex-op-warning">
                                 Report parziale
                             </p>
                             {failedSections.length > 0 && (
-                                <p className="mt-1 text-[11px] text-amber-700/90 dark:text-amber-200/80">
+                                <p className="mt-1 text-[11px] nex-op-warning">
                                     Sezioni non disponibili: {failedSections.join(", ")}
                                 </p>
                             )}
                             {metaError !== "" && (
-                                <p className="mt-1 text-[11px] text-amber-700/90 dark:text-amber-200/80">
+                                <p className="mt-1 text-[11px] nex-op-warning">
                                     Errore: {metaError}
                                 </p>
                             )}
@@ -1100,7 +1100,7 @@ function CreditSafeDetailsView({ creditSafe, onOpenDetails }: CreditSafeSectionP
                                 <SectionBlock title="segnalazioni" contentClassName="space-y-2">
                                     {flagItems.map((item) => (
                                         <div key={item.key} className="flex items-center justify-between gap-3">
-                                            <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                                            <span className="text-[11px] nex-op-muted">
                                                 {item.label}
                                             </span>
                                             <SectionPill tone={item.tone}>
@@ -1120,10 +1120,10 @@ function CreditSafeDetailsView({ creditSafe, onOpenDetails }: CreditSafeSectionP
                                                 return (
                                                     <div
                                                         key={`commentary-${index}`}
-                                                        className="rounded-xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/60 dark:bg-neutral-950/30 p-3"
+                                                        className="rounded-xl border nex-op-border nex-op-panel-surface p-3"
                                                     >
                                                         <div className="flex items-center justify-between gap-2">
-                                                            <p className="text-[11px] font-medium text-neutral-900 dark:text-neutral-100">
+                                                            <p className="text-[11px] font-medium nex-op-text">
                                                                 Commento {index + 1}
                                                             </p>
                                                             <SectionPill tone={tone}>
@@ -1132,14 +1132,14 @@ function CreditSafeDetailsView({ creditSafe, onOpenDetails }: CreditSafeSectionP
                                                                 )}
                                                             </SectionPill>
                                                         </div>
-                                                        <p className="mt-2 text-[11px] leading-5 text-neutral-700 dark:text-neutral-300">
+                                                        <p className="mt-2 text-[11px] leading-5 nex-op-secondary">
                                                             {toDisplayText(commentary?.commentaryText)}
                                                         </p>
                                                     </div>
                                                 );
                                             })
                                         ) : (
-                                            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                                            <p className="text-[11px] nex-op-muted">
                                                 Nessun commento disponibile.
                                             </p>
                                         )}
@@ -1196,7 +1196,7 @@ function CreditSafeDetailsView({ creditSafe, onOpenDetails }: CreditSafeSectionP
                                                         />
                                                     ))
                                                 ) : (
-                                                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                                                    <p className="text-[11px] nex-op-muted">
                                                         Indicatori ESG non disponibili.
                                                     </p>
                                                 )}
@@ -1332,15 +1332,15 @@ function CreditSafeDetailsView({ creditSafe, onOpenDetails }: CreditSafeSectionP
                                             )}
 
                                             {selectedFinancialReport ? (
-                                                <div className="rounded-2xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/70 dark:bg-neutral-900/40 overflow-hidden">
-                                                    <div className="px-4 py-3 border-b border-neutral-200/60 dark:border-neutral-800/70 space-y-3">
+                                                <div className="rounded-2xl border nex-op-border nex-op-panel-surface overflow-hidden">
+                                                    <div className="px-4 py-3 border-b nex-op-border space-y-3">
                                                         <div className=" w-full flex justify-between items-center">
                                                             <div className="flex flex-col gap-1">
                                                                 <div className="flex gap-4 items-center">
-                                                                    <label className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                                                                    <label className="block text-[11px] font-semibold uppercase tracking-[0.08em] nex-op-muted">
                                                                         Report disponibile
                                                                     </label>
-                                                                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                                                                    <p className="text-[11px] nex-op-muted">
                                                                         Esercizio {selectedFinancialReport.year}
                                                                     </p>
                                                                 </div>
@@ -1449,7 +1449,7 @@ function CreditSafeDetailsView({ creditSafe, onOpenDetails }: CreditSafeSectionP
                                             render: (row) => (
                                                 <div>
                                                     <p className="font-medium">{toDisplayText(row?.name)}</p>
-                                                    <p className="mt-1 text-[10px] text-neutral-500 dark:text-neutral-400">
+                                                    <p className="mt-1 text-[10px] nex-op-muted">
                                                         {toDisplayText(row?.type)}
                                                     </p>
                                                 </div>
@@ -1490,7 +1490,7 @@ function CreditSafeDetailsView({ creditSafe, onOpenDetails }: CreditSafeSectionP
                                             render: (row) => (
                                                 <div>
                                                     <p className="font-medium">{toDisplayText(row?.name)}</p>
-                                                    <p className="mt-1 text-[10px] text-neutral-500 dark:text-neutral-400">
+                                                    <p className="mt-1 text-[10px] nex-op-muted">
                                                         {toDisplayText(row?.type)}
                                                     </p>
                                                 </div>

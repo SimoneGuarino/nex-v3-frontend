@@ -40,7 +40,6 @@ import { GeneralError } from "components/NoData/generalError";
 import ErrorIMG from 'assets/images/5203299_trasparent.webp';
 import { Tooltip } from "react-tooltip";
 import { useMaterialUIController } from "context/index";
-import { MainTheme } from "assets/settingsTheme";
 import { icon_view } from "config/icons";
 import { ViewDetails } from "./extraPanel/viewDetails";
 import { DetailsAPI } from "./fetch/details";
@@ -116,7 +115,6 @@ const SkeletonTableLoad: React.FC<{}> = React.memo(() => {
 const TargetAgents: React.FC<{}> = () => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = React.useContext<UserContextProps | any>(UserContext);
     const CheckAdminDev = CheckAdminPermissions({
@@ -218,7 +216,7 @@ const TargetAgents: React.FC<{}> = () => {
         { key: 'stock', label: 'stock', sort: true, sortType: "Number", type: 'eur', sx: { alignItems: 'center' }, labelsx: { textAlign: 'center' } },
         { key: 'ocfb', label: 'ocfb', sort: true, sortType: "Number", type: 'eur', sx: { alignItems: 'center' }, labelsx: { textAlign: 'center' } },
         {
-            secKey: 'q1', key: 'trimestri', label: 'Obiettivo Q1', sort: true, sortType: "Number", type: 'eur', width: 150, sx: { alignItems: 'center', borderLeft: `1px solid ${darkMode ? palette.grey[800]: palette.grey[300]}` },
+            secKey: 'q1', key: 'trimestri', label: 'Obiettivo Q1', sort: true, sortType: "Number", type: 'eur', width: 150, sx: { alignItems: 'center', borderLeft: `1px solid var(--nex-color-border)` },
             color: {
                 type: 'func', prop: () => CheckRangeDateQuorters({ range: { from: new Date("2024-01-01"), to: new Date("2024-03-31"), } }),
                 true: '#62a1ff1f', false: null
@@ -232,7 +230,7 @@ const TargetAgents: React.FC<{}> = () => {
             }
         },
         {
-            secKey: 'q2', key: 'trimestri', label: 'Obiettivo Q2', sort: true, sortType: "Number", type: 'eur', width: 150, sx: { alignItems: 'center', borderLeft: `1px solid ${darkMode ? palette.grey[800]: palette.grey[300]}` },
+            secKey: 'q2', key: 'trimestri', label: 'Obiettivo Q2', sort: true, sortType: "Number", type: 'eur', width: 150, sx: { alignItems: 'center', borderLeft: `1px solid var(--nex-color-border)` },
             color: {
                 type: 'func', prop: () => CheckRangeDateQuorters({ range: { from: new Date("2024-04-01"), to: new Date("2024-06-30"), } }),
                 true: '#62a1ff1f', false: null
@@ -246,7 +244,7 @@ const TargetAgents: React.FC<{}> = () => {
             }
         },
         {
-            secKey: 'q3', key: 'trimestri', label: 'Obiettivo Q3', sort: true, sortType: "Number", type: 'eur', width: 150, sx: { alignItems: 'center', borderLeft: `1px solid ${darkMode ? palette.grey[800]: palette.grey[300]}` },
+            secKey: 'q3', key: 'trimestri', label: 'Obiettivo Q3', sort: true, sortType: "Number", type: 'eur', width: 150, sx: { alignItems: 'center', borderLeft: `1px solid var(--nex-color-border)` },
             color: {
                 type: 'func', prop: () => CheckRangeDateQuorters({ range: { from: new Date("2024-07-01"), to: new Date("2024-09-30"), } }),
                 true: '#62a1ff1f', false: null
@@ -260,14 +258,14 @@ const TargetAgents: React.FC<{}> = () => {
             }
         },
         {
-            secKey: 'q4', key: 'trimestri', label: 'Obiettivo Q4', sort: true, sortType: "Number", type: 'eur', width: 150, sx: { alignItems: 'center', borderLeft: `1px solid ${darkMode ? palette.grey[800]: palette.grey[300]}` },
+            secKey: 'q4', key: 'trimestri', label: 'Obiettivo Q4', sort: true, sortType: "Number", type: 'eur', width: 150, sx: { alignItems: 'center', borderLeft: `1px solid var(--nex-color-border)` },
             color: {
                 type: 'func', prop: () => CheckRangeDateQuorters({ range: { from: new Date("2024-10-01"), to: new Date("2024-12-31"), } }),
                 true: '#62a1ff1f', false: null
             }
         },
         {
-            secKey: 'q4', key: 'fatturati', label: 'Fatturato Q4', sort: true, sortType: "Number", type: 'eur', width: 150, sx: { alignItems: 'center', borderRight: `1px solid ${darkMode ? palette.grey[800]: palette.grey[300]}` },
+            secKey: 'q4', key: 'fatturati', label: 'Fatturato Q4', sort: true, sortType: "Number", type: 'eur', width: 150, sx: { alignItems: 'center', borderRight: `1px solid var(--nex-color-border)` },
             color: {
                 type: 'func', prop: () => CheckRangeDateQuorters({ range: { from: new Date("2024-10-01"), to: new Date("2024-12-31"), } }),
                 true: '#62a1ff1f', false: null

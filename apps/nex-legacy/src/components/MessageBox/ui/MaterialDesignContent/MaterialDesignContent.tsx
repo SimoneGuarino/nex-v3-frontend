@@ -6,34 +6,39 @@ import { ComponentClasses, makeStyles } from '../../utils/styles';
 
 const classes = makeStyles({
     root: {
-        backgroundColor: '#313131', // dark grey
+        backgroundColor: 'var(--nex-snackbar-background, var(--nex-color-surface-overlay))',
+        color: 'var(--nex-snackbar-foreground, var(--nex-color-text-primary))',
         fontSize: '0.875rem',
         lineHeight: 1.43,
         letterSpacing: '0.01071em',
-        color: '#fff',
         alignItems: 'center',
         padding: '6px 16px',
         borderRadius: '4px',
         boxShadow:
-            '0px 3px 5px -1px rgba(0,0,0,0.2),0px 6px 10px 0px rgba(0,0,0,0.14),0px 1px 18px 0px rgba(0,0,0,0.12)',
+            '0px 3px 5px -1px var(--nex-overlay-backdrop),0px 6px 10px 0 color-mix(in srgb, var(--nex-overlay-backdrop) 70%, transparent),0px 1px 18px 0 color-mix(in srgb, var(--nex-overlay-backdrop) 60%, transparent)',
     },
     lessPadding: {
         paddingLeft: `${8 * 2.5}px`,
     },
     default: {
-        backgroundColor: '#313131', // dark grey
+        '--nex-snackbar-background': 'var(--nex-color-surface-overlay)',
+        '--nex-snackbar-foreground': 'var(--nex-color-text-primary)',
     },
     success: {
-        backgroundColor: '#43a047', // green
+        '--nex-snackbar-background': 'var(--nex-color-success)',
+        '--nex-snackbar-foreground': 'var(--nex-color-success-contrast)',
     },
     error: {
-        backgroundColor: '#d32f2f', // dark red
+        '--nex-snackbar-background': 'var(--nex-color-danger)',
+        '--nex-snackbar-foreground': 'var(--nex-color-danger-contrast)',
     },
     warning: {
-        backgroundColor: '#ff9800', // amber
+        '--nex-snackbar-background': 'var(--nex-color-warning)',
+        '--nex-snackbar-foreground': 'var(--nex-color-warning-contrast)',
     },
     info: {
-        backgroundColor: '#2196f3', // nice blue
+        '--nex-snackbar-background': 'var(--nex-color-info)',
+        '--nex-snackbar-foreground': 'var(--nex-color-info-contrast)',
     },
     message: {
         display: 'flex',

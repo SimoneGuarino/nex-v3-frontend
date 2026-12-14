@@ -14,7 +14,6 @@ import {
 //@MUI Icons
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import LoadingButton from "@mui/lab/LoadingButton";
-import { MainTheme } from "assets/settingsTheme";
 import { icon_close } from "config/icons";
 
 import sanitizeModule from "classes/sanitize";
@@ -26,7 +25,6 @@ const Sanitize = new sanitizeModule();
 export function CreateAccount({ setCAStatus, abortController, setSuccess, openErrorSB, userContext }) {
     const { preferences } = useNexTheme();
     const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
     const [newUserData, setNewUserData] = React.useState({});
     const [loadingBtnStatus, setLoadingBtnStatus] = React.useState(false);
@@ -66,7 +64,7 @@ export function CreateAccount({ setCAStatus, abortController, setSuccess, openEr
                     }}>{elm.key} dell'utente</MDTypography>
                     <Stack direction='row' sx={{ width: '100%', border: '1px solid #ccc', borderRadius: 1.5 }} alignItems='center'>
                         <InputBase
-                            sx={{ m: 0.8, ml: 1, flex: 1, fontSize: '0.9rem', color: `${darkMode ? palette.white.main : palette.black.main}`}}
+                            sx={{ m: 0.8, ml: 1, flex: 1, fontSize: '0.9rem', color: "var(--nex-color-text-primary)"}}
                             onChange={e => handleText(elm.key, e)}
                             type={elm.type.toLowerCase() === 'password' ? 'password' : 'text'}
                             placeholder={elm.key}

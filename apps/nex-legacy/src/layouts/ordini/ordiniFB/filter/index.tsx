@@ -132,7 +132,7 @@ function Filters({ copyDataContext, codiceCommerciale, setCodiceCommerciale, Upd
                         icon={icon_email()}
                         />
                         ) */}
-                    <div className="border-l border-gray-300 h-auto" />
+                    <div className="border-l nex-op-field-border h-auto" />
                 </Fragment>}
                 <FBFiltersVI data={dataTime} setUTMTarget={setDaysSelected} minWidth='12rem' existValue='3' maxWidth='12rem' placeholder='Quanti GG a scad. Promo' type='Number' />
 

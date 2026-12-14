@@ -22,7 +22,6 @@ import { ChangeFieldValue } from "../fetch/changeFieldValue";
 import { ConvertToItalianDate } from "utils";
 
 // themes
-import { MainTheme } from "assets/settingsTheme";
 import { useGeneralDataContext } from "context/GeneralDataContext";
 import { DivideName } from "utils/divideName";
 import { enqueueSnackbar } from "components/MessageBox";
@@ -62,7 +61,6 @@ export function Overview({ data, setData, abortController, rowSelected, setRowSe
 
     const { preferences } = useNexTheme();
     const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
 
     //const CloseOverview = () => { setStatusBox(!statusBox); setRowSelected(null) };
@@ -89,11 +87,11 @@ export function Overview({ data, setData, abortController, rowSelected, setRowSe
         setEditChanges({});
     }, [rowSelected]);
 
-    const textColor = darkMode ? '#fff' : '#000';
+    const textColor = "var(--nex-color-text-primary)";
     const headerBgColor = "var(--nex-color-accent-soft)";
-    const reasumeBgColor = darkMode ? palette.grey[900] : '#d7edfb';;
-    const highlightsTextColor = '#edb062';
-    const iconsColor = darkMode ? '#fff' : '';
+    const reasumeBgColor = "var(--nex-color-surface-subtle)";;
+    const highlightsTextColor = "var(--nex-color-warning)";
+    const iconsColor = "var(--nex-color-text-secondary)";
 
 
 
@@ -536,7 +534,7 @@ export function Overview({ data, setData, abortController, rowSelected, setRowSe
             <Stack onKeyDown={(e) => { if (!isActive) { e.preventDefault(); e.stopPropagation(); } }} sx={!statusBox ? { ...styleMainBox, width: '0%', minWidth: 0, padding: 0 }
                 : {
                     ...styleMainBox, width: '50%', minWidth: 350, position: 'absolute',
-                    right: 10, height: '95%', zIndex: 1, backgroundColor: `${darkMode ? palette.grey[800] : '#fff'}`
+                    right: 10, height: '95%', zIndex: 1, backgroundColor: "var(--nex-color-surface-overlay)"
                 }
             }>{!isActive && (
                 <div

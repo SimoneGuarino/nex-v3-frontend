@@ -3,28 +3,28 @@ function style_main(value, data){
     /// E => ROSSO            D => ARANCIONE            C => GIALLO            B => VERDE CHIARO            A => VERDE SCURO 
     const rating = data?.Generale?.RatingInternazionale || "E";
     let ColorCG = rating == 'E' ?
-        '#c85b5b'
+        'var(--nex-color-danger)'
     : rating == 'D' ?
-        '#d9863e'
+        'var(--nex-color-rating-d)'
     : rating == 'C' ?
-        '#f1d033'
+        'var(--nex-color-warning)'
     : rating == 'B' ?
-        '#b2df97'
+        'var(--nex-color-rating-b)'
     : rating == 'A' ?
-        '#6bc732'
-    : '#ccc'
+        'var(--nex-color-success)'
+    : 'var(--nex-color-border-strong)'
 
     let BgCG = rating == 'E' ?
-            '#ffbbbb'
+            'var(--nex-color-danger-soft)'
         :rating == 'D' ?
-            '#ffdfc4'
+            'var(--nex-color-rating-d-soft)'
         : rating == 'C' ?
-            '#fff3bb'
+            'var(--nex-color-warning-soft)'
         : rating == 'B' ?
-            '#e3ffd2'
+            'var(--nex-color-rating-b-soft)'
         : rating == 'A' ?
-            '#cdffae'
-        : '#ccc'
+            'var(--nex-color-success-soft)'
+        : 'var(--nex-color-surface-subtle)'
 
     //Style dedicato al comporre il cerchio con il caricamento.
     return {
@@ -58,28 +58,28 @@ function style_rounded(value, data){
     //Style dedicato al comporre il Colore e il BG del cerchio caricamento.
     const rating = data?.Generale?.RatingInternazionale || "E";
     let ColorCG = rating == 'E' ?
-        '#c85b5b'
+        'var(--nex-color-danger)'
     : rating == 'D' ?
-        '#d9863e'
+        'var(--nex-color-rating-d)'
     : rating == 'C' ?
-        '#f1d033'
+        'var(--nex-color-warning)'
     : rating == 'B' ?
-        '#b2df97'
+        'var(--nex-color-rating-b)'
     : rating == 'A' ?
-        '#6bc732'
-    : '#ccc'
+        'var(--nex-color-success)'
+    : 'var(--nex-color-border-strong)'
 
     let BgCG = rating == 'E' ?
-            '#ffbbbb'
+            'var(--nex-color-danger-soft)'
         :rating == 'D' ?
-            '#ffdfc4'
+            'var(--nex-color-rating-d-soft)'
         : rating == 'C' ?
-            '#fff3bb'
+            'var(--nex-color-warning-soft)'
         : rating == 'B' ?
-            '#e3ffd2'
+            'var(--nex-color-rating-b-soft)'
         : rating == 'A' ?
-            '#cdffae'
-        : '#ccc'
+            'var(--nex-color-success-soft)'
+        : 'var(--nex-color-surface-subtle)'
 
     //Style dedicato al comporre il cerchio con il caricamento.
     return {
@@ -109,7 +109,6 @@ function style_rounded(value, data){
             position: "absolute",
             bottom: 0,
             right: 0,
-            background: "#aaddff",
             borderRadius: "50%",
             width: 15.4,
             height: 15.4,

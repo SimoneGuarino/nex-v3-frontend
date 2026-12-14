@@ -204,12 +204,12 @@ const SkeletonLoad: React.FC<{}> = () => {
 
     return <Fade in={true} timeout={400}><Stack gap={2}>
         <Stack direction='row' gap={1}>
-            <Skeleton sx={{ borderRadius: 3, width: '100%', height: 250, bgcolor: `${darkMode ? '#1c1c1c' : ''}` }} variant="rounded" />
-            <Skeleton sx={{ borderRadius: 3, width: '100%', height: 250, bgcolor: `${darkMode ? '#1c1c1c' : ''}` }} variant="rounded" />
+            <Skeleton sx={{ borderRadius: 3, width: '100%', height: 250, bgcolor: 'var(--nex-color-disabled-bg)' }} variant="rounded" />
+            <Skeleton sx={{ borderRadius: 3, width: '100%', height: 250, bgcolor: 'var(--nex-color-disabled-bg)' }} variant="rounded" />
         </Stack>
-        <Skeleton sx={{ borderRadius: 3, width: '100%', height: 400, bgcolor: `${darkMode ? '#1c1c1c' : ''}` }} variant="rounded" />
-        <Skeleton sx={{ borderRadius: 3, width: '100%', height: '100%', minHeight: 400, bgcolor: `${darkMode ? '#1c1c1c' : ''}` }} variant="rounded" />
-        <Skeleton sx={{ borderRadius: 3, width: '100%', height: 100, bgcolor: `${darkMode ? '#1c1c1c' : ''}` }} variant="rounded" />
+        <Skeleton sx={{ borderRadius: 3, width: '100%', height: 400, bgcolor: 'var(--nex-color-disabled-bg)' }} variant="rounded" />
+        <Skeleton sx={{ borderRadius: 3, width: '100%', height: '100%', minHeight: 400, bgcolor: 'var(--nex-color-disabled-bg)' }} variant="rounded" />
+        <Skeleton sx={{ borderRadius: 3, width: '100%', height: 100, bgcolor: 'var(--nex-color-disabled-bg)' }} variant="rounded" />
     </Stack></Fade>
 };
 
@@ -626,12 +626,12 @@ export const UsersRequests: React.FC<UsersRequestsProps> = ({ userContext, setEr
             saveLastDetailForTour={saveLastDetailForTour} searchForSingleItem={searchForSingleItem} />
         }
 
-        {(isDetailView && dataFromManagement) && <div className='sticky top-0 flex z-10 justify-end space-x-2 bg-white/30 backdrop-blur-sm p-2 dark:bg-black/30 rounded-lg'>
+        {(isDetailView && dataFromManagement) && <div className='sticky top-0 flex z-10 justify-end space-x-2 nex-op-finance-glass backdrop-blur-sm p-2 rounded-lg'>
             {(generalDataOrders && Object.keys(generalDataOrders).length > 0
                 && generalData && Object.keys(generalData).length > 0)
                 && <FDIconButton variant='text' rounded='md'
                     dataTooltipContent='Torna indietro' dataTooltipId='general-documents-tooltip'
-                    className='border border-neutral-400 dark:border-neutral-800'
+                    className='border nex-op-panel-border-strong'
                     onClick={GoBack} icon={<IoReturnDownBackIcon size={18} />} />}
             <FDIconButton rounded='md' variant='danger' dataTour="sblocco-modal-close"
                 dataTooltipContent='Chiudi' dataTooltipId='general-documents-tooltip'

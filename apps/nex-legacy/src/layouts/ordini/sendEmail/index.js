@@ -15,19 +15,19 @@ export function SendEmail({ codTarget, SendEmailToAgent, commentBody, setComment
     const headerMemo = React.useMemo(() => (
         <Fragment>
             <Stack direction='row' alignItems='center' sx={{ padding: "1rem" }} gap={2}>
-                {icon_reportProblem({ width: 30, height: 30, color: '#edb448' })}
+                {icon_reportProblem({ width: 30, height: 30, color: 'var(--nex-color-warning)' })}
                 <MDTypography component="h2" style={{ fontSize: "1.5rem", fontWeight: "500" }}>
                     Invia una e-mail di sollecito
                 </MDTypography>
-                <IconButton onClick={() => setSendEmail(false)} sx={{ marginLeft: 'auto', borderBottom: '1px solid #ccc' }}>
-                    {icon_close({ color: '#d35a29' })}
+                <IconButton onClick={() => setSendEmail(false)} sx={{ marginLeft: 'auto', borderBottom: '1px solid var(--nex-color-border)' }}>
+                    {icon_close({ color: 'var(--nex-color-text-secondary)' })}
                 </IconButton>
             </Stack>
 
             <Stack direction='row' gap={3} alignItems='center' sx={{ padding: '0px 0px 0px 13px' }}>
                 <MDTypography component="span" style={{
                     fontSize: "1.0rem", fontWeight: "500",
-                    border: '1px solid #ccc', padding: '0 20px', borderRadius: 3
+                    border: '1px solid var(--nex-color-border)', padding: '0 20px', borderRadius: 3
                 }}>A</MDTypography>
                 <MDTypography component="span" style={{ fontSize: "1rem", fontWeight: "200", width: '100%' }}>
                     {codTarget.nome}
@@ -38,7 +38,7 @@ export function SendEmail({ codTarget, SendEmailToAgent, commentBody, setComment
 
 
     return (
-        <Backdrop open={true} sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+        <Backdrop open={true} sx={{ color: 'var(--nex-color-text-primary)', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
             <Paper sx={{ height: '70%', width: '35%', borderRadius: 5 }}>
                 <Stack gap={2} sx={{ width: '100%', height: '100%' }}>
                     {headerMemo}
@@ -57,12 +57,12 @@ export function SendEmail({ codTarget, SendEmailToAgent, commentBody, setComment
                             onClick={() => SendEmailToAgent(1)}
                             size="small"
                             loading={sendingEmailStatus}
-                            sx={{ color: '#fff', minWidth: 100 }}
+                            sx={{ color: 'var(--nex-color-accent-contrast)', minWidth: 100 }}
                             loadingPosition="end"
                             variant="contained"
                         ><span>Invia E-Mail</span></LoadingButton>
                         <IconButton onClick={() => setCommentBody("")} sx={{ marginLeft: 'auto' }}>
-                            {icon_delete({ color: '#7f7e7e' })}
+                            {icon_delete({ color: 'var(--nex-color-text-secondary)' })}
                         </IconButton>
                     </Stack>
                 </Stack>

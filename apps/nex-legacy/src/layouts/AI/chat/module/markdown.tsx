@@ -190,7 +190,7 @@ function renderNode(node: Node, key: number): JSX.Element {
       return <div key={key} className="h-4" />;
 
     case "hr":
-      return <hr key={key} className="my-4 border-gray-300 dark:border-neutral-600" />;
+      return <hr key={key} className="my-4 nex-op-field-border" />;
 
     case "heading": {
       const Tag = `h${node.level}` as keyof JSX.IntrinsicElements;
@@ -235,14 +235,14 @@ function renderNode(node: Node, key: number): JSX.Element {
 
     case "blockquote":
       return (
-        <blockquote key={key} className="border-l-4 border-gray-300 dark:border-neutral-500 pl-4 italic opacity-80 my-2">
+        <blockquote key={key} className="border-l-4 nex-op-field-border pl-4 italic opacity-80 my-2">
           {node.children?.map((c, i) => renderNode(c, i))}
         </blockquote>
       );
 
     case "codeblock":
       return (
-        <pre key={key} className="bg-gray-100 dark:bg-neutral-800 rounded-lg p-4 my-2 overflow-x-auto">
+        <pre key={key} className="nex-op-panel-subtle rounded-lg p-4 my-2 overflow-x-auto">
           <code className="text-sm font-mono">{node.content}</code>
         </pre>
       );
@@ -252,11 +252,11 @@ function renderNode(node: Node, key: number): JSX.Element {
       const [header, ...body] = node.rows;
       return (
         <div key={key} className="overflow-x-auto my-2">
-          <table className="min-w-full border-collapse border border-gray-300 dark:border-neutral-600">
+          <table className="min-w-full border-collapse border nex-op-field-border">
             <thead>
-              <tr className="bg-gray-100 dark:bg-neutral-700">
+              <tr className="nex-op-panel-subtle">
                 {header.map((cell, ci) => (
-                  <th key={ci} className="border border-gray-300 dark:border-neutral-600 px-3 py-2 text-left font-semibold">
+                  <th key={ci} className="border nex-op-field-border px-3 py-2 text-left font-semibold">
                     {renderInline(cell)}
                   </th>
                 ))}
@@ -264,9 +264,9 @@ function renderNode(node: Node, key: number): JSX.Element {
             </thead>
             <tbody>
               {body.map((row, ri) => (
-                <tr key={ri} className="even:bg-gray-50 dark:even:bg-neutral-800/50">
+                <tr key={ri} className="nex-op-commercial-zebra">
                   {row.map((cell, ci) => (
-                    <td key={ci} className="border border-gray-300 dark:border-neutral-600 px-3 py-2">
+                    <td key={ci} className="border nex-op-field-border px-3 py-2">
                       {renderInline(cell)}
                     </td>
                   ))}
@@ -291,7 +291,7 @@ function renderInline(text: string): (string | JSX.Element)[] {
 
   // Inline code `code`
   nodes = splitMap(nodes, /`([^`]+)`/g, (m, i) => (
-    <code key={`code-${i}`} className="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-neutral-700 font-mono text-sm">
+    <code key={`code-${i}`} className="px-1.5 py-0.5 rounded nex-op-panel-subtle font-mono text-sm">
       {m[1]}
     </code>
   ));
@@ -339,14 +339,14 @@ function renderInline(text: string): (string | JSX.Element)[] {
             event.preventDefault();
             window.dispatchEvent(new CustomEvent("nex:mepa:evidence:open", { detail: { chunkId } }));
           }}
-          className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-blue-200 bg-blue-50 px-1.5 align-super text-[10px] font-semibold leading-none text-blue-700 shadow-sm transition hover:bg-blue-100 dark:border-blue-500/40 dark:bg-blue-500/15 dark:text-blue-200 dark:hover:bg-blue-500/25"
+          className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full border nex-op-panel-info-border nex-op-panel-info-bg px-1.5 align-super text-[10px] font-semibold leading-none nex-op-info shadow-sm transition nex-op-commercial-info-hover"
         >
           {m[1]}
         </button>
       );
     }
     return (
-      <a key={`link-${i}`} href={href} target="_blank" rel="noreferrer" className="text-blue-600 dark:text-blue-400 underline hover:opacity-80">
+      <a key={`link-${i}`} href={href} target="_blank" rel="noreferrer" className="nex-op-info underline hover:opacity-80">
         {m[1]}
       </a>
     );
@@ -358,7 +358,7 @@ function renderInline(text: string): (string | JSX.Element)[] {
     <sup key={`citation-${m[1]}-${i}`} className="mx-0.5 inline-flex align-super">
       <span
         title={`Fonte ${m[1]}`}
-        className="inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-blue-200 bg-blue-50 px-1.5 text-[10px] font-semibold leading-none text-blue-700 shadow-sm dark:border-blue-500/40 dark:bg-blue-500/15 dark:text-blue-200"
+        className="inline-flex h-5 min-w-5 items-center justify-center rounded-full border nex-op-panel-info-border nex-op-panel-info-bg px-1.5 text-[10px] font-semibold leading-none nex-op-info shadow-sm"
       >
         {m[1]}
       </span>

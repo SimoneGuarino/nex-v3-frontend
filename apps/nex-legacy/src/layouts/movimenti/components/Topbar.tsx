@@ -356,7 +356,7 @@ export function Topbar({ onSearchComplete, onSearchStart, onSearchError }: Topba
                     >
                         Filtri
                         {filtersCount > 0 && (
-                            <span className="text-xs text-sky-500 ml-1 font-bold">
+                            <span className="text-xs nex-op-accent ml-1 font-bold">
                                 ({filtersCount})
                             </span>
                         )}

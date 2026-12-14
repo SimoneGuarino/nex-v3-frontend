@@ -70,9 +70,9 @@ function Bar({
                 justifyContent: "space-between",
             }}
             className={`flex gap-2 p-3 border rounded-lg 
-                ${tone === "info" ? "border-blue-300 text-blue-500 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-700/30 dark:text-blue-300" : ""}
-                ${tone === "warning" ? "border-yellow-300 text-yellow-600 bg-yellow-50 dark:bg-yellow-900/20 dark:border-yellow-700/30 dark:text-yellow-300" : ""}
-                ${tone === "danger" ? "border-red-300 text-red-600 bg-red-50 dark:bg-red-900/20 dark:border-red-700/30 dark:text-red-300" : ""}
+                ${tone === "info" ? "nex-op-status-info" : ""}
+                ${tone === "warning" ? "nex-op-status-warning" : ""}
+                ${tone === "danger" ? "nex-op-status-danger" : ""}
             `}
             role={tone === "danger" ? "alert" : "status"}
             aria-live={tone === "danger" ? "assertive" : "polite"}
@@ -171,8 +171,8 @@ export default function QuotazioneLock(props: QuotazioneLockProps) {
                                     fontWeight: 700,
                                     padding: "6px 10px",
                                     borderRadius: 999,
-                                    background: "rgba(96,165,250,0.18)",
-                                    border: "1px solid rgba(96,165,250,0.55)",
+                                    background: "var(--nex-color-info-soft)",
+                                    border: "1px solid var(--nex-color-info)",
                                     whiteSpace: "nowrap",
                                 }}
                             >

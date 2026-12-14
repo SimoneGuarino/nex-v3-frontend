@@ -9,7 +9,7 @@ import { icon_close, icon_eurSymbol } from 'config/icons';
 import './EditPanel-style.css';
 import MDTypography from 'components/MDTypography';
 import { useMaterialUIController } from 'context/index';
-import { MainTheme } from 'assets/settingsTheme';
+
 import { Tag } from 'components/Tag/Tag';
 import MDButton from 'components/MDButton';
 
@@ -45,7 +45,6 @@ const SingleButtonSupplier: React.FC<SingleButtonSupplierPorps> = ({ data, quart
 }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const CheckedBox_init = data(quarter) ?
     Boolean(((openedBy == 1 ? data(quarter) : data(quarter)?.value))) : false;
@@ -63,7 +62,7 @@ const SingleButtonSupplier: React.FC<SingleButtonSupplierPorps> = ({ data, quart
 
 
     return <Stack key={index} direction='row' sx={{
-        backgroundColor: `${darkMode ? palette.grey[700] : '#e9eef3' }`, 
+        backgroundColor: `var(--nex-color-surface-subtle)`,
         p: 2, borderRadius: 5, display: 'flex',
         justifyContent: 'flex-start',
         alignItems: 'center',
@@ -74,7 +73,7 @@ const SingleButtonSupplier: React.FC<SingleButtonSupplierPorps> = ({ data, quart
         </MDTypography>
 
         <Divider orientation='vertical' 
-        sx={{ backgroundColor: `${darkMode ? palette.primary.light : palette.grey[800]}`, width: '1px', height: '100%' }} />
+        sx={{ backgroundColor: `var(--nex-color-border)`, width: '1px', height: '100%' }} />
 
         <Stack direction='row' gap={2}>
             <Stack alignItems='center'>
@@ -89,7 +88,7 @@ const SingleButtonSupplier: React.FC<SingleButtonSupplierPorps> = ({ data, quart
         
 
         <Stack direction='row' alignItems='center' gap={1} height='100%' ml='auto'>
-            <Divider orientation='vertical' sx={{ backgroundColor: '#000', width: '1px', height: '100%' }} />
+            <Divider orientation='vertical' sx={{ backgroundColor: 'var(--nex-color-border)', width: '1px', height: '100%' }} />
             <Checkbox className='checkbox-suppliers' checked={reChargeStat} onChange={ChangeReChargeStat} color="secondary" />
             <Stack direction='row' gap={2} sx={!reChargeStat ? { borderRadius: 1, opacity: 0.8, filter: "blur(1px)" } : {}}>
                 <TextField
@@ -132,7 +131,6 @@ export const EditPanel: React.FC<EditPanelProps> = ({ statusMode, ChangeStatus, 
 }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const quarter: string[] = ['Q1', 'Q2', 'Q3', 'Q4']
 
@@ -141,7 +139,7 @@ export const EditPanel: React.FC<EditPanelProps> = ({ statusMode, ChangeStatus, 
         ChangeStatus();
     }
 
-    return <Backdrop open={statusMode} sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+    return <Backdrop open={statusMode} sx={{ color: 'var(--nex-color-text-primary)', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
         {statusMode && <Card sx={{
             height: '80%', width: '50%', maxWidth: 800, minWidth: 580, maxHeight: 800, minHeight: 580 }}>
             <Stack p={3} sx={{ height: '100%', width: '100%'}}
@@ -158,7 +156,7 @@ export const EditPanel: React.FC<EditPanelProps> = ({ statusMode, ChangeStatus, 
                 </Stack>
 
                 <PopupInfo body="Inserisci i valori annuali previsti per il Buyer selezionato, inserendo le previsioni nei vari periodi." close={false} />
-                <Divider sx={{ backgroundColor: '#000', width: '100%', height: '1px' }} />
+                <Divider sx={{ backgroundColor: 'var(--nex-color-border)', width: '100%', height: '1px' }} />
 
                 <Stack gap={1} overflow='auto'>
                     {quarter.map((element, index) => (
@@ -169,7 +167,7 @@ export const EditPanel: React.FC<EditPanelProps> = ({ statusMode, ChangeStatus, 
                     ))}
                 </Stack>
 
-                <MDButton variant='contained' color={`${darkMode ? 'primary' : 'secondary'}`} sx={{ color: '#fff', mt: 'auto' }}
+                <MDButton variant='contained' color='primary' sx={{ color: 'var(--nex-color-accent-contrast)', mt: 'auto' }}
                     onClick={() => Brige_ChangeStatus()}>Fatto</MDButton>
             </Stack>
         </Stack></Card>}

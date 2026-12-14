@@ -633,37 +633,37 @@ export function buildCofacePortfolioSnapshotRows(
             key: "unpaidCredit",
             label: "Insoluti",
             value: safeNumber(totals?.unpaidCredit),
-            color: "#f59e0b",
+            color: "var(--nex-color-warning)",
         },
         {
             key: "insuredCredit",
             label: "Insoluti assicurati",
             value: safeNumber(totals?.insuredCredit),
-            color: "#06b6d4",
+            color: "var(--nex-color-info)",
         },
         {
             key: "grossCompensationExpected",
             label: "Indennizzi lordi",
             value: safeNumber(totals?.grossCompensationExpected),
-            color: "#8b5cf6",
+            color: "var(--nex-color-evolution-ink)",
         },
         {
             key: "netCompensationReceived",
             label: "Indennizzi netti",
             value: safeNumber(totals?.netCompensationReceived),
-            color: "#10b981",
+            color: "var(--nex-color-success)",
         },
         {
             key: "losses",
             label: "Perdite",
             value: safeNumber(totals?.losses),
-            color: "#ef4444",
+            color: "var(--nex-color-danger)",
         },
         {
             key: "recoveries",
             label: "Recuperi",
             value: safeNumber(totals?.recoveries),
-            color: "#84cc16",
+            color: "var(--nex-color-core-ink)",
         },
     ];
 }

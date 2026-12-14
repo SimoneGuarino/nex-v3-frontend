@@ -193,7 +193,7 @@ export const AnagraficaView: React.FC<ViewComponentProps> = ({
                         ref={(node) => {
                             if (node) node.indeterminate = someLoadedSelected;
                         }}
-                        className="h-4 w-4 cursor-pointer accent-sky-600 disabled:cursor-not-allowed disabled:opacity-30"
+                        className="h-4 w-4 cursor-pointer nex-op-native-choice disabled:cursor-not-allowed disabled:opacity-30"
                         onChange={toggleLoadedSelection}
                         onClick={(event) => event.stopPropagation()}
                     />
@@ -209,7 +209,7 @@ export const AnagraficaView: React.FC<ViewComponentProps> = ({
                                 aria-label={selectable ? `Seleziona cliente ${codice}` : `Cliente ${codice} non assegnabile`}
                                 disabled={!selectable}
                                 checked={checked}
-                                className="h-4 w-4 cursor-pointer accent-sky-600 disabled:cursor-not-allowed disabled:opacity-30"
+                                className="h-4 w-4 cursor-pointer nex-op-native-choice disabled:cursor-not-allowed disabled:opacity-30"
                                 onChange={(event) => {
                                     event.stopPropagation();
                                     setSelectedRowsByCode((prev) => {
@@ -463,7 +463,7 @@ export const AnagraficaView: React.FC<ViewComponentProps> = ({
     return (
         <>
             {canManageExternalAssignments && assignmentModeActive && (
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50/80 px-3 py-2 dark:border-sky-900/50 dark:bg-sky-950/20">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border nex-op-profile-accent-border nex-op-shared-accent-bg px-3 py-2">
                     <div className="flex min-w-0 items-center gap-2.5">
                         <FDIconButton
                             size="small"
@@ -473,19 +473,19 @@ export const AnagraficaView: React.FC<ViewComponentProps> = ({
                             ariaLabel="Esci dalla modalità assegnazione profilazione esterna"
                             dataTooltipId="customers-tooltip"
                             dataTooltipContent="Esci dalla modalità assegnazione"
-                            className="h-7 w-7 shrink-0 border-sky-200 hover:bg-sky-100 dark:border-sky-800 dark:hover:bg-sky-950/50"
+                            className="h-7 w-7 shrink-0 nex-op-shared-assignment-exit"
                             onClick={exitAssignmentMode}
                         />
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                                <div className="text-xs font-semibold text-sky-900 dark:text-sky-100">
+                                <div className="text-xs font-semibold nex-op-accent">
                                     Modalità assegnazione profilazione esterna
                                 </div>
-                                <span className="rounded-full border border-sky-200 bg-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sky-700 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200">
+                                <span className="rounded-full border nex-op-profile-accent-border nex-op-panel-surface px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide nex-op-accent">
                                     Attiva
                                 </span>
                             </div>
-                            <div className="mt-0.5 text-[11px] text-sky-700 dark:text-sky-300">
+                            <div className="mt-0.5 text-[11px] nex-op-accent">
                                 {selectedRows.length} selezionati · {selectableLoadedRows.length} clienti caricati
                             </div>
                         </div>

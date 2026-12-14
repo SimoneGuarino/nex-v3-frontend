@@ -271,11 +271,11 @@ export function StatsPanels({
             <FDBox variant="gradient-simple" border={true} radius="md" pad="sm" fullWidth data-tour="fatturati-statsPanel-1" className="flex flex-col gap-2 h-full">
                 <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                     <div className="flex flex-col">
-                        <div className="text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
+                        <div className="text-xs font-medium uppercase nex-op-muted">
                             Totale intervallo
                         </div>
 
-                        <div className="text-md font-semibold text-gray-900 dark:text-gray-100">
+                        <div className="text-md font-semibold nex-op-text">
                             {nfEUR.format(totalFatturato)}
                         </div>
                     </div>
@@ -285,12 +285,12 @@ export function StatsPanels({
                             {yearTotalsForMainPeriod.map(({ year, revenue }) => (
                                 <div
                                     key={year}
-                                    className="flex items-center justify-between gap-4 text-sm text-gray-600 dark:text-gray-300 md:min-w-[156px]"
+                                    className="flex items-center justify-between gap-4 text-sm nex-op-secondary md:min-w-[156px]"
                                 >
-                                    <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                                    <span className="text-xs font-medium nex-op-muted">
                                         {year}
                                     </span>
-                                    <span className="text-xs font-semibold text-gray-900 dark:text-gray-100">
+                                    <span className="text-xs font-semibold nex-op-text">
                                         {nfEUR.format(revenue)}
                                     </span>
                                 </div>
@@ -300,12 +300,12 @@ export function StatsPanels({
                 </div>
 
                 {rangeLabel && (
-                    <div className="text-xs text-gray-500 dark:text-gray-400">
+                    <div className="text-xs nex-op-muted">
                         {rangeLabel}
                     </div>
                 )}
 
-                <div className="mt-auto flex flex-col gap-1 text-sm text-gray-600 dark:text-gray-300">
+                <div className="mt-auto flex flex-col gap-1 text-sm nex-op-secondary">
                     {lastYear != null && (
                         <div className="flex items-center justify-between">
                             <span className="text-xs">Fatturato anno corrente</span>
@@ -326,15 +326,15 @@ export function StatsPanels({
                             <span className="flex items-center gap-2">
                                 <span
                                     className={`px-2 py-0.5 rounded-full text-xs flex gap-1 font-medium ${yearDeltaPositive
-                                        ? "bg-green-100 text-green-700"
-                                        : "bg-red-100 text-red-700"
+                                        ? "nex-op-panel-success-bg nex-op-panel-success-text"
+                                        : "nex-op-panel-danger-bg nex-op-danger"
                                         }`}
                                 >
                                     {yearDeltaPositive ? <StatsUp /> : <StatsDown />}
                                     {nfPCT.format(Math.abs(yearDelta.pct))}%
                                 </span>
 
-                                <span className="text-xs text-gray-500">
+                                <span className="text-xs nex-op-muted">
                                     ({nfEUR.format(Math.abs(yearDelta.abs))})
                                 </span>
                             </span>
@@ -345,22 +345,22 @@ export function StatsPanels({
 
             <FDBox variant="gradient-simple" border={true} radius="md" pad="sm" fullWidth data-tour="fatturati-statsPanel-2" className="flex flex-col gap-2 h-full">
                 <div className="flex flex-col">
-                    <div className="text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
+                    <div className="text-xs font-medium uppercase nex-op-muted">
                         Totale finestra
                     </div>
 
-                    <div className="text-md font-semibold text-gray-900 dark:text-gray-100">
+                    <div className="text-md font-semibold nex-op-text">
                         {nfEUR.format(windowTotal)}
                     </div>
                 </div>
 
-                <div className="text-xs text-gray-500 dark:text-gray-400">
+                <div className="text-xs nex-op-muted">
                     Totale finestra: ({windowPoints}{" "}
                     {windowGranularity === "day" ? "giorni" : "mesi"})
                     {lineStats?.windowRangeLabel && <> {lineStats.windowRangeLabel}</>}
                 </div>
 
-                <div className="mt-2 flex flex-col gap-1 text-sm text-gray-600 dark:text-gray-300">
+                <div className="mt-2 flex flex-col gap-1 text-sm nex-op-secondary">
                     <div className="flex items-center justify-between">
                         <span className="text-xs">
                             Media per {windowGranularity === "day" ? "giorno" : "mese"}
@@ -383,15 +383,15 @@ export function StatsPanels({
                         <span className="flex items-center gap-2">
                             <span
                                 className={`px-2 py-0.5 rounded-full flex gap-1 text-xs font-medium ${windowPositive
-                                    ? "bg-green-100 text-green-700"
-                                    : "bg-red-100 text-red-700"
+                                    ? "nex-op-panel-success-bg nex-op-panel-success-text"
+                                    : "nex-op-panel-danger-bg nex-op-danger"
                                     }`}
                             >
                                 {windowPositive ? <StatsUp /> : <StatsDown />}
                                 {nfPCT.format(Math.abs(windowDeltaPct))}%
                             </span>
 
-                            <span className="text-xs text-gray-500">
+                            <span className="text-xs nex-op-muted">
                                 ({nfEUR.format(Math.abs(windowDeltaAbs))})
                             </span>
                         </span>
@@ -403,20 +403,20 @@ export function StatsPanels({
                 {canViewMargins ? (
                     <>
                         <div className="flex flex-col">
-                            <div className="text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
+                            <div className="text-xs font-medium uppercase nex-op-muted">
                                 Utile complessivo
                             </div>
 
-                            <div className="text-md font-semibold text-gray-900 dark:text-gray-100">
+                            <div className="text-md font-semibold nex-op-text">
                                 {nfEUR.format(totalProfit)}
                             </div>
                         </div>
 
-                        <div className="text-xs text-gray-500 dark:text-gray-400">
+                        <div className="text-xs nex-op-muted">
                             Utile totale intervallo
                         </div>
 
-                        <div className="mt-2 flex flex-col gap-1 text-sm text-gray-600 dark:text-gray-300">
+                        <div className="mt-2 flex flex-col gap-1 text-sm nex-op-secondary">
                             <div className="flex items-center justify-between">
                                 <span className="text-xs">Margine % medio</span>
                                 <span>{nfPCT.format(totalMarginPct)}%</span>
@@ -431,16 +431,16 @@ export function StatsPanels({
                 ) : (
                     <>
                         <div className="flex flex-col">
-                            <div className="text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
+                            <div className="text-xs font-medium uppercase nex-op-muted">
                                 Quantità totale
                             </div>
 
-                            <div className="text-md font-semibold text-gray-900 dark:text-gray-100">
+                            <div className="text-md font-semibold nex-op-text">
                                 {nfNUM.format(normTotals.qta)}
                             </div>
                         </div>
 
-                        <div className="text-xs text-gray-500 dark:text-gray-400">
+                        <div className="text-xs nex-op-muted">
                             Totale unità nell'intervallo selezionato
                         </div>
                     </>
@@ -448,19 +448,19 @@ export function StatsPanels({
             </FDBox>
 
             <FDBox variant="gradient-simple" border={true} radius="md" pad="sm" fullWidth data-tour="fatturati-statsPanel-4" className="flex flex-col gap-2 h-full">
-                <div className="text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
+                <div className="text-xs font-medium uppercase nex-op-muted">
                     Peso e concentrazione
                 </div>
 
-                <div className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
+                <div className="text-2xl font-semibold nex-op-text">
                     {windowSharePct != null ? `${nfPCT.format(windowSharePct)}%` : "–"}
                 </div>
 
-                <div className="text-xs text-gray-500 dark:text-gray-400">
+                <div className="text-xs nex-op-muted">
                     Quota del fatturato dell'intervallo visibile sul totale
                 </div>
 
-                <div className="mt-2 flex flex-col gap-2 text-sm text-gray-600 dark:text-gray-300">
+                <div className="mt-2 flex flex-col gap-2 text-sm nex-op-secondary">
                     {top1SharePct != null && (
                         <div className="flex items-center justify-between">
                             <span className="text-xs">Incidenza top 1 su totale</span>

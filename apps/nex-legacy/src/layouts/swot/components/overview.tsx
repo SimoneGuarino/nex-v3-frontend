@@ -67,9 +67,9 @@ const FilePreview: React.FC<FilePreviewProps> = memo(({ contract, quarterIndex, 
             flex flex-col sm:flex-row sm:items-center 
             justify-between flex-wrap 
             !p-3 border rounded-lg 
-            bg-white dark:bg-neutral-900 
-            border-neutral-200 dark:border-neutral-800 
-            hover:bg-gray-50 dark:hover:bg-gray-700 
+            nex-op-panel-surface
+            nex-op-border
+            nex-op-hover
             transition-colors"
             layout
             whileHover={{ scale: 1.02 }}
@@ -78,10 +78,10 @@ const FilePreview: React.FC<FilePreviewProps> = memo(({ contract, quarterIndex, 
             <div className="flex items-center gap-3 flex-1 min-w-0">
                 <RawIcon className={`w-5 h-5 ${colorClass}`} />
                 <div className="flex flex-col text-left min-w-0">
-                    <span className="font-semibold text-gray-800 dark:text-gray-300 text-sm truncate">
+                    <span className="font-semibold nex-op-text text-sm truncate">
                         {contract.nome}
                     </span>
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs nex-op-muted">
                         {sizeMB}
                         {label ? ` – ${label}` : ""}
                     </span>
@@ -142,14 +142,14 @@ const QuarterBox: React.FC<QuarterBoxProps> = memo(({
     };
 
     return (loading.deleteQuarterTarget || loading.overview) ?
-        <div className="relative flex flex-col justify-between !p-6 h-48 bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />
+        <div className="relative flex flex-col justify-between !p-6 h-48 nex-op-skeleton rounded animate-pulse" />
         : <motion.div
             {...handlers}
             className={`
             relative flex flex-col h-full justify-between !p-6 
-            bg-white dark:bg-neutral-900 border rounded-2xl 
-            ${(isOver && !disabledDrag) ? 'border-2 border-dashed border-blue-500 bg-blue-50/30 dark:border-yellow-500 overflow-hidden'
-                    : 'border-neutral-200 dark:border-neutral-800'}
+            nex-op-panel-surface border rounded-2xl
+            ${(isOver && !disabledDrag) ? 'border-2 border-dashed nex-op-commercial-selection-border nex-op-commercial-selection-bg overflow-hidden'
+                    : 'nex-op-border'}
             `}
             layout
             whileHover={{ y: -4 }}
@@ -159,7 +159,7 @@ const QuarterBox: React.FC<QuarterBoxProps> = memo(({
             <header className="flex justify-between items-center !mb-4">
                 <MDTypography variant="subtitle2" fontWeight="bold">Q{i + 1}</MDTypography>
                 <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1 text-gray-500 dark:text-gray-400 text-xs">
+                    <div className="flex items-center gap-1 nex-op-muted text-xs">
                         {contracts?.length || 0} {icon_file()}
                     </div>
                     {(CheckAdminDev && currentUser) && <>
@@ -194,7 +194,7 @@ const QuarterBox: React.FC<QuarterBoxProps> = memo(({
                 </div>
                 {/* --- DATE --- */}
                 {quarter.data_inizio && quarter.data_fine && (
-                    <time dateTime={quarter.data_inizio} className="text-xs text-gray-500 dark:text-gray-400 block !mb-4" data-tooltip-id='general-swot-tooltip' data-tooltip-content='Date di inizio e fine del trimestre Personalizzato'>
+                    <time dateTime={quarter.data_inizio} className="text-xs nex-op-muted block !mb-4" data-tooltip-id='general-swot-tooltip' data-tooltip-content='Date di inizio e fine del trimestre Personalizzato'>
                         {new Date(quarter.data_inizio).toLocaleDateString()} – {new Date(quarter.data_fine).toLocaleDateString()}
                     </time>
                 )}
@@ -205,14 +205,14 @@ const QuarterBox: React.FC<QuarterBoxProps> = memo(({
                 {contracts && Array.isArray(contracts) && contracts?.length > 0 ? (
                     contracts.map((c: any) => <FilePreview key={c.id || c.name} contract={c} downloadFile={downloadFile} deleteContract={deleteContract} quarterIndex={i + 1}/>)
                 ) : (
-                    <p className="text-center text-gray-500 text-sm font">Nessun contratto</p>
+                    <p className="text-center nex-op-muted text-sm font">Nessun contratto</p>
                 )}
             </div>
 
             {/* --- OVERLAY “Drop qui” --- */}
             {(isOver && !disabledDrag) && (
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none backdrop-blur-sm">
-                    <span className={`!px-4 !py-2 bg-blue-600/80 dark:bg-yellow-700/30 text-white rounded`}>
+                    <span className={`!px-4 !py-2 nex-op-portfolio-action nex-op-portfolio-action-text rounded`}>
                         Rilascia qui
                     </span>
                 </div>
@@ -573,10 +573,10 @@ const Overview: React.FC<OverviewProps> = ({
                     );
                 })}
             </motion.div> : <div className="grid grid-cols-4 gap-6 w-full h-72">
-                <div className="h-full w-full bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />
-                <div className="h-full w-full bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />
-                <div className="h-full w-full bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />
-                <div className="h-full w-full bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />
+                <div className="h-full w-full nex-op-skeleton rounded animate-pulse" />
+                <div className="h-full w-full nex-op-skeleton rounded animate-pulse" />
+                <div className="h-full w-full nex-op-skeleton rounded animate-pulse" />
+                <div className="h-full w-full nex-op-skeleton rounded animate-pulse" />
             </div>}
 
             <div className={`flex flex-col sm:flex-col lg:flex-row gap-6 flex-1`}>

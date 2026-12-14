@@ -159,15 +159,15 @@ export default function Workplane() {
     };
 
     if (!isReady) return <DashboardLayout><div role="status" className="p-6">Caricamento autorizzazioni...</div></DashboardLayout>;
-    if (!canView) return <DashboardLayout><div role="alert" className="p-6 text-red-700 dark:text-red-300">Non hai il permesso per accedere al Workplane.</div></DashboardLayout>;
+    if (!canView) return <DashboardLayout><div role="alert" className="p-6 nex-op-danger">Non hai il permesso per accedere al Workplane.</div></DashboardLayout>;
 
     return (
         <DashboardLayout>
             <section className="flex min-w-0 flex-col gap-4 pb-8" aria-label="Workplane">
-                <header className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white dark:border-neutral-700 dark:bg-neutral-900 p-4 sm:p-5">
+                <header className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border nex-op-border nex-op-panel-surface p-4 sm:p-5">
                     <div className="min-w-0">
-                        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">Workplane</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">Gestione delle pratiche e dei progetti della Logistica</p>
+                        <h1 className="text-2xl font-semibold nex-op-text">Workplane</h1>
+                        <p className="text-sm nex-op-muted">Gestione delle pratiche e dei progetti della Logistica</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                         {canManageProjects && (
@@ -189,16 +189,16 @@ export default function Workplane() {
                     </div>
                 </header>
 
-                {notice && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100">{notice}</p>}
-                {bootstrapError && <p role="alert" className="rounded-lg bg-red-50 dark:bg-red-950/30 p-3 text-sm text-red-700 dark:text-red-300">{bootstrapError}</p>}
-                {bootstrapLoading && <p role="status" className="text-sm text-slate-500">Caricamento progetti e opzioni...</p>}
+                {notice && <p role="status" className="rounded-lg border nex-op-status-success p-3 text-sm">{notice}</p>}
+                {bootstrapError && <p role="alert" className="rounded-lg nex-op-status-danger p-3 text-sm">{bootstrapError}</p>}
+                {bootstrapLoading && <p role="status" className="text-sm nex-op-muted">Caricamento progetti e opzioni...</p>}
                 {canCreate && !bootstrapLoading && options && projects.length === 0 && (
-                    <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+                    <p className="rounded-lg border nex-op-status-warning p-3 text-sm">
                         Non sono disponibili progetti. Un utente con il PEX di gestione progetti deve crearne uno prima di inserire pratiche.
                     </p>
                 )}
 
-                <div className="rounded-2xl border border-slate-200 bg-white dark:border-neutral-700 dark:bg-neutral-900 p-4 space-y-4">
+                <div className="rounded-2xl border nex-op-border nex-op-panel-surface p-4 space-y-4">
                     <div className="flex flex-wrap items-end gap-2">
                         <div className="min-w-[210px] flex-1">
                             <FDInput label="Cerca pratiche" placeholder="Titolo o contenuto" fullWidth size="sm" value={searchInput}
@@ -220,7 +220,7 @@ export default function Workplane() {
                                 <span
                                     data-tooltip-id="general-workplane-tooltip"
                                     data-tooltip-content={`${chips.length} filtr${chips.length > 1 ? "i" : "o"} attiv${chips.length > 1 ? "i" : "o"} - ${chips.map((c) => c.label).join(", ")}`}
-                                    className="ml-1 text-xs font-bold text-sky-500"
+                                    className="ml-1 text-xs font-bold nex-op-info"
                                 >
                                     ({chips.length})
                                 </span>
@@ -238,13 +238,13 @@ export default function Workplane() {
                             panel={options ? <FiltersPanel draft={draftFilters} onChange={setDraftFilters} onApply={applyFilters}
                                 onReset={resetFilters} options={options} projects={projects} /> : <p role="status">Caricamento filtri...</p>} />
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs nex-op-muted">
                         <span>{loading ? "Aggiornamento elenco..." : `${list.total} pratiche autorizzate${hasActiveFilters ? " (filtrate)" : ""}`}</span>
                         <span>Pagina {page} di {totalPages} · {visibleCount} righe</span>
                     </div>
-                    {error && <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-300">{error}</div>}
+                    {error && <div role="alert" className="rounded-lg nex-op-status-danger p-3 text-sm">{error}</div>}
                     {!loading && !error && visibleCount === 0 && (
-                        <p className="p-8 text-center text-sm text-slate-500" role="status">Nessuna pratica trovata nel perimetro autorizzato.</p>
+                        <p className="p-8 text-center text-sm nex-op-muted" role="status">Nessuna pratica trovata nel perimetro autorizzato.</p>
                     )}
 
                     {/* 25 paginated records: semantic table for desktop, accessible cards for narrow screens. */}
@@ -252,7 +252,7 @@ export default function Workplane() {
                         <>
                             <div className="hidden md:block min-w-0 overflow-x-auto">
                                 <table className="w-full text-sm text-left" aria-label="Pratiche Workplane">
-                                    <thead className="bg-slate-50 dark:bg-neutral-800 text-xs uppercase text-slate-500 dark:text-slate-300">
+                                    <thead className="nex-op-panel-subtle text-xs uppercase nex-op-secondary">
                                         <tr>
                                             <th scope="col" className="px-3 py-3">Pratica / progetto</th>
                                             <th scope="col" className="px-3 py-3">Priorità</th>
@@ -263,24 +263,24 @@ export default function Workplane() {
                                             <th scope="col" className="px-3 py-3">Azione</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-100 dark:divide-neutral-700">
+                                    <tbody className="divide-y nex-op-workplane-divider">
                                         {list.items.map((task) => (
-                                            <tr key={task.id} className="hover:bg-slate-50 dark:hover:bg-neutral-800">
+                                            <tr key={task.id} className="nex-op-hover">
                                                 <td className="px-3 py-3 max-w-[300px]">
-                                                    <div className="font-medium break-words text-slate-800 dark:text-slate-100">{task.title}</div>
-                                                    <div className="text-xs text-slate-500 break-words">{projectNames.get(task.projectId) ?? "Progetto non caricato"}</div>
+                                                    <div className="font-medium break-words nex-op-text">{task.title}</div>
+                                                    <div className="text-xs nex-op-muted break-words">{projectNames.get(task.projectId) ?? "Progetto non caricato"}</div>
                                                 </td>
                                                 <td className="px-3 py-3"><WorkplanePriorityBadge priority={task.priority} label={optionLabel(options?.priority, task.priority)} /></td>
                                                 <td className="px-3 py-3 max-w-[260px]">
                                                     {task.supplier
-                                                        ? <div className="break-words text-xs font-semibold text-slate-800 dark:text-slate-100">Fornitore: {task.supplier.supplierCode} · {task.supplier.supplierName}</div>
+                                                        ? <div className="break-words text-xs font-semibold nex-op-text">Fornitore: {task.supplier.supplierCode} · {task.supplier.supplierName}</div>
                                                         : task.customer
-                                                            ? <div className="break-words text-xs font-semibold text-slate-800 dark:text-slate-100">{formatOperationalText(task.customer?.customerCode)} · {formatOperationalText(task.customer.customerName)}</div>
-                                                            : <div className="text-xs text-amber-700 dark:text-amber-300">Anagrafica da definire</div>}
-                                                    <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 break-all">Spedizione: {formatOperationalText(task.shipmentNumber)}</div>
+                                                            ? <div className="break-words text-xs font-semibold nex-op-text">{formatOperationalText(task.customer?.customerCode)} · {formatOperationalText(task.customer.customerName)}</div>
+                                                            : <div className="text-xs nex-op-warning">Anagrafica da definire</div>}
+                                                    <div className="mt-1 text-xs nex-op-muted break-all">Spedizione: {formatOperationalText(task.shipmentNumber)}</div>
                                                 </td>
                                                 <td className="px-3 py-3"><WorkplaneProgressCell progress={task.progress} /></td>
-                                                <td className="px-3 py-3">{task.status === "OPEN" ? "Aperta" : "Chiusa"}<span className="block text-xs text-slate-500">{task.assignmentStatus === "PENDING" ? "Da assegnare" : "Assegnata"}</span></td>
+                                                <td className="px-3 py-3">{task.status === "OPEN" ? "Aperta" : "Chiusa"}<span className="block text-xs nex-op-muted">{task.assignmentStatus === "PENDING" ? "Da assegnare" : "Assegnata"}</span></td>
                                                 <td className="px-3 py-3">{task.commentCount} commenti · {task.attachmentCount} file</td>
                                                 <td className="px-3 py-3">
                                                     <FDButton asMotion={false} size="sm" variant="outline" icon={<FiEye />} onClick={() => { traceWorkplaneDialog('detail-open-request'); setDetailId(task.id); }}>
@@ -294,14 +294,14 @@ export default function Workplane() {
                             </div>
                             <div className="md:hidden grid grid-cols-1 gap-3">
                                 {list.items.map((task) => (
-                                    <article key={task.id} className="rounded-xl border border-slate-200 dark:border-neutral-700 p-3 space-y-2">
-                                        <h2 className="font-semibold break-words text-slate-900 dark:text-white">{task.title}</h2>
-                                        <p className="text-xs text-slate-500">{projectNames.get(task.projectId) ?? "Progetto non caricato"}</p>
-                                        <div className="flex flex-wrap items-center justify-between gap-2"><WorkplanePriorityBadge priority={task.priority} label={optionLabel(options?.priority, task.priority)} /><span className="text-xs font-medium text-slate-600 dark:text-slate-300">{task.status === "OPEN" ? "Aperta" : "Chiusa"}</span></div>
-                                        <div className="min-w-0 space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                                    <article key={task.id} className="rounded-xl border nex-op-border p-3 space-y-2">
+                                        <h2 className="font-semibold break-words nex-op-text">{task.title}</h2>
+                                        <p className="text-xs nex-op-muted">{projectNames.get(task.projectId) ?? "Progetto non caricato"}</p>
+                                        <div className="flex flex-wrap items-center justify-between gap-2"><WorkplanePriorityBadge priority={task.priority} label={optionLabel(options?.priority, task.priority)} /><span className="text-xs font-medium nex-op-secondary">{task.status === "OPEN" ? "Aperta" : "Chiusa"}</span></div>
+                                        <div className="min-w-0 space-y-1 text-xs nex-op-secondary">
                                             {task.supplier ? <p className="break-words">Fornitore: {task.supplier.supplierCode} · {task.supplier.supplierName}</p>
                                                 : task.customer ? <p className="break-words">Cliente: {formatOperationalText(task.customer?.customerCode)} · {formatOperationalText(task.customer.customerName)}</p>
-                                                : <p className="text-amber-700 dark:text-amber-300">Anagrafica da definire</p>}
+                                                : <p className="nex-op-warning">Anagrafica da definire</p>}
                                             <p className="break-all">Spedizione: {formatOperationalText(task.shipmentNumber)}</p>
                                         </div>
                                         <WorkplaneProgressCell progress={task.progress} />
@@ -311,19 +311,19 @@ export default function Workplane() {
                             </div>
                         </>
                     )}
-                    <nav aria-label="Paginazione Workplane" className="flex items-center justify-between gap-3 border-t border-slate-200 dark:border-neutral-700 pt-4">
+                    <nav aria-label="Paginazione Workplane" className="flex items-center justify-between gap-3 border-t nex-op-border pt-4">
                         <FDButton asMotion={false} variant="outline" size="sm" disabled={page <= 1 || loading}
                             onClick={() => setPage((current) => Math.max(1, current - 1))}>Precedente</FDButton>
-                        <span className="text-xs text-slate-500">{page} / {totalPages}</span>
+                        <span className="text-xs nex-op-muted">{page} / {totalPages}</span>
                         <FDButton asMotion={false} variant="outline" size="sm" disabled={page >= totalPages || loading}
                             onClick={() => setPage((current) => Math.min(WORKPLANE_MAX_PAGE, current + 1))}>Successiva</FDButton>
                     </nav>
                     {list.total > WORKPLANE_MAX_PAGE * WORKPLANE_PAGE_SIZE && (
-                        <p className="text-xs text-amber-700 dark:text-amber-300">Per consultare ulteriori risultati, restringi i filtri: il backend limita la paginazione a 100 pagine.</p>
+                        <p className="text-xs nex-op-warning">Per consultare ulteriori risultati, restringi i filtri: il backend limita la paginazione a 100 pagine.</p>
                     )}
                 </div>
                 {projectTotal > projects.length && (
-                    <div className="flex items-center justify-between gap-2 text-sm text-slate-500">
+                    <div className="flex items-center justify-between gap-2 text-sm nex-op-muted">
                         <span>Progetti caricati: {projects.length} di {projectTotal}</span>
                         <FDButton asMotion={false} size="sm" variant="outline" loading={projectLoading} onClick={() => void loadMoreProjects()}>
                             Carica altri progetti

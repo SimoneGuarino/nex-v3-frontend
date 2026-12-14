@@ -76,11 +76,11 @@ const CustomTooltip = ({
 }: any) => {
     if (active && payload && payload.length > 0) {
         return (
-            <div className="rounded-sm bg-white dark:bg-neutral-900 !p-2 shadow-md text-xs text-gray-800 dark:text-gray-100">
+            <div className="rounded-sm nex-op-panel-surface !p-2 shadow-md text-xs nex-op-text">
                 <div className="font-medium mb-1">{label}</div>
                 {payload.map((entry: any, i: number) => (
                     <div key={i} className="text-[11px]">
-                        <span style={{ color: (entry.color as string) ?? '#000' }}>
+                        <span style={{ color: (entry.color as string) ?? 'var(--nex-color-text-primary)' }}>
                             {entry.name}:
                         </span>{' '}
                         €{entry.value}
@@ -100,7 +100,7 @@ interface Props {
 }
 
 const QuarterStatsChart: React.FC<Props> = ({ dataOverview, tabKey, loadStatus }) => {
-    if(loadStatus.overview) return <div className="h-full lg:w-1/4 sm:w-full bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />;
+    if(loadStatus.overview) return <div className="h-full lg:w-1/4 sm:w-full nex-op-skeleton rounded animate-pulse" />;
     if (!dataOverview) return null;
     const data = prepareQuarterStats(dataOverview, tabKey);
 
@@ -109,23 +109,23 @@ const QuarterStatsChart: React.FC<Props> = ({ dataOverview, tabKey, loadStatus }
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="flex flex-col gap-4 lg:w-1/4 sm:w-full h-full rounded-2xl bg-white dark:bg-neutral-900 !p-4 md:!p-6 shadow-md overflow-hidden"
+            className="flex flex-col gap-4 lg:w-1/4 sm:w-full h-full rounded-2xl nex-op-panel-surface !p-4 md:!p-6 shadow-md overflow-hidden"
         >
-            <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100">
+            <h2 className="text-xl font-semibold nex-op-text">
                 Statistiche Trimestrali – {tabKey === 'vendita' ? 'Vendite' : 'Acquisti'}
             </h2>
 
             <ResponsiveContainer width="100%" height={240}>
                 <LineChart data={data}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
+                    <CartesianGrid stroke="var(--nex-color-border)" strokeDasharray="3 3" />
+                    <XAxis dataKey="name" tick={{ fill: "var(--nex-color-text-secondary)" }} />
+                    <YAxis tick={{ fill: "var(--nex-color-text-secondary)" }} />
                     <Tooltip content={<CustomTooltip />} />
                     <Legend />
                     <Line
                         type="monotone"
                         dataKey="Valore"
-                        stroke="#16a34a"
+                        stroke="var(--nex-color-success)"
                         strokeWidth={2}
                         dot={{ r: 4 }}
                         activeDot={{ r: 6 }}
@@ -134,7 +134,7 @@ const QuarterStatsChart: React.FC<Props> = ({ dataOverview, tabKey, loadStatus }
                     <Line
                         type="monotone"
                         dataKey="Target"
-                        stroke="#3b82f6"
+                        stroke="var(--nex-color-info)"
                         strokeWidth={2}
                         strokeDasharray="5 5"
                         animationDuration={600}
@@ -151,31 +151,31 @@ const QuarterStatsChart: React.FC<Props> = ({ dataOverview, tabKey, loadStatus }
                         key={q.name}
                         layout
                         whileHover={{ scale: 1.02 }}
-                        className="rounded-lg !p-4 bg-gray-50 dark:bg-neutral-800 transition-all"
+                        className="rounded-lg !p-4 nex-op-panel-subtle transition-all"
                     >
-                        <div className="text-sm font-medium text-gray-600 dark:text-gray-300 !mb-1">{q.name}</div>
-                        <div className="text-xs font-medium text-gray-700 dark:text-gray-100 !mb-2">
+                        <div className="text-sm font-medium nex-op-secondary !mb-1">{q.name}</div>
+                        <div className="text-xs font-medium nex-op-secondary !mb-2">
                             <span
                                 className={`inline-flex items-center !px-2 !py-0.5 rounded-full text-xs font-medium
-                                    ${q.StatoEsteso.includes('Superato') ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-800/20 dark:text-emerald-400' :
-                                        q.StatoEsteso.includes('Raggiunto') ? 'bg-green-100 text-green-800 dark:bg-green-800/20 dark:text-green-400' :
-                                            q.StatoEsteso.includes('Fallito') ? 'bg-red-100 text-red-800 dark:bg-red-800/20 dark:text-red-400' :
-                                                q.StatoEsteso.includes('In Corso') ? 'bg-blue-100 text-blue-800 dark:bg-blue-800/20 dark:text-blue-400' :
-                                                    q.StatoEsteso.includes('Non Iniziato') ? 'bg-gray-200 text-gray-700 dark:bg-gray-700/40 dark:text-gray-200' :
-                                                        'bg-gray-300 text-gray-700 dark:bg-gray-600 dark:text-gray-100'
+                                    ${q.StatoEsteso.includes('Superato') ? 'nex-op-commercial-exceeded' :
+                                        q.StatoEsteso.includes('Raggiunto') ? 'nex-op-panel-success-bg nex-op-panel-success-text' :
+                                            q.StatoEsteso.includes('Fallito') ? 'nex-op-panel-danger-bg nex-op-danger' :
+                                                q.StatoEsteso.includes('In Corso') ? 'nex-op-panel-info-bg nex-op-info' :
+                                                    q.StatoEsteso.includes('Non Iniziato') ? 'nex-op-panel-subtle nex-op-secondary' :
+                                                        'nex-op-commercial-neutral-strong nex-op-secondary'
                                     }`}
                             >
                                 {q.StatoEsteso}
                             </span>
                         </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400 !mb-2">Percentuale Raggiunto</div>
-                        <div className="w-full h-2 bg-gray-200 dark:bg-neutral-700 rounded-full overflow-hidden">
+                        <div className="text-xs nex-op-muted !mb-2">Percentuale Raggiunto</div>
+                        <div className="w-full h-2 nex-op-progress-track rounded-full overflow-hidden">
                             <div
-                                className="h-full bg-green-500 transition-all duration-500"
+                                className="h-full nex-op-progress-success transition-all duration-500"
                                 style={{ width: `${q.Percentuale}%` }}
                             />
                         </div>
-                        <div className="text-right text-xs font-semibold !mt-1 text-gray-700 dark:text-gray-100">
+                        <div className="text-right text-xs font-semibold !mt-1 nex-op-secondary">
                             {q.Percentuale}%
                         </div>
                     </motion.div>

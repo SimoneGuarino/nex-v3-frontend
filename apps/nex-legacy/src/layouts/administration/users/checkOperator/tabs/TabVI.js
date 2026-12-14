@@ -9,7 +9,6 @@ import Button from '@mui/material/Button';
 import MDTypography from "components/MDTypography";
 import Divider from '@mui/material/Divider';
 import QueryBuilderOutlinedIcon from '@mui/icons-material/QueryBuilderOutlined';
-import { MainTheme } from 'assets/settingsTheme';
 import { useNexTheme } from '@nex/theme-system';
 
 
@@ -17,7 +16,6 @@ import { useNexTheme } from '@nex/theme-system';
 export default function Virtualized({ data, value, setValue }) {
     const { preferences } = useNexTheme();
     const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
     const cache = useMemo(() => {
         return new CellMeasurerCache({
@@ -59,16 +57,16 @@ export default function Virtualized({ data, value, setValue }) {
                 {({ registerChild, measure }) => (
                     <Stack ref={registerChild} onChange={measure} onClick={() => setValue(index)}
                     className='transition-all-css-100'
-                    style={{ ...style, paddingTop: 2, border: 'none', margin: 0, padding: 0, borderBottom: `1px solid ${`${darkMode ? palette.grey[700] : palette.grey[500]}`}` }}
-                    sx={value == index ? { backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[300]}` }
-                            : { '&:hover': { backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[300]}` } }}>
+                    style={{ ...style, paddingTop: 2, border: 'none', margin: 0, padding: 0, borderBottom: `1px solid var(--nex-color-border)` }}
+                    sx={value == index ? { backgroundColor: "var(--nex-color-accent-soft)" }
+                            : { '&:hover': { backgroundColor: "var(--nex-color-hover)" } }}>
                         <Button direction='row' gap={1} pl={5} pr={5} sx={{ width: '100%' }}>
                             <Stack sx={{ width: 45 }}>
-                                <MDTypography component="h4" style={{ fontWeight: "400", textAlign: "center", color: "#ccc" }}>{dataRow.dayOfWeek.slice(0, 3)}</MDTypography>
+                                <MDTypography component="h4" style={{ fontWeight: "400", textAlign: "center", color: "var(--nex-color-text-secondary)" }}>{dataRow.dayOfWeek.slice(0, 3)}</MDTypography>
                                 <MDTypography component="h4" style={{ fontWeight: "600", textAlign: "center", textTransform: 'uppercase' }}>{dataRow.monthOfYear?.slice(0, 3)}</MDTypography>
                                 <MDTypography component="h2" style={{ fontWeight: "800", textAlign: "center", fontSize: "3em", fontFamily: 'system-ui, sans-serif' }}>{dataRow.numberDay}</MDTypography>
                             </Stack>
-                            <Divider orientation="vertical" variant="middle" flexItem style={{ background: '#ccc', height: 80, alignSelf: 'center' }} />
+                            <Divider orientation="vertical" variant="middle" flexItem style={{ background: "var(--nex-color-border)", height: 80, alignSelf: 'center' }} />
                             <Stack sx={{ alignItems: 'center', justifyContent: 'center' }}>
                                 <MDTypography component="h4" style={{ fontWeight: "400", textAlign: "center" }}>{dataRow.elements.length} Azioni</MDTypography>
                                 <Stack >

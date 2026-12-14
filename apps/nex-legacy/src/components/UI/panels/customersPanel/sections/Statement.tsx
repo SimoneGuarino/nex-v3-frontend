@@ -120,17 +120,17 @@ function renderStatementRows({
         return (
             <tr
                 key={`${keyPrefix}-${business}-${view}-${index}-${String(values.numeroRif ?? "")}-${String(values.anno ?? "")}`}
-                className="border-b border-neutral-100 dark:border-neutral-800/50 hover:bg-neutral-50 dark:hover:bg-neutral-900/40 transition"
+                className="border-b nex-op-border nex-op-hover transition"
             >
-                <td className="px-3 py-2 text-neutral-700 dark:text-neutral-300">{toDisplayText(values.descrizione)}</td>
-                <td className="px-3 py-2 text-neutral-700 dark:text-neutral-300">{toDisplayText(values.numeroRif)}</td>
-                <td className="px-3 py-2 text-neutral-700 dark:text-neutral-300">{toDisplayText(values.anno)}</td>
-                <td className="px-3 py-2 text-neutral-700 dark:text-neutral-300">{formatDateMaybe(values.dataDoc)}</td>
-                <td className="px-3 py-2 text-neutral-700 dark:text-neutral-300">{toDisplayText(values.numeroDoc)}</td>
-                <td className="px-3 py-2 text-right text-neutral-700 dark:text-neutral-300 font-medium">
+                <td className="px-3 py-2 nex-op-secondary">{toDisplayText(values.descrizione)}</td>
+                <td className="px-3 py-2 nex-op-secondary">{toDisplayText(values.numeroRif)}</td>
+                <td className="px-3 py-2 nex-op-secondary">{toDisplayText(values.anno)}</td>
+                <td className="px-3 py-2 nex-op-secondary">{formatDateMaybe(values.dataDoc)}</td>
+                <td className="px-3 py-2 nex-op-secondary">{toDisplayText(values.numeroDoc)}</td>
+                <td className="px-3 py-2 text-right nex-op-secondary font-medium">
                     {formatCurrencyIt(parseAmount(values.importo))}
                 </td>
-                <td className="px-3 py-2 text-neutral-700 dark:text-neutral-300">{formatDateMaybe(values.dataScadenza)}</td>
+                <td className="px-3 py-2 nex-op-secondary">{formatDateMaybe(values.dataScadenza)}</td>
             </tr>
         );
     });
@@ -204,7 +204,7 @@ const BusinessSwitch: React.FC<{
 
     return (
         <div
-            className="inline-flex items-center gap-2 rounded-full border border-neutral-200/70 dark:border-neutral-800/70 bg-neutral-50/80 dark:bg-neutral-900/50 px-2 py-1"
+            className="inline-flex items-center gap-2 rounded-full border nex-op-border nex-op-panel-subtle px-2 py-1"
             onClick={(event) => event.stopPropagation()}
         >
             <button
@@ -212,8 +212,8 @@ const BusinessSwitch: React.FC<{
                 className={cn(
                     "px-2 py-[3px] rounded-full text-[11px] font-medium transition",
                     !isIotActive
-                        ? "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-200"
-                        : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+                        ? "nex-op-shared-accent-bg nex-op-accent"
+                        : "nex-op-muted nex-op-hover-text"
                 )}
                 onClick={(event) => {
                     event.stopPropagation();
@@ -237,8 +237,8 @@ const BusinessSwitch: React.FC<{
                 className={cn(
                     "px-2 py-[3px] rounded-full text-[11px] font-medium transition",
                     isIotActive
-                        ? "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-200"
-                        : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+                        ? "nex-op-shared-accent-bg nex-op-accent"
+                        : "nex-op-muted nex-op-hover-text"
                 )}
                 onClick={(event) => {
                     event.stopPropagation();
@@ -259,7 +259,7 @@ const ViewSelect: React.FC<{
         <select
             value={activeView}
             onChange={(event) => onChange(event.target.value as CustomerStatementView)}
-            className="h-8 rounded-lg border border-neutral-200/70 dark:border-neutral-800/70 bg-white dark:bg-neutral-900 px-2 text-[12px] text-neutral-800 dark:text-neutral-200"
+            className="h-8 rounded-lg border nex-op-panel-border-strong nex-op-panel-surface px-2 text-[12px] nex-op-text"
         >
             <option value="statement">{statementViewLabelMap.statement}</option>
             <option value="deadlines">{statementViewLabelMap.deadlines}</option>
@@ -270,23 +270,23 @@ const ViewSelect: React.FC<{
 
 const StatementTableHead: React.FC = () => (
     <thead>
-        <tr className="border-b border-neutral-200 dark:border-neutral-800">
-            <th className="px-3 py-2 text-left text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-900/50">Descrizione</th>
-            <th className="px-3 py-2 text-left text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-900/50">Nr. Rif.</th>
-            <th className="px-3 py-2 text-left text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-900/50">Anno</th>
-            <th className="px-3 py-2 text-left text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-900/50">Data doc</th>
-            <th className="px-3 py-2 text-left text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-900/50">Nr. doc</th>
-            <th className="px-3 py-2 text-right text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-900/50">Importo</th>
-            <th className="px-3 py-2 text-left text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-900/50">Scadenza</th>
+        <tr className="border-b nex-op-border">
+            <th className="px-3 py-2 text-left text-[11px] font-semibold nex-op-secondary nex-op-panel-subtle">Descrizione</th>
+            <th className="px-3 py-2 text-left text-[11px] font-semibold nex-op-secondary nex-op-panel-subtle">Nr. Rif.</th>
+            <th className="px-3 py-2 text-left text-[11px] font-semibold nex-op-secondary nex-op-panel-subtle">Anno</th>
+            <th className="px-3 py-2 text-left text-[11px] font-semibold nex-op-secondary nex-op-panel-subtle">Data doc</th>
+            <th className="px-3 py-2 text-left text-[11px] font-semibold nex-op-secondary nex-op-panel-subtle">Nr. doc</th>
+            <th className="px-3 py-2 text-right text-[11px] font-semibold nex-op-secondary nex-op-panel-subtle">Importo</th>
+            <th className="px-3 py-2 text-left text-[11px] font-semibold nex-op-secondary nex-op-panel-subtle">Scadenza</th>
         </tr>
     </thead>
 );
 
 const StatementLoadingPlaceholder: React.FC = () => (
     <div className="space-y-2">
-        <div className="h-3 w-40 rounded bg-neutral-200/70 dark:bg-neutral-800/70 animate-pulse" />
-        <div className="h-2 w-full rounded bg-neutral-200/60 dark:bg-neutral-800/60 animate-pulse" />
-        <div className="h-2 w-5/6 rounded bg-neutral-200/60 dark:bg-neutral-800/60 animate-pulse" />
+        <div className="h-3 w-40 rounded nex-op-skeleton animate-pulse" />
+        <div className="h-2 w-full rounded nex-op-skeleton animate-pulse" />
+        <div className="h-2 w-5/6 rounded nex-op-skeleton animate-pulse" />
     </div>
 );
 
@@ -704,7 +704,7 @@ export const Statement: React.FC<{
                     <div className="p-4 space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                                <p className="text-[12px] font-semibold text-neutral-900 dark:text-neutral-100">
+                                <p className="text-[12px] font-semibold nex-op-text">
                                     Azienda attiva: {businessLabelMap[activeBusiness]}
                                 </p>
                                 <ViewSelect activeView={activeView} onChange={handleViewChange} />
@@ -732,7 +732,7 @@ export const Statement: React.FC<{
                             {summaryDatasetLoading && <StatementLoadingPlaceholder />}
 
                             {summaryDatasetEmptyState && (
-                                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                                <p className="text-[11px] nex-op-muted">
                                     {buildDatasetEmptyState(activeView, activeBusiness)}
                                 </p>
                             )}
@@ -754,7 +754,7 @@ export const Statement: React.FC<{
                                     </div>
 
                                     {summaryHiddenRows > 0 && (
-                                        <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                                        <p className="text-[11px] nex-op-muted">
                                             Sono presenti altri {formatNumberIt(summaryHiddenRows)} record in questa vista.
                                         </p>
                                     )}
@@ -800,19 +800,19 @@ export const Statement: React.FC<{
                     </div>
                 </div>
 
-                <div className="rounded-2xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/70 dark:bg-neutral-900/40 p-4">
+                <div className="rounded-2xl border nex-op-border nex-op-panel-surface p-4">
                     {overviewContent}
                 </div>
 
                 {selectedLoading && !selectedPayload.loaded && (
-                    <div className="rounded-2xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/70 dark:bg-neutral-900/40 p-4">
+                    <div className="rounded-2xl border nex-op-border nex-op-panel-surface p-4">
                         <StatementLoadingPlaceholder />
                     </div>
                 )}
 
                 {detailsEmptyState && (
-                    <div className="rounded-2xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/70 dark:bg-neutral-900/40 p-4">
-                        <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                    <div className="rounded-2xl border nex-op-border nex-op-panel-surface p-4">
+                        <p className="text-[11px] nex-op-muted">
                             {buildDatasetEmptyState(activeView, activeBusiness)}
                         </p>
                     </div>
@@ -820,7 +820,7 @@ export const Statement: React.FC<{
 
                 {!selectedLoading && !detailsEmptyState && selectedHasRows && (
                     <>
-                        <div className="rounded-2xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/70 dark:bg-neutral-900/40 overflow-hidden">
+                        <div className="rounded-2xl border nex-op-border nex-op-panel-surface overflow-hidden">
                             <div className="overflow-x-auto">
                                 <table className="w-full text-[12px]">
                                     <StatementTableHead />

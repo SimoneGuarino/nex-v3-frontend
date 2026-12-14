@@ -39,11 +39,11 @@ const MainInfoSection: React.FC<MainInfoSectionProps> = ({ product }) => {
         <section
             className="
                 flex flex-col gap-4
-                rounded-2xl border border-neutral-200/80
-                bg-white/95
+                rounded-2xl border nex-op-border
+                nex-op-panel-surface
                 shadow-sm
                 p-4 md:p-5
-                dark:border-neutral-700/80 dark:bg-neutral-900/80 dark:shadow-none
+ dark:shadow-none
             "
         >
             {/* HIGHLIGHTS */}
@@ -53,19 +53,19 @@ const MainInfoSection: React.FC<MainInfoSectionProps> = ({ product }) => {
                         <div
                             key={idx}
                             className="
-                                rounded-xl border border-neutral-200
-                                bg-neutral-50 px-3 py-2
+                                rounded-xl border nex-op-border
+                                nex-op-panel-subtle px-3 py-2
                                 text-xs
                                 transition
-                                hover:border-neutral-300 hover:bg-white
-                                dark:border-neutral-700 dark:bg-neutral-900
-                                dark:hover:border-neutral-500 dark:hover:bg-neutral-800
+                                nex-op-profile-border-hover nex-op-hover
+
+
                             "
                         >
-                            <div className="text-[10px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+                            <div className="text-[10px] uppercase tracking-[0.14em] nex-op-muted">
                                 {attr.name}
                             </div>
-                            <div className="mt-0.5 text-neutral-900 dark:text-neutral-50">
+                            <div className="mt-0.5 nex-op-text">
                                 {attr.value}
                             </div>
                         </div>
@@ -76,12 +76,12 @@ const MainInfoSection: React.FC<MainInfoSectionProps> = ({ product }) => {
             {/* DESCRIZIONE MARKETING */}
             {(bullets.length > 0 || longDesc) && (
                 <div className="flex flex-col gap-2">
-                    <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+                    <h3 className="text-sm font-semibold nex-op-text">
                         Scheda prodotto
                     </h3>
 
                     {bullets.length > 0 && (
-                        <ul className="list-disc space-y-1 pl-4 text-xs text-neutral-700 dark:text-neutral-300">
+                        <ul className="list-disc space-y-1 pl-4 text-xs nex-op-secondary">
                             {bullets.map((b, idx) => (
                                 <li key={idx}>{b}</li>
                             ))}
@@ -89,7 +89,7 @@ const MainInfoSection: React.FC<MainInfoSectionProps> = ({ product }) => {
                     )}
 
                     {longDesc && (
-                        <p className="text-xs leading-relaxed text-neutral-700 whitespace-pre-line dark:text-neutral-300">
+                        <p className="text-xs leading-relaxed nex-op-secondary whitespace-pre-line">
                             {longDesc}
                         </p>
                     )}
@@ -99,7 +99,7 @@ const MainInfoSection: React.FC<MainInfoSectionProps> = ({ product }) => {
                             href={product.marketing.pdfDatasheetUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300"
+                            className="mt-2 inline-flex items-center gap-1 text-xs font-medium nex-op-accent nex-op-hover-text"
                         >
                             <span>Apri datasheet PDF</span>
                             <span>↗</span>
@@ -112,12 +112,12 @@ const MainInfoSection: React.FC<MainInfoSectionProps> = ({ product }) => {
             {otherAttrs.length > 0 && (
                 <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+                        <h3 className="text-sm font-semibold nex-op-text">
                             Specifiche tecniche
                         </h3>
 
                         <div className="flex items-center gap-2">
-                            <span className="rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 text-[11px] text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+                            <span className="rounded-full border nex-op-border nex-op-panel-subtle px-2.5 py-0.5 text-[11px] nex-op-secondary">
                                 {otherAttrs.length} voci
                             </span>
 
@@ -127,14 +127,14 @@ const MainInfoSection: React.FC<MainInfoSectionProps> = ({ product }) => {
                                     onClick={() => setShowAllSpecs((v) => !v)}
                                     className="
                                         inline-flex items-center gap-1
-                                        rounded-full border border-neutral-200
-                                        bg-white px-2.5 py-1
-                                        text-[11px] font-medium text-neutral-700
+                                        rounded-full border nex-op-border
+                                        nex-op-panel-surface px-2.5 py-1
+                                        text-[11px] font-medium nex-op-secondary
                                         shadow-sm
-                                        hover:bg-neutral-50
+                                        nex-op-hover
                                         transition
-                                        dark:border-neutral-700 dark:bg-neutral-900
-                                        dark:text-neutral-200 dark:hover:bg-neutral-800
+
+
                                     "
                                 >
                                     <span>
@@ -170,25 +170,25 @@ const MainInfoSection: React.FC<MainInfoSectionProps> = ({ product }) => {
                                             key={`${attr.group}-${attr.name}-${idx}`}
                                             className="
                                                 flex flex-col
-                                                rounded-xl border border-neutral-100
-                                                bg-neutral-50/80
+                                                rounded-xl border nex-op-border
+                                                nex-op-panel-subtle
                                                 px-3 py-2
                                                 text-xs
                                                 transition
-                                                hover:border-neutral-200 hover:bg-white
-                                                dark:border-neutral-700 dark:bg-neutral-900/80
-                                                dark:hover:border-neutral-500 dark:hover:bg-neutral-800
+                                                nex-op-profile-border-hover nex-op-hover
+
+
                                             "
                                         >
                                             {attr.group && (
-                                                <span className="text-[10px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+                                                <span className="text-[10px] uppercase tracking-[0.14em] nex-op-muted">
                                                     {attr.group}
                                                 </span>
                                             )}
-                                            <span className="text-[11px] text-neutral-600 dark:text-neutral-300">
+                                            <span className="text-[11px] nex-op-secondary">
                                                 {attr.name}
                                             </span>
-                                            <span className="mt-0.5 text-neutral-900 dark:text-neutral-50">
+                                            <span className="mt-0.5 nex-op-text">
                                                 {attr.value}
                                             </span>
                                         </div>

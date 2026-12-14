@@ -46,7 +46,7 @@ onDownload, contribution_selected }) => {
 
 
     return (
-        <Backdrop open={BOIMPPanelVisibility} sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+        <Backdrop open={BOIMPPanelVisibility} sx={{ color: 'var(--nex-color-text-primary)', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
             <Card sx={{ width: '40%', borderRadius: 5, transition: 'all 200ms ease-in', p: 2, display: 'flex', flexDirection: 'column' }}>
                 <Stack direction='row' alignItems='center' mb={2}>
                     <Stack direction='row' alignItems='center' gap={1}>
@@ -64,7 +64,7 @@ onDownload, contribution_selected }) => {
                 </Stack>
 
                 <InfoBox />
-                <Divider sx={{ width: '100%', backgroundColor: '#ccc' }} />
+                <Divider sx={{ width: '100%', backgroundColor: 'var(--nex-color-border)' }} />
                 <Stack sx={{ height: '100%', p: 1 }}>
                     <MDTypography sx={{ fontSize: '0.8rem', mb: 1, }}>
                         Inserisci il codice Promo in modo tale che sia presente all'interno del BOIMP. (Max 4 Caratteri)</MDTypography>

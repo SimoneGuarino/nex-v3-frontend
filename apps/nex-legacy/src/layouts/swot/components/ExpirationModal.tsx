@@ -24,11 +24,11 @@ export default function ExpirationModal({
         <AnimatePresence>
             {isOpen && (
                 <motion.div
-                    className="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999]"
+                    className="fixed inset-0 nex-op-portfolio-backdrop flex items-center justify-center z-[9999]"
                     initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 >
                     <motion.div
-                        className="bg-white dark:bg-neutral-900 rounded-lg !p-6 w-11/12 max-w-xl text-gray-700 dark:text-gray-300"
+                        className="nex-op-panel-surface rounded-lg !p-6 w-11/12 max-w-xl nex-op-secondary"
                         initial={{ scale: 0.8 }} animate={{ scale: 1 }} exit={{ scale: 0.8 }}
                     >
                         <h3 className="text-lg font-semibold !mb-4">Dettagli Upload</h3>
@@ -54,7 +54,7 @@ export default function ExpirationModal({
                                     type="date"
                                     value={expirationDate}
                                     onChange={e => setExpirationDate(e.target.value)}
-                                    className="w-full border rounded !p-2 bg-white dark:bg-neutral-800 text-sm cursor-pointer"
+                                    className="w-full border rounded !p-2 nex-op-panel-surface text-sm cursor-pointer"
                                 />
                             </div>
 

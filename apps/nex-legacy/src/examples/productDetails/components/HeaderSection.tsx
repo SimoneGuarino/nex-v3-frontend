@@ -51,9 +51,9 @@ export const HeaderSection: React.FC<HeaderSectionProps> = ({ product }) => {
                             className="
                                 relative flex items-center justify-center
                                 h-40 w-40 md:h-48 md:w-48
-                                rounded-2xl border border-neutral-200
-                                bg-neutral-50
-                                dark:border-neutral-700 dark:bg-neutral-900
+                                rounded-2xl border nex-op-border
+                                nex-op-panel-subtle
+
                                 overflow-hidden
                                 group
                             "
@@ -69,13 +69,13 @@ export const HeaderSection: React.FC<HeaderSectionProps> = ({ product }) => {
                                     loading="lazy"
                                     className="
                                         h-full w-full object-contain
-                                        bg-white dark:bg-neutral-900
+                                        nex-op-panel-surface
                                         transition-transform duration-200
                                         group-hover:scale-[1.04]
                                     "
                                 />
                             ) : (
-                                <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-xs text-neutral-400 dark:text-neutral-500">
+                                <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-xs nex-op-muted">
                                     <FiImageIcon className="h-6 w-6" />
                                     <span>Nessuna immagine</span>
                                 </div>
@@ -91,8 +91,8 @@ export const HeaderSection: React.FC<HeaderSectionProps> = ({ product }) => {
                                     <span
                                         className="
                                             inline-flex items-center gap-1 rounded-full
-                                            bg-black/55 px-2 py-1
-                                            text-[10px] text-white
+                                            nex-op-shared-media-control px-2 py-1
+                                            text-[10px]
                                             opacity-0 group-hover:opacity-100
                                             transition-opacity
                                         "
@@ -124,11 +124,11 @@ export const HeaderSection: React.FC<HeaderSectionProps> = ({ product }) => {
                                         data-tooltip-content={`Marca: ${product.brand}`}
                                         className="
                                             inline-flex items-center rounded-full
-                                            border border-neutral-200 bg-neutral-50
+                                            border nex-op-border nex-op-panel-subtle
                                             px-3 py-1 text-[11px] font-medium uppercase
-                                            tracking-[0.12em] text-neutral-700
-                                            dark:border-neutral-700 dark:bg-neutral-900
-                                            dark:text-neutral-200
+                                            tracking-[0.12em] nex-op-secondary
+
+
                                         "
                                     >
                                         {product.brand}
@@ -136,15 +136,15 @@ export const HeaderSection: React.FC<HeaderSectionProps> = ({ product }) => {
                                 ))}
 
                             {product.categoryPath && product.categoryPath.length > 0 && (
-                                <div className="flex flex-wrap items-center gap-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                                <div className="flex flex-wrap items-center gap-1 text-[11px] nex-op-muted">
                                     {product.categoryPath.map((segment, idx) => (
                                         <React.Fragment key={`${segment}-${idx}`}>
                                             {idx > 0 && (
-                                                <span className="text-neutral-400 dark:text-neutral-600">
+                                                <span className="nex-op-muted">
                                                     ›
                                                 </span>
                                             )}
-                                            <span className="rounded-full bg-neutral-100 px-2 py-0.5 dark:bg-neutral-800 dark:text-neutral-200">
+                                            <span className="rounded-full nex-op-panel-subtle px-2 py-0.5 nex-op-text">
                                                 {segment}
                                             </span>
                                         </React.Fragment>
@@ -154,7 +154,7 @@ export const HeaderSection: React.FC<HeaderSectionProps> = ({ product }) => {
                         </div>
 
                         {/* Titolo marketing */}
-                        <h2 className="text-base md:text-lg font-semibold leading-snug text-neutral-900 dark:text-neutral-50">
+                        <h2 className="text-base md:text-lg font-semibold leading-snug nex-op-text">
                             {product.marketing?.shortDescription ||
                                 product.marketing?.longDescription?.split(".")[0] ||
                                 product.codiceProduttore ||
@@ -162,35 +162,35 @@ export const HeaderSection: React.FC<HeaderSectionProps> = ({ product }) => {
                         </h2>
 
                         {/* Codici / meta */}
-                        <div className="mt-1 flex flex-wrap gap-2 text-[11px] text-neutral-600 dark:text-neutral-400">
+                        <div className="mt-1 flex flex-wrap gap-2 text-[11px] nex-op-secondary">
                             {product.codice && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-neutral-50 px-2 py-1 font-mono dark:bg-neutral-900 dark:text-neutral-100">
-                                    <span className="text-neutral-400 dark:text-neutral-500">
+                                <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-subtle px-2 py-1 font-mono nex-op-text">
+                                    <span className="nex-op-muted">
                                         Cod. interno
                                     </span>
                                     <span>{product.codice}</span>
                                 </span>
                             )}
                             {product.codiceProduttore && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-neutral-50 px-2 py-1 font-mono dark:bg-neutral-900 dark:text-neutral-100">
-                                    <span className="text-neutral-400 dark:text-neutral-500">
+                                <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-subtle px-2 py-1 font-mono nex-op-text">
+                                    <span className="nex-op-muted">
                                         Produttore
                                     </span>
                                     <span>{product.codiceProduttore}</span>
                                 </span>
                             )}
                             {product.ean && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-neutral-50 px-2 py-1 font-mono dark:bg-neutral-900 dark:text-neutral-100">
-                                    <span className="text-neutral-400 dark:text-neutral-500">
+                                <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-subtle px-2 py-1 font-mono nex-op-text">
+                                    <span className="nex-op-muted">
                                         EAN
                                     </span>
                                     <span>{product.ean}</span>
                                 </span>
                             )}
                             {product.status && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-neutral-50 px-2 py-1 dark:bg-neutral-900 dark:text-neutral-100">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/80" />
-                                    <span className="text-[11px] font-medium text-neutral-700 dark:text-neutral-100">
+                                <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-subtle px-2 py-1 nex-op-text">
+                                    <span className="h-1.5 w-1.5 rounded-full nex-op-profile-success-dot" />
+                                    <span className="text-[11px] font-medium nex-op-secondary">
                                         {product.status}
                                     </span>
                                 </span>
@@ -209,11 +209,11 @@ export const HeaderSection: React.FC<HeaderSectionProps> = ({ product }) => {
                                 onClick={() => openPreview(url)}
                                 className="
                                     flex h-16 w-16 flex-shrink-0 items-center justify-center
-                                    rounded-xl border border-neutral-200 bg-neutral-50
+                                    rounded-xl border nex-op-border nex-op-panel-subtle
                                     overflow-hidden
-                                    hover:border-sky-300 hover:bg-sky-50
-                                    dark:border-neutral-700 dark:bg-neutral-900
-                                    dark:hover:border-sky-500 dark:hover:bg-sky-950/40
+                                    nex-op-profile-accent-border-hover nex-op-shared-accent-hover
+
+
                                     transition-colors
                                 "
                             >
@@ -221,7 +221,7 @@ export const HeaderSection: React.FC<HeaderSectionProps> = ({ product }) => {
                                     src={url}
                                     loading="lazy"
                                     alt={`preview-${idx}`}
-                                    className="h-full w-full object-contain bg-white dark:bg-neutral-900"
+                                    className="h-full w-full object-contain nex-op-panel-surface"
                                 />
                             </button>
                         ))}
@@ -233,14 +233,14 @@ export const HeaderSection: React.FC<HeaderSectionProps> = ({ product }) => {
             <AnimatePresence>
                 {previewUrl && (
                     <motion.div
-                        className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 backdrop-blur-sm"
+                        className="fixed inset-0 z-[70] flex items-center justify-center nex-op-portfolio-backdrop backdrop-blur-sm"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={() => setPreviewUrl(null)}
                     >
                         <motion.div
-                            className="relative max-h-[90vh] max-w-[90vw] rounded-2xl bg-neutral-950/90 p-3 shadow-2xl"
+                            className="relative max-h-[90vh] max-w-[90vw] rounded-2xl nex-op-profile-tooltip p-3 shadow-2xl"
                             initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.9, opacity: 0 }}
@@ -250,7 +250,7 @@ export const HeaderSection: React.FC<HeaderSectionProps> = ({ product }) => {
                             <button
                                 type="button"
                                 onClick={() => setPreviewUrl(null)}
-                                className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-neutral-100 hover:bg-black/80 text-sm"
+                                className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full nex-op-shared-media-control nex-op-hover text-sm"
                             >
                                 ✕
                             </button>

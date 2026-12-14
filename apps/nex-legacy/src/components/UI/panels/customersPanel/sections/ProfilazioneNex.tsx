@@ -247,7 +247,7 @@ function CompletionWeightsInfo() {
                 type="button"
                 variant="text"
                 size="small"
-                className="!p-0.5 text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300"
+                className="!p-0.5 nex-op-shared-profile-info-button"
                 icon={<FiInfo aria-hidden="true" className="h-3.5 w-3.5" />}
                 ariaLabel="Come viene calcolata la percentuale di completamento"
                 aria-haspopup="dialog"
@@ -264,7 +264,7 @@ function CompletionWeightsInfo() {
                     ref={popoverRef}
                     role="dialog"
                     aria-label="Dettaglio del completamento ponderato"
-                    className="fixed z-[11000] overflow-y-auto rounded-xl border border-neutral-200 bg-white p-3.5 text-left shadow-2xl dark:border-neutral-700 dark:bg-neutral-900"
+                    className="fixed z-[11000] overflow-y-auto rounded-xl border nex-op-border nex-op-panel-surface p-3.5 text-left shadow-2xl"
                     style={{
                         top: position.top,
                         left: position.left,
@@ -280,29 +280,29 @@ function CompletionWeightsInfo() {
                 >
                     <div className="flex items-start justify-between gap-2">
                         <div>
-                            <p className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+                            <p className="text-xs font-semibold nex-op-text">
                                 Calcolo del completamento ponderato
                             </p>
-                            <p className="mt-1 text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                            <p className="mt-1 text-[11px] leading-relaxed nex-op-muted">
                                 Ogni campo contribuisce in base alla sua importanza, non al semplice numero di risposte.
                             </p>
                         </div>
                         <button
                             type="button"
                             aria-label="Chiudi dettaglio completamento"
-                            className="rounded-md p-1 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+                            className="rounded-md p-1 nex-op-muted nex-op-hover nex-op-hover-text focus-visible:outline focus-visible:outline-2 nex-op-profile-outline"
                             onClick={() => { cancelClose(); setOpen(false); }}
                         >
                             <FiX className="h-4 w-4" aria-hidden="true" />
                         </button>
                     </div>
-                    <div className="mt-3 space-y-3 text-[11px] text-neutral-600 dark:text-neutral-300">
-                        <div className="rounded-lg border border-sky-100 bg-sky-50/70 p-2.5 dark:border-sky-900 dark:bg-sky-950/30">
+                    <div className="mt-3 space-y-3 text-[11px] nex-op-secondary">
+                        <div className="rounded-lg border nex-op-panel-info-border nex-op-panel-info-bg p-2.5">
                             <div className="flex items-baseline justify-between gap-2">
-                                <span className="font-semibold text-neutral-900 dark:text-neutral-100">14 campi principali</span>
-                                <span className="text-sm font-bold tabular-nums text-sky-700 dark:text-sky-300">96%</span>
+                                <span className="font-semibold nex-op-text">14 campi principali</span>
+                                <span className="text-sm font-bold tabular-nums nex-op-info">96%</span>
                             </div>
-                            <p className="mt-1 text-[10px] text-neutral-500 dark:text-neutral-400">
+                            <p className="mt-1 text-[10px] nex-op-muted">
                                 Ogni campo compilato vale circa 6,86 punti percentuali.
                             </p>
                             <ul className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1">
@@ -313,24 +313,24 @@ function CompletionWeightsInfo() {
                         </div>
                         <div>
                             <div className="flex items-baseline justify-between gap-2">
-                                <span className="font-semibold text-neutral-900 dark:text-neutral-100">4 campi accessori</span>
-                                <span className="text-xs font-bold tabular-nums text-sky-700 dark:text-sky-300">4%</span>
+                                <span className="font-semibold nex-op-text">4 campi accessori</span>
+                                <span className="text-xs font-bold tabular-nums nex-op-info">4%</span>
                             </div>
-                            <p className="mt-1 text-[10px] text-neutral-500 dark:text-neutral-400">1 punto percentuale per ciascun campo compilato.</p>
+                            <p className="mt-1 text-[10px] nex-op-muted">1 punto percentuale per ciascun campo compilato.</p>
                             <ul className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1">
                                 {COMPLETION_SECONDARY_FIELD_LABELS.map((label) => (
                                     <li key={label} className="min-w-0 leading-snug">• {label}</li>
                                 ))}
                             </ul>
                         </div>
-                        <div className="rounded-lg bg-neutral-100/80 p-2.5 dark:bg-neutral-800/70">
-                            <div className="flex justify-between gap-2 font-semibold text-neutral-900 dark:text-neutral-100">
+                        <div className="rounded-lg nex-op-panel-subtle p-2.5">
+                            <div className="flex justify-between gap-2 font-semibold nex-op-text">
                                 <span>Campi esclusi dal calcolo</span>
                                 <span className="tabular-nums">0%</span>
                             </div>
                             <p className="mt-1 leading-relaxed">Collegamenti cliente e Nota valutazione.</p>
                         </div>
-                        <p className="border-t border-neutral-200 pt-2 text-[10px] leading-relaxed text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
+                        <p className="border-t nex-op-border pt-2 text-[10px] leading-relaxed nex-op-muted">
                             Percentuale = arrotondamento di (campi principali compilati × 96/14) +
                             (campi accessori compilati × 1). Il conteggio dei campi compilati non è la percentuale ponderata.
                             I requisiti per chiudere la profilazione sono verificati separatamente.
@@ -347,16 +347,16 @@ function ProgressBar({ percentage }: { percentage: number | null | undefined }) 
     const normalized = normalizePercentage(percentage);
     return (
         <div className="w-full min-w-[120px]">
-            <div className="flex items-center justify-between gap-2 text-[10px] text-neutral-500 dark:text-neutral-400">
+            <div className="flex items-center justify-between gap-2 text-[10px] nex-op-muted">
                 <div className="flex items-center gap-1">
                     <span>Completamento ponderato</span>
                     <CompletionWeightsInfo />
                 </div>
-                <span className="font-semibold text-neutral-800 dark:text-neutral-200">{completionLabel(normalized)}</span>
+                <span className="font-semibold nex-op-text">{completionLabel(normalized)}</span>
             </div>
-            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+            <div className="mt-1.5 h-2 overflow-hidden rounded-full nex-op-progress-track">
                 <div
-                    className="h-full rounded-full bg-sky-500 transition-[width] duration-300"
+                    className="h-full rounded-full nex-op-progress-active transition-[width] duration-300"
                     style={{ width: `${normalized ?? 0}%` }}
                 />
             </div>
@@ -682,7 +682,7 @@ export const ProfilazioneNex: React.FC<{
                                     {profileStatusLabel(internalSummary?.status)}
                                 </SectionPill>
                                 <div className="flex items-center gap-1">
-                                    <span className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">
+                                    <span className="text-sm font-semibold nex-op-text">
                                         {completionLabel(internalSummary?.completion?.percentage)}
                                     </span>
                                     <CompletionWeightsInfo />
@@ -694,7 +694,7 @@ export const ProfilazioneNex: React.FC<{
                                 <SectionPill tone={(summary?.external?.applicable || (summary?.external?.version ?? 0) > 0) ? profileStatusTone(summary?.external?.status) : "neutral"}>
                                     {(summary?.external?.applicable || (summary?.external?.version ?? 0) > 0) ? profileStatusLabel(summary?.external?.status) : "Non assegnata"}
                                 </SectionPill>
-                                <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                                <span className="text-[11px] font-medium nex-op-muted">
                                     Gestita per visite
                                 </span>
                             </div>
@@ -709,15 +709,15 @@ export const ProfilazioneNex: React.FC<{
                                                 {interview?.status === "COMPLETED" && answeredCount < applicableQuestionCount
                                                     ? "Terminata" : interviewStatusLabel(interview?.status)}
                                             </SectionPill>
-                                            <span className="text-[11px] font-medium text-neutral-600 dark:text-neutral-300">
+                                            <span className="text-[11px] font-medium nex-op-secondary">
                                                 {applicableQuestionCount > 0
                                                     ? `${answeredCount}/${applicableQuestionCount} risposte · ${interviewPercentage}%`
                                                     : `${interviewPercentage}%`}
                                             </span>
                                         </div>
-                                        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+                                        <div className="mt-2 h-1.5 overflow-hidden rounded-full nex-op-progress-track">
                                             <div
-                                                className="h-full rounded-full bg-sky-500 transition-[width] duration-300"
+                                                className="h-full rounded-full nex-op-progress-active transition-[width] duration-300"
                                                 style={{ width: `${interviewPercentage}%` }}
                                             />
                                         </div>
@@ -794,11 +794,11 @@ export const ProfilazioneNex: React.FC<{
                 >
                     <div className="flex min-w-0 items-center gap-2">
                         <span className={`inline-flex h-2 w-2 shrink-0 rounded-full ${profileStatusDotClass(effectiveStatus)}`} />
-                        <h3 className="truncate text-[13px] font-semibold text-neutral-900 dark:text-neutral-50">
+                        <h3 className="truncate text-[13px] font-semibold nex-op-text">
                             Profilazione NEX · Interna
                         </h3>
                     </div>
-                    <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                    <p className="mt-1 text-[11px] nex-op-muted">
                         Dati commerciali del cliente. Il salvataggio usa versionamento ottimistico e storico revisioni.
                     </p>
                 </motion.div>
@@ -808,24 +808,24 @@ export const ProfilazioneNex: React.FC<{
                 <div
                     ref={stickyHeaderRef}
                     data-profile-sticky-header
-                    className="sticky top-0 z-30 isolate border-b border-neutral-200/70 bg-white/80 backdrop-blur-[26px] backdrop-saturate-[180%] dark:border-neutral-800/70 dark:bg-neutral-900/80"
+                    className="sticky top-0 z-30 isolate border-b nex-op-border nex-op-panel-translucent backdrop-blur-[26px] backdrop-saturate-[180%]"
                 >
                     <motion.div
                         aria-hidden="true"
                         style={{ opacity: solidLayerOpacity }}
-                        className="pointer-events-none absolute inset-0 bg-white/20 dark:bg-neutral-900/20"
+                        className="pointer-events-none absolute inset-0 nex-op-shared-profile-glass-surface"
                     />
                     <motion.div
                         aria-hidden="true"
                         style={{ opacity: glassHighlightOpacity }}
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/60 via-white/10 to-transparent shadow-[0_12px_28px_-18px_rgba(15,23,42,0.38)] dark:from-white/[0.08] dark:via-transparent"
+                        className="pointer-events-none absolute inset-0 nex-op-shared-profile-glass"
                     />
                     <div className="relative z-10 flex min-w-0 flex-col gap-2.5 px-4 py-2.5 sm:flex-row sm:items-center sm:gap-4">
                         <div className="min-w-0 flex-1">
                             <div className="grid min-w-0 grid-cols-1 items-center gap-x-3 gap-y-0.5 sm:grid-cols-[minmax(0,1fr)_auto]">
                                 <ProgressBar percentage={profile?.completion?.percentage} />
                                 <div
-                                    className="shrink-0 text-right text-[11px] text-neutral-500 dark:text-neutral-400"
+                                    className="shrink-0 text-right text-[11px] nex-op-muted"
                                     title="Il conteggio indica i campi compilati; la percentuale usa pesi differenti. Collegamenti cliente e nota valutazione non contano."
                                 >
                                     {profile?.completion
@@ -887,27 +887,27 @@ export const ProfilazioneNex: React.FC<{
             </MotionConfig>
 
             <div className="p-4 space-y-4">
-                <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 px-3 py-3 dark:border-neutral-800 dark:bg-neutral-900/40">
+                <div className="rounded-xl border nex-op-border nex-op-panel-subtle px-3 py-3">
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                         <div className="min-w-0">
-                            <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                            <p className="text-[10px] font-semibold uppercase tracking-wide nex-op-muted">
                                 Stato profilazione
                             </p>
                             <div className="mt-1.5 flex flex-wrap items-center gap-2">
                                 <SectionPill tone={profileStatusTone(effectiveStatus)}>
                                     {profileStatusLabel(effectiveStatus)}
                                 </SectionPill>
-                                <span className="text-[11px] text-neutral-600 dark:text-neutral-300">
+                                <span className="text-[11px] nex-op-secondary">
                                     {profileStatusDescription(effectiveStatus)}
                                 </span>
                             </div>
                             {effectiveStatus === "PROFILATO" && nextReviewLabel && (
-                                <p className="mt-2 text-[10px] text-neutral-500 dark:text-neutral-400">
-                                    Revisione prevista: <span className="font-semibold text-neutral-700 dark:text-neutral-200">{nextReviewLabel}</span>
+                                <p className="mt-2 text-[10px] nex-op-muted">
+                                    Revisione prevista: <span className="font-semibold nex-op-secondary">{nextReviewLabel}</span>
                                 </p>
                             )}
                             {(effectiveStatus === "IN_CORSO" || effectiveStatus === "DA_RIVEDERE") && missingClosureRequirements.length > 0 && (
-                                <p className="mt-2 text-[10px] text-amber-700 dark:text-amber-300">
+                                <p className="mt-2 text-[10px] nex-op-warning">
                                     Per chiudere mancano: {missingClosureRequirements.join(", ")}.
                                 </p>
                             )}
@@ -945,7 +945,7 @@ export const ProfilazioneNex: React.FC<{
                     </div>
 
                     {reviewing && (
-                        <div className="mt-3 border-t border-neutral-200 pt-3 dark:border-neutral-800">
+                        <div className="mt-3 border-t nex-op-border pt-3">
                             <FDTextArea
                                 label="Motivazione revisione"
                                 helperText="Indica perché i dati della profilazione non sono più attendibili o devono essere verificati."
@@ -987,28 +987,28 @@ export const ProfilazioneNex: React.FC<{
                 </div>
 
                 {editing && (effectiveStatus === "PROFILATO" || effectiveStatus === "DA_RIVEDERE") && (
-                    <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2.5 dark:border-amber-800 dark:bg-amber-950/25">
-                        <p className="text-[11px] text-amber-800 dark:text-amber-200">
+                    <div className="rounded-xl border nex-op-panel-warning-border nex-op-panel-warning-bg px-3 py-2.5">
+                        <p className="text-[11px] nex-op-warning">
                             Salvando modifiche la profilazione verrà riaperta in stato <strong>In corso</strong> e dovrà essere chiusa nuovamente al termine della verifica.
                         </p>
                     </div>
                 )}
 
                 {editing && !taxonomiesReady && (
-                    <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/25 px-3 py-2.5">
-                        <p className="text-[12px] font-semibold text-amber-900 dark:text-amber-200">Tassonomie in configurazione</p>
-                        <p className="mt-1 text-[11px] text-amber-800/80 dark:text-amber-200/80">
+                    <div className="rounded-xl border nex-op-panel-warning-border nex-op-panel-warning-bg px-3 py-2.5">
+                        <p className="text-[12px] font-semibold nex-op-warning">Tassonomie in configurazione</p>
+                        <p className="mt-1 text-[11px] nex-op-warning">
                             Alcune liste controllate non sono ancora configurate lato Registry. I campi già disponibili restano consultabili; il backend continua a validare ogni salvataggio.
                         </p>
                     </div>
                 )}
 
                 {conflict && (
-                    <div className="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30 px-3 py-3">
+                    <div className="rounded-xl border nex-op-panel-warning-border nex-op-panel-warning-bg px-3 py-3">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <p className="text-[12px] font-semibold text-amber-900 dark:text-amber-100">Versione più recente disponibile</p>
-                                <p className="mt-1 text-[11px] text-amber-800/80 dark:text-amber-200/80">
+                                <p className="text-[12px] font-semibold nex-op-warning">Versione più recente disponibile</p>
+                                <p className="mt-1 text-[11px] nex-op-warning">
                                     Nessuna modifica locale è stata sovrascritta. Versione attesa {conflict.expectedVersion ?? "—"}, corrente {conflict.currentVersion ?? "—"}.
                                 </p>
                             </div>
@@ -1028,7 +1028,7 @@ export const ProfilazioneNex: React.FC<{
                 )}
 
                 {!canEdit && (
-                    <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 px-3 py-2.5 text-[11px] text-neutral-600 dark:text-neutral-300">
+                    <div className="rounded-xl border nex-op-border nex-op-panel-subtle px-3 py-2.5 text-[11px] nex-op-secondary">
                         Profilazione in sola lettura per il tuo profilo autorizzativo.
                     </div>
                 )}
@@ -1057,13 +1057,13 @@ export const ProfilazioneNex: React.FC<{
                             onChange={(value) => updateDraft((prev) => ({ ...prev, identity: { ...prev.identity, macroSector: nullableString(value) } }))}
                         />
                         {storedMacroNotInOptions && as400MacroAvailable && (
-                            <p role="status" className="text-xs text-amber-700 dark:text-amber-300 md:col-span-2">
+                            <p role="status" className="text-xs nex-op-warning md:col-span-2">
                                 Macrosettore storico: rimane invariato finche' non scegli un codice AS400.
                                 Nessuna conversione automatica viene effettuata.
                             </p>
                         )}
                         {!as400MacroAvailable && (
-                            <p role="status" className="text-xs text-amber-700 dark:text-amber-300 md:col-span-2">
+                            <p role="status" className="text-xs nex-op-warning md:col-span-2">
                                 Dizionario macrosettori AS400 non disponibile: selezione temporaneamente disabilitata.
                             </p>
                         )}

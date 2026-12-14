@@ -136,24 +136,24 @@ function PanelCard(props: {
 }) {
     const toneClasses =
         props.tone === "danger"
-            ? "border-rose-200/80 bg-rose-50/70 dark:border-rose-900/60 dark:bg-rose-950/25"
-            : "border-neutral-200/80 bg-white/80 dark:border-neutral-800/80 dark:bg-neutral-950/65";
+            ? "nex-op-panel-danger-border nex-op-panel-danger-bg"
+            : "nex-op-border nex-op-panel-surface";
 
     return (
         <section className={`rounded-[28px] border p-4 shadow-sm ${toneClasses}`} data-tour={props["data-tour"]}>
             <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
                 <div className="min-w-0">
-                    <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                    <h3 className="text-sm font-semibold nex-op-text">
                         {props.title}
                     </h3>
                     {props.description && (
-                        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+                        <p className="mt-1 text-sm nex-op-muted">
                             {props.description}
                         </p>
                     )}
                 </div>
                 {props.badge && (
-                    <span className="inline-flex w-fit items-center rounded-full border border-neutral-200/80 bg-neutral-50 px-2.5 py-1 text-[11px] font-medium text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+                    <span className="inline-flex w-fit items-center rounded-full border nex-op-status-neutral px-2.5 py-1 text-[11px] font-medium">
                         {props.badge}
                     </span>
                 )}
@@ -170,7 +170,7 @@ function PanelCard(props: {
  */
 function RequiredBadge({ children }: { children: React.ReactNode }) {
     return (
-        <span className="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-medium text-sky-700 dark:border-sky-900/70 dark:bg-sky-950/40 dark:text-sky-200">
+        <span className="inline-flex items-center rounded-full border nex-op-status-info px-2.5 py-1 text-[11px] font-medium">
             {children}
         </span>
     );
@@ -482,10 +482,10 @@ export function CofaceClaimDialog({
             title={
                 <span className="flex w-full items-start justify-between gap-4">
                     <span className="min-w-0">
-                        <span className="block text-[1.05rem] font-semibold leading-tight text-neutral-900 dark:text-neutral-100">
+                        <span className="block text-[1.05rem] font-semibold leading-tight nex-op-text">
                             {dialogTitle}
                         </span>
-                        <span className="mt-1 block text-sm font-normal text-neutral-500 dark:text-neutral-400">
+                        <span className="mt-1 block text-sm font-normal nex-op-muted">
                             {dialogSubtitle}
                         </span>
                     </span>
@@ -505,7 +505,7 @@ export function CofaceClaimDialog({
                 </span>
             }
             titleIcon={
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-200">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl nex-op-status-info">
                     <FiFolderIcon size={20} />
                 </div>
             }
@@ -518,7 +518,7 @@ export function CofaceClaimDialog({
             disableBackdropClose
             customActions={
                 <div className="flex w-full flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                    <div className="text-xs text-neutral-500 dark:text-neutral-400">
+                    <div className="text-xs nex-op-muted">
                         {helperText}
                     </div>
                     <div className="flex items-center justify-end gap-2">
@@ -546,7 +546,7 @@ export function CofaceClaimDialog({
             <div className="flex flex-col gap-5">
                 <div className="overflow-x-auto">
                     <div
-                        className="flex min-w-max items-center gap-1 rounded-[22px] border border-neutral-200/80 bg-neutral-100/80 p-1.5 dark:border-neutral-800/80 dark:bg-neutral-900/60"
+                        className="flex min-w-max items-center gap-1 rounded-[22px] border nex-op-border nex-op-panel-subtle p-1.5"
                         role="tablist"
                         aria-label="Sezioni pratica COFACE"
                     >
@@ -578,9 +578,9 @@ export function CofaceClaimDialog({
                                     color={isActive ? "primary" : isInvalid ? "error" : "neutral"}
                                     variant={isActive ? "solid" : "textHover"}
                                     className={`shrink-0 border ${isActive
-                                        ? "border-sky-500/20 shadow-sm"
+                                        ? "nex-op-coface-tab-active shadow-sm"
                                         : isInvalid
-                                            ? "border-rose-200/80 dark:border-rose-900/70"
+                                            ? "nex-op-coface-tab-invalid"
                                             : "border-transparent"
                                         }`}
                                     role="tab"
@@ -604,7 +604,7 @@ export function CofaceClaimDialog({
                                         {tab.label}
                                         {isInvalid && (
                                             <span
-                                                className="inline-flex h-2.5 w-2.5 rounded-full bg-rose-500"
+                                                className="inline-flex h-2.5 w-2.5 rounded-full nex-op-status-bar-danger"
                                                 aria-hidden
                                             />
                                         )}
@@ -636,7 +636,7 @@ export function CofaceClaimDialog({
                     {activeTab === "practice" && (
                         <>
                             {isCustomerFixAllowed && (
-                                <div className="rounded-[24px] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+                                <div className="rounded-[24px] border nex-op-status-warning px-4 py-3 text-sm">
                                     Questa pratica importata non ha un <code>customer.code</code>.
                                     In questa modifica il cliente resta editabile per completare il
                                     collegamento corretto.
@@ -653,7 +653,7 @@ export function CofaceClaimDialog({
                                     <div className="grid grid-cols-1 gap-4">
                                         <div className="space-y-2">
                                             <div className="flex items-center gap-2">
-                                                <span className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                                                <span className="text-sm font-medium nex-op-text">
                                                     Cliente
                                                 </span>
                                                 <RequiredBadge>* Obbligatorio</RequiredBadge>
@@ -744,10 +744,10 @@ export function CofaceClaimDialog({
                                                 }
                                             />
                                             <div className="flex flex-col gap-1">
-                                                <span className="text-sm text-neutral-500 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-600 rounded-xl p-2">
+                                                <span className="text-sm nex-op-muted nex-op-border border rounded-xl p-2">
                                                     {draft.agentName}
                                                 </span>
-                                                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                                                <p className="text-xs nex-op-muted">
                                                     Il campo si compila automaticamente dalla selezione del codice agente.
                                                 </p>
                                             </div>
@@ -898,7 +898,7 @@ export function CofaceClaimDialog({
                                 </div>
 
                                 {submitAttempted && validationErrors.economicValues && (
-                                    <div className="rounded-[22px] border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/35 dark:text-rose-200">
+                                    <div className="rounded-[22px] border nex-op-status-danger px-3.5 py-2.5 text-sm">
                                         {validationErrors.economicValues}
                                     </div>
                                 )}
@@ -915,10 +915,10 @@ export function CofaceClaimDialog({
                             >
                                 <div className="space-y-2">
                                     <div className="flex items-center justify-between gap-3">
-                                        <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                                        <div className="text-sm font-medium nex-op-text">
                                             Appunti interni
                                         </div>
-                                        <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                                        <span className="text-xs nex-op-muted">
                                             Facoltativo
                                         </span>
                                     </div>
@@ -940,7 +940,7 @@ export function CofaceClaimDialog({
                                         autoResize={false}
                                         fullWidth
                                     />
-                                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                                    <p className="text-xs nex-op-muted">
                                         Mantieni il testo leggibile e orientato all'operativita.
                                     </p>
                                 </div>
@@ -953,7 +953,7 @@ export function CofaceClaimDialog({
                                 badge={mode === "edit" ? "Gestione allegati attiva" : "Disponibile dopo il salvataggio"}
                             >
                                 <div className="space-y-4">
-                                    <div className="rounded-[22px] border border-dashed border-neutral-300/90 bg-neutral-50/80 p-3 dark:border-neutral-700 dark:bg-neutral-900/50">
+                                    <div className="rounded-[22px] border border-dashed nex-op-panel-border-strong nex-op-panel-subtle p-3">
                                         {lockInteractions && (
                                             <div
                                                 aria-hidden="true"
@@ -991,23 +991,23 @@ export function CofaceClaimDialog({
                                     {mode === "edit" ? (
                                         activeFiles.length > 0 ? (
                                             <div className="space-y-2">
-                                                <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                                                <div className="text-sm font-medium nex-op-text">
                                                     File gia caricati
                                                 </div>
                                                 <div className="grid grid-cols-1 gap-2">
                                                     {activeFiles.map((file) => (
                                                         <div
                                                             key={file._id}
-                                                            className="flex items-center gap-3 rounded-[22px] border border-neutral-200/80 bg-white px-3 py-2.5 dark:border-neutral-800 dark:bg-neutral-950"
+                                                            className="flex items-center gap-3 rounded-[22px] border nex-op-border nex-op-panel-surface px-3 py-2.5"
                                                         >
                                                             <div className="min-w-0 flex-1">
-                                                                <div className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                                                                <div className="truncate text-sm font-medium nex-op-text">
                                                                     {safeString(
                                                                         file.originalName ||
                                                                         file.fileName
                                                                     ) || "Allegato"}
                                                                 </div>
-                                                                <div className="text-xs text-neutral-500 dark:text-neutral-400">
+                                                                <div className="text-xs nex-op-muted">
                                                                     {formatDateTime(file.createdAt)}
                                                                 </div>
                                                             </div>
@@ -1039,12 +1039,12 @@ export function CofaceClaimDialog({
                                                 </div>
                                             </div>
                                         ) : (
-                                            <div className="rounded-[22px] border border-neutral-200/80 bg-neutral-50/80 px-3.5 py-3 text-sm text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900/50 dark:text-neutral-400">
+                                            <div className="rounded-[22px] border nex-op-border nex-op-panel-subtle nex-op-muted px-3.5 py-3 text-sm">
                                                 Nessun allegato presente sulla pratica.
                                             </div>
                                         )
                                     ) : (
-                                        <div className="rounded-[22px] border border-neutral-200/80 bg-neutral-50/80 px-3.5 py-3 text-sm text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900/50 dark:text-neutral-400">
+                                        <div className="rounded-[22px] border nex-op-border nex-op-panel-subtle nex-op-muted px-3.5 py-3 text-sm">
                                             Gli allegati caricati verranno associati alla pratica al
                                             termine della creazione.
                                         </div>

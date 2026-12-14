@@ -24,7 +24,7 @@ import { ExportOrdersUnlockListAPI, type OrdersUnlockExportFormat } from '../../
 import { CustomersAPI } from 'layouts/ordini/sbloccoOrdini/requests/fetchData/customers';
 import { Tag } from 'components/Tag/Tag';
 import { useMaterialUIController } from 'context/index';
-import { MainTheme } from 'assets/settingsTheme';
+
 import { useGeneralDataContext } from 'context/GeneralDataContext';
 import MDTypography from 'components/MDTypography';
 import { FDButton } from '@nex/fd-ui';
@@ -136,7 +136,6 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
 
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
 
     // Abort il panding del fetch all server
@@ -232,7 +231,7 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
 
     const styleDataPicker = {
         width: 170,
-        "& .MuiOutlinedInput-root div button": { color: `${darkMode ? palette.grey[600] : ''}` }
+        "& .MuiOutlinedInput-root div button": { color: `var(--nex-color-text-muted)` }
     }
 
 
@@ -245,7 +244,7 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
                     onChange={setUserSelected_Commerciali} items={(globalData as any).agents || []} onLoadFilters={onLoadFilters} />
                 <GenSelect label='Clienti' value={userSelected_Clienti} propToTakeFromData={['ragioneSociale']}
                     onChange={setUserSelected_Clienti} items={arrayData.customersFromRequest} onLoadFilters={onLoadFilters} />
-                <Divider orientation='vertical' sx={{ backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}`, height: 40, }} />
+                <Divider orientation='vertical' sx={{ backgroundColor: `var(--nex-color-border-strong)`, height: 40, }} />
             </Stack>
 
             <Stack direction='row' gap={1} alignItems='center' data-tour="sblocco-amm-filters-date">
@@ -254,7 +253,7 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
                     <DatePicker
                         disabled={!dateRangeStatus}
                         sx={!dateRangeStatus ? {
-                            backgroundColor: `${darkMode ? palette.grey[700] : palette.grey[400]}`,
+                            backgroundColor: `var(--nex-color-disabled-bg)`,
                             width: 170, borderRadius: 2, opacity: 0.8
                         } : styleDataPicker}
                         defaultValue={new Date(dateState.da)}
@@ -263,7 +262,7 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
                     <MDTypography variant='body1'>-</MDTypography>
                     <DatePicker
                         sx={!dateRangeStatus ? {
-                            backgroundColor: `${darkMode ? palette.grey[700] : palette.grey[400]}`,
+                            backgroundColor: `var(--nex-color-disabled-bg)`,
                             width: 170, borderRadius: 2, opacity: 0.8
                         } : styleDataPicker}
                         disabled={!dateRangeStatus}
@@ -274,7 +273,7 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
             </Stack>
 
             <div className="ml-auto gap-4 flex items-center" data-tour="sblocco-amm-filters-search">
-                <Divider orientation='vertical' sx={{ backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}`, height: 40, }} />
+                <Divider orientation='vertical' sx={{ backgroundColor: `var(--nex-color-border-strong)`, height: 40, }} />
 
                 <Stack direction='row' gap={0.5} alignItems='center'
                     data-tooltip-id='general-confg-suppliers-tooltip' data-tooltip-content='Somma Totale degli ordini'>

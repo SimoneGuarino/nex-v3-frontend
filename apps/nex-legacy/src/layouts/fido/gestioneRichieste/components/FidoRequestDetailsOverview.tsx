@@ -76,12 +76,12 @@ const Convert = new ConvertClass();
 
 // Le classi mantengono il significato cromatico storico senza dipendere dal vecchio tema globale.
 const REQUEST_STATUS_CLASSES = [
-    "bg-neutral-200 text-neutral-600 dark:bg-neutral-700/60 dark:text-neutral-300",
-    "bg-amber-200 text-amber-800 dark:bg-amber-400/20 dark:text-amber-300",
-    "bg-lime-200 text-lime-800 dark:bg-lime-400/20 dark:text-lime-300",
-    "bg-red-200 text-red-800 dark:bg-red-400/20 dark:text-red-300",
+    "nex-op-panel-subtle nex-op-secondary",
+    "nex-op-panel-warning-bg nex-op-warning",
+    "nex-op-panel-success-bg nex-op-panel-success-text",
+    "nex-op-panel-danger-bg nex-op-danger",
 ];
-const DETAIL_ICON_CLASSES = "h-5 w-5 text-slate-400 dark:text-slate-500";
+const DETAIL_ICON_CLASSES = "h-5 w-5 nex-op-muted";
 // Le sole eccezioni linguistiche correggono la label senza cambiare le chiavi ricevute dal backend.
 const formatDetailLabel = (key: string) =>
     key === "SocietaCorrelate" ? "Società Correlate" : SplitCammelCase({ string: key });
@@ -211,14 +211,14 @@ export function FidoRequestDetailsOverview({
     // Gli array backend possono contenere testi oppure oggetti e vengono mostrati senza ipotesi sul loro schema.
     const renderArrayValue = (parentKey: string, values: unknown[]) => {
         if (values.length === 0)
-            return <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Non presente</p>;
+            return <p className="text-[11px] nex-op-muted">Non presente</p>;
         return (
             <FDBox variant="ghost" className="space-y-2">
                 {values.map((item, index) => (
                     <FDBox
                         key={`${parentKey}-${index}`}
                         variant="ghost"
-                        className="rounded-lg border border-neutral-200/70 p-2 dark:border-neutral-800/70"
+                        className="rounded-lg border nex-op-border p-2"
                     >
                         {isDetailRecord(item) ? (
                             <FDBox variant="ghost" className="space-y-2">
@@ -237,7 +237,7 @@ export function FidoRequestDetailsOverview({
     const renderRecordValue = (parentKey: string, value: unknown) => {
         const entries = toDetailEntries(value).filter(({ key }) => key !== "_id");
         if (entries.length === 0)
-            return <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Non presente</p>;
+            return <p className="text-[11px] nex-op-muted">Non presente</p>;
         return entries.map(({ key, value: nestedValue }) => {
             if (Array.isArray(nestedValue)) {
                 if (nestedValue.length === 0) {
@@ -247,7 +247,7 @@ export function FidoRequestDetailsOverview({
                 }
                 return (
                     <FDBox key={key} variant="ghost" className="space-y-2">
-                        <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                        <p className="text-[11px] nex-op-muted">
                             {SplitCammelCase({ string: key })}
                         </p>
                         {renderArrayValue(key, nestedValue)}
@@ -262,12 +262,12 @@ export function FidoRequestDetailsOverview({
                 }
                 return (
                     <FDBox key={key} variant="ghost" className="space-y-2">
-                        <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                        <p className="text-[11px] nex-op-muted">
                             {SplitCammelCase({ string: key })}
                         </p>
                         <FDBox
                             variant="ghost"
-                            className="border-l border-neutral-200 pl-3 dark:border-neutral-800"
+                            className="border-l nex-op-border pl-3"
                         >
                             {renderRecordValue(key, nestedValue)}
                         </FDBox>
@@ -292,7 +292,7 @@ export function FidoRequestDetailsOverview({
         return (
             <FDBox variant="ghost" className="space-y-2">
                 <FDBox variant="ghost" className="flex items-center justify-between gap-3">
-                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Fido richiesto</p>
+                    <p className="text-[11px] nex-op-muted">Fido richiesto</p>
                     {canEdit && (
                         <FDBox variant="ghost" className="flex items-center gap-1">
                             <FDIconButton
@@ -315,7 +315,7 @@ export function FidoRequestDetailsOverview({
                     )}
                 </FDBox>
                 {editMode !== key ? (
-                    <p className="text-lg font-semibold text-sky-700 dark:text-sky-300">
+                    <p className="text-lg font-semibold nex-op-info">
                         {formatDetailValue(key, value, { topLevel: true })}
                     </p>
                 ) : (
@@ -364,13 +364,13 @@ export function FidoRequestDetailsOverview({
                                         className="flex items-center justify-between gap-4"
                                     >
                                         <SectionPill tone="neutral">{SplitCammelCase({ string: key })}</SectionPill>
-                                        <span className="text-right text-[11px] font-semibold text-neutral-900 dark:text-neutral-100">
+                                        <span className="text-right text-[11px] font-semibold nex-op-text">
                                             {formatDetailValue(key, value, { indicator: true })}
                                         </span>
                                     </FDBox>
                                 ))
                             ) : (
-                                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                                <p className="text-[11px] nex-op-muted">
                                     Nessun indicatore disponibile
                                 </p>
                             )}
@@ -415,7 +415,7 @@ export function FidoRequestDetailsOverview({
                             </SectionBlock>
                         )}
                         {model.information.length === 0 && (
-                            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                            <p className="text-[11px] nex-op-muted">
                                 Nessuna informazione disponibile
                             </p>
                         )}
@@ -532,7 +532,7 @@ export function FidoRequestDetailsOverview({
 
     const renderActionFooter = () => (
         <div
-            className={`${scrollOverviewAnimStatus ? "shadow-none" : "shadow-[0_-2rem_2rem_rgba(0,0,0,0.14)]"} flex w-full gap-2 rounded-b-2xl border-t border-neutral-200/80 bg-white/90 p-4 transition-shadow dark:border-neutral-800/80 dark:bg-neutral-900/90`}
+            className={`${scrollOverviewAnimStatus ? "shadow-none" : "nex-op-finance-top-shadow"} flex w-full gap-2 rounded-b-2xl border-t nex-op-border nex-op-panel-translucent p-4 transition-shadow`}
         >
             {genActionButton()}
         </div>
@@ -546,7 +546,7 @@ export function FidoRequestDetailsOverview({
                     <motion.button
                         type="button"
                         aria-label="Chiudi dettagli della richiesta"
-                        className="fixed inset-0 z-40 cursor-default bg-black/35 dark:bg-black/55"
+                        className="fixed inset-0 z-40 cursor-default nex-op-portfolio-backdrop"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1, transition: { duration: 0.16 } }}
                         exit={{ opacity: 0, transition: { duration: 0.16 } }}
@@ -570,7 +570,7 @@ export function FidoRequestDetailsOverview({
                             }}
                             className="relative ml-auto h-full w-full max-w-xl pointer-events-auto lg:max-w-2xl"
                         >
-                            {!isActive && <div aria-hidden="true" className="absolute inset-0 z-50 bg-black/5" />}
+                            {!isActive && <div aria-hidden="true" className="absolute inset-0 z-50 nex-op-finance-scrim-light" />}
                             <SidePanelShell
                                 title="Dettagli della Richiesta"
                                 onClose={onClose}
@@ -659,7 +659,7 @@ export function FidoRequestDetailsOverview({
                                                             </FDBox>
                                                             <div
                                                                 aria-hidden="true"
-                                                                className="h-10 w-px bg-neutral-200 dark:bg-neutral-700"
+                                                                className="h-10 w-px nex-op-panel-subtle"
                                                             />
                                                             <FDBox variant="ghost" className="flex items-center gap-4">
                                                                 <FDBox variant="ghost" className="flex items-center gap-2">

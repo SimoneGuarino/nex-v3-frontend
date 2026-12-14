@@ -11,7 +11,7 @@ export function getInternalWarningPresentation(unmatchedType: unknown, warnings?
             label: "Trasporto non a carico Focelda",
             tooltip: "TCDCO = 02: il trasporto non è a carico di Focelda. L'ordine resta visibile, non viene riconciliato con il file corriere e il costo REAL rimane vuoto.",
             className:
-                "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-200",
+                "nex-op-status-info",
             icon: "external" as const,
         };
     }
@@ -20,7 +20,7 @@ export function getInternalWarningPresentation(unmatchedType: unknown, warnings?
             label: "Corriere non configurato",
             tooltip: "Il corriere AS400 non dispone ancora di un'integrazione con file corriere.",
             className:
-                "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-200",
+                "nex-op-status-warning",
             icon: "unconfigured" as const,
         };
     }
@@ -29,7 +29,7 @@ export function getInternalWarningPresentation(unmatchedType: unknown, warnings?
             label: "Nessun match nel file corriere",
             tooltip: "Il corriere è configurato, ma non è stata trovata una riga corriere compatibile.",
             className:
-                "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-200",
+                "nex-op-status-warning",
             icon: "missing" as const,
         };
     }
@@ -37,7 +37,7 @@ export function getInternalWarningPresentation(unmatchedType: unknown, warnings?
         label: "Classificazione non disponibile",
         tooltip: "Il backend non ha restituito una classificazione valida per questo ordine.",
         className:
-            "border-slate-200 bg-slate-50 text-slate-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300",
+            "nex-op-status-neutral",
         icon: "missing" as const,
     };
 }

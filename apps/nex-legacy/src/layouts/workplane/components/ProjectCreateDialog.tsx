@@ -49,13 +49,13 @@ export default function ProjectCreateDialog({ open, onClose, onCreated }: Props)
                     onChange={(event) => setName(event.target.value)} />
                 <FDTextArea label="Descrizione (facoltativa)" value={description} maxLength={4000} rows={3}
                     onChange={(event) => setDescription(event.target.value)} fullWidth />
-                <label className="flex min-h-11 items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm dark:border-neutral-700">
+                <label className="flex min-h-11 items-center gap-3 rounded-xl border nex-op-border p-3 text-sm">
                     <input type="checkbox" checked={supplierMode} disabled={busy} onChange={event => setSupplierMode(event.target.checked)}
-                        className="h-4 w-4 accent-sky-600" />
-                    <span><strong>Selezione fornitori</strong><span className="block text-xs text-slate-500 dark:text-slate-400">Se disattivata, le nuove pratiche selezionano i clienti.</span></span>
+                        className="h-4 w-4 nex-op-native-choice" />
+                    <span><strong>Selezione fornitori</strong><span className="block text-xs nex-op-muted">Se disattivata, le nuove pratiche selezionano i clienti.</span></span>
                 </label>
                 <ProjectAudienceEditor mode={audienceMode} userIds={audienceUserIds} disabled={busy} onChange={(mode, ids) => { setAudienceMode(mode); setAudienceUserIds(ids); }} />
-                {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+                {error && <p role="alert" className="text-sm nex-op-danger">{error}</p>}
             </div>
         </FDDialog>
     );

@@ -1,7 +1,6 @@
 import React from 'react';
 import { Autocomplete, Button, Card, Collapse, IconButton, Stack, TextField } from '@mui/material';
 
-import { MainTheme } from 'assets/settingsTheme';
 import { useMaterialUIController } from 'context/index';
 import MDTypography from 'components/MDTypography';
 import { icon_add, icon_delete, icon_info, icon_settings, icon_view } from 'config/icons';
@@ -31,11 +30,10 @@ interface AltroDetailsProps { dataOnInspect: any; quartersList: string[]; quarte
 export const AltroDetails: React.FC<AltroDetailsProps> = ({ dataOnInspect, quartersList, quartersDiff }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
 
     return <Stack p={2} minWidth={200} height='100%' gap={0.5}
-        sx={{ borderLeft: `1px solid ${darkMode ? palette.grey[800] : palette.grey[400]}`, pl: 2 }}>
+        sx={{ borderLeft: `1px solid var(--nex-color-border)`, pl: 2 }}>
         <Stack direction='row' alignItems='center' gap={1}>
             {icon_info({ width: 30, height: 30 })}
             <MDTypography variant='h4'>
@@ -64,7 +62,6 @@ interface ConfigurationsProps {
 export const Configurations: React.FC<ConfigurationsProps> = ({ dataOnInspect, marche, brandIndexOnInspect, setBrandIndexOnInspect, RemoveBrand }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = React.useContext<any>(UserContext);
     const abortController = React.useRef(null);
@@ -82,7 +79,7 @@ export const Configurations: React.FC<ConfigurationsProps> = ({ dataOnInspect, m
 
 
     return <Stack gap={1} p={2} direction='row' flexWrap='wrap' maxHeight={300} minHeight={50} height='100%' overflow='auto'
-        sx={{ borderTop: `1px solid ${darkMode ? palette.grey[800] : palette.grey[400]}` }}>
+        sx={{ borderTop: `1px solid var(--nex-color-border)` }}>
         {(marche && Array.isArray(marche) && marche.length > 0)
             ? marche.map((config: Brands, index: number) => {
                 const checkActive = Boolean(brandIndexOnInspect != null && marche[brandIndexOnInspect]?.nome == config.nome);
@@ -92,26 +89,14 @@ export const Configurations: React.FC<ConfigurationsProps> = ({ dataOnInspect, m
                     <Button variant='text' sx={{ 
                     borderBottomRightRadius: 0,
                     borderTopRightRadius: 0,
-                    width: 'fit-content', color: '#fff',                     
-                    backgroundColor: `${darkMode ?
-                            checkActive ?
-                                palette.primary.main
-                                : palette.grey[800]
-                            : checkActive ?
-                                palette.secondary.main
-                        : palette.grey[400]}`,
-                    '&:Hover': {
-                        color: '#fff',
-                        backgroundColor: `${darkMode ?
-                        checkActive ?
-                            '#6180b5'
-                            : palette.grey[800]
-                        : checkActive ?
-                            '#395991'
-                            : palette.grey[500]}`
+                    width: 'fit-content', color: checkActive ? "var(--nex-color-accent-contrast)" : "var(--nex-color-text-primary)",
+                    backgroundColor: checkActive ? "var(--nex-color-accent)" : "var(--nex-color-surface-subtle)",
+                    '&:hover': {
+                        color: checkActive ? "var(--nex-color-accent-contrast)" : "var(--nex-color-text-primary)",
+                        backgroundColor: checkActive ? "var(--nex-color-accent-hover)" : "var(--nex-color-hover)"
                     },
-                    "&:Focus":{color: '#fff !important'}, height: 'fit-content'}} 
-                    startIcon={checkActive ? icon_view({color: '#fff', alignSelf: 'center'}) : null} 
+                    "&:focus-visible": {outline: "2px solid var(--nex-color-focus-ring)"}, height: 'fit-content'}}
+                    startIcon={checkActive ? icon_view({color: "var(--nex-color-accent-contrast)", alignSelf: 'center'}) : null}
                     onClick={() => setBrandIndexOnInspect(index)}>
                         {config.nome}
                     </Button>
@@ -141,7 +126,6 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({ correlations, brandsInsereted, selectedLine, AddConfig }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const [brands, setBrands] = React.useState<any>([]);
 
@@ -166,24 +150,24 @@ export const Footer: React.FC<FooterProps> = ({ correlations, brandsInsereted, s
                     <TextField {...params} sx={{
                         '&.MuiFormControl-root div .MuiButtonBase-root ': {
                             fontSize: '1.1rem',
-                            color: `${darkMode ? palette.grey[500] : palette.black.main}`,
-                            backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[400]}`
+                            color: "var(--nex-color-text-primary)",
+                            backgroundColor: "var(--nex-color-surface-subtle)"
                         },
                         '&.MuiFormControl-root div .MuiInputBase-input': { fontSize: '0.8rem' },
                         '&.MuiFormControl-root div .MuiOutlinedInput-notchedOutline': { border: 'none' }
                     }}
                         placeholder="Marche" />
                 )}
-                sx={{ width: '100%', backgroundColor: `${darkMode ? palette.dark.light : palette.grey[200]}`, borderRadius: 5 }}
+                sx={{ width: '100%', backgroundColor: "var(--nex-color-surface-subtle)", borderRadius: 5 }}
             />
             <PopupInfo title='Inserimento' close={false} icon={icon_info()}
                 body="Inserisci una nuova Marca all'interno della configurazione per la linea selezionata." />
         </Stack>
 
-        <Stack sx={{ ml: 'auto', minWidth: 100, borderLeft: `1px solid ${darkMode ? palette.grey[800] : palette.grey[400]}` }}
+        <Stack sx={{ ml: 'auto', minWidth: 100, borderLeft: `1px solid var(--nex-color-border)` }}
             justifyContent='center' alignItems='center'>
             <IconButton onClick={AddConfigBridge}
-                sx={{ width: 'fit-content', backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[200]}` }}
+                sx={{ width: 'fit-content', backgroundColor: "var(--nex-color-surface-subtle)" }}
                 data-tooltip-id='general-confg-obiettivi-commerciali-tooltip'
                 data-tooltip-content='Aggiungi le marche attualmente selezionate.'>
                 {icon_add({ width: 30, height: 30 })}
@@ -212,7 +196,6 @@ QuartersDifference, setDataOnInspect, setBrandIndexOnInspect, SaveData, RemoveFu
     //TODO: RICORDATI DI AGGIUNGE LA FUNZIONE CHE ELIMINA I BRAND INSERITI DALL'ARRAY DELLA LISTA PER L'AUTOCOMPLETE.
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const quartersList = ['q1', 'q2', 'q3', 'q4'];
 
@@ -292,7 +275,7 @@ QuartersDifference, setDataOnInspect, setBrandIndexOnInspect, SaveData, RemoveFu
 
 
     return <Card sx={{ height: '100%' }}>
-        <Stack direction='row' sx={{ borderBottom: `1px solid ${darkMode ? palette.grey[800] : palette.grey[400]}` }} height='100%'>
+        <Stack direction='row' sx={{ borderBottom: `1px solid var(--nex-color-border)` }} height='100%'>
             <Stack width='100%'>
                 <Stack direction='row' alignItems='center' gap={2} p={2}>
                     <IconButton sx={{

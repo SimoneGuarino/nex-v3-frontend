@@ -806,7 +806,7 @@ export function TableOptionsMenu({
                                                             <FDButton
                                                                 radius="md"
                                                                 variant="solid"
-                                                                color="purple"
+                                                                color="primary"
                                                                 size="small"
                                                                 disabled={!canOpenPreview || associating}
                                                                 onClick={handlePreviewClick}

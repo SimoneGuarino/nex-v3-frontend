@@ -26,7 +26,7 @@ const VARIANT_STYLES = {
     button: "flex h-full w-full items-center justify-center cursor-zoom-in",
     image: "block h-auto w-auto max-h-full max-w-full object-contain",
     placeholder:
-      "flex h-full w-full items-center justify-center rounded-md text-neutral-400 dark:text-neutral-500 bg-neutral-50 dark:bg-neutral-800/50",
+      "flex h-full w-full items-center justify-center rounded-md nex-op-muted nex-op-panel-subtle",
     placeholderIconSize: 24,
   },
   thumb: {
@@ -34,7 +34,7 @@ const VARIANT_STYLES = {
     button: "flex h-14 w-14 items-center justify-center overflow-hidden rounded-md cursor-zoom-in",
     image: "block max-h-full max-w-full object-contain",
     placeholder:
-      "flex h-14 w-14 items-center justify-center rounded-md bg-neutral-50 text-neutral-400 dark:bg-neutral-800/50 dark:text-neutral-500",
+      "flex h-14 w-14 items-center justify-center rounded-md nex-op-panel-subtle nex-op-muted",
     placeholderIconSize: 22,
   },
 } as const;
@@ -128,7 +128,7 @@ const ProductImage: React.FC<Props> = ({ product, variant = "card" }) => {
                   {product.productCode} - {product.denominazioneUscita}
                 </span>
                 {product.descrizioneArticolo && (
-                  <span className="text-sm font-normal text-neutral-600 dark:text-neutral-400">
+                  <span className="text-sm font-normal nex-op-secondary">
                     {product.descrizioneArticolo}
                   </span>
                 )}

@@ -61,19 +61,19 @@ PromoFilter, ChangeStatusContributionP, contribution_selected, contribution_comp
             <FormGroup>
                 <FormControlLabel control={<Switch checked={selecteAllFilter} onChange={(e) => ChangeAllCheckedState(e.target.checked)}/>} label="Seleziona Tutti" />
             </FormGroup>
-            <Divider orientation='vertical' sx={{ backgroundColor: '#ccc', height: 25 }} />
+            <Divider orientation='vertical' sx={{ backgroundColor: 'var(--nex-color-border)', height: 25 }} />
 
             <Stack direction='row' gap={0.5}>
-                    <IconButton sx={{ backgroundColor: `${sortFiltersIndex == 1 ? "#0080001c"
-                        : sortFiltersIndex == 2 && "#ff00001c"
+                    <IconButton sx={{ backgroundColor: `${sortFiltersIndex == 1 ? "var(--nex-color-success-soft)"
+                        : sortFiltersIndex == 2 && "var(--nex-color-danger-soft)"
                     }`, width: 43}} onClick={() => SwapSortData()}
                         data-tooltip-id="general-compare-tooltip"
                         data-tooltip-content={`Solo elementi Margine ${sortFilterList[sortFiltersIndex]}`}>
                         {ChooseSortIcon(sortFiltersIndex)}
                     </IconButton>
 
-                    <IconButton sx={{ backgroundColor: `${promoFilterIndex == 1 ? "#0080001c"
-                        : promoFilterIndex == 2 && "#ff00001c"
+                    <IconButton sx={{ backgroundColor: `${promoFilterIndex == 1 ? "var(--nex-color-success-soft)"
+                        : promoFilterIndex == 2 && "var(--nex-color-danger-soft)"
                     }`, borderRadius: 4}} onClick={() => PromoFilter()}
                         data-tooltip-id="general-compare-tooltip"
                         data-tooltip-content={`Solo prodotti ${promoIndexToText[promoFilterIndex]}`}>
@@ -82,10 +82,10 @@ PromoFilter, ChangeStatusContributionP, contribution_selected, contribution_comp
                     </IconButton>
             </Stack>
 
-            <Divider orientation='vertical' sx={{ backgroundColor: '#ccc', height: 25 }} />
+            <Divider orientation='vertical' sx={{ backgroundColor: 'var(--nex-color-border)', height: 25 }} />
             <TagWarehouses ChangeStatusTagP={ChangeStatusTagP} warehouses_selected={warehouses_selected}/>
 
-            <Divider orientation='vertical' sx={{ backgroundColor: '#ccc', height: 25 }} />
+            <Divider orientation='vertical' sx={{ backgroundColor: 'var(--nex-color-border)', height: 25 }} />
             {(contributionsList && contributionsList.length > 0) ? <ContributionOnBar ChangeStatusPanel={ChangeStatusContributionP} contribution_selected={contribution_selected} 
             contribution_company_selected={contribution_company_selected} /> :
             <Tag text="L'utente non ha contribuzioni"

@@ -146,7 +146,7 @@ function OrdiniFB() {
         { key: 'Magazzino', label: 'Magazzino', sort: true, sortType: 'String', type: 'default', sx: { textAlign: 'left', width: '100%' }, width: 200 },
 
         /*{ key: [], fieldToTake:[
-            {key: 'SendEmail', type: 'icons', title:'Sollecita tramite E-mail', ariaLabel:'send email', icon: <EmailIcon/>, funcAction: sendEmailFunc, onHoverColor: '#5a38f06b', sx:{alignSelf: 'center'}, condToShow:["e['Cod.Art'] === elm['Cod.Art']", "e.Prezzo === elm.Prezzo"]},
+            {key: 'SendEmail', type: 'icons', title:'Sollecita tramite E-mail', ariaLabel:'send email', icon: <EmailIcon/>, funcAction: sendEmailFunc, onHoverColor: 'var(--nex-color-accent-soft)', sx:{alignSelf: 'center'}, condToShow:["e['Cod.Art'] === elm['Cod.Art']", "e.Prezzo === elm.Prezzo"]},
         ], label: 'Email', type:'info', sx: {width:'100%', justifyContent: 'center'}},*/
     ]);
 
@@ -278,7 +278,7 @@ function OrdiniFB() {
                     </div>
                     {/* Tabella */}
                     {!err &&
-                        <div className='h-full shadow rounded bg-white'>
+                        <div className='h-full shadow rounded nex-op-panel-surface'>
                             <TableVirtualized
                                 data={dataContext.dati || []}
                                 whereToFindData="dati"

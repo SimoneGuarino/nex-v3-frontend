@@ -110,7 +110,7 @@ export const OCFBMappingTable: React.FC<Props> = ({ rows, value, onChange, disab
                     <div className="col-span-3">FB</div>
                 </div>
 
-                <div className="divide-y divide-neutral-200/70 dark:divide-neutral-800">
+                <div className="divide-y nex-op-workplane-divider">
                     {rows.map((r) => {
                         const l = valueMap.get(r.quotation_product_docId);
                         const isMissing = !(l?.oc || l?.fb);
@@ -133,7 +133,7 @@ export const OCFBMappingTable: React.FC<Props> = ({ rows, value, onChange, disab
             </div>
 
             {/* Mobile cards */}
-            <div className="md:hidden divide-y divide-neutral-200/70 dark:divide-neutral-800">
+            <div className="md:hidden divide-y nex-op-workplane-divider">
                 {rows.map((r) => {
                     const l = valueMap.get(r.quotation_product_docId);
                     const isMissing = !(l?.oc || l?.fb);

@@ -354,7 +354,7 @@ export function ManualMonetaryCompletionForm({
                         Annulla
                     </FDButton>
                     {/* Conferma è protetto dallo stato submitting. */}
-                    <FDButton color="purple" radius="md" fullWidth loading={submitting} disabled={submitting} onClick={handleSubmit}>
+                    <FDButton color="primary" radius="md" fullWidth loading={submitting} disabled={submitting} onClick={handleSubmit}>
                         {submitting ? "Salvataggio..." : isEditing ? "Salva modifiche" : "Conferma compilazione"}
                     </FDButton>
                 </div>

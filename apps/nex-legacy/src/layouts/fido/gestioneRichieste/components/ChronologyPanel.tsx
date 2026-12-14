@@ -1,5 +1,5 @@
 import { Backdrop, Card, Divider, IconButton, Stack } from "@mui/material";
-import { MainTheme } from "assets/settingsTheme";
+
 import MDTypography from "components/MDTypography";
 import { Tag } from "components/Tag/Tag";
 import { icon_ArrowRight, icon_close, icon_info } from "config/icons";
@@ -25,7 +25,6 @@ const ChronologyRecord: React.FC<ChronologyRecordProps> = ({
 }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
     const listOfRequestStatus = useFidoRequestStatusList();
 
     const statusIsChanged = status_prev !== undefined && status !== status_prev;
@@ -33,7 +32,7 @@ const ChronologyRecord: React.FC<ChronologyRecordProps> = ({
     return (
         <Card
             key={index}
-            sx={{ backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[200]}` }}
+            sx={{ backgroundColor: `var(--nex-color-surface-subtle)` }}
         >
             <Stack p={2}>
                 {statusIsChanged ? (
@@ -64,7 +63,7 @@ const ChronologyRecord: React.FC<ChronologyRecordProps> = ({
                 {details.fido && (
                     <>
                         <Divider
-                            sx={{ backgroundColor: `${darkMode ? palette.grey[300] : palette.grey[800]}` }}
+                            sx={{ backgroundColor: `var(--nex-color-border)` }}
                         />
                         <MDTypography fontWeight="light" fontSize="0.8rem" sx={{ mb: 1 }}>
                             Fido richiesto variato
@@ -73,18 +72,18 @@ const ChronologyRecord: React.FC<ChronologyRecordProps> = ({
                             <Tag
                                 text={NumberToEuro({ convert: details.fido?.valore })}
                                 fontSize={"1rem"}
-                                color={`${darkMode ? palette.grey[600] : palette.grey[200]}`}
+                                color={`var(--nex-color-surface-subtle)`}
                             />
                             {icon_ArrowRight({ m: "0px 20px" })}
                             <Tag
                                 text={NumberToEuro({ convert: details.fido?.variazione })}
                                 fontSize={"1rem"}
-                                color={`${darkMode ? palette.grey[600] : palette.grey[200]}`}
+                                color={`var(--nex-color-surface-subtle)`}
                             />
                         </Stack>
                     </>
                 )}
-                <Divider sx={{ backgroundColor: `${darkMode ? palette.grey[300] : palette.grey[800]}` }} />
+                <Divider sx={{ backgroundColor: `var(--nex-color-border)` }} />
                 <Stack mt={2} gap={2}>
                     <Stack>
                         <MDTypography variant="body2" fontWeight="light" fontSize="0.8rem">
@@ -129,10 +128,9 @@ export const ChronologyPanel: React.FC<ChronoPanelProps> = ({
     isActive = true,
 }) => {
     const disabled = !isActive;
-    const palette = MainTheme().palette;
 
     return (
-        <Backdrop open={status} sx={{ color: "#fff", zIndex: (theme: any) => theme.zIndex.drawer + 1 }}>
+        <Backdrop open={status} sx={{ color: "var(--nex-color-text-primary)", zIndex: (theme: any) => theme.zIndex.drawer + 1 }}>
             {status && (
                 <Card
                     sx={{
@@ -176,7 +174,7 @@ export const ChronologyPanel: React.FC<ChronoPanelProps> = ({
                         La richiesta è stata creata: {ConvertToItalianDate(creationDate, { time: true })}
                     </MDTypography>
 
-                    <Divider sx={{ width: "100%", backgroundColor: "#ccc" }} />
+                    <Divider sx={{ width: "100%", backgroundColor: "var(--nex-color-border)" }} />
                     <Stack gap={2} sx={{ height: "100%", p: 1, overflow: "auto", maxHeight: 800 }}>
                         {dataList ? (
                             dataList.length > 0 ? (

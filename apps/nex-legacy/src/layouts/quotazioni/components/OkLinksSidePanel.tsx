@@ -94,12 +94,12 @@ const Badge: React.FC<{
 }> = ({ label, icon, tone = "neutral" }) => {
     const toneClass =
         tone === "success"
-            ? "bg-emerald-500/10 dark:text-emerald-300 text-emerald-600 border-emerald-400/20"
+            ? "nex-op-status-success"
             : tone === "info"
-                ? "bg-sky-500/10 dark:text-sky-300 text-sky-600 border-sky-400/20"
+                ? "nex-op-status-info"
                 : tone === "warning"
-                    ? "bg-amber-500/10 text-amber-300 border-amber-400/20"
-                    : "dark:bg-white/5 bg-black/5 text-neutral-300 border-white/10";
+                    ? "nex-op-status-warning"
+                    : "nex-op-status-neutral";
 
     return (
         <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-medium ${toneClass}`}>
@@ -117,11 +117,11 @@ const EmptyState = () => (
         border
         className="min-h-[320px] flex flex-col items-center justify-center text-center px-6"
     >
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-black/5 border-black/10 dark:bg-white/5 border dark:border-white/10">
-            <FaLinkIcon className="text-2xl dark:text-neutral-300 text-neutral-500" />
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl nex-op-panel-subtle nex-op-border border">
+            <FaLinkIcon className="text-2xl nex-op-secondary" />
         </div>
-        <h3 className="text-lg font-semibold text-neutral-100">Nessun OC / FB disponibile</h3>
-        <p className="mt-2 max-w-sm text-sm text-neutral-400">
+        <h3 className="text-lg font-semibold nex-op-text">Nessun OC / FB disponibile</h3>
+        <p className="mt-2 max-w-sm text-sm nex-op-secondary">
             Quando la quotazione viene chiusa con esito positivo, qui compariranno i collegamenti finali ai documenti OC e FB dei prodotti.
         </p>
     </FDBox>
@@ -206,12 +206,12 @@ export const OkLinksSidePanel: React.FC<OkLinksSidePanelProps> = ({
                                 data-tour="quotazioni-ok-links-panel"
                                 title={
                                     <div className="flex items-center gap-3">
-                                        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-500/10 border border-sky-400/20">
-                                            <FaLinkIcon className="text-sky-300 text-sm" />
+                                        <div className="flex h-10 w-10 items-center justify-center rounded-2xl nex-op-status-info border">
+                                            <FaLinkIcon className="nex-op-info text-sm" />
                                         </div>
                                         <div>
                                             <div className="text-base font-semibold">Ordini collegati</div>
-                                            <div className="text-xs text-neutral-400">
+                                            <div className="text-xs nex-op-secondary">
                                                 OC / FB generati dai prodotti chiusi con esito positivo
                                             </div>
                                         </div>
@@ -230,8 +230,8 @@ export const OkLinksSidePanel: React.FC<OkLinksSidePanelProps> = ({
                                     />
                                 }
                                 footer={
-                                    <div className="border-t border-black/10 dark:border-white/10 dark:border-neutral-800/80 px-5 py-4 flex items-center justify-between gap-3">
-                                        <div className="text-xs text-neutral-400">
+                                    <div className="border-t nex-op-border px-5 py-4 flex items-center justify-between gap-3">
+                                        <div className="text-xs nex-op-secondary">
                                             {summary.total} elementi collegati
                                         </div>
                                     </div>
@@ -244,24 +244,24 @@ export const OkLinksSidePanel: React.FC<OkLinksSidePanelProps> = ({
                                     border
                                     className="grid grid-cols-2 xl:grid-cols-4 gap-3 p-3 mb-4"
                                 >
-                                    <FDBox variant="soft" color="neutral" radius="xl" border={true} className="p-3 border-neutral-200 dark:border-white/5">
-                                        <div className="text-[11px] uppercase tracking-wide text-neutral-400">Totale</div>
-                                        <div className="mt-1 text-2xl font-semibold dark:text-neutral-100">{summary.total}</div>
+                                    <FDBox variant="soft" color="neutral" radius="xl" border={true} className="p-3 nex-op-quote-links-metric">
+                                        <div className="text-[11px] uppercase tracking-wide nex-op-secondary">Totale</div>
+                                        <div className="mt-1 text-2xl font-semibold nex-op-text">{summary.total}</div>
                                     </FDBox>
 
-                                    <FDBox variant="soft" color="neutral" radius="xl" border={true} className="p-3 border-neutral-200 dark:border-white/5">
-                                        <div className="text-[11px] uppercase tracking-wide text-neutral-400">Con OC</div>
-                                        <div className="mt-1 text-2xl font-semibold text-emerald-300">{summary.withOc}</div>
+                                    <FDBox variant="soft" color="neutral" radius="xl" border={true} className="p-3 nex-op-quote-links-metric">
+                                        <div className="text-[11px] uppercase tracking-wide nex-op-secondary">Con OC</div>
+                                        <div className="mt-1 text-2xl font-semibold nex-op-panel-success-text">{summary.withOc}</div>
                                     </FDBox>
 
-                                    <FDBox variant="soft" color="neutral" radius="xl" border={true} className="p-3 border-neutral-200 dark:border-white/5">
-                                        <div className="text-[11px] uppercase tracking-wide text-neutral-400">Con FB</div>
-                                        <div className="mt-1 text-2xl font-semibold text-sky-300">{summary.withFb}</div>
+                                    <FDBox variant="soft" color="neutral" radius="xl" border={true} className="p-3 nex-op-quote-links-metric">
+                                        <div className="text-[11px] uppercase tracking-wide nex-op-secondary">Con FB</div>
+                                        <div className="mt-1 text-2xl font-semibold nex-op-info">{summary.withFb}</div>
                                     </FDBox>
 
-                                    <FDBox variant="soft" color="neutral" radius="xl" border={true} className="p-3 border-neutral-200 dark:border-white/5">
-                                        <div className="text-[11px] uppercase tracking-wide text-neutral-400">Sostituzioni</div>
-                                        <div className="mt-1 text-2xl font-semibold text-amber-300">{summary.substituted}</div>
+                                    <FDBox variant="soft" color="neutral" radius="xl" border={true} className="p-3 nex-op-quote-links-metric">
+                                        <div className="text-[11px] uppercase tracking-wide nex-op-secondary">Sostituzioni</div>
+                                        <div className="mt-1 text-2xl font-semibold nex-op-warning">{summary.substituted}</div>
                                     </FDBox>
                                 </FDBox>
 
@@ -303,7 +303,7 @@ export const OkLinksSidePanel: React.FC<OkLinksSidePanelProps> = ({
                                                         >
                                                             <div className="flex gap-4 p-4">
                                                                 <div className="shrink-0">
-                                                                    <div className="h-20 w-20 rounded-2xl overflow-hidden border dark:border-white/10 dark:bg-white/5 bg-black/5 border-neutral-200 flex items-center justify-center">
+                                                                    <div className="h-20 w-20 rounded-2xl overflow-hidden border nex-op-border nex-op-panel-subtle flex items-center justify-center">
                                                                         {details.anteprima ? <img
                                                                             src={details.anteprima || ""}
                                                                             alt={rowLabel}
@@ -312,7 +312,7 @@ export const OkLinksSidePanel: React.FC<OkLinksSidePanelProps> = ({
                                                                                 (e.currentTarget as HTMLImageElement).style.display = "none";
                                                                             }}
                                                                         /> :
-                                                                            <span className="text-[14px] text-neutral-400">
+                                                                            <span className="text-[14px] nex-op-secondary">
                                                                                 IMG
                                                                             </span>}
                                                                     </div>
@@ -321,15 +321,15 @@ export const OkLinksSidePanel: React.FC<OkLinksSidePanelProps> = ({
                                                                 <div className="min-w-0 flex-1">
                                                                     <div className="flex flex-wrap items-start justify-between gap-3">
                                                                         <div className="min-w-0">
-                                                                            <div className="text-sm font-semibold dark:text-neutral-100 text-neutral-700 truncate">
+                                                                            <div className="text-sm font-semibold nex-op-text truncate">
                                                                                 {rowLabel}
                                                                             </div>
                                                                             {isTextRequest && (
-                                                                                <div className="mt-1 text-[11px] text-sky-300">
+                                                                                <div className="mt-1 text-[11px] nex-op-info">
                                                                                     {rowCodes}
                                                                                 </div>
                                                                             )}
-                                                                            <div className="mt-1 text-xs text-neutral-400 break-all">
+                                                                            <div className="mt-1 text-xs nex-op-secondary break-all">
                                                                                 {[details.codiceProduttore, details.codiceEAN].filter(Boolean).join(" • ") || "Codici non disponibili"}
                                                                             </div>
                                                                         </div>
@@ -366,34 +366,34 @@ export const OkLinksSidePanel: React.FC<OkLinksSidePanelProps> = ({
                                                                     </div>
 
                                                                     <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
-                                                                        <FDBox variant="soft" color="neutral" radius="xl" border={true} className="p-3 border-neutral-200 dark:border-white/5">
-                                                                            <div className="text-[11px] uppercase tracking-wide text-neutral-400">Buyer</div>
-                                                                            <div className="mt-1 text-sm font-medium dark:text-neutral-100">
+                                                                        <FDBox variant="soft" color="neutral" radius="xl" border={true} className="p-3 nex-op-quote-links-metric">
+                                                                            <div className="text-[11px] uppercase tracking-wide nex-op-secondary">Buyer</div>
+                                                                            <div className="mt-1 text-sm font-medium nex-op-text">
                                                                                 {item.codice_buyer || "N/A"}
                                                                             </div>
                                                                         </FDBox>
 
-                                                                        <FDBox variant="soft" color="neutral" radius="xl" border={true} className="p-3 border-neutral-200 dark:border-white/5">
-                                                                            <div className="text-[11px] uppercase tracking-wide text-neutral-400">Quantità</div>
-                                                                            <div className="mt-1 text-sm font-medium dark:text-neutral-100">
+                                                                        <FDBox variant="soft" color="neutral" radius="xl" border={true} className="p-3 nex-op-quote-links-metric">
+                                                                            <div className="text-[11px] uppercase tracking-wide nex-op-secondary">Quantità</div>
+                                                                            <div className="mt-1 text-sm font-medium nex-op-text">
                                                                                 {item.quantita ?? "N/A"}
                                                                             </div>
                                                                         </FDBox>
 
-                                                                        <FDBox variant="soft" color="neutral" radius="xl" border={true} className="p-3 border-neutral-200 dark:border-white/5">
-                                                                            <div className="text-[11px] uppercase tracking-wide text-neutral-400">Link creato il</div>
-                                                                            <div className="mt-1 text-sm font-medium dark:text-neutral-100">
+                                                                        <FDBox variant="soft" color="neutral" radius="xl" border={true} className="p-3 nex-op-quote-links-metric">
+                                                                            <div className="text-[11px] uppercase tracking-wide nex-op-secondary">Link creato il</div>
+                                                                            <div className="mt-1 text-sm font-medium nex-op-text">
                                                                                 {formatDate(finalLink.linked_at)}
                                                                             </div>
                                                                         </FDBox>
                                                                     </div>
 
                                                                     {item.derivedFromAcceptedCounterproposal && item.originalProductLabel ? (
-                                                                        <div className="mt-3 rounded-2xl border border-amber-400/10 bg-amber-500/5 px-3 py-2">
-                                                                            <div className="text-[11px] uppercase tracking-wide text-amber-300/80">
+                                                                        <div className="mt-3 rounded-2xl border nex-op-panel-warning-border nex-op-panel-warning-bg px-3 py-2">
+                                                                            <div className="text-[11px] uppercase tracking-wide nex-op-warning">
                                                                                 Prodotto originale sostituito
                                                                             </div>
-                                                                            <div className="mt-1 text-sm text-amber-100/90">
+                                                                            <div className="mt-1 text-sm nex-op-warning">
                                                                                 {item.originalProductLabel}
                                                                             </div>
                                                                         </div>

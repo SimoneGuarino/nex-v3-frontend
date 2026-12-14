@@ -44,7 +44,7 @@ const RichMessageInner: React.FC<{ message: Message; isError?: boolean; }> = ({ 
               );
             case "code":
               return (
-                <pre key={i} className="bg-gray-100 dark:bg-neutral-800 p-2 rounded">
+                <pre key={i} className="nex-op-panel-subtle p-2 rounded">
                   <code>{block.code}</code>
                 </pre>
               );
@@ -61,7 +61,7 @@ const RichMessageInner: React.FC<{ message: Message; isError?: boolean; }> = ({ 
   // fallback: intero contenuto trattato come markdown
   return (
     <div>
-      {isError && <InfoIcon size={20} className="text-red-400 inline-block mr-1" />}
+      {isError && <InfoIcon size={20} className="nex-op-danger inline-block mr-1" />}
       <Markdown text={message.content || ""} />
     </div>
   );

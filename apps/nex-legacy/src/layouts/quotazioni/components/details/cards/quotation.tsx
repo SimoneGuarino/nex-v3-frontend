@@ -857,7 +857,7 @@ export default function QuotationDetailsCard({
                                 Object.keys(quotation.extra.details || {}).length > 0)
                                 || (quotation.extra?.type && (quotation.extra.type?.CIG || quotation.extra.type?.RDO || quotation.extra.type?.ACCORDO_QUADRO))
                             ))) && <div className="mt-6 flex gap-1 flex-col">
-                                    <span className="text-[11px] uppercase tracking-[0.16em] text-neutral-400">Dettagli extra:</span>
+                                    <span className="text-[11px] uppercase tracking-[0.16em] nex-op-secondary">Dettagli extra:</span>
 
                                     {(quotation.extra?.type && (quotation.extra.type?.CIG || quotation.extra.type?.RDO || quotation.extra.type?.ACCORDO_QUADRO)) && <div>
                                         {quotation.extra.type?.CIG && <InfoRow label="CIG:">{quotation.extra.type?.CIG || "N/A"}</InfoRow>}

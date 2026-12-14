@@ -11,7 +11,7 @@ import Typography from '@mui/material/Typography';
 
 import Stack from '@mui/material/Stack';
 import { useMaterialUIController } from 'context/index';
-import { MainTheme } from 'assets/settingsTheme';
+
 
 const LISTBOX_PADDING = 8; // px
 
@@ -128,7 +128,6 @@ function VirtualizedList(props) {
     const { data, dataToInsert } = props;
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     //const [value, setValue] = useState();
     const [OPTIONS, setOptions] = useState([]);
@@ -209,11 +208,11 @@ function VirtualizedList(props) {
                 placeholder={[data.label].toString()} {...params}
                 sx={{
                     cursor: "pointer", backgroundColor: `${Boolean(condition | false) ?
-                        darkMode ? palette.grey[900] : palette.grey[400]
-                        : darkMode ? palette.grey[800] : palette.grey[200]}`, borderRadius: 2,
+                        'var(--nex-color-accent-soft)'
+                        : 'var(--nex-color-surface-subtle)'}`, borderRadius: 2,
 
-                    "& .MuiOutlinedInput-root .MuiChip-root": { backgroundColor: `${!darkMode && palette.grey[300]}`, color: `${!darkMode && "#000"}` },
-                    "& .MuiOutlinedInput-root .MuiChip-root svg": { color: `${!darkMode && palette.grey[500]}` }
+                    "& .MuiOutlinedInput-root .MuiChip-root": { backgroundColor: `var(--nex-color-surface-elevated)`, color: `var(--nex-color-text-primary)` },
+                    "& .MuiOutlinedInput-root .MuiChip-root svg": { color: `var(--nex-color-text-secondary)` }
 
                 }}
                 size="small" />}

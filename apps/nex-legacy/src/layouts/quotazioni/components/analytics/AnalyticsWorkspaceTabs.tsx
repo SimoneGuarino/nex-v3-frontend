@@ -77,8 +77,8 @@ export function AnalyticsWorkspaceTabs({
                     </div>
                 </div>
 
-                {/* <div className="flex min-h-9 shrink-0 items-center gap-2 self-start px-3 text-sm font-semibold text-neutral-800 dark:text-neutral-100 sm:self-auto">
-          <span className="inline-flex p-2 items-center justify-center rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                {/* <div className="flex min-h-9 shrink-0 items-center gap-2 self-start px-3 text-sm font-semibold nex-op-text sm:self-auto">
+          <span className="inline-flex p-2 items-center justify-center rounded-md nex-op-analytics-accent-bg nex-op-accent">
             <CalendarIcon size={18} />
           </span>
 

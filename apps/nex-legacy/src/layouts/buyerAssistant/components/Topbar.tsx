@@ -282,7 +282,7 @@ export function Topbar({
             >
               Filtri
               {countActiveFilters(filters) > 0 && (
-                <span className="text-xs text-sky-500 ml-1 font-bold">
+                <span className="text-xs nex-op-accent ml-1 font-bold">
                   ({countActiveFilters(filters)})
                 </span>
               )}
@@ -314,7 +314,7 @@ export function Topbar({
                 <AlertIcon
                   data-tooltip-id="buyer-assistant-tooltip"
                   data-tooltip-content="Più di 48H fa"
-                  className="text-yellow-600 dark:text-yellow-400 text-md"
+                  className="nex-op-warning text-md"
                 />
               )}
             </FDBox>

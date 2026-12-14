@@ -15,7 +15,6 @@ import styled from '@emotion/styled';
 
 import { PopupInfo } from 'components/PopupInfo';
 import MDTypography from 'components/MDTypography';
-import { MainTheme } from 'assets/settingsTheme';
 import { Tag } from 'components/Tag/Tag';
 import routes from 'routes';
 import { useNexTheme } from '@nex/theme-system';
@@ -108,7 +107,6 @@ interface CardsRoutesProps {
 const CardRoute: React.FC<CardsRoutesProps> = ({ e, index, baseData, ChangeUserData }) => {
     const { preferences } = useNexTheme();
     const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
     const [expanded, setExpanded] = React.useState<boolean>(false);
     const [cardActived, setCardActived] = React.useState<boolean>(Boolean(baseData[e.key].Focelda.status || baseData[e.key].IOT.status));
@@ -130,15 +128,15 @@ const CardRoute: React.FC<CardsRoutesProps> = ({ e, index, baseData, ChangeUserD
 
 
     return <Card key={index} className='transition-all-css' style={{ transition: 'all 200ms ease-in !important' }}
-        sx={cardActived ? { backgroundColor: `${darkMode ? '#484848' : palette.grey[200]}` } 
-        : { backgroundColor: `${darkMode ? '#2d2d2d' : palette.grey[300]}` }}>
+        sx={cardActived ? { backgroundColor: "var(--nex-color-surface-elevated)" }
+        : { backgroundColor: "var(--nex-color-surface-subtle)" }}>
         <CardContent>
             <Stack direction='row' gap={2}>
                 <MDTypography  sx={cardActived ? {} : { opacity: 0.3 }}>{e.name}</MDTypography>
                 <Stack direction='row' gap={0.3}>
                     {cardActived && <Tag text='Attivo' color="var(--nex-color-accent-soft)" textColor="var(--nex-color-accent-ink)" sx={{ mr: 2 }} />}
-                    {baseData[e.key].Focelda.status && <Tag text='Focelda' color={`${darkMode ? "" : palette.grey[300]}`} />}
-                    {baseData[e.key].IOT.status && <Tag text='IOT' color={`${darkMode ? "" : palette.grey[300]}`} />}
+                    {baseData[e.key].Focelda.status && <Tag text='Focelda' color={"var(--nex-color-surface-subtle)"} />}
+                    {baseData[e.key].IOT.status && <Tag text='IOT' color={"var(--nex-color-surface-subtle)"} />}
                 </Stack>
 
                 <Switch sx={{ ml: 'auto' }} checked={cardActived} onChange={changeCardActived} />
@@ -146,8 +144,8 @@ const CardRoute: React.FC<CardsRoutesProps> = ({ e, index, baseData, ChangeUserD
         </CardContent>
 
         <CardActions sx={{ borderTop: `1px solid ${cardActived ? 
-            darkMode ? palette.grey[900] : palette.grey[400] 
-        : darkMode ? palette.grey[900] : palette.grey[500] }` }}>
+            "var(--nex-color-border)"
+        : "var(--nex-color-border-strong)" }` }}>
             <ExpandMore
                 expand={expanded}
                 onClick={handleExpandClick}
@@ -158,7 +156,7 @@ const CardRoute: React.FC<CardsRoutesProps> = ({ e, index, baseData, ChangeUserD
         </CardActions>
         <Collapse in={expanded} timeout="auto" unmountOnExit>
             <CardContent>
-                <Stack p={2} borderRadius={5} mb={2} sx={{ backgroundColor: palette.primary.light }}>
+                <Stack p={2} borderRadius={5} mb={2} sx={{ backgroundColor: "var(--nex-color-accent-soft)" }}>
                     <MDTypography variant='h5'>Impostazioni</MDTypography>
                     <MDTypography variant="body2">
                         Spunta l'azienda su cui vuoi apportare la modifica/abbilitazione, selezionando inoltre il ruolo avrai la possibilità
@@ -185,7 +183,6 @@ interface PermissionsPanelProps {
     SaveData: (userTargetData: any, userChanges: any) => void;
 };
 export const PermissionsPanel: React.FC<PermissionsPanelProps> = ({ ChangePermissionsPanelStatus, userTargetData, SaveData }) => {
-    const palette = MainTheme().palette;
     const permissionList = Permission.getRoute(routes);
 
     //Lista delle route in base ai permessi

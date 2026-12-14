@@ -15,9 +15,9 @@ const InfoCard: React.FC<{
     children?: React.ReactNode;
 }> = ({ title, description, children }) => {
     return (
-        <div className="p-4 bg-gray-100 dark:bg-neutral-700/50 rounded-lg">
+        <div className="p-4 nex-op-panel-subtle rounded-lg">
             {title && <p className="font-medium mb-2">{title}</p>}
-            {description && <p className="text-sm text-gray-600 dark:text-gray-300">{description}</p>}
+            {description && <p className="text-sm nex-op-secondary">{description}</p>}
             {children && <div className="mt-2">{children}</div>}
         </div>
     );
@@ -33,7 +33,7 @@ const AboutSettings: React.FC = () => {
             {/* Header */}
             <div>
                 <h3 className="text-lg font-semibold mb-2">Informazioni</h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
+                <p className="text-sm nex-op-muted">
                     Informazioni sull'applicazione.
                 </p>
             </div>
@@ -43,13 +43,13 @@ const AboutSettings: React.FC = () => {
                 {/* App Info Card */}
                 <InfoCard>
                     <div className="flex items-center gap-3 mb-4">
-                        <StarIcon size={32} className="text-blue-500" />
+                        <StarIcon size={32} className="nex-op-profile-evolution-text" />
                         <div>
                             <p className="font-bold text-xl">NEX AI</p>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">Versione 1.5.0</p>
+                            <p className="text-sm nex-op-muted">Versione 1.5.0</p>
                         </div>
                     </div>
-                    <p className="text-sm text-gray-600 dark:text-gray-300">
+                    <p className="text-sm nex-op-secondary">
                         Assistente AI avanzato per l'analisi dati e il supporto alle decisioni aziendali.
                     </p>
                 </InfoCard>
@@ -59,7 +59,7 @@ const AboutSettings: React.FC = () => {
 
                 {/* Support Info */}
                 <InfoCard title="Supporto">
-                    <a href="mailto:helpdesk@focelda.it" className="text-sm text-blue-500 hover:underline">
+                    <a href="mailto:helpdesk@focelda.it" className="text-sm nex-op-info hover:underline">
                         helpdesk@focelda.it
                     </a>
                 </InfoCard>

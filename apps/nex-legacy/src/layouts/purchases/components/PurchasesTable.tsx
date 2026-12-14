@@ -83,7 +83,7 @@ export default function PurchasesTable(props: PurchasesTableProps) {
                             />
                         </div>
                     ) : (
-                        <div className="w-full h-full flex items-center justify-center text-xs text-neutral-500">-</div>
+                        <div className="w-full h-full flex items-center justify-center text-xs nex-op-muted">-</div>
                     ),
             },
             {
@@ -106,7 +106,7 @@ export default function PurchasesTable(props: PurchasesTableProps) {
                             />
                         </div>
                     ) : (
-                        <div className="w-full h-full flex items-center justify-center text-xs text-neutral-500">-</div>
+                        <div className="w-full h-full flex items-center justify-center text-xs nex-op-muted">-</div>
                     ),
             },
             { key: "environment", label: "Ambiente", sort: true, sortType: "string", width: 110, sx: { alignItems: "center" } },

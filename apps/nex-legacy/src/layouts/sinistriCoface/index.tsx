@@ -1176,7 +1176,7 @@ export default function SinistriCoface() {
     if (!isReady) {
         return (
             <DashboardLayout>
-                <div className="rounded-2xl border border-neutral-200 bg-white p-6 text-sm text-neutral-500 shadow-sm dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400">
+                <div className="rounded-2xl border nex-op-border nex-op-panel-surface nex-op-muted p-6 text-sm shadow-sm">
                     Caricamento autorizzazioni Sinistri COFACE...
                 </div>
             </DashboardLayout>
@@ -1186,7 +1186,7 @@ export default function SinistriCoface() {
     if (!canView) {
         return (
             <DashboardLayout>
-                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-800 shadow-sm dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
+                <div className="rounded-2xl border nex-op-status-warning p-6 text-sm shadow-sm">
                     Accesso negato. Manca la capability <code>legacy.sinistri_coface.view</code>.
                 </div>
             </DashboardLayout>
@@ -1196,7 +1196,7 @@ export default function SinistriCoface() {
     if (forbidden) {
         return (
             <DashboardLayout>
-                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-800 shadow-sm dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
+                <div className="rounded-2xl border nex-op-status-warning p-6 text-sm shadow-sm">
                     Il backend ha risposto <code>403</code> su Sinistri COFACE. Verifica che la capability
                     <code> legacy.sinistri_coface.view </code> sia allineata anche lato API.
                 </div>
@@ -1358,9 +1358,9 @@ export default function SinistriCoface() {
                 loading={loadingDelete}
                 onConfirm={handleConfirmDelete}
             >
-                <div className="text-sm text-neutral-600 dark:text-neutral-300">
+                <div className="text-sm nex-op-secondary">
                     Vuoi eliminare la pratica{" "}
-                    <span className="font-semibold text-neutral-900 dark:text-neutral-100">
+                    <span className="font-semibold nex-op-text">
                         {safeString(deleteCandidate?.claimCode) || safeString(deleteCandidate?._id)}
                     </span>
                     ?

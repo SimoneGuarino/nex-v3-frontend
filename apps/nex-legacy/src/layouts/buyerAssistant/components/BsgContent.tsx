@@ -78,19 +78,19 @@ const BsgItemCard: React.FC<BsgItemCardProps> = ({ item, isExpanded, onToggle, o
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="bg-gray-100 dark:bg-neutral-700/50 rounded-lg overflow-hidden w-full min-w-0"
+            className="nex-op-panel-subtle rounded-lg overflow-hidden w-full min-w-0"
         >
             {/* Header - cliccabile per espandere */}
             <div
                 onClick={onToggle}
-                className="flex items-center gap-2 p-4 cursor-pointer hover:bg-gray-200 dark:hover:bg-neutral-600/50 transition-colors min-w-0"
+                className="flex items-center gap-2 p-4 cursor-pointer nex-op-hover transition-colors min-w-0"
             >
-                <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center nex-op-panel-info-bg rounded-lg">
                     <DocIcon size={18} />
                 </div>
                 <div className="flex-1 min-w-0 overflow-hidden">
                     <p className="font-medium truncate">{item.bsg_tipologia_testo}</p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 truncate">
+                    <p className="text-sm nex-op-muted truncate">
                         {item.codice_fornitore}
                     </p>
                 </div>
@@ -114,13 +114,13 @@ const BsgItemCard: React.FC<BsgItemCardProps> = ({ item, isExpanded, onToggle, o
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.2, ease: "easeInOut" }}
-                        className="border-t border-gray-200 dark:border-neutral-600 overflow-hidden min-w-0"
+                        className="border-t nex-op-border overflow-hidden min-w-0"
                     >
                         <div className="p-4 min-w-0 w-full">
-                            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wider">
+                            <p className="text-xs font-medium nex-op-muted mb-2 uppercase tracking-wider">
                                 Contenuto BSG
                             </p>
-                            <div className="bg-white dark:bg-neutral-800 rounded-lg p-3 max-h-80 overflow-auto min-w-0 w-full">
+                            <div className="nex-op-panel-surface rounded-lg p-3 max-h-80 overflow-auto min-w-0 w-full">
                                 <div className="text-sm min-w-0 w-full">
                                     <Markdown text={item.bsg_testo || ""} />
                                 </div>
@@ -146,10 +146,10 @@ const FornitoreGroup: React.FC<FornitoreGroupProps> = ({ codice, items, expanded
                 <div className="flex-shrink-0">
                     {open ? <ChevronDownIcon size={16} /> : <ChevronRightIcon size={16} />}
                 </div>
-                <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide">
+                <span className="text-sm font-semibold nex-op-secondary uppercase tracking-wide">
                     {codice}
                 </span>
-                <span className="text-xs text-gray-400 dark:text-gray-500">
+                <span className="text-xs nex-op-muted">
                     ({items.length})
                 </span>
             </div>
@@ -321,7 +321,7 @@ const BsgContent: React.FC<BsgContentProps> = ({ open, brands = [], brandsLoadin
                     onChange={(e) => setQuery(e.target.value)}
                 />
                 <div className="flex items-center justify-between w-full">
-                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                    <span className="text-sm nex-op-muted">
                         {loading
                             ? "Caricamento..."
                             : `${fornitori.length ?? 0} BSG trovate`}
@@ -359,15 +359,15 @@ const BsgContent: React.FC<BsgContentProps> = ({ open, brands = [], brandsLoadin
             {/* Lista */}
             {loading ? (
                 <div className="flex items-center justify-center py-10">
-                    <div className="animate-spin w-6 h-6 border-2 border-sky-500 border-t-transparent rounded-full" />
+                    <div className="animate-spin w-6 h-6 border-2 nex-op-commercial-spinner border-t-transparent rounded-full" />
                 </div>
             ) : bsgData.length === 0 ? (
-                <div className="flex items-center justify-center py-10 text-gray-400 dark:text-gray-500 text-sm">
+                <div className="flex items-center justify-center py-10 nex-op-muted text-sm">
                     Nessuna BSG disponibile
                 </div>
             ) : (
                 fornitori.length === 0 ? (
-                    <div className="flex items-center justify-center py-10 text-gray-400 dark:text-gray-500 text-sm">
+                    <div className="flex items-center justify-center py-10 nex-op-muted text-sm">
                         Nessuna BSG trovata per "{query}"
                     </div>
                 ) : (

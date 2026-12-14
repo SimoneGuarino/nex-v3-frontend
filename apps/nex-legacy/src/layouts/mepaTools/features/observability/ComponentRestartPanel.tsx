@@ -39,10 +39,10 @@ export function ComponentRestartPanel({ tenderId, execution, onAccepted }: { ten
         } finally { inFlight.current = false; if (mounted.current) setBusy(false); }
     };
     if (!options.length || execution.executionOwner !== "COMPONENT_DAG") return null;
-    const inputClass = "w-full rounded-xl border border-slate-200 bg-white p-2 text-sm dark:border-neutral-700 dark:bg-neutral-900";
-    return <section className="mt-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-900" aria-label="Riavvio selettivo pipeline">
+    const inputClass = "w-full rounded-xl border nex-op-field-border nex-op-panel-surface p-2 text-sm nex-op-text nex-op-focus";
+    return <section className="mt-3 rounded-2xl border nex-op-border nex-op-panel-surface p-4 nex-op-text" aria-label="Riavvio selettivo pipeline">
         <div className="flex items-center gap-2 text-sm font-bold"><FiRefreshCw /> Riavvio selettivo</div>
-        <p className="mt-1 text-xs text-slate-500 dark:text-neutral-400">Riprendi dal componente scelto e rigenera solo le fasi che ne dipendono. Documenti e componenti a monte non vengono rielaborati.</p>
+        <p className="mt-1 text-xs nex-op-secondary">Riprendi dal componente scelto e rigenera solo le fasi che ne dipendono. Documenti e componenti a monte non vengono rielaborati.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label className="text-xs font-medium">Componente di partenza<select className={inputClass} value={component} disabled={!runnable} onChange={e => { setComponent(e.target.value); setPlan(null); setError(""); }}>
                 {options.map(c => <option key={c.component} value={c.component}>{workspaceExecutionComponentLabel(c.component)}</option>)}
@@ -51,20 +51,20 @@ export function ComponentRestartPanel({ tenderId, execution, onAccepted }: { ten
                 <option value="CASCADE">Riparti da qui e prosegui</option><option value="SINGLE">Solo questo componente (se indipendente)</option>
             </select></label>
         </div>
-        <p className="mt-2 text-xs text-slate-500 dark:text-neutral-400">I risultati a valle devono essere rigenerati se dipendono dal componente selezionato. Il backend verifica il DAG prima del riavvio.</p>
-        {plan && <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+        <p className="mt-2 text-xs nex-op-secondary">I risultati a valle devono essere rigenerati se dipendono dal componente selezionato. Il backend verifica il DAG prima del riavvio.</p>
+        {plan && <div className="mt-3 rounded-xl border nex-op-status-warning p-3 text-xs">
             <p className="font-semibold">{plan.components.length} componenti da rielaborare</p>
             <p className="mt-1">{plan.components.map(workspaceExecutionComponentLabel).join(" → ")}</p>
             <p className="mt-2">Preservati: {plan.preserved.map(workspaceExecutionComponentLabel).join(", ") || "nessuno"}.</p>
             {plan.components.includes("PRODUCT_EXTRACTION") && <p className="mt-2 font-medium">Verranno riestratti anche i prodotti: le nuove righe richiederanno una nuova verifica. Il backend protegge le righe già revisionate o inserite manualmente.</p>}
             <p className="mt-2">I risultati precedenti coinvolti non saranno considerati correnti fino alla rigenerazione. La valutazione può consumare risorse AI.</p>
         </div>}
-        {error && <p role="alert" className="mt-3 text-xs text-red-600 dark:text-red-300">{error}</p>}
-        {accepted && <p role="status" className="mt-3 text-xs text-emerald-700 dark:text-emerald-300">Riavvio accettato. Il worker elaborerà i componenti in coda.</p>}
-        {!execution.terminal && <p className="mt-3 text-xs text-slate-500">Attendi la conclusione dell'elaborazione corrente.</p>}
+        {error && <p role="alert" className="mt-3 text-xs nex-op-danger">{error}</p>}
+        {accepted && <p role="status" className="mt-3 text-xs nex-op-panel-success-text">Riavvio accettato. Il worker elaborerà i componenti in coda.</p>}
+        {!execution.terminal && <p className="mt-3 text-xs nex-op-secondary">Attendi la conclusione dell'elaborazione corrente.</p>}
         <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" disabled={!runnable} onClick={() => void submit(Boolean(plan))} className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{busy ? "Verifica in corso…" : plan ? "Conferma riavvio" : "Verifica riavvio"}</button>
-            {plan && <button type="button" disabled={busy} onClick={() => setPlan(null)} className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold dark:border-neutral-700">Annulla</button>}
+            <button type="button" disabled={!runnable} onClick={() => void submit(Boolean(plan))} className="rounded-xl nex-op-portfolio-action px-4 py-2 text-xs font-semibold nex-op-portfolio-action-text nex-op-focus disabled:opacity-50">{busy ? "Verifica in corso…" : plan ? "Conferma riavvio" : "Verifica riavvio"}</button>
+            {plan && <button type="button" disabled={busy} onClick={() => setPlan(null)} className="rounded-xl border nex-op-field-border px-4 py-2 text-xs font-semibold nex-op-text nex-op-hover nex-op-focus">Annulla</button>}
         </div>
     </section>;
 }

@@ -12,7 +12,7 @@ export function dismissibleMepaSnackbarOptions(variant: "success" | "warning" | 
         {
             type: "button",
             onClick: () => closeSnackbar(snackbarId),
-            className: "rounded-md px-2 py-1 text-lg leading-none text-white/90 hover:bg-white/15 hover:text-white",
+            className: "rounded-md px-2 py-1 text-lg leading-none nex-op-mepa-snackbar-dismiss",
             "aria-label": "Chiudi avviso",
             title: "Chiudi avviso",
         },
@@ -22,6 +22,7 @@ export function dismissibleMepaSnackbarOptions(variant: "success" | "warning" | 
     // Le opzioni restano locali al modulo MEPA e non alterano gli snackbar del resto dell'applicazione.
     return {
         variant,
+        className: "nex-op-mepa-snackbar",
         anchorOrigin: { vertical: "top", horizontal: "right" },
         action,
     } as const;

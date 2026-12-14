@@ -127,7 +127,7 @@ export default function Virtualized(props: VirtualizedProps): JSX.Element {
                     textTransform: "uppercase",
                     fontSize: "0.7em",
                     fontWeight: "500",
-                    color: "#3d3c5d",
+                    color: "var(--nex-color-text-secondary)",
                   }}
                 >
                   {titleState}
@@ -137,7 +137,7 @@ export default function Virtualized(props: VirtualizedProps): JSX.Element {
                     textTransform: "uppercase",
                     fontSize: "0.45em",
                     fontWeight: "500",
-                    color: "#3d3c5d",
+                    color: "var(--nex-color-text-secondary)",
                     marginRight: "30px",
                     alignSelf: "center",
                   }}
@@ -177,13 +177,13 @@ export default function Virtualized(props: VirtualizedProps): JSX.Element {
           <Stack direction="row" sx={{ marginLeft: "auto", marginRight: 2 }}>
             <EditOutlinedIcon
               className="css-editElmQuoteCart-btn"
-              sx={{ color: "#7239c9b5" }}
+              sx={{ color: "var(--nex-color-accent-ink)" }}
               onClick={() => setEditMode(() => !editMode)}
             />
             <ReadMoreIcon className="css-editElmQuoteCart-btn" />
             <DeleteOutlineOutlinedIcon
               className="css-editElmQuoteCart-btn"
-              sx={{ color: "#cd5757" }}
+              sx={{ color: "var(--nex-color-danger)" }}
               onClick={() => Cancell()}
             />
           </Stack>

@@ -8,7 +8,7 @@ import { statusList, StatusToColor } from '../../../statusToColor';
 import { NumberToEuro } from 'utils/numberToEuro';
 import { FiltersBar } from './filters';
 import { useMaterialUIController } from 'context/index';
-import { MainTheme } from 'assets/settingsTheme';
+
 import { InfiniteScrollAPI } from './fetchData/InfiniteScrollAPI';
 import { format } from 'date-fns';
 import { ConvertToItalianDate, DivideName, GetDate } from 'utils/index';
@@ -93,7 +93,6 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
 
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const CreateChat = async () => {
         if (!elm || !elm._id) {
@@ -156,32 +155,32 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
     // RENDER
     // ——————————————————————————————————————————————————————————
     const statusColors = StatusToColor((statusList as any)[elm.stato], darkMode);
-    return <div className="w-full rounded-2xl overflow-x-auto overflow-y-hidden bg-neutral-100 dark:bg-transparent dark:border dark:border-white/10">
-        <div className="flex flex-row w-full items-center px-6 py-4 text-slate-700 dark:text-neutral-100">
+    return <div className="w-full rounded-2xl overflow-x-auto overflow-y-hidden nex-op-panel-subtle dark:border nex-op-border">
+        <div className="flex flex-row w-full items-center px-6 py-4 nex-op-text">
             <div className="flex flex-col items-center gap-1 min-w-[100px]">
                 <Tag text={statusList[elm.stato]} fontSize='0.7rem' color={statusColors.backgroundColor} textColor={statusColors.color} />
                 {(!elm.codiciFb || (elm.codiciFb && Array.isArray(elm.codiciFb) && elm.codiciFb.length == 0)) ?
                     <div className="flex flex-col items-center">
                         <p className="text-[0.7rem] font-light">Numero Fb:</p>
-                        <p className="text-[0.7rem] font-semibold text-slate-700 dark:text-neutral-100">{elm.codiceFb}</p>
+                        <p className="text-[0.7rem] font-semibold nex-op-text">{elm.codiceFb}</p>
                     </div>
                     : <p className="text-[0.7rem] font-light">Gruppo di FB</p>}
             </div>
 
-            <div className="mx-6 h-[55px] w-px bg-neutral-300/70 dark:bg-white/10" />
+            <div className="mx-6 h-[55px] w-px nex-op-finance-divider" />
 
             <div className="flex flex-col items-center w-[300px]">
                 <p className="text-[0.7rem] font-light">Richiesta Effettuata:</p>
                 <p className="text-[0.7rem] font-light">{ConvertToItalianDate(elm.creata.data, { time: true })}</p>
-                <p className="text-base font-semibold text-slate-700 dark:text-neutral-100">{elm.creata.da.username}</p>
+                <p className="text-base font-semibold nex-op-text">{elm.creata.da.username}</p>
             </div>
 
-            <div className="mx-6 h-[55px] w-px bg-neutral-300/70 dark:bg-white/10" />
+            <div className="mx-6 h-[55px] w-px nex-op-finance-divider" />
 
             <div className="flex flex-row flex-[26.6] gap-2 min-w-[500px] justify-start">
                 <div className="flex flex-col justify-center items-start min-w-[250px]">
                     <p className="text-[0.7rem] font-light">Ragione Sociale</p>
-                    <p className="text-base font-semibold text-slate-700 dark:text-neutral-100">{elm.cliente.nome}</p>
+                    <p className="text-base font-semibold nex-op-text">{elm.cliente.nome}</p>
                 </div>
 
                 <div className="text-[0.7rem] font-light">
@@ -200,11 +199,11 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
                 </div>
             </div>
 
-            <div className="mx-6 h-[55px] w-px bg-neutral-300/70 dark:bg-white/10" />
+            <div className="mx-6 h-[55px] w-px nex-op-finance-divider" />
 
             <div className="flex flex-col items-start flex-[26.6]">
                 <p className="text-[0.7rem] font-light">Totale Ordine</p>
-                <p className="text-xl font-semibold text-slate-700 dark:text-neutral-100">{NumberToEuro({ convert: elm.prodotti.ordineTotale })}</p>
+                <p className="text-xl font-semibold nex-op-text">{NumberToEuro({ convert: elm.prodotti.ordineTotale })}</p>
             </div>
 
 
@@ -216,9 +215,9 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
                     data-tooltip-content='In questa richiesta sono presenti delle note.'
                     variant="text"
                     ariaLabel="Visualizza note"
-                    icon={icon_note({ width: 25, height: 25, color: `${darkMode ? palette.grey[400] : palette.grey[700]}` })}
+                    icon={icon_note({ width: 25, height: 25, color: `var(--nex-color-text-secondary)` })}
                 />}
-            <div className="mx-6 h-[55px] w-px bg-neutral-300/70 dark:bg-white/10" />
+            <div className="mx-6 h-[55px] w-px nex-op-finance-divider" />
             <FDIconButton onClick={handleChatClick}
                 data-tour="sblocco-chat"
                 data-tour-allow
@@ -226,7 +225,7 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
                 data-tooltip-content='Apri e visualizza la chat avvenuta in questo blocco.'
                 variant="text"
                 ariaLabel="Apri chat"
-                icon={icon_forum({ width: 25, height: 25, color: `${darkMode ? palette.grey[400] : palette.grey[700]}` })}
+                icon={icon_forum({ width: 25, height: 25, color: `var(--nex-color-text-secondary)` })}
             />
         </div>
     </div>
@@ -299,10 +298,10 @@ export const ChronoMyRequests: React.FC<ChronoMyRequestsProps> = ({
 
 
     return <div className="flex flex-col gap-1 h-[90%]">
-        <div className="w-full h-px bg-neutral-300/70 dark:bg-white/10" />
+        <div className="w-full h-px nex-op-finance-divider" />
         <div className="flex flex-row items-center gap-2">
             {icon_chrono({ width: 25, height: 25 })}
-            <h2 className="text-xl font-semibold text-slate-700 dark:text-neutral-100">Cronologia delle Richieste Effettuate</h2>
+            <h2 className="text-xl font-semibold nex-op-text">Cronologia delle Richieste Effettuate</h2>
         </div>
         <FiltersBar userContext={userContext} setData={setData} onLoadFilters={onLoadFilters} seOnLoadFilters={seOnLoadFilters}
             setTableTotalData={setTableTotalData} loadedNumberData={data.length} tableTotalData={tableTotalData} ofs={ofs}

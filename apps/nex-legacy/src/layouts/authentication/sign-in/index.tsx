@@ -106,7 +106,7 @@ function Basic(): JSX.Element {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.8, ease: "easeOut" }}
                     className={`z-[1] text-center flex items-center p-6 h-full flex-col
-                        bg-white dark:bg-neutral-800 overflow-auto rounded-l-4xl
+                        nex-workspace-surface overflow-auto rounded-l-4xl
                         ${isMobile ? "w-full" : "w-5/10 xl:w-4/10"}`}
                 >
                     <Stack className="w-full mb-auto !flex-row h-1/10 items-center justify-between">
@@ -122,7 +122,7 @@ function Basic(): JSX.Element {
                     </Stack>
 
                     <Stack className="items-center h-8/10 w-full">
-                        <div className="h-full w-full flex flex-col items-center dark:text-gray-500 text-gray-700">
+                        <div className="h-full w-full flex flex-col items-center nex-op-secondary">
                             <img src={darkMode ? nexLogoWhite : nexLogo} alt="Nex Logo" className="w-4/10 md:w-6/10 lg:w-8/10 select-none mb-3 lg:mb-5" />
                             <p className={`text-xs mb-2 lg:mb-5`}>
                                 Per rimanere connessi con noi esegui il login con email e password 🔔
@@ -171,7 +171,7 @@ function Basic(): JSX.Element {
                                     </label>
                                     <span
                                         onClick={() => setResetPwd(true)}
-                                        className="cursor-pointer hover:underline text-blue-600 dark:text-blue-400"
+                                        className="cursor-pointer hover:underline nex-op-accent"
                                     >
                                         Password dimenticata?
                                     </span>
@@ -182,7 +182,7 @@ function Basic(): JSX.Element {
                                     disabled={isSubmitting}
                                     whileHover={{ scale: 1.03 }}
                                     whileTap={{ scale: 0.97 }}
-                                    className="w-full py-2 px-4 bg-gray-800 dark:bg-blue-600 hover:bg-gray-900 dark:hover:bg-blue-700 text-white rounded-lg transition-all disabled:opacity-60"
+                                    className="w-full py-2 px-4 nex-op-portfolio-action nex-op-portfolio-action-hover nex-op-portfolio-action-text nex-op-focus rounded-lg transition-all disabled:opacity-60"
                                 >
                                     Entra!
                                 </motion.button>

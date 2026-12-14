@@ -4,7 +4,7 @@ import { Avatar, Backdrop, Card, Divider, IconButton, Stack, Typography } from '
 import { PopupInfo } from 'components/PopupInfo';
 import { icon_close, icon_info, icon_time } from 'config/icons';
 import { StringAvatar } from 'utils/stringToColor';
-import { MainTheme } from 'assets/settingsTheme';
+
 import MDTypography from 'components/MDTypography';
 import { useMaterialUIController } from 'context/index';
 import { useTour } from "tour/TourProvider";
@@ -19,17 +19,16 @@ interface MessageBlockProps {
 const MessageBlock: React.FC<MessageBlockProps> = ({ username, title, message, date, direction }) => {
     const [controller] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
-    return <Stack height='100%' width='100%' color='#000' mt={1} gap={1}>
+    return <Stack height='100%' width='100%' color='var(--nex-color-text-primary)' mt={1} gap={1}>
         <MDTypography variant='h6' sx={{ fontSize: '0.9rem', textAlign: direction }}>Nota da parte {title}</MDTypography>
         {message && <Stack direction='row' gap={1} alignItems='center' justifyContent={direction == 'left' ? 'flex-start' : 'flex-end'} >
-            {icon_time({ color: '#ccc' })}
+            {icon_time({ color: 'var(--nex-color-text-muted)' })}
             <MDTypography variant='body2' sx={{ fontSize: '0.77rem', textAlign: direction }}>{date}</MDTypography>
         </Stack>}
         <Stack direction='row' gap={1} justifyContent='flex-end' sx={{ direction: `${direction === 'right' ? 'ltr' : 'rtl'}` }}>
-            <Stack p={2} sx={{ backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[300]}`, borderRadius: 3, direction: "ltr" }} height='fit-content'>
-                {message ? <p style={{ color: `${darkMode ? palette.white.main : palette.black.main}`, fontSize: "0.9rem", fontWeight: "300", maxWidth: "60em" }}
+            <Stack p={2} sx={{ backgroundColor: `var(--nex-color-hover)`, borderRadius: 3, direction: "ltr" }} height='fit-content'>
+                {message ? <p style={{ color: `var(--nex-color-text-primary)`, fontSize: "0.9rem", fontWeight: "300", maxWidth: "60em" }}
                     dangerouslySetInnerHTML={{ __html: message }}></p>
                     : <MDTypography variant='body2' sx={{ fontSize: '0.9rem', textAlign: direction }}>L'utente non ha lasciato un commento</MDTypography>}
             </Stack>
@@ -63,7 +62,6 @@ interface CommentsProps {
 export const Comments: React.FC<CommentsProps> = ({ panelStatus, creata, esito, ChangePanelStatus, checkAdminDev }) => {
     const [controller] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
     //const { isOpen, index } = useTour();
     //const disableClose = isOpen && index === 8;
     const { isOpen, index: tourIndex } = useTour();
@@ -71,7 +69,7 @@ export const Comments: React.FC<CommentsProps> = ({ panelStatus, creata, esito, 
         (isOpen && checkAdminDev && tourIndex === 8) ||
         (isOpen && !checkAdminDev && tourIndex === 18);
 
-    return <Backdrop open={panelStatus} sx={{ color: '#fff', zIndex: (theme: any) => theme.zIndex.drawer + 2 }}>
+    return <Backdrop open={panelStatus} sx={{ color: 'var(--nex-color-text-primary)', zIndex: (theme: any) => theme.zIndex.drawer + 2 }}>
         <Card sx={{ width: '40%', maxWidth: 600, height: 'fit-content', maxHeight: '70%', borderRadius: 5, p: 2, alignItems: 'center', position: 'relative', }} data-tour="sblocco-comm-2">
             {lockInteractions && (
                 <div
@@ -102,9 +100,9 @@ export const Comments: React.FC<CommentsProps> = ({ panelStatus, creata, esito, 
                 </IconButton>
             </Stack>
 
-            <Divider sx={{ width: '100%', backgroundColor: '#000' }} />
+            <Divider sx={{ width: '100%', backgroundColor: 'var(--nex-color-border)' }} />
 
-            <PopupInfo title='Info Commenti' icon={icon_info({ color: `${darkMode ? palette.grey[600] : palette.grey[500]}` })}
+            <PopupInfo title='Info Commenti' icon={icon_info({ color: `var(--nex-color-text-muted)` })}
                 body='In questo pannello è presente il commento scritto dal commerciale 
             che ha eseguito la richiesta (attualmente in elaborazione) e il commento di chi accetta o rifiuta la richiesta' close={false} />
 

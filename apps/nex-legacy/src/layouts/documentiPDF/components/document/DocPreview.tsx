@@ -40,10 +40,10 @@ export const DocPreview: React.FC<{
     return (
         <div ref={ref} className={className} style={{ ...style }}>
             <div
-                className="relative w-full h-full overflow-hidden rounded-xl bg-gray-100 dark:bg-neutral-800/70 border border-neutral-200/60 dark:border-neutral-800"
+                className="relative w-full h-full overflow-hidden rounded-xl nex-op-panel-subtle border nex-op-border"
             >
                 {!loaded && !error && (
-                    <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-neutral-200/40 to-neutral-300/30 dark:from-neutral-700/30 dark:to-neutral-800/30" />
+                    <div className="absolute inset-0 animate-pulse bg-gradient-to-br nex-op-doc-preview-gradient" />
                 )}
 
                 {src && !error && (
@@ -59,8 +59,8 @@ export const DocPreview: React.FC<{
                 )}
 
                 {error && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-neutral-400 text-xs gap-2">
-                        <VscPreviewIcon size={28} className="text-neutral-300 dark:text-neutral-700" />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center nex-op-muted text-xs gap-2">
+                        <VscPreviewIcon size={28} className="nex-op-secondary" />
                         <span>Anteprima non disponibile</span>
                     </div>
                 )}

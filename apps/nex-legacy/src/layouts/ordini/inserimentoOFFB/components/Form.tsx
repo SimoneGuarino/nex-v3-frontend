@@ -154,7 +154,7 @@ export function TesisForm() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-[360px] md:min-w-[500px] lg:min-w-[768px] max-w-[800px] mx-auto">
                     <div className="flex flex-col gap-1">
                         <span className="text-xs ml-1.5">
-                            Tipo di Ordine <span className="text-red-500">*</span>
+                            Tipo di Ordine <span className="nex-op-danger">*</span>
                         </span>
                         <FDSelect
                             radius="md"
@@ -168,7 +168,7 @@ export function TesisForm() {
                     </div>
                     <div className="flex flex-col gap-1">
                         <span className="text-xs ml-1.5">
-                            Numero Ordine <span className="text-red-500">*</span>
+                            Numero Ordine <span className="nex-op-danger">*</span>
                         </span>
                         <FDInput
                             radius="md"
@@ -182,7 +182,7 @@ export function TesisForm() {
                     </div>
                     <div className="flex flex-col gap-1">
                         <span className="text-xs ml-1.5">
-                            Quantità <span className="text-red-500">*</span>
+                            Quantità <span className="nex-op-danger">*</span>
                         </span>
                         <FDInput
                             radius="md"
@@ -196,7 +196,7 @@ export function TesisForm() {
                     </div>
                     <div className="flex flex-col gap-1">
                         <span className="text-xs ml-1.5">
-                            Mail apertura ticket <span className="text-red-500">*</span>
+                            Mail apertura ticket <span className="nex-op-danger">*</span>
                         </span>
                         <FDInput
                             radius="md"
@@ -214,11 +214,11 @@ export function TesisForm() {
                 <div className="flex min-w-[360px] md:min-w-[500px] lg:min-w-[768px] max-w-[800px] mx-auto flex-col sm:flex-row gap-3 w-full">
                     <div className="w-full sm:w-[50%] flex flex-col gap-1">
                         <span className="text-xs ml-1.5">
-                            Richiesta <span className="text-red-500">*</span>
+                            Richiesta <span className="nex-op-danger">*</span>
                         </span>
                         <textarea
                             name="descrizione"
-                            className={`border rounded-md w-full h-32 p-2 text-sm resize-none dark:bg-neutral-900 dark:border-neutral-700 ${formState.descrizione.error ? 'border-red-500' : 'border-neutral-300'
+                            className={`border rounded-md w-full h-32 p-2 text-sm resize-none nex-op-finance-field ${formState.descrizione.error ? 'nex-op-panel-danger-border' : 'nex-op-field-border'
                                 }`}
                             placeholder='Inserire il codice prodotto oppure richiesta lavorazione "assemblaggio", "installazione" ecc.. (Max 100 caratteri)'
                             value={formState.descrizione.value}
@@ -226,14 +226,14 @@ export function TesisForm() {
                             onChange={(e) => handleChange('descrizione', e.target.value)}
                         />
                         {formState.descrizione.error && (
-                            <span className="text-xs text-red-500 ml-1.5">{formState.descrizione.message}</span>
+                            <span className="text-xs nex-op-danger ml-1.5">{formState.descrizione.message}</span>
                         )}
                     </div>
                     <div className="w-full sm:w-[50%] flex flex-col gap-1">
                         <span className="text-xs ml-1.5">Note</span>
                         <textarea
                             name="note"
-                            className="border rounded-md w-full h-32 p-2 text-sm resize-none dark:bg-neutral-900 dark:border-neutral-700 border-neutral-300"
+                            className="border rounded-md w-full h-32 p-2 text-sm resize-none nex-op-finance-field nex-op-field-border"
                             value={formState.note.value}
                             onChange={(e) => handleChange('note', e.target.value)}
                         />
@@ -242,18 +242,18 @@ export function TesisForm() {
 
                 {/* Messaggi di stato */}
                 {success && (
-                    <p className="text-green-600 bg-green-50 dark:bg-green-900/20 p-3 rounded-md text-sm text-center">
+                    <p className="nex-op-panel-success-text nex-op-panel-success-bg p-3 rounded-md text-sm text-center">
                         ✓ Inserito con successo!
                     </p>
                 )}
                 {globalError && (
-                    <p className="text-red-600 bg-red-50 dark:bg-red-900/20 p-3 rounded-md text-sm text-center">
+                    <p className="nex-op-danger nex-op-panel-danger-bg p-3 rounded-md text-sm text-center">
                         ✕ {globalError}
                     </p>
                 )}
 
-                <p className="text-xs text-neutral-500 text-center">
-                    I campi contrassegnati con <span className="text-red-500">*</span> sono obbligatori.
+                <p className="text-xs nex-op-muted text-center">
+                    I campi contrassegnati con <span className="nex-op-danger">*</span> sono obbligatori.
                 </p>
 
                 {/* Bottone submit */}

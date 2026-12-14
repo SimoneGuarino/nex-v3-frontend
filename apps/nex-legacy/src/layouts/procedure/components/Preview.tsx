@@ -112,15 +112,15 @@ export const Preview: React.FC<PreviewProps> = ({ open, file, categoria, onClose
   if (previewLoading) {
     content = (
       <div className="w-full h-full flex items-center justify-center">
-        <div className="w-16 h-16 rounded-full border-4 border-neutral-300 border-t-neutral-500 animate-spin" />
+        <div className="w-16 h-16 rounded-full border-4 nex-op-menu-spinner animate-spin" />
       </div>
     );
   } else if (previewError) {
     content = (
       <div className="w-full h-full flex items-center justify-center px-4 text-center">
         <div className="space-y-2">
-          <p className="text-sm text-neutral-700 dark:text-neutral-300">{previewError}</p>
-          <p className="text-xs text-neutral-500">
+          <p className="text-sm nex-op-danger">{previewError}</p>
+          <p className="text-xs nex-op-muted">
             Usa il pulsante <b>Scarica</b> per aprire il file localmente.
           </p>
         </div>
@@ -128,8 +128,8 @@ export const Preview: React.FC<PreviewProps> = ({ open, file, categoria, onClose
     );
   } else if (previewText) {
     content = (
-      <div className="w-full h-full overflow-auto rounded-xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-700">
-        <pre className="whitespace-pre-wrap text-xs md:text-sm p-4 font-mono text-neutral-800 dark:text-neutral-200">
+      <div className="w-full h-full overflow-auto rounded-xl nex-op-panel-surface border nex-op-border">
+        <pre className="whitespace-pre-wrap text-xs md:text-sm p-4 font-mono nex-op-text">
           {previewText}
         </pre>
       </div>
@@ -140,7 +140,7 @@ export const Preview: React.FC<PreviewProps> = ({ open, file, categoria, onClose
         <iframe
           src={previewUrl}
           title={file.nome}
-          className="w-full h-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white"
+          className="w-full h-full rounded-xl border nex-op-border bg-white"
         />
       );
     } else if (IMG_EXT.has(extLc)) {
@@ -149,7 +149,7 @@ export const Preview: React.FC<PreviewProps> = ({ open, file, categoria, onClose
           <img
             src={previewUrl}
             alt={file.nome}
-            className="max-w-full max-h-full rounded-xl border border-neutral-200 dark:border-neutral-700 object-contain"
+            className="max-w-full max-h-full rounded-xl border nex-op-border object-contain"
           />
         </div>
       );
@@ -157,8 +157,8 @@ export const Preview: React.FC<PreviewProps> = ({ open, file, categoria, onClose
       content = (
         <div className="w-full h-full flex items-center justify-center px-4 text-center">
           <div className="space-y-2">
-            <p className="text-sm text-neutral-700 dark:text-neutral-300">Anteprima non disponibile.</p>
-            <p className="text-xs text-neutral-500">
+            <p className="text-sm nex-op-secondary">Anteprima non disponibile.</p>
+            <p className="text-xs nex-op-muted">
               Usa <b>Scarica</b> per aprire il file localmente.
             </p>
           </div>
@@ -169,8 +169,8 @@ export const Preview: React.FC<PreviewProps> = ({ open, file, categoria, onClose
     content = (
       <div className="w-full h-full flex items-center justify-center px-4 text-center">
         <div className="space-y-2">
-          <p className="text-sm text-neutral-700 dark:text-neutral-300">Anteprima non disponibile.</p>
-          <p className="text-xs text-neutral-500">
+          <p className="text-sm nex-op-secondary">Anteprima non disponibile.</p>
+          <p className="text-xs nex-op-muted">
             Usa <b>Scarica</b> per aprire il file localmente.
           </p>
         </div>
@@ -179,23 +179,23 @@ export const Preview: React.FC<PreviewProps> = ({ open, file, categoria, onClose
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center nex-op-finance-scrim backdrop-blur-sm" onClick={onClose}>
       <div
-        className="relative w-[95vw] max-w-8xl h-[80vh] bg-white dark:bg-neutral-900 rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-neutral-200 dark:border-neutral-700"
+        className="relative w-[95vw] max-w-8xl h-[80vh] nex-op-panel-surface rounded-2xl shadow-2xl flex flex-col overflow-hidden border nex-op-border"
         onClick={(e) => e.stopPropagation()}
       >
         <FDBox
           fullWidth
-          className="flex items-center justify-between px-4 py-3 border-b border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/60"
+          className="flex items-center justify-between px-4 py-3 border-b nex-op-border nex-op-panel-subtle"
         >
           <div className="flex items-start flex-col gap-1 min-w-0" data-tour="procedure-preview-dettagli">
-            <span className="text-xs uppercase tracking-wide text-neutral-500">{categoria}</span>
+            <span className="text-xs uppercase tracking-wide nex-op-muted">{categoria}</span>
 
             <div className="flex flex-wrap items-center gap-2">
               <p className="font-semibold text-sm md:text-base truncate">{file.nome}</p>
             </div>
 
-            <div className="flex flex-wrap gap-3 text-[11px] text-neutral-500">
+            <div className="flex flex-wrap gap-3 text-[11px] nex-op-muted">
               <span>Ultima modifica: {formatDate(file.ultima_modifica)}</span>
               <span>Dimensione: {formatSizeMB(file.dimensione)}</span>
             </div>
@@ -221,8 +221,8 @@ export const Preview: React.FC<PreviewProps> = ({ open, file, categoria, onClose
           </div>
         </FDBox>
 
-        <div className="flex-1 bg-neutral-100 dark:bg-neutral-900/80 p-4 overflow-y-auto" data-tour="procedure-preview-contenuto">
-          <div className="w-full h-full rounded-xl bg-white dark:bg-neutral-950 border border-dashed border-neutral-300 dark:border-neutral-700 overflow-hidden">
+        <div className="flex-1 nex-op-panel-subtle p-4 overflow-y-auto" data-tour="procedure-preview-contenuto">
+          <div className="w-full h-full rounded-xl nex-op-panel-surface border border-dashed nex-op-panel-border-strong overflow-hidden">
             {content}
           </div>
         </div>

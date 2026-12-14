@@ -39,8 +39,8 @@ export function BarChart({
             <div
                 className="rounded-md px-2 py-1 text-xs shadow"
                 style={{
-                    background: "rgba(0,0,0,0.75)",
-                    color: "#fff",
+                    background: "var(--nex-color-surface-overlay)",
+                    color: "var(--nex-color-text-primary)",
                     pointerEvents: "none",
                     maxWidth: 260,
                 }}
@@ -52,7 +52,7 @@ export function BarChart({
     };
 
     return (
-        <div className="w-full" style={{ height }}>
+        <div className="w-full nex-op-analytics-chart" style={{ height }}>
             <ResponsiveContainer width="100%" height="100%">
                 <ReBarChart
                     data={data}
@@ -79,8 +79,7 @@ export function BarChart({
                     <Bar
                         dataKey="value"
                         radius={[4, 4, 4, 4]}
-                        fill="hsl(var(--bar))"
-                        className="[--bar:221_83%_53%] dark:[--bar:217_91%_60%]"
+                        fill="var(--nex-color-info)"
                     />
                 </ReBarChart>
             </ResponsiveContainer>

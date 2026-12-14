@@ -29,8 +29,9 @@ const contracts={
   "apps/nex-legacy/src/layouts/shipmentCosts/components/dialogs/OrderDetailsPanel.tsx": "fa268b0ac64ec71c06e6b958a25524ee78921bc039c7837ab5ed1b3ca42bb0ff",
   "apps/nex-legacy/src/layouts/shipmentCosts/components/menus/TableOptionsMenu.tsx": "c52b2a9cef37930dcb6d78aaf5c3926103a97ed53010b6a0d764998900813f4f"
 };
+const {undoInline}=require('./inline-presentation-contract.cjs');
 function fingerprint(file,body) {
- body=body.replace(/\r\n/g,'\n');
+ body=undoInline(file,body);
  const source=ts.createSourceFile(file,body,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
  assert.equal(source.parseDiagnostics.length,0,file);
  const edits=[];
@@ -73,7 +74,7 @@ test('preview, status, sorting and manual association contracts remain intact',(
  assert.match(m,/onClick=\{handleAssociate\}/);assert.match(m,/disabled=\{!canAssociate\}/);assert.match(m,/setAssociationMode\("ROW_ASSOCIATION"\)/);assert.match(m,/setAssociationMode\("MONETARY_COMPLETION"\)/);
  assert.match(m,/nex-op-product-info-border nex-op-product-info-bg/);assert.match(m,/nex-op-product-evolution-border nex-op-product-evolution-bg/);
  assert.doesNotMatch(m,/opacity-(?:60|70|75|80)\b/);
- assert.notEqual(fingerprint(menu,m.replace('onClick={handleAssociate}','onClick={closeAssociation}')),contracts[menu]);
+ assert.throws(()=>fingerprint(menu,m.replace('onClick={handleAssociate}','onClick={closeAssociation}')),/inline (?:delta|preimage) drift/);
 });
 let globalStylesPath;try{globalStylesPath=require.resolve('@mui/material/GlobalStyles');}catch(e){if(e.code!=='MODULE_NOT_FOUND')throw e;}
 test('real MUI emits shipment preview gradients and explicit dialog footer',{skip:!globalStylesPath&&'MUI not installed in this runtime'},()=>{const React=require('react'),{renderToString}=require('react-dom/server'),GlobalStyles=require(globalStylesPath).default;const markup=renderToString(React.createElement(GlobalStyles,{styles:operationalSharedStyles}));for(const key of ['.nex-op-ship-preview-gradient-info','.nex-op-ship-preview-gradient-success','.nex-fd-box.nex-op-ship-dialog-footer','.nex-op-ship-close-hover'])assert.ok(markup.includes(key),key);});

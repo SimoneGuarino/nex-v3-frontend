@@ -19,7 +19,7 @@ export type ExportRootProps = {
 const StyledDialog = styled(Dialog)<{ ownerState: ExportRootProps["ownerState"] }>(
     ({ theme, ownerState }) => {
         const { darkMode } = ownerState || {};
-        const bg = darkMode ? "#1c1c1c" : "#fff";
+        const bg = "var(--nex-color-surface-overlay)";
 
         return {
             // paper (il contenitore del dialog)

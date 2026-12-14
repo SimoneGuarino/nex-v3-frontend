@@ -12,7 +12,7 @@ import {
     type SearchParams,
 } from "../fetchData/getFilteredFidoRequestList";
 import { GetDate, NumberToEuro } from "utils/index";
-import { MainTheme } from "assets/settingsTheme";
+
 import { useMaterialUIController } from "context/index";
 import { exportExcelIndicators } from "../fetchData/exportExcelIndicators";
 import {
@@ -40,7 +40,7 @@ interface FiltersBarProps {
 }
 
 // Uniforma le label flottanti alla superficie scura della top-bar senza cambiare i componenti NEX condivisi.
-const FILTER_LABEL_SURFACE_CLASS = "dark:[&_label]:!bg-neutral-900";
+const FILTER_LABEL_SURFACE_CLASS = "nex-op-finance-filter-label";
 
 export const FiltersBar: FC<FiltersBarProps> = ({
     userContext,
@@ -52,7 +52,6 @@ export const FiltersBar: FC<FiltersBarProps> = ({
     const fidoRequestStatusList = useFidoRequestStatusList();
     const [controller] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     // Abort il panding del fetch all server
     const abortController = useRef<AbortController | null>(null);
@@ -350,12 +349,12 @@ export const FiltersBar: FC<FiltersBarProps> = ({
                         className="
                           h-4 w-4
                           rounded-md
-                          border border-neutral-300 dark:border-neutral-600
-                          accent-blue-600 dark:accent-yellow-500
-                          bg-white dark:bg-neutral-800
+                          border nex-op-field-border
+                          nex-op-native-choice
+                          nex-op-panel-surface
                           transition
-                          hover:border-neutral-400 dark:hover:border-neutral-500
-                          focus:outline-none focus:ring-2 focus:ring-yellow-500/40
+                          nex-op-profile-border-hover
+                          focus:outline-none focus:ring-2 nex-op-finance-focus
                           disabled:opacity-60 disabled:cursor-not-allowed
                         "
                         data-tooltip-id="general-fido-tooltip"
@@ -391,7 +390,7 @@ export const FiltersBar: FC<FiltersBarProps> = ({
                         <Divider
                             orientation="vertical"
                             sx={{
-                                backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}`,
+                                backgroundColor: `var(--nex-color-border-strong)`,
                                 height: 40,
                             }}
                         />
@@ -400,7 +399,7 @@ export const FiltersBar: FC<FiltersBarProps> = ({
                         <Divider
                             orientation="vertical"
                             sx={{
-                                backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}`,
+                                backgroundColor: `var(--nex-color-border-strong)`,
                                 height: 40,
                             }}
                             className="hidden md:block"

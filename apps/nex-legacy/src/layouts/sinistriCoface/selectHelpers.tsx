@@ -203,15 +203,15 @@ export function renderCustomerSelectOption(
                 <span className="text-sm font-medium">{name}</span>
                 <div className="flex items-center gap-2">
                     <span
-                        className={`inline-block h-2 w-2 rounded-full ${selected ? "bg-yellow-500/80" : ""
+                        className={`inline-block h-2 w-2 rounded-full ${selected ? "nex-op-progress-active" : ""
                             }`}
                     />
-                    <span className="rounded-full bg-blue-500/20 px-2 py-[2px] text-[10px] text-blue-200">
+                    <span className="rounded-full nex-op-status-info px-2 py-[2px] text-[10px]">
                         {code}
                     </span>
                 </div>
             </div>
-            <div className="flex flex-wrap gap-2 text-[10px] text-gray-500 dark:text-gray-400">
+            <div className="flex flex-wrap gap-2 text-[10px] nex-op-muted">
                 {vat && <span>P.IVA {vat}</span>}
                 {taxCode && <span>CF {taxCode}</span>}
             </div>
@@ -313,16 +313,16 @@ export function renderAgentSelectOption(
                 <span className="truncate text-sm font-medium">{primaryLabel}</span>
                 <div className="flex items-center gap-2">
                     <span
-                        className={`inline-block h-2 w-2 rounded-full ${selected ? "bg-yellow-500/80" : ""
+                        className={`inline-block h-2 w-2 rounded-full ${selected ? "nex-op-progress-active" : ""
                             }`}
                     />
-                    <span className="rounded-full bg-blue-500/20 px-2 py-[2px] text-[10px] text-blue-200">
+                    <span className="rounded-full nex-op-status-info px-2 py-[2px] text-[10px]">
                         {code}
                     </span>
                 </div>
             </div>
             {showCodeMetadata && (
-                <div className="flex flex-wrap gap-2 text-[10px] text-gray-500 dark:text-gray-400">
+                <div className="flex flex-wrap gap-2 text-[10px] nex-op-muted">
                     <span>Codice agente {code}</span>
                 </div>
             )}

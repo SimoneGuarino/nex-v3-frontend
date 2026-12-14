@@ -16,7 +16,7 @@ import { useParams } from 'react-router-dom';
 import { Tooltip } from 'react-tooltip';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { useMaterialUIController } from 'context';
-import { MainTheme } from 'assets/settingsTheme';
+
 
 import { useSectionTour } from 'tour/useSectionTour';
 
@@ -39,7 +39,6 @@ export function FiltersFido({ abortController, setFidoStatusPanel,
 }) {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const { id } = useParams();
 
@@ -197,7 +196,7 @@ export function FiltersFido({ abortController, setFidoStatusPanel,
                 break;
             case 'LoadingButton':
                 elmToReturn = <Fragment><Divider sx={{ height: 28, m: 0.5 }} orientation="vertical" />
-                    <LoadingButton sx={{ padding: 0, width: 30, height: 30, minWidth: 30, color: '#666b72' }}
+                    <LoadingButton sx={{ padding: 0, width: 30, height: 30, minWidth: 30, color: 'var(--nex-color-text-secondary)' }}
                         loading={status}
                         data-tooltip-id="general-actionBar-tooltip"
                         data-tooltip-content={tooltip_content}
@@ -224,7 +223,7 @@ export function FiltersFido({ abortController, setFidoStatusPanel,
                             opacity: isSearchLocked ? 0.6 : 1,
                         }} data-tour="fido-filter">
                             <Stack direction='row' width='100%' height='100%' gap={1} alignItems='center'>
-                                {icon_travelExplore({ color: '#9f9f9f', width: 30, height: 30 })}
+                                {icon_travelExplore({ color: 'var(--nex-color-text-muted)', width: 30, height: 30 })}
 
                                 <Divider sx={{ height: 28, m: 0.5 }} orientation="vertical" />
 
@@ -238,7 +237,7 @@ export function FiltersFido({ abortController, setFidoStatusPanel,
                                         setReqCustomersDataStatus={setReqCustomersDataStatus} />
                                     <Stack direction='row' sx={{ marginLeft: 'auto' }} alignItems='center' gap={0.5}>
                                         <GenIconButton tooltip_content="Torna alla ricerca del cliente" type='IconButton'
-                                            icon={icon_back({ color: `${palette.error.main}` })} func={() => {
+                                            icon={icon_back({ color: `var(--nex-color-danger)` })} func={() => {
                                                 cancelMainRequest(); setCustomersSelected(null); setCustomerData(null)
                                             }} />
 

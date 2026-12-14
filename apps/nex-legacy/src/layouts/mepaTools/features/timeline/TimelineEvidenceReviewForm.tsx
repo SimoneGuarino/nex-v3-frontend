@@ -29,7 +29,7 @@ export function TimelineEvidenceReviewForm({ event, disabled, canSubmit, saving,
     const correctDate = candidate.value.valueType === "DATE";
     const correctDuration = candidate.value.valueType === "DURATION" && Boolean(candidate.value.unit);
     const valid = note.trim().length > 0 && note.trim().length <= 2000 && (action !== "CORRECT" || (correctDate ? Boolean(date.trim()) : correctDuration && numeric.trim() !== "" && Number.isFinite(Number(numeric)) && Number(numeric) > 0 && Number(numeric) <= 1000000));
-    return <section className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-neutral-800 dark:bg-neutral-900">
+    return <section className="mt-4 overflow-hidden rounded-2xl border nex-op-border nex-op-panel-subtle">
         <h4>
             <button
                 id={`${panelId}-trigger`}
@@ -37,16 +37,16 @@ export function TimelineEvidenceReviewForm({ event, disabled, canSubmit, saving,
                 aria-expanded={expanded}
                 aria-controls={panelId}
                 onClick={() => setExpanded(current => !current)}
-                className="flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-3 text-left text-xs font-bold text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500 dark:text-white dark:hover:bg-neutral-800"
+                className="flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-3 text-left text-xs font-bold nex-op-text transition-colors nex-op-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset nex-op-analytics-focus"
             >
                 <span>Revisione dell'evidenza</span>
-                <FiChevronDownIcon className={`h-4 w-4 shrink-0 text-slate-500 transition-transform motion-reduce:transition-none dark:text-neutral-400 ${expanded ? "rotate-180" : ""}`} />
+                <FiChevronDownIcon className={`h-4 w-4 shrink-0 nex-op-secondary transition-transform motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} />
             </button>
         </h4>
         <div id={panelId} role="region" aria-labelledby={`${panelId}-trigger`} hidden={!expanded}>
-            {expanded ? <div className="space-y-3 border-t border-slate-200 px-3 pb-3 pt-3 dark:border-neutral-800">
-                <p className="text-[11px] leading-5 text-slate-600 dark:text-neutral-300">Verifica la fonte, il valore e le condizioni di applicabilità. Una durata validata può restare in attesa della data di riferimento.</p>
-                {blockReason ? <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">{blockReason}</p> : null}
+            {expanded ? <div className="space-y-3 border-t nex-op-border px-3 pb-3 pt-3">
+                <p className="text-[11px] leading-5 nex-op-secondary">Verifica la fonte, il valore e le condizioni di applicabilità. Una durata validata può restare in attesa della data di riferimento.</p>
+                {blockReason ? <p role="status" className="rounded-lg border nex-op-status-warning p-2 text-xs">{blockReason}</p> : null}
                 {onRefreshAccess ? <FDButton variant="outline" color="neutral" size="xs" radius="xl" disabled={refreshingAccess} onClick={onRefreshAccess}>Aggiorna autorizzazioni</FDButton> : null}
                 <FDSelect
                     label="Esito" animatedLabel={false} fullWidth size="sm" radius="xl" color="light"
@@ -73,7 +73,7 @@ export function TimelineEvidenceReviewForm({ event, disabled, canSubmit, saving,
                     rows={3} maxLength={2000} showCount disabled={disabled} value={note} onChange={e => setNote(e.target.value)}
                     placeholder="Indica il riscontro nella fonte e il motivo della decisione."
                 />
-                <p className="text-[10px] leading-4 text-slate-500">La revisione viene applicata direttamente al calendario, senza rieseguire gli agent. Se il tipo o la relazione sono errati, scarta il candidato. La correzione mantiene categoria e unità.</p>
+                <p className="text-[10px] leading-4 nex-op-secondary">La revisione viene applicata direttamente al calendario, senza rieseguire gli agent. Se il tipo o la relazione sono errati, scarta il candidato. La correzione mantiene categoria e unità.</p>
                 <div className="flex flex-wrap gap-2">
                     <FDButton variant="solid" color="primary" size="xs" radius="xl" type="button" loading={saving} disabled={disabled || !canSubmit || saving || !valid} onClick={() => onSubmit({ claimId: candidate.claimId, action, note: note.trim(), ...(action === "CORRECT" && correctDate ? {dateValue:date.trim()} : {}), ...(action === "CORRECT" && correctDuration ? {numericValue:Number(numeric)} : {}) })}>{saving ? "Salvataggio in corso…" : "Salva revisione"}</FDButton>
                 </div>

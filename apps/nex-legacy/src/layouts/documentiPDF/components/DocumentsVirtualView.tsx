@@ -292,7 +292,7 @@ const DocumentsVirtualView: React.FC<Props> = ({
                     nodes.push(
                         <div
                             key={`h-${gi}`}
-                            className="w-full px-4 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-300"
+                            className="w-full px-4 py-2 text-xs font-medium nex-op-secondary"
                             style={{ height: ROW_H_HEADER }}
                         >
                             {groupLabels?.[gi] ?? ''}
@@ -331,7 +331,7 @@ const DocumentsVirtualView: React.FC<Props> = ({
                     <div>{nodes}</div>
                     <div style={{ height: paddingBottomPx }} />
                     {showLoadMoreFeedback && (
-                        <div className="w-full py-3 text-center text-xs text-neutral-500">
+                        <div className="w-full py-3 text-center text-xs nex-op-muted">
                             {/* Stesso feedback del grid: nessuna differenza di UX tra le due viste. */}
                             Carico altri documenti...
                         </div>
@@ -356,7 +356,7 @@ const DocumentsVirtualView: React.FC<Props> = ({
                     </div>
                     <div style={{ height: v.paddingBottom }} />
                     {showLoadMoreFeedback && (
-                        <div className="w-full py-3 text-center text-xs text-neutral-500">
+                        <div className="w-full py-3 text-center text-xs nex-op-muted">
                             Carico altri documenti...
                         </div>
                     )}
@@ -402,7 +402,7 @@ const DocumentsVirtualView: React.FC<Props> = ({
                             // La chiave identifica stabilmente il titolo del gruppo.
                             key={`grid-header-${groupIndex}`}
                             // Il titolo occupa tutta la larghezza disponibile sopra le relative card.
-                            className="absolute left-0 w-full px-4 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-300"
+                            className="absolute left-0 w-full px-4 py-2 text-xs font-medium nex-op-secondary"
                             // Top e altezza coincidono esattamente con quelli usati nei calcoli virtuali.
                             style={{ top: groupTop, height: ROW_H_HEADER }}
                         >
@@ -471,7 +471,7 @@ const DocumentsVirtualView: React.FC<Props> = ({
                         {groupedGridNodes}
                     </div>
                     {/* Il feedback viene aggiunto soltanto sotto l'altezza stabile dei documenti già caricati. */}
-                    {showLoadMoreFeedback && <div className="w-full py-3 text-center text-xs text-neutral-500">Carico altri documenti...</div>}
+                    {showLoadMoreFeedback && <div className="w-full py-3 text-center text-xs nex-op-muted">Carico altri documenti...</div>}
                 </>
             );
         } else {
@@ -507,7 +507,7 @@ const DocumentsVirtualView: React.FC<Props> = ({
                     {/* Questo spazio rappresenta tutte le righe non montate sotto la finestra corrente. */}
                     <div style={{ height: v.paddingBottom }} />
                     {/* Durante la paginazione rendiamo esplicito che il fondo non è ancora definitivo. */}
-                    {showLoadMoreFeedback && <div className="w-full py-3 text-center text-xs text-neutral-500">Carico altri documenti...</div>}
+                    {showLoadMoreFeedback && <div className="w-full py-3 text-center text-xs nex-op-muted">Carico altri documenti...</div>}
                 </>
             );
         }
@@ -552,7 +552,7 @@ const DocumentsVirtualView: React.FC<Props> = ({
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.16, ease: 'easeOut' }}
                                 // Anche il contenuto dell'overlay è assoluto e non può modificare l'altezza della lista.
-                                className="absolute left-0 top-0 w-full px-4 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-300 bg-white/80 dark:bg-neutral-900/80"
+                                className="absolute left-0 top-0 w-full px-4 py-2 text-xs font-medium nex-op-secondary nex-op-doc-sticky"
                                 style={{
                                     height: ROW_H_HEADER,
                                     // Push liscio, gia arrotondato a intero.
@@ -573,7 +573,7 @@ const DocumentsVirtualView: React.FC<Props> = ({
                 {/* Questa condizione evita di confondere il fondo momentaneo di un batch con la fine definitiva dell'elenco. */}
                 {showEndFeedback && (
                     // Il messaggio resta dentro il contenitore scrollabile, subito dopo l'ultimo documento disponibile.
-                    <p className="w-full py-3 text-center text-xs text-neutral-500 dark:text-neutral-400">
+                    <p className="w-full py-3 text-center text-xs nex-op-muted">
                         Hai raggiunto la fine dei documenti.
                     </p>
                 )}

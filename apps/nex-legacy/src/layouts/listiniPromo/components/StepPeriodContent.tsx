@@ -88,7 +88,7 @@ export default function StepPeriodContent({
         {searchMode === "PROMO" && (
           <FDBox className="w-full" variant="gradient-simple" border={true} radius="md" pad="md">
             <div className="text-lg font-semibold">Promo/Listini</div>
-            <div className="text-sm text-neutral-500 py-3">
+            <div className="text-sm nex-op-muted py-3">
               Cerca prodotti e disponibilità selezionando il periodo promo e la promo effettiva.
             </div>
             <div className="flex flex-col gap-3">
@@ -172,7 +172,7 @@ export default function StepPeriodContent({
                 )}
               </div>
 
-              {!!error && <div className="text-sm text-red-600 px-1">{error}</div>}
+              {!!error && <div className="text-sm nex-op-danger px-1">{error}</div>}
               <div className="flex items-center justify-between relative">
                 <div className="flex items-center gap-3">
                   <FDSwitch
@@ -189,7 +189,7 @@ export default function StepPeriodContent({
                   />
 
                   <span
-                    className={`text-sm font-medium ${promoOnlyAvailable ? "text-neutral-800 dark:text-neutral-200" : "text-neutral-500"}`}
+                    className={`text-sm font-medium ${promoOnlyAvailable ? "nex-op-text" : "nex-op-muted"}`}
                   >
                     Solo disponibili
                   </span>
@@ -238,7 +238,7 @@ export default function StepPeriodContent({
         )}
 
         {!!warehouseError && searchMode === "WAREHOUSE" && (
-          <div className="text-sm text-red-600 px-1">{warehouseError}</div>
+          <div className="text-sm nex-op-danger px-1">{warehouseError}</div>
         )}
       </div>
     );

@@ -85,58 +85,58 @@ export default function UserPicker(props: Props) {
 
     return (
         <div className={`min-w-0 space-y-3 ${extraClass ?? ""}`}>
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300" htmlFor="workplane-user-search">
+            <label className="block text-xs font-semibold nex-op-secondary" htmlFor="workplane-user-search">
                 Cerca {label.toLowerCase()}
             </label>
-            <div className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 transition-colors focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-200 dark:border-neutral-700 dark:bg-neutral-900 dark:focus-within:ring-sky-900/70">
-                <FiSearch className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
+            <div className="flex min-h-11 items-center gap-2 rounded-xl border nex-op-border nex-op-panel-surface nex-op-collab-focus-within px-3 transition-colors focus-within:ring-2">
+                <FiSearch className="h-5 w-5 shrink-0 nex-op-muted" aria-hidden="true" />
                 <input id="workplane-user-search" type="search" autoComplete="off" maxLength={100} value={search} disabled={disabled}
                     aria-label={`Cerca ${label.toLowerCase()}`} aria-controls="workplane-user-results"
                     placeholder="Cerca per nome, cognome o email..."
-                    className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
+                    className="min-w-0 flex-1 bg-transparent py-2.5 text-sm nex-op-text nex-op-collab-placeholder outline-none"
                     onChange={(event) => setSearch(event.target.value)} />
             </div>
             <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Risultati della ricerca</p>
-                {loading && <p role="status" className="text-xs text-sky-700 dark:text-sky-300">Ricerca in corso...</p>}
+                <p className="text-[11px] font-bold uppercase tracking-wider nex-op-muted">Risultati della ricerca</p>
+                {loading && <p role="status" className="text-xs nex-op-info">Ricerca in corso...</p>}
             </div>
             {multiple && selectedIds.length > 0 && (
-                <div aria-label="Partecipanti selezionati" className="flex flex-wrap gap-2 rounded-xl border border-sky-100 bg-sky-50/60 p-2.5 dark:border-sky-900/60 dark:bg-sky-950/30">
+                <div aria-label="Partecipanti selezionati" className="flex flex-wrap gap-2 rounded-xl border nex-op-status-accent p-2.5">
                     {selectedIds.map((id) => {
                         const option = selectedUsers.find((user) => user.value === id) ?? results.find((user) => user.value === id);
                         const name = selectedLabels[id] || (option ? [option.nome, option.cognome].filter(Boolean).join(" ") || option.label : "Utente selezionato");
                         return <button key={id} type="button" disabled={disabled} onClick={() => removeUser(id)}
-                            aria-label={`Rimuovi ${name}`} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-sky-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:opacity-50 dark:border-sky-700 dark:bg-neutral-900 dark:text-sky-200">
+                            aria-label={`Rimuovi ${name}`} className="inline-flex max-w-full items-center gap-1.5 rounded-full border nex-op-panel-surface nex-op-accent nex-op-analytics-accent-border nex-op-menu-action nex-op-workplane-focus px-2.5 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 disabled:opacity-50">
                             <span className="max-w-44 truncate">{name}</span><FiX aria-hidden="true" />
                         </button>;
                     })}
                 </div>
             )}
-            {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+            {error && <p role="alert" className="text-xs nex-op-danger">{error}</p>}
             <div id="workplane-user-results" role={multiple ? "group" : "radiogroup"} aria-label={`Seleziona ${label.toLowerCase()}`} className="max-h-72 space-y-2 overflow-y-auto overscroll-contain pr-1">
                 {!choices.length && !loading && (
-                    <p role="status" className="rounded-xl border border-dashed border-slate-200 px-3 py-4 text-sm text-slate-500 dark:border-neutral-700 dark:text-slate-400">
+                    <p role="status" className="rounded-xl border border-dashed nex-op-border nex-op-muted px-3 py-4 text-sm">
                         {search.trim().length < 2 ? "Inserisci almeno 2 caratteri per cercare un utente." : "Nessun utente disponibile per questa ricerca."}
                     </p>
                 )}
                 {choices.map((user) => (
                     <button key={user.value} type="button" role={multiple ? "checkbox" : "radio"} aria-checked={multiple ? selectedIds.includes(user.value) : value === user.value} disabled={disabled}
-                        className={`flex w-full min-w-0 items-center gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:opacity-50 ${(multiple ? selectedIds.includes(user.value) : value === user.value)
-                            ? "border-sky-500 bg-sky-50 dark:border-sky-400 dark:bg-sky-950/40"
-                            : "border-slate-200 bg-white hover:border-sky-300 hover:bg-sky-50/50 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800"}`}
+                        className={`flex w-full min-w-0 items-center gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 nex-op-workplane-focus disabled:opacity-50 ${(multiple ? selectedIds.includes(user.value) : value === user.value)
+                            ? "nex-op-status-accent"
+                            : "nex-op-border nex-op-panel-surface nex-op-collab-option-hover"}`}
                         onClick={() => toggleUser(user)}>
                         <span aria-hidden="true" className="shrink-0">
                             {user.nome || user.avatar ? (
                                 <UserAvatar size={12} src={user.avatar ?? null} name={user.nome} cognome={user.cognome}
                                     cover={{ src: user.cover ?? null, active: Boolean(user.cover) }} bio={user.biografia ?? undefined}
                                     className="!h-11 !w-11 rounded-full [&>img]:!h-11 [&>img]:!w-11 [&>img]:rounded-full" />
-                            ) : <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300"><FiUser aria-hidden="true" /></span>}
+                            ) : <span className="flex h-11 w-11 items-center justify-center rounded-full nex-op-status-info"><FiUser aria-hidden="true" /></span>}
                         </span>
                         <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-semibold text-slate-900 dark:text-white">{user.nome || user.cognome ? [user.nome, user.cognome].filter(Boolean).join(" ") : user.label}</span>
-                            <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{user.email ?? "Email non disponibile"}</span>
+                            <span className="block truncate text-sm font-semibold nex-op-text">{user.nome || user.cognome ? [user.nome, user.cognome].filter(Boolean).join(" ") : user.label}</span>
+                            <span className="block truncate text-xs nex-op-muted">{user.email ?? "Email non disponibile"}</span>
                         </span>
-                        {(multiple ? selectedIds.includes(user.value) : value === user.value) && <FiCheckCircle className="h-5 w-5 shrink-0 text-sky-600 dark:text-sky-300" aria-hidden="true" />}
+                        {(multiple ? selectedIds.includes(user.value) : value === user.value) && <FiCheckCircle className="h-5 w-5 shrink-0 nex-op-accent" aria-hidden="true" />}
                     </button>
                 ))}
             </div>

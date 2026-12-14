@@ -84,14 +84,14 @@ function InfoField({ label, value }: InfoFieldProps) {
     return (
         <div
             className={clsx(
-                "rounded-xl border border-neutral-200/70 dark:border-neutral-800/70",
-                "bg-neutral-50/60 dark:bg-neutral-900/40 p-3",
+                "rounded-xl border nex-op-border",
+                "nex-op-panel-subtle p-3",
             )}
         >
-            <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.08em] nex-op-muted">
                 {label}
             </div>
-            <div className="mt-2 text-[13px] font-semibold text-neutral-900 dark:text-neutral-100 break-words">
+            <div className="mt-2 text-[13px] font-semibold nex-op-text break-words">
                 {value || "-"}
             </div>
         </div>
@@ -101,9 +101,9 @@ function InfoField({ label, value }: InfoFieldProps) {
 /** Metrica riassuntiva usata nel footer dei totali.*/
 function SummaryMetric({ label, value }: { label: string; value: string }) {
     return (
-        <div className="rounded-xl border border-neutral-200/70 dark:border-neutral-800/70 bg-neutral-50/60 dark:bg-neutral-900/40 p-3">
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">{label}</p>
-            <p className="mt-1 text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+        <div className="rounded-xl border nex-op-border nex-op-panel-subtle p-3">
+            <p className="text-xs nex-op-muted">{label}</p>
+            <p className="mt-1 text-xs font-semibold nex-op-text">
                 {value}
             </p>
         </div>
@@ -125,8 +125,8 @@ function formatInteger(value: number): string {
 /** Empty state riusabile per evitare markup duplicato nei rami senza dati.*/
 function EmptyState({ children }: { children: React.ReactNode }) {
     return (
-        <div className="rounded-xl border border-neutral-200/70 dark:border-neutral-800/70 bg-neutral-50/60 dark:bg-neutral-900/40 p-4">
-            <p className="text-[12px] text-neutral-500 dark:text-neutral-400">{children}</p>
+        <div className="rounded-xl border nex-op-border nex-op-panel-subtle p-4">
+            <p className="text-[12px] nex-op-muted">{children}</p>
         </div>
     );
 };
@@ -140,7 +140,7 @@ function TotalsBar({
     amountTotal: number;
 }) {
     return (
-        <div className="border-t border-neutral-200/60 dark:border-neutral-800/70 px-4 py-3">
+        <div className="border-t nex-op-border px-4 py-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <SummaryMetric label="Totale quantità" value={formatInteger(qtyTotal)} />
                 <SummaryMetric label="Totale importo" value={formatAmount(amountTotal)} />
@@ -262,8 +262,8 @@ export default function QuoteDetailsTable({
             title={<div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                        <span className="inline-flex h-2 w-2 rounded-full bg-sky-500" />
-                        <h2 className="text-sm font-semibold tracking-tight text-neutral-900 dark:text-neutral-50 truncate">
+                        <span className="inline-flex h-2 w-2 rounded-full nex-op-info-dot" />
+                        <h2 className="text-sm font-semibold tracking-tight nex-op-text truncate">
                             Dettaglio Preventivo
                             {selected?.quoteNumber ? ` - Preventivo n. ${selected.quoteNumber}` : ""}
                         </h2>
@@ -279,7 +279,7 @@ export default function QuoteDetailsTable({
                         onClick={handleDownloadCsv}
                         disabled={!allRows.length}
                         icon={<DownloadIcon className="mr-0.5" />}
-                        className="bg-white dark:bg-neutral-900 border-neutral-300 text-sm dark:border-neutral-700 shadow-sm hover:bg-neutral-50 dark:hover:bg-neutral-800"
+                        className="nex-op-finance-export text-sm shadow-sm"
                     >
                         Scarica CSV
                     </FDButton>
@@ -303,16 +303,16 @@ export default function QuoteDetailsTable({
                         />
                     </div>
                 ) : (
-                    <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 bg-white/80 dark:bg-neutral-900/60 shadow-sm overflow-hidden">
-                        <div className="px-4 py-3 border-b border-neutral-200/60 dark:border-neutral-800/70 flex items-start gap-3">
+                    <div className="rounded-2xl border nex-op-border nex-op-panel-surface shadow-sm overflow-hidden">
+                        <div className="px-4 py-3 border-b nex-op-border flex items-start gap-3">
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2">
-                                    <span className="inline-flex h-2 w-2 rounded-full bg-sky-500" />
-                                    <h3 className="text-[13px] font-semibold text-neutral-900 dark:text-neutral-50 truncate">
+                                    <span className="inline-flex h-2 w-2 rounded-full nex-op-info-dot" />
+                                    <h3 className="text-[13px] font-semibold nex-op-text truncate">
                                         Intestazione preventivo
                                     </h3>
                                 </div>
-                                <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-2">
+                                <p className="mt-1 text-[11px] nex-op-muted line-clamp-2">
                                     Nessun preventivo selezionato.
                                 </p>
                             </div>
@@ -327,7 +327,7 @@ export default function QuoteDetailsTable({
                 )}
 
                 {selected && (
-                    <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 bg-white/70 dark:bg-neutral-900/40 overflow-hidden min-h-[320px]">
+                    <div className="rounded-2xl border nex-op-border nex-op-panel-surface overflow-hidden min-h-[320px]">
                         {showTable ? (
                             <TableVirtualized
                                 data={visibleRows}

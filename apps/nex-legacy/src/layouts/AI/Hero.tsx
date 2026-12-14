@@ -53,9 +53,9 @@ const Hero: React.FC<HeroProps> = ({ handleSend, ChangeLoadStatus, embedded = fa
             <motion.div className={`flex flex-col items-center text-center ${embedded ? "space-y-4 px-4" : "space-y-6 mb-[15%]"}`} 
             initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
                 <div>
-                    <p className="text-sm text-neutral-500 dark:text-neutral-300">Felice di rivederti, {userContext.details.nome}</p>
+                    <p className="text-sm nex-op-muted">Felice di rivederti, {userContext.details.nome}</p>
                     <h1 className={`${embedded ? "text-3xl" : "text-4xl"} font-bold tracking-tight`}>
-                        <span className="text-black/80 dark:text-neutral-100">Come posso aiutarti?</span>
+                        <span className="nex-op-text">Come posso aiutarti?</span>
                     </h1>
                 </div>
 

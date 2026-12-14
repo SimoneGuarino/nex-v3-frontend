@@ -37,6 +37,12 @@ function fingerprint(file,body) {
   body=body.replace("// Le serie usano token NEX adattivi e indipendenti dall’accento personale.","// I valori esadecimali corrispondono alle famiglie Tailwind scelte per i grafici Analytics.");
   for(const key of Object.keys(chartPaletteCompatibility)) body=body.replace(JSON.stringify(chartPaletteCompatibility[key]),JSON.stringify(previousChartPalette[key]));
  }
+ // P02.3e.3c.2c: restore only the dormant presentation spans for the historical fingerprint.
+ // The new statistics test independently guards exact candidate spans and all other source.
+ if(file.endsWith('/AnalyticsWorkspaceTabs.tsx')) {
+  body=body.replace('nex-op-text sm:self-auto','text-neutral-800 dark:text-neutral-100 sm:self-auto');
+  body=body.replace('rounded-md nex-op-analytics-accent-bg nex-op-accent">','rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">');
+ }
  const source=ts.createSourceFile(file,body,ts.ScriptTarget.Latest,true,file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
  assert.equal(source.parseDiagnostics.length,0,file);
  const edits=[];

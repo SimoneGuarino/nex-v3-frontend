@@ -22,44 +22,44 @@ type DocumentVisual = {
  */
 const DOCUMENT_VISUAL_TONE_CLASSES: Record<DocumentVisualTone, { shell: string; icon: string; badge: string }> = {
     red: {
-        shell: "bg-red-50 text-red-600 ring-red-100 dark:bg-red-950/30 dark:text-red-300 dark:ring-red-900/40",
-        icon: "text-red-600 dark:text-red-300",
-        badge: "bg-red-50 text-red-700 ring-red-100 dark:bg-red-950/30 dark:text-red-200 dark:ring-red-900/40",
+        shell: "nex-op-status-danger",
+        icon: "nex-op-danger",
+        badge: "nex-op-status-danger",
     },
     blue: {
-        shell: "bg-blue-50 text-blue-600 ring-blue-100 dark:bg-blue-950/30 dark:text-blue-300 dark:ring-blue-900/40",
-        icon: "text-blue-600 dark:text-blue-300",
-        badge: "bg-blue-50 text-blue-700 ring-blue-100 dark:bg-blue-950/30 dark:text-blue-200 dark:ring-blue-900/40",
+        shell: "nex-op-status-info",
+        icon: "nex-op-info",
+        badge: "nex-op-status-info",
     },
     emerald: {
-        shell: "bg-emerald-50 text-emerald-600 ring-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-300 dark:ring-emerald-900/40",
-        icon: "text-emerald-600 dark:text-emerald-300",
-        badge: "bg-emerald-50 text-emerald-700 ring-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-200 dark:ring-emerald-900/40",
+        shell: "nex-op-status-success",
+        icon: "nex-op-panel-success-text",
+        badge: "nex-op-status-success",
     },
     teal: {
-        shell: "bg-teal-50 text-teal-600 ring-teal-100 dark:bg-teal-950/30 dark:text-teal-300 dark:ring-teal-900/40",
-        icon: "text-teal-600 dark:text-teal-300",
-        badge: "bg-teal-50 text-teal-700 ring-teal-100 dark:bg-teal-950/30 dark:text-teal-200 dark:ring-teal-900/40",
+        shell: "nex-op-document-type-core",
+        icon: "nex-op-product-core-text",
+        badge: "nex-op-document-type-core",
     },
     amber: {
-        shell: "bg-amber-50 text-amber-600 ring-amber-100 dark:bg-amber-950/30 dark:text-amber-300 dark:ring-amber-900/40",
-        icon: "text-amber-600 dark:text-amber-300",
-        badge: "bg-amber-50 text-amber-700 ring-amber-100 dark:bg-amber-950/30 dark:text-amber-200 dark:ring-amber-900/40",
+        shell: "nex-op-status-warning",
+        icon: "nex-op-warning",
+        badge: "nex-op-status-warning",
     },
     purple: {
-        shell: "bg-purple-50 text-purple-600 ring-purple-100 dark:bg-purple-950/30 dark:text-purple-300 dark:ring-purple-900/40",
-        icon: "text-purple-600 dark:text-purple-300",
-        badge: "bg-purple-50 text-purple-700 ring-purple-100 dark:bg-purple-950/30 dark:text-purple-200 dark:ring-purple-900/40",
+        shell: "nex-op-status-neutral",
+        icon: "nex-op-secondary",
+        badge: "nex-op-status-neutral",
     },
     violet: {
-        shell: "bg-violet-50 text-violet-600 ring-violet-100 dark:bg-violet-950/30 dark:text-violet-300 dark:ring-violet-900/40",
-        icon: "text-violet-600 dark:text-violet-300",
-        badge: "bg-violet-50 text-violet-700 ring-violet-100 dark:bg-violet-950/30 dark:text-violet-200 dark:ring-violet-900/40",
+        shell: "nex-op-status-neutral",
+        icon: "nex-op-secondary",
+        badge: "nex-op-status-neutral",
     },
     slate: {
-        shell: "bg-slate-100 text-slate-600 ring-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:ring-neutral-700",
-        icon: "text-slate-600 dark:text-neutral-300",
-        badge: "bg-slate-100 text-slate-600 ring-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:ring-neutral-700",
+        shell: "nex-op-status-neutral",
+        icon: "nex-op-secondary",
+        badge: "nex-op-status-neutral",
     },
 };
 
@@ -211,21 +211,21 @@ export const OverviewDocumentPreviewRow = React.memo(function OverviewDocumentPr
     const processingLabel = getProcessingLabel(status, processed);
 
     return (
-        <article key={_key} className="group px-3 py-3 transition hover:bg-slate-50/80 dark:hover:bg-neutral-900/60">
+        <article key={_key} className="group px-3 py-3 transition nex-op-hover">
             <div className="flex min-w-0 items-start gap-3">
                 <DocumentFileIcon visual={visual} />
 
                 <div className="min-w-0 flex-1 pt-0.5">
                     <div className="flex min-w-0 items-start gap-2">
-                        {processed ? <FiCheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" /> : <FiAlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />}
-                        <p className="min-w-0 flex-1 truncate text-sm font-black text-slate-900 dark:text-neutral-100" title={fileName}>{fileName}</p>
+                        {processed ? <FiCheckCircle className="mt-0.5 h-4 w-4 shrink-0 nex-op-panel-success-text" aria-hidden="true" /> : <FiAlertTriangle className="mt-0.5 h-4 w-4 shrink-0 nex-op-warning" aria-hidden="true" />}
+                        <p className="min-w-0 flex-1 truncate text-sm font-black nex-op-text" title={fileName}>{fileName}</p>
                     </div>
 
-                    <div className="mt-1 grid min-w-0 gap-1 text-xs text-slate-500 dark:text-neutral-400">
-                        <div className="truncate font-semibold uppercase tracking-[0.04em] text-slate-400 dark:text-neutral-500" title={doc.documentType ?? "GARA_UPLOAD"}>{doc.documentType ?? "GARA_UPLOAD"}</div>
+                    <div className="mt-1 grid min-w-0 gap-1 text-xs nex-op-secondary">
+                        <div className="truncate font-semibold uppercase tracking-[0.04em] nex-op-secondary" title={doc.documentType ?? "GARA_UPLOAD"}>{doc.documentType ?? "GARA_UPLOAD"}</div>
                         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                             <span className="shrink-0">{formatFileSize(doc.sizeBytes)}</span>
-                            <span className="h-1 w-1 rounded-full bg-slate-300 dark:bg-neutral-700" aria-hidden="true" />
+                            <span className="h-1 w-1 rounded-full nex-op-status-dot" aria-hidden="true" />
                             <span className="shrink-0">{formatDate(doc.uploadedAt ?? doc.createdAt)}</span>
                         </div>
                     </div>
@@ -237,7 +237,7 @@ export const OverviewDocumentPreviewRow = React.memo(function OverviewDocumentPr
                         onClick={() => onDelete(documentId)}
                         disabled={isDeleting}
                         aria-label={`Elimina documento ${fileName}`}
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-red-100 text-red-500 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-900/40 dark:text-red-300 dark:hover:bg-red-950/30"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border nex-op-panel-danger-border nex-op-danger transition nex-op-portfolio-danger-hover nex-op-focus disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <FiTrash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -246,7 +246,7 @@ export const OverviewDocumentPreviewRow = React.memo(function OverviewDocumentPr
 
             <div className="mt-3 grid grid-cols-2 gap-2 pl-14 sm:flex sm:flex-wrap sm:justify-start">
                 <span className={`min-w-0 truncate rounded-full px-2.5 py-1 text-center text-[11px] font-black ring-1 ${documentStatusBadgeClass(status)}`} title={processingLabel}>{processingLabel}</span>
-                <span className="min-w-0 truncate rounded-full bg-slate-100 px-2.5 py-1 text-center text-[11px] font-black text-slate-600 dark:bg-neutral-800 dark:text-neutral-300" title={`${chunks} chunk indicizzati`}>{chunks} chunk</span>
+                <span className="min-w-0 truncate rounded-full nex-op-panel-subtle px-2.5 py-1 text-center text-[11px] font-black nex-op-secondary" title={`${chunks} chunk indicizzati`}>{chunks} chunk</span>
             </div>
         </article>
     );

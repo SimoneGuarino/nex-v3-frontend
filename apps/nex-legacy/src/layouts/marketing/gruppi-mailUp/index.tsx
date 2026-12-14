@@ -15,7 +15,7 @@ import DeleteImage from "assets/images/delete-concept-tiny-people.webp";
 import fetchGroups from "./fetch/fetchGroups";
 import fetchTotalGroups from "./fetch/fetchTotalsGroups";
 import { useMaterialUIController } from "context/index";
-import { MainTheme } from "assets/settingsTheme";
+
 import MDTypography from "components/MDTypography";
 import MDButton from "components/MDButton";
 import editGroup from "./fetch/editGroup";
@@ -195,7 +195,6 @@ export const GruppiMailUpClienti: React.FC<{}> = () => {
     // Dark mode
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     // Main table
     const [groupsTable, setGroupsTable]: [groupTableInterface[], React.Dispatch<React.SetStateAction<groupTableInterface[]>>] = React.useState([{}]);
@@ -477,7 +476,7 @@ export const GruppiMailUpClienti: React.FC<{}> = () => {
         };
     }, [loading.current, groupsTable, totalGroupsTable]);
 
-    // darkMode ? palette.grey[800] : palette.grey[200]
+    // Use the shared surface-subtle role when an explicit background is needed.
 
     // Render
     return (

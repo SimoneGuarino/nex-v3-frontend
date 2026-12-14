@@ -76,7 +76,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
 
     if (gateState === "checking") {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-100">
+            <div className="flex min-h-screen items-center justify-center nex-workspace-canvas">
                 <div className="text-sm opacity-80">Verifica sessione in corso...</div>
             </div>
         );

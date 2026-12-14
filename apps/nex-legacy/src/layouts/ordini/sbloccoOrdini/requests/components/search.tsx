@@ -139,12 +139,12 @@ export const Search: React.FC<SearchProps> = ({
                 <div className='flex space-x-2'>
                     {showGoBack && <FDIconButton variant='text' rounded='md' dataTour="sblocco-comm-back"
                         dataTooltipContent='Ricerca Mirata' dataTooltipId='general-documents-tooltip'
-                        className='border border-neutral-200 dark:border-neutral-800'
+                        className='border nex-op-border'
                         onClick={GoBack} icon={<IoReturnDownBackIcon size={18} />} />}
 
                     <FDIconButton variant='text' rounded='md' disabled={onLoad} dataTour="sblocco-comm-details"
                         dataTooltipContent='Ricerca Mirata' dataTooltipId='general-documents-tooltip'
-                        className='border border-neutral-200 dark:border-neutral-800'
+                        className='border nex-op-border'
                         onClick={Search} icon={<MdSearchIcon size={18} />} />
                 </div>
             </Stack>

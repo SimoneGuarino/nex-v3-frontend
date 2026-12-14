@@ -152,7 +152,7 @@ export const CustomerNotesPanel: React.FC<CustomerNotesPanelProps> = ({
             {open && (
                 <>
                     <motion.div
-                        className={cn("fixed inset-0", zIndexClassName, "bg-black/35 dark:bg-black/55")}
+                        className={cn("fixed inset-0", zIndexClassName, "nex-op-portfolio-backdrop")}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1, transition: { duration: 0.16 } }}
                         exit={{ opacity: 0, transition: { duration: 0.16 } }}

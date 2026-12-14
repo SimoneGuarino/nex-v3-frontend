@@ -133,12 +133,12 @@ export function Metadatas({
             <div className="flex items-center w-full justify-between">
                 <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                        <NoteIcon className="text-lg h-9 w-9 min-w-[34px] p-1.5 flex items-center justify-center rounded-2xl bg-slate-950 text-white shadow-sm dark:bg-white/10" />
+                        <NoteIcon className="text-lg h-9 w-9 min-w-[34px] p-1.5 flex items-center justify-center rounded-2xl nex-op-doc-tool-icon shadow-sm" />
                         <div>
-                            <h3 className="text-base font-bold tracking-tight text-slate-950 dark:text-white">
+                            <h3 className="text-base font-bold tracking-tight nex-op-text">
                                 Query Metadata
                             </h3>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                            <p className="text-xs nex-op-muted">
                                 Compila i campi per salvare la query e renderla disponibile agli altri utenti
                             </p>
                         </div>
@@ -213,12 +213,12 @@ export function Metadatas({
                 <div className="flex items-center w-full justify-between">
                     <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                            <BookmarkIcon className="text-lg h-9 w-9 min-w-[34px] p-1.5 flex items-center justify-center rounded-2xl bg-slate-950 text-white shadow-sm dark:bg-white/10" />
+                            <BookmarkIcon className="text-lg h-9 w-9 min-w-[34px] p-1.5 flex items-center justify-center rounded-2xl nex-op-doc-tool-icon shadow-sm" />
                             <div>
-                                <h3 className="text-base font-bold tracking-tight text-slate-950 dark:text-white">
+                                <h3 className="text-base font-bold tracking-tight nex-op-text">
                                     Parametri
                                 </h3>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                <p className="text-xs nex-op-muted">
                                     Aggiungi i parametri runtime per la query
                                 </p>
                             </div>
@@ -259,8 +259,8 @@ export function Metadatas({
                 ) : (
                     <div
                         className="p-4 flex items-center justify-center gap-2 space-y-2
-                                    bg-blue-100/50 dark:bg-blue-800/10 text-blue-500 dark:text-blue-400
-                                    border border-blue-500 border-dashed
+                                    nex-op-panel-info-bg nex-op-info
+                                    border nex-op-panel-info-border border-dashed
                                     rounded-md"
                     >
                         <FaceErrorIcon size={40} />

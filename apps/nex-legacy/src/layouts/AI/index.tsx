@@ -1083,7 +1083,7 @@ const AILayout: React.FC<AILayoutProps> = ({
         return {
             title: `${agent.displayName} ${agent.version}`,
             onClick: () => setSelectedModel(agentSelectValue),
-            icon: <IoCloud className={selectedModel === agentSelectValue ? "text-yellow-500" : ""} />,
+            icon: <IoCloud className={selectedModel === agentSelectValue ? "nex-op-accent" : ""} />,
         };
     });
 
@@ -1115,7 +1115,7 @@ const AILayout: React.FC<AILayoutProps> = ({
                     capabilities: runtimeCapabilities,
                 }}
             >
-                <div className={`${isEmbedded ? 'relative h-full min-h-0 w-full overflow-hidden rounded-[28px] border border-slate-100 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900' : `fixed inset-0 overflow-hidden ${mode === 'fullscreen' ? 'z-50' : 'z-20 pointer-events-none'}`}`}>
+                <div className={`${isEmbedded ? 'relative h-full min-h-0 w-full overflow-hidden rounded-[28px] border nex-op-border nex-op-panel-surface shadow-sm' : `fixed inset-0 overflow-hidden ${mode === 'fullscreen' ? 'z-50' : 'z-20 pointer-events-none'}`}`}>
                     <motion.div
                         drag={!isEmbedded && mode === "windowed"}
                         dragMomentum={false}
@@ -1128,8 +1128,8 @@ const AILayout: React.FC<AILayoutProps> = ({
                         style={isEmbedded ? { transform: "none", width: "100%", height: "100%" } : { x, y }}
                         animate={isEmbedded ? undefined : controls}
                         onDragEnd={handleDragEnd}
-                        className={`relative pointer-events-auto z-20 bg-white dark:bg-zinc-800 transition-colors duration-300
-                    ${isEmbedded ? 'h-full w-full shadow-none rounded-[28px]' : 'shadow-2xl'} flex flex-row overflow-hidden dark:text-white text-black`}
+                        className={`relative pointer-events-auto z-20 nex-op-panel-surface transition-colors duration-300
+                    ${isEmbedded ? 'h-full w-full shadow-none rounded-[28px]' : 'shadow-2xl'} flex flex-row overflow-hidden nex-op-text`}
                     >
                         <SideBar
                             open={showHistoryTab && !showSettings}

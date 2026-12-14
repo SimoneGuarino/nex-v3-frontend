@@ -11,7 +11,6 @@ import { listOfRequestStatus } from 'layouts/fido/status';
 import { ParamsDataAPI } from '../fetch/filters/parmsData';
 import { SearchAPI } from '../fetch/filters/search';
 import { GetDate, NumberToEuro } from 'utils/index';
-import { MainTheme } from 'assets/settingsTheme';
 import { DwdExcelAPI } from '../fetch/excel';
 import { useTour } from "tour/TourProvider";
 
@@ -41,7 +40,6 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({
 }) => {
     const { preferences } = useNexTheme();
     const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
     // Abort il panding del fetch all server
     const abortController = React.useRef<AbortController | null>(null);
@@ -277,7 +275,7 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({
                         <Divider
                             orientation="vertical"
                             sx={{
-                                backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}`,
+                                backgroundColor: "var(--nex-color-border-strong)",
                                 height: 40,
                             }}
                         />
@@ -286,7 +284,7 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({
                         <Divider
                             orientation="vertical"
                             sx={{
-                                backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}`,
+                                backgroundColor: "var(--nex-color-border-strong)",
                                 height: 40,
                             }}
                             className="hidden md:block"

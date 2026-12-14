@@ -16,8 +16,8 @@ import {
     putTenderParticipants, putTenderResponsible, putTenderInitialAssignment,
 } from '../../fetchData/tenderCollaborationApi';
 
-const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 dark:border-neutral-700 dark:bg-neutral-950';
-const buttonClass = 'rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:hover:bg-neutral-800';
+const inputClass = 'w-full rounded-xl border nex-op-field-border nex-op-panel-surface nex-op-text px-3 py-2 text-sm outline-none nex-op-collab-field-focus nex-op-focus nex-op-collab-placeholder';
+const buttonClass = 'rounded-xl border nex-op-border px-3 py-2 text-sm font-semibold transition nex-op-hover nex-op-focus disabled:cursor-not-allowed disabled:opacity-40';
 type EditorMode = 'responsible' | 'participants';
 
 /**
@@ -191,8 +191,8 @@ export function TenderTeamHeader({tenderId}: {tenderId:string}) {
     };
 
     return <div className="flex flex-wrap items-center gap-x-8 gap-y-3" aria-label="Collaboratori della gara" data-testid="mepa-tender-header-team">
-        {loading && <span role="status" className="text-xs text-slate-500">Caricamento collaboratori…</span>}
-        {!loading&&!team&&<span className="flex items-center gap-2 text-xs text-rose-600" role="alert">
+        {loading && <span role="status" className="text-xs nex-op-secondary">Caricamento collaboratori…</span>}
+        {!loading&&!team&&<span className="flex items-center gap-2 text-xs nex-op-danger" role="alert">
             {error || 'Impossibile caricare i collaboratori.'}
             <button type="button" onClick={()=>void refresh()} className="underline">Riprova</button>
         </span>}
@@ -202,53 +202,53 @@ export function TenderTeamHeader({tenderId}: {tenderId:string}) {
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center self-center">
                         {team.state.responsibleUserId
                             ? <MemberAvatar id={team.state.responsibleUserId} profile={directory.get(team.state.responsibleUserId.toLowerCase())} role="responsabile" />
-                            : <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-dashed text-slate-400">—</span>}
+                            : <span className="flex h-8 w-8 items-center justify-center rounded-xl border nex-op-border border-dashed nex-op-muted">—</span>}
                     </span>
                     <div className="flex h-8 min-w-0 flex-col justify-center">
-                        <p className="m-0 text-[10px] leading-[14px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Responsabile</p>
-                        <p className="m-0 max-w-[180px] truncate text-sm leading-[18px] font-semibold text-slate-900 dark:text-slate-100" title={displayName(team.state.responsibleUserId)}>{displayName(team.state.responsibleUserId)}</p>
+                        <p className="m-0 text-[10px] leading-[14px] font-bold uppercase tracking-wider nex-op-info">Responsabile</p>
+                        <p className="m-0 max-w-[180px] truncate text-sm leading-[18px] font-semibold nex-op-text" title={displayName(team.state.responsibleUserId)}>{displayName(team.state.responsibleUserId)}</p>
                     </div>
                 </div>
                 {canEditResponsible&&<button type="button" onClick={()=>openEditor('responsible')} aria-label="Cambia responsabile della gara" title="Cambia responsabile"
-                    className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-blue-300 hover:text-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-slate-200">
+                    className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-xl border nex-op-border nex-op-panel-surface nex-op-secondary transition nex-op-collab-option-hover nex-op-profile-link-hover focus-visible:ring-2 nex-op-workplane-focus">
                     <FiRepeat aria-hidden="true" size={15}/>
                 </button>}
             </div>
-            <span className="hidden h-7 w-px bg-slate-200 dark:bg-neutral-700 sm:block" aria-hidden="true"/>
+            <span className="hidden h-7 w-px nex-op-neg-timeline-line sm:block" aria-hidden="true"/>
             <div className="flex min-w-0 items-center gap-3">
                 <div className="min-w-0">
-                    <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400"><FiUsers aria-hidden="true" size={12}/> Partecipanti</p>
+                    <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider nex-op-secondary"><FiUsers aria-hidden="true" size={12}/> Partecipanti</p>
                     <div className="mt-1 flex items-center gap-1.5">
                         {visible.visible.length>0 ? <div className="flex -space-x-2" aria-label={`${team.state.participantUserIds.length} partecipanti`}>
                             {visible.visible.map(id=><MemberAvatar key={id} id={id} profile={directory.get(id)} role="partecipante"/>)}
-                        </div>:<span className="text-xs text-slate-400">Nessuno</span>}
-                        {visible.extra>0&&<span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 dark:bg-neutral-800 dark:text-slate-200">+{visible.extra}</span>}
+                        </div>:<span className="text-xs nex-op-muted">Nessuno</span>}
+                        {visible.extra>0&&<span className="rounded-full nex-op-status-neutral px-2 py-0.5 text-xs font-semibold">+{visible.extra}</span>}
                     </div>
                 </div>
                 {canEditParticipants&&<button type="button" onClick={()=>openEditor('participants')} aria-label="Aggiungi o gestisci partecipanti" title="Aggiungi o gestisci partecipanti"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-blue-700 transition hover:bg-blue-100 focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-blue-800 dark:bg-blue-950/30 dark:text-blue-300">
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-xl border nex-op-status-accent transition nex-op-hover focus-visible:ring-2 nex-op-workplane-focus">
                     <FiPlus aria-hidden="true" size={17}/>
                 </button>}
             </div>
-            {editor&&createPortal(<div className="fixed inset-0 z-[1300] flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-[2px] sm:p-6"
+            {editor&&createPortal(<div className="fixed inset-0 z-[1300] flex items-center justify-center nex-op-portfolio-backdrop p-3 backdrop-blur-[2px] sm:p-6"
                 onMouseDown={event=>{if(event.target===event.currentTarget) closeEditor();}}>
                 <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
-                    className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-2xl outline-none dark:border-neutral-700 dark:bg-neutral-900">
-                    <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 dark:border-neutral-800">
-                        <div><h2 id={titleId} className="text-lg font-bold text-slate-900 dark:text-white">{editor==='responsible'?'Cambia responsabile':'Gestisci partecipanti'}</h2>
-                            <p className="mt-1 text-xs text-slate-500">Gara · revisione #{team.state.assignmentRevision}</p></div>
-                        <button type="button" className="rounded-xl p-2 hover:bg-slate-100 disabled:opacity-40 dark:hover:bg-neutral-800" disabled={saving} onClick={closeEditor} aria-label="Chiudi finestra"><FiX size={18}/></button>
+                    className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[24px] border nex-op-border nex-op-panel-surface nex-op-text shadow-2xl outline-none">
+                    <div className="flex shrink-0 items-start justify-between gap-4 border-b nex-op-border px-5 py-4">
+                        <div><h2 id={titleId} className="text-lg font-bold nex-op-text">{editor==='responsible'?'Cambia responsabile':'Gestisci partecipanti'}</h2>
+                            <p className="mt-1 text-xs nex-op-secondary">Gara · revisione #{team.state.assignmentRevision}</p></div>
+                        <button type="button" className="rounded-xl p-2 nex-op-hover nex-op-focus disabled:opacity-40" disabled={saving} onClick={closeEditor} aria-label="Chiudi finestra"><FiX size={18}/></button>
                     </div>
                     <div className="space-y-4 overflow-y-auto px-5 py-5">
-                        {error&&<p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-200">{error}</p>}
+                        {error&&<p role="alert" className="rounded-xl nex-op-status-danger p-3 text-sm">{error}</p>}
                         {editor==='responsible'?<div className="space-y-3">
-                            <div><p className="mb-1 text-xs font-semibold text-slate-500">Responsabile selezionato</p><p className="font-semibold">{displayName(responsible)}</p></div>
+                            <div><p className="mb-1 text-xs font-semibold nex-op-secondary">Responsabile selezionato</p><p className="font-semibold">{displayName(responsible)}</p></div>
                             <CandidatePicker exclude={participants} selectedIds={responsible?[responsible]:[]} disabled={saving} onPick={candidate=>{remember(candidate);setResponsible(candidate.userId);}}/>
                         </div>:<div className="space-y-3">
-                            <p className="text-sm text-slate-600 dark:text-slate-300">{participants.length} partecipanti selezionati</p>
-                            <div className="flex flex-wrap gap-2">{participants.length===0&&<span className="text-xs text-slate-500">Non ci sono ancora partecipanti.</span>}
-                                {participants.map(id=><span key={id} className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs dark:bg-neutral-800">
-                                    {displayName(id)}<button type="button" aria-label={`Rimuovi ${displayName(id)}`} title="Rimuovi" className="rounded-full p-0.5 hover:bg-rose-100 hover:text-rose-600" onClick={()=>setParticipants(list=>list.filter(value=>value!==id))}><FiX size={13}/></button>
+                            <p className="text-sm nex-op-secondary">{participants.length} partecipanti selezionati</p>
+                            <div className="flex flex-wrap gap-2">{participants.length===0&&<span className="text-xs nex-op-secondary">Non ci sono ancora partecipanti.</span>}
+                                {participants.map(id=><span key={id} className="inline-flex items-center gap-2 rounded-full nex-op-panel-subtle px-3 py-1 text-xs">
+                                    {displayName(id)}<button type="button" aria-label={`Rimuovi ${displayName(id)}`} title="Rimuovi" className="rounded-full p-0.5 nex-op-menu-danger-action nex-op-focus" onClick={()=>setParticipants(list=>list.filter(value=>value!==id))}><FiX size={13}/></button>
                                 </span>)}
                             </div>
                             <CandidatePicker
@@ -260,14 +260,14 @@ export function TenderTeamHeader({tenderId}: {tenderId:string}) {
                             />
                         </div>}
                         {team.effectiveAccess.manageTeam&&<div>
-                            <button type="button" className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-blue-700 dark:text-slate-300" onClick={()=>void showHistory()}><FiClock/> Visualizza storico</button>
-                            {history&&<ol className="mt-2 max-h-32 space-y-2 overflow-y-auto">{history.length===0&&<li className="text-xs text-slate-500">Nessuna modifica registrata.</li>}{history.map(event=><li key={event._id} className="rounded-lg bg-slate-50 p-2 text-xs dark:bg-neutral-950"><strong>#{event.assignmentRevision}</strong> · {event.action} · {new Date(event.at).toLocaleString('it-IT')}<p>{event.reason}</p></li>)}</ol>}
+                            <button type="button" className="inline-flex items-center gap-2 text-xs font-semibold nex-op-secondary nex-op-profile-link-hover nex-op-focus" onClick={()=>void showHistory()}><FiClock/> Visualizza storico</button>
+                            {history&&<ol className="mt-2 max-h-32 space-y-2 overflow-y-auto">{history.length===0&&<li className="text-xs nex-op-secondary">Nessuna modifica registrata.</li>}{history.map(event=><li key={event._id} className="rounded-lg nex-op-panel-subtle p-2 text-xs"><strong>#{event.assignmentRevision}</strong> · {event.action} · {new Date(event.at).toLocaleString('it-IT')}<p>{event.reason}</p></li>)}</ol>}
                         </div>}
                     </div>
-                    <div className="flex shrink-0 justify-end gap-2 border-t border-slate-100 px-5 py-4 dark:border-neutral-800">
+                    <div className="flex shrink-0 justify-end gap-2 border-t nex-op-border px-5 py-4">
                         <button type="button" className={buttonClass} disabled={saving} onClick={closeEditor}>Annulla</button>
                         <button type="button" onClick={()=>void save()} disabled={saving||(editor==='responsible'?(!responsible||responsible===team.state.responsibleUserId):!hasParticipantsChanged)}
-                            className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40">
+                            className="rounded-xl nex-op-portfolio-action nex-op-portfolio-action-text nex-op-focus px-4 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40">
                             {saving?'Salvataggio…':editor==='responsible'?'Salva responsabile':'Salva partecipanti'}
                         </button>
                     </div>

@@ -31,8 +31,8 @@ const DocumentCard: React.FC<Props> = ({ item, selected, onSelect, onToggleFavor
             radius="2xl"
             shadow={selected ? 'lg' : 'sm'}
             pad="md"
-            className={`w-full h-full flex flex-col gap-3 transition cursor-pointer dark:border dark:border-white/10 bg-white dark:bg-neutral-900/60 dark:shadow-xl backdrop-blur-sm
-                ${selected ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-900/30' : 'hover:bg-neutral-100 dark:hover:bg-neutral-800'}`}
+            className={`w-full h-full flex flex-col gap-3 transition cursor-pointer dark:border nex-op-doc-card dark:shadow-xl backdrop-blur-sm
+                ${selected ? 'ring-2 nex-op-doc-selected' : 'nex-op-doc-hover'}`}
             onClick={handleClick}
             role="option"
             aria-selected={selected}
@@ -41,7 +41,7 @@ const DocumentCard: React.FC<Props> = ({ item, selected, onSelect, onToggleFavor
                 <DocPreview name={item.name} company={item.company} w={320} className='w-full h-full' />
             </div>
 
-            <div className="flex items-center text-xs text-neutral-500 dark:text-neutral-400">
+            <div className="flex items-center text-xs nex-op-muted">
                 <span>{dateLabel}</span>
 
                 <span
@@ -54,7 +54,7 @@ const DocumentCard: React.FC<Props> = ({ item, selected, onSelect, onToggleFavor
 
                 <div className="ml-auto flex gap-1">
                     {(item.sharedWith ?? []).slice(0, 3).map(u => (
-                        <span key={u.id} className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-neutral-200 dark:bg-neutral-700 text-[10px]">
+                        <span key={u.id} className="inline-flex items-center justify-center w-6 h-6 rounded-full nex-op-doc-avatar text-[10px]">
                             {u.initials}
                         </span>
                     ))}
@@ -66,7 +66,7 @@ const DocumentCard: React.FC<Props> = ({ item, selected, onSelect, onToggleFavor
                         variant="general"
                         size="small"
                         onClick={(e) => { e.stopPropagation(); onToggleFavorite(); }}
-                        icon={item.favorite ? <MdStarIcon className="w-4 h-4 text-amber-500" /> : <MdStarBorderIcon className="w-4 h-4" />}
+                        icon={item.favorite ? <MdStarIcon className="w-4 h-4 nex-op-warning" /> : <MdStarBorderIcon className="w-4 h-4" />}
                     />
                     <div className="relative" onClick={handleOpenMenu}>
                         <FDIconButton

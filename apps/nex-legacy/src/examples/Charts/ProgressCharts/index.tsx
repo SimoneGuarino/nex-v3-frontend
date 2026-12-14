@@ -32,7 +32,7 @@ function ProgressBar({ percent, label, icon }: ProgressBarProps) {
             left: 0,
             width: "100%",
             height: "100%",
-            background: `conic-gradient(#5bbcb9 calc(${safePercent} * 1%), #ceedec 0%)`,
+            background: `conic-gradient(var(--nex-color-core-ink) calc(${safePercent} * 1%), var(--nex-color-core-soft) 0%)`,
             // shorthand -webkit-mask: non sempre tipizzato rigidamente; va bene in sx
             WebkitMask: "radial-gradient(#0000 55%, #000 56.3%)",
             zIndex: 1,

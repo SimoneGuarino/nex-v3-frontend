@@ -25,7 +25,7 @@ import { GeneralError } from "components/NoData/generalError";
 import { ContributionAPI } from "./table/fetchData/contributions";
 import { Fade, Skeleton, Stack } from "@mui/material";
 import { useMaterialUIController } from "context/index";
-import { MainTheme } from "assets/settingsTheme";
+
 
 
 const cookieNameColumns = "contribuzione_settings";
@@ -33,7 +33,6 @@ const cookieNameColumns = "contribuzione_settings";
 function Tables() {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = useContext(UserContext);
 
@@ -147,15 +146,15 @@ function Tables() {
                                 <Stack alignItems='center' justifyContent='center' gap={2}>
                                     <Stack gap={1} width='100%'>
                                         <Skeleton height={`50px`}
-                                            sx={{ borderRadius: 3, width: '100%', bgcolor: `${darkMode ? '#1c1c1c' : ''}` }} variant="rounded" />
+                                            sx={{ borderRadius: 3, width: '100%', bgcolor: 'var(--nex-color-disabled-bg)' }} variant="rounded" />
                                         <Skeleton height={`80px`}
-                                            sx={{ borderRadius: 3, width: '100%', bgcolor: `${darkMode ? '#1c1c1c' : ''}` }} variant="rounded" />
+                                            sx={{ borderRadius: 3, width: '100%', bgcolor: 'var(--nex-color-disabled-bg)' }} variant="rounded" />
                                     </Stack>
 
                                     <Stack direction='row' width='100%' gap={2} flexWrap='wrap'>
                                         {new Array(6).fill("").map((_, index) => (
                                             <Skeleton key={index} height={`330px`}
-                                                sx={{ borderRadius: 3, width: '49.1%', bgcolor: `${darkMode ? '#1c1c1c' : ''}` }} variant="rounded" />
+                                                sx={{ borderRadius: 3, width: '49.1%', bgcolor: 'var(--nex-color-disabled-bg)' }} variant="rounded" />
                                         ))}
 
                                     </Stack>

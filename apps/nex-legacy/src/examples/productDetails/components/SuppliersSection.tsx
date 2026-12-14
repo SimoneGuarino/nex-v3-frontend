@@ -217,25 +217,25 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
     return (
         <section
             className="
-                rounded-2xl border border-neutral-200/80
-                bg-white/95
+                rounded-2xl border nex-op-border
+                nex-op-panel-surface
                 shadow-sm
                 p-4 md:p-5
                 flex flex-col gap-4
-                dark:border-neutral-700/80 dark:bg-neutral-900/80 dark:shadow-none
+ dark:shadow-none
             "
         >
             {/* HEADER */}
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                    <FiBoxIcon className="h-4 w-4 text-sky-500" />
-                    <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+                    <FiBoxIcon className="h-4 w-4 nex-op-info" />
+                    <h3 className="text-sm font-semibold nex-op-text">
                         Fornitori &amp; offerte
                     </h3>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                    <span className="rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 text-[11px] text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+                    <span className="rounded-full border nex-op-border nex-op-panel-subtle px-2.5 py-0.5 text-[11px] nex-op-secondary">
                         {suppliers.length}{" "}
                         {suppliers.length === 1
                             ? "fornitore disponibile"
@@ -243,7 +243,7 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                     </span>
 
                     {variationHistory && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[10px] text-sky-700 border border-sky-200 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-800">
+                        <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-info-bg px-2.5 py-0.5 text-[10px] nex-op-info border nex-op-panel-info-border">
                             <FiActivityIcon className="h-3 w-3" />
                             Storico prezzi & stock
                         </span>
@@ -294,8 +294,8 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                                         group flex w-full items-start gap-3 rounded-2xl border px-3 py-2.5 text-left
                                         cursor-pointer transition-colors
                                         ${isActive
-                                            ? "border-sky-400 bg-sky-50/80 dark:border-sky-500 dark:bg-sky-950/40"
-                                            : "border-neutral-200 bg-neutral-50/80 hover:border-sky-200 hover:bg-sky-50/60 dark:border-neutral-700 dark:bg-neutral-900/80 dark:hover:border-sky-600 dark:hover:bg-sky-950/30"
+                                            ? "nex-op-profile-accent-border nex-op-shared-accent-bg"
+                                            : "nex-op-border nex-op-panel-subtle nex-op-profile-accent-border-hover nex-op-shared-accent-hover"
                                         }
                                     `}
                                     whileHover={{ y: -1 }}
@@ -310,10 +310,10 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                                         <img
                                             src={avatarCfg.avatarUrl}
                                             alt={`${s.name} avatar`}
-                                            className="mt-0.5 h-9 w-9 rounded-full bg-white object-cover shadow-inner dark:bg-neutral-900"
+                                            className="mt-0.5 h-9 w-9 rounded-full nex-op-panel-surface object-cover shadow-inner"
                                         />
                                     ) : (
-                                        <div className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-semibold text-sky-600 shadow-inner dark:bg-neutral-900 dark:text-sky-400">
+                                        <div className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-full nex-op-panel-surface text-sm font-semibold nex-op-info shadow-inner">
                                             {(s.name ?? "?")
                                                 .split(" ")
                                                 .slice(0, 2)
@@ -325,13 +325,13 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                                     {/* Info sintetiche fornitore */}
                                     <div className="min-w-0 flex-1 space-y-0.5">
                                         <div className="flex items-center justify-between gap-2">
-                                            <p className="truncate text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+                                            <p className="truncate text-xs font-semibold nex-op-text">
                                                 {s.name}
                                             </p>
 
                                             <div className="flex flex-wrap items-center gap-1">
                                                 {s.promo?.isPromo && (
-                                                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700 border border-amber-200 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-900">
+                                                    <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-warning-bg px-2 py-0.5 text-[10px] font-medium nex-op-warning border nex-op-panel-warning-border">
                                                         <FiPercentIcon className="h-3 w-3" />
                                                         Promo
                                                     </span>
@@ -342,10 +342,10 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                                                         className={`
                                                             inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] border
                                                             ${trend.direction === "up"
-                                                                ? "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/50 dark:text-red-200 dark:border-red-800"
+                                                                ? "nex-op-panel-danger-bg nex-op-danger nex-op-panel-danger-border"
                                                                 : trend.direction === "down"
-                                                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-700"
-                                                                    : "bg-neutral-50 text-neutral-600 border-neutral-200 dark:bg-neutral-900/80 dark:text-neutral-300 dark:border-neutral-700"
+                                                                    ? "nex-op-panel-success-bg nex-op-panel-success-text nex-op-panel-success-border"
+                                                                    : "nex-op-panel-subtle nex-op-secondary nex-op-border"
                                                             }
                                                         `}
                                                     >
@@ -362,7 +362,7 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                                                 )}
 
                                                 {suspicious && (
-                                                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] text-amber-800 border border-amber-200 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-900">
+                                                    <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-warning-bg px-2 py-0.5 text-[10px] nex-op-warning border nex-op-panel-warning-border">
                                                         <FiAlertTriangleIcon className="h-3 w-3" />
                                                         stock anomalo
                                                     </span>
@@ -370,21 +370,21 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                                             </div>
                                         </div>
 
-                                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-neutral-600 dark:text-neutral-400">
+                                        <div className="flex flex-wrap items-center gap-2 text-[11px] nex-op-secondary">
                                             {s.availability?.total != null && (
-                                                <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-200">
+                                                <span className="inline-flex items-center rounded-full nex-op-panel-success-bg px-2 py-0.5 text-[10px] nex-op-panel-success-text">
                                                     <FiBoxIcon className="mr-1 h-3 w-3" />
                                                     {s.availability.total} pz
                                                 </span>
                                             )}
                                             {s.availability?.incoming != null &&
                                                 s.availability.incoming > 0 && (
-                                                    <span className="inline-flex items-center rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
+                                                    <span className="inline-flex items-center rounded-full nex-op-panel-subtle px-2 py-0.5 text-[10px] nex-op-secondary">
                                                         +{s.availability.incoming} in arrivo
                                                     </span>
                                                 )}
                                             {s.availability?.lastUpdate && (
-                                                <span className="text-[10px] text-neutral-500 dark:text-neutral-500">
+                                                <span className="text-[10px] nex-op-muted">
                                                     Agg. {formatDate(s.availability.lastUpdate)}
                                                 </span>
                                             )}
@@ -392,18 +392,18 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
 
                                         {basePrice != null && (
                                             <div className="mt-0.5 flex flex-wrap items-baseline gap-2 text-xs">
-                                                <span className="font-semibold text-neutral-900 dark:text-neutral-50">
+                                                <span className="font-semibold nex-op-text">
                                                     {formatMoney(basePrice, currency)}
                                                 </span>
                                                 {totalCost !== undefined &&
                                                     totalCost !== basePrice && (
-                                                        <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                                                        <span className="text-[11px] nex-op-muted">
                                                             tot. con oneri{" "}
                                                             {formatMoney(totalCost, currency)}
                                                         </span>
                                                     )}
                                                 {discount !== undefined && (
-                                                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-200">
+                                                    <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-success-bg px-1.5 py-0.5 text-[10px] font-medium nex-op-panel-success-text">
                                                         <FiPercentIcon className="h-3 w-3" />
                                                         -{discount.toFixed(1)}%
                                                     </span>
@@ -422,9 +422,9 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                     layout
                     key={selected.name}
                     className={`
-                        mt-1 w-full flex-shrink-0 rounded-2xl border border-neutral-200
-                        bg-white p-4 shadow-sm lg:mt-0
-                        dark:border-neutral-700 dark:bg-neutral-900
+                        mt-1 w-full flex-shrink-0 rounded-2xl border nex-op-border
+                        nex-op-panel-surface p-4 shadow-sm lg:mt-0
+
                         transition-[max-width,flex-basis] duration-300
                         ${trendExpanded ? "lg:basis-[60%]" : "lg:max-w-sm lg:basis-[45%]"}
                     `}
@@ -432,11 +432,11 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                     {/* header fornitore + toggle focus */}
                     <div className="flex items-start justify-between gap-2">
                         <div className="space-y-0.5">
-                            <p className="text-xs font-semibold text-neutral-900 dark:text-neutral-50">
+                            <p className="text-xs font-semibold nex-op-text">
                                 {selected.name}
                             </p>
                             {selected.promo?.isPromo && (
-                                <div className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700 border border-amber-200 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-900">
+                                <div className="inline-flex items-center gap-1 rounded-full nex-op-panel-warning-bg px-2 py-0.5 text-[10px] font-medium nex-op-warning border nex-op-panel-warning-border">
                                     <FiPercentIcon className="h-3 w-3" />
                                     Promo attiva
                                 </div>
@@ -447,7 +447,7 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                             <button
                                 type="button"
                                 onClick={() => setTrendExpanded((prev) => !prev)}
-                                className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-50 px-2 py-1 text-[10px] text-neutral-600 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                                className="inline-flex items-center gap-1 rounded-full border nex-op-border nex-op-panel-subtle px-2 py-1 text-[10px] nex-op-secondary nex-op-hover"
                             >
                                 <FiActivityIcon className="h-3 w-3" />
                                 <span>{trendExpanded ? "Riduci grafico" : "Analisi storica"}</span>
@@ -461,10 +461,10 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                     </div>
 
                     {/* GRID METRICHE STATICHE */}
-                    <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-neutral-700 dark:text-neutral-300">
+                    <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] nex-op-secondary">
                         {selected.listPrice != null && (
                             <div className="space-y-0.5">
-                                <span className="text-neutral-500 dark:text-neutral-400">
+                                <span className="nex-op-muted">
                                     Listino
                                 </span>
                                 <div className="font-medium">
@@ -475,10 +475,10 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
 
                         {selected.netPrice != null && (
                             <div className="space-y-0.5">
-                                <span className="text-neutral-500 dark:text-neutral-400">
+                                <span className="nex-op-muted">
                                     Netto
                                 </span>
-                                <div className="font-semibold text-neutral-900 dark:text-neutral-50">
+                                <div className="font-semibold nex-op-text">
                                     {formatMoney(selected.netPrice, currency)}
                                 </div>
                             </div>
@@ -486,7 +486,7 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
 
                         {computeTotalUnitCost(selected) !== undefined && (
                             <div className="space-y-0.5">
-                                <span className="text-neutral-500 dark:text-neutral-400">
+                                <span className="nex-op-muted">
                                     Totale con RAEE/SIAE
                                 </span>
                                 <div className="font-medium">
@@ -500,10 +500,10 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
 
                         {computeDiscountPercent(selected) !== undefined && (
                             <div className="space-y-0.5">
-                                <span className="text-neutral-500 dark:text-neutral-400">
+                                <span className="nex-op-muted">
                                     Sconto vs listino
                                 </span>
-                                <div className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-300">
+                                <div className="inline-flex items-center gap-1 font-medium nex-op-panel-success-text">
                                     <FiPercentIcon className="h-3 w-3" />
                                     -{computeDiscountPercent(selected)?.toFixed(1)}%
                                 </div>
@@ -512,7 +512,7 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
 
                         {selected.availability?.total != null && (
                             <div className="space-y-0.5">
-                                <span className="text-neutral-500 dark:text-neutral-400">
+                                <span className="nex-op-muted">
                                     Disponibilità
                                 </span>
                                 <div className="font-medium">
@@ -523,7 +523,7 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
 
                         {selected.availability?.incoming != null && (
                             <div className="space-y-0.5">
-                                <span className="text-neutral-500 dark:text-neutral-400">
+                                <span className="nex-op-muted">
                                     In arrivo
                                 </span>
                                 <div className="font-medium">
@@ -537,7 +537,7 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
 
                         {selected.availability?.lastUpdate && (
                             <div className="space-y-0.5">
-                                <span className="text-neutral-500 dark:text-neutral-400">
+                                <span className="nex-op-muted">
                                     Ultimo aggiornamento
                                 </span>
                                 <div className="inline-flex items-center gap-1 font-medium">
@@ -549,7 +549,7 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
 
                         {selected.vat != null && (
                             <div className="space-y-0.5">
-                                <span className="text-neutral-500 dark:text-neutral-400">
+                                <span className="nex-op-muted">
                                     IVA
                                 </span>
                                 <div className="font-medium">{selected.vat}%</div>
@@ -558,7 +558,7 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
 
                         {selected.priceComponents?.raee != null && (
                             <div className="space-y-0.5">
-                                <span className="text-neutral-500 dark:text-neutral-400">
+                                <span className="nex-op-muted">
                                     RAEE
                                 </span>
                                 <div className="font-medium">
@@ -569,7 +569,7 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
 
                         {selected.priceComponents?.siae != null && (
                             <div className="space-y-0.5">
-                                <span className="text-neutral-500 dark:text-neutral-400">
+                                <span className="nex-op-muted">
                                     SIAE
                                 </span>
                                 <div className="font-medium">
@@ -580,7 +580,7 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
 
                         {selected.priceComponents?.sisvel != null && (
                             <div className="space-y-0.5">
-                                <span className="text-neutral-500 dark:text-neutral-400">
+                                <span className="nex-op-muted">
                                     Sisvel
                                 </span>
                                 <div className="font-medium">
@@ -592,7 +592,7 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
 
                     {/* DATE PROMO */}
                     {selected.promo?.isPromo && (
-                        <div className="mt-3 space-y-1 rounded-xl bg-amber-50/70 px-3 py-2 text-[11px] text-amber-900 border border-amber-200 dark:bg-amber-950/70 dark:text-amber-100 dark:border-amber-900">
+                        <div className="mt-3 space-y-1 rounded-xl nex-op-panel-warning-bg px-3 py-2 text-[11px] nex-op-warning border nex-op-panel-warning-border">
                             <div className="flex items-center gap-1 font-medium">
                                 <FiCalendarIcon className="h-3 w-3" />
                                 Finestra promozionale
@@ -623,20 +623,20 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                     layout
                     onClick={() => !trendExpanded && setTrendExpanded(true)}
                     className={`
-                                mt-4 overflow-hidden rounded-2xl border border-neutral-200
-                                bg-neutral-50 cursor-pointer
-                                dark:border-neutral-700 dark:bg-neutral-900
+                                mt-4 overflow-hidden rounded-2xl border nex-op-border
+                                nex-op-panel-subtle cursor-pointer
+
                             `}
                 >
                     {/* Header stile "Total sales" */}
                     <div className="flex items-start justify-between gap-2 px-3 pt-2">
                         <div className="space-y-0.5">
-                            <div className="flex items-center gap-1 text-[11px] text-neutral-600 dark:text-neutral-300">
+                            <div className="flex items-center gap-1 text-[11px] nex-op-secondary">
                                 <FiActivityIcon className="h-3 w-3" />
                                 <span>Andamento prezzo & stock</span>
                             </div>
                             <div className="flex items-baseline gap-2">
-                                <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+                                <span className="text-sm font-semibold nex-op-text">
                                     {lastPrice != null
                                         ? formatMoney(lastPrice, currency)
                                         : "-"}
@@ -646,10 +646,10 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                                         className={`
                                                     text-[11px] font-medium
                                                     ${priceTrend.direction === "down"
-                                                ? "text-emerald-600 dark:text-emerald-300"
+                                                ? "nex-op-panel-success-text"
                                                 : priceTrend.direction === "up"
-                                                    ? "text-red-600 dark:text-red-300"
-                                                    : "text-neutral-500 dark:text-neutral-400"
+                                                    ? "nex-op-danger"
+                                                    : "nex-op-muted"
                                             }
                                                 `}
                                     >
@@ -664,14 +664,14 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                         {/* Controls / hint */}
                         <div className="flex flex-col items-end gap-1 text-[10px]">
                             {!trendExpanded ? (
-                                <span className="text-neutral-500 dark:text-neutral-400">
+                                <span className="nex-op-muted">
                                     Ultimi 30 giorni · clicca per espandere
                                 </span>
                             ) : (
                                 <div className="flex flex-wrap items-center gap-1">
                                     {/* RANGE */}
                                     {/* Range 30/90/Tutto */}
-                                    <div className="inline-flex rounded-full border border-neutral-200 bg-neutral-50 p-0.5 text-[10px] dark:border-neutral-700 dark:bg-neutral-900">
+                                    <div className="inline-flex rounded-full border nex-op-border nex-op-panel-subtle p-0.5 text-[10px]">
                                         {(["30d", "90d", "all"] as TrendRange[]).map((r) => (
                                             <button
                                                 key={r}
@@ -679,8 +679,8 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                                                 className={`
                                                     px-2 py-[3px] rounded-full
                                                     ${trendRange === r
-                                                        ? "bg-sky-500 text-white"
-                                                        : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"}
+                                                        ? "nex-op-progress-active nex-op-profile-action-text"
+                                                        : "nex-op-secondary nex-op-hover"}
                                                 `}
                                                 onClick={() => onChangeTrendRange(r)}
                                             >
@@ -690,7 +690,7 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                                     </div>
 
                                     {/* MODE */}
-                                    <div className="inline-flex rounded-full border border-neutral-200 bg-white p-[1px] dark:border-neutral-700 dark:bg-neutral-900">
+                                    <div className="inline-flex rounded-full border nex-op-border nex-op-panel-surface p-[1px]">
                                         {(["price", "stock", "both"] as TrendMode[]).map(
                                             (m) => (
                                                 <button
@@ -703,8 +703,8 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                                                     className={`
                                                                 px-2 py-[3px] rounded-full capitalize
                                                                 ${trendMode === m
-                                                            ? "bg-sky-500 text-white"
-                                                            : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                                                            ? "nex-op-progress-active nex-op-profile-action-text"
+                                                            : "nex-op-secondary nex-op-hover"
                                                         }
                                                             `}
                                                 >
@@ -733,18 +733,18 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                         {isVariationLoading ? (
                             <div className="flex h-full items-center justify-center">
                                 <div className="flex flex-col items-center gap-2">
-                                    <div className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-300 border-t-transparent dark:border-neutral-600" />
-                                    <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                                    <div className="h-6 w-6 animate-spin rounded-full border-2 nex-op-panel-border-strong border-t-transparent" />
+                                    <span className="text-[11px] nex-op-muted">
                                         Carico lo storico fornitori…
                                     </span>
                                 </div>
                             </div>
                         ) : variationError ? (
-                            <div className="flex h-full items-center justify-center px-3 text-center text-[11px] text-red-500">
+                            <div className="flex h-full items-center justify-center px-3 text-center text-[11px] nex-op-danger">
                                 {variationError}
                             </div>
                         ) : !chartData.length ? (
-                            <div className="flex h-full items-center justify-center px-3 text-center text-[11px] text-neutral-500 dark:text-neutral-400">
+                            <div className="flex h-full items-center justify-center px-3 text-center text-[11px] nex-op-muted">
                                 Nessun dato storico disponibile per questo fornitore.
                             </div>
                         ) : (
@@ -754,15 +754,15 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                                     {trendExpanded && (
                                         <>
                                             <CartesianGrid
-                                                stroke="#e5e7eb"
+                                                stroke="var(--nex-color-border)"
                                                 strokeDasharray="3 3"
                                                 vertical={false}
                                             />
                                             <XAxis
                                                 dataKey="label"
-                                                tick={{ fontSize: 10, fill: "#6b7280" }}
+                                                tick={{ fontSize: 10, fill: "var(--nex-color-text-muted)" }}
                                                 tickLine={false}
-                                                axisLine={{ stroke: "#e5e7eb" }}
+                                                axisLine={{ stroke: "var(--nex-color-border)" }}
                                             />
                                         </>
                                     )}
@@ -777,14 +777,14 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                                                     trendExpanded
                                                         ? {
                                                             fontSize: 10,
-                                                            fill: "#6b7280",
+                                                            fill: "var(--nex-color-text-muted)",
                                                         }
                                                         : undefined
                                                 }
                                                 tickLine={false}
                                                 axisLine={
                                                     trendExpanded
-                                                        ? { stroke: "#e5e7eb" }
+                                                        ? { stroke: "var(--nex-color-border)" }
                                                         : undefined
                                                 }
                                                 hide={!trendExpanded}
@@ -801,14 +801,14 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                                                     trendExpanded
                                                         ? {
                                                             fontSize: 10,
-                                                            fill: "#6b7280",
+                                                            fill: "var(--nex-color-text-muted)",
                                                         }
                                                         : undefined
                                                 }
                                                 tickLine={false}
                                                 axisLine={
                                                     trendExpanded
-                                                        ? { stroke: "#e5e7eb" }
+                                                        ? { stroke: "var(--nex-color-border)" }
                                                         : undefined
                                                 }
                                                 hide={!trendExpanded}
@@ -851,7 +851,7 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                                                 type="monotone"
                                                 dataKey="price"
                                                 yAxisId="price"
-                                                stroke="#f97316"
+                                                stroke="var(--nex-color-warning)"
                                                 strokeWidth={trendExpanded ? 2 : 1.6}
                                                 dot={false}
                                                 activeDot={trendExpanded ? { r: 4 } : false}
@@ -867,8 +867,8 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                                                 type="monotone"
                                                 dataKey="availability"
                                                 yAxisId="stock"
-                                                stroke="#22c55e"
-                                                fill="#22c55e33"
+                                                stroke="var(--nex-color-success)"
+                                                fill="var(--nex-color-success-soft)"
                                                 strokeWidth={trendExpanded ? 2 : 1.5}
                                                 isAnimationActive
                                                 animationDuration={500}
@@ -881,7 +881,7 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                     </motion.div>
 
                     {hasSuspicious && (
-                        <div className="border-t border-amber-100 bg-amber-50/80 px-3 py-1.5 text-[10px] text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-100">
+                        <div className="border-t nex-op-panel-warning-border nex-op-panel-warning-bg px-3 py-1.5 text-[10px] nex-op-warning">
                             <span className="inline-flex items-center gap-1">
                                 <FiAlertTriangleIcon className="h-3 w-3" />
                                 Alcuni valori di disponibilità potrebbero essere
@@ -893,7 +893,7 @@ const SuppliersSection: React.FC<SuppliersSectionProps> = ({
                 </motion.div>
             )}
 
-            <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+            <p className="mt-1 text-[11px] nex-op-muted">
                 I prezzi di acquisto e le analisi di storico fornitori sono visibili solo a
                 profili Buyer / Admin / Dev con i relativi permessi.
             </p>

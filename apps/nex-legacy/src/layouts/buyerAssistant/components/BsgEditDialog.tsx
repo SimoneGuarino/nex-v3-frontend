@@ -115,7 +115,7 @@ export default function BsgEditDialog({
                 <div className="grid grid-cols-2 gap-4">
                     <div>
                         <label className="block text-sm mb-1">
-                            Codice Fornitore <span className="text-red-500">*</span>
+                            Codice Fornitore <span className="nex-op-danger">*</span>
                         </label>
                         <FDSelect
                             options={codiceOptions}
@@ -131,12 +131,12 @@ export default function BsgEditDialog({
                             disabled={isEdit || supplierCodeLoading}
                         />
                         {isEdit && (
-                            <p className="text-xs text-gray-400 mt-1">Non modificabile in modifica</p>
+                            <p className="text-xs nex-op-muted mt-1">Non modificabile in modifica</p>
                         )}
                     </div>
                     <div>
                         <label className="block text-sm mb-1">
-                            Tipologia <span className="text-red-500">*</span>
+                            Tipologia <span className="nex-op-danger">*</span>
                         </label>
                         <FDSelect
                             options={BSG_TIPOLOGIE}
@@ -149,13 +149,13 @@ export default function BsgEditDialog({
                             placeholder="Seleziona tipologia"
                         />
                         {isEdit && (
-                            <p className="text-xs text-gray-400 mt-1">Non modificabile in modifica</p>
+                            <p className="text-xs nex-op-muted mt-1">Non modificabile in modifica</p>
                         )}
                     </div>
                 </div>
                 <div>
                     <label className="block text-sm mb-1">
-                        Testo BSG (Markdown) <span className="text-red-500">*</span>
+                        Testo BSG (Markdown) <span className="nex-op-danger">*</span>
                     </label>
                     <div className="h-[320px]">
                         <MarkdownEditor value={testo} onChange={setTesto} minHeight={280} maxHeight={280} />

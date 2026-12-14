@@ -27,7 +27,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({ background = "default", childre
       height="100%"
       minHeight="100vh"
       bgColor={background}
-      sx={{ overflowX: "hidden", backgroundColor: "#f0f2f5", position: "relative" }}
+      sx={{ overflowX: "hidden", backgroundColor: "var(--nex-color-bg-app)", position: "relative" }}
     >
       {children}
     </MDBox>

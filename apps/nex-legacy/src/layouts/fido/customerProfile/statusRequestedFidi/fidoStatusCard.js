@@ -15,7 +15,7 @@ import MDTypography from 'components/MDTypography';
 
 import ConvertModule from 'classes/convert';
 import { useMaterialUIController } from 'context/index';
-import { MainTheme } from 'assets/settingsTheme';
+
 import { icon_chat, icon_note } from 'config/icons';
 import { StringToHTML } from 'utils/stringToHTML';
 import { FDIconButton } from "@nex/fd-ui";
@@ -45,7 +45,6 @@ function FidoStatusCard({ index, elm, key_prop, CreateChat }) {
     const [expanded, setExpanded] = React.useState(false);
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
 
     const handleExpandClick = () => {
@@ -112,7 +111,7 @@ function FidoStatusCard({ index, elm, key_prop, CreateChat }) {
 
                                             }
                                             e_fifth_arr.push(<Stack key={mainKey + "_" + seckey + "_" + fourthKey + index} sx={{
-                                                backgroundColor: `${darkMode ? palette.grey[900] : palette.grey[300]}`, borderRadius: 2, padding: 1
+                                                backgroundColor: `var(--nex-color-surface-subtle)`, borderRadius: 2, padding: 1
                                             }}>{e_sixty_arr}</Stack>)
                                         });
 
@@ -128,13 +127,13 @@ function FidoStatusCard({ index, elm, key_prop, CreateChat }) {
                                     }
                                 };
 
-                                x_third_arr.push(<Stack key={mainKey + seckey}><Divider flexItem sx={{ height: "2px", backgroundColor: '#ccc' }} />
+                                x_third_arr.push(<Stack key={mainKey + seckey}><Divider flexItem sx={{ height: "2px", backgroundColor: 'var(--nex-color-border)' }} />
                                     <MDTypography paragraph>{seckey}</MDTypography>{e_foruth_arr}</Stack>);
                             } else if (seckey !== 'ID') {
                                 let ret;
                                 switch (seckey) {
                                     case "FidoRichiesto":
-                                        ret = <Fragment key={mainKey + seckey}><Divider flexItem sx={{ height: "2px", backgroundColor: '#ccc' }} />
+                                        ret = <Fragment key={mainKey + seckey}><Divider flexItem sx={{ height: "2px", backgroundColor: 'var(--nex-color-border)' }} />
                                             <Stack direction='row' gap={1} mt={2}>
                                                 <MDTypography sx={paragraph_secondary_css}>{SplitCammelCase({ string: seckey })}</MDTypography>
                                                 <MDTypography sx={{ marginLeft: 'auto', fontSize: '1.2rem', fontWeight: 600 }}>
@@ -143,7 +142,7 @@ function FidoStatusCard({ index, elm, key_prop, CreateChat }) {
                                             </Stack></Fragment>
                                         break;
                                     case "DataRichiesta":
-                                        ret = <Fragment key={mainKey + seckey}><Divider flexItem sx={{ height: "2px", backgroundColor: '#ccc' }} />
+                                        ret = <Fragment key={mainKey + seckey}><Divider flexItem sx={{ height: "2px", backgroundColor: 'var(--nex-color-border)' }} />
                                             <Stack direction='row' gap={1} mt={2}>
                                                 <MDTypography sx={paragraph_secondary_css}>{SplitCammelCase({ string: seckey })}</MDTypography>
                                                 <MDTypography sx={{ ...paragraph_main_css, marginLeft: 'auto', }}>
@@ -152,7 +151,7 @@ function FidoStatusCard({ index, elm, key_prop, CreateChat }) {
                                             </Stack></Fragment>
                                         break;
                                     default:
-                                        ret = <Fragment key={mainKey + seckey}><Divider flexItem sx={{ height: "2px", backgroundColor: '#ccc' }} />
+                                        ret = <Fragment key={mainKey + seckey}><Divider flexItem sx={{ height: "2px", backgroundColor: 'var(--nex-color-border)' }} />
                                             <Stack direction='row' gap={1} mt={2}>
                                                 <MDTypography sx={paragraph_secondary_css}>{SplitCammelCase({ string: seckey })}</MDTypography>
                                                 <MDTypography sx={{ ...paragraph_main_css, marginLeft: 'auto' }}>{y_sec}</MDTypography>
@@ -188,13 +187,13 @@ function FidoStatusCard({ index, elm, key_prop, CreateChat }) {
                                 fontWeight: "bold",
                                 fontSize: "2rem",
                                 padding: "10px",
-                                backgroundColor: `${darkMode ? palette.grey[900] : palette.grey[400]}`,
-                                boxShadow: "0rem 0.25rem 0.375rem -0.0625rem rgba(0, 0, 0, 0.1), 0rem 0.125rem 0.25rem -0.0625rem rgba(0, 0, 0, 0.06)",
+                                backgroundColor: `var(--nex-color-surface-subtle)`,
+                                boxShadow: "0rem 0.25rem 0.375rem -0.0625rem var(--nex-overlay-backdrop), 0rem 0.125rem 0.25rem -0.0625rem var(--nex-overlay-backdrop)",
                                 borderRadius: "50%",
                                 width: "70px",
                                 textAlignLast: "center",
                                 marginTop: "20px",
-                                color: "#606060"
+                                color: "var(--nex-color-text-secondary)"
                             }}>
                                 {e_main}</MDTypography>
                         </Stack>
@@ -223,9 +222,9 @@ function FidoStatusCard({ index, elm, key_prop, CreateChat }) {
     })
 
     return (
-        <Card key={key_prop} id={`fido-status-card-${index}`} sx={{ width: '100%', background: `${darkMode ? palette.grey[800] : palette.grey[200]}` }}>
+        <Card key={key_prop} id={`fido-status-card-${index}`} sx={{ width: '100%', background: `var(--nex-color-surface-subtle)` }}>
             <CardHeader
-                sx={{ color: `${darkMode ? palette.white.main : palette.black.main} !important` }}
+                sx={{ color: `var(--nex-color-text-primary) !important` }}
                 avatar={
                     <Avatar sx={{ bgcolor: red[500] }} aria-label="recipe">
                         {elm.Dettagli.Azienda.Nome[0]}

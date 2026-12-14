@@ -47,7 +47,7 @@ export const Note: React.FC<NoteProps> = ({
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+            className="fixed inset-0 z-50 flex items-center justify-center nex-op-portfolio-backdrop"
             role="dialog"
             aria-modal="true"
         >
@@ -59,10 +59,10 @@ export const Note: React.FC<NoteProps> = ({
                 {/* Header */}
                 <div className="flex w-full items-center justify-between mb-2 pl-1">
                     <div className="flex flex-col">
-                        <span className="text-sm text-neutral-600 dark:text-neutral-400">
+                        <span className="text-sm nex-op-secondary">
                             Completa la richiesta
                         </span>
-                        <span className="text-xs text-neutral-400">
+                        <span className="text-xs nex-op-muted">
                             La richiesta verrà inviata all'amministrazione per la revisione.
                         </span>
                     </div>

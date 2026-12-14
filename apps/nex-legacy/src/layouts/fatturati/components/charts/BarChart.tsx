@@ -184,14 +184,14 @@ interface MetricPillProps {
 const MetricPill = memo<MetricPillProps>(({ label, value, tone = "default" }) => {
     const toneClass =
         tone === "positive"
-            ? "border-emerald-200/80 bg-emerald-50/80 text-emerald-900 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-100"
+            ? "nex-op-panel-success-border nex-op-panel-success-bg nex-op-panel-success-text"
             : tone === "muted"
-                ? "border-slate-200/70 bg-slate-50/70 text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300"
-                : "border-slate-200/80 bg-white/80 text-slate-900 shadow-sm dark:border-white/10 dark:bg-neutral-950/35 dark:text-slate-100";
+                ? "nex-op-border nex-op-panel-subtle nex-op-text"
+                : "nex-op-border nex-op-panel-surface nex-op-text shadow-sm";
 
     return (
         <div className={`rounded-2xl border px-3 py-2 ${toneClass}`}>
-            <div className="text-[10px] font-medium uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+            <div className="text-[10px] font-medium uppercase tracking-[0.12em] nex-op-muted">
                 {label}
             </div>
             <div className="mt-1 whitespace-nowrap text-sm font-semibold">{value}</div>
@@ -201,7 +201,7 @@ const MetricPill = memo<MetricPillProps>(({ label, value, tone = "default" }) =>
 MetricPill.displayName = "MetricPill";
 
 const EmptyState = memo(() => (
-    <div className="flex min-h-[220px] items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 text-center text-sm text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
+    <div className="flex min-h-[220px] items-center justify-center rounded-2xl border border-dashed nex-op-border nex-op-panel-subtle text-center text-sm nex-op-muted">
         Nessun dato disponibile per il breakdown selezionato.
     </div>
 ));
@@ -300,17 +300,17 @@ const BreakdownBarChartComponent: React.FC<BreakdownBarChartProps> = ({
             <div className="mb-3 flex flex-col gap-3">
                 <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
                     <div className="flex items-center gap-2">
-                        <span className="grid h-8 w-8 place-items-center rounded-2xl bg-slate-950 text-white shadow-sm dark:bg-white/10">
+                        <span className="grid h-8 w-8 place-items-center rounded-2xl nex-op-panel-subtle nex-op-text shadow-sm">
                             <UsersIcon size={16} />
                         </span>
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h3 className="text-sm font-semibold text-slate-950 dark:text-white">{title}</h3>
-                                <span className="rounded-full border border-slate-200 bg-white/70 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400">
+                                <h3 className="text-sm font-semibold nex-op-text">{title}</h3>
+                                <span className="rounded-full border nex-op-border nex-op-panel-surface px-2 py-0.5 text-[11px] font-medium nex-op-muted">
                                     {data.length ? `${data.length} / ${sortedAll.length}` : "0"} elementi
                                 </span>
                             </div>
-                            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                            <p className="mt-1 text-xs nex-op-muted">
                                 {canViewMargins
                                     ? "Barre per fatturato e utile, linea per margine %. I valori sono ordinati localmente sul dataset caricato."
                                     : "Barre per fatturato. I valori sono ordinati localmente sul dataset caricato."}
@@ -346,7 +346,7 @@ const BreakdownBarChartComponent: React.FC<BreakdownBarChartProps> = ({
                 <EmptyState />
             ) : (
                 <div
-                    className="pb-4 w-full flex-1 bg-white/55 dark:bg-neutral-950/20"
+                    className="pb-4 w-full flex-1 nex-op-panel-surface"
                     style={{ minHeight: chartHeight }}
                 >
                     <ResponsiveContainer width="100%" height="100%" debounce={120}>
@@ -358,12 +358,12 @@ const BreakdownBarChartComponent: React.FC<BreakdownBarChartProps> = ({
                         >
                             <defs>
                                 <linearGradient id="breakdownRevenueGradient" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.95} />
-                                    <stop offset="100%" stopColor="#3b82f6" stopOpacity={0.9} />
+                                    <stop offset="0%" stopColor="var(--nex-color-info)" stopOpacity={0.95} />
+                                    <stop offset="100%" stopColor="var(--nex-color-info)" stopOpacity={0.9} />
                                 </linearGradient>
                                 <linearGradient id="breakdownProfitGradient" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stopColor="#14b8a6" stopOpacity={0.9} />
-                                    <stop offset="100%" stopColor="#14b8a6" stopOpacity={0.9} />
+                                    <stop offset="0%" stopColor="var(--nex-color-core-ink)" stopOpacity={0.9} />
+                                    <stop offset="100%" stopColor="var(--nex-color-core-ink)" stopOpacity={0.9} />
                                 </linearGradient>
                             </defs>
 
@@ -371,7 +371,7 @@ const BreakdownBarChartComponent: React.FC<BreakdownBarChartProps> = ({
                                 yAxisId="left"
                                 strokeDasharray="4 4"
                                 vertical={false}
-                                stroke="rgba(148, 163, 184, 0.34)"
+                                stroke="var(--nex-color-border)"
                             />
 
                             <XAxis
@@ -381,12 +381,12 @@ const BreakdownBarChartComponent: React.FC<BreakdownBarChartProps> = ({
                                 tickLine={false}
                                 axisLine={false}
                                 height={18}
-                                tick={{ fontSize: 9, fill: "#64748b" }}
+                                tick={{ fontSize: 9, fill: "var(--nex-color-text-muted)" }}
                             />
 
                             <YAxis
                                 yAxisId="left"
-                                tick={{ fontSize: 11, fill: "#64748b" }}
+                                tick={{ fontSize: 11, fill: "var(--nex-color-text-muted)" }}
                                 tickFormatter={(v: number) => nfEURAxis.format(v)}
                                 axisLine={false}
                                 tickLine={false}
@@ -399,7 +399,7 @@ const BreakdownBarChartComponent: React.FC<BreakdownBarChartProps> = ({
                                     type="number"
                                     yAxisId="right"
                                     orientation="right"
-                                    tick={{ fontSize: 11, fill: "#64748b" }}
+                                    tick={{ fontSize: 11, fill: "var(--nex-color-text-muted)" }}
                                     tickFormatter={(v: number) => `${nfPCT.format(v)}%`}
                                     axisLine={false}
                                     tickLine={false}
@@ -410,7 +410,7 @@ const BreakdownBarChartComponent: React.FC<BreakdownBarChartProps> = ({
 
                             <ReTooltip
                                 isAnimationActive={false}
-                                cursor={{ fill: "rgba(15, 23, 42, 0.06)" }} offset={8}
+                                cursor={{ fill: "var(--nex-color-hover)" }} offset={8}
                                 content={({ active, payload }: any) => {
                                     if (!active || !payload?.length) return null;
                                     const row: ChartBreakdownItem = payload[0]?.payload || {};
@@ -422,9 +422,9 @@ const BreakdownBarChartComponent: React.FC<BreakdownBarChartProps> = ({
                                     const agentCode = row.agentCode ? String(row.agentCode).trim() : "";
 
                                     return (
-                                        <div className="w-[210px] rounded-xl border border-white/10 bg-slate-950/95 p-2 text-[11px] text-white shadow-2xl backdrop-blur-xl">
-                                            <div className="mb-2 border-b border-white/10 pb-2">
-                                                <div className="text-[11px] uppercase tracking-[0.14em] text-slate-400">
+                                        <div className="w-[210px] rounded-xl border nex-op-border nex-op-profile-tooltip p-2 text-[11px] nex-op-text shadow-2xl backdrop-blur-xl">
+                                            <div className="mb-2 border-b nex-op-border pb-2">
+                                                <div className="text-[11px] uppercase tracking-[0.14em] nex-op-muted">
                                                     #{row.rank} cliente
                                                 </div>
                                                 <div className="mt-1 text-sm font-semibold leading-snug">
@@ -433,8 +433,8 @@ const BreakdownBarChartComponent: React.FC<BreakdownBarChartProps> = ({
                                             </div>
 
                                             {(agentCodes.length > 0 || agentCode) && (
-                                                <div className="mb-2 flex justify-between gap-3 rounded-xl bg-white/5 px-2 py-1.5">
-                                                    <span className="text-slate-300">
+                                                <div className="mb-2 flex justify-between gap-3 rounded-xl nex-op-panel-subtle px-2 py-1.5">
+                                                    <span className="nex-op-secondary">
                                                         {agentCodes.length > 1 ? "Agenti" : "Agente"}
                                                     </span>
                                                     <span className="text-right font-semibold">
@@ -445,27 +445,27 @@ const BreakdownBarChartComponent: React.FC<BreakdownBarChartProps> = ({
 
                                             <div className="grid gap-1.5">
                                                 <div className="flex justify-between gap-4">
-                                                    <span className="text-slate-300">Fatturato</span>
+                                                    <span className="nex-op-secondary">Fatturato</span>
                                                     <span className="font-semibold">{nfEUR.format(row.revenue || 0)}</span>
                                                 </div>
                                                 {canViewMargins && (
                                                     <>
                                                         <div className="flex justify-between gap-4">
-                                                            <span className="text-slate-300">Utile</span>
+                                                            <span className="nex-op-secondary">Utile</span>
                                                             <span className="font-semibold">{nfEUR.format(row.profit || 0)}</span>
                                                         </div>
                                                         <div className="flex justify-between gap-4">
-                                                            <span className="text-slate-300">Margine %</span>
+                                                            <span className="nex-op-secondary">Margine %</span>
                                                             <span className="font-semibold">{nfPCT.format(row.marginPct || 0)}%</span>
                                                         </div>
                                                     </>
                                                 )}
                                                 <div className="flex justify-between gap-4">
-                                                    <span className="text-slate-300">Quantità</span>
+                                                    <span className="nex-op-secondary">Quantità</span>
                                                     <span className="font-semibold">{nfNUM.format(row.qta || 0)}</span>
                                                 </div>
                                                 <div className="flex justify-between gap-4">
-                                                    <span className="text-slate-300">Quota fatturato</span>
+                                                    <span className="nex-op-secondary">Quota fatturato</span>
                                                     <span className="font-semibold">
                                                         {nfPCT.format(row.revenueSharePct || 0)}%
                                                     </span>
@@ -511,7 +511,7 @@ const BreakdownBarChartComponent: React.FC<BreakdownBarChartProps> = ({
                                         name="Margine %"
                                         dot={false}
                                         activeDot={{ r: 5, strokeWidth: 2 }}
-                                        stroke="#94a3b8"
+                                        stroke="var(--nex-color-text-secondary)"
                                         strokeWidth={2.5}
                                         isAnimationActive={data.length <= 30}
                                     />
@@ -519,20 +519,20 @@ const BreakdownBarChartComponent: React.FC<BreakdownBarChartProps> = ({
                             )}
                         </ComposedChart>
                     </ResponsiveContainer>
-                    <footer className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+                    <footer className="flex flex-wrap items-center justify-between gap-2 text-[10px] nex-op-muted">
                         <div className="flex flex-wrap items-center gap-3">
                             <span className="inline-flex items-center gap-1.5">
-                                <span className="h-2 w-2 rounded-full bg-blue-500" />
+                                <span className="h-2 w-2 rounded-full nex-op-info-dot" />
                                 Fatturato
                             </span>
                             {canViewMargins && (
                                 <>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <span className="h-2 w-2 rounded-full bg-teal-500" />
+                                        <span className="h-2 w-2 rounded-full nex-op-finance-series-profit" />
                                         Utile
                                     </span>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <span className="h-2 w-2 rounded-full bg-slate-400" />
+                                        <span className="h-2 w-2 rounded-full nex-op-finance-series-margin" />
                                         Margine %
                                     </span>
                                 </>

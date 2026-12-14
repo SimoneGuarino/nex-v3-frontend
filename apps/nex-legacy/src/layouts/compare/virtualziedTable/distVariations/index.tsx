@@ -92,7 +92,7 @@ export const DistVariations: React.FC<DistVariationsProps> = ({ status, onClose,
 
 
     return <Backdrop open={status} sx={{ zIndex: (theme: any) => theme.zIndex.drawer }}>
-        <Card className="w-11/12 h-[90vh] max-w-6xl p-4 bg-gray-50 dark:bg-gray-900 rounded-xl shadow-md overflow-hidden" data-tour="comp-variaz-2">
+        <Card className="w-11/12 h-[90vh] max-w-6xl p-4 nex-op-commercial-card-subtle rounded-xl shadow-md overflow-hidden" data-tour="comp-variaz-2">
             {lockInteractions && (
                 <div
                     aria-hidden="true"
@@ -125,7 +125,7 @@ export const DistVariations: React.FC<DistVariationsProps> = ({ status, onClose,
                             active={distributorActived}
                             onChange={onChangeDistributor}
                         /></span>
-                    <div className="!w-px h-full !mx-4 bg-neutral-300 dark:!bg-neutral-600" />
+                    <div className="!w-px h-full !mx-4 nex-op-finance-divider" />
                     <MDTypography variant='h4'>
                         Variazioni
                     </MDTypography>
@@ -139,18 +139,18 @@ export const DistVariations: React.FC<DistVariationsProps> = ({ status, onClose,
                 </IconButton>
             </Stack>
 
-            <div className="w-full h-px bg-neutral-300 dark:!bg-neutral-600 !my-4" />
+            <div className="w-full h-px nex-op-finance-divider !my-4" />
 
 
             {loading ? <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 overflow-auto !p-6 animate-pulse">
-                <div className="h-40 bg-gray-200 dark:bg-neutral-700 rounded-md col-span-1" />
-                <div className="h-40 bg-gray-200 dark:bg-neutral-700 rounded-md col-span-1" />
-                <div className="h-40 bg-gray-200 dark:bg-neutral-700 rounded-md col-span-1" />
+                <div className="h-40 nex-op-skeleton rounded-md col-span-1" />
+                <div className="h-40 nex-op-skeleton rounded-md col-span-1" />
+                <div className="h-40 nex-op-skeleton rounded-md col-span-1" />
                 <div className="col-span-3 grid gap-4">
-                    <div className="h-40 bg-gray-200 dark:bg-neutral-700 rounded-md" />
-                    <div className="h-40 bg-gray-200 dark:bg-neutral-700 rounded-md" />
+                    <div className="h-40 nex-op-skeleton rounded-md" />
+                    <div className="h-40 nex-op-skeleton rounded-md" />
                 </div>
-                <div className="h-86 col-span-3 bg-gray-200 dark:bg-neutral-700 rounded-md" />
+                <div className="h-86 col-span-3 nex-op-skeleton rounded-md" />
             </div> :
                 // Se il prodotto è selezionato, mostra le variazioni
                 (product && data.length > 0) ? <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 overflow-auto !p-6">

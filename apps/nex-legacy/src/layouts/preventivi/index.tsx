@@ -484,7 +484,7 @@ export default function Preventivi() {
             {detailsOpen && selectedQuote && (
                 <div className="fixed inset-0 z-[1200] pointer-events-none">
                     <div
-                        className="absolute inset-0 bg-black/20 pointer-events-auto"
+                        className="absolute inset-0 nex-op-finance-scrim pointer-events-auto"
                         onClick={() => setDetailsOpen(false)}
                     />
                     <div className="absolute right-3 top-3 bottom-3 w-[min(760px,95vw)] pointer-events-auto">

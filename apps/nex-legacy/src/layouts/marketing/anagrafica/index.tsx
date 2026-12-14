@@ -79,7 +79,6 @@ function Filters({params, setParams, SendRequestAPI}: {
 const GetInputField = (field: { [key: string]: any }, name: string, handleChange: (element: { [key: string]: any }, type: string) => void): JSX.Element | null => {
   const [controller, dispatch] = useMaterialUIController();
   const { darkMode } = controller;
-  // const palette = MainTheme().palette;
 
   // Extract key/value
   const fieldName: string = field.nome;
@@ -125,7 +124,6 @@ const GetInputField = (field: { [key: string]: any }, name: string, handleChange
 function FormSection({ data, name, handleChange }: { data: { [key: string]: any }[], name: string, handleChange: (element: { [key: string]: any }, type: string) => void }): JSX.Element {
   const [controller, dispatch] = useMaterialUIController();
   const { darkMode } = controller;
-  // const palette = MainTheme().palette;
 
   return (
     <div className={darkMode ? "main-container-dark" : "main-container"} style={{ paddingTop: "0.5rem" }}>
@@ -174,7 +172,6 @@ export const AnagraficaClienti: React.FC<{}> = () => {
   };
 
   // Constants and variables
-  // const palette = MainTheme().palette;
 
   // Initial function
   const SendRequestAPI = async (firstCall: boolean) => {

@@ -40,7 +40,8 @@ for (const mode of ['light', 'dark']) {
                 const ratio = contrast(color(a), color(b));
                 assert.ok(ratio >= min, `${a}/${b}: ${ratio.toFixed(3)} < ${min}`);
             };
-            assert.equal(keys.length, 48);
+            assert.equal(keys.length, 52);
+            for (const k of ["rating-b", "rating-b-soft", "rating-d", "rating-d-soft"]) assert.ok(keys.includes("--nex-color-"+k));
             assert.deepEqual(Object.keys(t).sort(), keys);
             assert.ok(Object.values(t).every(v => typeof v === 'string' && v.length));
             for (const surface of surfaces) {

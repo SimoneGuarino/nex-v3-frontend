@@ -7,8 +7,6 @@ import LoadingButton from '@mui/lab/LoadingButton';
 // @internal components
 import MDTypography from 'components/MDTypography';
 import { icon_fileDownload, icon_close, icon_delete, icon_email } from 'config/icons';
-import { useMaterialUIController } from 'context/index';
-import { MainTheme } from 'assets/settingsTheme';
 import { useTour } from "tour/TourProvider";
 import { FDBox } from '@nex/fd-ui';
 import { FDIconButton } from '@nex/fd-ui';
@@ -19,9 +17,6 @@ export function ActionsBar({ selectedFile, loadStatus,
     DeleteFile, CheckAdminDev, openMailPanel,
     MakeEmptySelection, numFileSelected, downloadFile,
 }) {
-    const [controller] = useMaterialUIController();
-    const { darkMode } = controller;
-    const palette = MainTheme().palette;
     const { isOpen, index: tourIndex } = useTour();
     const lockInteractions = (isOpen && CheckAdminDev && tourIndex === 9) || (isOpen && !CheckAdminDev && tourIndex === 6);
 
@@ -33,7 +28,7 @@ export function ActionsBar({ selectedFile, loadStatus,
                 elmToReturn = <FDIconButton icon={icon} onClick={func} dataTooltipId="actionBar-tooltip" dataTooltipContent={tooltip_content} loading={status}/>
                 break;
             case 'LoadingButton':
-                elmToReturn = <LoadingButton sx={{ padding: 0, width: 25, height: 25, minWidth: 25, color: '#666b72' }}
+                elmToReturn = <LoadingButton sx={{ padding: 0, width: 25, height: 25, minWidth: 25, color: "var(--nex-color-text-secondary)" }}
                     loading={status}
                     data-tooltip-id="actionBar-tooltip"
                     data-tooltip-content={tooltip_content}
@@ -60,7 +55,7 @@ export function ActionsBar({ selectedFile, loadStatus,
                     onClickCapture={(e) => e.stopPropagation()}
                 />
             )}
-            {genIconButton('annulla selezione', 'IconButton', icon_close({ color: `${darkMode ? palette.white.main : ''}` }),
+            {genIconButton('annulla selezione', 'IconButton', icon_close({ color: "var(--nex-color-text-secondary)" }),
                 () => MakeEmptySelection())}
             <MDTypography component="p" style={{
                 fontWeight: "normal",
@@ -69,15 +64,15 @@ export function ActionsBar({ selectedFile, loadStatus,
 
             <Divider
                 orientation="vertical"
-                sx={{ height: 28, m: 0.5, backgroundColor: `${darkMode ? palette.grey[300] : palette.grey[800]}` }} />
+                sx={{ height: 28, m: 0.5, backgroundColor: "var(--nex-color-border)" }} />
             {genIconButton('scarica i file', 'LoadingButton',
-                icon_fileDownload({ width: 'inherit', height: 'inherit', color: `${darkMode ? palette.white.main : ''}` }),
+                icon_fileDownload({ width: 'inherit', height: 'inherit', color: "var(--nex-color-text-secondary)" }),
                 downloadFile, (loadStatus.download || loadStatus.upload))}
             {genIconButton('invio della e-mail', 'LoadingButton',
-                icon_email({ width: 'inherit', height: 'inherit', color: `${darkMode ? palette.white.main : ''}` }),
+                icon_email({ width: 'inherit', height: 'inherit', color: "var(--nex-color-text-secondary)" }),
                 openMailPanel, (loadStatus.delete || loadStatus.upload))}
             {CheckAdminDev && genIconButton('cancella i file', 'LoadingButton',
-                icon_delete({ width: 'inherit', height: 'inherit', color: `${darkMode ? palette.white.main : ''}` }),
+                icon_delete({ width: 'inherit', height: 'inherit', color: "var(--nex-color-text-secondary)" }),
                 DeleteFile, (loadStatus.delete || loadStatus.upload))}
         </FDBox>
 

@@ -85,37 +85,37 @@ const TREND_METRIC_OPTIONS: Array<{
         {
             key: "unpaidCredit",
             label: "Insoluti",
-            color: "#f59e0b",
+            color: "var(--nex-color-warning)",
             switchColor: "warning",
         },
         {
             key: "insuredCredit",
             label: "Insoluti assicurati",
-            color: "#06b6d4",
+            color: "var(--nex-color-info)",
             switchColor: "primary",
         },
         {
             key: "grossCompensationExpected",
             label: "Indennizzi lordi",
-            color: "#8b5cf6",
+            color: "var(--nex-color-evolution-ink)",
             switchColor: "purple",
         },
         {
             key: "netCompensationReceived",
             label: "Indennizzi netti",
-            color: "#10b981",
+            color: "var(--nex-color-success)",
             switchColor: "success",
         },
         {
             key: "losses",
             label: "Perdite",
-            color: "#ef4444",
+            color: "var(--nex-color-danger)",
             switchColor: "error",
         },
         {
             key: "recoveries",
             label: "Recuperi",
-            color: "#84cc16",
+            color: "var(--nex-color-core-ink)",
             switchColor: "success",
         },
     ];
@@ -145,7 +145,7 @@ const SHORT_MONTH_LABELS = [
  */
 function ChartSkeleton() {
     return (
-        <div className="h-[320px] animate-pulse rounded-2xl border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900" />
+        <div className="h-[320px] animate-pulse rounded-2xl border nex-op-border nex-op-skeleton" />
     );
 }
 
@@ -166,13 +166,13 @@ function ChartCard(props: {
 }) {
     const { title, subtitle, children, footer, headerAction, contentHeight = 260, dataTour } = props;
     return (
-        <FDBox variant="gradient-simple" border={true} radius="xl" pad="md" fullWidth shadow="sm" data-tour={dataTour}>
+        <FDBox className="nex-op-analytics-card nex-op-analytics-chart" variant="gradient-simple" border={true} radius="xl" pad="md" fullWidth shadow="sm" data-tour={dataTour}>
             <div className="mb-3 flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <div className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
+                    <div className="text-base font-semibold nex-op-text">
                         {title}
                     </div>
-                    <div className="text-sm text-neutral-500 dark:text-neutral-400">{subtitle}</div>
+                    <div className="text-sm nex-op-muted">{subtitle}</div>
                 </div>
                 {headerAction ? <div className="shrink-0">{headerAction}</div> : null}
             </div>
@@ -191,7 +191,7 @@ function ChartInfoState(props: { title: string; subtitle: string; message: React
     const { title, subtitle, message } = props;
     return (
         <ChartCard title={title} subtitle={subtitle} contentHeight={260}>
-            <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 p-6 text-center text-sm text-neutral-500 dark:border-neutral-700 dark:bg-neutral-900/40 dark:text-neutral-400">
+            <div className="flex h-full items-center justify-center rounded-2xl border border-dashed nex-op-panel-border-strong nex-op-panel-subtle nex-op-muted p-6 text-center text-sm">
                 {message}
             </div>
         </ChartCard>
@@ -213,18 +213,18 @@ function ChartTooltipCard(props: {
     const { eyebrow, title, subtitle, rows, dataTour } = props;
 
     return (
-        <div className="min-w-[240px] rounded-xl border border-white/10 bg-slate-950/95 p-3 text-xs text-white shadow-2xl backdrop-blur-xl" data-tour={dataTour}>
-            <div className="mb-2 border-b border-white/10 pb-2">
-                <div className="text-[11px] uppercase tracking-[0.14em] text-slate-400">
+        <div className="min-w-[240px] rounded-xl border nex-op-border nex-op-analytics-tooltip nex-op-text p-3 text-xs shadow-2xl backdrop-blur-xl" data-tour={dataTour}>
+            <div className="mb-2 border-b nex-op-border pb-2">
+                <div className="text-[11px] uppercase tracking-[0.14em] nex-op-muted">
                     {eyebrow}
                 </div>
                 <div className="mt-1 text-sm font-semibold">{title}</div>
-                {subtitle ? <div className="mt-1 text-slate-300">{subtitle}</div> : null}
+                {subtitle ? <div className="mt-1 nex-op-secondary">{subtitle}</div> : null}
             </div>
             <div className="grid gap-1.5">
                 {rows.map((row) => (
                     <div key={row.label} className="flex justify-between gap-3">
-                        <span className="text-slate-300">{row.label}</span>
+                        <span className="nex-op-secondary">{row.label}</span>
                         <span className="font-semibold">{row.value}</span>
                     </div>
                 ))}
@@ -493,7 +493,7 @@ export function CofaceTrendCharts({
 
     if (normalizedSelectedYears.length === 0) {
         return (
-            <section className="mb-5 rounded-2xl border border-dashed border-neutral-300 bg-white p-6 text-sm text-neutral-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-400">
+            <section className="mb-5 rounded-2xl border border-dashed nex-op-panel-border-strong nex-op-panel-surface nex-op-muted p-6 text-sm">
                 Nessun anno selezionato per i trend COFACE.
             </section>
         );
@@ -526,7 +526,7 @@ export function CofaceTrendCharts({
                     }
                     footer={
                         <div className="flex flex-col gap-3">
-                            <div className="flex flex-wrap items-center gap-3 text-[10px] text-neutral-500 dark:text-neutral-400">
+                            <div className="flex flex-wrap items-center gap-3 text-[10px] nex-op-muted">
                                 <span className="inline-flex items-center gap-1.5">
                                     <span
                                         className="h-2 w-2 rounded-full"
@@ -557,7 +557,7 @@ export function CofaceTrendCharts({
                                 width={80}
                             />
                             <RechartsTooltip
-                                cursor={{ stroke: "rgba(15, 23, 42, 0.18)", strokeDasharray: "4 4" }}
+                                cursor={{ stroke: "var(--nex-color-border-strong)", strokeDasharray: "4 4" }}
                                 content={({ active, payload }: any) => {
                                     if (!active || !payload?.length) return null;
                                     const row = payload[0]?.payload || {};
@@ -583,11 +583,11 @@ export function CofaceTrendCharts({
                                 name={activeMetric.label}
                                 stroke={activeMetric.color}
                                 strokeWidth={2.4}
-                                dot={{ r: 4, fill: activeMetric.color, stroke: "#ffffff", strokeWidth: 1.5 }}
+                                dot={{ r: 4, fill: activeMetric.color, stroke: "var(--nex-color-surface)", strokeWidth: 1.5 }}
                                 activeDot={{
                                     r: 5,
                                     fill: activeMetric.color,
-                                    stroke: "#ffffff",
+                                    stroke: "var(--nex-color-surface)",
                                     strokeWidth: 2,
                                 }}
                                 isAnimationActive={false}
@@ -632,17 +632,17 @@ export function CofaceTrendCharts({
                         subtitle="Credito insoluto, copertura assicurata e indennizzo netto per claim"
                         footer={
                             <div className="flex flex-col gap-3">
-                                <div className="flex flex-wrap items-center gap-3 text-[10px] text-neutral-500 dark:text-neutral-400">
+                                <div className="flex flex-wrap items-center gap-3 text-[10px] nex-op-muted">
                                     <span className="inline-flex items-center gap-1.5">
-                                        <span className="h-2 w-2 rounded-full bg-cyan-500" />
+                                        <span className="h-2 w-2 rounded-full nex-op-status-bar-info" />
                                         Credito assicurato
                                     </span>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <span className="h-2 w-2 rounded-full bg-amber-500" />
+                                        <span className="h-2 w-2 rounded-full nex-op-status-bar-warning" />
                                         Credito non coperto
                                     </span>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                                        <span className="h-2 w-2 rounded-full nex-op-status-bar-success" />
                                         Indennizzo netto
                                     </span>
                                 </div>
@@ -682,7 +682,7 @@ export function CofaceTrendCharts({
                                             tick={{ fontSize: 11 }}
                                         />
                                         <RechartsTooltip
-                                            cursor={{ fill: "rgba(15, 23, 42, 0.06)" }}
+                                            cursor={{ fill: "var(--nex-color-hover)" }}
                                             content={({ active, payload }: any) => {
                                                 if (!active || !payload?.length) return null;
                                                 const row = payload[0]?.payload || {};
@@ -721,7 +721,7 @@ export function CofaceTrendCharts({
                                         <Bar
                                             dataKey="insuredCredit"
                                             stackId="credit"
-                                            fill="#06b6d4"
+                                            fill="var(--nex-color-info)"
                                             name="Credito assicurato"
                                             radius={[0, 0, 0, 0]}
                                             maxBarSize={56}
@@ -729,7 +729,7 @@ export function CofaceTrendCharts({
                                         <Bar
                                             dataKey="uncoveredCredit"
                                             stackId="credit"
-                                            fill="#f59e0b"
+                                            fill="var(--nex-color-warning)"
                                             name="Credito non coperto"
                                             radius={[10, 10, 0, 0]}
                                             maxBarSize={56}
@@ -738,18 +738,18 @@ export function CofaceTrendCharts({
                                             type="monotone"
                                             dataKey="netIndemnity"
                                             name="Indennizzo netto"
-                                            stroke="#10b981"
+                                            stroke="var(--nex-color-success)"
                                             strokeWidth={2}
                                             dot={{
                                                 r: 4,
-                                                fill: "#10b981",
-                                                stroke: "#ffffff",
+                                                fill: "var(--nex-color-success)",
+                                                stroke: "var(--nex-color-surface)",
                                                 strokeWidth: 1.5,
                                             }}
                                             activeDot={{
                                                 r: 5,
-                                                fill: "#10b981",
-                                                stroke: "#ffffff",
+                                                fill: "var(--nex-color-success)",
+                                                stroke: "var(--nex-color-surface)",
                                                 strokeWidth: 2,
                                             }}
                                             isAnimationActive={false}

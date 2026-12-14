@@ -17,6 +17,97 @@ const pill = (tone: "success" | "warning" | "info") => ({
 
 // Defaults live in the components layer, leaving explicit application utility overrides intact.
 export const operationalSharedStyles = {
+    // Documents and tools: scoped FD overrides, adaptive preview chrome and SQL tokens.
+    ".nex-op-doc-card, .nex-fd-box.nex-op-doc-card": { backgroundColor: surface, backgroundImage: "none", borderColor: border, color: text },
+    ".nex-op-doc-card.nex-op-doc-hover:hover, .nex-fd-box.nex-op-doc-card.nex-op-doc-hover:hover": { backgroundColor: hover },
+    ".nex-op-doc-card.nex-op-doc-selected, .nex-fd-box.nex-op-doc-card.nex-op-doc-selected": { backgroundColor: css("--nex-color-accent-soft"), borderColor: accent, "--tw-ring-color": accent },
+    ".nex-op-doc-sticky": { backgroundColor: `color-mix(in srgb, ${surface} 95%, transparent)` },
+    ".nex-op-doc-avatar": { backgroundColor: subtle, color: css("--nex-color-text-secondary") },
+    ".nex-op-doc-preview-gradient": { "--tw-gradient-stops": `${css("--nex-color-disabled-bg")}, ${subtle}`, backgroundImage: `linear-gradient(to bottom right, ${css("--nex-color-disabled-bg")}, ${subtle})` },
+    ".nex-op-doc-folder-gradient": { "--tw-gradient-stops": `${surface}, ${subtle}`, backgroundImage: `linear-gradient(to bottom right, ${surface}, ${subtle})` },
+    ".nex-op-doc-overlay-message": { backgroundColor: surface, color: text },
+    ".nex-op-doc-overlay-error": { backgroundColor: css("--nex-color-danger-soft"), color: css("--nex-color-danger") },
+    ".nex-op-doc-tool-icon": { backgroundColor: css("--nex-color-accent-soft"), color: css("--nex-color-accent-ink") },
+    ".nex-fd-button.nex-op-doc-query-token:enabled": { backgroundColor: css("--nex-color-info-soft"), color: css("--nex-color-info"), borderColor: css("--nex-color-info"), backgroundImage: "none" },
+    ".nex-fd-button.nex-op-doc-query-token:enabled:hover": { backgroundColor: hover, color: css("--nex-color-info") },
+    ".nex-op-doc-control-border, .nex-fd-button.nex-op-doc-control-border, .nex-fd-icon-button.nex-op-doc-control-border": { borderColor: border },
+    ".nex-fd-box.nex-op-doc-box-muted": { color: muted },
+    ".nex-op-doc-responsive-border": { borderRightColor: border },
+    // Commercial & AI: explicit presentation overrides, using the same semantic authority.
+    ".nex-op-commercial-important-hover:hover, .nex-fd-button.nex-op-commercial-important-hover:enabled:hover": { backgroundColor: `${hover} !important` },
+    ".nex-op-commercial-important-muted": { color: `${muted} !important` },
+    ".nex-op-commercial-important-text": { color: `${text} !important` },
+    ".nex-op-commercial-segment-active, .nex-op-commercial-segment-active:hover, .nex-op-commercial-segment-active:active": { backgroundColor: `${css("--nex-color-accent")} !important`, color: `${css("--nex-color-accent-contrast")} !important` },
+    ".nex-op-commercial-segment-idle": { backgroundColor: `${surface} !important`, color: `${text} !important` },
+    ".nex-op-commercial-card": { backgroundColor: `${surface} !important` },
+    ".nex-op-commercial-card-subtle": { backgroundColor: subtle },
+    ".nex-fd-box.nex-op-commercial-product-card": { backgroundColor: surface, backgroundImage: "none", borderColor: border },
+    ".MuiTypography-root.nex-op-commercial-mui-muted, .nex-op-commercial-mui-muted": { color: muted },
+    ".MuiTypography-root.nex-op-commercial-mui-text, .nex-op-commercial-mui-text": { color: text },
+    ".MuiTypography-root.nex-op-commercial-mui-secondary, .nex-op-commercial-mui-secondary": { color: css("--nex-color-text-secondary") },
+    ".nex-op-commercial-selection-bg": { backgroundColor: css("--nex-color-accent-soft") },
+    ".nex-op-commercial-selection-hover:hover": { backgroundColor: `color-mix(in srgb, ${css("--nex-color-accent-soft")} 90%, ${accent})`, color: css("--nex-color-accent-ink") },
+    ".nex-op-commercial-selection-border": { borderColor: accent },
+    ".nex-op-commercial-filter-tag, .nex-fd-box.nex-op-commercial-filter-tag": { backgroundColor: css("--nex-color-warning-soft"), backgroundImage: "none", color: css("--nex-color-warning") },
+    ".nex-op-commercial-tag-remove": { color: css("--nex-color-danger") },
+    ".nex-fd-button.nex-op-commercial-tag-hover:enabled:hover": { backgroundColor: hover },
+    ".nex-op-commercial-info-hover:hover": { backgroundColor: hover },
+    ".nex-op-commercial-zebra:nth-child(even)": { backgroundColor: subtle },
+    ".nex-op-commercial-spinner": { borderColor: accent, borderTopColor: "transparent" },
+    ".nex-op-commercial-danger-marker": { backgroundColor: css("--nex-color-danger-soft"), boxShadow: `inset 0 0 0 1px ${css("--nex-color-danger")}` },
+    ".nex-op-commercial-info-marker": { backgroundColor: css("--nex-color-info-soft"), boxShadow: `inset 0 0 0 1px ${css("--nex-color-info")}` },
+    ".nex-op-commercial-exceeded": { backgroundColor: css("--nex-color-success"), color: css("--nex-color-success-contrast") },
+    ".nex-op-commercial-neutral-strong": { backgroundColor: css("--nex-color-surface-elevated") },
+    // Financial and operational workflows: scoped overrides outrank FD variant defaults.
+    ".nex-fd-box.nex-op-finance-row": { backgroundColor: surface, backgroundImage: "none", color: text, borderColor: border },
+    ".nex-fd-box.nex-op-finance-row:hover": { backgroundColor: hover },
+    ".nex-fd-box.nex-op-finance-row:active": { backgroundColor: css("--nex-color-pressed") },
+    ".nex-fd-box.nex-op-finance-row[data-selected='true'], .nex-fd-box.nex-op-finance-row[data-selected='true']:hover, .nex-fd-box.nex-op-finance-row[data-selected='true']:active": { backgroundColor: css("--nex-color-accent-soft"), borderColor: accent, "--tw-ring-color": accent },
+    ".nex-fd-button.nex-op-finance-export:enabled": { backgroundColor: surface, borderColor: css("--nex-color-border-strong"), color: text },
+    ".nex-fd-button.nex-op-finance-export:enabled:hover": { backgroundColor: hover },
+    ".nex-fd-button.nex-op-finance-close:enabled": { color: muted },
+    ".nex-fd-button.nex-op-finance-close:enabled:hover": { color: text },
+    ".nex-op-finance-filter-label label": { backgroundColor: `${surface} !important` },
+    // Shared infrastructure: file categories, release chrome, and native lightbox.
+    ".nex-op-file-media": { color: css("--nex-color-core-ink") },
+    ".nex-op-file-code": { color: css("--nex-color-info") },
+    ".nex-op-file-presentation": { color: css("--nex-color-warning") },
+    ".nex-op-release-version": { backgroundColor: subtle, color: css("--nex-color-evolution-ink") },
+    ".nex-op-release-lightbox::backdrop": { backgroundColor: css("--nex-overlay-backdrop") },
+    ".nex-op-release-shell-shadow": { "--tw-shadow-color": css("--nex-overlay-backdrop") },
+    ".nex-op-release-shell-ring": { "--tw-ring-color": border },
+    ".nex-fd-button.nex-op-release-action:enabled:hover": { backgroundColor: hover, color: text },
+    ".nex-op-user-series-negative": { backgroundColor: css("--nex-color-chart-economic") },
+    ".nex-op-user-series-positive": { backgroundColor: css("--nex-color-core-ink") },
+    // Opt-in MEPA notification content: override the legacy Goober variant palette only on these snackbars.
+    ".nex-op-mepa-snackbar.notistack-MuiContent-success": { backgroundColor: css("--nex-color-success"), color: css("--nex-color-success-contrast") },
+    ".nex-op-mepa-snackbar.notistack-MuiContent-warning": { backgroundColor: css("--nex-color-warning"), color: css("--nex-color-warning-contrast") },
+    ".nex-op-mepa-snackbar.notistack-MuiContent-error": { backgroundColor: css("--nex-color-danger"), color: css("--nex-color-danger-contrast") },
+    ".nex-op-mepa-snackbar.notistack-MuiContent-info": { backgroundColor: css("--nex-color-info"), color: css("--nex-color-info-contrast") },
+    ".nex-op-mepa-snackbar .nex-op-mepa-snackbar-dismiss": { color: "inherit", backgroundColor: "transparent" },
+    ".nex-op-mepa-snackbar .nex-op-mepa-snackbar-dismiss:hover": { color: text, backgroundColor: surface },
+    ".nex-op-mepa-snackbar .nex-op-mepa-snackbar-dismiss:focus-visible": { outline: "2px solid currentColor", outlineOffset: "-2px" },
+    // Quotation statistics disclosure: keep keyboard ring geometry on adaptive surfaces.
+    ".nex-op-analytics-focus-offset:focus-visible": { "--tw-ring-color": focus, "--tw-ring-offset-color": surface, outline: `2px solid ${focus}`, outlineOffset: "2px" },
+    // Quotation detail FD overrides: preserve the FD variant while replacing fixed palette values.
+    ".nex-fd-box.nex-op-quote-skeleton-shell": { backgroundColor: subtle },
+    ".nex-fd-button.nex-op-quote-search-border": { borderColor: border },
+    // Quotation final links and duplicate sheet: explicit FD variant precedence.
+    ".nex-fd-box.nex-op-quote-links-metric": { borderColor: border },
+    ".nex-fd-box.nex-op-quote-duplicate-sheet": { backgroundColor: surface, backgroundImage: "none", borderColor: border, color: text },
+    // Coface active tab keeps FD's solid foreground/background; only the custom border follows the accent.
+    ".nex-fd-button.nex-op-coface-tab-active:enabled": { borderColor: accent },
+    // Invalid Coface tab preserves the explicit border over FD textHover defaults.
+    ".nex-fd-button.nex-op-coface-tab-invalid:enabled": { borderColor: css("--nex-color-danger") },
+    // Native collaboration fields preserve their control geometry and explicit focus contract.
+    ".nex-op-collab-focus-within:focus-within": { borderColor: focus, "--tw-ring-color": focus },
+    ".nex-op-collab-field-focus:focus-visible": { borderColor: focus },
+    // Workplane dialog FD surfaces: explicit overrides of unlayered FD variant/border defaults.
+    ".nex-fd-box.nex-op-workplane-card": { backgroundColor: surface, backgroundImage: "none", borderColor: border, color: text },
+    ".nex-fd-box.nex-op-workplane-card-translucent": { backgroundColor: `color-mix(in srgb, ${surface} 95%, transparent)`, backgroundImage: "none", borderColor: border, color: text },
+    ".nex-fd-box.nex-op-workplane-hero": { backgroundColor: surface, backgroundImage: `linear-gradient(to bottom right, ${css("--nex-color-info-soft")}, ${surface})`, borderColor: css("--nex-color-info"), color: text },
+    // Preserve native ring geometry while providing a visible focus outline above transitional utilities.
+    ".nex-op-workplane-focus:focus-visible": { outline: `2px solid ${focus}`, outlineOffset: "2px", "--tw-ring-color": focus },
     ".nex-fd-box.nex-op-ship-dialog-footer": { backgroundColor: `color-mix(in srgb, ${surface} 95%, transparent)`, backgroundImage: "none", borderColor: border },
     ".nex-fd-box.nex-op-ship-reconcile-border": { borderColor: border },
     // Carrier/customer analytics FD surfaces must override the unlayered FD defaults.
@@ -49,6 +140,17 @@ export const operationalSharedStyles = {
     ".nex-fd-overlay-shadow.nex-op-interview-dialog-shadow": { boxShadow: `0 28px 90px -24px ${css("--nex-overlay-backdrop")}` },
     // Explicit neutral border on quotation navigation icon buttons.
     ".nex-fd-button.nex-op-status-action-border": { borderColor: border },
+    // Human validation selection must outrank the FD textHover variant, including hover/active.
+    ".nex-fd-button.nex-op-validation-approved:enabled, .nex-fd-button.nex-op-validation-approved:enabled:hover, .nex-fd-button.nex-op-validation-approved:enabled:active": { backgroundColor: css("--nex-color-success-soft"), color: css("--nex-color-success") },
+    ".nex-fd-button.nex-op-validation-rejected:enabled, .nex-fd-button.nex-op-validation-rejected:enabled:hover, .nex-fd-button.nex-op-validation-rejected:enabled:active": { backgroundColor: css("--nex-color-danger-soft"), color: css("--nex-color-danger") },
+    // Native wizard field and selection styles share focus and accent authority.
+    ".nex-op-wizard-choice input[type='checkbox']": { accentColor: accent },
+    ".nex-op-wizard-choice input[type='checkbox']:focus-visible": { outline: `2px solid ${focus}`, outlineOffset: "2px" },
+    // Timeline refresh retains the original FD outline variant and disabled state.
+    ".nex-fd-button.nex-op-timeline-refresh:enabled": { backgroundColor: surface, color: text, borderColor: css("--nex-color-border-strong") },
+    ".nex-fd-button.nex-op-timeline-refresh:enabled:hover": { backgroundColor: hover, color: text },
+    // Delegation segment selection overrides FD neutral variants, not disabled feedback.
+    ".nex-fd-button.nex-op-mepa-delegation-segment:enabled, .nex-fd-button.nex-op-mepa-delegation-segment:enabled:hover, .nex-fd-button.nex-op-mepa-delegation-segment:enabled:active": { backgroundColor: css("--nex-color-accent-soft"), color: css("--nex-color-accent-ink"), borderColor: accent },
     // Explicit product review icon actions retain FD variant precedence.
     ".nex-fd-button.nex-op-product-delete-action": { color: "var(--nex-color-danger)", borderColor: "var(--nex-color-danger)" },
     ".nex-fd-button.nex-op-product-delete-action:enabled:hover": { backgroundColor: "var(--nex-color-danger-soft)" },
@@ -77,7 +179,25 @@ export const operationalSharedStyles = {
     ".nex-fd-box.nex-op-neg-search-shadow": { "boxShadow": "var(--nex-panel-shadow)" },
     ".nex-op-neg-focus:focus-within": { "borderColor": "var(--nex-color-focus-ring)", "--tw-ring-color": "var(--nex-color-focus-ring)", "outline": "2px solid var(--nex-color-focus-ring)", "outlineOffset": "1px" },
     ".nex-op-neg-field-focus:focus": { "borderColor": "var(--nex-color-focus-ring)", "--tw-ring-color": "var(--nex-color-focus-ring)", "outline": "2px solid var(--nex-color-focus-ring)", "outlineOffset": "1px" },
+    // Explicit shared panel overrides retain FD and tooltip cascade precedence.
+    ".nex-op-product-report-tooltip-bg": {"backgroundColor": "var(--nex-color-surface-overlay) !important"},
+    ".nex-op-product-report-tooltip-text": {"color": "var(--nex-color-text-primary) !important"},
+    ".nex-fd-button.nex-op-shared-profile-info-button:enabled": {"color": "var(--nex-color-accent-ink)"},
+    ".nex-fd-button.nex-op-shared-profile-info-button:enabled:hover": {"color": "var(--nex-color-text-primary)"},
+    ".nex-fd-button.nex-op-shared-assignment-exit:enabled": {"borderColor": "var(--nex-color-accent)"},
+    ".nex-fd-button.nex-op-shared-assignment-exit:enabled:hover": {"backgroundColor": "var(--nex-color-accent-soft)", "borderColor": "var(--nex-color-accent)", "color": "var(--nex-color-accent-ink)"},
     "@layer components": {
+        // Customer and product panel presentation; shared token authority only.
+        ".nex-op-shared-accent-bg": {"backgroundColor": "var(--nex-color-accent-soft)"},
+        ".nex-op-shared-accent-hover:hover": {"backgroundColor": "var(--nex-color-accent-soft)"},
+        ".nex-op-shared-warning-hover:hover": {"backgroundColor": "color-mix(in srgb, var(--nex-color-warning-soft) 92%, var(--nex-color-warning) 8%)"},
+        ".nex-op-shared-success-hover:hover": {"backgroundColor": "color-mix(in srgb, var(--nex-color-success-soft) 92%, var(--nex-color-success) 8%)"},
+        ".nex-op-shared-success-text-hover:hover": {"color": "var(--nex-color-success)"},
+        ".nex-op-shared-warning-ring": {"--tw-ring-color": "var(--nex-color-warning)"},
+        ".nex-op-shared-media-control": {"backgroundColor": "var(--nex-color-surface-overlay)", "color": "var(--nex-color-text-primary)"},
+        ".nex-op-shared-profile-glass-surface": {"backgroundColor": "color-mix(in srgb, var(--nex-color-surface) 20%, transparent)"},
+        ".nex-op-shared-profile-glass": {"backgroundImage": "linear-gradient(to bottom, color-mix(in srgb, var(--nex-color-surface) 60%, transparent), color-mix(in srgb, var(--nex-color-surface) 10%, transparent), transparent)", "boxShadow": "0 12px 28px -18px var(--nex-overlay-backdrop)"},
+        ".nex-op-quote-search-border": { borderColor: border },
         ".nex-op-ship-preview-gradient-info": { backgroundColor: surface, backgroundImage: `linear-gradient(to bottom right, ${surface}, ${subtle}, ${css("--nex-color-info-soft")})` },
         ".nex-op-ship-preview-gradient-success": { backgroundColor: surface, backgroundImage: `linear-gradient(to bottom right, ${surface}, ${subtle}, ${css("--nex-color-success-soft")})` },
         ".nex-op-ship-close-hover:hover": { backgroundColor: css("--nex-color-danger"), color: css("--nex-color-danger-contrast") },
@@ -152,6 +272,17 @@ export const operationalSharedStyles = {
         ".nex-op-section": { backgroundColor: surface, color: text, borderColor: border, boxShadow: `0 1px 2px ${border}` },
         ".nex-op-section.nex-op-pinned-dark": { backgroundColor: css("--nex-color-surface-elevated") },
         ".nex-op-section-block": { backgroundColor: subtle, color: text, borderColor: border },
+        // Shared native controls, data indicators and adaptive financial chrome.
+        ".nex-op-finance-divider": { backgroundColor: border },
+        ".nex-op-finance-series-profit": { backgroundColor: css("--nex-color-core-ink") },
+        ".nex-op-finance-series-margin": { backgroundColor: css("--nex-color-text-secondary") },
+        ".nex-op-finance-danger-fill": { backgroundColor: css("--nex-color-danger"), color: css("--nex-color-danger-contrast") },
+        ".nex-op-finance-glass": { backgroundColor: `color-mix(in srgb, ${surface} 75%, transparent)` },
+        ".nex-op-finance-scrim": { backgroundColor: css("--nex-overlay-backdrop") },
+        ".nex-op-finance-scrim-light": { backgroundColor: `color-mix(in srgb, ${css("--nex-overlay-backdrop")} 20%, transparent)` },
+        ".nex-op-finance-field": { backgroundColor: surface, color: text },
+        ".nex-op-finance-focus:focus-visible": { "--tw-ring-color": focus, outline: `2px solid ${focus}`, outlineOffset: "2px" },
+        ".nex-op-finance-top-shadow": { boxShadow: `0 -2rem 2rem ${css("--nex-overlay-backdrop")}` },
         ".nex-op-border": { borderColor: border },
         ".nex-op-text": { color: text },
         ".nex-op-muted": { color: muted },
@@ -190,6 +321,23 @@ export const operationalSharedStyles = {
         ".nex-op-progress-active": { backgroundColor: accent },
         ".nex-op-progress-success": { backgroundColor: css("--nex-color-success") },
         ".nex-op-progress-danger": { backgroundColor: css("--nex-color-danger") },
+        // Workplane task and project dialogs: presentation only, no domain state mapping.
+        ".nex-op-workplane-footer": { backgroundColor: `color-mix(in srgb, ${surface} 95%, transparent)` },
+        ".nex-op-workplane-tab-active": { borderColor: accent, color: css("--nex-color-accent-ink") },
+        ".nex-op-workplane-tab-idle": { borderColor: "transparent", color: muted },
+        ".nex-op-workplane-tab-idle:hover": { borderColor: css("--nex-color-border-strong"), color: text },
+        ".nex-op-workplane-danger-hover:enabled:hover": { backgroundColor: `color-mix(in srgb, ${css("--nex-color-danger-soft")} 92%, ${css("--nex-color-danger")} 8%)` },
+        ".nex-op-native-choice": { accentColor: accent },
+        // Shared native collaboration selection and upload chrome; no file data is recolored.
+        ".nex-op-collab-placeholder::placeholder": { color: muted, opacity: "1" },
+        ".nex-op-collab-option-hover:enabled:hover": { borderColor: accent, backgroundColor: hover },
+        ".nex-op-collab-file::file-selector-button": { backgroundColor: css("--nex-color-accent-soft"), color: css("--nex-color-accent-ink") },
+        // Workplane portfolio: keep structural divide-y and avatar overlap unchanged.
+        ".nex-op-workplane-divider > :not(:last-child)": { borderColor: border },
+        ".nex-op-workplane-avatar-separator": { borderColor: surface },
+        // Embedded MEPA AI attention: retain pulse geometry, derive its colors from fixed Evolution identity.
+        ".nex-op-mepa-ai-attention": { "--tw-ring-color": `color-mix(in srgb, ${css("--nex-color-evolution-ink")} 55%, transparent)`, "--tw-shadow": `0 0 0 8px color-mix(in srgb, ${css("--nex-color-evolution-ink")} 12%, transparent), 0 24px 70px color-mix(in srgb, ${css("--nex-color-evolution-ink")} 28%, transparent)` },
+        ".nex-op-mepa-ai-idle": { "--tw-ring-color": "transparent", "--tw-shadow": "0 0 transparent" },
         ".nex-op-chat-drop": { backgroundColor: `color-mix(in srgb, ${surface} 90%, transparent)`, color: text },
         // Customer panel chrome and note category indicators (not persisted content colors).
         ".nex-op-panel-surface": { backgroundColor: surface },
@@ -251,6 +399,14 @@ export const operationalSharedStyles = {
         ".nex-op-interview-info-halo": { backgroundColor: css("--nex-color-info-soft") },
         ".nex-op-interview-success-shadow": { boxShadow: `0 18px 40px -18px color-mix(in srgb, ${css("--nex-color-success")} 55%, transparent)` },
         ".nex-op-interview-warning-shadow": { boxShadow: `0 18px 34px -20px color-mix(in srgb, ${css("--nex-color-warning")} 60%, transparent)` },
+        // Mandatory is a requirement flag, not a negative outcome.
+        ".nex-op-submission-mandatory": { backgroundColor: text, color: surface },
+        // Wizard AI decoration is distinct from document selection and validation outcomes.
+        ".nex-op-wizard-ai-progress": { backgroundColor: css("--nex-color-evolution-ink") },
+        ".nex-op-wizard-ai-pulse": { backgroundColor: `color-mix(in srgb, ${css("--nex-color-evolution-ink")} 25%, transparent)` },
+        ".nex-op-wizard-ai-shadow": { "--tw-shadow-color": `color-mix(in srgb, ${css("--nex-color-evolution-ink")} 25%, transparent)` },
+        ".nex-op-wizard-neutral-shadow": { "--tw-shadow-color": css("--nex-overlay-backdrop") },
+        ".nex-op-wizard-upload-hover:hover": { borderColor: accent, backgroundColor: css("--nex-color-accent-soft"), "--tw-shadow-color": `color-mix(in srgb, ${accent} 20%, transparent)` },
         // Operational status chrome shared by MEPA and Quotazioni; no domain state mapping here.
         ".nex-op-status-neutral": { backgroundColor: subtle, color: css("--nex-color-text-secondary"), borderColor: border, "--tw-ring-color": border },
         ".nex-op-status-bar-neutral": { backgroundColor: muted },
@@ -265,7 +421,14 @@ export const operationalSharedStyles = {
         ".nex-op-status-evolution": { backgroundColor: subtle, color: css("--nex-color-evolution-ink"), borderColor: css("--nex-color-evolution-ink"), "--tw-ring-color": css("--nex-color-evolution-ink") },
         ".nex-op-status-accent": { backgroundColor: css("--nex-color-accent-soft"), color: css("--nex-color-accent-ink"), borderColor: css("--nex-color-accent-ink"), "--tw-ring-color": css("--nex-color-accent-ink") },
         ".nex-op-status-dot": { backgroundColor: css("--nex-color-border-strong") },
+        ".nex-op-deadline-source-border": { borderColor: "currentColor" },
         ".nex-op-status-ring-neutral": { "--tw-ring-color": border },
+        ".nex-op-status-ring-info": { "--tw-ring-color": css("--nex-color-info") },
+        ".nex-op-status-ring-warning": { "--tw-ring-color": css("--nex-color-warning") },
+        // Administrative checklist: preserve blocker ring and filled destructive action geometry.
+        ".nex-op-status-ring-danger": { "--tw-ring-color": css("--nex-color-danger") },
+        ".nex-op-admin-danger-action": { "--tw-shadow-color": `color-mix(in srgb, ${css("--nex-color-danger")} 20%, transparent)` },
+        ".nex-op-admin-danger-action:enabled:hover": { backgroundColor: `color-mix(in srgb, ${css("--nex-color-danger")} 92%, ${css("--nex-color-danger-contrast")} 8%)` },
         ".nex-op-status-action-shadow": { "--tw-shadow-color": `color-mix(in srgb, ${accent} 20%, transparent)` },
         // MEPA portfolio and workspace chrome; no domain state or timeline content colors.
         ".nex-op-portfolio-canvas": { backgroundColor: css("--nex-color-bg-app") },
@@ -292,6 +455,7 @@ export const operationalSharedStyles = {
         ".nex-op-document-ring": { "--tw-ring-color": accent },
         ".nex-op-document-ring-offset": { "--tw-ring-offset-color": surface },
         ".nex-op-document-marquee": { backgroundColor: `color-mix(in srgb, ${accent} 15%, transparent)` },
+        ".nex-op-document-type-core": { backgroundColor: css("--nex-color-core-soft"), color: css("--nex-color-core-ink"), "--tw-ring-color": css("--nex-color-core-ink") },
         ".nex-op-document-divider > :not(:last-child)": { borderColor: border },
         ".nex-op-document-info-hover:enabled:hover": { backgroundColor: css("--nex-color-info-soft") },
         ".nex-op-portfolio-action-hover:enabled:hover": { backgroundColor: css("--nex-color-accent-hover") },
@@ -337,6 +501,24 @@ export const operationalSharedStyles = {
         ".nex-op-product-evolution-text-hover:hover": { color: "var(--nex-color-evolution-ink)" },
         ".nex-op-product-selected.nex-op-product-selected": { backgroundColor: "var(--nex-color-accent-soft)", borderColor: "var(--nex-color-accent)", "--tw-ring-color": "var(--nex-color-accent)" },
         // Timeline appearance controls follow the workspace; saved marker colors remain content.
+        // Timeline interface chrome, separate from persisted marker appearance.
+        ".nex-op-timeline-row-selected.nex-op-timeline-row-selected": { backgroundColor: css("--nex-color-accent-soft") },
+        ".nex-op-timeline-evidence-hover:enabled:hover": { borderColor: accent, backgroundColor: css("--nex-color-accent-soft"), color: css("--nex-color-accent-ink") },
+        ".nex-op-timeline-review-candidate": { backgroundColor: surface, color: css("--nex-color-warning"), borderColor: css("--nex-color-warning") },
+        ".nex-op-timeline-review-candidate:enabled:hover": { backgroundColor: css("--nex-color-warning-soft") },
+        ".nex-op-timeline-review-candidate[aria-pressed='true'], .nex-op-timeline-review-candidate[aria-pressed='true']:enabled:hover": { borderColor: accent, backgroundColor: css("--nex-color-accent-soft"), color: css("--nex-color-accent-ink") },
+        // Timeline rail/calendar chrome; persisted marker appearance remains separate.
+        // Timeline status rings are distinct from persisted marker colors.
+        ".nex-op-timeline-status-ring-neutral": { "--tw-ring-color": css("--nex-color-border-strong") },
+        ".nex-op-timeline-status-ring-success": { "--tw-ring-color": css("--nex-color-success") },
+        ".nex-op-timeline-grid": { backgroundImage: `radial-gradient(circle at 1px 1px, ${border} 1px, transparent 0)` },
+        ".nex-op-timeline-grid-fade": { backgroundImage: `linear-gradient(to bottom, ${surface}, color-mix(in srgb, ${surface} 80%, transparent), transparent)` },
+        ".nex-op-timeline-grid-line": { backgroundColor: border },
+        ".nex-op-timeline-axis-track": { backgroundColor: subtle },
+        ".nex-op-timeline-axis-progress": { backgroundColor: accent, boxShadow: `0 0 18px color-mix(in srgb, ${accent} 35%, transparent)` },
+        ".nex-op-timeline-today-line": { backgroundColor: accent },
+        ".nex-op-timeline-marker-halo": { "--tw-ring-color": surface },
+        ".nex-op-timeline-outside-month.nex-op-timeline-outside-month": { backgroundColor: css("--nex-color-bg-app") },
         ".nex-op-timeline-scroll": { scrollbarColor: `${css("--nex-color-border-strong")} transparent` },
         ".nex-op-timeline-swatch": { borderColor: "transparent" },
         ".nex-op-timeline-swatch[aria-pressed='true']": { outline: `2px solid ${accent}`, outlineOffset: "2px" },
@@ -347,6 +529,10 @@ export const operationalSharedStyles = {
         ".nex-op-emoji": { backgroundColor: surface, color: text },
         ".nex-op-emoji-action": { backgroundColor: "transparent" },
         ".nex-op-emoji-action:hover": { backgroundColor: hover },
+        // Coface KPI markers are data presentation, independent of the selected personal accent.
+        ".nex-op-coface-kpi-count": { backgroundColor: text },
+        ".nex-op-coface-series-gross": { backgroundColor: css("--nex-color-evolution-ink") },
+        ".nex-op-coface-series-recoveries": { backgroundColor: css("--nex-color-core-ink") },
         // Analytics presentation: semantic tones, keyboard focus and chart-independent chrome.
         ".nex-op-analytics-wash": { backgroundColor: `color-mix(in srgb, ${surface} 50%, transparent)` },
         ".nex-op-analytics-transparent-border": { borderColor: "transparent" },

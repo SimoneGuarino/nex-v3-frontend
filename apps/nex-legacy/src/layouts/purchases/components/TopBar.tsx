@@ -89,7 +89,7 @@ export default function TopBar(props: TopBarProps) {
                             icon={<FilterIcon className="mr-1.5" />}
                         >
                             Filtri
-                            {filtersCount > 0 ? <span className="ml-1 text-xs text-sky-500">({filtersCount})</span> : null}
+                            {filtersCount > 0 ? <span className="ml-1 text-xs nex-op-accent">({filtersCount})</span> : null}
                         </FDButton>
                     </div>
 
@@ -108,16 +108,16 @@ export default function TopBar(props: TopBarProps) {
 
             <FDBox variant="gradient-simple" border={true} pad="md" radius="xl" className="w-full flex flex-col gap-2">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <div className="rounded-lg border border-neutral-200 dark:border-neutral-600 px-3 py-2">
-                        <div className="text-xs text-neutral-500">Righe filtrate</div>
+                    <div className="rounded-lg border nex-op-border px-3 py-2">
+                        <div className="text-xs nex-op-muted">Righe filtrate</div>
                         <div className="text-sm font-semibold">{loadingSummary ? "..." : FormatNumber(summary.totalRows)}</div>
                     </div>
-                    <div className="rounded-lg border border-neutral-200 dark:border-neutral-600 px-3 py-2">
-                        <div className="text-xs text-neutral-500">Quantità totale</div>
+                    <div className="rounded-lg border nex-op-border px-3 py-2">
+                        <div className="text-xs nex-op-muted">Quantità totale</div>
                         <div className="text-sm font-semibold">{loadingSummary ? "..." : FormatNumber(summary.totalQty)}</div>
                     </div>
-                    <div className="rounded-lg border border-neutral-200 dark:border-neutral-600 px-3 py-2">
-                        <div className="text-xs text-neutral-500">Valore totale</div>
+                    <div className="rounded-lg border nex-op-border px-3 py-2">
+                        <div className="text-xs nex-op-muted">Valore totale</div>
                         <div className="text-sm font-semibold">{loadingSummary ? "..." : NumberToEuro({ convert: summary.totalValue })}</div>
                     </div>
                 </div>

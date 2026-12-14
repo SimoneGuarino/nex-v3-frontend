@@ -2,7 +2,7 @@ import React from 'react';
 import { Tag } from 'components/Tag/Tag';
 import { NumberToEuro } from 'utils/numberToEuro';
 import { statusList, StatusToColor } from '../../../statusToColor';
-import { MainTheme } from 'assets/settingsTheme';
+
 import { useMaterialUIController } from 'context/index';
 import { ConvertToItalianDate } from 'utils/italianDate';
 import { useGeneralDataContext } from 'context/GeneralDataContext';
@@ -107,7 +107,6 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
 
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
 
     /**
@@ -159,20 +158,20 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
     const isSelected = rowSelected === index;
     const statusColors = StatusToColor((statusList as any)[elm.stato], darkMode);
 
-    const borderL = "border-l border-neutral-300/70 dark:border-white/10 pl-4";
+    const borderL = "border-l nex-op-border pl-4";
 
     return <FDBox variant="gradient" asMotion={false} radius="2xl" onClick={handleClick} data-tour="sblocco-amm-details" data-selected={isSelected} //onClick={() => { setRowSelected(index); setOverviewStatus(true) }}
         className="w-full !justify-start overflow-x-auto overflow-y-hidden 
-        flex flex-row w-full items-center text-slate-700 dark:text-neutral-100 cursor-pointer gap-2
-        transition-colors active:bg-neutral-200 bg-white hover:bg-neutral-200 dark:bg-transparent dark:border dark:border-white/10 dark:hover:bg-white/5 
-        data-[selected=true]:bg-neutral-100 data-[selected=true]:hover:bg-neutral-100 dark:data-[selected=true]:ring-blue-400/20 p-2">
+        flex flex-row w-full items-center nex-op-text cursor-pointer gap-2
+        transition-colors nex-op-finance-row dark:border
+        p-2">
         <div className="h-full flex flex-col items-center justify-center gap-1 min-w-[100px]">
             <Tag text={statusList[elm.stato]} fontSize='0.7rem' color={statusColors.backgroundColor} textColor={statusColors.color} />
 
             {(!elm.codiciFb || (elm.codiciFb && Array.isArray(elm.codiciFb) && elm.codiciFb.length == 0)) ?
                 <div className="flex flex-col items-center">
                     <p className="text-[0.7rem] font-light">Numero Fb:</p>
-                    <p className="text-[0.7rem] font-semibold text-slate-700 dark:text-neutral-100">{elm.codiceFb}</p>
+                    <p className="text-[0.7rem] font-semibold nex-op-text">{elm.codiceFb}</p>
                 </div>
                 : <p className="text-[0.7rem] font-light">Gruppo di FB</p>}
         </div>
@@ -180,13 +179,13 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
         <div className={`h-full flex flex-col items-center w-[300px] ${borderL}`}>
             <p className="text-[0.7rem] font-light">Richiesta Effettuata:</p>
             <p className="text-[0.7rem] font-light">{ConvertToItalianDate(elm.creata.data, { time: true })}</p>
-            <p className="text-base font-semibold text-slate-700 dark:text-neutral-100">{elm.creata.da.username}</p>
+            <p className="text-base font-semibold nex-op-text">{elm.creata.da.username}</p>
         </div>
 
         <div className={`h-full flex flex-row justify-center items-center flex-[26.6] gap-2 min-w-[500px] ${borderL}`}>
             <div className="flex flex-col justify-center items-start min-w-[250px]">
                 <p className="text-[0.7rem] font-light">Ragione Sociale</p>
-                <p className="text-base font-semibold text-left text-slate-700 dark:text-neutral-100">{elm.cliente.nome}</p>
+                <p className="text-base font-semibold text-left nex-op-text">{elm.cliente.nome}</p>
             </div>
 
             <div className="text-[0.7rem] font-light">
@@ -207,15 +206,15 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
 
         <div className={`h-full flex flex-col justify-center items-start flex-[26.6] ${borderL}`}>
             <p className="text-[0.7rem] font-light">Totale Ordine</p>
-            <p className="text-xl font-semibold text-slate-700 dark:text-neutral-100">{NumberToEuro({ convert: elm.prodotti.ordineTotale })}</p>
+            <p className="text-xl font-semibold nex-op-text">{NumberToEuro({ convert: elm.prodotti.ordineTotale })}</p>
         </div>
 
         <div className={`h-full flex mr-2 items-center gap-2 ${borderL}`}>
             {(elm.creata.nota && elm.creata.nota.trim() !== "") &&
-                <span className="text-neutral-400 dark:text-neutral-500"
+                <span className="nex-op-secondary"
                     data-tooltip-id='general-confg-suppliers-tooltip'
                     data-tooltip-content='In questa richiesta sono presenti delle note.'>
-                    {icon_note({ width: 25, height: 25, color: `${darkMode ? palette.grey[700] : palette.grey[500]}` })}</span>
+                    {icon_note({ width: 25, height: 25, color: `var(--nex-color-text-secondary)` })}</span>
             }
 
             {/**BUTTONS */}
@@ -247,7 +246,7 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
                     ? 'Azione disabilitata durante il tour'
                     : 'Apri e visualizza la chat avvenuta in questo blocco.'}
                 icon={<span className="relative inline-flex">
-                    {icon_forum({ width: 25, height: 25, color: `${darkMode ? palette.grey[400] : palette.grey[700]}` })}
+                    {icon_forum({ width: 25, height: 25, color: `var(--nex-color-text-secondary)` })}
                     {showUnreadBadge && (
                         <span
                             className="
@@ -256,8 +255,8 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
                                     px-1
                                     rounded-full
                                     text-[11px] leading-[18px]
-                                    text-white
-                                    bg-red-600
+
+                                    nex-op-finance-danger-fill
                                     text-center
                                     font-semibold
                                 "

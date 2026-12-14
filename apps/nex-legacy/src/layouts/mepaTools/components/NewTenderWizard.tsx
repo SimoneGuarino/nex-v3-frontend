@@ -171,11 +171,11 @@ function resolvePrefillUiState(prefill: MepaTenderPrefill | null, form: FormStat
         ...policy,
         icon: warning ? FiInfo : FiCheckCircle,
         className: warning
-            ? "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/25 dark:text-amber-100"
-            : "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/25 dark:text-emerald-100",
+            ? "nex-op-status-warning"
+            : "nex-op-status-success",
         iconClassName: warning
-            ? "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-200"
-            : "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-200",
+            ? "nex-op-status-warning"
+            : "nex-op-status-success",
         missingLabels: policy.missing.map(field => WIZARD_FIELD_LABELS[field]),
         reviewLabels: policy.review.map(field => WIZARD_FIELD_LABELS[field]),
         optionalAbsentLabels: policy.optionalAbsent.map(field => WIZARD_FIELD_LABELS[field]),
@@ -593,10 +593,10 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
     const verifiedCoverage = verifiedWizardPrefillCoverage(prefill, form);
 
     const footer = (
-        <div className="border-t border-white/10 bg-white/90 px-5 py-4 backdrop-blur-xl dark:border-neutral-800/80 dark:bg-neutral-950/90">
+        <div className="border-t nex-op-border nex-op-panel-surface px-5 py-4 backdrop-blur-xl">
             {step === 1 && (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                    <p className="text-xs leading-5 nex-op-secondary">
                         L’upload crea una bozza, indicizza i documenti e attiva il prefill AI prima della conferma umana.
                     </p>
                     <FDButton
@@ -609,7 +609,7 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                         disabled={!canContinue || loading === "upload" || loading === "ingestion" || loading === "prefill"}
                         loading={loading === "upload" || loading === "ingestion" || loading === "prefill"}
                         onClick={runPhaseOneAndTwo}
-                        className="min-h-[46px] bg-gradient-to-r from-fuchsia-600 via-violet-600 to-sky-500 px-5 text-white shadow-lg shadow-violet-500/25 disabled:opacity-50"
+                        className="min-h-[46px] px-5 shadow-lg disabled:opacity-50 nex-op-wizard-ai-shadow"
                     >
                         {loading === "upload" || loading === "ingestion" || loading === "prefill" ? "AI in elaborazione..." : "Autocompila con AI"}
                     </FDButton>
@@ -618,7 +618,7 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
 
             {step === 2 && (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                    <p className="text-xs leading-5 nex-op-secondary">
                         Controlla i dati obbligatori e conferma la revisione umana prima di creare il workspace.
                     </p>
                     <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
@@ -675,34 +675,34 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                             <SidePanelShell
                                 title={
                                     <div className="flex min-w-0 items-center gap-3">
-                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-sky-400 text-white shadow-lg shadow-violet-500/25">
+                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl shadow-lg nex-op-product-evolution-fill nex-op-wizard-ai-shadow">
                                             <FiStar />
                                         </span>
                                         <span className="min-w-0">
-                                            <span className="block truncate text-base font-semibold text-slate-950 dark:text-white">Nuova gara</span>
-                                            <span className="block truncate text-xs font-medium text-slate-500 dark:text-neutral-400">Wizard AI-first per gare, RAG documentale e orchestratore NEX</span>
+                                            <span className="block truncate text-base font-semibold nex-op-text">Nuova gara</span>
+                                            <span className="block truncate text-xs font-medium nex-op-secondary">Wizard AI-first per gare, RAG documentale e orchestratore NEX</span>
                                         </span>
                                     </div>
                                 }
                                 onClose={onClose}
                                 footer={footer}
-                                bodyClassName="bg-slate-50/80 dark:bg-neutral-950/70"
+                                bodyClassName="nex-op-panel-subtle"
                             >
                                 <div className="space-y-6 pb-3">
-                                    <section className="relative overflow-hidden rounded-[28px] border border-slate-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900/80 sm:p-6">
+                                    <section className="relative overflow-hidden rounded-[28px] border nex-op-border nex-op-panel-surface p-5 sm:p-6">
                                         <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
                                             <div>
-                                                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-200/70 bg-white px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-violet-700 shadow-sm dark:border-violet-900/50 dark:bg-neutral-950/70 dark:text-violet-200">
+                                                <div className="mb-3 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] shadow-sm nex-op-status-evolution">
                                                     <FiCpu /> AI Autoprefill
                                                 </div>
-                                                <h3 className="text-xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-2xl">
+                                                <h3 className="text-xl font-semibold tracking-tight nex-op-text sm:text-2xl">
                                                     Carica i documenti, lascia leggere la gara agli agent e conferma i dati prima della creazione.
                                                 </h3>
-                                                <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-neutral-400">
+                                                <p className="mt-2 text-sm leading-6 nex-op-secondary">
                                                     Il flusso crea una bozza isolata, invia i file al service-ai, indicizza il contesto RAG e usa il FORM_PREFILL_AGENT per proporre titolo, ente, CIG, RDO e scadenze.
                                                 </p>
                                             </div>
-                                            <div className="grid min-w-0 grid-cols-3 gap-2 rounded-3xl border border-slate-200 bg-slate-50 p-2 dark:border-neutral-800 dark:bg-neutral-950/60">
+                                            <div className="grid min-w-0 grid-cols-3 gap-2 rounded-3xl border nex-op-border nex-op-panel-subtle p-2">
                                                 {stepItems.map((item) => {
                                                     const active = step === item.id;
                                                     const done = step > item.id;
@@ -711,10 +711,10 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                                                             key={item.id}
                                                             data-tooltip-id={`general-mepa-ai-tooltip`}
                                                             data-tooltip-content={item.description}
-                                                            className={`min-w-0 rounded-2xl px-2 py-3 text-center transition sm:px-3 ${active ? "bg-slate-950 text-white shadow-lg dark:bg-white dark:text-neutral-950" : done ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-200" : "text-slate-500 dark:text-neutral-400"}`}
+                                                            className={`min-w-0 rounded-2xl px-2 py-3 text-center transition sm:px-3 ${active ? "shadow-lg nex-op-check-active" : done ? "nex-op-status-success" : "nex-op-secondary"}`}
                                                         >
                                                             <p className="truncate text-[11px] font-bold uppercase tracking-[0.04em] sm:text-xs sm:tracking-[0.08em]">{item.label}</p>
-                                                            <p className="mt-1 hidden truncate text-[11px] opacity-80 sm:block">{item.description}</p>
+                                                            <p className="mt-1 hidden truncate text-[11px] sm:block">{item.description}</p>
                                                         </div>
                                                     );
                                                 })}
@@ -727,62 +727,62 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                                             <motion.div
                                                 initial={{ opacity: 0, y: 8 }}
                                                 animate={{ opacity: 1, y: 0 }}
-                                                className="rounded-[28px] border border-violet-200 bg-white p-4 shadow-sm dark:border-violet-900/40 dark:bg-neutral-900/90"
+                                                className="rounded-[28px] border p-4 shadow-sm nex-op-panel-surface nex-op-product-evolution-border"
                                             >
                                                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                                                     <div className="flex min-w-0 gap-3">
-                                                        <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-600 text-white shadow-lg shadow-violet-500/25">
+                                                        <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl shadow-lg nex-op-product-evolution-fill nex-op-wizard-ai-shadow">
                                                             <FiActivity />
-                                                            <span className="absolute inset-0 animate-ping rounded-2xl bg-violet-400/25" />
+                                                            <span className="absolute inset-0 animate-ping rounded-2xl nex-op-wizard-ai-pulse" />
                                                         </span>
                                                         <div className="min-w-0">
                                                             <div className="flex flex-wrap items-center gap-2">
-                                                                <p className="text-sm font-semibold text-slate-950 dark:text-white">{ingestionUi.label}</p>
-                                                                <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] ${ingestionUi.realtimeConnected ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-200 dark:ring-emerald-900/50" : "bg-amber-50 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-950/30 dark:text-amber-200 dark:ring-amber-900/50"}`}>
+                                                                <p className="text-sm font-semibold nex-op-text">{ingestionUi.label}</p>
+                                                                <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] ${ingestionUi.realtimeConnected ? "ring-1 nex-op-status-success" : "ring-1 nex-op-status-warning"}`}>
                                                                     {ingestionUi.realtimeConnected ? "realtime live" : "realtime in riconnessione"}
                                                                 </span>
                                                             </div>
-                                                            <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                                                            <p className="mt-1 text-xs leading-5 nex-op-secondary">
                                                                 Il backend aggiorna gli step e il frontend deriva l’avanzamento anche da documenti processati e blocchi RAG ricevuti in realtime.
                                                             </p>
-                                                            <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.10em] text-slate-400 dark:text-neutral-500">
+                                                            <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.10em] nex-op-secondary">
                                                                 Runtime {ingestionUi.elapsedLabel} · ultimo evento {ingestionUi.lastEventLabel} fa
                                                             </p>
                                                         </div>
                                                     </div>
-                                                    <div className="shrink-0 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-right dark:border-neutral-800 dark:bg-neutral-950/70">
-                                                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Stato job</p>
-                                                        <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{ingestionUi.status}</p>
+                                                    <div className="shrink-0 rounded-2xl border nex-op-border nex-op-panel-subtle px-3 py-2 text-right">
+                                                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] nex-op-secondary">Stato job</p>
+                                                        <p className="mt-1 text-sm font-semibold nex-op-text">{ingestionUi.status}</p>
                                                     </div>
                                                 </div>
                                                 <div className="mt-4">
-                                                    <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-neutral-400">
+                                                    <div className="flex items-center justify-between text-xs font-semibold nex-op-secondary">
                                                         <span>Avanzamento ingestion documentale</span>
                                                         <span>{Math.round(ingestionUi.progress)}%</span>
                                                     </div>
-                                                    <div className="mt-2 h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-800">
-                                                        <div className="h-full rounded-full bg-gradient-to-r from-violet-600 via-fuchsia-500 to-sky-500 transition-all duration-700" style={{ width: `${ingestionUi.progress}%` }} />
+                                                    <div className="mt-2 h-3 overflow-hidden rounded-full nex-op-progress-track">
+                                                        <div className="h-full rounded-full transition-all duration-700 nex-op-wizard-ai-progress" style={{ width: `${ingestionUi.progress}%` }} />
                                                     </div>
-                                                    <p className="mt-2 text-[11px] text-slate-500 dark:text-neutral-400">
-                                                        Step backend: <span className="font-semibold text-slate-700 dark:text-neutral-200">{ingestionUi.metrics?.currentStepLabel ?? ingestionUi.label}</span>
+                                                    <p className="mt-2 text-[11px] nex-op-secondary">
+                                                        Step backend: <span className="font-semibold nex-op-text">{ingestionUi.metrics?.currentStepLabel ?? ingestionUi.label}</span>
                                                     </p>
                                                 </div>
                                                 <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-                                                    <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-neutral-800 dark:bg-neutral-950/70">
-                                                        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">Documenti</p>
-                                                        <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{compactMetric(ingestionUi.readiness?.processedDocuments, "0")} / {compactMetric(ingestionUi.readiness?.activeDocuments ?? ingestionUi.metrics?.documents, "0")}</p>
+                                                    <div className="rounded-2xl border nex-op-border nex-op-panel-subtle p-3">
+                                                        <p className="text-[10px] font-bold uppercase tracking-[0.12em] nex-op-secondary">Documenti</p>
+                                                        <p className="mt-1 text-sm font-semibold nex-op-text">{compactMetric(ingestionUi.readiness?.processedDocuments, "0")} / {compactMetric(ingestionUi.readiness?.activeDocuments ?? ingestionUi.metrics?.documents, "0")}</p>
                                                     </div>
-                                                    <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-neutral-800 dark:bg-neutral-950/70">
-                                                        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">Blocchi RAG</p>
-                                                        <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{compactMetric(ingestionUi.readiness?.blockCount)}</p>
+                                                    <div className="rounded-2xl border nex-op-border nex-op-panel-subtle p-3">
+                                                        <p className="text-[10px] font-bold uppercase tracking-[0.12em] nex-op-secondary">Blocchi RAG</p>
+                                                        <p className="mt-1 text-sm font-semibold nex-op-text">{compactMetric(ingestionUi.readiness?.blockCount)}</p>
                                                     </div>
-                                                    <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-neutral-800 dark:bg-neutral-950/70">
-                                                        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">Chunk indicizzati</p>
-                                                        <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{compactMetric(ingestionUi.metrics?.indexedChunks ?? ingestionUi.metrics?.vespaIndexedChunks)}</p>
+                                                    <div className="rounded-2xl border nex-op-border nex-op-panel-subtle p-3">
+                                                        <p className="text-[10px] font-bold uppercase tracking-[0.12em] nex-op-secondary">Chunk indicizzati</p>
+                                                        <p className="mt-1 text-sm font-semibold nex-op-text">{compactMetric(ingestionUi.metrics?.indexedChunks ?? ingestionUi.metrics?.vespaIndexedChunks)}</p>
                                                     </div>
-                                                    <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-neutral-800 dark:bg-neutral-950/70">
-                                                        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">Correlation</p>
-                                                        <p className="mt-1 truncate text-sm font-semibold text-slate-900 dark:text-white" title={String(ingestionUi.job?.correlationId ?? "")}>{ingestionUi.job?.correlationId ? String(ingestionUi.job.correlationId).slice(0, 12) + "…" : "—"}</p>
+                                                    <div className="rounded-2xl border nex-op-border nex-op-panel-subtle p-3">
+                                                        <p className="text-[10px] font-bold uppercase tracking-[0.12em] nex-op-secondary">Correlation</p>
+                                                        <p className="mt-1 truncate text-sm font-semibold nex-op-text" title={String(ingestionUi.job?.correlationId ?? "")}>{ingestionUi.job?.correlationId ? String(ingestionUi.job.correlationId).slice(0, 12) + "…" : "—"}</p>
                                                     </div>
                                                 </div>
                                             </motion.div>
@@ -790,15 +790,15 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                                             <motion.div
                                                 initial={{ opacity: 0, y: 8 }}
                                                 animate={{ opacity: 1, y: 0 }}
-                                                className="flex items-center gap-3 rounded-3xl border border-violet-200 bg-violet-50 p-4 text-sm text-violet-800 dark:border-violet-900/40 dark:bg-violet-950/30 dark:text-violet-100"
+                                                className="flex items-center gap-3 rounded-3xl border p-4 text-sm nex-op-status-evolution"
                                             >
-                                                <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-violet-600 text-white">
+                                                <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl nex-op-product-evolution-fill">
                                                     <FiStar />
-                                                    <span className="absolute inset-0 animate-ping rounded-2xl bg-violet-400/30" />
+                                                    <span className="absolute inset-0 animate-ping rounded-2xl nex-op-wizard-ai-pulse" />
                                                 </span>
                                                 <div>
                                                     <p className="font-semibold">{loadingLabel}</p>
-                                                    <p className="text-xs opacity-80">Non chiudere la finestra: il workflow sta preparando il workspace MEPA.</p>
+                                                    <p className="text-xs">Non chiudere la finestra: il workflow sta preparando il workspace MEPA.</p>
                                                 </div>
                                             </motion.div>
                                         )
@@ -812,7 +812,7 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                                                 onDragLeave={handleDragLeave}
                                                 onDrop={handleDrop}
                                                 aria-disabled={documentSelectionLocked}
-                                                className={`group relative flex min-h-[270px] flex-col items-center justify-center overflow-hidden rounded-[30px] border-2 border-dashed p-7 text-center transition duration-200 ${documentSelectionLocked ? "cursor-not-allowed border-slate-200 bg-slate-50/80 dark:border-neutral-800 dark:bg-neutral-900/70" : isDragActive ? "cursor-pointer -translate-y-0.5 border-violet-500 bg-violet-50 shadow-xl shadow-violet-500/15 ring-4 ring-violet-500/10 dark:border-violet-400 dark:bg-violet-950/30" : "cursor-pointer border-slate-300 bg-white hover:-translate-y-0.5 hover:border-violet-400 hover:bg-violet-50/40 hover:shadow-lg hover:shadow-violet-500/10 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:border-violet-700 dark:hover:bg-violet-950/20"}`}
+                                                className={`group relative flex min-h-[270px] flex-col items-center justify-center overflow-hidden rounded-[30px] border-2 border-dashed p-7 text-center transition duration-200 ${documentSelectionLocked ? "cursor-not-allowed nex-op-border nex-op-panel-subtle nex-op-text" : isDragActive ? "cursor-pointer -translate-y-0.5 shadow-xl ring-4 nex-op-upload-active nex-op-document-ring nex-op-status-action-shadow" : "cursor-pointer hover:-translate-y-0.5 hover:shadow-lg nex-op-upload nex-op-wizard-upload-hover"}`}
                                             >
                                                 <AnimatePresence>
                                                     {documentSelectionLocked && (
@@ -820,14 +820,14 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                                                             initial={{ opacity: 0 }}
                                                             animate={{ opacity: 1 }}
                                                             exit={{ opacity: 0 }}
-                                                            className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-white/88 p-6 backdrop-blur-sm dark:bg-neutral-950/82"
+                                                            className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-6 backdrop-blur-sm nex-op-panel-surface nex-op-text"
                                                         >
-                                                            <div className="max-w-sm rounded-3xl border border-blue-200 bg-white px-6 py-5 text-center shadow-2xl shadow-blue-500/10 dark:border-blue-900/50 dark:bg-neutral-900">
-                                                                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-500/20">
+                                                            <div className="max-w-sm rounded-3xl border nex-op-panel-info-border nex-op-panel-surface px-6 py-5 text-center shadow-2xl nex-op-wizard-neutral-shadow">
+                                                                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl shadow-lg nex-op-product-info-fill nex-op-wizard-neutral-shadow">
                                                                     <FiShield size={26} />
                                                                 </span>
-                                                                <p className="mt-3 text-base font-semibold text-slate-950 dark:text-white">Documenti in elaborazione</p>
-                                                                <p className="mt-1 text-sm leading-5 text-slate-500 dark:text-neutral-400">Il set documentale è bloccato finché parsing, indicizzazione e precompilazione AI non sono terminati.</p>
+                                                                <p className="mt-3 text-base font-semibold nex-op-text">Documenti in elaborazione</p>
+                                                                <p className="mt-1 text-sm leading-5 nex-op-secondary">Il set documentale è bloccato finché parsing, indicizzazione e precompilazione AI non sono terminati.</p>
                                                             </div>
                                                         </motion.div>
                                                     )}
@@ -836,26 +836,26 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                                                             initial={{ opacity: 0 }}
                                                             animate={{ opacity: 1 }}
                                                             exit={{ opacity: 0 }}
-                                                            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-white/82 backdrop-blur-sm dark:bg-neutral-950/75"
+                                                            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center backdrop-blur-sm nex-op-panel-surface nex-op-text"
                                                         >
-                                                            <div className="rounded-3xl border border-violet-200 bg-white px-6 py-5 text-center shadow-2xl shadow-violet-500/20 dark:border-violet-800 dark:bg-neutral-900">
-                                                                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-600 text-white shadow-lg shadow-violet-500/25">
+                                                            <div className="rounded-3xl border px-6 py-5 text-center shadow-2xl nex-op-panel-surface nex-op-portfolio-selected nex-op-wizard-neutral-shadow">
+                                                                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl shadow-lg nex-op-check-active nex-op-status-action-shadow">
                                                                     <FiUploadCloud size={28} />
                                                                 </span>
-                                                                <p className="mt-3 text-base font-semibold text-slate-950 dark:text-white">Rilascia qui i documenti</p>
-                                                                <p className="mt-1 text-xs text-slate-500 dark:text-neutral-400">Il wizard li preparerà per ingestion e prefill AI.</p>
+                                                                <p className="mt-3 text-base font-semibold nex-op-text">Rilascia qui i documenti</p>
+                                                                <p className="mt-1 text-xs nex-op-secondary">Il wizard li preparerà per ingestion e prefill AI.</p>
                                                             </div>
                                                         </motion.div>
                                                     )}
                                                 </AnimatePresence>
-                                                <span className={`relative mb-4 flex h-16 w-16 items-center justify-center rounded-3xl text-white shadow-lg transition ${isDragActive ? "bg-violet-600 shadow-violet-500/30" : "bg-gradient-to-br from-violet-600 to-sky-500 shadow-violet-500/25"}`}>
+                                                <span className={`relative mb-4 flex h-16 w-16 items-center justify-center rounded-3xl shadow-lg transition ${isDragActive ? "nex-op-check-active nex-op-status-action-shadow" : "nex-op-status-accent nex-op-status-action-shadow"}`}>
                                                     <FiUploadCloud size={30} />
                                                 </span>
-                                                <span className="relative text-lg font-semibold text-slate-950 dark:text-white">Trascina o seleziona i documenti gara</span>
-                                                <span className="relative mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-neutral-400">
+                                                <span className="relative text-lg font-semibold nex-op-text">Trascina o seleziona i documenti gara</span>
+                                                <span className="relative mt-2 max-w-md text-sm leading-6 nex-op-secondary">
                                                     Carica disciplinare, capitolato, invito, chiarimenti e allegati. L’AI userà i documenti per precompilare la scheda iniziale.
                                                 </span>
-                                                <span className="relative mt-4 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-violet-700 shadow-sm dark:border-neutral-800 dark:bg-neutral-950/80 dark:text-violet-200">
+                                                <span className="relative mt-4 rounded-full border px-3 py-1 text-xs font-semibold shadow-sm nex-op-border nex-op-panel-surface nex-op-secondary">
                                                     PDF, DOCX, XLS/XLSX, CSV, TXT, XML, JSON e ZIP · limite temporaneo 25MB/file
                                                 </span>
                                                 <input
@@ -871,13 +871,13 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                                                 />
                                             </label>
 
-                                            <aside className="rounded-[30px] border border-white/70 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+                                            <aside className="rounded-[30px] border nex-op-border nex-op-panel-surface p-4 shadow-sm">
                                                 <div className="flex items-center justify-between gap-3">
                                                     <div>
-                                                        <p className="text-sm font-semibold text-slate-950 dark:text-white">File selezionati</p>
-                                                        <p className="text-xs text-slate-500 dark:text-neutral-400">{files.length} documenti pronti per ingestion</p>
+                                                        <p className="text-sm font-semibold nex-op-text">File selezionati</p>
+                                                        <p className="text-xs nex-op-secondary">{files.length} documenti pronti per ingestion</p>
                                                     </div>
-                                                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
+                                                    <span className="rounded-full px-3 py-1 text-xs font-semibold nex-op-status-neutral">
                                                         {readableFiles.length}/{files.length || 0} validi
                                                     </span>
                                                 </div>
@@ -885,18 +885,18 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                                                     {files.length ? files.map((file) => {
                                                         const readable = !splitValidTenderDocumentFiles([file]).warnings.length;
                                                         return (
-                                                            <div key={`${file.name}-${file.size}`} className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-neutral-800 dark:bg-neutral-950/60">
-                                                                <span className={`mt-0.5 rounded-xl p-2 ${readable ? "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-200"}`}>
+                                                            <div key={`${file.name}-${file.size}`} className="flex items-start gap-3 rounded-2xl border nex-op-border nex-op-panel-subtle p-3">
+                                                                <span className={`mt-0.5 rounded-xl p-2 ${readable ? "nex-op-status-info" : "nex-op-status-warning"}`}>
                                                                     <FiFileText />
                                                                 </span>
                                                                 <span className="min-w-0 flex-1">
-                                                                    <span className="block truncate text-sm font-semibold text-slate-700 dark:text-neutral-200">{file.name}</span>
-                                                                    <span className="mt-1 block text-xs text-slate-400">{formatFileSize(file.size)} · {readable ? "pronto" : "troppo grande"}</span>
+                                                                    <span className="block truncate text-sm font-semibold nex-op-text">{file.name}</span>
+                                                                    <span className="mt-1 block text-xs nex-op-secondary">{formatFileSize(file.size)} · {readable ? "pronto" : "troppo grande"}</span>
                                                                 </span>
                                                             </div>
                                                         );
                                                     }) : (
-                                                        <div className="rounded-2xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400 dark:border-neutral-800">
+                                                        <div className="rounded-2xl border border-dashed nex-op-border p-5 text-center text-sm nex-op-secondary">
                                                             Nessun file caricato.
                                                         </div>
                                                     )}
@@ -915,42 +915,42 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                                                         </span>
                                                         <div className="min-w-0">
                                                             <p className="text-sm font-semibold">{prefillUiState.title}</p>
-                                                            <p className="mt-2 text-sm leading-6 opacity-80">{prefillUiState.description}</p>
+                                                            <p className="mt-2 text-sm leading-6">{prefillUiState.description}</p>
                                                             {(prefillUiState.missingLabels.length > 0 || prefillUiState.reviewLabels.length > 0) && (
                                                                 <div className="mt-3 flex flex-wrap gap-2">
                                                                     {prefillUiState.missingLabels.map((label) => (
-                                                                        <span key={`missing-${label}`} className="rounded-full border border-current/15 bg-white/65 px-3 py-1 text-xs font-semibold shadow-sm dark:bg-neutral-950/30">Da completare: {label}</span>
+                                                                        <span key={`missing-${label}`} className="rounded-full border px-3 py-1 text-xs font-semibold shadow-sm nex-op-border nex-op-panel-surface">Da completare: {label}</span>
                                                                     ))}
                                                                     {prefillUiState.reviewLabels.map((label) => (
-                                                                        <span key={`review-${label}`} className="rounded-full border border-current/15 bg-white/65 px-3 py-1 text-xs font-semibold shadow-sm dark:bg-neutral-950/30">Da verificare: {label}</span>
+                                                                        <span key={`review-${label}`} className="rounded-full border px-3 py-1 text-xs font-semibold shadow-sm nex-op-border nex-op-panel-surface">Da verificare: {label}</span>
                                                                     ))}
                                                                 </div>
                                                             )}
                                                         </div>
                                                     </div>
                                                     {prefill && (
-                                                        <div className="shrink-0 rounded-2xl border border-current/10 bg-white/65 px-3 py-2 text-right shadow-sm dark:bg-neutral-950/30"
+                                                        <div className="shrink-0 rounded-2xl border px-3 py-2 text-right shadow-sm nex-op-border nex-op-panel-surface"
                                                             title="Numero di campi compilati con evidenza corrente e verificata; non è una probabilità statistica.">
-                                                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] opacity-60">Campi verificati</p>
+                                                            <p className="text-[10px] font-bold uppercase tracking-[0.14em]">Campi verificati</p>
                                                             <p className="text-sm font-semibold">{verifiedCoverage.verified} / {verifiedCoverage.total}</p>
                                                         </div>
                                                     )}
                                                 </div>
                                             </div>
-                                            {uploadWarnings.map((warning) => <p key={warning} className="rounded-2xl bg-amber-50 p-3 text-xs text-amber-700 dark:bg-amber-950/30 dark:text-amber-200">{warning}</p>)}
+                                            {uploadWarnings.map((warning) => <p key={warning} className="rounded-2xl p-3 text-xs nex-op-status-warning">{warning}</p>)}
                                             <div className="grid gap-4 md:grid-cols-2">
                                                 {inputFields.map(([key, label, placeholder]) => {
                                                     const missing = prefillUiState.missing.includes(key as WizardMetadataKey);
                                                     const evidenceStatus = key === "accordoQuadro" ? null : wizardFieldEvidenceStatus(prefill, key as WizardMetadataKey, String(form[key] ?? ""));
-                                                    const commonClassName = `mt-2 w-full rounded-2xl border bg-white p-3 text-sm outline-none transition focus:ring-4 dark:bg-neutral-900 dark:text-white ${missing ? "border-amber-300 focus:border-amber-400 focus:ring-amber-500/10 dark:border-amber-800" : "border-slate-200 focus:border-violet-400 focus:ring-violet-500/10 dark:border-neutral-800"}`;
+                                                    const commonClassName = `mt-2 w-full rounded-2xl border p-3 text-sm outline-none transition focus:ring-4 nex-op-menu-surface ${missing ? "nex-op-panel-warning-border nex-op-neg-field-focus" : "nex-op-field-border nex-op-neg-field-focus"}`;
                                                     return (
                                                         <label key={key} className={key === "title" ? "text-sm font-medium md:col-span-2" : "text-sm font-medium"}>
-                                                            <span className="flex items-center justify-between gap-2 text-slate-700 dark:text-neutral-200">
+                                                            <span className="flex items-center justify-between gap-2 nex-op-text">
                                                                 <span>{label}</span>
-                                                                {missing && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-700 dark:bg-amber-950/50 dark:text-amber-200">Obbligatorio</span>}
-                                                                {!missing && evidenceStatus === "VERIFIED" && <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">Evidenza verificata</span>}
-                                                                {!missing && evidenceStatus === "REVIEW_REQUIRED" && <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300">Evidenza da verificare</span>}
-                                                                {!missing && evidenceStatus === "EDITED" && <span className="text-[10px] font-semibold text-slate-500 dark:text-neutral-400">Valore manuale</span>}
+                                                                {missing && <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] nex-op-status-warning">Obbligatorio</span>}
+                                                                {!missing && evidenceStatus === "VERIFIED" && <span className="text-[10px] font-semibold nex-op-panel-success-text">Evidenza verificata</span>}
+                                                                {!missing && evidenceStatus === "REVIEW_REQUIRED" && <span className="text-[10px] font-semibold nex-op-warning">Evidenza da verificare</span>}
+                                                                {!missing && evidenceStatus === "EDITED" && <span className="text-[10px] font-semibold nex-op-secondary">Valore manuale</span>}
                                                             </span>
                                                             {key === "title" ? (
                                                                 <textarea
@@ -971,9 +971,9 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                                                                         className={commonClassName}
                                                                     />
                                                                     {form.deadlineAt && !datetimeLocalInputValue(form.deadlineAt) ? (
-                                                                        <span className="mt-1 block text-xs text-red-700">Formato scadenza non valido: controlla data e ora senza conversioni di fuso.</span>
+                                                                        <span className="mt-1 block text-xs nex-op-danger">Formato scadenza non valido: controlla data e ora senza conversioni di fuso.</span>
                                                                     ) : italianTenderDeadline(form.deadlineAt) ? (
-                                                                        <span className="mt-1 block text-xs text-slate-500">{italianTenderDeadline(form.deadlineAt)} (ora locale della gara)</span>
+                                                                        <span className="mt-1 block text-xs nex-op-secondary">{italianTenderDeadline(form.deadlineAt)} (ora locale della gara)</span>
                                                                     ) : null}
                                                                 </>
                                                             ) : (
@@ -988,12 +988,12 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                                                     );
                                                 })}
                                                 <label className="text-sm font-medium">
-                                                    <span className="flex items-center justify-between gap-2 text-slate-700 dark:text-neutral-200">
+                                                    <span className="flex items-center justify-between gap-2 nex-op-text">
                                                         <span>Tipologia procedura</span>
-                                                        {!form.procedureType && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-700">Obbligatorio</span>}
+                                                        {!form.procedureType && <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase nex-op-status-warning">Obbligatorio</span>}
                                                     </span>
                                                     <select
-                                                        className="mt-2 w-full rounded-2xl border border-slate-200 bg-white p-3 text-sm dark:border-neutral-800 dark:bg-neutral-900 dark:text-white"
+                                                        className="mt-2 w-full rounded-2xl border p-3 text-sm nex-op-menu-surface nex-op-field-border nex-op-focus"
                                                         value={form.procedureType}
                                                         onChange={(event) => { setHumanReviewed(false); setForm(prev => ({ ...prev, procedureType: event.target.value })); }}
                                                     >
@@ -1001,20 +1001,20 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                                                         {WIZARD_PROCEDURE_TYPES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
                                                     </select>
                                                     {form.procedureType && wizardFieldEvidenceStatus(prefill, "procedureType", form.procedureType) === "VERIFIED" && (
-                                                        <span className="mt-1 block text-xs font-medium text-emerald-700">Tipologia supportata da evidenza verificata</span>
+                                                        <span className="mt-1 block text-xs font-medium nex-op-panel-success-text">Tipologia supportata da evidenza verificata</span>
                                                     )}
                                                     {prefill?.procedureNatureText && (
-                                                        <span className="mt-1 block text-xs text-slate-600 dark:text-neutral-400">
+                                                        <span className="mt-1 block text-xs nex-op-secondary">
                                                             Natura documentale: {prefill.procedureNatureText}
                                                         </span>
                                                     )}
                                                     {prefill?.domainAssessmentV1?.submissionChannel === "SUPPORTED" && prefill?.submissionChannel && (
-                                                        <span className="mt-1 block text-xs text-slate-600 dark:text-neutral-400">
+                                                        <span className="mt-1 block text-xs nex-op-secondary">
                                                             Canale di presentazione (evidenza verificata): {prefill.submissionChannel}
                                                         </span>
                                                     )}
                                                 </label>
-                                                <label className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-sm font-medium dark:border-neutral-800 dark:bg-neutral-900">
+                                                <label className="flex items-center gap-3 rounded-2xl border p-3 text-sm font-medium nex-op-border nex-op-panel-surface nex-op-text nex-op-wizard-choice">
                                                     <input
                                                         type="checkbox"
                                                         checked={form.isAccordoQuadro}
@@ -1023,31 +1023,31 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                                                     <span>
                                                         La procedura riguarda un accordo quadro
                                                         {prefill?.domainAssessmentV1?.frameworkAgreement === "YES" && form.isAccordoQuadro && (
-                                                            <span className="block text-xs text-emerald-700">Indicazione AI con evidenze verificate — conferma umana richiesta</span>
+                                                            <span className="block text-xs nex-op-panel-success-text">Indicazione AI con evidenze verificate — conferma umana richiesta</span>
                                                         )}
                                                         {prefill?.domainAssessmentV1?.frameworkAgreement === "NO" && !form.isAccordoQuadro && (
-                                                            <span className="block text-xs text-slate-500">Assenza di accordo quadro supportata da fonte verificata — confermare manualmente</span>
+                                                            <span className="block text-xs nex-op-secondary">Assenza di accordo quadro supportata da fonte verificata — confermare manualmente</span>
                                                         )}
                                                         {prefill && (!prefill.domainAssessmentV1 || prefill.domainAssessmentV1.frameworkAgreement === "UNKNOWN") && (
-                                                            <span className="block text-xs text-amber-700">Non determinato dai documenti verificati: controllare manualmente</span>
+                                                            <span className="block text-xs nex-op-warning">Non determinato dai documenti verificati: controllare manualmente</span>
                                                         )}
                                                     </span>
                                                 </label>
                                             </div>
                                             <div className="grid gap-3 lg:grid-cols-[1fr_0.9fr]">
-                                                <div className="rounded-3xl border border-slate-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
-                                                    <p className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-neutral-100"><FiShield /> Revisione umana obbligatoria</p>
-                                                    <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                                                <div className="rounded-3xl border nex-op-border nex-op-panel-surface p-4">
+                                                    <p className="flex items-center gap-2 text-sm font-semibold nex-op-text"><FiShield /> Revisione umana obbligatoria</p>
+                                                    <p className="mt-2 text-xs leading-5 nex-op-secondary">
                                                         Verifica i dati confrontandoli con i documenti di gara. Le modifiche manuali non ereditano la validazione delle precedenti proposte AI.
                                                     </p>
-                                                    <label className="mt-4 flex cursor-pointer items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-5 dark:border-neutral-700 dark:bg-neutral-950/40">
-                                                        <input type="checkbox" className="mt-1" checked={humanReviewed} onChange={event => setHumanReviewed(event.target.checked)} />
+                                                    <label className="mt-4 flex cursor-pointer items-start gap-2 rounded-xl border nex-op-border nex-op-panel-subtle p-3 text-xs leading-5">
+                                                        <input type="checkbox" className="mt-1 nex-op-native-choice nex-op-focus" checked={humanReviewed} onChange={event => setHumanReviewed(event.target.checked)} />
                                                         <span>Ho controllato i campi e le evidenze disponibili e confermo la revisione umana dei dati proposti.</span>
                                                     </label>
                                                 </div>
-                                                <div className="rounded-3xl border border-slate-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
-                                                    <p className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-neutral-100"><FiInfo /> Qualità estrazione</p>
-                                                    <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                                                <div className="rounded-3xl border nex-op-border nex-op-panel-surface p-4">
+                                                    <p className="flex items-center gap-2 text-sm font-semibold nex-op-text"><FiInfo /> Qualità estrazione</p>
+                                                    <p className="mt-2 text-xs leading-5 nex-op-secondary">
                                                         {prefillUiState.missingLabels.length > 0
                                                             ? `Campi richiesti mancanti: ${prefillUiState.missingLabels.join(", ")}. Sono obbligatori per la tipologia selezionata.`
                                                             : prefillUiState.reviewLabels.length > 0
@@ -1055,7 +1055,7 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                                                                 : "I campi richiesti sono compilati. La copertura RAG può essere parziale e la conferma deve sempre essere umana."}
                                                     </p>
                                                     {prefillUiState.optionalAbsentLabels.length > 0 && (
-                                                        <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                                                        <p className="mt-2 text-xs leading-5 nex-op-secondary">
                                                             Non rilevati (non bloccanti per la tipologia selezionata): {prefillUiState.optionalAbsentLabels.join(", ")}.
                                                         </p>
                                                     )}
@@ -1065,7 +1065,7 @@ export function NewTenderWizard({ open, onClose, abortController, onCreated }: P
                                     )}
 
                                     {step === 3 && (
-                                        <div className="rounded-[30px] border border-emerald-200 bg-emerald-50 p-7 text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:text-emerald-100">
+                                        <div className="rounded-[30px] border p-7 nex-op-status-success">
                                             <FiCheckCircle size={38} />
                                             <h3 className="mt-4 text-2xl font-semibold">Workspace creato</h3>
                                             <p className="mt-2 max-w-2xl text-sm leading-6">

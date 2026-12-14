@@ -105,9 +105,9 @@ const FiRotateCcwIcon = FiRotateCcw as React.FC<{ size?: number; className?: str
 // TYPES & INTERFACES
 // ——————————————————————————————————————————————————————————
 export const q_state = [
-    { value: "APERTA", icon: <TfiTimerIcon className="text-orange-400 size-5" /> },
-    { value: "KO", icon: <IoCloseCircleOutlineIcon className="text-red-500 size-6" /> },
-    { value: "ANNULLATA", icon: <IoCloseCircleOutlineIcon className="text-red-500 size-6" /> },
+    { value: "APERTA", icon: <TfiTimerIcon className="nex-op-warning size-5" /> },
+    { value: "KO", icon: <IoCloseCircleOutlineIcon className="nex-op-danger size-6" /> },
+    { value: "ANNULLATA", icon: <IoCloseCircleOutlineIcon className="nex-op-danger size-6" /> },
     { value: "OK", icon: <FcApprovalIcon className="size-6" /> },
 ];
 
@@ -1322,7 +1322,7 @@ function QuotazioniWorkspace() {
                     {view === "main" && visibilityMode === "SUPERVISION" && isAgentManager && (
                         <div
                             role="status"
-                            className="mb-2 flex items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100"
+                            className="mb-2 flex items-center gap-3 rounded-lg border nex-op-status-warning px-4 py-2 text-sm"
                         >
                             <div>
                                 <span className="font-semibold">Supervisione Commerciali attiva.</span> Stai

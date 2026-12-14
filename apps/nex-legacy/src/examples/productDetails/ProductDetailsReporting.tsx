@@ -122,14 +122,14 @@ const EditableInput = (props: {
     disabled?: boolean;
 }) => (
     <label className="flex flex-col gap-1">
-        <span className="text-[10px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+        <span className="text-[10px] uppercase tracking-[0.14em] nex-op-muted">
             {props.label}
         </span>
         <input
             value={props.value}
             disabled={props.disabled}
             onChange={(event) => props.onChange?.(event.target.value)}
-            className="rounded-lg border border-neutral-200 bg-white px-2.5 py-2 text-xs text-neutral-800 outline-none transition focus:border-sky-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:focus:border-sky-600 disabled:bg-neutral-100 disabled:text-neutral-500 dark:disabled:bg-neutral-800 dark:disabled:text-neutral-400"
+            className="rounded-lg border nex-op-panel-border-strong nex-op-panel-surface px-2.5 py-2 text-xs nex-op-text outline-none transition nex-op-profile-field-focus nex-op-profile-action-disabled-bg nex-op-profile-action-disabled-text"
         />
     </label>
 );
@@ -142,7 +142,7 @@ const EditableArea = (props: {
     placeholder?: string;
 }) => (
     <label className="flex flex-col gap-1">
-        <span className="text-[10px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+        <span className="text-[10px] uppercase tracking-[0.14em] nex-op-muted">
             {props.label}
         </span>
         <textarea
@@ -150,7 +150,7 @@ const EditableArea = (props: {
             value={props.value}
             onChange={(event) => props.onChange(event.target.value)}
             placeholder={props.placeholder}
-            className="rounded-lg border border-neutral-200 bg-white px-2.5 py-2 text-xs text-neutral-800 outline-none transition focus:border-sky-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:focus:border-sky-600"
+            className="rounded-lg border nex-op-panel-border-strong nex-op-panel-surface px-2.5 py-2 text-xs nex-op-text outline-none transition nex-op-profile-field-focus"
         />
     </label>
 );
@@ -160,12 +160,12 @@ const EditableSwitch = (props: {
     checked: boolean;
     onChange: (next: boolean) => void;
 }) => (
-    <label className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-[11px] text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
+    <label className="inline-flex items-center gap-2 rounded-full border nex-op-border nex-op-panel-subtle px-2.5 py-1 text-[11px] nex-op-secondary">
         <input
             type="checkbox"
             checked={props.checked}
             onChange={(event) => props.onChange(event.target.checked)}
-            className="h-3.5 w-3.5 rounded border-neutral-300 text-sky-600 focus:ring-sky-500 dark:border-neutral-700"
+            className="h-3.5 w-3.5 rounded nex-op-panel-border-strong nex-op-accent nex-op-native-choice nex-op-profile-ring-color"
         />
         {props.label}
     </label>
@@ -285,7 +285,7 @@ export const ProductDetailsReporting: React.FC<ProductDetailsReportingProps> = (
                 headerRight={
                     <button
                         type="button"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-amber-200 bg-amber-50 text-amber-700 shadow-sm transition hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/70"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border nex-op-panel-warning-border nex-op-panel-warning-bg nex-op-warning shadow-sm transition nex-op-shared-warning-hover"
                         data-tooltip-id="product-reporting-help-tooltip"
                         data-tooltip-content="[IN SVILUPPO] Segnala anomalie sui campi della scheda prodotto."
                         aria-label="Info segnalazione scheda prodotto"
@@ -298,8 +298,8 @@ export const ProductDetailsReporting: React.FC<ProductDetailsReportingProps> = (
                 {isLoading && (
                     <div className="flex h-full items-center justify-center">
                         <div className="flex flex-col items-center gap-3">
-                            <div className="h-10 w-10 animate-spin rounded-full border-2 border-neutral-300 border-t-transparent dark:border-neutral-700" />
-                            <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                            <div className="h-10 w-10 animate-spin rounded-full border-2 nex-op-panel-border-strong border-t-transparent" />
+                            <p className="text-sm nex-op-muted">
                                 Carico i dettagli del prodotto...
                             </p>
                         </div>
@@ -308,10 +308,10 @@ export const ProductDetailsReporting: React.FC<ProductDetailsReportingProps> = (
 
                 {!isLoading && error && (
                     <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-                        <p className="text-sm text-red-500">{error}</p>
+                        <p className="text-sm nex-op-danger">{error}</p>
                         <button
                             onClick={reload}
-                            className="rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-800 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-900"
+                            className="rounded-full border nex-op-panel-border-strong px-4 py-2 text-sm font-medium nex-op-text nex-op-hover"
                         >
                             Riprova
                         </button>
@@ -354,20 +354,20 @@ export const ProductDetailsReporting: React.FC<ProductDetailsReportingProps> = (
 
                         {reportMode && (
                             <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]">
-                                <section className="rounded-2xl border border-neutral-200/80 bg-white/95 p-4 shadow-sm dark:border-neutral-700/80 dark:bg-neutral-900/80 dark:shadow-none">
-                                    <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+                                <section className="rounded-2xl border nex-op-border nex-op-panel-surface p-4 shadow-sm dark:shadow-none">
+                                    <h3 className="text-sm font-semibold nex-op-text">
                                         Scheda prodotto (modificabile)
                                     </h3>
 
                                     <div className="mt-4">
-                                        <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-300">
+                                        <h4 className="text-xs font-semibold uppercase tracking-[0.14em] nex-op-secondary">
                                             Specifiche tecniche (modificabile)
                                         </h4>
                                         <div className="mt-2 grid gap-2 md:grid-cols-2">
                                             {draft.attributes.map((attribute, idx) => (
                                                 <div
                                                     key={`${attribute.group}-${attribute.name}-${idx}`}
-                                                    className="rounded-xl border border-neutral-200 bg-neutral-50/80 p-3 dark:border-neutral-700 dark:bg-neutral-900/80"
+                                                    className="rounded-xl border nex-op-border nex-op-panel-subtle p-3"
                                                 >
                                                     <div className="grid gap-2">
                                                         <EditableInput
@@ -426,8 +426,8 @@ export const ProductDetailsReporting: React.FC<ProductDetailsReportingProps> = (
                                 </section>
 
                                 <aside className="flex flex-col gap-3">
-                                    <section className="rounded-2xl border border-neutral-200 bg-white/95 p-4 shadow-sm dark:border-neutral-700 dark:bg-neutral-900/80 dark:shadow-none">
-                                        <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-300">
+                                    <section className="rounded-2xl border nex-op-border nex-op-panel-surface p-4 shadow-sm dark:shadow-none">
+                                        <h3 className="text-xs font-semibold uppercase tracking-[0.14em] nex-op-secondary">
                                             Stato e identificativi
                                         </h3>
                                         <div className="mt-2 grid gap-2">
@@ -467,14 +467,14 @@ export const ProductDetailsReporting: React.FC<ProductDetailsReportingProps> = (
 
                         <section
                             data-tour="quotazioni-product-sheet-report"
-                            className="rounded-2xl border border-neutral-200 bg-white/95 p-4 shadow-sm dark:border-neutral-700 dark:bg-neutral-900/80 dark:shadow-none"
+                            className="rounded-2xl border nex-op-border nex-op-panel-surface p-4 shadow-sm dark:shadow-none"
                         >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+                                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] nex-op-muted">
                                         Segnalazioni sulla scheda prodotto
                                     </p>
-                                    <p className="text-xs text-neutral-600 dark:text-neutral-300">
+                                    <p className="text-xs nex-op-secondary">
                                         Per segnalare una o più anomalie, compila i campi corretti e inserisci una nota che spieghi la modifica.
                                     </p>
                                 </div>
@@ -532,18 +532,18 @@ export const ProductDetailsReporting: React.FC<ProductDetailsReportingProps> = (
                                         placeholder="Es. il colore del prodotto è errato: dovrebbe essere nero invece che grigio."
                                     />
                                     {formError && (
-                                        <p className="mt-2 text-xs text-red-500">{formError}</p>
+                                        <p className="mt-2 text-xs nex-op-danger">{formError}</p>
                                     )}
                                 </div>
                             )}
 
                             {!reportMode && formSuccess && (
-                                <div className="mt-3 flex items-start justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                <div className="mt-3 flex items-start justify-between gap-2 rounded-lg border nex-op-panel-success-border nex-op-panel-success-bg px-3 py-2 text-xs nex-op-panel-success-text">
                                     <p>{formSuccess}</p>
                                     <button
                                         type="button"
                                         onClick={() => setFormSuccess(null)}
-                                        className="inline-flex h-5 w-5 items-center justify-center rounded-full text-emerald-700/80 hover:bg-emerald-100 hover:text-emerald-900 dark:text-emerald-300/80 dark:hover:bg-emerald-900/40 dark:hover:text-emerald-200"
+                                        className="inline-flex h-5 w-5 items-center justify-center rounded-full nex-op-panel-success-text nex-op-shared-success-hover nex-op-shared-success-text-hover"
                                         aria-label="Chiudi messaggio"
                                     >
                                         x
@@ -557,12 +557,12 @@ export const ProductDetailsReporting: React.FC<ProductDetailsReportingProps> = (
             <Tooltip
                 id="general-product-details-tooltip"
                 place="bottom"
-                className="max-w-[15vw] min-w-[150px] !text-xs text-center z-50 !rounded-md !bg-white !text-neutral-900 dark:!bg-neutral-900 dark:!text-neutral-100"
+                className="max-w-[15vw] min-w-[150px] !text-xs text-center z-50 !rounded-md nex-op-product-report-tooltip-bg nex-op-product-report-tooltip-text"
             />
             <Tooltip
                 id="product-reporting-help-tooltip"
                 place="bottom"
-                className="max-w-[260px] !text-xs text-center z-50 !rounded-md !bg-white !text-neutral-900 dark:!bg-neutral-900 dark:!text-neutral-100"
+                className="max-w-[260px] !text-xs text-center z-50 !rounded-md nex-op-product-report-tooltip-bg nex-op-product-report-tooltip-text"
             />
         </>
     );

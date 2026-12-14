@@ -496,7 +496,7 @@ export function useDocuments() {
         const customers_mapped: CustomerItem[] = (customers_data ?? []).map((c: any) => ({
             id: `customer::${c.CodiceCliente?.Focelda ?? c.CodiceCliente?.IOT ?? Math.random().toString(36).substring(2, 7)}`,
             element_type: "PERSON",
-            icon: createElement(MdPersonOutlineIcon, { className: "text-blue-500" }),
+            icon: createElement(MdPersonOutlineIcon, { className: "nex-op-info" }),
             tpGroup: "Cliente",
             name: c.RagioneSociale,
             codice_cliente: c.CodiceCliente,

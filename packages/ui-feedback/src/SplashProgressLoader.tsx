@@ -21,7 +21,7 @@ export default function SplashProgressLoader({
     return (
             <motion.div
                 key="splash-progress"
-                className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center gap-8 ${darkMode ? "bg-neutral-900" : "bg-white"
+                className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center gap-8 ${darkMode ? "nex-op-pinned-dark nex-workspace-canvas" : "nex-op-pinned-light nex-workspace-canvas"
                     }`}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1, transition: { duration: 0.35 } }}
@@ -41,20 +41,19 @@ export default function SplashProgressLoader({
 
                 <div className="w-[320px] max-w-[80vw] flex flex-col gap-3">
                     <div className="flex items-center justify-between text-sm">
-                        <span className={darkMode ? "text-neutral-300" : "text-neutral-600"}>
+                        <span className="nex-workspace-muted">
                             {label}
                         </span>
-                        <span className={darkMode ? "text-white" : "text-neutral-900"}>
+                        <span className="nex-workspace-text">
                             {safeProgress}%
                         </span>
                     </div>
 
                     <div
-                        className={`h-2 w-full overflow-hidden rounded-full ${darkMode ? "bg-neutral-800" : "bg-neutral-200"
-                            }`}
+                        className="h-2 w-full overflow-hidden rounded-full nex-op-progress-track"
                     >
                         <motion.div
-                            className="h-full rounded-full bg-blue-500"
+                            className="h-full rounded-full nex-op-progress-active"
                             initial={{ width: 0 }}
                             animate={{ width: `${safeProgress}%` }}
                             transition={{ duration: 0.25, ease: "easeOut" }}

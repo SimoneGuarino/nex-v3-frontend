@@ -44,6 +44,9 @@ const contracts={
 };
 function fingerprint(file,body) {
  body=body.replace(/\r\n/g,'\n');
+ // P02.3e.3c.2b: preserve the historical fingerprint for this dormant presentation span.
+ // Exact new text and the disabled block are guarded by the residual details test.
+ if(file.endsWith('/cards/quotation.tsx')) body=body.replace('className="text-[11px] uppercase tracking-[0.16em] nex-op-secondary">Dettagli extra:','className="text-[11px] uppercase tracking-[0.16em] text-neutral-400">Dettagli extra:');
  const source=ts.createSourceFile(file,body,ts.ScriptTarget.Latest,true,file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
  assert.equal(source.parseDiagnostics.length,0,file);
  const edits=[];

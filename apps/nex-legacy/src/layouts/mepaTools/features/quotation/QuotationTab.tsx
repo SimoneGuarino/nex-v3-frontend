@@ -55,11 +55,11 @@ function BridgeMetricCard({
     tone?: "slate" | "blue" | "emerald" | "amber" | "rose";
 }) {
     const toneClasses = {
-        slate: "border-slate-200 bg-slate-50 text-slate-700 dark:border-neutral-800 dark:bg-neutral-950/70 dark:text-neutral-200",
-        blue: "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900/70 dark:bg-blue-950/20 dark:text-blue-200",
-        emerald: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/20 dark:text-emerald-200",
-        amber: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/70 dark:bg-amber-950/20 dark:text-amber-200",
-        rose: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/70 dark:bg-rose-950/20 dark:text-rose-200",
+        slate: "nex-op-status-neutral",
+        blue: "nex-op-status-info",
+        emerald: "nex-op-status-success",
+        amber: "nex-op-status-warning",
+        rose: "nex-op-status-danger",
     } satisfies Record<string, string>;
 
     return (
@@ -94,10 +94,10 @@ function ExpandableSection({
     children: React.ReactNode;
 }) {
     const toneMap = {
-        blue: "border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/20 dark:text-blue-100",
-        emerald: "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/20 dark:text-emerald-100",
-        amber: "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-100",
-        rose: "border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/20 dark:text-rose-100",
+        blue: "nex-op-status-info",
+        emerald: "nex-op-status-success",
+        amber: "nex-op-status-warning",
+        rose: "nex-op-status-danger",
     } as const;
 
     return (
@@ -105,20 +105,20 @@ function ExpandableSection({
             <button
                 type="button"
                 onClick={onToggle}
-                className="flex w-full items-start justify-between gap-3 text-left"
+                className="flex w-full items-start justify-between gap-3 text-left nex-op-focus"
             >
                 <div className="flex min-w-0 items-start gap-3">
                     <span className="mt-0.5 shrink-0">{icon}</span>
                     <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] opacity-80">{subtitle}</p>
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em]">{subtitle}</p>
                         <p className="mt-2 text-base font-semibold leading-5">{title}</p>
                     </div>
                 </div>
-                <span className="mt-0.5 shrink-0 opacity-80">
+                <span className="mt-0.5 shrink-0">
                     {open ? FiChevronUp({ className: "h-4 w-4" }) : FiChevronDown({ className: "h-4 w-4" })}
                 </span>
             </button>
-            {open ? <div className="mt-4 space-y-2 border-t border-current/15 pt-4">{children}</div> : null}
+            {open ? <div className="mt-4 space-y-2 border-t nex-op-deadline-source-border pt-4">{children}</div> : null}
         </section>
     );
 }
@@ -415,7 +415,7 @@ export const QuotationTab = React.memo(function QuotationTab({
     }, [handoffPreview, linkedQuotation?.quotationId, selectedTender?.title]);
 
     return (
-        <Panel title="Quotazione collegata" icon={FiFileText({ className: "text-blue-500" })} className="dark:border-white/10 dark:bg-neutral-950/70">
+        <Panel title="Quotazione collegata" icon={FiFileText({ className: "nex-op-info" })} className="nex-op-border nex-op-panel-surface">
             <div className="space-y-5">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
                     {/* I box mostrano i numeri reali della quotazione quando il bridge e gia stato creato. */}
@@ -429,7 +429,7 @@ export const QuotationTab = React.memo(function QuotationTab({
                     <div className={`rounded-[24px] border p-5 shadow-sm transition-colors duration-300 ${linkedQuotationStatusPresentation.cardClassName}`}>
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                             <div className="space-y-2">
-                                <div className={`inline-flex items-center gap-2 rounded-full border border-current/15 bg-white/70 px-3 py-1 text-xs font-semibold dark:bg-neutral-950/50 ${linkedQuotationStatusPresentation.titleClassName}`}>
+                                <div className={`inline-flex items-center gap-2 rounded-full border nex-op-deadline-source-border nex-op-panel-surface px-3 py-1 text-xs font-semibold ${linkedQuotationStatusPresentation.titleClassName}`}>
                                     {FiCheckCircle({ className: "h-4 w-4" })}
                                     Quotazione collegata
                                 </div>
@@ -459,21 +459,21 @@ export const QuotationTab = React.memo(function QuotationTab({
                             </FDButton>
                         </div>
                         {syncedQuotationState.error ? (
-                            <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-100">
+                            <div className="mt-4 rounded-2xl border nex-op-status-warning px-4 py-3 text-sm">
                                 {/* Se l'aggiornamento fallisce, lo segnaliamo senza nascondere la quotazione collegata. */}
                                 Non riesco a leggere in questo momento i dati aggiornati di Quotazioni. Sto mostrando l'ultima fotografia disponibile del bridge.
                             </div>
                         ) : null}
                     </div>
                 ) : (
-                    <div className={`rounded-[24px] border p-5 ${blocked ? "border-amber-200 bg-amber-50/70 dark:border-amber-900/60 dark:bg-amber-950/20" : "border-blue-200 bg-blue-50/70 dark:border-blue-900/60 dark:bg-blue-950/20"}`}>
+                    <div className={`rounded-[24px] border p-5 ${blocked ? "nex-op-status-warning" : "nex-op-status-info"}`}>
                         <div className="flex items-start gap-3">
-                            {FiAlertCircle({ className: `mt-0.5 h-5 w-5 shrink-0 ${blocked ? "text-amber-600 dark:text-amber-300" : "text-blue-600 dark:text-blue-300"}` })}
+                            {FiAlertCircle({ className: `mt-0.5 h-5 w-5 shrink-0 ${blocked ? "nex-op-warning" : "nex-op-info"}` })}
                             <div>
-                                <p className={`text-sm font-semibold ${blocked ? "text-amber-900 dark:text-amber-100" : "text-blue-900 dark:text-blue-100"}`}>
+                                <p className={`text-sm font-semibold ${blocked ? "nex-op-warning" : "nex-op-info"}`}>
                                     {blocked ? "La quotazione non è ancora pronta" : "Nessuna quotazione creata per ora"}
                                 </p>
-                                <p className={`mt-1 text-sm ${blocked ? "text-amber-800 dark:text-amber-200" : "text-blue-800 dark:text-blue-200"}`}>
+                                <p className={`mt-1 text-sm ${blocked ? "nex-op-warning" : "nex-op-info"}`}>
                                     {blockerMessage}
                                 </p>
                             </div>
@@ -482,14 +482,14 @@ export const QuotationTab = React.memo(function QuotationTab({
                 )}
 
                 {handoffPreview?.warnings?.length ? (
-                    <div className="rounded-[24px] border border-dashed border-amber-200 bg-amber-50/80 p-5 dark:border-amber-900/70 dark:bg-amber-950/20">
+                    <div className="rounded-[24px] border border-dashed nex-op-status-warning p-5">
                         <div className="space-y-2">
-                            <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white/80 px-3 py-1 text-xs font-semibold text-amber-700 dark:border-amber-900/60 dark:bg-neutral-950/60 dark:text-amber-200">
+                            <div className="inline-flex items-center gap-2 rounded-full border nex-op-deadline-source-border nex-op-panel-surface px-3 py-1 text-xs font-semibold nex-op-warning">
                                 {FiAlertCircle({ className: "h-4 w-4" })}
                                 Warnings
                             </div>
 
-                            <ul className="mt-2 space-y-1 text-sm text-amber-800 dark:text-amber-100">
+                            <ul className="mt-2 space-y-1 text-sm nex-op-warning">
                                 {handoffPreview.warnings.map((warning, index) => (
                                     <li key={`${warning}-${index}`}>{warning}</li>
                                 ))}
@@ -502,19 +502,19 @@ export const QuotationTab = React.memo(function QuotationTab({
 
                 <div className="grid grid-cols-1 gap-5">
                     {!linkedQuotation?.quotationId ? (
-                        <section className="rounded-[24px] border border-slate-200 bg-white/80 p-5 dark:border-neutral-800 dark:bg-neutral-900/70">
+                        <section className="rounded-[24px] border nex-op-border nex-op-panel-surface p-5">
                             {/* In MEPA non esiste più il CRUD descrittivo locale.
                                 Restano però visibili le righe che il backend convertirà
                                 automaticamente in richieste descrittive in Quotazioni. */}
-                            <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                            <p className="text-sm font-semibold nex-op-text">
                                 Passaggio operativo verso Quotazioni
                             </p>
-                            <p className="mt-1 text-sm text-slate-600 dark:text-neutral-300">
+                            <p className="mt-1 text-sm nex-op-secondary">
                                 Dopo aver creato la quotazione da questa gara, continuerai a lavorare nella pagina Quotazioni.
                                 Le richieste descrittive manuali si aggiungono solo lì, ma le righe validate senza prodotto
                                 selezionato continueranno a essere trasferite automaticamente come richieste descrittive.
                             </p>
-                            <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/80 px-4 py-4 text-sm text-slate-600 dark:border-neutral-800 dark:bg-neutral-950/60 dark:text-neutral-300">
+                            <div className="mt-4 rounded-2xl border border-dashed nex-op-border nex-op-panel-subtle px-4 py-4 text-sm nex-op-secondary">
                                 In questo workspace restano la validazione prodotti, il riepilogo del bridge e l'apertura della quotazione collegata.
                             </div>
                             <div className="mt-4">
@@ -523,25 +523,25 @@ export const QuotationTab = React.memo(function QuotationTab({
                                     onToggle={() => setPreCreateDescriptiveExpanded((current) => !current)}
                                     title="Righe che diventeranno richieste descrittive"
                                     subtitle={`${summaryCounts.descriptiveItems} righe testuali previste dal bridge`}
-                                    icon={FiFileText({ className: "h-4 w-4 text-emerald-500" })}
+                                    icon={FiFileText({ className: "h-4 w-4 nex-op-panel-success-text" })}
                                     tone="emerald"
                                 >
-                                    <p className="text-sm text-slate-600 dark:text-neutral-300">
+                                    <p className="text-sm nex-op-secondary">
                                         Questo elenco è solo informativo: non stai creando richieste descrittive da MEPA,
                                         ma verificando le righe che il backend porterà in Quotazioni come testo.
                                     </p>
                                     <div className="mt-4 space-y-3">
                                         {handoffPreview?.descriptiveItems?.length ? handoffPreview.descriptiveItems.map((item) => (
-                                            <div key={item.extractedItemId} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-neutral-800 dark:bg-neutral-950/70">
+                                            <div key={item.extractedItemId} className="rounded-2xl border nex-op-border nex-op-panel-surface p-4">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                                                    <span className="rounded-full nex-op-status-success px-2 py-0.5 text-[10px] font-semibold">
                                                         RICHIESTA DESCRITTIVA
                                                     </span>
                                                 </div>
-                                                <p className="mt-2 font-medium text-slate-900 dark:text-white">
+                                                <p className="mt-2 font-medium nex-op-text">
                                                     {item.normalizedDescription || item.originalDescription}
                                                 </p>
-                                                <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">
+                                                <p className="mt-1 text-sm nex-op-secondary">
                                                     {bridgeDescriptiveReasonLabel(item)}
                                                 </p>
                                             </div>

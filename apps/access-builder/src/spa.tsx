@@ -28,7 +28,7 @@ const lifecycles = singleSpaReact({
     },
     errorBoundary(err) {
         return (
-            <div className="m-6 rounded-2xl border border-red-200 bg-red-50 p-6 text-red-800">
+            <div className="m-6 rounded-2xl border p-6" style={{ borderColor: "var(--nex-color-danger, CanvasText)", backgroundColor: "var(--nex-color-danger-soft, Canvas)", color: "var(--nex-color-danger, CanvasText)" }}>
                 <h2 className="text-xl font-black">Access Builder crashed</h2>
                 <pre className="mt-3 whitespace-pre-wrap text-sm">{String(err)}</pre>
             </div>

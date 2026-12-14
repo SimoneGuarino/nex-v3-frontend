@@ -2011,7 +2011,7 @@ export function ListiniPromo() {
                                 <div className="flex flex-col gap-3">
                                     <div className="text-xl font-semibold">Listini e Promo</div>
 
-                                    <div className="text-sm text-neutral-500">
+                                    <div className="text-sm nex-op-muted">
                                         Scegli se interrogare direttamente il magazzino oppure lavorare con periodo
                                         promo e promo specifica.
                                     </div>
@@ -2025,8 +2025,8 @@ export function ListiniPromo() {
                                     >
                                         <span
                                             className={`text-sm font-medium ${searchMode === "WAREHOUSE"
-                                                    ? "text-neutral-800 dark:text-neutral-200"
-                                                    : "text-neutral-500"
+                                                    ? "nex-op-text"
+                                                    : "nex-op-muted"
                                                 }`}
                                         >
                                             Interroga magazzino
@@ -2066,8 +2066,8 @@ export function ListiniPromo() {
 
                                         <span
                                             className={`text-sm font-medium ${searchMode === "PROMO"
-                                                    ? "text-neutral-900 dark:text-neutral-200"
-                                                    : "text-neutral-500"
+                                                    ? "nex-op-text"
+                                                    : "nex-op-muted"
                                                 }`}
                                         >
                                             Promo/Listini

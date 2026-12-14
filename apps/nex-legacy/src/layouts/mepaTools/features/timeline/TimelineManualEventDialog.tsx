@@ -151,7 +151,7 @@ export default function TimelineManualEventDialog({
             open={open}
             onClose={onClose}
             title={editing ? "Modifica evento" : "Aggiungi evento"}
-            titleIcon={editing ? <FiEdit3Icon className="text-sky-500" /> : <FiCalendarIcon className="text-sky-500" />}
+            titleIcon={editing ? <FiEdit3Icon className="nex-op-info" /> : <FiCalendarIcon className="nex-op-info" />}
             confirmText={editing ? "Salva modifiche" : "Aggiungi evento"}
             cancelText="Annulla"
             onConfirm={() => void handleConfirm()}
@@ -161,15 +161,15 @@ export default function TimelineManualEventDialog({
             disableBackdropClose={loading}
         >
             <div className="space-y-5">
-                <div className="rounded-2xl border border-sky-100 bg-sky-50/70 px-4 py-3 text-xs leading-5 text-sky-900 dark:border-sky-900/60 dark:bg-sky-950/25 dark:text-sky-100">
+                <div className="rounded-2xl border nex-op-status-info px-4 py-3 text-xs leading-5">
                     <p className="font-bold">Evento interno della gara</p>
-                    <p className="mt-1 opacity-75">Gli eventi aggiunti dagli utenti restano separati dalle scadenze ufficiali estratte dai documenti e possono essere modificati o rimossi in qualsiasi momento.</p>
+                    <p className="mt-1">Gli eventi aggiunti dagli utenti restano separati dalle scadenze ufficiali estratte dai documenti e possono essere modificati o rimossi in qualsiasi momento.</p>
                 </div>
 
                 <section className="space-y-3">
                     <div>
-                        <p className="text-xs font-bold text-slate-900 dark:text-white">Dettagli</p>
-                        <p className="mt-0.5 text-[11px] text-slate-500 dark:text-neutral-400">Dai all'evento un nome immediatamente riconoscibile nelle tre viste.</p>
+                        <p className="text-xs font-bold nex-op-text">Dettagli</p>
+                        <p className="mt-0.5 text-[11px] nex-op-secondary">Dai all'evento un nome immediatamente riconoscibile nelle tre viste.</p>
                     </div>
                     <FDInput
                         label="Titolo evento"
@@ -193,12 +193,12 @@ export default function TimelineManualEventDialog({
                     />
                 </section>
 
-                <section className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 dark:border-neutral-800 dark:bg-neutral-900/55">
+                <section className="space-y-3 rounded-2xl border nex-op-border nex-op-panel-subtle p-4">
                     <div className="flex items-start gap-3">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-sky-600 shadow-sm dark:bg-neutral-800 dark:text-sky-300"><FiClockIcon /></span>
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl nex-op-panel-surface nex-op-info shadow-sm"><FiClockIcon /></span>
                         <div>
-                            <p className="text-xs font-bold text-slate-900 dark:text-white">Quando</p>
-                            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-neutral-400">Puoi registrare una scadenza puntuale o un periodo di validità indicando inizio e fine.</p>
+                            <p className="text-xs font-bold nex-op-text">Quando</p>
+                            <p className="mt-0.5 text-[11px] nex-op-secondary">Puoi registrare una scadenza puntuale o un periodo di validità indicando inizio e fine.</p>
                         </div>
                     </div>
                     <div className="grid gap-3 md:grid-cols-3">
@@ -259,7 +259,7 @@ export default function TimelineManualEventDialog({
                 </section>
 
                 {localError || error ? (
-                    <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/25 dark:text-rose-200">{localError ?? error}</div>
+                    <div className="rounded-xl border nex-op-status-danger px-3 py-2 text-xs font-semibold">{localError ?? error}</div>
                 ) : null}
             </div>
         </FDDialog>

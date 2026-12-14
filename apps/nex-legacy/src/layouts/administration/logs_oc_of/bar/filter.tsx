@@ -101,7 +101,7 @@ export const FiltersPanel: React.FC<FilterPanelProps> = ({ params, setParams, Se
 
         <Stack direction='row' ml='auto' height='100%'>
             <Divider orientation='vertical'
-                sx={{ height: '100%', width: '1px', backgroundColor: '#ccc' }} />
+                sx={{ height: '100%', width: '1px', backgroundColor: 'var(--nex-color-border)' }} />
             <IconButton data-tooltip-id="general-compare-tooltip" onClick={() => ResetCall()}
                 data-tooltip-content='Reset delle proprietà'>
                 {icon_update()}</IconButton>

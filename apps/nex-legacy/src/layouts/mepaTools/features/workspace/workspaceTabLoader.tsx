@@ -169,12 +169,12 @@ export function scheduleWorkspaceTabPreload(activeTab: WorkspaceTab, canViewObse
  */
 export function WorkspaceTabFallback() {
     return (
-        <div className="rounded-[28px] border border-slate-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
-            <div className="h-3 w-36 animate-pulse rounded-full bg-slate-200 dark:bg-neutral-800" />
+        <div className="rounded-[28px] border nex-op-border nex-op-panel-surface p-4 shadow-sm sm:p-6">
+            <div className="h-3 w-36 animate-pulse rounded-full nex-op-skeleton" />
             <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
-                <div className="h-24 animate-pulse rounded-3xl bg-slate-100 dark:bg-neutral-800" />
-                <div className="h-24 animate-pulse rounded-3xl bg-slate-100 dark:bg-neutral-800" />
-                <div className="h-24 animate-pulse rounded-3xl bg-slate-100 dark:bg-neutral-800" />
+                <div className="h-24 animate-pulse rounded-3xl nex-op-panel-subtle" />
+                <div className="h-24 animate-pulse rounded-3xl nex-op-panel-subtle" />
+                <div className="h-24 animate-pulse rounded-3xl nex-op-panel-subtle" />
             </div>
         </div>
     );

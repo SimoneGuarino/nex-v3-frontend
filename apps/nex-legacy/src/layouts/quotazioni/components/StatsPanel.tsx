@@ -250,17 +250,14 @@ export function StatsPanel({ userDetails, filters }: StatsPanelProps) {
             border
             className="
                 relative mb-2 w-full shrink-0 overflow-hidden
-                border-slate-200/80
-                bg-gradient-to-br from-white via-white to-blue-50/60
+                nex-op-analytics-card
                 p-3
-                dark:border-white/10
-                dark:from-neutral-950 dark:via-neutral-950 dark:to-blue-950/25
             "
             data-tour="quotazioni-statistiche"
         >
             {/* Elementi decorativi del gradiente */}
-            <div className="pointer-events-none absolute -right-14 -top-20 h-44 w-44 rounded-full bg-blue-500/20 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 left-24 h-44 w-44 rounded-full bg-emerald-500/15 blur-3xl" />
+            <div className="pointer-events-none absolute -right-14 -top-20 h-44 w-44 rounded-full nex-op-panel-info-bg blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 left-24 h-44 w-44 rounded-full nex-op-panel-success-bg blur-3xl" />
 
             <div className="relative flex flex-col gap-4">
                 <button
@@ -269,9 +266,8 @@ export function StatsPanel({ userDetails, filters }: StatsPanelProps) {
                     className={`
                       flex w-full items-center gap-3 rounded-xl text-left
                       focus:outline-none
-                      focus-visible:ring-2 focus-visible:ring-blue-500
+                      focus-visible:ring-2 nex-op-analytics-focus-offset
                       focus-visible:ring-offset-2
-                      dark:focus-visible:ring-offset-neutral-950
                       ${isTourOpen ? "cursor-default" : "cursor-pointer"}
                     `}
                     aria-expanded={!isStatsPanelCollapsed}
@@ -282,9 +278,7 @@ export function StatsPanel({ userDetails, filters }: StatsPanelProps) {
                     <div
                         className="
                           grid h-10 w-10 shrink-0 place-items-center rounded-2xl
-                          bg-blue-50 text-blue-700 shadow-sm ring-1 ring-blue-100
-                          dark:bg-blue-500/15 dark:text-blue-300
-                          dark:ring-blue-500/20
+                          nex-op-status-info shadow-sm ring-1
                         "
                     >
                         {FiTrendingUp({
@@ -296,16 +290,15 @@ export function StatsPanel({ userDetails, filters }: StatsPanelProps) {
                     {/* Titolo, badge e descrizione */}
                     <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-base font-bold tracking-tight text-slate-950 dark:text-white">
+                            <h3 className="text-base font-bold tracking-tight nex-op-text">
                                 Andamento delle quotazioni
                             </h3>
 
                             <span
                                 className="
                 inline-flex items-center gap-1 rounded-full
-                bg-blue-100 px-2 py-0.5
-                text-[10px] font-bold uppercase tracking-wide text-blue-700
-                dark:bg-blue-500/15 dark:text-blue-200
+                nex-op-status-info px-2 py-0.5
+                text-[10px] font-bold uppercase tracking-wide
               "
                             >
                                 {FiBarChart2({ "aria-hidden": true })}
@@ -313,18 +306,18 @@ export function StatsPanel({ userDetails, filters }: StatsPanelProps) {
                             </span>
                         </div>
 
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs nex-op-secondary">
                             Consulta l'andamento delle quotazioni, i prodotti più richiesti e le statistiche di
                             operatori e clienti.
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs nex-op-secondary">
                             Le statistiche riflettono tutti i filtri applicati alla lista, ad eccezione
                             dell'intervallo temporale; ogni pannello mantiene il proprio periodo predefinito.
                         </p>
                     </div>
 
                     {/* Toggle a destra */}
-                    <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-300">
+                    <span className="flex shrink-0 items-center gap-2 text-xs font-semibold nex-op-secondary">
                         <span className="hidden sm:inline">
                             {isStatsPanelCollapsed ? "Mostra" : "Nascondi"}
                         </span>

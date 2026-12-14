@@ -70,7 +70,7 @@ export default function DocumentsSearch({
                     id: d.id,
                     title: d.name,
                     subtitle: subtitleParts.filter(e => e).join(" • "),
-                    iconLeft: d.icon ?? <MdFilePresentIcon className="text-blue-500" />,
+                    iconLeft: d.icon ?? <MdFilePresentIcon className="nex-op-info" />,
                     payload: d,
                     actions: d.element_type !== "PERSON" ? [
                         { label: "Download", icon: <MdDownloadIcon />, onAction: (x: DocumentItemMapped) => downloadFiles([x]) },
@@ -104,7 +104,7 @@ export default function DocumentsSearch({
             setCustomRecent={setRecent}
             /*renderFilters={
                 <div className="flex gap-2 flex-wrap">
-                    <select className="px-3 py-2 text-xs rounded-lg bg-neutral-100 dark:bg-neutral-800"
+                    <select className="px-3 py-2 text-xs rounded-lg nex-op-finance-field"
                         value={filterType} onChange={(e) => setFilterType(e.target.value as any)}>
                         <option value="all">Tutti i tipi</option>
                         <option value="Fattura">Fattura</option>

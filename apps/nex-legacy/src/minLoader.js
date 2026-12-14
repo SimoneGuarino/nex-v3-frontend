@@ -8,7 +8,7 @@ const MinLoader = (props) => {
     const { dataTooltipContent, dataTooltipId } = props;
     return (
         <Box component="div"  id="minLoader" sx={{ ...sx, display: 'flex' }} data-tooltip-content={dataTooltipContent} data-tooltip-id={dataTooltipId}>
-            <CircularProgress style={{ color: color ? color : "#b1b1b1", width: "inherit", height: "inherit"}} />
+            <CircularProgress style={{ color: color ? color : "var(--nex-color-text-muted)", width: "inherit", height: "inherit"}} />
         </Box>
     );
 };

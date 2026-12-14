@@ -75,7 +75,7 @@ function FBFiltersVI<T extends object | string>({
 
             {/* Select principale */}
             <select
-                className="border border-gray-300 rounded px-3 py-1 text-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400"
+                className="border nex-op-field-border rounded px-3 py-1 text-sm cursor-pointer focus:outline-none focus:ring-2 nex-op-finance-focus"
                 value={value ? String(typeof value === 'object' ? (value as any)[valueToTake!] : value) : ''}
                 onChange={handleChange}
             >

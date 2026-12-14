@@ -318,10 +318,10 @@ export const MepaQuotationBridgeDialog = React.memo(function MepaQuotationBridge
     const invalidRequiredDate = Boolean(formState.dateTo) && Boolean(deadlineValidationError);
 
     const statusClasses = {
-        blue: "border-blue-200 bg-blue-50/70 text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/20 dark:text-blue-100",
-        emerald: "border-emerald-200 bg-emerald-50/70 text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/20 dark:text-emerald-100",
-        amber: "border-amber-200 bg-amber-50/70 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-100",
-        rose: "border-rose-200 bg-rose-50/70 text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/20 dark:text-rose-100",
+        blue: "nex-op-status-info",
+        emerald: "nex-op-status-success",
+        amber: "nex-op-status-warning",
+        rose: "nex-op-status-danger",
     } as const;
     const statusIcon = statusBox.tone === "rose"
         ? FiXCircle({ className: "h-5 w-5" })
@@ -347,7 +347,7 @@ export const MepaQuotationBridgeDialog = React.memo(function MepaQuotationBridge
             open={open}
             onClose={onClose}
             title="Crea quotazione da gara MEPA"
-            titleIcon={FiFileText({ className: "h-4 w-4 text-blue-500" })}
+            titleIcon={FiFileText({ className: "h-4 w-4 nex-op-info" })}
             size="3xl"
             disableBackdropClose={loading}
             customActions={
@@ -369,35 +369,35 @@ export const MepaQuotationBridgeDialog = React.memo(function MepaQuotationBridge
             <div className="space-y-4 sm:space-y-5">
                 <div className={`flex items-start justify-between gap-4 rounded-2xl border px-4 py-3.5 ${statusClasses[statusBox.tone]}`}>
                     <div className="flex min-w-0 items-start gap-3">
-                        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/70 shadow-sm dark:bg-neutral-900/50">
+                        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl nex-op-panel-surface shadow-sm">
                             {statusIcon}
                         </span>
                         <div className="min-w-0">
                             <p className="text-sm font-semibold">{statusBox.title}</p>
-                            <p className="mt-1 text-sm opacity-90">{statusBox.body}</p>
+                            <p className="mt-1 text-sm">{statusBox.body}</p>
                         </div>
                     </div>
                     {!linkedQuotation ? (
-                        <span className="shrink-0 rounded-full border border-current/15 bg-white/60 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] dark:bg-neutral-900/40">
+                        <span className="shrink-0 rounded-full border nex-op-deadline-source-border nex-op-panel-surface px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em]">
                             Bozza
                         </span>
                     ) : null}
                 </div>
 
-                <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-950/60">
-                    <header className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/70 px-4 py-3.5 dark:border-neutral-800 dark:bg-neutral-900/40 sm:flex-row sm:items-center sm:justify-between">
+                <section className="overflow-hidden rounded-2xl border nex-op-border nex-op-panel-surface nex-op-text">
+                    <header className="flex flex-col gap-3 border-b nex-op-border nex-op-panel-subtle px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex min-w-0 items-center gap-3">
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-300">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl nex-op-status-info">
                                 {FiFileText({ className: "h-4 w-4" })}
                             </span>
                             <div className="min-w-0">
-                                <p className="text-sm font-semibold text-slate-900 dark:text-neutral-100">Dati della quotazione</p>
-                                <p className="mt-0.5 text-xs text-slate-500 dark:text-neutral-400">
+                                <p className="text-sm font-semibold nex-op-text">Dati della quotazione</p>
+                                <p className="mt-0.5 text-xs nex-op-secondary">
                                     Prefill dalla gara: modifica solo ciò che serve prima di creare la bozza.
                                 </p>
                             </div>
                         </div>
-                        <span className="text-xs font-medium text-slate-500 dark:text-neutral-400">* Campi obbligatori</span>
+                        <span className="text-xs font-medium nex-op-secondary">* Campi obbligatori</span>
                     </header>
 
                     <div className="space-y-6 p-4">
@@ -451,14 +451,14 @@ export const MepaQuotationBridgeDialog = React.memo(function MepaQuotationBridge
                         </div>
 
                         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                            <section className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 dark:border-neutral-800 dark:bg-neutral-900/30">
+                            <section className="rounded-2xl border nex-op-border nex-op-panel-subtle p-4">
                                 <div className="mb-4 flex items-start gap-3">
-                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-600 dark:bg-violet-950/40 dark:text-violet-300">
+                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg nex-op-status-neutral">
                                         {FiHash({ className: "h-4 w-4" })}
                                     </span>
                                     <div>
-                                        <p className="text-sm font-semibold text-slate-900 dark:text-neutral-100">Riferimenti gara</p>
-                                        <p className="mt-0.5 text-xs text-slate-500 dark:text-neutral-400">
+                                        <p className="text-sm font-semibold nex-op-text">Riferimenti gara</p>
+                                        <p className="mt-0.5 text-xs nex-op-secondary">
                                             È sufficiente almeno un riferimento tra CIG, RDO o Accordo Quadro.
                                         </p>
                                     </div>
@@ -485,10 +485,10 @@ export const MepaQuotationBridgeDialog = React.memo(function MepaQuotationBridge
                                     ))}
                                 </div>
 
-                                <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-3 py-3 dark:border-neutral-700 dark:bg-neutral-950/60">
+                                <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border nex-op-border nex-op-panel-surface px-3 py-3">
                                     <div className="min-w-0">
-                                        <p className="text-sm font-medium text-slate-800 dark:text-neutral-100">Accordo quadro</p>
-                                        <p className="mt-0.5 text-xs text-slate-500 dark:text-neutral-400">Attiva se la procedura rientra in un accordo quadro.</p>
+                                        <p className="text-sm font-medium nex-op-text">Accordo quadro</p>
+                                        <p className="mt-0.5 text-xs nex-op-secondary">Attiva se la procedura rientra in un accordo quadro.</p>
                                     </div>
                                     <FDSwitch
                                         checked={Boolean(formState.extra.type.isAccordoQuadro)}
@@ -522,14 +522,14 @@ export const MepaQuotationBridgeDialog = React.memo(function MepaQuotationBridge
                                 ) : null}
                             </section>
 
-                            <section className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 dark:border-neutral-800 dark:bg-neutral-900/30">
+                            <section className="rounded-2xl border nex-op-border nex-op-panel-subtle p-4">
                                 <div className="mb-4 flex items-start gap-3">
-                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-600 dark:bg-sky-950/40 dark:text-sky-300">
+                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg nex-op-status-info">
                                         {FiBuilding({ className: "h-4 w-4" })}
                                     </span>
                                     <div>
-                                        <p className="text-sm font-semibold text-slate-900 dark:text-neutral-100">Destinatario</p>
-                                        <p className="mt-0.5 text-xs text-slate-500 dark:text-neutral-400">
+                                        <p className="text-sm font-semibold nex-op-text">Destinatario</p>
+                                        <p className="mt-0.5 text-xs nex-op-secondary">
                                             Completa i dati anagrafici; contatti e sede restano facoltativi.
                                         </p>
                                     </div>
@@ -644,16 +644,16 @@ export const MepaQuotationBridgeDialog = React.memo(function MepaQuotationBridge
                 </section>
 
                 {uniqueWarnings.length ? (
-                    <section className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-900/60 dark:bg-amber-950/20">
+                    <section className="rounded-2xl border nex-op-status-warning p-4">
                         <div className="flex items-start gap-3">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg nex-op-status-warning">
                                 {FiAlertTriangle({ className: "h-4 w-4" })}
                             </span>
                             <div className="min-w-0">
-                                <p className="text-sm font-semibold text-amber-900 dark:text-amber-100">
+                                <p className="text-sm font-semibold nex-op-warning">
                                     {uniqueWarnings.length === 1 ? "1 attenzione non bloccante" : `${uniqueWarnings.length} attenzioni non bloccanti`}
                                 </p>
-                                <ul className="mt-2 space-y-1.5 text-sm text-amber-800 dark:text-amber-200">
+                                <ul className="mt-2 space-y-1.5 text-sm nex-op-warning">
                                     {uniqueWarnings.map((warning, index) => (
                                         <li key={`${warning}-${index}`} className="leading-5">{warning}</li>
                                     ))}
@@ -664,14 +664,14 @@ export const MepaQuotationBridgeDialog = React.memo(function MepaQuotationBridge
                 ) : null}
 
                 {uniqueBlockingReasons.length ? (
-                    <section className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 dark:border-rose-900/60 dark:bg-rose-950/20">
+                    <section className="rounded-2xl border nex-op-status-danger p-4">
                         <div className="flex items-start gap-3">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg nex-op-status-danger">
                                 {FiXCircle({ className: "h-4 w-4" })}
                             </span>
                             <div className="min-w-0">
-                                <p className="text-sm font-semibold text-rose-900 dark:text-rose-100">Cosa manca prima della creazione</p>
-                                <ul className="mt-2 space-y-1.5 text-sm text-rose-800 dark:text-rose-200">
+                                <p className="text-sm font-semibold nex-op-danger">Cosa manca prima della creazione</p>
+                                <ul className="mt-2 space-y-1.5 text-sm nex-op-danger">
                                     {uniqueBlockingReasons.map((reason, index) => (
                                         <li key={`${reason}-${index}`} className="leading-5">{reason}</li>
                                     ))}
@@ -682,7 +682,7 @@ export const MepaQuotationBridgeDialog = React.memo(function MepaQuotationBridge
                 ) : null}
 
                 {localError || error ? (
-                    <div className="rounded-2xl border border-rose-200 bg-rose-50/80 px-4 py-3 text-sm text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/20 dark:text-rose-200">
+                    <div className="rounded-2xl border nex-op-status-danger px-4 py-3 text-sm">
                         {localError || error}
                     </div>
                 ) : null}

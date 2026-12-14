@@ -81,19 +81,19 @@ const PromptItem: React.FC<PromptItemProps> = ({ prompt, isExpanded, onToggle, o
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="bg-gray-100 dark:bg-neutral-700/50 rounded-lg overflow-hidden w-full min-w-0"
+            className="nex-op-panel-subtle rounded-lg overflow-hidden w-full min-w-0"
         >
             {/* Header del prompt - cliccabile per espandere */}
             <div
                 onClick={onToggle}
-                className="flex items-center gap-3 p-4 cursor-pointer hover:bg-gray-200 dark:hover:bg-neutral-600/50 transition-colors min-w-0"
+                className="flex items-center gap-3 p-4 cursor-pointer nex-op-hover transition-colors min-w-0"
             >
-                <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center nex-op-panel-info-bg rounded-lg">
                     <PromptIcon size={18} />
                 </div>
                 <div className="flex-1 min-w-0 overflow-hidden">
                     <p className="font-medium truncate">{prompt.prompt_nome}</p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 truncate">
+                    <p className="text-sm nex-op-muted truncate">
                         Ordine: {prompt.order_prompt}
                     </p>
                 </div>
@@ -118,13 +118,13 @@ const PromptItem: React.FC<PromptItemProps> = ({ prompt, isExpanded, onToggle, o
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.2, ease: "easeInOut" }}
-                        className="border-t border-gray-200 dark:border-neutral-600 overflow-hidden min-w-0"
+                        className="border-t nex-op-border overflow-hidden min-w-0"
                     >
                         <div className="p-4 min-w-0 w-full">
-                            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wider">
+                            <p className="text-xs font-medium nex-op-muted mb-2 uppercase tracking-wider">
                                 Testo del prompt
                             </p>
-                            <div className="bg-white dark:bg-neutral-800 rounded-lg p-3 max-h-60 overflow-auto min-w-0 w-full">
+                            <div className="nex-op-panel-surface rounded-lg p-3 max-h-60 overflow-auto min-w-0 w-full">
                                 {/* render markdown if plain text, otherwise render HTML */}
                                 <div className="text-sm min-w-0 w-full">
                                     <Markdown text={prompt.prompt_testo || ""} />
@@ -374,22 +374,22 @@ const PromptsSettings: React.FC = () => {
             <div className="flex items-start justify-between">
                 <div>
                     <h3 className="text-lg font-semibold mb-2">Gestione Prompts</h3>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                    <p className="text-sm nex-op-muted">
                         Visualizza e gestisci i prompts dell'assistente AI.
                     </p>
                 </div>
             </div>
 
             {/* Select Agente */}
-            <div className="bg-gray-50 dark:bg-neutral-800/50 rounded-lg p-4">
+            <div className="nex-op-panel-subtle rounded-lg p-4">
                 <label className="block text-sm font-medium mb-2">Seleziona Agente</label>
                 {agentsLoading ? (
-                    <div className="flex items-center gap-2 text-sm text-gray-500">
+                    <div className="flex items-center gap-2 text-sm nex-op-muted">
                         <RefreshIcon size={16} className="animate-spin" />
                         Caricamento agenti...
                     </div>
                 ) : agents.length === 0 ? (
-                    <p className="text-sm text-gray-500">Nessun agente disponibile</p>
+                    <p className="text-sm nex-op-muted">Nessun agente disponibile</p>
                 ) : (
 
 
@@ -416,7 +416,7 @@ const PromptsSettings: React.FC = () => {
                 {(loading || (agentsLoading && prompts.length === 0)) && (
                     <div className="flex flex-col items-center justify-center py-12 gap-3">
                         <MinLoader sx={{ width: 25, height: 25 }} />
-                        <p className="text-sm text-gray-500 dark:text-gray-400">Caricamento prompts...</p>
+                        <p className="text-sm nex-op-muted">Caricamento prompts...</p>
                     </div>
                 )}
 
@@ -424,10 +424,10 @@ const PromptsSettings: React.FC = () => {
                 {error && !loading && (
                     <div className="flex items-center justify-center py-12">
                         <div className="flex flex-col items-center gap-3 text-center">
-                            <div className="w-12 h-12 flex items-center justify-center bg-red-100 dark:bg-red-900/30 rounded-full">
-                                <span className="text-red-500 text-xl">!</span>
+                            <div className="w-12 h-12 flex items-center justify-center nex-op-panel-danger-bg rounded-full">
+                                <span className="nex-op-danger text-xl">!</span>
                             </div>
-                            <p className="text-sm text-red-500">{error}</p>
+                            <p className="text-sm nex-op-danger">{error}</p>
                             <FDButton
                                 variant="soft"
                                 color="primary"
@@ -444,10 +444,10 @@ const PromptsSettings: React.FC = () => {
                 {!loading && !error && prompts.length === 0 && (
                     <div className="flex items-center justify-center py-12">
                         <div className="flex flex-col items-center gap-3 text-center">
-                            <div className="w-12 h-12 flex items-center justify-center bg-gray-100 dark:bg-neutral-700 rounded-full">
+                            <div className="w-12 h-12 flex items-center justify-center nex-op-panel-subtle rounded-full">
                                 <PromptIcon size={24} />
                             </div>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">Nessun prompt disponibile</p>
+                            <p className="text-sm nex-op-muted">Nessun prompt disponibile</p>
                             <FDButton
                                 icon={<AddIcon size={16} />}
                                 variant="soft"
@@ -495,8 +495,8 @@ const PromptsSettings: React.FC = () => {
 
             {/* Footer info */}
             {!loading && prompts.length > 0 && (
-                <div className="pt-4 border-t border-gray-200 dark:border-neutral-700">
-                    <p className="text-xs text-gray-400 dark:text-gray-500">
+                <div className="pt-4 border-t nex-op-border">
+                    <p className="text-xs nex-op-muted">
                         Totale prompts: {prompts.length}
                     </p>
                 </div>

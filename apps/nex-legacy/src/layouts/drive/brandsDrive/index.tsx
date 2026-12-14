@@ -20,8 +20,6 @@ import { DeleteAPI } from './fetchData/delete';
 import { CheckAdminPermissions } from 'utils/checkAdminPermissions';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { UploadAPI } from './fetchData/upload';
-import { useMaterialUIController } from 'context/index';
-import { MainTheme } from 'assets/settingsTheme';
 import { SendEmail } from 'components/SendEmail';
 import { SendMailAPI } from './fetchData/sendMail';
 import { useSectionTour } from 'tour/useSectionTour';
@@ -61,9 +59,6 @@ const Cloud: React.FC<{}> = () => {
         rolesToCheck: [0, 1, 6, 2],
     });
 
-    const [controller] = useMaterialUIController();
-    const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     //tour
     // stato del drive da ripristinare quando si torna dallo step 11 allo step 10
@@ -627,10 +622,8 @@ const Cloud: React.FC<{}> = () => {
                         }} sx={{ ml: 'auto' }}>
                         {icon_back({
                             color: loadStatus.upload
-                                ? darkMode
-                                    ? palette.grey[800]
-                                    : palette.grey[300]
-                                : palette.grey[600]
+                                ? "var(--nex-color-disabled-text)"
+                                : "var(--nex-color-text-secondary)"
                         })}
                     </IconButton>
                 </Card>}

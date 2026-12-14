@@ -11,14 +11,14 @@ export function generateFidoRequestStatusColor(
 ): StatusStyle {
   switch (requestStatusNumber) {
     case 0: // in attesa
-      return { color: "#9a9a9a", backgroundColor: darkMode ? "#cccccc26" : "#ccc" };
+      return { color: "var(--nex-color-text-muted)", backgroundColor: "var(--nex-color-surface-subtle)" };
     case 1: // in lavorazione
-      return { color: "#b9981f", backgroundColor: darkMode ? "#fdd85140" : "#fdd851" };
+      return { color: "var(--nex-color-warning)", backgroundColor: "var(--nex-color-warning-soft)" };
     case 2: // approvata
-      return { color: "#689503", backgroundColor: darkMode ? "#9eff001c" : "#8de30045" };
+      return { color: "var(--nex-color-success)", backgroundColor: "var(--nex-color-success-soft)" };
     case 3: // rifiutata
-      return { color: "#b94d1f", backgroundColor: darkMode ? "#ff280026" : "#ffbfb3" };
+      return { color: "var(--nex-color-danger)", backgroundColor: "var(--nex-color-danger-soft)" };
     default:
-      return { color: "#9a9a9a", backgroundColor: darkMode ? "#cccccc26" : "#ccc" };
+      return { color: "var(--nex-color-text-muted)", backgroundColor: "var(--nex-color-surface-subtle)" };
   }
 }

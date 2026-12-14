@@ -38,7 +38,7 @@ export default function LegacyRoutesHost({
     const routeElements = useMemo(() => {
         if (!userDetails || navigationLoading || navigationError) return null;
         return (
-            <Suspense fallback={<div className="min-h-[60vh] px-6 py-8 text-sm text-neutral-600 dark:text-neutral-300">Caricamento modulo...</div>}>
+            <Suspense fallback={<div className="min-h-[60vh] px-6 py-8 text-sm nex-op-muted">Caricamento modulo...</div>}>
                 <Routes>{getRoutes(routes)}</Routes>
             </Suspense>
         );
@@ -46,7 +46,7 @@ export default function LegacyRoutesHost({
 
     if (navigationLoading) {
         return (
-            <div className="min-h-[60vh] px-6 py-8 text-sm text-neutral-600 dark:text-neutral-300">
+            <div className="min-h-[60vh] px-6 py-8 text-sm nex-op-muted">
                 Caricamento navigazione...
             </div>
         );
@@ -55,7 +55,7 @@ export default function LegacyRoutesHost({
     if (navigationError) {
         return (
             <div className="min-h-[60vh] px-6 py-8">
-                <div className="max-w-xl rounded-2xl border border-amber-300/60 bg-amber-50 p-4 text-sm text-amber-900 shadow-sm dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-100">
+                <div className="max-w-xl rounded-2xl border nex-op-pill-warn p-4 text-sm shadow-sm">
                     <div className="font-semibold">Navigazione non disponibile</div>
                     <div className="mt-1 opacity-80">{navigationError}</div>
                 </div>

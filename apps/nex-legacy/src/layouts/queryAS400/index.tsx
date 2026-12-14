@@ -584,7 +584,7 @@ export function QueryAS400() {
                             title={
                                 <div className="w-full flex items-center justify-between">
                                     <div className="flex items-center gap-2">
-                                        <div className="p-2 rounded-xl bg-[#5442f5] flex items-center justify-center text-white">
+                                        <div className="p-2 rounded-xl nex-op-doc-tool-icon flex items-center justify-center">
                                             <DBIcon size={24} />
                                         </div>
                                         <span>Modifica</span>

@@ -216,7 +216,7 @@ const PriceCell: React.FC<PriceCellProps> = ({ product, mode = "PROMO" }) => {
       <div className="flex flex-col items-end justify-center gap-[3px] whitespace-nowrap tabular-nums">
         {hasActivePromoPrice && (
           <span
-            className="h-3.5 max-w-[160px] truncate text-[11px] font-semibold leading-[14px] text-amber-900 dark:text-amber-200"
+            className="h-3.5 max-w-[160px] truncate text-[11px] font-semibold leading-[14px] nex-op-warning"
             title={promoLabel}
           >
             {promoLabel}
@@ -227,25 +227,25 @@ const PriceCell: React.FC<PriceCellProps> = ({ product, mode = "PROMO" }) => {
           {hasActivePromoPrice ? (
             <>
               {listinoOrPromoPrice != null && (
-                <span className="text-xs text-neutral-500 line-through decoration-1">
+                <span className="text-xs nex-op-muted line-through decoration-1">
                   {formatPrice(listinoOrPromoPrice)}
                 </span>
               )}
-              <span className="text-sm font-bold text-red-700 dark:text-red-400">
+              <span className="text-sm font-bold nex-op-warning">
                 {formatPrice(product.selectedPromoPrice ?? null)}
               </span>
             </>
           ) : listinoOrPromoPrice != null ? (
-            <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
+            <span className="text-sm font-bold nex-op-panel-success-text">
               {formatPrice(listinoOrPromoPrice)}
             </span>
           ) : (
-            <span className="text-xs text-neutral-500">Prezzo non disponibile</span>
+            <span className="text-xs nex-op-muted">Prezzo non disponibile</span>
           )}
         </div>
 
         {hasActivePromoPrice && (
-          <span className="h-3.5 text-[11px] leading-[14px] text-neutral-500 dark:text-neutral-400">
+          <span className="h-3.5 text-[11px] leading-[14px] nex-op-muted">
             {promoPeriod || "\u00A0"}
           </span>
         )}
@@ -267,7 +267,7 @@ const CustomerPriceCell: React.FC<CustomerPriceCellProps> = ({ product }) => {
 
   if (customerPrice == null) {
     return (
-      <span className="mx-auto flex w-[100px] justify-end whitespace-nowrap text-xs text-neutral-500">
+      <span className="mx-auto flex w-[100px] justify-end whitespace-nowrap text-xs nex-op-muted">
         Prezzo non disponibile
       </span>
     );
@@ -277,8 +277,8 @@ const CustomerPriceCell: React.FC<CustomerPriceCellProps> = ({ product }) => {
     <span
       className={`mx-auto flex w-[100px] justify-end whitespace-nowrap tabular-nums ${
         hasActivePromoPrice
-          ? "text-sm text-neutral-500 line-through decoration-1"
-          : "text-sm font-bold text-sky-800 dark:text-sky-200"
+          ? "text-sm nex-op-muted line-through decoration-1"
+          : "text-sm font-bold nex-op-info"
       }`}
     >
       {formatPrice(customerPrice)}
@@ -305,7 +305,7 @@ const AvailabilityCell: React.FC<AvailabilityCellProps> = ({
         <span className="h-5 text-sm font-bold leading-5">
           {totalToShow === null ? "-" : totalToShow.toLocaleString("it-IT")}
         </span>
-        <span className="h-3.5 text-[11px] leading-[14px] text-neutral-500 dark:text-neutral-400">
+        <span className="h-3.5 text-[11px] leading-[14px] nex-op-muted">
           {incomingTotal == null
             ? "In arrivo: -"
             : `+${incomingTotal.toLocaleString("it-IT")} in arrivo`}

@@ -36,7 +36,7 @@ export function TagsBar({ paramNames, onTagClick }: TagsBarProps) {
                         />
                     ))
                 ) : (
-                    <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                    <span className="text-xs nex-op-muted">
                         Ancora nessun parametro disponibile
                     </span>
                 )}

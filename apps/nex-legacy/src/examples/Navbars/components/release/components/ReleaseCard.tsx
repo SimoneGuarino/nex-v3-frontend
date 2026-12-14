@@ -13,7 +13,7 @@ function fmtDate(d: Date) {
 }
 
 const Tag: React.FC<{ fontSize?: "small" | "medium" | "large"; text: string }> = ({ fontSize = "small", text }) => (
-    <span className={`px-3 py-0.5 border dark:border-gray-600 border-gray-400 rounded-xl text-gray-500
+    <span className={`px-3 py-0.5 border nex-op-border rounded-xl nex-op-muted
     ${fontSize === "small" ? "text-xs" : fontSize === "medium" ? "text-sm" : "text-base"}`}>
         {text}
     </span>
@@ -22,7 +22,6 @@ const Tag: React.FC<{ fontSize?: "small" | "medium" | "large"; text: string }> =
 const ReleaseCard: React.FC<{
     note: ReleaseNote;
     onClick: () => void;
-    palette: any;
 }> = ({ note, onClick }) => {
     const effDate = (note.dataUltimaModifica ?? note.dataCreazione) as Date;
     const cover = (note as any).coverUrl as string | undefined; // opzionale
@@ -41,9 +40,8 @@ const ReleaseCard: React.FC<{
             >
                 {/* rail sinistra */}
                 <div className="flex flex-col items-start gap-2 min-w-[92px] pt-1">
-                    <span className="text-sm dark:text-indigo-300 bg-indigo-300 text-indigo-800 font-bold
-                    dark:bg-indigo-800 px-4 py-0.5 rounded-lg">{`v${note.versione}`}</span>
-                    <p className="mt-2 text-xs dark:text-white/70  text-gray-800">
+                    <span className="text-sm nex-op-release-version font-bold px-4 py-0.5 rounded-lg">{`v${note.versione}`}</span>
+                    <p className="mt-2 text-xs nex-op-secondary">
                         {fmtDate(effDate)}
                     </p>
                 </div>
@@ -60,20 +58,20 @@ const ReleaseCard: React.FC<{
                         )}
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
-                        <h2 className="text-2xl font-medium leading-snug dark:text-inherit text-gray-800">
+                        <h2 className="text-2xl font-medium leading-snug nex-op-text">
                             {note.titolo}
                         </h2>
                     </div>
 
                     {note.descrizione && (
-                        <h3 className="mt-2 text-sm text-gray-500 leading-snug">
+                        <h3 className="mt-2 text-sm nex-op-muted leading-snug">
                             {note.descrizione}
                         </h3>
                     )}
 
                     {/* target/tag row */}
                     <div onClick={onClick} 
-                    className="ml-auto mt-4 text-sm opacity-90 text-indigo-400 hover:text-indigo-300 
+                    className="ml-auto mt-4 text-sm opacity-90 nex-op-accent nex-op-hover-text
                     font-medium cursor-pointer select-none">
                         Read more <ArrowRightIcon className="inline-block ml-1 mb-0.5 size-5" />
                     </div>
@@ -85,7 +83,7 @@ const ReleaseCard: React.FC<{
                                 className="rounded-xl overflow-hidden shadow-2xl"
                                 style={{
                                     background:
-                                        "linear-gradient(135deg, rgba(168,85,247,.5), rgba(59,130,246,.5))",
+                                        "var(--nex-gradient-signature)",
                                 }}
                             >
                                 <img

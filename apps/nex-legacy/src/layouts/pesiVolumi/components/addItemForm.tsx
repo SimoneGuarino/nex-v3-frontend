@@ -326,7 +326,7 @@ export const ParmBar: React.FC<ParmBarProps> = ({ InsertRow, abortController }) 
                             {showVolume && (
                                 <div className='flex items-center gap-1'>
                                     <h2>Volume:</h2>
-                                    <span className='text-gray-500 text-md font-bold'>
+                                    <span className='nex-op-muted text-md font-bold'>
                                         {Number(insertData.volume).toFixed(volumePrecision)} mm³
                                     </span>
                                 </div>
@@ -338,7 +338,7 @@ export const ParmBar: React.FC<ParmBarProps> = ({ InsertRow, abortController }) 
                                     data-tooltip-content='Volume Reale calcolato in base alle dimensioni inserite, senza limitazioni a 4 decimali per AS400'
                                 >
                                     <h2>Volume Reale: </h2>
-                                    <span className='text-red-500 text-md font-bold'>
+                                    <span className='nex-op-danger text-md font-bold'>
                                         {(((insertData as any)?.lunghezza * (insertData as any)?.altezza) * (insertData as any)?.larghezza) / 1000000} mm³
                                     </span>
                                 </div>
@@ -350,7 +350,7 @@ export const ParmBar: React.FC<ParmBarProps> = ({ InsertRow, abortController }) 
                         <div className='flex items-start md:items-center w-full flex-col md:flex-row justify-between'>
                             <div className='flex items-center gap-1'>
                                 <h2>Codice Produttore:</h2>
-                                <span className='text-gray-500 text-md font-bold'>
+                                <span className='nex-op-muted text-md font-bold'>
                                     {(insertData && insertData?.codiceProduttore)
                                         ? insertData.codiceProduttore
                                         : 'Codice Produttore Non Presente.'}
@@ -358,7 +358,7 @@ export const ParmBar: React.FC<ParmBarProps> = ({ InsertRow, abortController }) 
                             </div>
                             <div className='flex items-center gap-1'>
                                 <h2>Descrizione Articolo:</h2>
-                                <span className='text-gray-500 text-md font-bold'>
+                                <span className='nex-op-muted text-md font-bold'>
                                     {(insertData && insertData?.descrizione)
                                         ? insertData.descrizione
                                         : 'Descrizione Non Presente.'}

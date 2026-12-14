@@ -1,5 +1,7 @@
 import React, { useLayoutEffect, useRef } from "react";
 import nexLogoWhite from "assets/images/login/logo_nex_transp_white.webp";
+import nexLogo from "assets/images/login/logo_nex_transp.webp";
+import { useNexTheme } from "@nex/theme-system";
 import { Important } from "./UI/Important";
 
 type Side = "top" | "bottom" | "left" | "right" | "center";
@@ -37,6 +39,7 @@ export function Popover({
     hint?: React.ReactNode;
     important?: React.ReactNode;
 }) {
+    const { preferences } = useNexTheme();
     const floatingRef = useRef<HTMLDivElement>(null);
 
     useLayoutEffect(() => {
@@ -156,46 +159,46 @@ export function Popover({
             aria-modal="true"
             data-tour-layer="true"
         >
-            <div className="w-[min(90vw,520px)] overflow-hidden rounded-2xl border border-white/10 bg-neutral-900/90 text-neutral-100 shadow-2xl backdrop-blur">
-                <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
-                    <img src={nexLogoWhite} alt="" className="w-20" />
+            <div className="w-[min(90vw,520px)] overflow-hidden rounded-2xl border nex-op-border nex-workspace-surface shadow-2xl backdrop-blur">
+                <header className="flex items-center gap-3 border-b nex-op-border px-4 py-3">
+                    <img src={preferences.mode === "dark" ? nexLogoWhite : nexLogo} alt="" className="w-20" />
                     <div className="flex-1">
                         <div className="text-sm font-semibold">{title}</div>
-                        <div className="text-xs text-neutral-400">Step {index + 1} / {total}</div>
+                        <div className="text-xs nex-op-muted">Step {index + 1} / {total}</div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="rounded-lg border border-white/10 px-3 py-1 text-sm hover:bg-white/5"
+                        className="rounded-lg border nex-op-border px-3 py-1 text-sm nex-op-hover nex-op-focus"
                     >
                         Chiudi
                     </button>
                 </header>
 
-                <div className="px-4 py-3 text-sm leading-relaxed text-neutral-200">
+                <div className="px-4 py-3 text-sm leading-relaxed nex-op-secondary">
                     {description}
                     {hint && (
-                        <p className="mt-2 text-xs text-amber-300/90">{hint}</p>
+                        <p className="mt-2 text-xs nex-op-warning">{hint}</p>
                     )}
                     {important && (
                         <Important>{important}</Important>
                     )}
                     {!hint && !important && nextDisabled && (
-                        <p className="mt-2 text-xs text-amber-300/90">
+                        <p className="mt-2 text-xs nex-op-warning">
                             Suggerimento: clicca il pulsante evidenziato per continuare.
                         </p>
                     )}
                 </div>
 
-                <footer className="flex justify-end gap-2 border-t border-white/10 px-4 py-3">
+                <footer className="flex justify-end gap-2 border-t nex-op-border px-4 py-3">
                     <button
                         onClick={onPrev}
                         disabled={index === 0}
-                        className="rounded-lg border border-white/10 px-3 py-1 text-sm text-neutral-200 hover:bg-white/5 disabled:opacity-40 cursor-pointer"
+                        className="rounded-lg border nex-op-border px-3 py-1 text-sm nex-op-secondary nex-op-hover nex-op-focus disabled:opacity-40 cursor-pointer"
                     >
                         Indietro
                     </button>
                     <button onClick={onNext} disabled={nextDisabled}
-                        className={`rounded-lg bg-white px-3 py-1 text-sm font-medium text-neutral-900 hover:bg-neutral-100 disabled:opacity-40 
+                        className={`rounded-lg nex-op-portfolio-action nex-op-portfolio-action-text nex-op-portfolio-action-hover nex-op-focus px-3 py-1 text-sm font-medium disabled:opacity-40
                             ${nextDisabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
                         {isLast ? "Fine" : "Avanti"}
                     </button>

@@ -34,12 +34,12 @@ function downloadFinalReport(report: MepaParticipationFinalAcceptanceReport) {
 
 function acceptanceSurface(status: MepaParticipationFinalAcceptanceReport["status"]) {
     if (status === "FAIL") {
-        return "border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/20 dark:text-red-300";
+        return "nex-op-status-danger";
     }
     if (status === "PASS_WITH_REVIEW") {
-        return "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-300";
+        return "nex-op-status-warning";
     }
-    return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/20 dark:text-emerald-300";
+    return "nex-op-status-success";
 }
 
 export function ParticipationPortfolioPanel({
@@ -69,14 +69,14 @@ export function ParticipationPortfolioPanel({
 }) {
     if (error && !portfolio) {
         return (
-            <section className="rounded-[28px] border border-amber-200 bg-amber-50 p-5 text-sm text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-300">
+            <section className="rounded-[28px] border nex-op-panel-warning-border nex-op-panel-warning-bg p-5 text-sm nex-op-warning">
                 {error}
             </section>
         );
     }
     if (!portfolio) {
         return (
-            <section className="h-40 animate-pulse rounded-[28px] bg-slate-100 dark:bg-neutral-900" />
+            <section className="h-40 animate-pulse rounded-[28px] nex-op-panel-subtle" />
         );
     }
 
@@ -93,21 +93,21 @@ export function ParticipationPortfolioPanel({
         ) ?? 0;
 
     return (
-        <section className="overflow-hidden rounded-[28px] border border-white/70 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+        <section className="overflow-hidden rounded-[28px] border nex-op-border nex-op-panel-surface p-5 shadow-sm">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
+                        <span className="inline-flex items-center gap-2 rounded-full nex-op-panel-info-bg px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] nex-op-info">
                             <FiShield /> Governance preliminare
                         </span>
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs nex-op-secondary">
                             Contratto {portfolio.contractVersion}
                         </span>
                     </div>
-                    <h2 className="mt-3 text-xl font-bold text-slate-950 dark:text-white">
+                    <h2 className="mt-3 text-xl font-bold nex-op-text">
                         Portfolio “Vale la pena?”
                     </h2>
-                    <p className="mt-1 max-w-3xl text-sm text-slate-500 dark:text-neutral-400">
+                    <p className="mt-1 max-w-3xl text-sm nex-op-secondary">
                         Proiezione governata delle valutazioni preliminari correnti, con allineamento snapshot, audit, copertura economica e acceptance finale M2.6.7.
                     </p>
                 </div>
@@ -160,12 +160,12 @@ export function ParticipationPortfolioPanel({
                 ].map(([label, value]) => (
                     <div
                         key={String(label)}
-                        className="rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-neutral-800 dark:bg-neutral-950"
+                        className="rounded-2xl border nex-op-border nex-op-panel-subtle p-3"
                     >
-                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                             {label}
                         </p>
-                        <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
+                        <p className="mt-1 text-xl font-bold nex-op-text">
                             {value}
                         </p>
                     </div>
@@ -176,10 +176,10 @@ export function ParticipationPortfolioPanel({
                 <div
                     className={`mt-4 flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 text-sm ${
                         qualification.status === "FAIL"
-                            ? "border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/20 dark:text-red-300"
+                            ? "nex-op-status-danger"
                             : qualification.status === "PASS_WITH_REVIEW"
-                              ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-300"
-                              : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/20 dark:text-emerald-300"
+                              ? "nex-op-status-warning"
+                              : "nex-op-status-success"
                     }`}
                 >
                     {qualification.status === "FAIL" ? (
@@ -210,7 +210,7 @@ export function ParticipationPortfolioPanel({
                                     M2.6.7 Final Acceptance · {finalAcceptance.status.replace(/_/g, " ")}
                                 </h3>
                             </div>
-                            <p className="mt-1 text-xs opacity-80">
+                            <p className="mt-1 text-xs">
                                 {finalAcceptance.sampleSize} gare · matrice {finalAcceptance.matrixSummary.totalControls} controlli · fingerprint {finalAcceptance.fingerprint.slice(0, 12)}…
                             </p>
                         </div>
@@ -233,8 +233,8 @@ export function ParticipationPortfolioPanel({
                             ["Falsi positivi", falsePositives],
                             ["Controlli critici", finalAcceptance.matrixSummary.criticalControls],
                         ].map(([label, value]) => (
-                            <div key={String(label)} className="rounded-2xl bg-white/55 px-3 py-2 dark:bg-black/20">
-                                <p className="text-[9px] font-bold uppercase tracking-[0.08em] opacity-70">
+                            <div key={String(label)} className="rounded-2xl nex-op-panel-surface px-3 py-2">
+                                <p className="text-[9px] font-bold uppercase tracking-[0.08em]">
                                     {label}
                                 </p>
                                 <p className="mt-1 text-lg font-bold">{value}</p>
@@ -249,9 +249,9 @@ export function ParticipationPortfolioPanel({
                 </div>
             ) : null}
 
-            <div className="mt-5 overflow-x-auto rounded-2xl border border-slate-100 dark:border-neutral-800">
+            <div className="mt-5 overflow-x-auto rounded-2xl border nex-op-border">
                 <table className="w-full min-w-[980px] border-collapse text-left text-sm">
-                    <thead className="bg-slate-50 text-[10px] uppercase tracking-[0.08em] text-slate-400 dark:bg-neutral-950">
+                    <thead className="nex-op-panel-subtle text-[10px] uppercase tracking-[0.08em] nex-op-secondary">
                         <tr>
                             <th className="px-4 py-3">Gara</th>
                             <th className="px-4 py-3">Decisione</th>
@@ -265,14 +265,14 @@ export function ParticipationPortfolioPanel({
                         {portfolio.items.slice(0, 20).map((item) => (
                             <tr
                                 key={item.tenderId}
-                                className="cursor-pointer border-t border-slate-100 transition hover:bg-slate-50/80 dark:border-neutral-800 dark:hover:bg-neutral-950/70"
+                                className="cursor-pointer border-t nex-op-border transition nex-op-hover"
                                 onClick={() => onOpenTender(item.tenderId)}
                             >
                                 <td className="px-4 py-3">
-                                    <p className="max-w-[320px] truncate font-semibold text-slate-900 dark:text-white">
+                                    <p className="max-w-[320px] truncate font-semibold nex-op-text">
                                         {item.title}
                                     </p>
-                                    <p className="mt-1 text-xs text-slate-500">
+                                    <p className="mt-1 text-xs nex-op-secondary">
                                         {item.cig ?? "CIG n.d."} · {item.authority ?? "Ente n.d."}
                                     </p>
                                 </td>
@@ -294,10 +294,10 @@ export function ParticipationPortfolioPanel({
                                     <span
                                         className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.06em] ${
                                             item.readiness === "QUALIFIED"
-                                                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                                                ? "nex-op-status-success"
                                                 : item.readiness === "STALE"
-                                                  ? "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300"
-                                                  : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                                                  ? "nex-op-status-danger"
+                                                  : "nex-op-status-warning"
                                         }`}
                                     >
                                         {item.readiness.replace(/_/g, " ")}

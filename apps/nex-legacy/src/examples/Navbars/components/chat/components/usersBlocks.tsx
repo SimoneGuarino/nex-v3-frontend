@@ -34,7 +34,7 @@ interface ItemProps {
 };
 const Item: React.FC<ItemProps> = ({ user, i, CreateChat }) => {
     return <FDBox key={i} onClick={() => CreateChat({ item: user })} asMotion={true} className="flex space-x-2 items-center px-3 py-2 
-    hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer">
+    nex-op-hover cursor-pointer">
         <UserAvatar key={i} src={user.immagini?.avatar} name={user.nome}
             cognome={user.cognome} size={12} cover={{ src: user.immagini?.cover, active: true }} bio={user.bio} />
         <p className="text-sm">

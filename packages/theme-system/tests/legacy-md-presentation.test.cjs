@@ -20,9 +20,7 @@ function load(file, dependencies = {}) {
     return exports;
 }
 const tokens = load(path.join(src, 'tokens.ts'));
-const mui = load(path.join(src, 'muiPalette.ts'), { './tokens': tokens });
-const palette = load(path.join(src, 'legacyConsumerPalette.ts'), { './tokens': tokens, './muiPalette': mui });
-const md = load(path.join(src, 'legacyMdPresentation.ts'), { './tokens': tokens, './legacyConsumerPalette': palette });
+const md = load(path.join(src, 'legacyMdPresentation.ts'), { './tokens': tokens });
 const roles = ['primary', 'secondary', 'info', 'success', 'warning', 'error', 'light', 'dark', 'white'];
 const modes = ['light', 'dark'];
 const accents = ['core', 'blue', 'violet', 'emerald'];
@@ -90,7 +88,7 @@ test('MD presentation keeps arbitrary CSS, radius and fixed historical grey comp
     assert.equal(md.resolveLegacyMdShadow('none'),'none');
     assert.notEqual(md.resolveLegacyMdShadow('xs'),md.resolveLegacyMdShadow('lg'));
     assert.equal(md.resolveLegacyMdShadow('none','unknown'),'none');
-    assert.equal(md.resolveLegacyMdColor('grey-900','foreground'),palette.getLegacyConsumerPalette({mode:'light',accent:'core'}).grey[900]);
+    assert.equal(md.resolveLegacyMdColor('grey-900','foreground'),tokens.getSemanticThemeTokens({mode:'dark',accent:'core'})['--nex-color-bg-app']);
 });
 test('all migrated roots and auxiliary consumers parse and no longer require custom theme fields', () => {
     const files = ['components/MDBox/MDBoxRoot.ts','components/MDButton/MDButtonRoot.ts','components/MDAvatar/MDAvatarRoot.ts','components/MDTypography/MDTypographyRoot.ts','examples/ReqFidoStatus/ReqFidoStatusRoot.ts','examples/Navbars/styles.ts','layouts/authentication/components/CoverLayout/index.js','layouts/administration/users/checkOperator/userLastAction.js'];

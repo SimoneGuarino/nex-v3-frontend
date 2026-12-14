@@ -6,8 +6,8 @@ import {CandidatePicker} from './TenderTeamPanel';
 import {useAuthz} from 'authz/useAuthz';
 import {assignInitialTenderTeam,getOrgGrantRevision,listMyOrgRequests,listOrgGrants,listOrgRequests,proposeOrgGrant,reviewOrgRequest,OrganizationHttpError,
   type OrgScopes,type OrgGrant,type OrgRequest} from '../../fetchData/tenderOrganizationApi';
-const input='w-full rounded-lg border border-slate-300 bg-white p-2 text-sm dark:border-neutral-700 dark:bg-neutral-950';
-const btn='rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-40 dark:border-neutral-700';
+const input='w-full rounded-lg border nex-op-field-border nex-op-panel-surface nex-op-text p-2 text-sm nex-op-collab-field-focus nex-op-focus nex-op-collab-placeholder';
+const btn='rounded-lg border nex-op-field-border px-3 py-2 text-sm font-semibold disabled:opacity-40 nex-op-focus';
 const oid=/^[0-9a-f]{24}$/;
 const deps=(s:string)=>[...new Set(s.split(',').map(x=>x.trim()).filter(Boolean))];
 const errorText=(error:unknown)=>error instanceof OrganizationHttpError?
@@ -62,12 +62,12 @@ export function TenderOrganizationPanel({open,onClose}:{open:boolean;onClose:()=
   void run(()=>assignInitialTenderTeam(tenderId,input),'Team iniziale assegnato e registrato nel journal M2.');
  };
  return <FDDialog open={open} onClose={onClose} title="Amministrazione Gare — Reparti e responsabilità" size="3xl" hideActions>
-  <div className="space-y-4 text-sm text-slate-800 dark:text-slate-200">
-   <p className="rounded-lg border p-3 text-xs">Le autorizzazioni organizzative richiedono due operatori distinti. Nessuna approvazione viene concessa dal browser; la prima assegnazione richiede reparto e utenti già autorizzati nel registro.</p>
+  <div className="space-y-4 text-sm nex-op-text">
+   <p className="rounded-lg border nex-op-border p-3 text-xs">Le autorizzazioni organizzative richiedono due operatori distinti. Nessuna approvazione viene concessa dal browser; la prima assegnazione richiede reparto e utenti già autorizzati nel registro.</p>
    <div className="flex gap-2"><button className={btn} onClick={()=>setTab('GRANTS')}>Autorizzazioni di reparto</button><button className={btn} onClick={()=>setTab('ASSIGN')}>Prima assegnazione gara</button><button className={btn} onClick={()=>void refresh()}>Aggiorna</button></div>
-   {message&&<p role="status" className="rounded-lg border p-2">{message}</p>}
+   {message&&<p role="status" className="rounded-lg border nex-op-border p-2">{message}</p>}
    {tab==='GRANTS'?<div className="space-y-4">
-    {canRequest?<section className="space-y-2 rounded-xl border p-3">
+    {canRequest?<section className="space-y-2 rounded-xl border nex-op-border p-3">
      <h3 className="font-bold">Richiedi concessione o revoca</h3>
      <div className="flex gap-2"><select className={input} value={action} onChange={e=>setAction(e.target.value as 'GRANT'|'REVOKE')}><option value="GRANT">Concessione</option><option value="REVOKE">Revoca</option></select>
       <input className={input} value={userId} onChange={e=>setUserId(e.target.value.trim())} placeholder="ID utente (24 caratteri)"/></div>
@@ -81,14 +81,14 @@ export function TenderOrganizationPanel({open,onClose}:{open:boolean;onClose:()=
      <p className="text-xs">Revisione grant rilevata: {targetRevision===undefined?'non verificata':targetRevision}. Verifica la revisione prima di inviare.</p>
      <button disabled={busy} className={btn} onClick={submitGrant}>Invia richiesta per seconda approvazione</button>
     </section>:<p>Non possiedi la capability per richiedere grant organizzativi.</p>}
-    {(canApprove||canRequest)&&<section className="space-y-2 rounded-xl border p-3"><h3 className="font-bold">{canApprove?'Richieste da esaminare':'Le mie richieste'}</h3>
-     {!loaded?<p>Registro non disponibile o caricamento in corso.</p>:requests.length===0?<p>Nessuna richiesta.</p>:requests.map(r=><div className="flex flex-wrap items-center justify-between gap-3 border-b py-2" key={r._id}>
+    {(canApprove||canRequest)&&<section className="space-y-2 rounded-xl border nex-op-border p-3"><h3 className="font-bold">{canApprove?'Richieste da esaminare':'Le mie richieste'}</h3>
+     {!loaded?<p>Registro non disponibile o caricamento in corso.</p>:requests.length===0?<p>Nessuna richiesta.</p>:requests.map(r=><div className="flex flex-wrap items-center justify-between gap-3 border-b nex-op-border py-2" key={r._id}>
        <div><b>{r.action}</b> · {r.targetUserId}<p className="text-xs">{r.status} · proposta da {r.requesterId} · {r.reason}</p></div>
        {r.status==='PENDING'&&canApprove&&<div className="flex gap-2"><button disabled={busy} className={btn} onClick={()=>void run(()=>reviewOrgRequest(r._id,'approve'),'Richiesta approvata.')}>Approva</button><button disabled={busy} className={btn} onClick={()=>void run(()=>reviewOrgRequest(r._id,'reject'),'Richiesta respinta.')}>Respinge</button></div>}
       </div>)}
-     {canApprove&&<><h3 className="font-bold">Grant registrati</h3>{grants.map(g=><div key={g._id} className="border-b py-1 text-xs">{g._id} · {g.status} · rev. {g.grantRevision} · amministrati: {g.managedDepartmentIds.join(', ')}</div>)}</>}
+     {canApprove&&<><h3 className="font-bold">Grant registrati</h3>{grants.map(g=><div key={g._id} className="border-b nex-op-border py-1 text-xs">{g._id} · {g.status} · rev. {g.grantRevision} · amministrati: {g.managedDepartmentIds.join(', ')}</div>)}</>}
     </section>}
-   </div>:<section className="space-y-2 rounded-xl border p-3"><h3 className="font-bold">Assegna una gara ancora non assegnata</h3>
+   </div>:<section className="space-y-2 rounded-xl border nex-op-border p-3"><h3 className="font-bold">Assegna una gara ancora non assegnata</h3>
     <p className="text-xs">Richiede capability manageAssignments, grant approvato sul reparto e membership attiva del responsabile. È ammessa solo la revisione iniziale 0.</p>
     <input className={input} value={tenderId} onChange={e=>setTenderId(e.target.value.trim())} placeholder="ID gara"/>
     <input className={input} value={dept} onChange={e=>setDept(e.target.value.trim())} placeholder="ID reparto"/>

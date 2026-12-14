@@ -62,11 +62,11 @@ export default function TaskCreateDialog({ open, options, projects, canAssign, o
             onConfirm={() => { void submit(); }} loading={busy} disableBackdropClose={busy} backdropPressGuard>
             <div className="min-w-0 space-y-4">
                 {error && (
-                    <div role="alert" className="sticky top-0 z-30 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 shadow-md dark:border-red-800 dark:bg-red-950 dark:text-red-100">
+                    <div role="alert" className="sticky top-0 z-30 flex items-start gap-3 rounded-xl border nex-op-status-danger p-3 text-sm shadow-md">
                         <FiAlertCircle aria-hidden="true" className="mt-0.5 shrink-0" />
                         <span className="min-w-0 flex-1 break-words">{error}</span>
                         <button type="button" aria-label="Chiudi errore" title="Chiudi errore" onClick={() => setError("")}
-                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:hover:bg-red-900">
+                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md nex-op-workplane-danger-hover nex-op-workplane-focus focus-visible:outline-none focus-visible:ring-2">
                             <FiX aria-hidden="true" />
                         </button>
                     </div>
@@ -90,18 +90,18 @@ export default function TaskCreateDialog({ open, options, projects, canAssign, o
                         options={canAssign ? options.visibility : options.visibility.filter(v => v.value === "INTERNAL")}
                         onChange={value => updateV2({ visibility: value === "PRIVATE" && canAssign ? "PRIVATE" : "INTERNAL" })} />
                     {canAssign ? <div className="sm:col-span-2">
-                        <FDBox variant="solid" color="light" radius="xl" border shadow="sm" className="min-w-0 border-slate-200 bg-white dark:border-neutral-700 dark:bg-neutral-900">
-                            <header className="flex items-center gap-3 border-b border-slate-100 px-4 py-3 dark:border-neutral-700 sm:px-5">
-                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300"><RiUserSearchLine aria-hidden="true" size={21} /></span>
-                                <div className="min-w-0"><h3 className="text-sm font-bold text-slate-900 dark:text-white">Seleziona Responsabile</h3>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">Dati separati dal titolo per filtri e statistiche future</p></div>
+                        <FDBox variant="solid" color="light" radius="xl" border shadow="sm" className="min-w-0 nex-op-workplane-card">
+                            <header className="flex items-center gap-3 border-b nex-op-border px-4 py-3 sm:px-5">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl nex-op-status-info"><RiUserSearchLine aria-hidden="true" size={21} /></span>
+                                <div className="min-w-0"><h3 className="text-sm font-bold nex-op-text">Seleziona Responsabile</h3>
+                                    <p className="text-xs nex-op-muted">Dati separati dal titolo per filtri e statistiche future</p></div>
                             </header>
                             <UserPicker label="Responsabile" value={operational.draft.ownerId} disabled={busy || !open} extraClass="sm:p-5"
                                 onChange={ownerId => updateV2({ ownerId })} />
                         </FDBox>
-                        <p className="mt-1 text-xs text-slate-500">Obbligatorio per una pratica privata.</p>
+                        <p className="mt-1 text-xs nex-op-muted">Obbligatorio per una pratica privata.</p>
                     </div>
-                        : <p className="sm:col-span-2 text-xs text-slate-500">La creazione non attribuisce il permesso di assegnare un responsabile.</p>}
+                        : <p className="sm:col-span-2 text-xs nex-op-muted">La creazione non attribuisce il permesso di assegnare un responsabile.</p>}
                 </div>
                 <WorkplaneOperationalFields draft={operational.draft} onChange={updateV2} disabled={busy || !open} />
                 <FDTextArea label="Note operative / descrizione" value={operational.draft.description} rows={4} maxLength={20000} fullWidth disabled={busy}

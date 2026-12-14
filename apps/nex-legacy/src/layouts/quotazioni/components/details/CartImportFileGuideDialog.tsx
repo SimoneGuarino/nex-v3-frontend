@@ -37,28 +37,28 @@ export function CartImportFileGuideDialog({ open, onClose, onChooseFile }: {
             cancelText="Annulla"
         >
             <div className="space-y-4 text-sm">
-                <p className="text-neutral-700 dark:text-neutral-200">
+                <p className="nex-op-text">
                     Per aggiungere più prodotti alla quotazione, carica un file con <strong>un prodotto per riga</strong>.
                     Prima del salvataggio potrai verificare codici, quantità ed eventuali righe scartate.
                 </p>
-                <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden">
-                    <div className="p-3 bg-neutral-50 dark:bg-neutral-800/50 font-semibold">Colonne del file</div>
+                <div className="rounded-xl border nex-op-border overflow-hidden">
+                    <div className="p-3 nex-op-panel-subtle font-semibold">Colonne del file</div>
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
-                            <thead className="bg-neutral-50 dark:bg-neutral-800/30">
+                            <thead className="nex-op-panel-subtle">
                                 <tr><th className="px-3 py-2">Colonna</th><th className="px-3 py-2">Obbligatoria</th><th className="px-3 py-2">Come compilarla</th></tr>
                             </thead>
-                            <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+                            <tbody className="divide-y nex-op-workplane-divider">
                                 <tr><td className="px-3 py-2 font-mono font-medium">codiceProduttore</td><td className="px-3 py-2">Sì</td><td className="px-3 py-2">Codice articolo, codice del produttore oppure EAN presente nel catalogo NEX</td></tr>
                                 <tr><td className="px-3 py-2 font-mono font-medium">quantita</td><td className="px-3 py-2">No</td><td className="px-3 py-2">Numero intero positivo, per esempio 3. Se vuota, viene utilizzato 1</td></tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
-                <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 p-3 space-y-2">
+                <div className="rounded-xl border nex-op-border p-3 space-y-2">
                     <div className="font-semibold">Esempio di contenuto CSV</div>
-                    <pre className="overflow-x-auto rounded-lg bg-neutral-100 dark:bg-neutral-800 px-3 py-3 text-xs leading-6 text-neutral-800 dark:text-neutral-100">{"codiceProduttore;quantita\nARTICOLO-001;3\nARTICOLO-002;5"}</pre>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    <pre className="overflow-x-auto rounded-lg nex-op-panel-subtle px-3 py-3 text-xs leading-6 nex-op-text">{"codiceProduttore;quantita\nARTICOLO-001;3\nARTICOLO-002;5"}</pre>
+                    <p className="text-xs nex-op-secondary">
                         I codici mostrati sono solo illustrativi: sostituiscili con codici reali del catalogo.
                     </p>
                     <FDButton variant="outline" color="neutral" onClick={downloadQuotationCartImportTemplate}>
@@ -66,19 +66,19 @@ export function CartImportFileGuideDialog({ open, onClose, onChooseFile }: {
                     </FDButton>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 p-3">
+                    <div className="rounded-xl border nex-op-border p-3">
                         <div className="font-semibold mb-1">Formati e limiti</div>
                         <p>CSV (UTF-8, separatore <code>;</code> oppure <code>,</code>), Excel <code>.xlsx</code> o <code>.xls</code>. Massimo <strong>2 MB</strong> e <strong>10.000 righe</strong>. Per Excel viene letto soltanto il primo foglio.</p>
                     </div>
-                    <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 p-3">
+                    <div className="rounded-xl border nex-op-border p-3">
                         <div className="font-semibold mb-1">Attenzione ai codici</div>
                         <p>In Excel imposta la colonna dei codici come <strong>Testo</strong>, soprattutto per EAN e codici con zeri iniziali. Non usare formule o quantità decimali.</p>
                     </div>
                 </div>
-                <div className="rounded-xl border border-amber-300/70 bg-amber-50 dark:bg-amber-950/20 px-3 py-3 text-amber-900 dark:text-amber-100">
+                <div className="rounded-xl border nex-op-panel-warning-border nex-op-panel-warning-bg px-3 py-3 nex-op-warning">
                     <strong>Come vengono aggiunti i prodotti:</strong> se un articolo è già nel carrello, la quantità del file si <strong>somma</strong> a quella esistente. Eventuali codici ripetuti nel file vengono accorpati. Lo stesso identico file già importato nella quotazione non applica nuovamente le quantità, anche se successivamente il carrello viene modificato.
                 </div>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                <p className="text-xs nex-op-secondary">
                     Il servizio riconosce anche le intestazioni codice, codice_produttore, qty e qta. Per evitare errori usa il modello scaricabile e non rinominare le colonne.
                 </p>
             </div>

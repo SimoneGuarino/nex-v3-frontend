@@ -29,8 +29,9 @@ const contracts={
   "apps/nex-legacy/src/layouts/shipmentCosts/components/sections/ManualMonetaryCompletionForm.tsx": "7dfff435d01e3ebe6432387647e66048e81c0e3dfd3fe2e671c92161da8d696b"
 };
 
+const {undoInline}=require('./inline-presentation-contract.cjs');
 function fingerprint(file,body) {
- body=body.replace(/\r\n/g,'\n');
+ body=undoInline(file,body);
  const source=ts.createSourceFile(file,body,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
  assert.equal(source.parseDiagnostics.length,0,file);
  const edits=[];
@@ -64,7 +65,7 @@ test('candidate selection, monetary preview and submit contract remain intact',(
  assert.match(details,/tone === "amber" && "nex-op-product-warning-border nex-op-product-warning-bg"/);
  assert.match(form,/TTRAS − REAL/);assert.match(form,/onClick=\{handleSubmit\}/);assert.match(form,/loading=\{submitting\} disabled=\{submitting\}/);
  assert.notEqual(fingerprint(a,source.replace('setSelectedRowKey(rowKey)','setSelectedRowKey(null)')),contracts[a]);
- assert.notEqual(fingerprint(c,form.replace('onClick={handleSubmit}','onClick={handleCancel}')),contracts[c]);
+ assert.throws(()=>fingerprint(c,form.replace('onClick={handleSubmit}','onClick={handleCancel}')),/inline (?:delta|preimage) drift/);
 });
 let globalStylesPath;try{globalStylesPath=require.resolve('@mui/material/GlobalStyles');}catch(e){if(e.code!=='MODULE_NOT_FOUND')throw e;}
 test('real MUI emits shipment reconciliation header, footer and FD border',{skip:!globalStylesPath&&'MUI not installed in this runtime'},()=>{const React=require('react'),{renderToString}=require('react-dom/server'),GlobalStyles=require(globalStylesPath).default;const markup=renderToString(React.createElement(GlobalStyles,{styles:operationalSharedStyles}));for(const key of ['.nex-op-ship-reconcile-gradient','.nex-op-ship-reconcile-footer','.nex-fd-box.nex-op-ship-reconcile-border','.nex-op-ship-focus'])assert.ok(markup.includes(key),key);});

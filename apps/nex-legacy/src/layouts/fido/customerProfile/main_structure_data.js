@@ -49,8 +49,8 @@ export function elements_structure_data(data, FidoActived) {
             sx: { borderRadius: '15%', width: "3em", height: "3em", fontSize: "2em", marginBottom: 25 }
         },
         { key: 'RagioneSociale', block: 'profile', part: 0, sx: { textAlign: 'center' } },
-        { key: 'Email', block: 'profile', part: 0, sx: { color: '#ccc', fontSize: '0.75em' } },
-        { key: 'PecEmail', block: 'profile', part: 0, sx: { color: '#ccc', fontSize: '0.75em' } },
+        { key: 'Email', block: 'profile', part: 0, sx: { color: 'var(--nex-color-text-muted)', fontSize: '0.75em' } },
+        { key: 'PecEmail', block: 'profile', part: 0, sx: { color: 'var(--nex-color-text-muted)', fontSize: '0.75em' } },
 
 
         //Rating Block
@@ -61,14 +61,14 @@ export function elements_structure_data(data, FidoActived) {
         {
             key: 'Rating', label: 'Valutazione Generale', desc: 'Valutazione Cliente', type: 'GraphRating', block: 'rating', part: 0,
             sx: { width: '100%', height: '100%' },
-            labelsx: { alignSelf: 'flex-end', color: '#aeaeae', fontWeight: 300, fontSize: '0.76em', marginRight: 'auto', backgroundColor: '#cccccc3b', padding: 0.7, borderRadius: 2 },
+            labelsx: { alignSelf: 'flex-end', color: 'var(--nex-color-text-secondary)', fontWeight: 300, fontSize: '0.76em', marginRight: 'auto', backgroundColor: 'var(--nex-color-surface-subtle)', padding: 0.7, borderRadius: 2 },
         },
         { key: 'DescRating', label: data?.Generale?.DescrizioneRating, direction: 'row', gap: 1, type: 'label-key', block: 'rating', part: 0, keysx: { mt: 2, fontSize: '0.75em' } },
 
         {
             from: "Anagrafica", key: 'Costituzione', direction: 'row', type: 'label-key', block: 'rating', part: 1,
             sx: { width: '100%' },
-            keysx: { fontWeight: 600, backgroundColor: '#f2f2f2', padding: '0 15px 0 15px', borderRadius: 3, fontSize: '0.85rem', color: '#7f7f7f' },
+            keysx: { fontWeight: 600, backgroundColor: 'var(--nex-color-surface-subtle)', padding: '0 15px 0 15px', borderRadius: 3, fontSize: '0.85rem', color: 'var(--nex-color-text-secondary)' },
             labelsx: { fontWeight: 400, marginRight: 'auto', fontSize: '0.67em', alignSelf: 'center' },
         },
         {
@@ -91,7 +91,7 @@ export function elements_structure_data(data, FidoActived) {
             onHover__ToT: ['Fido'],
             desc: 'Il valore presente specifica il fido residuo, valore messo a paragone con il fido totale in modo tale da avere chiarezza generale della situazione del cliente',
             sx: { height: '100%', padding: '5px 15px 0px 15px', width: '100%', alignItems: 'flex-start', padding: 3, borderRadius: '0 10px 10px' },
-            labelsx: { alignSelf: 'flex-end', color: '#aeaeae', fontWeight: 300, fontSize: '0.76em', marginRight: 'auto', backgroundColor: '#cccccc3b', padding: 0.7, borderRadius: 2 },
+            labelsx: { alignSelf: 'flex-end', color: 'var(--nex-color-text-secondary)', fontWeight: 300, fontSize: '0.76em', marginRight: 'auto', backgroundColor: 'var(--nex-color-surface-subtle)', padding: 0.7, borderRadius: 2 },
             keysx: { fontSize: '3.5rem', fontWeight: '600', alignSelf: 'center' },
             descsx: { fontSize: '0.74rem', mt: 'auto' }
         },
@@ -100,7 +100,7 @@ export function elements_structure_data(data, FidoActived) {
         {
             key: 'LimiteCredito', label: 'Limite Credito Generale', type: 'label-key', desc: 'Valore valutando e assegnato internamento che indica il limite Credito consentio al cliente', typeof: 'euro', block: 'credito', part: 0,
             sx: { padding: '5px 15px 0px 15px', borderRadius: 3, width: '100%', height: '100%', alignItems: 'flex-start', padding: 2 },
-            labelsx: { alignSelf: 'flex-end', fontSize: '0.76em', marginRight: 'auto', backgroundColor: '#cccccc3b', padding: 0.7, borderRadius: 2 },
+            labelsx: { alignSelf: 'flex-end', fontSize: '0.76em', marginRight: 'auto', backgroundColor: 'var(--nex-color-surface-subtle)', padding: 0.7, borderRadius: 2 },
             keysx: { fontSize: '2rem', fontWeight: '600' },
             descsx: { fontSize: '0.74rem' }
         },
@@ -137,43 +137,43 @@ export function elements_structure_data(data, FidoActived) {
                 {
                     key: '2021', label: 'Fatturato 2021', desc: `Fatturato del 2021 del cliente ${FidoActived != 0 ? 'Focelda' : 'IOT'}.`,
                     sx: { gap: 1, padding: '5px 15px 0px 15px', borderRadius: 3, width: '100%', alignItems: 'flex-start', padding: 2 },
-                    labelsx: { alignSelf: 'flex-end', color: '#aeaeae', fontWeight: 300, fontSize: '0.76em', marginRight: 'auto', backgroundColor: '#cccccc3b', padding: 0.7, borderRadius: 2 },
+                    labelsx: { alignSelf: 'flex-end', color: 'var(--nex-color-text-secondary)', fontWeight: 300, fontSize: '0.76em', marginRight: 'auto', backgroundColor: 'var(--nex-color-surface-subtle)', padding: 0.7, borderRadius: 2 },
                     keysx: { fontSize: '2rem', fontWeight: '600', padding: '0 15px' },
-                    descsx: { fontSize: '0.74rem', color: '#9e9e9e' }
+                    descsx: { fontSize: '0.74rem', color: 'var(--nex-color-text-muted)' }
                 },
                 {
                     key: '2022', label: 'Fatturato 2022', desc: `Fatturato del 2022 del cliente ${FidoActived != 0 ? 'Focelda' : 'IOT'}.`,
                     sx: { gap: 1, padding: '5px 15px 0px 15px', borderRadius: 3, width: '100%', alignItems: 'flex-start', padding: 2 },
-                    labelsx: { alignSelf: 'flex-end', color: '#aeaeae', fontWeight: 300, fontSize: '0.76em', marginRight: 'auto', backgroundColor: '#cccccc3b', padding: 0.7, borderRadius: 2 },
+                    labelsx: { alignSelf: 'flex-end', color: 'var(--nex-color-text-secondary)', fontWeight: 300, fontSize: '0.76em', marginRight: 'auto', backgroundColor: 'var(--nex-color-surface-subtle)', padding: 0.7, borderRadius: 2 },
                     keysx: { fontSize: '2rem', fontWeight: '600', padding: '0 15px' },
-                    descsx: { fontSize: '0.74rem', color: '#9e9e9e' }
+                    descsx: { fontSize: '0.74rem', color: 'var(--nex-color-text-muted)' }
                 },
                 {
                     key: '2023', label: 'Fatturato 2023', desc: `Fatturato del 2023 del cliente ${FidoActived != 0 ? 'Focelda' : 'IOT'}.`,
                     sx: { gap: 1, padding: '5px 15px 0px 15px', borderRadius: 3, width: '100%', alignItems: 'flex-start', padding: 2 },
-                    labelsx: { alignSelf: 'flex-end', color: '#aeaeae', fontWeight: 300, fontSize: '0.76em', marginRight: 'auto', backgroundColor: '#cccccc3b', padding: 0.7, borderRadius: 2 },
+                    labelsx: { alignSelf: 'flex-end', color: 'var(--nex-color-text-secondary)', fontWeight: 300, fontSize: '0.76em', marginRight: 'auto', backgroundColor: 'var(--nex-color-surface-subtle)', padding: 0.7, borderRadius: 2 },
                     keysx: { fontSize: '2rem', fontWeight: '600', padding: '0 15px' },
-                    descsx: { fontSize: '0.74rem', color: '#9e9e9e' }
+                    descsx: { fontSize: '0.74rem', color: 'var(--nex-color-text-muted)' }
                 }, {
                     key: '2024', label: 'Fatturato 2024', desc: `Fatturato del 2024 del cliente ${FidoActived != 0 ? 'Focelda' : 'IOT'}, in rapporto con il fatturato del periodo precedente al ${(new Date).toLocaleDateString('it-IT')}.`,
                     sx: { gap: 1, padding: '5px 15px 0px 15px', borderRadius: 3, width: '100%', alignItems: 'flex-start', padding: 2 },
-                    labelsx: { alignSelf: 'flex-end', color: '#aeaeae', fontWeight: 300, fontSize: '0.76em', marginRight: 'auto', backgroundColor: '#cccccc3b', padding: 0.7, borderRadius: 2 },
+                    labelsx: { alignSelf: 'flex-end', color: 'var(--nex-color-text-secondary)', fontWeight: 300, fontSize: '0.76em', marginRight: 'auto', backgroundColor: 'var(--nex-color-surface-subtle)', padding: 0.7, borderRadius: 2 },
                     keysx: { fontSize: '2rem', fontWeight: '600', padding: '0 15px' },
-                    descsx: { fontSize: '0.74rem', color: '#9e9e9e' }
+                    descsx: { fontSize: '0.74rem', color: 'var(--nex-color-text-muted)' }
                 },
                 {
                     key: '2025', label: 'Fatturato 2025', desc: `Fatturato del 2025 del cliente ${FidoActived != 0 ? 'Focelda' : 'IOT'}, in rapporto con il fatturato del periodo precedente al ${(new Date).toLocaleDateString('it-IT')}.`,
                     sx: { gap: 1, padding: '5px 15px 0px 15px', borderRadius: 3, width: '100%', alignItems: 'flex-start', padding: 2 },
-                    labelsx: { alignSelf: 'flex-end', color: '#aeaeae', fontWeight: 300, fontSize: '0.76em', marginRight: 'auto', backgroundColor: '#cccccc3b', padding: 0.7, borderRadius: 2 },
+                    labelsx: { alignSelf: 'flex-end', color: 'var(--nex-color-text-secondary)', fontWeight: 300, fontSize: '0.76em', marginRight: 'auto', backgroundColor: 'var(--nex-color-surface-subtle)', padding: 0.7, borderRadius: 2 },
                     keysx: { fontSize: '2rem', fontWeight: '600', padding: '0 15px' },
-                    descsx: { fontSize: '0.74rem', color: '#9e9e9e' }
+                    descsx: { fontSize: '0.74rem', color: 'var(--nex-color-text-muted)' }
                 },
                 {
                     key: '2026', label: 'Fatturato 2026', desc: `Fatturato del 2026 del cliente ${FidoActived != 0 ? 'Focelda' : 'IOT'}, in rapporto con il fatturato del periodo precedente al ${(new Date).toLocaleDateString('it-IT')}.`,
                     sx: { gap: 1, padding: '5px 15px 0px 15px', borderRadius: 3, width: '100%', alignItems: 'flex-start', padding: 2 },
-                    labelsx: { alignSelf: 'flex-end', color: '#aeaeae', fontWeight: 300, fontSize: '0.76em', marginRight: 'auto', backgroundColor: '#cccccc3b', padding: 0.7, borderRadius: 2 },
+                    labelsx: { alignSelf: 'flex-end', color: 'var(--nex-color-text-secondary)', fontWeight: 300, fontSize: '0.76em', marginRight: 'auto', backgroundColor: 'var(--nex-color-surface-subtle)', padding: 0.7, borderRadius: 2 },
                     keysx: { fontSize: '2rem', fontWeight: '600', padding: '0 15px' },
-                    descsx: { fontSize: '0.74rem', color: '#9e9e9e' }
+                    descsx: { fontSize: '0.74rem', color: 'var(--nex-color-text-muted)' }
                 },
             ],*/
         },

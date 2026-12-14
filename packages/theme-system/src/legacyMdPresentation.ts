@@ -1,11 +1,18 @@
 import { getSemanticThemeTokens, type SemanticThemeTokens } from "./tokens";
-import { getLegacyConsumerPalette } from "./legacyConsumerPalette";
 
 // Transitional MD component roles; no independent palette or React/MUI context.
 const css = (key: keyof SemanticThemeTokens) => `var(${key})`;
 const fixedLight = getSemanticThemeTokens({ mode: "light", accent: "core" });
 const fixedDark = getSemanticThemeTokens({ mode: "dark", accent: "core" });
-const greys = getLegacyConsumerPalette({ mode: "light", accent: "core" }).grey;
+// Historical explicit MD grey names retain their fixed light-to-dark polarity.
+// This is an input compatibility mapping, not a second application palette.
+const greys = {
+    100: fixedLight["--nex-color-bg-app"], 200: fixedLight["--nex-color-surface-subtle"],
+    300: fixedLight["--nex-color-pressed"], 400: fixedLight["--nex-color-border"],
+    500: fixedDark["--nex-color-text-muted"], 600: fixedLight["--nex-color-text-muted"],
+    700: fixedLight["--nex-color-text-secondary"], 800: fixedDark["--nex-color-surface-elevated"],
+    900: fixedDark["--nex-color-bg-app"],
+} as const;
 const text = css("--nex-color-text-primary");
 const surface = css("--nex-color-surface");
 const subtle = css("--nex-color-surface-subtle");

@@ -34,11 +34,11 @@ export function EvidenceCollectionHint({
 
     return (
         <>
-            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-blue-100 bg-blue-50/50 px-3 py-2 dark:border-blue-900/40 dark:bg-blue-950/20">
-                <FiBookOpen className="shrink-0 text-blue-500" />
+            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border nex-op-panel-info-border nex-op-panel-info-bg px-3 py-2">
+                <FiBookOpen className="shrink-0 nex-op-info" />
                 <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-semibold text-slate-700 dark:text-neutral-200">{title}</p>
-                    <p className="text-[10px] text-slate-500 dark:text-neutral-400">
+                    <p className="text-[11px] font-semibold nex-op-text">{title}</p>
+                    <p className="text-[10px] nex-op-secondary">
                         {vm.evidenceCount} {vm.evidenceCount === 1 ? "evidenza" : "evidenze"} · {vm.documentCount}{" "}
                         {vm.documentCount === 1 ? "documento" : "documenti"}
                     </p>
@@ -84,7 +84,7 @@ function EvidenceCollectionDrawer({
             {open ? (
                 <>
                     <motion.div
-                        className="fixed inset-0 z-[1490] bg-slate-950/25 backdrop-blur-[2px]"
+                        className="fixed inset-0 z-[1490] nex-op-portfolio-backdrop backdrop-blur-[2px]"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
@@ -101,10 +101,10 @@ function EvidenceCollectionDrawer({
                             <SidePanelShell
                                 title="Fonti utilizzate per la sintesi"
                                 onClose={onClose}
-                                bodyClassName="bg-neutral-100/70 dark:bg-neutral-950/75"
+                                bodyClassName="nex-op-panel-subtle"
                             >
                                 <div className="space-y-4">
-                                    <SectionContainer className="overflow-hidden bg-white/90 dark:bg-neutral-900/70">
+                                    <SectionContainer className="overflow-hidden nex-op-panel-surface">
                                         <SectionHeader
                                             title="Provenienza della sintesi"
                                             description={
@@ -112,14 +112,14 @@ function EvidenceCollectionDrawer({
                                                     ? "La sintesi combina più evidenze della gara: nessun singolo estratto rappresenta da solo l’intero testo."
                                                     : "La sintesi dispone di una sola evidenza nel run corrente: l’estratto è un supporto documentale, non una citazione dell’intero testo."
                                             }
-                                            icon={<FiLayers className="text-sky-500" />}
+                                            icon={<FiLayers className="nex-op-info" />}
                                             rightContent={
                                                 <SectionPill tone="neutral">
                                                     {vm.evidenceCount} evidenze · {vm.documentCount} documenti
                                                 </SectionPill>
                                             }
                                         />
-                                        <div className="p-4 text-[12px] leading-5 text-neutral-600 dark:text-neutral-300">
+                                        <div className="p-4 text-[12px] leading-5 nex-op-secondary">
                                             Apri una singola evidenza per verificare il passaggio documentale che ha contribuito alla sintesi.
                                         </div>
                                     </SectionContainer>
@@ -127,12 +127,12 @@ function EvidenceCollectionDrawer({
                                     {vm.groups.map((group) => (
                                         <SectionContainer
                                             key={group.key}
-                                            className="overflow-hidden bg-white/90 dark:bg-neutral-900/70"
+                                            className="overflow-hidden nex-op-panel-surface"
                                         >
                                             <SectionHeader
                                                 title={group.documentTitle}
                                                 description={group.documentType || "Documento della gara"}
-                                                icon={<FiFileText className="text-sky-500" />}
+                                                icon={<FiFileText className="nex-op-info" />}
                                                 rightContent={
                                                     <SectionPill tone="neutral">
                                                         {group.items.length} {group.items.length === 1 ? "evidenza" : "evidenze"}
@@ -143,14 +143,14 @@ function EvidenceCollectionDrawer({
                                                 {group.items.map((item, index) => (
                                                     <div
                                                         key={item.key}
-                                                        className="rounded-xl border border-neutral-200/70 bg-neutral-50/70 p-3 dark:border-neutral-800/70 dark:bg-neutral-950/50"
+                                                        className="rounded-xl border nex-op-border nex-op-panel-subtle p-3"
                                                     >
-                                                        <div className="flex flex-wrap items-center gap-2 text-[10px] font-medium text-neutral-500 dark:text-neutral-400">
+                                                        <div className="flex flex-wrap items-center gap-2 text-[10px] font-medium nex-op-secondary">
                                                             <span>Evidenza {index + 1}</span>
                                                             {item.page ? <span>· Pagina {item.page}</span> : null}
                                                             {item.sectionTitle ? <span>· {item.sectionTitle}</span> : null}
                                                         </div>
-                                                        <p className="mt-2 text-[12px] leading-5 text-neutral-700 dark:text-neutral-200">
+                                                        <p className="mt-2 text-[12px] leading-5 nex-op-text">
                                                             {item.preview || "Estratto disponibile nel viewer documentale."}
                                                         </p>
                                                         <div className="mt-3 flex justify-end">
@@ -165,7 +165,7 @@ function EvidenceCollectionDrawer({
                                                                     Apri estratto
                                                                 </FDButton>
                                                             ) : (
-                                                                <span className="text-[10px] text-neutral-400">
+                                                                <span className="text-[10px] nex-op-secondary">
                                                                     Estratto puntuale non disponibile
                                                                 </span>
                                                             )}

@@ -18,7 +18,7 @@ export const StatCard: React.FC<StatCardProps> = ({
   const borderColor = theme.palette[borderColorKey].main;
 
   return (
-    <Card className="border-l-4 mx-auto w-full dark:!bg-neutral-800" sx={{ borderColor }}>
+    <Card className="border-l-4 mx-auto w-full nex-op-commercial-card" sx={{ borderColor }}>
       <CardContent className="flex flex-col items-center space-y-2">
         <MDTypography variant="subtitle2" className="uppercase">
           {title}
@@ -26,16 +26,16 @@ export const StatCard: React.FC<StatCardProps> = ({
         <MDTypography
           variant="h4"
           className={positive === undefined
-            ? 'text-gray-800'
+            ? 'nex-op-text'
             : positive
-              ? 'text-green-600'
-              : 'text-red-600'
+              ? 'nex-op-panel-success-text'
+              : 'nex-op-danger'
           }
         >
           {value}
         </MDTypography>
         {subtitle && (
-          <Typography variant="caption" className="text-gray-500">
+          <Typography variant="caption" className="nex-op-commercial-mui-muted">
             {subtitle}
           </Typography>
         )}

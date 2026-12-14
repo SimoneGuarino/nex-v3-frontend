@@ -122,12 +122,12 @@ interface UserInfoProps {
 export const UserInfo: React.FC<UserInfoProps> = ({ menuRef, status, open }) => {
     const [userContext] = React.useContext<UserContextProps | any>(UserContext);
 
-    return (<div className='flex mr-2 items-center hover:bg-gray-100 px-2
-        dark:hover:bg-neutral-700 transition-colors duration-200 cursor-pointer rounded-md'
+    return (<div className='flex mr-2 items-center nex-op-hover px-2
+         transition-colors duration-200 cursor-pointer rounded-md'
         ref={menuRef} onClick={open} translate="no" data-tour="global-tour-entry"
     >
         <UserAvatar src={userContext.details?.immagini?.avatar} name={userContext.details?.nome} cognome={userContext.details?.cognome} />
-        <StarIcon className='text-indigo-500 animate-bounce' />
+        <StarIcon className='nex-op-accent animate-bounce' />
     </div>
     );
 };

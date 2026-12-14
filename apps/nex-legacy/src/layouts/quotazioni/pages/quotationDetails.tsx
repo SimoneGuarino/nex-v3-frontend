@@ -110,11 +110,11 @@ const IoEyeOutlineIcon = IoEyeOutline as React.FC<{ size?: number; className?: s
 // ——————————————————————————————————————————————————————————
 const RenderError = ({ error }: { error: string }) => (
     <div
-        className="rounded-2xl border border-red-200 bg-red-50 
-                dark:border-red-500/40 dark:bg-red-900/10 px-4 py-3 text-sm mt-2"
+        className="rounded-2xl border nex-op-status-danger
+                px-4 py-3 text-sm mt-2"
     >
-        <TbAlertTriangleIcon size={20} className="inline-block mr-2 text-red-500" />
-        <span className="text-red-700 dark:text-red-400">{error}</span>
+        <TbAlertTriangleIcon size={20} className="inline-block mr-2 nex-op-danger" />
+        <span className="nex-op-danger">{error}</span>
     </div>
 );
 
@@ -290,11 +290,11 @@ const BuyerDelegationNotice: React.FC<{ row: any; userState: any }> = ({ row, us
         );
 
         return createPortal(
-            <div className="flex items-start gap-2 rounded-xl border border-sky-200/80 bg-sky-50/55 px-3 py-2 text-sky-900 dark:border-sky-800/70 dark:bg-sky-950/20 dark:text-sky-100">
-                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500" />
+            <div className="flex items-start gap-2 rounded-xl border nex-op-status-info px-3 py-2">
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full nex-op-info-dot" />
                 <div className="min-w-0">
                     <p className="text-[10px] font-semibold">Operi in sostituzione di {principalLabel}</p>
-                    <p className="mt-0.5 text-[10px] leading-4 text-sky-800/75 dark:text-sky-200/75">
+                    <p className="mt-0.5 text-[10px] leading-4 nex-op-info">
                         La riga resta assegnata al Buyer titolare; le azioni vengono tracciate a tuo nome.
                     </p>
                 </div>
@@ -323,11 +323,11 @@ const BuyerDelegationNotice: React.FC<{ row: any; userState: any }> = ({ row, us
         : null;
 
     return createPortal(
-        <div className="flex items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/50 px-3 py-2 text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/20 dark:text-amber-100">
-            <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+        <div className="flex items-start gap-2 rounded-xl border nex-op-status-warning px-3 py-2">
+            <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full nex-op-status-bar-warning" />
             <div className="min-w-0">
                 <p className="text-[10px] font-semibold">Proposta lavorata in sostituzione</p>
-                <p className="mt-0.5 text-[10px] leading-4 text-amber-800/75 dark:text-amber-200/75">
+                <p className="mt-0.5 text-[10px] leading-4 nex-op-warning">
                     {delegateLabel} per {principalLabel}
                     {when ? ` · ${when}` : ""}.
                 </p>
@@ -1060,7 +1060,7 @@ export function QuotationDetails() {
                         rounded="md"
                         size="small"
                         asMotion={false}
-                        className="border border-neutral-200 dark:border-neutral-700"
+                        className="border nex-op-quote-search-border"
                         dataTooltipId="general-quotations-tooltip"
                         dataTooltipContent={
                             isBozza
@@ -1396,7 +1396,7 @@ export function QuotationDetails() {
                 {visibilityMode === "SUPERVISION" && (
                     <div
                         role="status"
-                        className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100"
+                        className="mt-2 rounded-lg border nex-op-status-warning px-4 py-2 text-sm"
                     >
                         <span className="font-semibold">Supervisione Commerciali.</span> Questo dettaglio è
                         stato aperto nel perimetro manageriale esplicito.
@@ -1641,7 +1641,7 @@ export function QuotationDetails() {
                                             alt="Carrello vuoto"
                                             className="max-h-86 object-contain grayscale opacity-50 avoid-drag"
                                         />
-                                        <p className="text-sm text-neutral-500">
+                                        <p className="text-sm nex-op-secondary">
                                             Nessun {scope === "prodotti" ? "prodotto" : "elemento in quotazione"} da
                                             mostrare.
                                         </p>
@@ -1687,7 +1687,7 @@ export function QuotationDetails() {
                 onConfirm={handleDeleteTextRequest}
                 loading={deletingTextRequest}
             >
-                <p className="text-sm text-neutral-700 dark:text-neutral-200">
+                <p className="text-sm nex-op-text">
                     Confermi l&apos;eliminazione della richiesta descrittiva selezionata? L&apos;operazione
                     rimuovera anche le controproposte collegate.
                 </p>

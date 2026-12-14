@@ -43,6 +43,16 @@ const contracts={
 };
 function fingerprint(file,body) {
  body=body.replace(/\r\n/g,'\n');
+ // P02.3e.3c.2b: project only the enumerated presentation edits back to the historical contract.
+ // Exact new literals and full sources are independently guarded in workspace-quotation-residual-details.test.cjs.
+ if(file.endsWith('/ClosureWizard.tsx')) {
+  body=body.replace('className="mb-4 border nex-op-panel-info-border nex-op-panel-info-bg"','className="mb-4 border border-blue-200/70 dark:border-blue-500/20 bg-blue-50/70 dark:bg-blue-500/10"');
+  body=body.replace('className="text-sm nex-op-info">Nella testata','className="text-sm text-blue-800 dark:text-blue-200">Nella testata');
+ }
+ if(file.endsWith('/OCFBMappingTable.tsx')) {
+  body=body.replace('className="divide-y nex-op-workplane-divider"','className="divide-y divide-neutral-200/70 dark:divide-neutral-800"');
+  body=body.replace('className="md:hidden divide-y nex-op-workplane-divider"','className="md:hidden divide-y divide-neutral-200/70 dark:divide-neutral-800"');
+ }
  const source=ts.createSourceFile(file,body,ts.ScriptTarget.Latest,true,file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
  assert.equal(source.parseDiagnostics.length,0,file);
  const edits=[];

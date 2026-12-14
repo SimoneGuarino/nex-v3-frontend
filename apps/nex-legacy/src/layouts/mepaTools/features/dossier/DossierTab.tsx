@@ -291,11 +291,11 @@ export const DossierTab = React.memo(function DossierTab({
                 <Panel
                     title="Dossier AI strutturato"
                     onHoverTitle="Il dossier AI strutturato fornisce una sintesi operativa basata sull'analisi automatica dei documenti."
-                    icon={<FiFileText className="text-blue-500" />}
+                    icon={<FiFileText className="nex-op-info" />}
                 >
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <div className="w-full">
-                            <h4 className="mb-3 text-sm font-bold uppercase tracking-[0.14em] text-slate-400">
+                            <h4 className="mb-3 text-sm font-bold uppercase tracking-[0.14em] nex-op-secondary">
                                 Sezioni validabili del dossier
                             </h4>
                             {sections.length ? (
@@ -307,7 +307,7 @@ export const DossierTab = React.memo(function DossierTab({
                                     />
                                 ))
                             ) : report?.executiveSummary ?? summary ? (
-                                <p className="text-sm leading-6 text-slate-600 dark:text-neutral-300">
+                                <p className="text-sm leading-6 nex-op-secondary">
                                     {report?.executiveSummary ?? summary}
                                 </p>
                             ) : (
@@ -353,7 +353,7 @@ export const DossierTab = React.memo(function DossierTab({
                 <Panel
                     title="Requisiti rilevati"
                     onHoverTitle="Requisiti amministrativi, operativi, tecnici e certificativi estratti dagli agenti. Le certificazioni formali sono una sottosezione, non l'intero contenuto del pannello."
-                    icon={<FiCheckCircle className="text-emerald-500" />}
+                    icon={<FiCheckCircle className="nex-op-panel-success-text" />}
                 >
                     {requirementsProjection ? (
                         <RequirementsProjectionView projection={requirementsProjection} />
@@ -369,7 +369,7 @@ export const DossierTab = React.memo(function DossierTab({
                 <Panel
                     title={`Criticità (${criticalities?.length ?? 0})`}
                     onHoverTitle="Le criticità rappresentano i punti critici del dossier che richiedono attenzione da parte del team operativo."
-                    icon={<FiAlertTriangle className="text-amber-500" />}
+                    icon={<FiAlertTriangle className="nex-op-warning" />}
                 >
                     {criticalities?.length ? (
                         <div className="flex flex-col gap-2">
@@ -389,7 +389,7 @@ export const DossierTab = React.memo(function DossierTab({
                 <Panel
                     title={`Azioni suggerite (${actions?.length ?? 0})`}
                     onHoverTitle="Le azioni suggerite rappresentano le attività consigliate per il team operativo."
-                    icon={<FiCheckCircle className="text-blue-500" />}
+                    icon={<FiCheckCircle className="nex-op-info" />}
                 >
                     {actions?.length ? (
                         <div className="flex flex-col gap-2">
@@ -429,12 +429,12 @@ const ExecutiveSynthesisDetails = React.memo(function ExecutiveSynthesisDetails(
             {groups.map((group) => (
                 <div
                     key={group.key}
-                    className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3 dark:border-neutral-800 dark:bg-neutral-950/60"
+                    className="rounded-2xl border nex-op-border nex-op-panel-subtle p-3"
                 >
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-neutral-400">
+                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] nex-op-secondary">
                         {group.label}
                     </p>
-                    <ul className="space-y-1.5 text-xs leading-5 text-slate-600 dark:text-neutral-300">
+                    <ul className="space-y-1.5 text-xs leading-5 nex-op-secondary">
                         {group.values.map((value, index) => (
                             <li key={`${group.key}-${index}`} className="flex gap-2">
                                 <span aria-hidden="true">•</span>
@@ -460,11 +460,11 @@ const REQUIREMENT_CATEGORY_META: Record<
 };
 
 const REQUIREMENT_TONE_CLASSES = {
-    blue: "bg-blue-500",
-    violet: "bg-violet-500",
-    emerald: "bg-emerald-500",
-    amber: "bg-amber-500",
-    red: "bg-rose-500",
+    blue: "nex-op-status-bar-info",
+    violet: "nex-op-status-bar-neutral",
+    emerald: "nex-op-status-bar-success",
+    amber: "nex-op-status-bar-warning",
+    red: "nex-op-status-bar-danger",
 } as const;
 
 const RequirementProjectionItemCard = React.memo(function RequirementProjectionItemCard({
@@ -477,13 +477,13 @@ const RequirementProjectionItemCard = React.memo(function RequirementProjectionI
     const confirmed = item?.governance === "CONFIRMED";
     return (
         <div
-            className={`rounded-xl border border-slate-100 bg-white dark:border-neutral-800 dark:bg-neutral-950 ${
+            className={`rounded-xl border nex-op-border nex-op-panel-surface ${
                 compact ? "px-3 py-2.5" : "p-3"
             }`}
         >
             <div className="flex items-start justify-between gap-3">
                 <p
-                    className={`text-xs leading-5 text-slate-700 dark:text-neutral-200 ${
+                    className={`text-xs leading-5 nex-op-text ${
                         compact ? "line-clamp-2" : ""
                     }`}
                 >
@@ -492,15 +492,15 @@ const RequirementProjectionItemCard = React.memo(function RequirementProjectionI
                 <span
                     className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-wide ${
                         confirmed
-                            ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-300 dark:ring-emerald-900/50"
-                            : "bg-amber-50 text-amber-700 ring-1 ring-amber-100 dark:bg-amber-950/30 dark:text-amber-300 dark:ring-amber-900/50"
+                            ? "ring-1 nex-op-status-success"
+                            : "ring-1 nex-op-status-warning"
                     }`}
                 >
                     {confirmed ? "Confermato" : "Da verificare"}
                 </span>
             </div>
             {!compact && Array.isArray(item?.evidenceRefs) && item.evidenceRefs.length > 0 ? (
-                <p className="mt-2 text-[10px] text-slate-400">
+                <p className="mt-2 text-[10px] nex-op-secondary">
                     {item.evidenceRefs.length} evidenz{item.evidenceRefs.length === 1 ? "a" : "e"} collegat
                     {item.evidenceRefs.length === 1 ? "a" : "e"}
                 </p>
@@ -528,12 +528,12 @@ const RequirementsProjectionGroup = React.memo(function RequirementsProjectionGr
     const visibleItems = expanded ? items : presentation.previewItem ? [presentation.previewItem] : [];
 
     return (
-        <section className="overflow-hidden rounded-2xl border border-slate-100 bg-slate-50/70 dark:border-neutral-800 dark:bg-neutral-950/60">
+        <section className="overflow-hidden rounded-2xl border nex-op-border nex-op-panel-subtle">
             <button
                 type="button"
                 onClick={() => setExpanded((current) => !current)}
                 aria-expanded={expanded}
-                className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left transition hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500 dark:hover:bg-neutral-900/70"
+                className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left transition nex-op-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset nex-op-interview-focus-ring"
             >
                 <div className="flex min-w-0 items-start gap-2.5">
                     <span
@@ -541,26 +541,26 @@ const RequirementsProjectionGroup = React.memo(function RequirementsProjectionGr
                         aria-hidden="true"
                     />
                     <div className="min-w-0">
-                        <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-600 dark:text-neutral-300">
+                        <p className="text-xs font-bold uppercase tracking-[0.12em] nex-op-secondary">
                             {label}
                         </p>
-                        <p className="mt-1 text-[10px] text-slate-400 dark:text-neutral-500">
+                        <p className="mt-1 text-[10px] nex-op-secondary">
                             {presentation.confirmed} confermati · {presentation.reviewRequired} da verificare
                         </p>
                     </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                    <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-slate-500 ring-1 ring-slate-100 dark:bg-neutral-900 dark:ring-neutral-800">
+                    <span className="rounded-full nex-op-panel-surface px-2.5 py-1 text-[10px] font-bold nex-op-secondary ring-1 nex-op-status-ring-neutral">
                         {presentation.total}
                     </span>
                     <FiChevronDown
-                        className={`h-4 w-4 text-slate-400 transition-transform ${expanded ? "rotate-180" : ""}`}
+                        className={`h-4 w-4 nex-op-secondary transition-transform ${expanded ? "rotate-180" : ""}`}
                         aria-hidden="true"
                     />
                 </div>
             </button>
 
-            <div className="border-t border-slate-100 px-3 py-3 dark:border-neutral-800">
+            <div className="border-t nex-op-border px-3 py-3">
                 <div className="space-y-2">
                     {visibleItems.map((item: any) => (
                         <RequirementProjectionItemCard
@@ -575,7 +575,7 @@ const RequirementsProjectionGroup = React.memo(function RequirementsProjectionGr
                     <button
                         type="button"
                         onClick={() => setExpanded(true)}
-                        className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 transition hover:text-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-sky-300 dark:hover:text-sky-200"
+                        className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold nex-op-accent transition nex-op-hover-text focus-visible:outline-none focus-visible:ring-2 nex-op-interview-focus-ring"
                     >
                         + altri {presentation.remainingCount} requisiti
                     </button>
@@ -637,7 +637,7 @@ const RequirementsProjectionView = React.memo(function RequirementsProjectionVie
             )}
 
             {(summary.certifications ?? 0) === 0 ? (
-                <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-3 text-xs leading-5 text-emerald-800 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200">
+                <div className="rounded-2xl border nex-op-panel-success-border nex-op-panel-success-bg p-3 text-xs leading-5 nex-op-panel-success-text">
                     Nessuna certificazione formale obbligatoria è stata confermata come requisito della gara nei documenti correnti.
                     {(summary.certificationsReviewRequired ?? 0) > 0
                         ? ` Sono presenti ${summary.certificationsReviewRequired} riferimenti certificativi da verificare, mostrati separatamente come REVIEW_REQUIRED.`
@@ -646,11 +646,11 @@ const RequirementsProjectionView = React.memo(function RequirementsProjectionVie
             ) : null}
 
             {Array.isArray(projection.companyWarnings) && projection.companyWarnings.length > 0 ? (
-                <div className="rounded-2xl border border-amber-100 bg-amber-50/70 p-3 dark:border-amber-900/40 dark:bg-amber-950/20">
-                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-amber-700 dark:text-amber-300">
+                <div className="rounded-2xl border nex-op-panel-warning-border nex-op-panel-warning-bg p-3">
+                    <p className="text-xs font-bold uppercase tracking-[0.12em] nex-op-warning">
                         Warning profilo Focelda — non sono requisiti della gara
                     </p>
-                    <ul className="mt-2 space-y-1.5 text-xs leading-5 text-amber-900 dark:text-amber-100">
+                    <ul className="mt-2 space-y-1.5 text-xs leading-5 nex-op-warning">
                         {projection.companyWarnings.slice(0, 10).map((warning, index) => (
                             <li key={`${warning}-${index}`}>• {warning}</li>
                         ))}
@@ -659,11 +659,11 @@ const RequirementsProjectionView = React.memo(function RequirementsProjectionVie
             ) : null}
 
             {Array.isArray(projection.missingDocuments) && projection.missingDocuments.length > 0 ? (
-                <div className="rounded-2xl border border-red-100 bg-red-50/60 p-3 dark:border-red-900/40 dark:bg-red-950/20">
-                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-red-700 dark:text-red-300">
+                <div className="rounded-2xl border nex-op-panel-danger-border nex-op-panel-danger-bg p-3">
+                    <p className="text-xs font-bold uppercase tracking-[0.12em] nex-op-danger">
                         Documenti referenziati mancanti dal corpus
                     </p>
-                    <ul className="mt-2 space-y-1.5 text-xs leading-5 text-red-900 dark:text-red-100">
+                    <ul className="mt-2 space-y-1.5 text-xs leading-5 nex-op-danger">
                         {projection.missingDocuments.slice(0, 12).map((item, index) => (
                             <li key={`${item.referenceLabel}-${index}`}>• {item.referenceLabel}</li>
                         ))}
@@ -728,12 +728,12 @@ const RequirementsView = React.memo(function RequirementsView({
                 />
             </div>
 
-            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-neutral-800 dark:bg-neutral-950/60">
+            <div className="rounded-2xl border nex-op-border nex-op-panel-subtle p-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">
+                    <p className="text-xs font-bold uppercase tracking-[0.12em] nex-op-secondary">
                         Certificazioni formali richieste
                     </p>
-                    <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-slate-500 ring-1 ring-slate-100 dark:bg-neutral-900 dark:ring-neutral-800">
+                    <span className="rounded-full nex-op-panel-surface px-2.5 py-1 text-[10px] font-bold nex-op-secondary ring-1 nex-op-status-ring-neutral">
                         {certifications.length}
                     </span>
                 </div>
@@ -742,19 +742,19 @@ const RequirementsView = React.memo(function RequirementsView({
                         {certifications.slice(0, 12).map((cert: any, index: number) => (
                             <div
                                 key={index}
-                                className="rounded-2xl border border-slate-100 bg-white p-3 text-xs dark:border-neutral-800 dark:bg-neutral-950"
+                                className="rounded-2xl border nex-op-border nex-op-panel-surface p-3 text-xs"
                             >
-                                <p className="font-semibold text-slate-900 dark:text-neutral-100">
+                                <p className="font-semibold nex-op-text">
                                     {cert.code ?? cert.title ?? cert.name ?? "Certificazione"}
                                 </p>
-                                <p className="mt-1 leading-5 text-slate-500 dark:text-neutral-400">
+                                <p className="mt-1 leading-5 nex-op-secondary">
                                     {cert.description ?? cert.sourceHint ?? "Da verificare sulle evidenze."}
                                 </p>
                             </div>
                         ))}
                     </div>
                 ) : (
-                    <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-3 text-xs leading-5 text-emerald-800 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200">
+                    <div className="rounded-2xl border nex-op-panel-success-border nex-op-panel-success-bg p-3 text-xs leading-5 nex-op-panel-success-text">
                         Nessuna certificazione formale obbligatoria è stata rilevata nei documenti analizzati.
                         Gli eventuali certificati aziendali da aggiornare restano warning del fascicolo
                         aziendale, non requisiti dichiarati dalla gara.
@@ -790,12 +790,12 @@ const CompanyFitSummary = React.memo(function CompanyFitSummary({
     const previewItems = items.slice(0, 4);
     const extraItems = items.slice(4);
     return (
-        <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-3 dark:border-blue-900/40 dark:bg-blue-950/20">
+        <div className="rounded-2xl border nex-op-panel-info-border nex-op-panel-info-bg p-3">
             <div className="mb-2 flex items-center justify-between gap-2">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-blue-600">
+                <p className="text-xs font-bold uppercase tracking-[0.12em] nex-op-info">
                     Copertura aziendale da verificare
                 </p>
-                <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-blue-700 ring-1 ring-blue-100 dark:bg-neutral-950 dark:ring-blue-900/40">
+                <span className="rounded-full nex-op-panel-surface px-2.5 py-1 text-[10px] font-bold nex-op-info ring-1 nex-op-status-ring-info">
                     {items.length}
                 </span>
             </div>
@@ -805,12 +805,12 @@ const CompanyFitSummary = React.memo(function CompanyFitSummary({
                 ))}
             </div>
             {extraItems.length > 0 && (
-                <details className="mt-2 group rounded-2xl border border-blue-100 bg-white/70 p-3 text-xs dark:border-blue-900/40 dark:bg-neutral-950/70">
-                    <summary className="cursor-pointer list-none font-bold text-blue-700 outline-none transition hover:text-blue-800 dark:text-blue-200">
+                <details className="mt-2 group rounded-2xl border nex-op-panel-info-border nex-op-panel-surface p-3 text-xs">
+                    <summary className="cursor-pointer list-none font-bold nex-op-info outline-none transition nex-op-hover-text">
                         <span className="inline-flex items-center gap-2">
                             Mostra altri {extraItems.length} controlli aziendali
-                            <span className="text-[10px] text-blue-400 group-open:hidden">+</span>
-                            <span className="hidden text-[10px] text-blue-400 group-open:inline">−</span>
+                            <span className="text-[10px] nex-op-info group-open:hidden">+</span>
+                            <span className="hidden text-[10px] nex-op-info group-open:inline">−</span>
                         </span>
                     </summary>
                     <div className="mt-2 space-y-2">
@@ -826,19 +826,19 @@ const CompanyFitSummary = React.memo(function CompanyFitSummary({
 
 const CompanyFitItem = React.memo(function CompanyFitItem({ item }: { item: Record<string, any> }) {
     return (
-        <div className="rounded-2xl border border-blue-100 bg-white p-3 text-xs dark:border-blue-900/40 dark:bg-neutral-950">
+        <div className="rounded-2xl border nex-op-panel-info-border nex-op-panel-surface p-3 text-xs">
             <div className="flex flex-wrap items-start justify-between gap-2">
-                <p className="font-semibold text-slate-900 dark:text-neutral-100">
+                <p className="font-semibold nex-op-text">
                     {item.requirement ?? item.area ?? item.title ?? "Verifica aziendale"}
                 </p>
                 {item.companyCoverage && (
-                    <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700 ring-1 ring-blue-100">
+                    <span className="rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 nex-op-status-info">
                         {String(item.companyCoverage)}
                     </span>
                 )}
             </div>
             {(item.companyAction || item.risksOrChecks) && (
-                <p className="mt-1 leading-5 text-slate-500 dark:text-neutral-400">
+                <p className="mt-1 leading-5 nex-op-secondary">
                     {item.companyAction ?? item.risksOrChecks}
                 </p>
             )}
@@ -856,44 +856,44 @@ const RequirementGroup = React.memo(function RequirementGroup({
     tone: "blue" | "violet" | "emerald" | "amber" | "red";
 }) {
     const toneClass = {
-        blue: "border-blue-100 bg-blue-50/50 text-blue-700 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-200",
+        blue: "nex-op-status-info",
         violet:
-            "border-violet-100 bg-violet-50/50 text-violet-700 dark:border-violet-900/40 dark:bg-violet-950/20 dark:text-violet-200",
+            "nex-op-status-neutral",
         emerald:
-            "border-emerald-100 bg-emerald-50/50 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:text-emerald-200",
+            "nex-op-status-success",
         amber:
-            "border-amber-100 bg-amber-50/60 text-amber-700 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200",
-        red: "border-red-100 bg-red-50/60 text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-200",
+            "nex-op-status-warning",
+        red: "nex-op-status-danger",
     }[tone];
     const previewValues = values.slice(0, 3);
     const extraValues = values.slice(3);
     return (
-        <div className="rounded-2xl border border-slate-100 p-3 dark:border-neutral-800">
+        <div className="rounded-2xl border nex-op-border p-3">
             <div className="mb-2 flex items-center justify-between gap-2">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">{label}</p>
+                <p className="text-xs font-bold uppercase tracking-[0.12em] nex-op-secondary">{label}</p>
                 <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ring-1 ${toneClass}`}>
                     {values.length}
                 </span>
             </div>
-            <ul className="space-y-2 text-xs leading-5 text-slate-600 dark:text-neutral-300">
+            <ul className="space-y-2 text-xs leading-5 nex-op-secondary">
                 {previewValues.map((value, index) => (
-                    <li key={index} className="rounded-2xl bg-slate-50 p-3 dark:bg-neutral-950">
+                    <li key={index} className="rounded-2xl nex-op-panel-subtle p-3">
                         {value}
                     </li>
                 ))}
             </ul>
             {extraValues.length > 0 && (
-                <details className="group mt-2 rounded-2xl bg-slate-50/70 p-3 text-xs dark:bg-neutral-950/70">
-                    <summary className="cursor-pointer list-none font-bold text-slate-500 outline-none transition hover:text-slate-700 dark:text-neutral-300 dark:hover:text-neutral-100">
+                <details className="group mt-2 rounded-2xl nex-op-panel-subtle p-3 text-xs">
+                    <summary className="cursor-pointer list-none font-bold nex-op-secondary outline-none transition nex-op-hover-text">
                         <span className="inline-flex items-center gap-2">
                             Mostra altri {extraValues.length} requisiti
-                            <span className="text-[10px] text-slate-400 group-open:hidden">+</span>
-                            <span className="hidden text-[10px] text-slate-400 group-open:inline">−</span>
+                            <span className="text-[10px] nex-op-secondary group-open:hidden">+</span>
+                            <span className="hidden text-[10px] nex-op-secondary group-open:inline">−</span>
                         </span>
                     </summary>
-                    <ul className="mt-2 space-y-2 leading-5 text-slate-600 dark:text-neutral-300">
+                    <ul className="mt-2 space-y-2 leading-5 nex-op-secondary">
                         {extraValues.map((value, index) => (
-                            <li key={index} className="rounded-2xl bg-white p-3 dark:bg-neutral-900">
+                            <li key={index} className="rounded-2xl nex-op-panel-surface p-3">
                                 {value}
                             </li>
                         ))}
@@ -921,12 +921,12 @@ const DossierSection = React.memo(function DossierSection({
     // avoids crashing on partial sections but still produces a deterministic id.
     const targetId = String(section.key ?? section.id ?? section.title ?? "section");
     return (
-        <div className="mb-3 rounded-2xl border border-slate-100 p-4 text-sm dark:border-neutral-800">
+        <div className="mb-3 rounded-2xl border nex-op-border p-4 text-sm">
             <div className="mb-2 flex items-start justify-between gap-2">
                 <h4 className="font-semibold">{section.title ?? section.key}</h4>
                 <ValidationStatusBadge value={section.validationStatus ?? "AI_PROPOSED"} />
             </div>
-            <p className="whitespace-pre-wrap text-xs leading-5 text-slate-600 dark:text-neutral-300">
+            <p className="whitespace-pre-wrap text-xs leading-5 nex-op-secondary">
                 {String(section.content ?? "")}
             </p>
             {isAggregateDossierEvidenceSection(section) ? (

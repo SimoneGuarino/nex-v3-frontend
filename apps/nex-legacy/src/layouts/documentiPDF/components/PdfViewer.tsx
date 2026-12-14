@@ -49,7 +49,7 @@ const Toolbar: React.FC<{
 
             {viewerSrc && (
                 <>
-                    <div className="w-px h-5 bg-neutral-200 dark:bg-neutral-700 mx-1" />
+                    <div className="w-px h-5 nex-op-finance-divider mx-1" />
 
                     <FDIconButton
                         variant="text"
@@ -73,7 +73,7 @@ const Toolbar: React.FC<{
 
             {title && (
                 <>
-                    <div className="w-px h-5 bg-neutral-200 dark:bg-neutral-700 mx-1" />
+                    <div className="w-px h-5 nex-op-finance-divider mx-1" />
                     <span 
                         data-tooltip-id="general-documents-tooltip"
                         data-tooltip-content={title}
@@ -106,7 +106,7 @@ export const PdfViewer: React.FC<Props> = ({ open, onClose, source, title, onDow
         <AnimatePresence>
             {open && (
                 <motion.div
-                    className="fixed inset-0 z-[10] bg-black/60 backdrop-blur-sm w-full h-full p-4 flex flex-col gap-4"
+                    className="fixed inset-0 z-[10] nex-op-finance-scrim backdrop-blur-sm w-full h-full p-4 flex flex-col gap-4"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
@@ -115,9 +115,9 @@ export const PdfViewer: React.FC<Props> = ({ open, onClose, source, title, onDow
 
                     {/* States */}
                     {loading && (
-                        <div className="text-center mt-20 opacity-70 text-white/80">Caricamento PDF…</div>
+                        <div className="text-center mt-20 nex-op-doc-overlay-message">Caricamento PDF…</div>
                     )}
-                    {error && <div className="text-center mt-20 text-red-300">{error}</div>}
+                    {error && <div className="text-center mt-20 nex-op-doc-overlay-error">{error}</div>}
 
                     {!loading && !error && viewerSrc && (
                         <div className="w-full h-full rounded-lg overflow-hidden bg-white">

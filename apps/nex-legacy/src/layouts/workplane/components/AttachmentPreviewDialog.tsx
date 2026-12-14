@@ -63,7 +63,7 @@ export default function AttachmentPreviewDialog({ attachment, onClose, onDownloa
             title={<span className="break-all">Anteprima: {attachment.name}</span>} titleIcon={<FiEye />}>
             <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="break-all text-xs text-slate-500">{attachment.mime} · {(attachment.sizeBytes / 1024).toLocaleString("it-IT", { maximumFractionDigits: 1 })} KiB</p>
+                    <p className="break-all text-xs nex-op-muted">{attachment.mime} · {(attachment.sizeBytes / 1024).toLocaleString("it-IT", { maximumFractionDigits: 1 })} KiB</p>
                     <div className="flex flex-wrap gap-2">
                         <FDButton asMotion={false} size="sm" variant="outline" color="primary" icon={<FiDownload />}
                             loading={downloading} disabled={downloading} onClick={onDownload}>Scarica originale</FDButton>
@@ -71,16 +71,16 @@ export default function AttachmentPreviewDialog({ attachment, onClose, onDownloa
                             onClick={onClose}>Chiudi</FDButton>
                     </div>
                 </div>
-                {downloadError && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{downloadError}</p>}
-                {loading && <div role="status" className="flex min-h-[320px] items-center justify-center text-sm text-slate-500">Caricamento anteprima...</div>}
-                {!loading && error && <div role="alert" className="flex min-h-[220px] items-center justify-center text-center text-sm text-red-600 dark:text-red-400">{error}</div>}
-                {!loading && !error && !preview && <p role="status" className="py-8 text-center text-sm text-slate-500">Anteprima non disponibile. Puoi scaricare il file originale.</p>}
+                {downloadError && <p role="alert" className="text-sm nex-op-danger">{downloadError}</p>}
+                {loading && <div role="status" className="flex min-h-[320px] items-center justify-center text-sm nex-op-muted">Caricamento anteprima...</div>}
+                {!loading && error && <div role="alert" className="flex min-h-[220px] items-center justify-center text-center text-sm nex-op-danger">{error}</div>}
+                {!loading && !error && !preview && <p role="status" className="py-8 text-center text-sm nex-op-muted">Anteprima non disponibile. Puoi scaricare il file originale.</p>}
                 {preview?.kind === "pdf" && (
                     <iframe title={`Anteprima PDF: ${attachment.name}`} src={preview.url}
-                        className="h-[68vh] min-h-[320px] w-full rounded-xl border border-slate-200 bg-white dark:border-neutral-700" />
+                        className="h-[68vh] min-h-[320px] w-full rounded-xl border nex-op-border nex-op-panel-surface" />
                 )}
                 {preview?.kind === "image" && (
-                    <div className="flex min-h-[240px] max-h-[68vh] items-center justify-center overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-neutral-700 dark:bg-neutral-950">
+                    <div className="flex min-h-[240px] max-h-[68vh] items-center justify-center overflow-auto rounded-xl border nex-op-border nex-op-panel-subtle p-2">
                         <img src={preview.url} alt={`Anteprima di ${attachment.name}`} className="max-h-[64vh] max-w-full object-contain" />
                     </div>
                 )}

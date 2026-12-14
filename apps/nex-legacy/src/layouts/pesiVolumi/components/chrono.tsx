@@ -146,7 +146,7 @@ const ChronoList: React.FC<ChronoListProps> = ({
                 ) : (
                     <div className="flex flex-col items-center justify-center w-full opacity-50 grayscale">
                         <img src={noChronoAvatar} style={{ height: 200 }} />
-                        <p className="text-sm text-neutral-500 font-light text-center mt-2">
+                        <p className="text-sm nex-op-muted font-light text-center mt-2">
                             Attualmente non sono presenti elementi da far vedere all'interno della Cronologia
                         </p>
                     </div>

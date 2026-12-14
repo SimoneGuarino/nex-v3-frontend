@@ -5,8 +5,6 @@ import {
 } from '@mui/material';
 
 import { icon_upload } from 'config/icons';
-import { MainTheme } from 'assets/settingsTheme';
-import { useMaterialUIController } from 'context/index';
 import SearchHere from 'components/FDSearch/searchHere';
 import HintBox from '../search/hintBox';
 import { enqueueSnackbar } from 'components/MessageBox';
@@ -39,9 +37,6 @@ export function FiltersDocumentsPDF({ folderList, typesList,
     setFilesTypesSelected, setFileView, folderSelected, tour, extraFilters,
     setExtraFilters, filtersToggleLocked,
 }) {
-    const [controller] = useMaterialUIController();
-    const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const isTourOpen = !!tour?.isOpen;
 
@@ -183,9 +178,9 @@ export function FiltersDocumentsPDF({ folderList, typesList,
                             }} />                    
                             <Divider
                             orientation="vertical"
-                            sx={{ height: 28, backgroundColor: `${darkMode ? palette.grey[300] : palette.grey[800]}` }} /> 
+                            sx={{ height: 28, backgroundColor: "var(--nex-color-border)" }} />
                         </> :
-                        <Skeleton sx={{ width: 300, height: 45, bgcolor: `${darkMode ? '#1c1c1c' : ''}` }} />
+                        <Skeleton sx={{ width: 300, height: 45, bgcolor: "var(--nex-color-disabled-bg)" }} />
                     }
 
                     <FDSelect
@@ -230,7 +225,7 @@ export function FiltersDocumentsPDF({ folderList, typesList,
                             icon={<FilterIcon className="mr-1.5" />}
                         >
                             Filtri
-                            {tags.length > 0 ? <span className="ml-1 text-xs text-sky-500" data-tooltip-id='actionBar-tooltip' data-tooltip-content={`Filtri Attivi: (${tags.map(tag => tag.label).join(', ')})`}>
+                            {tags.length > 0 ? <span className="ml-1 text-xs nex-op-accent" data-tooltip-id='actionBar-tooltip' data-tooltip-content={`Filtri Attivi: (${tags.map(tag => tag.label).join(', ')})`}>
                                 ({tags.length ?? NaN})</span> : null}
                         </FDButton>
                     </div>
@@ -252,7 +247,7 @@ export function FiltersDocumentsPDF({ folderList, typesList,
 
                     <Divider
                         orientation="vertical"
-                        sx={{ height: 28, backgroundColor: `${darkMode ? palette.grey[300] : palette.grey[800]}` }} />
+                        sx={{ height: 28, backgroundColor: "var(--nex-color-border)" }} />
 
                     {CheckAdminDev && <Button data-tour="drive-upload"
                         disabled={loadStatus.upload}

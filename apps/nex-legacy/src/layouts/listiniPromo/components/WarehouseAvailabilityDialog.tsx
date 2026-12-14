@@ -160,7 +160,7 @@ export default function WarehouseAvailabilityDialog({
         >
             <div className="flex flex-col gap-4" data-tour="listiniPromo-disp-magazzino-2">
                 {productDescription && (
-                    <div className="text-sm text-neutral-600 dark:text-neutral-300">
+                    <div className="text-sm nex-op-secondary">
                         {productDescription}
                     </div>
                 )}
@@ -168,7 +168,7 @@ export default function WarehouseAvailabilityDialog({
                 {showListiniSection && listiniRows.length > 0 && (
                     <div className="flex flex-col gap-2" data-tour="listiniPromo-prezzo-promo-2">
                         <div className="text-sm font-semibold" >Promo e listini</div>
-                        <div className="rounded-lg border border-neutral-200 dark:border-neutral-700 overflow-hidden" >
+                        <div className="rounded-lg border nex-op-border overflow-hidden" >
                             <TableVirtualized
                                 data={listiniData}
                                 setData={setListiniData}
@@ -188,11 +188,11 @@ export default function WarehouseAvailabilityDialog({
                         <div className="text-sm font-semibold">Disponibilità per magazzino</div>
 
                         {rows.length === 0 ? (
-                            <div className="text-sm text-neutral-500">
+                            <div className="text-sm nex-op-muted">
                                 Nessuna disponibilità per magazzino presente.
                             </div>
                         ) : (
-                            <div className="rounded-lg border border-neutral-200 dark:border-neutral-700 overflow-hidden">
+                            <div className="rounded-lg border nex-op-border overflow-hidden">
                                 <TableVirtualized
                                     data={availabilityData}
                                     setData={setAvailabilityData}

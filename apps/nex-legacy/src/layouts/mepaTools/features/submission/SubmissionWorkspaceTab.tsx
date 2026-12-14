@@ -50,11 +50,11 @@ function statusLabel(status: MepaSubmissionWorkItemStatus | string) {
 
 function statusClass(status: MepaSubmissionWorkItemStatus | string) {
   switch (String(status).toUpperCase()) {
-    case "DONE": return "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-200 dark:ring-emerald-900";
-    case "IN_PROGRESS": return "bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-950/30 dark:text-blue-200 dark:ring-blue-900";
-    case "TO_VERIFY": return "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-950/30 dark:text-amber-200 dark:ring-amber-900";
-    case "BLOCKED": return "bg-red-50 text-red-700 ring-red-200 dark:bg-red-950/30 dark:text-red-200 dark:ring-red-900";
-    default: return "bg-slate-100 text-slate-600 ring-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:ring-neutral-700";
+    case "DONE": return "nex-op-status-success";
+    case "IN_PROGRESS": return "nex-op-status-info";
+    case "TO_VERIFY": return "nex-op-status-warning";
+    case "BLOCKED": return "nex-op-status-danger";
+    default: return "nex-op-status-neutral";
   }
 }
 
@@ -125,8 +125,8 @@ function SubmissionFunnel({ workspace }: { workspace: MepaSubmissionWorkspace })
   const activeIndex = open ? 3 : 2;
 
   return (
-    <div className="rounded-[1.5rem] border border-slate-200 bg-white/80 p-3 dark:border-neutral-800 dark:bg-neutral-950/40 sm:p-4">
-      <div className="mb-3 text-[11px] font-black uppercase tracking-[0.14em] text-slate-400">
+    <div className="rounded-[1.5rem] border nex-op-border nex-op-panel-surface p-3 sm:p-4">
+      <div className="mb-3 text-[11px] font-black uppercase tracking-[0.14em] nex-op-secondary">
         Percorso della gara
       </div>
       <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
@@ -135,24 +135,24 @@ function SubmissionFunnel({ workspace }: { workspace: MepaSubmissionWorkspace })
           const upcoming = index > activeIndex;
           const tone = active
             ? pendingDecision || stopped
-              ? "border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-100"
-              : "border-blue-300 bg-blue-50 text-blue-950 dark:border-blue-900 dark:bg-blue-950/20 dark:text-blue-100"
+              ? "nex-op-panel-warning-border nex-op-panel-warning-bg nex-op-warning"
+              : "nex-op-panel-info-border nex-op-panel-info-bg nex-op-info"
             : upcoming
-              ? "border-slate-200 bg-slate-50 text-slate-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400"
-              : "border-slate-200 bg-white text-slate-700 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-300";
+              ? "nex-op-border nex-op-panel-subtle nex-op-secondary"
+              : "nex-op-border nex-op-panel-surface nex-op-text";
           return (
             <div key={stage.label} className={`relative rounded-2xl border px-3 py-3 ${tone}`}>
               <div className="flex items-start gap-2.5">
-                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${active ? "bg-white/70 dark:bg-black/20" : "bg-slate-100 dark:bg-neutral-800"}`}>
+                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${active ? "nex-op-panel-surface nex-op-text" : "nex-op-panel-subtle nex-op-text"}`}>
                   {index + 1}
                 </span>
                 <div className="min-w-0">
                   <div className="text-sm font-black">{stage.label}</div>
-                  <div className="mt-0.5 text-[11px] opacity-75">{stage.helper}</div>
+                  <div className="mt-0.5 text-[11px]">{stage.helper}</div>
                 </div>
               </div>
               {index < stages.length - 1 ? (
-                <FiArrowRight className="absolute -right-3 top-1/2 z-10 hidden -translate-y-1/2 text-slate-300 md:block" />
+                <FiArrowRight className="absolute -right-3 top-1/2 z-10 hidden -translate-y-1/2 nex-op-secondary md:block" />
               ) : null}
             </div>
           );
@@ -165,9 +165,9 @@ function SubmissionFunnel({ workspace }: { workspace: MepaSubmissionWorkspace })
 function SubmissionItemPreviewCard({ item }: { item: MepaSubmissionWorkspaceItem }) {
   const description = userFacingDescription(item);
   return (
-    <article className="rounded-[1.6rem] border border-slate-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950/50 sm:p-5">
+    <article className="rounded-[1.6rem] border nex-op-border nex-op-panel-surface p-4 shadow-sm sm:p-5">
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-300">
+        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl nex-op-panel-info-bg nex-op-info">
           <FiEye />
         </div>
         <div className="min-w-0 flex-1">
@@ -176,24 +176,24 @@ function SubmissionItemPreviewCard({ item }: { item: MepaSubmissionWorkspaceItem
               {statusLabel(item.status)}
             </span>
             {item.mandatoryLevel === "MANDATORY" ? (
-              <span className="rounded-full bg-slate-950 px-2.5 py-1 text-[10px] font-black text-white dark:bg-white dark:text-neutral-950">
+              <span className="rounded-full px-2.5 py-1 text-[10px] font-black nex-op-submission-mandatory">
                 Obbligatorio
               </span>
             ) : null}
-            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+            <span className="text-[11px] font-bold uppercase tracking-[0.12em] nex-op-secondary">
               {humanDomain(item.domain)}
             </span>
           </div>
-          <h4 className="mt-3 text-base font-black leading-6 text-slate-950 dark:text-neutral-50">{item.title}</h4>
+          <h4 className="mt-3 text-base font-black leading-6 nex-op-text">{item.title}</h4>
           {description ? (
-            <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-neutral-300">{description}</p>
+            <p className="mt-1 text-sm leading-6 nex-op-secondary">{description}</p>
           ) : null}
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs nex-op-secondary">
             {item.dueAt ? <span>Scadenza: {new Date(item.dueAt).toLocaleString("it-IT")}</span> : null}
             <span>{item.evidenceRefs.length} {item.evidenceRefs.length === 1 ? "evidenza" : "evidenze"}</span>
             <span>{item.linkedFiles.length} {item.linkedFiles.length === 1 ? "file collegato" : "file collegati"}</span>
           </div>
-          <div className="mt-4 rounded-xl bg-slate-50 px-3 py-2.5 text-xs leading-5 text-slate-600 dark:bg-neutral-900 dark:text-neutral-300">
+          <div className="mt-4 rounded-xl nex-op-panel-subtle px-3 py-2.5 text-xs leading-5 nex-op-secondary">
             {item.ownerRole
               ? <>Responsabile previsto: <strong>{item.ownerRole}</strong>.</>
               : <>Il responsabile potrà essere assegnato dopo la conferma GO.</>}
@@ -231,26 +231,26 @@ function SubmissionItemCard(props: {
     || notes.trim() !== String(item.notes ?? "").trim();
 
   return (
-    <article className="rounded-[1.6rem] border border-slate-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950/50 sm:p-5">
+    <article className="rounded-[1.6rem] border nex-op-border nex-op-panel-surface p-4 shadow-sm sm:p-5">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className={`rounded-full px-2.5 py-1 text-[11px] font-black ring-1 ${statusClass(item.status)}`}>
             {statusLabel(item.status)}
           </span>
           {item.mandatoryLevel === "MANDATORY" ? (
-            <span className="rounded-full bg-slate-950 px-2.5 py-1 text-[10px] font-black text-white dark:bg-white dark:text-neutral-950">
+            <span className="rounded-full px-2.5 py-1 text-[10px] font-black nex-op-submission-mandatory">
               Obbligatorio
             </span>
           ) : null}
-          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] nex-op-secondary">
             {humanDomain(item.domain)}
           </span>
         </div>
-        <h4 className="mt-3 text-base font-black leading-6 text-slate-950 dark:text-neutral-50">{item.title}</h4>
+        <h4 className="mt-3 text-base font-black leading-6 nex-op-text">{item.title}</h4>
         {description ? (
-          <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-neutral-300">{description}</p>
+          <p className="mt-1 text-sm leading-6 nex-op-secondary">{description}</p>
         ) : null}
-        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs nex-op-secondary">
           {item.dueAt ? <span>Scadenza: {new Date(item.dueAt).toLocaleString("it-IT")}</span> : null}
           <span>{item.evidenceRefs.length} {item.evidenceRefs.length === 1 ? "evidenza" : "evidenze"}</span>
           <span>{item.linkedFiles.length} {item.linkedFiles.length === 1 ? "file collegato" : "file collegati"}</span>
@@ -371,15 +371,15 @@ function SubmissionWorkspaceContent(props: any) {
     <div className="space-y-5">
       <SubmissionFunnel workspace={workspace} />
 
-      <section className="rounded-[2rem] border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-5 dark:border-neutral-800 dark:from-neutral-950 dark:to-neutral-900 sm:p-6">
+      <section className="rounded-[2rem] border p-5 sm:p-6 nex-op-border nex-op-panel-surface">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl">
-            <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-blue-600 dark:text-blue-300">
+            <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] nex-op-info">
               {locked ? <FiLock /> : workspace.status === "READY_FOR_SUBMISSION" ? <FiCheckCircle /> : <FiSend />}
               Fase 4 · Preparazione offerta
             </div>
-            <h3 className="mt-2 text-xl font-black text-slate-950 dark:text-white">{workspaceHeadline(workspace)}</h3>
-            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-neutral-300">
+            <h3 className="mt-2 text-xl font-black nex-op-text">{workspaceHeadline(workspace)}</h3>
+            <p className="mt-2 text-sm leading-6 nex-op-secondary">
               {pendingGo
                 ? "Qui puoi vedere in anteprima cosa servirà per presentare l'offerta. Le attività diventano modificabili solo dopo aver confermato GO nella fase decisionale."
                 : noGo
@@ -403,7 +403,7 @@ function SubmissionWorkspaceContent(props: any) {
         </div>
 
         {pendingGo ? (
-          <div className="mt-5 rounded-2xl bg-blue-50/70 px-4 py-3 text-sm text-blue-950 dark:bg-blue-950/20 dark:text-blue-100">
+          <div className="mt-5 rounded-2xl nex-op-panel-info-bg px-4 py-3 text-sm nex-op-info">
             <strong>{workspace.counts.total} {workspace.counts.total === 1 ? "attività prevista" : "attività previste"}</strong>
             {workspace.counts.total > 0 ? (
               <span> · {workspace.counts.open} da preparare · {workspace.counts.toVerify} da verificare</span>
@@ -423,14 +423,14 @@ function SubmissionWorkspaceContent(props: any) {
       </section>
 
       {workspace.access !== "OPEN" ? (
-        <section className="rounded-[1.6rem] border border-amber-200 bg-amber-50/70 p-5 dark:border-amber-900/50 dark:bg-amber-950/20">
+        <section className="rounded-[1.6rem] border nex-op-panel-warning-border nex-op-panel-warning-bg p-5">
           <div className="flex items-start gap-3">
-            <FiShield className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+            <FiShield className="mt-0.5 h-5 w-5 shrink-0 nex-op-warning" />
             <div>
-              <h4 className="font-black text-amber-950 dark:text-amber-100">
+              <h4 className="font-black nex-op-warning">
                 {noGo ? "La gara è stata fermata con NO-GO" : "Decidi prima se partecipare"}
               </h4>
-              <p className="mt-1 text-sm leading-6 text-amber-900/80 dark:text-amber-100/80">
+              <p className="mt-1 text-sm leading-6 nex-op-warning">
                 {noGo
                   ? "La preparazione dell'offerta resta sospesa. Puoi consultare le attività previste, ma non modificarle."
                   : "Questa fase si sblocca solo dopo una decisione GO. Prima completa le verifiche necessarie e conferma formalmente se partecipare alla gara."}
@@ -453,12 +453,12 @@ function SubmissionWorkspaceContent(props: any) {
       ) : null}
 
       {!workspace.consumerSafe ? (
-        <section className="rounded-[1.6rem] border border-red-200 bg-red-50/70 p-5 dark:border-red-900/50 dark:bg-red-950/20">
+        <section className="rounded-[1.6rem] border nex-op-panel-danger-border nex-op-panel-danger-bg p-5">
           <div className="flex items-start gap-3">
-            <FiAlertTriangle className="mt-0.5 h-5 w-5 text-red-600" />
+            <FiAlertTriangle className="mt-0.5 h-5 w-5 nex-op-danger" />
             <div>
-              <h4 className="font-black text-red-950 dark:text-red-100">Le attività sono in aggiornamento</h4>
-              <p className="mt-1 text-sm text-red-900/80 dark:text-red-100/80">
+              <h4 className="font-black nex-op-danger">Le attività sono in aggiornamento</h4>
+              <p className="mt-1 text-sm nex-op-danger">
                 I dati della gara stanno cambiando. Attendi il riallineamento prima di aggiornare le attività di preparazione dell'offerta.
               </p>
             </div>
@@ -469,13 +469,13 @@ function SubmissionWorkspaceContent(props: any) {
       {items.length ? (
         <section className="space-y-4">
           <div>
-            <div className="text-xs font-black uppercase tracking-[0.14em] text-slate-400">
+            <div className="text-xs font-black uppercase tracking-[0.14em] nex-op-secondary">
               {locked ? "Anteprima attività" : "Attività per la presentazione"}
             </div>
-            <h3 className="mt-1 text-lg font-black text-slate-950 dark:text-white">
+            <h3 className="mt-1 text-lg font-black nex-op-text">
               {locked ? "Cosa servirà se decidi di partecipare" : "Completa ciò che serve prima dell'invio"}
             </h3>
-            <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">
+            <p className="mt-1 text-sm nex-op-secondary">
               {locked
                 ? "Queste attività sono visibili in anticipo per aiutarti a stimare il lavoro. Diventeranno operative dopo il GO."
                 : "Aggiorna stato, responsabile e note fino a chiudere tutte le attività richieste."}
@@ -510,7 +510,7 @@ function SubmissionWorkspaceContent(props: any) {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-500 dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-400">
+      <div className="flex flex-wrap items-center gap-4 rounded-2xl border nex-op-border nex-op-panel-surface px-4 py-3 text-xs nex-op-secondary">
         <span className="inline-flex items-center gap-1.5"><FiClock /> Aggiornamento in tempo reale</span>
         <span className="inline-flex items-center gap-1.5"><FiUser /> Decisione: {workspace.decisionGate.formalDecision ?? "ancora da prendere"}</span>
       </div>
@@ -525,7 +525,7 @@ export function SubmissionWorkspaceTab(props: any) {
         <Panel
           title="Preparazione offerta"
           onHoverTitle="Dopo il GO, qui prepari documenti, firme, allegati e verifiche finali necessari per presentare l'offerta."
-          icon={<FiSend className="text-blue-500" />}
+          icon={<FiSend className="nex-op-info" />}
         >
           <SubmissionWorkspaceContent {...props} />
         </Panel>

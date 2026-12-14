@@ -149,7 +149,7 @@ export const VirtuosoGridVI = ({ data, setFolderSelected, loadStatus,
                             ScrollSeekPlaceholder: ({ height, width, index }) => (
                                 <Fade in={true}>
                                     <ItemContainer>
-                                        <Skeleton sx={{ width: '100%', height: 85, bgcolor: `${darkMode ? '#1c1c1c' : ''}` }} />
+                                        <Skeleton sx={{ width: '100%', height: 85, bgcolor: 'var(--nex-color-disabled-bg)' }} />
                                     </ItemContainer>
                                 </Fade>
                             ),

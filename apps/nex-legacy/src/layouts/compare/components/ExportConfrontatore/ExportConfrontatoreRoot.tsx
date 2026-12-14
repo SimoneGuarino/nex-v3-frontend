@@ -19,7 +19,7 @@ export type ExportConfrontatoreRootProps = {
 const StyledDialog = styled(Dialog)<{ ownerState: ExportConfrontatoreRootProps["ownerState"] }>(
     ({ theme, ownerState }) => {
         const { darkMode } = ownerState || {};
-        const bg = darkMode ? "#1c1c1c" : "#fff";
+        const bg = "var(--nex-color-surface-overlay)";
 
         return {
             "& .MuiPaper-root": {

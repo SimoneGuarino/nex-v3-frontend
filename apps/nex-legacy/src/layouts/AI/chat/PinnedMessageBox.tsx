@@ -60,7 +60,7 @@ const PinnedMessageBox: React.FC<PinnedMessageBoxProps> = ({
                 bottom: containerHeight - (size.height + 100),
             }}
             ref={ref}
-            className={`fixed top-20 left-20 z-10 ${message.color ? `${message.color.main} ${message.color.type.text}` : 'bg-white dark:bg-neutral-900'}
+            className={`fixed top-20 left-20 z-10 ${message.color ? `${message.color.main} ${message.color.type.text}` : 'nex-op-panel-surface'}
             shadow-lg rounded-xl p-4 max-w-lg cursor-move`}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -110,7 +110,7 @@ const AnimatePresenceContent: React.FC<{
     theme?: ColorOption;
 }> = ({ expanded, message, isError, theme }) => {
     return (
-        <div className={`text-sm ${theme ? theme.type.text : 'text-black dark:text-white'} break-words overflow-hidden`}>
+        <div className={`text-sm ${theme ? theme.type.text : 'nex-op-text'} break-words overflow-hidden`}>
             {expanded ? (
                 <motion.div
                     key="expanded-content"

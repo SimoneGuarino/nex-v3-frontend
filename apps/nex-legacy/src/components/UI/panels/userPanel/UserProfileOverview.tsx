@@ -13,10 +13,10 @@ export function UserProfileOverview({profile,canSelect,onAgent,onBuyer,buyerSele
     const name=`${profile.nome} ${profile.cognome}`.trim();
     const status=profile.disabilitato?'Disabilitato':String(profile.stato?.codice??'Stato non disponibile');
     const contacts:Array<[string,string|null|undefined]>=[['Email / Username',profile.username],['Interno',profile.recapiti.interno],['Telefono sede',profile.recapiti.fissoSede],['Cellulare aziendale',profile.recapiti.cellulare],['Sede',profile.sede],['Divisione',profile.divisione],['Funzione',profile.funzione],['BU',profile.bu],['Area geografica',profile.divGeo],['Registrazione',profile.registrato],['Ultimo accesso',profile.stato?.ultimoAccesso]];
-    return <section className="rounded-xl border border-neutral-300 dark:border-neutral-700 overflow-hidden">
-        <div className="relative h-32 bg-gradient-to-br from-indigo-700 to-sky-500"><ProfileImage key={cover??'cover'} url={cover} alt="" className="absolute inset-0 w-full h-full object-cover"/></div>
+    return <section className="rounded-xl border nex-op-border overflow-hidden">
+        <div className="relative h-32 nex-fd-avatar-cover"><ProfileImage key={cover??'cover'} url={cover} alt="" className="absolute inset-0 w-full h-full object-cover"/></div>
         <div className="relative p-4 space-y-3">
-            <div className="relative -mt-12 h-20 w-20 rounded-full border-4 border-white dark:border-neutral-800 bg-indigo-600 text-white overflow-hidden flex items-center justify-center font-bold text-xl">
+            <div className="relative -mt-12 h-20 w-20 rounded-full border-4 nex-op-workplane-avatar-separator nex-fd-avatar-fallback overflow-hidden flex items-center justify-center font-bold text-xl">
                 {(profile.nome[0]??'')+(profile.cognome[0]??'')||'?'}<ProfileImage key={avatar??'avatar'} url={avatar} alt={`Foto profilo di ${name}`} className="absolute inset-0 w-full h-full object-cover"/>
             </div>
             <div className="flex flex-wrap gap-2 justify-between items-start"><div><h3 className="text-xl font-semibold">{name}</h3><p>{profile.ruoloNome??profile.profileType}{profile.ruoloDescrizione?` · ${profile.ruoloDescrizione}`:''}</p></div><span className="rounded-full border px-3 py-1 text-xs">{status}</span></div>

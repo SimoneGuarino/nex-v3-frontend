@@ -2,7 +2,6 @@ import { Button, Stack, Typography } from '@mui/material';
 import React from 'react';
 //  base styles
 import MDTypography from 'components/MDTypography';
-import { MainTheme } from 'assets/settingsTheme';
 import { Tag } from 'components/Tag/Tag';
 import { useNexTheme } from '@nex/theme-system';
 
@@ -24,11 +23,10 @@ export const HintBlock: React.FC<BlockProps> = ({keyx, indexInArray, nome,
 cognome, username, stato, role, BoxClick}) => {
     const { preferences } = useNexTheme();
     const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
 
     const style: Object = {
-        padding: 0.67, borderRadius: 2, color: '#fff !important', fontWeight: '600 !important', fontSize: '0.8rem',
+        padding: 0.67, borderRadius: 2, fontWeight: '600 !important', fontSize: '0.8rem',
     };
 
     if(stato?.codice == undefined){
@@ -39,13 +37,14 @@ cognome, username, stato, role, BoxClick}) => {
         <Stack direction='row' width='100%' alignItems='flex-start'  p={1}>
             <Stack>
                 <MDTypography variant='body1' sx={{fontWeight: 800, fontSize: '1.2em'}}>{nome + " " + cognome}</MDTypography>
-                <MDTypography variant='body2' sx={{fontSize: '1em', color: palette.grey[500]}}>{username}</MDTypography>
+                <MDTypography variant='body2' sx={{fontSize: '1em', color: "var(--nex-color-text-muted)"}}>{username}</MDTypography>
             </Stack>
         
             <Stack alignSelf='center' ml='auto' gap={1} direction='row'>
-                <MDTypography sx={{...style, backgroundColor: 
-                `${stato.codice == 'Online' ? '#55ae59' : '#8f9091'}`}}>{stato.codice}</MDTypography>
-                {(role && role.length > 0) && <Tag text={role[0]} color={darkMode ? palette.grey[800] : palette.grey[300]}/>}
+                <MDTypography sx={{...style,
+                backgroundColor: stato.codice == 'Online' ? "var(--nex-color-success-soft)" : "var(--nex-color-surface-subtle)",
+                color: stato.codice == 'Online' ? "var(--nex-color-success)" : "var(--nex-color-text-secondary)"}}>{stato.codice}</MDTypography>
+                {(role && role.length > 0) && <Tag text={role[0]} color={"var(--nex-color-surface-subtle)"}/>}
             </Stack>
         </Stack>
     </Button>

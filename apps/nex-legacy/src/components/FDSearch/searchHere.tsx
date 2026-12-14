@@ -144,7 +144,7 @@ const SearchHere: React.FC<SearchHereProps> = ({ fetchSettings, HintBoxElement, 
 
     const RenderElm = useCallback((data: any, index: number) => (
         <Card sx={{ borderRadius: 0 }} key={index}>
-            <Stack sx={{ width: '100%' }} style={elmSelected === index ? { backgroundColor: '#badfff' } : {}}>
+            <Stack sx={{ width: '100%' }} style={elmSelected === index ? { backgroundColor: 'var(--nex-color-accent-soft)' } : {}}>
                 <HintBoxElement
                     itemKey={index}
                     data={data}
@@ -210,7 +210,7 @@ const SearchHere: React.FC<SearchHereProps> = ({ fetchSettings, HintBoxElement, 
                     pl: 1, alignItems: 'center', borderRadius: 2, border: "1px solid var(--nex-color-border)",
                     backgroundColor: "var(--nex-color-surface-overlay)",
                 }}>
-                <SearchOutlinedIcon sx={{ color: '#9f9f9f' }} />
+                <SearchOutlinedIcon sx={{ color: 'var(--nex-color-text-muted)' }} />
                 <InputBase style={{
                     padding: 4, width: '100%', border: 'none !important', fontSize: '1rem',
                     color: "var(--nex-color-text-primary)"

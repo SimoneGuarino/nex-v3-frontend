@@ -79,9 +79,9 @@ export const SettingsSidebar: React.FC<SettingsSidebarProps> = ({ open, activeCa
                     transition={{ duration: 0.3, ease: "easeInOut" }}
                     className={`flex flex-col gap-4 absolute z-20
                         h-full
-                        bg-neutral-100 dark:bg-stone-900
-                        border-r border-neutral-200 dark:border-stone-800
-                        dark:text-white text-black w-[280px]`}
+                        nex-op-panel-subtle
+                        border-r nex-op-border
+                        nex-op-text w-[280px]`}
                 >
                     {/* Header */}
                     <motion.div
@@ -150,7 +150,7 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, showSidebar }) => {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.3, ease: "easeInOut" }}
-                    className="absolute inset-0 z-30 flex bg-white dark:bg-zinc-800"
+                    className="absolute inset-0 z-30 flex nex-op-panel-surface"
                 >
                     <SettingsSidebar
                         open={showSidebar}

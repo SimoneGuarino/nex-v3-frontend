@@ -458,13 +458,13 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
                             exit={{ y: 24, opacity: 0 }}
                             data-tour="quotazioni-create-quotation"
                         >
-                            <div className="flex flex-col items-center border-b border-gray-200 dark:border-neutral-900 pb-4 w-full p-4">
+                            <div className="flex flex-col items-center border-b nex-op-border pb-4 w-full p-4">
                                 <h1 className="text-xl font-bold">Crea una nuova quotazione</h1>
-                                <h3 className="text-sm text-gray-500 text-center">Inizia compilando il modulo qui sotto per creare una nuova quotazione.</h3>
+                                <h3 className="text-sm nex-op-secondary text-center">Inizia compilando il modulo qui sotto per creare una nuova quotazione.</h3>
                                 {/* Error Message */}
                                 {localErr ? <span role="alert" className="flex mt-4 gap-2 p-2 items-center
-                                    bg-red-500/20 dark:bg-red-800/40 w-full rounded-md text-xs">
-                                    <CiInfoIcon size={25} className="text-red-500" />
+                                    nex-op-filter-danger w-full rounded-md text-xs">
+                                    <CiInfoIcon size={25} className="nex-op-danger" />
                                     {localErr}</span> : null}
                             </div>
 
@@ -478,7 +478,7 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
                                         // aggiunge separazione e coerenza tra checkbox e select,
                                         // con una transizione leggera al cambio stato.
                                         className={`rounded-md p-0 transition-all duration-200 ${isBidPassivoType
-                                            ? "p-2  border border-dashed border-blue-300/70 dark:border-blue-700/60 bg-blue-50/40 dark:bg-blue-900/10"
+                                            ? "p-2  border border-dashed nex-op-panel-info-border nex-op-panel-info-bg"
                                             : "border border-transparent"}`}
                                         initial={false}
                                         animate={{ marginBottom: isBidPassivoType ? 12 : 4 }}
@@ -491,7 +491,7 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
                                             <label className="flex items-center gap-2 mb-3 text-xs cursor-pointer select-none">
                                                 <input
                                                     type="checkbox"
-                                                    className="h-5 w-5 rounded-xl border border-gray-300 dark:border-gray-600 accent-blue-500 cursor-pointer"
+                                                    className="h-5 w-5 rounded-xl border nex-op-field-border nex-op-native-choice nex-op-focus cursor-pointer"
                                                     checked={hasExistingCustomer}
                                                     onChange={(e) => {
                                                         const checked = e.target.checked;
@@ -546,22 +546,22 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
                                                                             {c.ragioneSociale}
                                                                         </span>
                                                                         <div>
-                                                                            <span className={`inline-block mr-2 w-2 h-2 rounded-full ${selected ? "bg-yellow-500/80" : ""}`} />
-                                                                            <span className="text-[10px] px-2 py-[2px] rounded-full bg-blue-500/20 text-blue-200">
+                                                                            <span className={`inline-block mr-2 w-2 h-2 rounded-full ${selected ? "nex-op-check-active" : ""}`} />
+                                                                            <span className="text-[10px] px-2 py-[2px] rounded-full nex-op-status-info">
                                                                                 {c.codiceCliente}
                                                                             </span>
                                                                             {c.accessContext?.mode === "DELEGATED" && (
-                                                                                <span className="ml-2 text-[10px] px-2 py-[2px] rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/30">
+                                                                                <span className="ml-2 text-[10px] px-2 py-[2px] rounded-full nex-op-status-warning border">
                                                                                     In sostituzione
                                                                                 </span>
                                                                             )}
                                                                         </div>
                                                                     </div>
-                                                                    <div className="flex flex-wrap gap-2 text-[10px] text-gray-500 dark:text-gray-400">
+                                                                    <div className="flex flex-wrap gap-2 text-[10px] nex-op-secondary">
                                                                         {c.partitaIVA && <span>P.IVA {c.partitaIVA}</span>}
                                                                         {c.codiceFiscale && <span>CF {c.codiceFiscale}</span>}
                                                                         {c.accessContext?.mode === "DELEGATED" && (
-                                                                            <span className="text-amber-700 dark:text-amber-300 font-medium">
+                                                                            <span className="nex-op-warning font-medium">
                                                                                 Cliente di {c.accessContext.principalDisplayName || c.accessContext.principalAgentCode || "collega"}
                                                                                 {c.accessContext.validTo ? ` · fino al ${new Date(c.accessContext.validTo).toLocaleDateString("it-IT")}` : ""}
                                                                             </span>
@@ -584,7 +584,7 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
                                                     animate={{ opacity: 1, y: 0 }}
                                                     exit={{ opacity: 0, y: -4 }}
                                                     transition={{ duration: 0.16 }}
-                                                    className="text-xs text-gray-500 dark:text-gray-400 p-2 rounded-md bg-gray-100/50 dark:bg-neutral-800/50"
+                                                    className="text-xs nex-op-secondary p-2 rounded-md nex-op-panel-subtle"
                                                 >
                                                     Cliente non selezionato: la quotazione verrà creata in BID PASSIVO con la dicitura “Cliente non ancora registrato”.
                                                 </motion.div>
@@ -611,7 +611,7 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
                                 </div>
 
                                 {/* Divider */}
-                                <span className="h-1 w-full pb-4 border-b border-gray-200 dark:border-neutral-900" />
+                                <span className="h-1 w-full pb-4 border-b nex-op-border" />
 
                                 {/* Tipologia Quotazione */}
                                 <div
@@ -636,8 +636,8 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
 
                                     {/* Descrizione tipologia selezionata */}
                                     {q_type ? (
-                                        <div className="p-3 bg-yellow-200/40 dark:bg-yellow-800/40 rounded-md text-xs text-gray-600 dark:text-yellow-400 flex items-center gap-2">
-                                            <CiInfoIcon className="w-12 h-12 text-yellow-500" />
+                                        <div className="p-3 nex-op-status-warning rounded-md text-xs flex items-center gap-2">
+                                            <CiInfoIcon className="w-12 h-12 nex-op-warning" />
                                             {qTypes.find(qt => qt.value === q_type)?.description || ""}
                                         </div>
                                     ) : null}
@@ -647,7 +647,7 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
                                         {(isBidAttivoType || isMepaType || isLicenzeType) && <div className="flex flex-col items-center gap-4 mb-6">
                                             <span className="opacity-80 text-xs">(*) Quotazione valida per End User?, se disabilitata verrà considerata la pubblica Amministrazione</span>
                                             <div
-                                                className="inline-flex items-center gap-2 rounded-full border border-neutral-200/70 dark:border-neutral-800/70 bg-neutral-50/80 dark:bg-neutral-900/50 px-2 py-1"
+                                                className="inline-flex items-center gap-2 rounded-full border nex-op-border nex-op-panel-subtle px-2 py-1"
                                                 onClick={(event) => event.stopPropagation()}
                                             >
                                                 <button
@@ -655,8 +655,8 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
                                                     className={clsx(
                                                         "px-2 py-[3px] rounded-full text-[11px] font-medium transition",
                                                         !formState.isEndUser
-                                                            ? "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-200"
-                                                            : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200",
+                                                            ? "nex-op-panel-selected"
+                                                            : "nex-op-secondary nex-op-hover-text",
                                                         isLicenzeType && "cursor-not-allowed opacity-50 line-through"
                                                     )}
                                                     onClick={(event) => {
@@ -689,8 +689,8 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
                                                     className={clsx(
                                                         "px-2 py-[3px] rounded-full text-[11px] font-medium transition",
                                                         formState.isEndUser
-                                                            ? "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-200"
-                                                            : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200",
+                                                            ? "nex-op-panel-selected"
+                                                            : "nex-op-secondary nex-op-hover-text",
                                                         isMepaType && "cursor-not-allowed opacity-50 line-through"
                                                     )}
                                                     onClick={(event) => {
@@ -807,7 +807,7 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
                                 </div>
 
                                 {/* Divider */}
-                                <span className="h-1 w-full pb-4 border-b border-gray-200 dark:border-neutral-900" />
+                                <span className="h-1 w-full pb-4 border-b nex-op-border" />
 
                                 {/* Date Range */}
                                 <div className="w-full">
@@ -844,11 +844,11 @@ export default function CreateQuotationModal({ open, loading, isMEPAUser, onClos
                             </div>
 
                             {/* Footers */}
-                            <div className="p-4 space-y-4 w-full flex flex-col border-t border-gray-200 dark:border-neutral-900 mt-auto">
+                            <div className="p-4 space-y-4 w-full flex flex-col border-t nex-op-border mt-auto">
                                 {/* Information */}
                                 <div className="p-4 flex flex-col space-y-2
-                                bg-blue-100/50 dark:bg-blue-800/10 text-blue-500 dark:text-blue-400
-                                border border-blue-500 border-dashed 
+                                nex-op-status-info
+                                border nex-op-panel-info-border border-dashed
                                 text-xs rounded-md"
                                 >
                                     <span>

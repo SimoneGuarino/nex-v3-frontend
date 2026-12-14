@@ -79,10 +79,10 @@ const ACTIVE_TAG_WRAPPER_CLASS =
     "flex flex-wrap items-center justify-center gap-2";
 const TAG_TEXT_CLASS = "truncate text-[11px] font-semibold";
 const SECTION_TITLE_CLASS =
-    "text-[11px] sm:text-xs font-medium text-neutral-700 dark:text-neutral-300";
+    "text-[11px] sm:text-xs font-medium nex-op-secondary";
 
 const BASE_TAG_BOX_CLASS =
-    "bg-yellow-400 dark:bg-yellow-400/80 !text-black min-h-8 max-w-full shrink-0 items-center gap-1.5 px-1 py-0.5 sm:px-2.5 flex flex-row";
+    "nex-op-commercial-filter-tag min-h-8 max-w-full shrink-0 items-center gap-1.5 px-1 py-0.5 sm:px-2.5 flex flex-row";
 
 
 // ——————————————————————————————————————————————————————————
@@ -134,7 +134,7 @@ const FilterTagChip = memo(function FilterTagChip({
             className={BASE_TAG_BOX_CLASS}
         >
             {leftIcon ? (
-                <span className="inline-flex shrink-0 text-sm sm:text-base text-neutral-800">
+                <span className="inline-flex shrink-0 text-sm sm:text-base nex-op-warning">
                     {leftIcon}
                 </span>
             ) : null}
@@ -146,19 +146,19 @@ const FilterTagChip = memo(function FilterTagChip({
             ) : null}
 
             {trendIcon ? (
-                <span className="inline-flex shrink-0 text-sm sm:text-base text-neutral-800">
+                <span className="inline-flex shrink-0 text-sm sm:text-base nex-op-warning">
                     {trendIcon}
                 </span>
             ) : null}
 
             <FDIconButton
-                icon={<HiOutlineXMarkIcon className="text-red-900" />}
+                icon={<HiOutlineXMarkIcon className="nex-op-commercial-tag-remove" />}
                 ariaLabel="Rimuovi filtro"
                 onClick={onRemove}
                 variant="text"
                 size="small"
                 rounded="full"
-                className="hover:bg-white/20 dark:hover:bg-white/20"
+                className="nex-op-commercial-tag-hover"
             />
         </FDBox>
     );
@@ -340,7 +340,7 @@ export const TagFilter = memo(function TagFilter({
                         />
                     ))
                 ) : (
-                    <span className="text-[11px] sm:text-xs text-neutral-500 dark:text-neutral-400">
+                    <span className="text-[11px] sm:text-xs nex-op-muted">
                         Nessun filtro attivo
                     </span>
                 )}

@@ -115,7 +115,7 @@ const SideBar: React.FC<SideBarProps> = ({
                     animate={{ x: 0, opacity: 1 }}
                     exit={{ x: -250, opacity: 0 }}
                     transition={{ duration: 0.3, ease: "easeInOut" }}
-                    className="absolute z-20 flex h-full w-[280px] flex-col gap-6 border-r border-neutral-200 bg-neutral-100 text-black dark:border-stone-800 dark:bg-stone-900 dark:text-white"
+                    className="absolute z-20 flex h-full w-[280px] flex-col gap-6 border-r nex-op-border nex-op-panel-subtle nex-op-text"
                 >
                     {/* Header */}
                     <motion.div
@@ -156,7 +156,7 @@ const SideBar: React.FC<SideBarProps> = ({
                                         <li
                                             key={conversation_.id}
                                             className={`flex items-center rounded-md ${isActive
-                                                ? "bg-neutral-200/60 dark:bg-neutral-800"
+                                                ? "nex-op-commercial-selection-bg"
                                                 : ""
                                                 }`}
                                         >
@@ -185,7 +185,7 @@ const SideBar: React.FC<SideBarProps> = ({
                                                     variant="text"
                                                     icon={<Settings />}
                                                     rounded="sm"
-                                                    className="h-fit hover:!bg-gray-200 dark:hover:!bg-neutral-700"
+                                                    className="h-fit nex-op-commercial-important-hover"
                                                     onClick={(e: any) => {
                                                         setIdSelected((curr) =>
                                                             curr?.value ===

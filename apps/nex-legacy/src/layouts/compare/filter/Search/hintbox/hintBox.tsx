@@ -39,8 +39,8 @@ function HintBox(props: HintBoxProps) {
         SendDataAPI(_id, da);
     };
 
-    const labelColor = "!text-gray-500 dark:!text-gray-400";
-    const valueColor = "!text-gray-800 dark:!text-gray-300";
+    const labelColor = "nex-op-commercial-important-muted";
+    const valueColor = "nex-op-commercial-important-text";
 
     const distributor = getDistributorAvatar(from);
     const avatarUrl = distributor?.avatarUrl || "";
@@ -61,9 +61,9 @@ function HintBox(props: HintBoxProps) {
         itemHintBox w-full
         cursor-pointer select-none
         px-3 py-2 md:px-3.5 md:py-2.5
-        hover:bg-gray-50 dark:hover:bg-white/5
+        nex-op-hover
         transition-colors
-        focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50 rounded
+        focus:outline-none focus-visible:ring-2 nex-op-finance-focus rounded
       "
         >
             <div className="flex items-start gap-3 ">

@@ -27,7 +27,7 @@ export const DistributorSelect: React.FC<DistributorSelectProps> = ({
             renderOption={(props, option) => {
                 const avatarUrl = getDistributorAvatar(option)?.avatarUrl || '';
                 return (
-                    <li {...props} className="flex items-center !space-x-2 !py-2 hover:bg-gray-100 dark:hover:bg-neutral-800">
+                    <li {...props} className="flex items-center !space-x-2 !py-2 nex-op-hover">
                         <Avatar src={avatarUrl} className="w-8 h-8" />
                         <MDTypography variant="body2">{option}</MDTypography>
                     </li>

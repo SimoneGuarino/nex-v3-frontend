@@ -67,32 +67,32 @@ type FileIconData = {
 };
 
 const fileDataMap: Record<string, FileIconData> = {
-    pdf: { iconName: "FaFilePdf", colorClass: "text-red-600", label: "PDF Document" },
-    doc: { iconName: "FaFileWord", colorClass: "text-blue-600", label: "Word Document" },
-    docx: { iconName: "FaFileWord", colorClass: "text-blue-600", label: "Word Document" },
-    xls: { iconName: "FaFileExcel", colorClass: "text-green-600", label: "Excel Spreadsheet" },
-    xlsx: { iconName: "FaFileExcel", colorClass: "text-green-600", label: "Excel Spreadsheet" },
-    jpg: { iconName: "FaFileImage", colorClass: "text-pink-500", label: "Image File" },
-    jpeg: { iconName: "FaFileImage", colorClass: "text-pink-500", label: "Image File" },
-    png: { iconName: "FaFileImage", colorClass: "text-pink-500", label: "Image File" },
-    gif: { iconName: "FaFileImage", colorClass: "text-pink-500", label: "Image File" },
-    zip: { iconName: "FaFileArchive", colorClass: "text-yellow-500", label: "Archive File" },
-    rar: { iconName: "FaFileArchive", colorClass: "text-yellow-500", label: "Archive File" },
-    "7z": { iconName: "FaFileArchive", colorClass: "text-yellow-500", label: "Archive File" },
-    mp4: { iconName: "FaFileVideo", colorClass: "text-purple-600", label: "Video File" },
-    mov: { iconName: "FaFileVideo", colorClass: "text-purple-600", label: "Video File" },
-    avi: { iconName: "FaFileVideo", colorClass: "text-purple-600", label: "Video File" },
-    mp3: { iconName: "FaFileAudio", colorClass: "text-indigo-500", label: "Audio File" },
-    wav: { iconName: "FaFileAudio", colorClass: "text-indigo-500", label: "Audio File" },
-    txt: { iconName: "FaFileAlt", colorClass: "text-gray-700", label: "Text File" },
-    rtf: { iconName: "FaFileAlt", colorClass: "text-gray-700", label: "Text File" },
-    js: { iconName: "FaFileCode", colorClass: "text-sky-600", label: "Code File" },
-    ts: { iconName: "FaFileCode", colorClass: "text-sky-600", label: "Code File" },
-    tsx: { iconName: "FaFileCode", colorClass: "text-sky-600", label: "Code File" },
-    swift: { iconName: "FaFileCode", colorClass: "text-sky-600", label: "Code File" },
-    json: { iconName: "FaFileCode", colorClass: "text-sky-600", label: "Code File" },
-    ppt: { iconName: "FaFilePowerpoint", colorClass: "text-orange-500", label: "Presentation File" },
-    pptx: { iconName: "FaFilePowerpoint", colorClass: "text-orange-500", label: "Presentation File" },
+    pdf: { iconName: "FaFilePdf", colorClass: "nex-op-danger", label: "PDF Document" },
+    doc: { iconName: "FaFileWord", colorClass: "nex-op-info", label: "Word Document" },
+    docx: { iconName: "FaFileWord", colorClass: "nex-op-info", label: "Word Document" },
+    xls: { iconName: "FaFileExcel", colorClass: "nex-op-panel-success-text", label: "Excel Spreadsheet" },
+    xlsx: { iconName: "FaFileExcel", colorClass: "nex-op-panel-success-text", label: "Excel Spreadsheet" },
+    jpg: { iconName: "FaFileImage", colorClass: "nex-op-file-media", label: "Image File" },
+    jpeg: { iconName: "FaFileImage", colorClass: "nex-op-file-media", label: "Image File" },
+    png: { iconName: "FaFileImage", colorClass: "nex-op-file-media", label: "Image File" },
+    gif: { iconName: "FaFileImage", colorClass: "nex-op-file-media", label: "Image File" },
+    zip: { iconName: "FaFileArchive", colorClass: "nex-op-warning", label: "Archive File" },
+    rar: { iconName: "FaFileArchive", colorClass: "nex-op-warning", label: "Archive File" },
+    "7z": { iconName: "FaFileArchive", colorClass: "nex-op-warning", label: "Archive File" },
+    mp4: { iconName: "FaFileVideo", colorClass: "nex-op-file-media", label: "Video File" },
+    mov: { iconName: "FaFileVideo", colorClass: "nex-op-file-media", label: "Video File" },
+    avi: { iconName: "FaFileVideo", colorClass: "nex-op-file-media", label: "Video File" },
+    mp3: { iconName: "FaFileAudio", colorClass: "nex-op-file-media", label: "Audio File" },
+    wav: { iconName: "FaFileAudio", colorClass: "nex-op-file-media", label: "Audio File" },
+    txt: { iconName: "FaFileAlt", colorClass: "nex-op-secondary", label: "Text File" },
+    rtf: { iconName: "FaFileAlt", colorClass: "nex-op-secondary", label: "Text File" },
+    js: { iconName: "FaFileCode", colorClass: "nex-op-file-code", label: "Code File" },
+    ts: { iconName: "FaFileCode", colorClass: "nex-op-file-code", label: "Code File" },
+    tsx: { iconName: "FaFileCode", colorClass: "nex-op-file-code", label: "Code File" },
+    swift: { iconName: "FaFileCode", colorClass: "nex-op-file-code", label: "Code File" },
+    json: { iconName: "FaFileCode", colorClass: "nex-op-file-code", label: "Code File" },
+    ppt: { iconName: "FaFilePowerpoint", colorClass: "nex-op-file-presentation", label: "Presentation File" },
+    pptx: { iconName: "FaFilePowerpoint", colorClass: "nex-op-file-presentation", label: "Presentation File" },
 };
 
 const mimeToExt: Record<string, string> = {
@@ -117,7 +117,7 @@ export const getFileIconData = ({ filename, type }: { filename?: string, type?: 
 
     const defaultObj = {
         iconName: "FaFile",
-        colorClass: "text-gray-400",
+        colorClass: "nex-op-muted",
         label: "Generic File"
     };
 

@@ -107,7 +107,7 @@ export default function AddressesDialog({
                         className="h-full"
                     />
                 ) : (
-                    <div className="h-full w-full flex items-center justify-center text-sm text-neutral-600 dark:text-neutral-300">
+                    <div className="h-full w-full flex items-center justify-center text-sm nex-op-secondary">
                         {hasError
                             ? "Impossibile recuperare gli indirizzi del cliente."
                             : "Nessun indirizzo disponibile per questo cliente."}

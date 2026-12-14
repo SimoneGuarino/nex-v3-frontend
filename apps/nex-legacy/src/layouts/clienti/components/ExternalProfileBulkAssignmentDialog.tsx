@@ -41,10 +41,10 @@ function candidateLabel(candidate: CustomerProfileExternalCandidate): string {
 }
 
 function resultTone(status: CustomerProfileBatchAssignmentItemResult["status"]): string {
-    if (status === "SUCCESS") return "text-emerald-700 dark:text-emerald-300";
-    if (status === "UNCHANGED") return "text-sky-700 dark:text-sky-300";
-    if (status === "CONFLICT") return "text-amber-700 dark:text-amber-300";
-    return "text-rose-700 dark:text-rose-300";
+    if (status === "SUCCESS") return "nex-op-panel-success-text";
+    if (status === "UNCHANGED") return "nex-op-info";
+    if (status === "CONFLICT") return "nex-op-warning";
+    return "nex-op-danger";
 }
 
 function resultLabel(status: CustomerProfileBatchAssignmentStatus): string {
@@ -296,15 +296,15 @@ export const ExternalProfileBulkAssignmentDialog: React.FC<{
             titleIcon={<FiUsers />}
         >
             <div className="space-y-5">
-                <div className="rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900/60">
-                    <div className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                <div className="rounded-xl border nex-op-border nex-op-panel-subtle px-4 py-3">
+                    <div className="text-sm font-semibold nex-op-text">
                         {customerCodes.length} clienti selezionati
                     </div>
-                    <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                    <p className="mt-1 text-[11px] nex-op-muted">
                         L'operazione viene suddivisa automaticamente in blocchi tecnici da massimo 50 clienti. Ogni cliente mantiene autorizzazione, versionamento e transazione indipendenti.
                     </p>
                     {previewRows.length > 0 && (
-                        <div className="mt-3 grid gap-1 text-[11px] text-neutral-600 dark:text-neutral-300 sm:grid-cols-2">
+                        <div className="mt-3 grid gap-1 text-[11px] nex-op-secondary sm:grid-cols-2">
                             {previewRows.map((row) => {
                                 const code = customerCodeFromRow(row);
                                 const name = customerNameFromRow(row);
@@ -315,7 +315,7 @@ export const ExternalProfileBulkAssignmentDialog: React.FC<{
                                 );
                             })}
                             {customerCodes.length > previewRows.length && (
-                                <div className="font-medium text-neutral-500 dark:text-neutral-400">
+                                <div className="font-medium nex-op-muted">
                                     + {customerCodes.length - previewRows.length} altri clienti
                                 </div>
                             )}
@@ -324,12 +324,12 @@ export const ExternalProfileBulkAssignmentDialog: React.FC<{
                 </div>
 
                 {loadingContexts ? (
-                    <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800 dark:border-sky-900/50 dark:bg-sky-950/20 dark:text-sky-200">
+                    <div className="rounded-xl border nex-op-panel-info-border nex-op-panel-info-bg px-4 py-3 text-sm nex-op-info">
                         Verifica incarichi correnti in corso...
                     </div>
                 ) : contextError ? (
-                    <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 dark:border-rose-900/50 dark:bg-rose-950/20">
-                        <div className="flex items-start gap-2 text-sm text-rose-800 dark:text-rose-200">
+                    <div className="rounded-xl border nex-op-panel-danger-border nex-op-panel-danger-bg px-4 py-3">
+                        <div className="flex items-start gap-2 text-sm nex-op-danger">
                             <FiAlertTriangle className="mt-0.5 shrink-0" />
                             <span>{contextError}</span>
                         </div>
@@ -358,22 +358,22 @@ export const ExternalProfileBulkAssignmentDialog: React.FC<{
                         placeholder="Nome, cognome, username o codice agente"
                         disabled={operationCompleted}
                     />
-                    <div className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-neutral-200 dark:border-neutral-800 divide-y divide-neutral-100 dark:divide-neutral-800">
+                    <div className="mt-2 max-h-56 overflow-y-auto rounded-xl border nex-op-border divide-y nex-op-profile-divider">
                         {candidateError ? (
                             <div className="p-4">
-                                <div className="flex items-start gap-2 text-sm text-rose-700 dark:text-rose-300">
+                                <div className="flex items-start gap-2 text-sm nex-op-danger">
                                     <FiAlertTriangle className="mt-0.5 shrink-0" />
                                     <span>{candidateError}</span>
                                 </div>
                             </div>
                         ) : search.trim().length < 2 ? (
-                            <div className="p-4 text-sm text-neutral-500">
+                            <div className="p-4 text-sm nex-op-muted">
                                 Digita almeno 2 caratteri per cercare un commerciale.
                             </div>
                         ) : loadingCandidates ? (
-                            <div className="p-4 text-sm text-neutral-500"><FiSearch className="inline mr-2" />Ricerca in corso...</div>
+                            <div className="p-4 text-sm nex-op-muted"><FiSearch className="inline mr-2" />Ricerca in corso...</div>
                         ) : candidates.length === 0 ? (
-                            <div className="p-4 text-sm text-neutral-500">Nessun commerciale assegnabile trovato.</div>
+                            <div className="p-4 text-sm nex-op-muted">Nessun commerciale assegnabile trovato.</div>
                         ) : candidates.map((candidate) => {
                             const active = selected?.id === candidate.id;
                             return (
@@ -382,12 +382,12 @@ export const ExternalProfileBulkAssignmentDialog: React.FC<{
                                     type="button"
                                     disabled={operationCompleted}
                                     onClick={() => setSelected(candidate)}
-                                    className={`w-full px-4 py-3 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${active ? "bg-sky-50 dark:bg-sky-950/30" : "hover:bg-neutral-50 dark:hover:bg-neutral-800/60"}`}
+                                    className={`w-full px-4 py-3 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${active ? "nex-op-shared-accent-bg" : "nex-op-hover"}`}
                                 >
-                                    <div className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                                    <div className="text-sm font-semibold nex-op-text">
                                         {candidateLabel(candidate)}
                                     </div>
-                                    <div className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                                    <div className="mt-1 text-[11px] nex-op-muted">
                                         {candidate.username ?? "—"}{candidate.agentCodes?.length ? ` · ${candidate.agentCodes.join(", ")}` : ""}
                                     </div>
                                 </button>
@@ -397,30 +397,30 @@ export const ExternalProfileBulkAssignmentDialog: React.FC<{
                 </div>
 
                 {selected && hasContexts && (
-                    <div className="space-y-3 rounded-xl border border-neutral-200 px-4 py-3 dark:border-neutral-800">
-                        <div className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+                    <div className="space-y-3 rounded-xl border nex-op-border px-4 py-3">
+                        <div className="text-xs font-semibold nex-op-text">
                             Anteprima assegnazione a {candidateLabel(selected)}
                         </div>
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                            <div className="rounded-lg bg-emerald-50 px-3 py-2 dark:bg-emerald-950/20">
-                                <div className="text-lg font-bold text-emerald-800 dark:text-emerald-200">{plan.withoutActiveAssignment}</div>
-                                <div className="text-[10px] text-emerald-700 dark:text-emerald-300">senza incarico attivo</div>
+                            <div className="rounded-lg nex-op-panel-success-bg px-3 py-2">
+                                <div className="text-lg font-bold nex-op-panel-success-text">{plan.withoutActiveAssignment}</div>
+                                <div className="text-[10px] nex-op-panel-success-text">senza incarico attivo</div>
                             </div>
-                            <div className="rounded-lg bg-amber-50 px-3 py-2 dark:bg-amber-950/20">
-                                <div className="text-lg font-bold text-amber-800 dark:text-amber-200">{plan.reassignments}</div>
-                                <div className="text-[10px] text-amber-700 dark:text-amber-300">riassegnazioni</div>
+                            <div className="rounded-lg nex-op-panel-warning-bg px-3 py-2">
+                                <div className="text-lg font-bold nex-op-warning">{plan.reassignments}</div>
+                                <div className="text-[10px] nex-op-warning">riassegnazioni</div>
                             </div>
-                            <div className="rounded-lg bg-sky-50 px-3 py-2 dark:bg-sky-950/20">
-                                <div className="text-lg font-bold text-sky-800 dark:text-sky-200">{plan.unchanged}</div>
-                                <div className="text-[10px] text-sky-700 dark:text-sky-300">già assegnati</div>
+                            <div className="rounded-lg nex-op-panel-info-bg px-3 py-2">
+                                <div className="text-lg font-bold nex-op-info">{plan.unchanged}</div>
+                                <div className="text-[10px] nex-op-info">già assegnati</div>
                             </div>
-                            <div className="rounded-lg bg-neutral-100 px-3 py-2 dark:bg-neutral-900">
-                                <div className="text-lg font-bold text-neutral-800 dark:text-neutral-200">{plan.unavailable}</div>
-                                <div className="text-[10px] text-neutral-600 dark:text-neutral-400">non disponibili</div>
+                            <div className="rounded-lg nex-op-panel-subtle px-3 py-2">
+                                <div className="text-lg font-bold nex-op-text">{plan.unavailable}</div>
+                                <div className="text-[10px] nex-op-secondary">non disponibili</div>
                             </div>
                         </div>
                         {plan.reassignments > 0 && (
-                            <div className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-[11px] text-amber-800 dark:bg-amber-950/20 dark:text-amber-200">
+                            <div className="flex items-start gap-2 rounded-lg nex-op-panel-warning-bg px-3 py-2 text-[11px] nex-op-warning">
                                 <FiAlertTriangle className="mt-0.5 shrink-0" />
                                 <span>
                                     {plan.reassignments} incarichi attivi verranno sostituiti. Lo storico delle assegnazioni e delle profilazioni rimane preservato.
@@ -431,14 +431,14 @@ export const ExternalProfileBulkAssignmentDialog: React.FC<{
                 )}
 
                 {progress && saving && (
-                    <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 dark:border-sky-900/50 dark:bg-sky-950/20">
-                        <div className="flex items-center justify-between text-xs font-semibold text-sky-900 dark:text-sky-100">
+                    <div className="rounded-xl border nex-op-panel-info-border nex-op-panel-info-bg px-4 py-3">
+                        <div className="flex items-center justify-between text-xs font-semibold nex-op-info">
                             <span>Assegnazione in corso</span>
                             <span>{progress.completed} / {progress.total}</span>
                         </div>
-                        <div className="mt-2 h-2 overflow-hidden rounded-full bg-sky-100 dark:bg-sky-900/40">
+                        <div className="mt-2 h-2 overflow-hidden rounded-full nex-op-progress-track">
                             <div
-                                className="h-full rounded-full bg-sky-600 transition-all"
+                                className="h-full rounded-full nex-op-progress-active transition-all"
                                 style={{ width: `${progress.total ? Math.round((progress.completed / progress.total) * 100) : 0}%` }}
                             />
                         </div>
@@ -446,18 +446,18 @@ export const ExternalProfileBulkAssignmentDialog: React.FC<{
                 )}
 
                 {results.length > 0 && (
-                    <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 overflow-hidden">
-                        <div className="px-4 py-2.5 bg-neutral-50 dark:bg-neutral-900 text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+                    <div className="rounded-xl border nex-op-border overflow-hidden">
+                        <div className="px-4 py-2.5 nex-op-panel-subtle text-xs font-semibold nex-op-text">
                             Esiti per cliente
                         </div>
-                        <div className="max-h-64 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800">
+                        <div className="max-h-64 overflow-y-auto divide-y nex-op-profile-divider">
                             {results.map((result) => (
                                 <div key={result.customerCode} className="flex items-start justify-between gap-3 px-4 py-2.5 text-xs">
-                                    <span className="font-medium text-neutral-800 dark:text-neutral-200">{result.customerCode}</span>
+                                    <span className="font-medium nex-op-text">{result.customerCode}</span>
                                     <div className="text-right">
                                         <span className={`font-semibold ${resultTone(result.status)}`}>{resultLabel(result.status)}</span>
                                         {result.error?.message && (
-                                            <div className="mt-0.5 max-w-sm text-[10px] text-neutral-500 dark:text-neutral-400">{result.error.message}</div>
+                                            <div className="mt-0.5 max-w-sm text-[10px] nex-op-muted">{result.error.message}</div>
                                         )}
                                     </div>
                                 </div>
@@ -466,7 +466,7 @@ export const ExternalProfileBulkAssignmentDialog: React.FC<{
                     </div>
                 )}
 
-                <div className="flex flex-wrap justify-end gap-2 border-t border-neutral-100 pt-4 dark:border-neutral-800">
+                <div className="flex flex-wrap justify-end gap-2 border-t nex-op-border pt-4">
                     <FDButton variant="outline" color="neutral" onClick={onClose} disabled={saving}>
                         {operationCompleted ? "Chiudi" : "Annulla"}
                     </FDButton>

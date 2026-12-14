@@ -114,13 +114,13 @@ const STATUS_OPTIONS: Array<{
 function toneBadgeClass(tone: ParticipationTone) {
     const classes: Record<ParticipationTone, string> = {
         emerald:
-            "bg-emerald-50 text-emerald-700 ring-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-200 dark:ring-emerald-900",
+            "nex-op-status-success",
         amber:
-            "bg-amber-50 text-amber-700 ring-amber-100 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-900",
-        red: "bg-red-50 text-red-700 ring-red-100 dark:bg-red-950/40 dark:text-red-200 dark:ring-red-900",
+            "nex-op-status-warning",
+        red: "nex-op-status-danger",
         slate:
-            "bg-slate-100 text-slate-600 ring-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:ring-neutral-700",
-        blue: "bg-blue-50 text-blue-700 ring-blue-100 dark:bg-blue-950/40 dark:text-blue-200 dark:ring-blue-900",
+            "nex-op-status-neutral",
+        blue: "nex-op-status-info",
     };
     return classes[tone];
 }
@@ -128,13 +128,13 @@ function toneBadgeClass(tone: ParticipationTone) {
 function tonePanelClass(tone: ParticipationTone) {
     const classes: Record<ParticipationTone, string> = {
         emerald:
-            "border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-white dark:border-emerald-900/60 dark:from-emerald-950/35 dark:via-neutral-900 dark:to-neutral-900",
+            "nex-op-panel-success-border nex-op-panel-success-bg",
         amber:
-            "border-amber-200 bg-gradient-to-br from-amber-50 via-white to-white dark:border-amber-900/60 dark:from-amber-950/35 dark:via-neutral-900 dark:to-neutral-900",
-        red: "border-red-200 bg-gradient-to-br from-red-50 via-white to-white dark:border-red-900/60 dark:from-red-950/35 dark:via-neutral-900 dark:to-neutral-900",
+            "nex-op-panel-warning-border nex-op-panel-warning-bg",
+        red: "nex-op-panel-danger-border nex-op-panel-danger-bg",
         slate:
-            "border-slate-200 bg-gradient-to-br from-slate-50 via-white to-white dark:border-neutral-700 dark:from-neutral-900 dark:via-neutral-900 dark:to-neutral-900",
-        blue: "border-blue-200 bg-gradient-to-br from-blue-50 via-white to-white dark:border-blue-900/60 dark:from-blue-950/35 dark:via-neutral-900 dark:to-neutral-900",
+            "nex-op-border nex-op-panel-subtle",
+        blue: "nex-op-panel-info-border nex-op-panel-info-bg",
     };
     return classes[tone];
 }
@@ -201,7 +201,7 @@ function RequirementInspector({
 
     if (!requirement) {
         return (
-            <div className="rounded-[26px] border border-dashed border-slate-200 bg-slate-50 p-5 text-sm text-slate-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-400">
+            <div className="rounded-[26px] border border-dashed nex-op-border nex-op-panel-subtle p-5 text-sm nex-op-secondary">
                 Seleziona una verifica per leggere motivazione, evidenze e attività richiesta.
             </div>
         );
@@ -233,35 +233,35 @@ function RequirementInspector({
                     >
                         {participationRequirementLabel(requirement.effectiveStatus)}
                     </span>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500 dark:bg-neutral-800 dark:text-neutral-300">
+                    <span className="rounded-full nex-op-panel-subtle px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                         {requirement.obligation}
                     </span>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500 dark:bg-neutral-800 dark:text-neutral-300">
+                    <span className="rounded-full nex-op-panel-subtle px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                         {requirement.stage}
                     </span>
                 </div>
-                <h3 className="mt-3 text-lg font-semibold text-slate-900 dark:text-neutral-100">
+                <h3 className="mt-3 text-lg font-semibold nex-op-text">
                     {participationRequirementDisplayTitle(requirement)}
                 </h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-neutral-300">
+                <p className="mt-2 text-sm leading-6 nex-op-secondary">
                     {participationRequirementDisplayReason(requirement)}
                 </p>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl bg-slate-50 p-3 dark:bg-neutral-950">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400">
+                <div className="rounded-2xl nex-op-panel-subtle p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.1em] nex-op-secondary">
                         Owner
                     </p>
-                    <p className="mt-1 text-sm font-semibold text-slate-700 dark:text-neutral-200">
+                    <p className="mt-1 text-sm font-semibold nex-op-text">
                         {requirement.ownerRole || "Da assegnare"}
                     </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-3 dark:bg-neutral-950">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400">
+                <div className="rounded-2xl nex-op-panel-subtle p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.1em] nex-op-secondary">
                         Valutazione automatica
                     </p>
-                    <p className="mt-1 text-sm font-semibold text-slate-700 dark:text-neutral-200">
+                    <p className="mt-1 text-sm font-semibold nex-op-text">
                         {participationRequirementLabel(requirement.automatedStatus)} · {requirement.confidence}
                     </p>
                 </div>
@@ -277,10 +277,10 @@ function RequirementInspector({
                 >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.12em] nex-op-secondary">
                                 Applicabilità e impatto sul pre-screening
                             </p>
-                            <p className="mt-1 text-sm font-bold text-slate-800 dark:text-neutral-100">
+                            <p className="mt-1 text-sm font-bold nex-op-text">
                                 {applicabilityDecision.requirementClassLabel}
                             </p>
                         </div>
@@ -309,30 +309,30 @@ function RequirementInspector({
                             </span>
                         </div>
                     </div>
-                    <p className="mt-3 text-xs leading-5 text-slate-600 dark:text-neutral-300">
+                    <p className="mt-3 text-xs leading-5 nex-op-secondary">
                         {participationReadableText(applicabilityDecision.reason, "L’applicabilità deve essere confermata prima di attribuire un impatto alla decisione.")}
                     </p>
-                    <div className="mt-3 rounded-2xl bg-white/70 p-3 dark:bg-neutral-900/60">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                    <div className="mt-3 rounded-2xl nex-op-panel-surface p-3">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                             Conseguenza operativa
                         </p>
-                        <p className="mt-1 text-sm font-semibold text-slate-700 dark:text-neutral-200">
+                        <p className="mt-1 text-sm font-semibold nex-op-text">
                             {participationConsequenceLabel(
                                 applicabilityDecision.preScreeningConsequence,
                             )}
                         </p>
                         {applicabilityDecision.conditionSummary ? (
-                            <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                            <p className="mt-2 text-xs leading-5 nex-op-secondary">
                                 {participationReadableText(applicabilityDecision.conditionSummary, "La condizione deve essere verificata sul caso concreto.")}
                             </p>
                         ) : null}
                     </div>
                     {applicabilityDecision.unresolvedConditions?.length ? (
-                        <div className="mt-3 rounded-2xl border border-amber-100 bg-amber-50/70 p-3 dark:border-amber-900/40 dark:bg-amber-950/20">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-amber-700 dark:text-amber-300">
+                        <div className="mt-3 rounded-2xl border nex-op-panel-warning-border nex-op-panel-warning-bg p-3">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-warning">
                                 Condizioni da risolvere
                             </p>
-                            <ul className="mt-2 space-y-1 text-xs leading-5 text-slate-600 dark:text-neutral-300">
+                            <ul className="mt-2 space-y-1 text-xs leading-5 nex-op-secondary">
                                 {applicabilityDecision.unresolvedConditions.map(
                                     (condition) => (
                                         <li key={condition}>• {participationReadableText(condition, "Condizione da verificare sul caso concreto.")}</li>
@@ -354,10 +354,10 @@ function RequirementInspector({
                 >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.12em] nex-op-secondary">
                                 Fattibilità tecnica e vendor
                             </p>
-                            <p className="mt-1 text-sm font-bold text-slate-800 dark:text-neutral-100">
+                            <p className="mt-1 text-sm font-bold nex-op-text">
                                 {technicalFeasibility.dimensionLabel}
                             </p>
                         </div>
@@ -373,25 +373,25 @@ function RequirementInspector({
                             )}
                         </span>
                     </div>
-                    <p className="mt-3 text-xs leading-5 text-slate-600 dark:text-neutral-300">
+                    <p className="mt-3 text-xs leading-5 nex-op-secondary">
                         {participationReadableText(technicalFeasibility.reason, "La fattibilità tecnica richiede una conferma specifica.")}
                     </p>
                     <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                        <div className="rounded-2xl bg-white/70 p-3 dark:bg-neutral-900/60">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                        <div className="rounded-2xl nex-op-panel-surface p-3">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                                 Catalogo
                             </p>
-                            <p className="mt-1 text-xs font-semibold text-slate-700 dark:text-neutral-200">
+                            <p className="mt-1 text-xs font-semibold nex-op-text">
                                 {participationCatalogMatchLabel(
                                     technicalFeasibility.catalogMatchStatus,
                                 )}
                             </p>
-                            <p className="mt-1 text-[11px] text-slate-500 dark:text-neutral-400">
+                            <p className="mt-1 text-[11px] nex-op-secondary">
                                 Copertura {technicalFeasibility.productCoveragePct}%
                             </p>
                         </div>
-                        <div className="rounded-2xl bg-white/70 p-3 dark:bg-neutral-900/60">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                        <div className="rounded-2xl nex-op-panel-surface p-3">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                                 Vendor
                             </p>
                             <span
@@ -406,11 +406,11 @@ function RequirementInspector({
                                 )}
                             </span>
                         </div>
-                        <div className="rounded-2xl bg-white/70 p-3 dark:bg-neutral-900/60">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                        <div className="rounded-2xl nex-op-panel-surface p-3">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                                 Modello esatto
                             </p>
-                            <p className="mt-1 text-xs font-semibold text-slate-700 dark:text-neutral-200">
+                            <p className="mt-1 text-xs font-semibold nex-op-text">
                                 {technicalFeasibility.exactModelRisk
                                     ? "Rischio da risolvere"
                                     : technicalFeasibility.exactModelRequired
@@ -420,12 +420,12 @@ function RequirementInspector({
                         </div>
                     </div>
                     <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <div className="rounded-2xl bg-white/70 p-3 dark:bg-neutral-900/60">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-emerald-600 dark:text-emerald-300">
+                        <div className="rounded-2xl nex-op-panel-surface p-3">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-panel-success-text">
                                 Riscontri tecnici
                             </p>
                             {technicalFeasibility.matchedSignals?.length ? (
-                                <ul className="mt-2 space-y-1 text-xs leading-5 text-slate-600 dark:text-neutral-300">
+                                <ul className="mt-2 space-y-1 text-xs leading-5 nex-op-secondary">
                                     {technicalFeasibility.matchedSignals.map(
                                         (signal) => (
                                             <li key={signal}>• {signal}</li>
@@ -433,17 +433,17 @@ function RequirementInspector({
                                     )}
                                 </ul>
                             ) : (
-                                <p className="mt-2 text-xs text-slate-400">
+                                <p className="mt-2 text-xs nex-op-secondary">
                                     Nessun riscontro tecnico deterministico.
                                 </p>
                             )}
                         </div>
-                        <div className="rounded-2xl bg-white/70 p-3 dark:bg-neutral-900/60">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-amber-600 dark:text-amber-300">
+                        <div className="rounded-2xl nex-op-panel-surface p-3">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-warning">
                                 Verifiche mancanti
                             </p>
                             {technicalFeasibility.missingSignals?.length ? (
-                                <ul className="mt-2 space-y-1 text-xs leading-5 text-slate-600 dark:text-neutral-300">
+                                <ul className="mt-2 space-y-1 text-xs leading-5 nex-op-secondary">
                                     {technicalFeasibility.missingSignals.map(
                                         (signal) => (
                                             <li key={signal}>• {signal}</li>
@@ -451,13 +451,13 @@ function RequirementInspector({
                                     )}
                                 </ul>
                             ) : (
-                                <p className="mt-2 text-xs text-slate-400">
+                                <p className="mt-2 text-xs nex-op-secondary">
                                     Nessuna verifica tecnica mancante.
                                 </p>
                             )}
                         </div>
                     </div>
-                    <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                    <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                         <span>
                             {technicalFeasibility.relatedItemIds.length} righe collegate
                         </span>
@@ -487,10 +487,10 @@ function RequirementInspector({
                 >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.12em] nex-op-secondary">
                                 Fattibilità economica preliminare
                             </p>
-                            <p className="mt-1 text-sm font-bold text-slate-800 dark:text-neutral-100">
+                            <p className="mt-1 text-sm font-bold nex-op-text">
                                 Margine e copertura dei costi
                             </p>
                         </div>
@@ -506,7 +506,7 @@ function RequirementInspector({
                             )}
                         </span>
                     </div>
-                    <p className="mt-3 text-xs leading-5 text-slate-600 dark:text-neutral-300">
+                    <p className="mt-3 text-xs leading-5 nex-op-secondary">
                         {participationReadableText(economicFeasibility.reason, "La valutazione economica richiede input aggiuntivi.")}
                     </p>
                     <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -518,12 +518,12 @@ function RequirementInspector({
                         ].map(([label, value]) => (
                             <div
                                 key={String(label)}
-                                className="rounded-2xl bg-white/70 p-3 dark:bg-neutral-900/60"
+                                className="rounded-2xl nex-op-panel-surface p-3"
                             >
-                                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                                <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                                     {label}
                                 </p>
-                                <p className="mt-1 text-xs font-semibold text-slate-700 dark:text-neutral-200">
+                                <p className="mt-1 text-xs font-semibold nex-op-text">
                                     {value == null
                                         ? "n.d."
                                         : label === "Margine %"
@@ -538,11 +538,11 @@ function RequirementInspector({
                         ))}
                     </div>
                     {economicFeasibility.missingInputs?.length ? (
-                        <div className="mt-3 rounded-2xl border border-amber-100 bg-amber-50/70 p-3 dark:border-amber-900/40 dark:bg-amber-950/20">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-amber-700 dark:text-amber-300">
+                        <div className="mt-3 rounded-2xl border nex-op-panel-warning-border nex-op-panel-warning-bg p-3">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-warning">
                                 Input da completare
                             </p>
-                            <ul className="mt-2 space-y-1 text-xs leading-5 text-slate-600 dark:text-neutral-300">
+                            <ul className="mt-2 space-y-1 text-xs leading-5 nex-op-secondary">
                                 {economicFeasibility.missingInputs.map((item) => (
                                     <li key={item}>• {item}</li>
                                 ))}
@@ -560,10 +560,10 @@ function RequirementInspector({
                 >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.12em] nex-op-secondary">
                                 Confronto requisito → capacità aziendale
                             </p>
-                            <p className="mt-1 text-sm font-bold text-slate-800 dark:text-neutral-100">
+                            <p className="mt-1 text-sm font-bold nex-op-text">
                                 {companyMatch.capabilityLabel}
                             </p>
                         </div>
@@ -575,40 +575,40 @@ function RequirementInspector({
                             {participationCapabilityMatchLabel(companyMatch.status)}
                         </span>
                     </div>
-                    <p className="mt-3 text-xs leading-5 text-slate-600 dark:text-neutral-300">
+                    <p className="mt-3 text-xs leading-5 nex-op-secondary">
                         {participationReadableText(companyMatch.reason, "Il confronto con il profilo aziendale richiede una verifica umana.")}
                     </p>
                     <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <div className="rounded-2xl bg-white/70 p-3 dark:bg-neutral-900/60">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-emerald-600 dark:text-emerald-300">
+                        <div className="rounded-2xl nex-op-panel-surface p-3">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-panel-success-text">
                                 Evidenze riscontrate
                             </p>
                             {companyMatch.matchedSignals?.length ? (
-                                <ul className="mt-2 space-y-1 text-xs leading-5 text-slate-600 dark:text-neutral-300">
+                                <ul className="mt-2 space-y-1 text-xs leading-5 nex-op-secondary">
                                     {companyMatch.matchedSignals.map((signal) => (
                                         <li key={signal}>• {signal}</li>
                                     ))}
                                 </ul>
                             ) : (
-                                <p className="mt-2 text-xs text-slate-400">Nessun riscontro deterministico.</p>
+                                <p className="mt-2 text-xs nex-op-secondary">Nessun riscontro deterministico.</p>
                             )}
                         </div>
-                        <div className="rounded-2xl bg-white/70 p-3 dark:bg-neutral-900/60">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-amber-600 dark:text-amber-300">
+                        <div className="rounded-2xl nex-op-panel-surface p-3">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-warning">
                                 Elementi mancanti
                             </p>
                             {companyMatch.missingSignals?.length ? (
-                                <ul className="mt-2 space-y-1 text-xs leading-5 text-slate-600 dark:text-neutral-300">
+                                <ul className="mt-2 space-y-1 text-xs leading-5 nex-op-secondary">
                                     {companyMatch.missingSignals.map((signal) => (
                                         <li key={signal}>• {signal}</li>
                                     ))}
                                 </ul>
                             ) : (
-                                <p className="mt-2 text-xs text-slate-400">Nessun elemento mancante.</p>
+                                <p className="mt-2 text-xs nex-op-secondary">Nessun elemento mancante.</p>
                             )}
                         </div>
                     </div>
-                    <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                    <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                         <span>Validità {companyMatch.evidenceValidity}</span>
                         <span>·</span>
                         <span>{companyMatch.decisive ? "Confronto decisivo" : "Richiede governance umana"}</span>
@@ -617,13 +617,13 @@ function RequirementInspector({
             ) : null}
 
             {requirement.nextAction ? (
-                <div className="rounded-2xl border border-blue-100 bg-blue-50 p-3 text-sm leading-6 text-blue-800 dark:border-blue-900/40 dark:bg-blue-950/30 dark:text-blue-200">
+                <div className="rounded-2xl border nex-op-panel-info-border nex-op-panel-info-bg p-3 text-sm leading-6 nex-op-info">
                     <span className="font-bold">Azione richiesta:</span> {participationRequirementAction(requirement)}
                 </div>
             ) : null}
 
             <div>
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">
+                <p className="text-xs font-bold uppercase tracking-[0.12em] nex-op-secondary">
                     Evidenze della gara
                 </p>
                 <div className="mt-2 space-y-2">
@@ -631,23 +631,23 @@ function RequirementInspector({
                         tenderEvidence.map((evidence, index) => (
                             <div
                                 key={`${evidence.documentId ?? "doc"}-${evidence.chunkId ?? index}`}
-                                className="rounded-2xl border border-slate-100 p-3 dark:border-neutral-800"
+                                className="rounded-2xl border nex-op-border p-3"
                             >
-                                <p className="text-xs font-bold text-slate-700 dark:text-neutral-200">
+                                <p className="text-xs font-bold nex-op-text">
                                     {evidenceLabel(evidence)}
                                     {evidence.page !== null && evidence.page !== undefined
                                         ? ` · pagina ${Number(evidence.page) + 1}`
                                         : ""}
                                 </p>
                                 {evidence.excerpt ? (
-                                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                                    <p className="mt-1 text-xs leading-5 nex-op-secondary">
                                         {String(evidence.excerpt)}
                                     </p>
                                 ) : null}
                             </div>
                         ))
                     ) : (
-                        <p className="rounded-2xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-neutral-950 dark:text-neutral-400">
+                        <p className="rounded-2xl nex-op-panel-subtle p-3 text-xs nex-op-secondary">
                             Nessuna evidenza documentale collegata: la verifica richiede approfondimento.
                         </p>
                     )}
@@ -655,7 +655,7 @@ function RequirementInspector({
             </div>
 
             <div>
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">
+                <p className="text-xs font-bold uppercase tracking-[0.12em] nex-op-secondary">
                     Evidenze aziendali
                 </p>
                 <div className="mt-2 space-y-2">
@@ -663,20 +663,20 @@ function RequirementInspector({
                         companyEvidence.map((evidence, index) => (
                             <div
                                 key={`${evidence.blockId ?? evidence.blockKey ?? index}`}
-                                className="rounded-2xl border border-slate-100 p-3 dark:border-neutral-800"
+                                className="rounded-2xl border nex-op-border p-3"
                             >
-                                <p className="text-xs font-bold text-slate-700 dark:text-neutral-200">
+                                <p className="text-xs font-bold nex-op-text">
                                     {evidenceLabel(evidence)}
                                 </p>
                                 {evidence.excerpt ? (
-                                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                                    <p className="mt-1 text-xs leading-5 nex-op-secondary">
                                         {String(evidence.excerpt)}
                                     </p>
                                 ) : null}
                             </div>
                         ))
                     ) : (
-                        <p className="rounded-2xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-neutral-950 dark:text-neutral-400">
+                        <p className="rounded-2xl nex-op-panel-subtle p-3 text-xs nex-op-secondary">
                             Nessun dato aziendale specifico collegato a questa verifica.
                         </p>
                     )}
@@ -684,11 +684,11 @@ function RequirementInspector({
             </div>
 
             {requirement.userCanOverride !== false ? (
-                <div className="rounded-[24px] border border-slate-200 bg-slate-50 p-4 dark:border-neutral-700 dark:bg-neutral-950">
-                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">
+                <div className="rounded-[24px] border nex-op-border nex-op-panel-subtle p-4">
+                    <p className="text-xs font-bold uppercase tracking-[0.12em] nex-op-secondary">
                         Revisione umana
                     </p>
-                    <label className="mt-3 block text-xs font-semibold text-slate-600 dark:text-neutral-300">
+                    <label className="mt-3 block text-xs font-semibold nex-op-secondary">
                         Esito verificato
                         <select
                             value={status}
@@ -699,7 +699,7 @@ function RequirementInspector({
                                         | "AUTOMATIC",
                                 )
                             }
-                            className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none ring-blue-500 focus:ring-2 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+                            className="mt-1 w-full rounded-xl border nex-op-border nex-op-panel-surface px-3 py-2 text-sm nex-op-text outline-none nex-op-profile-ring-color focus:ring-2 nex-op-collab-placeholder"
                         >
                             {STATUS_OPTIONS.map((option) => (
                                 <option key={option.value} value={option.value}>
@@ -708,18 +708,18 @@ function RequirementInspector({
                             ))}
                         </select>
                     </label>
-                    <label className="mt-3 block text-xs font-semibold text-slate-600 dark:text-neutral-300">
+                    <label className="mt-3 block text-xs font-semibold nex-op-secondary">
                         Nota di verifica
                         <textarea
                             value={note}
                             onChange={(event) => setNote(event.target.value)}
                             rows={3}
                             placeholder="Indica fonte, referente o motivazione della revisione."
-                            className="mt-1 w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none ring-blue-500 focus:ring-2 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+                            className="mt-1 w-full resize-y rounded-xl border nex-op-border nex-op-panel-surface px-3 py-2 text-sm nex-op-text outline-none nex-op-profile-ring-color focus:ring-2 nex-op-collab-placeholder"
                         />
                     </label>
                     {status === "NOT_SATISFIED" && note.trim().length < 5 ? (
-                        <p className="mt-2 text-xs text-red-600 dark:text-red-300">
+                        <p className="mt-2 text-xs nex-op-danger">
                             Per dichiarare un requisito non soddisfatto è necessaria una motivazione.
                         </p>
                     ) : null}
@@ -864,7 +864,7 @@ function EconomicInputEditor({
         <Panel
             title="Costi e margine preliminare"
             onHoverTitle="Raccoglie gli input minimi per stimare margine e copertura costi senza sostituire la quotazione o il P&L definitivo."
-            icon={<FiDollarSign className="text-emerald-500" />}
+            icon={<FiDollarSign className="nex-op-panel-success-text" />}
         >
             <div className="space-y-5">
                 {summary ? (
@@ -875,10 +875,10 @@ function EconomicInputEditor({
                     >
                         <div className="flex flex-wrap items-start justify-between gap-3">
                             <div>
-                                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                                <p className="text-[10px] font-bold uppercase tracking-[0.12em] nex-op-secondary">
                                     Valutazione economica corrente
                                 </p>
-                                <p className="mt-1 text-lg font-bold text-slate-900 dark:text-neutral-100">
+                                <p className="mt-1 text-lg font-bold nex-op-text">
                                     {participationEconomicFeasibilityLabel(
                                         summary.status,
                                     )}
@@ -905,27 +905,27 @@ function EconomicInputEditor({
                             ].map(([label, value]) => (
                                 <div
                                     key={String(label)}
-                                    className="rounded-2xl bg-white/75 p-3 ring-1 ring-slate-100 dark:bg-neutral-900/70 dark:ring-neutral-800"
+                                    className="rounded-2xl nex-op-panel-surface p-3 ring-1 nex-op-status-ring-neutral"
                                 >
-                                    <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                                    <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                                         {label}
                                     </p>
-                                    <p className="mt-1 text-sm font-bold text-slate-800 dark:text-neutral-100">
+                                    <p className="mt-1 text-sm font-bold nex-op-text">
                                         {value}
                                     </p>
                                 </div>
                             ))}
                         </div>
                         {summary.missingInputs?.length ? (
-                            <div className="mt-4 rounded-2xl border border-amber-100 bg-amber-50/70 p-3 dark:border-amber-900/40 dark:bg-amber-950/20">
-                                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-amber-700 dark:text-amber-300">
+                            <div className="mt-4 rounded-2xl border nex-op-panel-warning-border nex-op-panel-warning-bg p-3">
+                                <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-warning">
                                     Input ancora mancanti
                                 </p>
                                 <div className="mt-2 flex flex-wrap gap-2">
                                     {summary.missingInputs.map((item) => (
                                         <span
                                             key={item}
-                                            className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-600 ring-1 ring-amber-100 dark:bg-neutral-900 dark:text-neutral-300 dark:ring-amber-900/50"
+                                            className="rounded-full nex-op-panel-surface px-2.5 py-1 text-[10px] font-semibold nex-op-secondary ring-1 nex-op-status-ring-warning"
                                         >
                                             {item}
                                         </span>
@@ -938,7 +938,7 @@ function EconomicInputEditor({
 
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                     <label className="space-y-1.5">
-                        <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                             Importo obiettivo offerta
                         </span>
                         <input
@@ -948,11 +948,11 @@ function EconomicInputEditor({
                             value={offerAmount}
                             onChange={(event) => setOfferAmount(event.target.value)}
                             placeholder="0,00"
-                            className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-400 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
+                            className="w-full rounded-2xl border nex-op-border nex-op-panel-surface px-3 py-2.5 text-sm outline-none transition nex-op-profile-field-focus nex-op-text nex-op-collab-placeholder"
                         />
                     </label>
                     <label className="space-y-1.5">
-                        <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                             Margine minimo %
                         </span>
                         <input
@@ -965,11 +965,11 @@ function EconomicInputEditor({
                                 setMinimumMarginPct(event.target.value)
                             }
                             placeholder="0"
-                            className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-400 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
+                            className="w-full rounded-2xl border nex-op-border nex-op-panel-surface px-3 py-2.5 text-sm outline-none transition nex-op-profile-field-focus nex-op-text nex-op-collab-placeholder"
                         />
                     </label>
                     <label className="space-y-1.5">
-                        <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                             Contingency %
                         </span>
                         <input
@@ -982,7 +982,7 @@ function EconomicInputEditor({
                                 setContingencyPct(event.target.value)
                             }
                             placeholder="Inserire anche 0"
-                            className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-400 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
+                            className="w-full rounded-2xl border nex-op-border nex-op-panel-surface px-3 py-2.5 text-sm outline-none transition nex-op-profile-field-focus nex-op-text nex-op-collab-placeholder"
                         />
                     </label>
                 </div>
@@ -990,10 +990,10 @@ function EconomicInputEditor({
                 <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <p className="text-sm font-bold text-slate-800 dark:text-neutral-100">
+                            <p className="text-sm font-bold nex-op-text">
                                 Costi totali di commessa
                             </p>
-                            <p className="mt-1 text-xs text-slate-500 dark:text-neutral-400">
+                            <p className="mt-1 text-xs nex-op-secondary">
                                 Ogni importo deve rappresentare il costo complessivo sul perimetro della gara.
                             </p>
                         </div>
@@ -1013,7 +1013,7 @@ function EconomicInputEditor({
                             {costItems.map((item, index) => (
                                 <div
                                     key={item.costId}
-                                    className="grid grid-cols-1 gap-3 rounded-[22px] border border-slate-100 bg-slate-50 p-3 dark:border-neutral-800 dark:bg-neutral-950 md:grid-cols-[1.05fr_1.25fr_0.7fr_1.25fr_auto]"
+                                    className="grid grid-cols-1 gap-3 rounded-[22px] border nex-op-border nex-op-panel-subtle p-3 md:grid-cols-[1.05fr_1.25fr_0.7fr_1.25fr_auto]"
                                 >
                                     <select
                                         value={item.category}
@@ -1023,7 +1023,7 @@ function EconomicInputEditor({
                                                     .value as MepaParticipationEconomicCostCategory,
                                             })
                                         }
-                                        className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                                        className="rounded-xl border nex-op-border nex-op-panel-surface px-3 py-2 text-sm nex-op-text nex-op-collab-placeholder"
                                     >
                                         {ECONOMIC_COST_CATEGORIES.map((category) => (
                                             <option key={category} value={category}>
@@ -1041,7 +1041,7 @@ function EconomicInputEditor({
                                             })
                                         }
                                         placeholder="Descrizione costo"
-                                        className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                                        className="rounded-xl border nex-op-border nex-op-panel-surface px-3 py-2 text-sm nex-op-text nex-op-collab-placeholder"
                                     />
                                     <input
                                         type="number"
@@ -1054,7 +1054,7 @@ function EconomicInputEditor({
                                             })
                                         }
                                         placeholder="Importo"
-                                        className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                                        className="rounded-xl border nex-op-border nex-op-panel-surface px-3 py-2 text-sm nex-op-text nex-op-collab-placeholder"
                                     />
                                     <input
                                         value={item.note}
@@ -1064,7 +1064,7 @@ function EconomicInputEditor({
                                             })
                                         }
                                         placeholder="Nota (obbligatoria se costo zero)"
-                                        className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                                        className="rounded-xl border nex-op-border nex-op-panel-surface px-3 py-2 text-sm nex-op-text nex-op-collab-placeholder"
                                     />
                                     <FDButton
                                         radius="xl"
@@ -1086,14 +1086,14 @@ function EconomicInputEditor({
                             ))}
                         </div>
                     ) : (
-                        <div className="rounded-2xl border border-dashed border-slate-200 p-4 text-sm text-slate-500 dark:border-neutral-700 dark:text-neutral-400">
+                        <div className="rounded-2xl border border-dashed nex-op-border p-4 text-sm nex-op-secondary">
                             Nessun costo inserito. L'assenza di costi mantiene la valutazione in stato insufficiente.
                         </div>
                     )}
                 </div>
 
                 <label className="block space-y-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                         Nota economica
                     </span>
                     <textarea
@@ -1101,7 +1101,7 @@ function EconomicInputEditor({
                         value={assessmentNote}
                         onChange={(event) => setAssessmentNote(event.target.value)}
                         placeholder="Ipotesi commerciali, costi non ancora confermati o fonti della stima."
-                        className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-400 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
+                        className="w-full rounded-2xl border nex-op-border nex-op-panel-surface px-3 py-2.5 text-sm outline-none transition nex-op-profile-field-focus nex-op-text nex-op-collab-placeholder"
                     />
                 </label>
 
@@ -1293,7 +1293,7 @@ function ParticipationTabComponent({
             <Panel
                 title="Valutazione iniziale"
                 onHoverTitle="La pre-qualifica viene calcolata automaticamente su fatti correnti, requisiti, matching prodotto e policy aziendale versionata."
-                icon={<FiTarget className="text-blue-500" />}
+                icon={<FiTarget className="nex-op-info" />}
             >
                 <div className="space-y-4">
                     {opportunityQualification ? (
@@ -1314,7 +1314,7 @@ function ParticipationTabComponent({
                         />
                     )}
                     {(opportunityQualification || automaticProjection) && participationAssessmentError ? (
-                        <p className="rounded-2xl border border-amber-100 bg-amber-50 p-3 text-xs leading-5 text-amber-700 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200">
+                        <p className="rounded-2xl border nex-op-panel-warning-border nex-op-panel-warning-bg p-3 text-xs leading-5 nex-op-warning">
                             {participationAssessmentError}
                         </p>
                     ) : null}
@@ -1385,11 +1385,11 @@ function ParticipationTabComponent({
 
             {detailsOpen ? (
                 <div ref={advancedDetailsRef} className="space-y-5 scroll-mt-24">
-                    <div className="flex flex-col gap-3 rounded-[24px] border border-slate-100 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800 dark:bg-neutral-950">
+                    <div className="flex flex-col gap-3 rounded-[24px] border nex-op-border nex-op-panel-subtle p-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">Analisi completa</p>
-                            <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-neutral-100">Dettagli tecnici, audit e tutte le verifiche</p>
-                            <p className="mt-1 text-xs text-slate-500 dark:text-neutral-400">Questa sezione è pensata per chi deve approfondire o revisionare il risultato automatico.</p>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.12em] nex-op-secondary">Analisi completa</p>
+                            <p className="mt-1 text-sm font-semibold nex-op-text">Dettagli tecnici, audit e tutte le verifiche</p>
+                            <p className="mt-1 text-xs nex-op-secondary">Questa sezione è pensata per chi deve approfondire o revisionare il risultato automatico.</p>
                         </div>
                         <div className="flex flex-wrap gap-2">
                             <FDButton
@@ -1422,19 +1422,19 @@ function ParticipationTabComponent({
             <Panel
                 title="Cronologia e controllo modifiche"
                 onHoverTitle="Revisione ottimistica e audit immutabile dell’ultima modifica governata."
-                icon={<FiShield className="text-blue-500" />}
+                icon={<FiShield className="nex-op-info" />}
             >
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                    <div className="rounded-2xl bg-slate-50 p-3 dark:bg-neutral-950">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                    <div className="rounded-2xl nex-op-panel-subtle p-3">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                             Revisione
                         </p>
                         <p className="mt-1 text-xl font-bold">
                             {participationAssessment.governance?.revision ?? 0}
                         </p>
                     </div>
-                    <div className="rounded-2xl bg-slate-50 p-3 dark:bg-neutral-950">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                    <div className="rounded-2xl nex-op-panel-subtle p-3">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                             Ultima operazione
                         </p>
                         <p className="mt-1 text-sm font-semibold">
@@ -1445,16 +1445,16 @@ function ParticipationTabComponent({
                                 : "n.d."}
                         </p>
                     </div>
-                    <div className="rounded-2xl bg-slate-50 p-3 dark:bg-neutral-950">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                    <div className="rounded-2xl nex-op-panel-subtle p-3">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                             Audit
                         </p>
                         <p className="mt-1 text-sm font-semibold">
                             {participationAssessment.governance?.auditStatus ?? "MISSING"}
                         </p>
                     </div>
-                    <div className="rounded-2xl bg-slate-50 p-3 dark:bg-neutral-950">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                    <div className="rounded-2xl nex-op-panel-subtle p-3">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                             Concorrenza
                         </p>
                         <p className="mt-1 text-sm font-semibold">
@@ -1463,37 +1463,37 @@ function ParticipationTabComponent({
                         </p>
                     </div>
                 </div>
-                <p className="mt-3 text-xs text-slate-500 dark:text-neutral-400">
+                <p className="mt-3 text-xs nex-op-secondary">
                     Le modifiche concorrenti vengono respinte con richiesta di
                     ricaricamento; le chiavi di idempotenza non vengono salvate in
                     chiaro.
                 </p>
                 {participationAuditEvents.length ? (
-                    <div className="mt-4 overflow-hidden rounded-2xl border border-slate-100 dark:border-neutral-800">
+                    <div className="mt-4 overflow-hidden rounded-2xl border nex-op-border">
                         {participationAuditEvents.slice(0, 5).map((event) => (
                             <div
                                 key={event.eventId}
-                                className="flex flex-col gap-1 border-t border-slate-100 px-3 py-2 first:border-t-0 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800"
+                                className="flex flex-col gap-1 border-t nex-op-border px-3 py-2 first:border-t-0 sm:flex-row sm:items-center sm:justify-between"
                             >
                                 <div>
-                                    <p className="text-xs font-semibold text-slate-800 dark:text-neutral-100">
+                                    <p className="text-xs font-semibold nex-op-text">
                                         {participationGovernanceOperationLabel(
                                             event.operation,
                                         )}
                                     </p>
-                                    <p className="text-[11px] text-slate-500 dark:text-neutral-400">
+                                    <p className="text-[11px] nex-op-secondary">
                                         Revisione {event.previousRevision} → {event.resultingRevision}
                                         {event.actorId ? ` · ${event.actorId}` : ""}
                                     </p>
                                 </div>
-                                <span className="text-[11px] text-slate-400">
+                                <span className="text-[11px] nex-op-secondary">
                                     {participationAuditTimestamp(event.occurredAt)}
                                 </span>
                             </div>
                         ))}
                     </div>
                 ) : (
-                    <p className="mt-3 text-xs text-slate-400">
+                    <p className="mt-3 text-xs nex-op-secondary">
                         Nessun evento di audit materializzato per questa valutazione.
                     </p>
                 )}
@@ -1503,30 +1503,30 @@ function ParticipationTabComponent({
                 <Panel
                     title="Confronto con i dati aziendali"
                     onHoverTitle="Confronto deterministico tra requisiti preliminari ed evidenze del company profile attivo."
-                    icon={<FiShield className="text-emerald-500" />}
+                    icon={<FiShield className="nex-op-panel-success-text" />}
                 >
                     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
                         {[
-                            ["Riscontrati", companyCapabilitySummary.matched, "text-emerald-600 dark:text-emerald-300"],
-                            ["Parziali", companyCapabilitySummary.partialMatches, "text-amber-600 dark:text-amber-300"],
-                            ["Non riscontrati", companyCapabilitySummary.notMatched, "text-red-600 dark:text-red-300"],
-                            ["Evidenza insufficiente", companyCapabilitySummary.insufficientEvidence, "text-slate-600 dark:text-neutral-300"],
-                            ["Fallimenti decisivi", companyCapabilitySummary.decisiveFailures, "text-red-700 dark:text-red-300"],
-                            ["Copertura", `${companyCapabilitySummary.coveragePct}%`, "text-blue-600 dark:text-blue-300"],
+                            ["Riscontrati", companyCapabilitySummary.matched, "nex-op-panel-success-text"],
+                            ["Parziali", companyCapabilitySummary.partialMatches, "nex-op-warning"],
+                            ["Non riscontrati", companyCapabilitySummary.notMatched, "nex-op-danger"],
+                            ["Evidenza insufficiente", companyCapabilitySummary.insufficientEvidence, "nex-op-secondary"],
+                            ["Fallimenti decisivi", companyCapabilitySummary.decisiveFailures, "nex-op-danger"],
+                            ["Copertura", `${companyCapabilitySummary.coveragePct}%`, "nex-op-info"],
                         ].map(([label, value, className]) => (
                             <div
                                 key={String(label)}
-                                className="rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-neutral-800 dark:bg-neutral-950"
+                                className="rounded-2xl border nex-op-border nex-op-panel-subtle p-3"
                             >
-                                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                                <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                                     {label}
                                 </p>
                                 <p className={`mt-1 text-xl font-bold ${className}`}>{value}</p>
                             </div>
                         ))}
                     </div>
-                    <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-neutral-400">
-                        <span className="font-semibold text-slate-700 dark:text-neutral-200">
+                    <div className="mt-4 flex flex-wrap items-center gap-2 text-xs nex-op-secondary">
+                        <span className="font-semibold nex-op-text">
                             {companyCapabilitySummary.companyName || "Profilo aziendale"}
                         </span>
                         <span>·</span>
@@ -1536,7 +1536,7 @@ function ParticipationTabComponent({
                         {companyCapabilitySummary.expiredEvidence ? (
                             <>
                                 <span>·</span>
-                                <span className="font-semibold text-red-600 dark:text-red-300">
+                                <span className="font-semibold nex-op-danger">
                                     {companyCapabilitySummary.expiredEvidence} evidenze scadute
                                 </span>
                             </>
@@ -1549,29 +1549,29 @@ function ParticipationTabComponent({
                 <Panel
                     title="Requisiti applicabili e possibili esclusioni"
                     onHoverTitle="Separa condizioni sostanziali, attività di presentazione e adempimenti post-aggiudicazione prima di attribuire un impatto bloccante."
-                    icon={<FiAlertTriangle className="text-amber-500" />}
+                    icon={<FiAlertTriangle className="nex-op-warning" />}
                 >
                     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
                         {[
-                            ["Applicabili", applicabilitySummary.applicable, "text-blue-600 dark:text-blue-300"],
-                            ["Non applicabili", applicabilitySummary.notApplicable, "text-slate-600 dark:text-neutral-300"],
-                            ["Da determinare", applicabilitySummary.toBeDetermined, "text-amber-600 dark:text-amber-300"],
-                            ["Esclusioni confermate", applicabilitySummary.automaticExclusions, "text-red-700 dark:text-red-300"],
-                            ["Attività di busta", applicabilitySummary.submissionActivities, "text-blue-600 dark:text-blue-300"],
-                            ["Post aggiudicazione", applicabilitySummary.postAwardObligations, "text-slate-600 dark:text-neutral-300"],
+                            ["Applicabili", applicabilitySummary.applicable, "nex-op-info"],
+                            ["Non applicabili", applicabilitySummary.notApplicable, "nex-op-secondary"],
+                            ["Da determinare", applicabilitySummary.toBeDetermined, "nex-op-warning"],
+                            ["Esclusioni confermate", applicabilitySummary.automaticExclusions, "nex-op-danger"],
+                            ["Attività di busta", applicabilitySummary.submissionActivities, "nex-op-info"],
+                            ["Post aggiudicazione", applicabilitySummary.postAwardObligations, "nex-op-secondary"],
                         ].map(([label, value, className]) => (
                             <div
                                 key={String(label)}
-                                className="rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-neutral-800 dark:bg-neutral-950"
+                                className="rounded-2xl border nex-op-border nex-op-panel-subtle p-3"
                             >
-                                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                                <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                                     {label}
                                 </p>
                                 <p className={`mt-1 text-xl font-bold ${className}`}>{value}</p>
                             </div>
                         ))}
                     </div>
-                    <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-500 dark:text-neutral-400">
+                    <div className="mt-4 flex flex-wrap gap-2 text-xs nex-op-secondary">
                         <span>{applicabilitySummary.preScreeningBlockers} blocker preliminari confermati</span>
                         <span>·</span>
                         <span>{applicabilitySummary.potentialExclusions} possibili cause di esclusione da verificare</span>
@@ -1585,22 +1585,22 @@ function ParticipationTabComponent({
                 <Panel
                     title="Prodotti, vendor e capacità di esecuzione"
                     onHoverTitle="Confronta righe tecniche, candidati catalogo, modello esatto e segnali vendor senza trasformare l'assenza di un match in un NO-GO automatico."
-                    icon={<FiBox className="text-blue-500" />}
+                    icon={<FiBox className="nex-op-info" />}
                 >
                     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
                         {[
-                            ["Fattibili", technicalFeasibilitySummary.feasible, "text-emerald-600 dark:text-emerald-300"],
-                            ["Con verifica", technicalFeasibilitySummary.feasibleWithReview, "text-amber-600 dark:text-amber-300"],
-                            ["Non fattibili", technicalFeasibilitySummary.notFeasible, "text-red-700 dark:text-red-300"],
-                            ["Evidenza insufficiente", technicalFeasibilitySummary.insufficientEvidence, "text-slate-600 dark:text-neutral-300"],
-                            ["Vendor confermati", technicalFeasibilitySummary.vendorConfirmed, "text-blue-600 dark:text-blue-300"],
-                            ["Copertura prodotti", `${technicalFeasibilitySummary.productCoveragePct}%`, "text-blue-600 dark:text-blue-300"],
+                            ["Fattibili", technicalFeasibilitySummary.feasible, "nex-op-panel-success-text"],
+                            ["Con verifica", technicalFeasibilitySummary.feasibleWithReview, "nex-op-warning"],
+                            ["Non fattibili", technicalFeasibilitySummary.notFeasible, "nex-op-danger"],
+                            ["Evidenza insufficiente", technicalFeasibilitySummary.insufficientEvidence, "nex-op-secondary"],
+                            ["Vendor confermati", technicalFeasibilitySummary.vendorConfirmed, "nex-op-info"],
+                            ["Copertura prodotti", `${technicalFeasibilitySummary.productCoveragePct}%`, "nex-op-info"],
                         ].map(([label, value, className]) => (
                             <div
                                 key={String(label)}
-                                className="rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-neutral-800 dark:bg-neutral-950"
+                                className="rounded-2xl border nex-op-border nex-op-panel-subtle p-3"
                             >
-                                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                                <p className="text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                                     {label}
                                 </p>
                                 <p className={`mt-1 text-xl font-bold ${className}`}>
@@ -1609,7 +1609,7 @@ function ParticipationTabComponent({
                             </div>
                         ))}
                     </div>
-                    <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-500 dark:text-neutral-400">
+                    <div className="mt-4 flex flex-wrap gap-2 text-xs nex-op-secondary">
                         <span>{technicalFeasibilitySummary.totalExtractedItems} righe tecniche correnti</span>
                         <span>·</span>
                         <span>{technicalFeasibilitySummary.vendorUnconfirmed} verifiche vendor aperte</span>
@@ -1636,7 +1636,7 @@ function ParticipationTabComponent({
             <Panel
                 title="Quadro completo per area"
                 onHoverTitle="I gate aggregano la checklist dinamica derivata dai documenti di gara e dal profilo aziendale."
-                icon={<FiShield className="text-blue-500" />}
+                icon={<FiShield className="nex-op-info" />}
             >
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
                     {gates.map((gate) => {
@@ -1652,16 +1652,16 @@ function ParticipationTabComponent({
                                 aria-pressed={active}
                                 className={`rounded-[24px] border p-4 text-left transition ${
                                     active
-                                        ? "border-blue-400 bg-blue-50 shadow-sm dark:border-blue-600 dark:bg-blue-950/25"
-                                        : "border-slate-100 bg-white hover:border-slate-200 hover:shadow-sm dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700"
+                                        ? "nex-op-portfolio-selected nex-op-panel-selected shadow-sm"
+                                        : "nex-op-border nex-op-panel-surface nex-op-profile-border-hover hover:shadow-sm"
                                 }`}
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <div>
-                                        <p className="text-sm font-bold text-slate-800 dark:text-neutral-100">
+                                        <p className="text-sm font-bold nex-op-text">
                                             {gate.label}
                                         </p>
-                                        <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                                        <p className="mt-1 text-xs leading-5 nex-op-secondary">
                                             {gate.summary}
                                         </p>
                                     </div>
@@ -1671,7 +1671,7 @@ function ParticipationTabComponent({
                                         {participationGateLabel(gate.status)}
                                     </span>
                                 </div>
-                                <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                                <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.08em] nex-op-secondary">
                                     {gate.requirementIds.length} verifiche · {gate.ownerRole}
                                 </p>
                             </button>
@@ -1695,13 +1695,13 @@ function ParticipationTabComponent({
                             ? "Vista completa per audit: include attività operative, post-award e clausole escluse dalla sintesi esecutiva."
                             : "Sono mostrati soltanto i controlli utilizzati per determinare se approfondire o scartare la gara."
                     }
-                    icon={<FiClipboard className="text-blue-500" />}
+                    icon={<FiClipboard className="nex-op-info" />}
                 >
                     <div className="mb-4 space-y-3">
                         <div className={`rounded-2xl border p-3 text-xs leading-5 ${
                             showTechnicalAudit
-                                ? "border-slate-200 bg-slate-50 text-slate-600 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300"
-                                : "border-blue-100 bg-blue-50/70 text-blue-700 dark:border-blue-900/50 dark:bg-blue-950/20 dark:text-blue-200"
+                                ? "nex-op-status-neutral"
+                                : "nex-op-status-info"
                         }`}>
                             {showTechnicalAudit
                                 ? "Questa vista contiene anche materiale non decisionale. È utile per audit e revisione, non rappresenta l’elenco delle attività da svolgere prima di decidere."
@@ -1711,13 +1711,13 @@ function ParticipationTabComponent({
                                   )} clausole restano nell’audit ma non condizionano l’esito preliminare.`}
                         </div>
                         <label className="relative block">
-                            <FiSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                            <FiSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 nex-op-secondary" />
                             <input
                                 type="search"
                                 value={searchTerm}
                                 onChange={(event) => setSearchTerm(event.target.value)}
                                 placeholder="Cerca per attività, area o responsabile"
-                                className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:focus:border-blue-600 dark:focus:ring-blue-950"
+                                className="w-full rounded-2xl border nex-op-border nex-op-panel-surface py-2.5 pl-10 pr-3 text-sm nex-op-text outline-none transition nex-op-collab-placeholder nex-op-profile-field-focus focus:ring-2 nex-op-profile-ring-color"
                             />
                         </label>
                         <div className="flex flex-wrap items-center gap-2">
@@ -1775,15 +1775,15 @@ function ParticipationTabComponent({
                                             onClick={() => setSelectedRequirementId(requirement.requirementId)}
                                             className={`w-full rounded-[22px] border p-3 text-left transition ${
                                                 selected
-                                                    ? "border-blue-400 bg-blue-50 dark:border-blue-600 dark:bg-blue-950/25"
-                                                    : "border-slate-100 bg-white hover:border-slate-200 hover:bg-slate-50 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700 dark:hover:bg-neutral-950"
+                                                    ? "nex-op-portfolio-selected nex-op-panel-selected"
+                                                    : "nex-op-border nex-op-panel-surface nex-op-profile-border-hover nex-op-hover"
                                             }`}
                                         >
                                             <div className="flex items-start gap-3">
                                                 <RequirementStatusIcon status={requirement.effectiveStatus} />
                                                 <div className="min-w-0 flex-1">
                                                     <div className="flex flex-wrap items-center gap-2">
-                                                        <p className="min-w-0 flex-1 text-sm font-semibold text-slate-800 dark:text-neutral-100">
+                                                        <p className="min-w-0 flex-1 text-sm font-semibold nex-op-text">
                                                             {participationRequirementDisplayTitle(requirement)}
                                                         </p>
                                                         <span
@@ -1794,10 +1794,10 @@ function ParticipationTabComponent({
                                                             {participationRequirementLabel(requirement.effectiveStatus)}
                                                         </span>
                                                     </div>
-                                                    <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                                                    <p className="mt-1 line-clamp-2 text-xs leading-5 nex-op-secondary">
                                                         {participationRequirementDisplayReason(requirement)}
                                                     </p>
-                                                    <div className="mt-2 flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-[0.07em] text-slate-400">
+                                                    <div className="mt-2 flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-[0.07em] nex-op-secondary">
                                                         <span>{participationGatePlainLabel(requirement.gateKey)}</span>
                                                         <span>·</span>
                                                         <span>{requirement.ownerRole || "Owner da assegnare"}</span>
@@ -1813,25 +1813,25 @@ function ParticipationTabComponent({
                                         key={group.key}
                                         className={`overflow-hidden rounded-[22px] border transition ${
                                             selected
-                                                ? "border-blue-300 bg-blue-50/60 dark:border-blue-700 dark:bg-blue-950/20"
-                                                : "border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900"
+                                                ? "nex-op-portfolio-selected nex-op-panel-selected"
+                                                : "nex-op-border nex-op-panel-surface"
                                         }`}
                                     >
                                         <button
                                             type="button"
                                             onClick={() => toggleRequirementGroup(group.key)}
-                                            className="flex w-full items-start gap-3 p-3 text-left hover:bg-slate-50 dark:hover:bg-neutral-950"
+                                            className="flex w-full items-start gap-3 p-3 text-left nex-op-hover"
                                             aria-expanded={expanded}
                                         >
-                                            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 ring-1 ring-amber-100 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-900">
+                                            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ring-1 nex-op-status-warning">
                                                 {expanded ? <FiChevronDown className="h-4 w-4" /> : <FiChevronRight className="h-4 w-4" />}
                                             </span>
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex flex-wrap items-center gap-2">
-                                                    <p className="min-w-0 flex-1 text-sm font-semibold text-slate-800 dark:text-neutral-100">
+                                                    <p className="min-w-0 flex-1 text-sm font-semibold nex-op-text">
                                                         {group.title}
                                                     </p>
-                                                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.08em] text-slate-600 ring-1 ring-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:ring-neutral-700">
+                                                    <span className="rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.08em] ring-1 nex-op-status-neutral">
                                                         {group.count} elementi
                                                     </span>
                                                     <span
@@ -1842,17 +1842,17 @@ function ParticipationTabComponent({
                                                         {participationRequirementLabel(group.status)}
                                                     </span>
                                                 </div>
-                                                <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                                                <p className="mt-1 text-xs leading-5 nex-op-secondary">
                                                     {group.reason}
                                                 </p>
-                                                <p className="mt-2 text-xs font-medium text-blue-700 dark:text-blue-300">
+                                                <p className="mt-2 text-xs font-medium nex-op-info">
                                                     Azione: {group.action}
                                                 </p>
                                             </div>
                                         </button>
 
                                         {expanded ? (
-                                            <div className="space-y-2 border-t border-slate-100 bg-slate-50/70 p-3 dark:border-neutral-800 dark:bg-neutral-950/50">
+                                            <div className="space-y-2 border-t nex-op-border nex-op-panel-subtle p-3">
                                                 {group.requirements.map((requirement, index) => {
                                                     const itemSelected = requirement.requirementId === selectedRequirementId;
                                                     const readableTitle = participationRequirementDisplayTitle(requirement);
@@ -1864,22 +1864,22 @@ function ParticipationTabComponent({
                                                             onClick={() => setSelectedRequirementId(requirement.requirementId)}
                                                             className={`w-full rounded-2xl border p-3 text-left transition ${
                                                                 itemSelected
-                                                                    ? "border-blue-400 bg-white dark:border-blue-600 dark:bg-neutral-900"
-                                                                    : "border-slate-200 bg-white hover:border-slate-300 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700"
+                                                                    ? "nex-op-portfolio-selected nex-op-panel-surface"
+                                                                    : "nex-op-border nex-op-panel-surface nex-op-profile-border-hover"
                                                             }`}
                                                         >
                                                             <div className="flex items-start justify-between gap-3">
                                                                 <div className="min-w-0">
-                                                                    <p className="text-sm font-semibold text-slate-700 dark:text-neutral-100">
+                                                                    <p className="text-sm font-semibold nex-op-text">
                                                                         {group.count > 1 && title === participationRequirementDisplayTitle(group.requirements[0])
                                                                             ? `Verifica ${index + 1}`
                                                                             : title}
                                                                     </p>
-                                                                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                                                                    <p className="mt-1 text-xs leading-5 nex-op-secondary">
                                                                         {participationRequirementSourceHint(requirement)}
                                                                     </p>
                                                                 </div>
-                                                                <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.08em] text-blue-600 dark:text-blue-300">
+                                                                <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.08em] nex-op-accent">
                                                                     Apri
                                                                 </span>
                                                             </div>
@@ -1900,7 +1900,7 @@ function ParticipationTabComponent({
                 <Panel
                     title="Dettaglio della verifica"
                     onHoverTitle="Confronta risultato automatico, fonti di gara e dati aziendali prima di confermare."
-                    icon={<FiTarget className="text-blue-500" />}
+                    icon={<FiTarget className="nex-op-info" />}
                 >
                     <RequirementInspector
                         requirement={selectedRequirement}

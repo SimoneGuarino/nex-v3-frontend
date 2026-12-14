@@ -180,7 +180,7 @@ export default function TablePanel({ table, trackingMenu }: TablePanelProps) {
     return (
         <>
             {loadStatus.table && rows.length > 0 && (
-                <div className="text-xs text-neutral-500 dark:text-neutral-400" role="status" aria-live="polite">
+                <div className="text-xs nex-op-muted" role="status" aria-live="polite">
                     Aggiornamento risultati in corso…
                 </div>
             )}

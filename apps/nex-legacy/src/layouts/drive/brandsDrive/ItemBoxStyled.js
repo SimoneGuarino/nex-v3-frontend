@@ -9,8 +9,6 @@ import CardMedia from '@mui/material/CardMedia';
 
 import ADJavatar from 'assets/icons/logo_ADJ_512x400px.svg';
 import Focavatar from 'assets/icons/logo-fc.svg'
-import { useMaterialUIController } from 'context/index';
-import { MainTheme } from 'assets/settingsTheme';
 import { icon_file, icon_folder } from 'config/icons';
 
 
@@ -27,9 +25,6 @@ import { icon_file, icon_folder } from 'config/icons';
  */
 function ItemBoxStyled({ index, elm, selectedFile, SingleSelectionFile, folder, setFolder,
     FindFolderFiles, addFileToSelected }) {
-    const [controller] = useMaterialUIController();
-    const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const detailsData = [{
         key: "File Totali",
@@ -86,9 +81,9 @@ function ItemBoxStyled({ index, elm, selectedFile, SingleSelectionFile, folder, 
             sx={selectedFile.includes(index) ? { backgroundColor: "var(--nex-color-accent-soft)" }
                 : {
                     backgroundColor: `${elm.evidance ?
-                        '#f1ce2059'
-                        : darkMode ? palette.grey[900] : palette.grey[200]}`, '&:hover': {
-                            backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[300]}`
+                        'var(--nex-color-warning-soft)'
+                        : 'var(--nex-color-surface-subtle)'}`, '&:hover': {
+                            backgroundColor: "var(--nex-color-hover)"
                         }
                 }}
             style={{

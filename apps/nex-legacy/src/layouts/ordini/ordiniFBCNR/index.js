@@ -163,7 +163,7 @@ function OrdiniFBCNR() {
                 <Grid className='height100' container spacing={6}>
                     <Grid className='height100' item xs={12}>
                         <MDBox mt={-3} py={3} px={2} display="flex" alignItems="center" flexWrap="wrap">
-                            <MDBox display="flex" paddingBottom="10px" borderBottom="1px solid #ccc" width="100%">
+                            <MDBox display="flex" paddingBottom="10px" borderBottom="1px solid var(--nex-color-border)" width="100%">
                                 <MDTypography variant="h3" className="flexBasis">
                                     FB con consegna non rispettata
                                 </MDTypography>

@@ -38,14 +38,12 @@ import EmailIcon from "@mui/icons-material/Email";
 import { VerifyCodeAPI } from "./fetchData/verifyCode";
 import { Card, Stack } from "@mui/material";
 import { icon_close } from "config/icons";
-import { MainTheme } from "assets/settingsTheme";
 import LoadingButton from "@mui/lab/LoadingButton";
 import { SendEmailAPI } from "layouts/authentication/reset-password/fetchData/sendEmail";
 import { enqueueSnackbar } from "components/MessageBox";
 import { ResetPasswordAPI } from "layouts/authentication/reset-password/fetchData/resetPassword";
 import { differenceInSeconds } from "date-fns";
 import { FDInput } from "@nex/fd-ui";
-import { useNexTheme } from "@nex/theme-system";
 
 
 /* =================================
@@ -89,16 +87,16 @@ type CountdownProps = {
  * ================================= */
 const QontoStepIconRoot = styled("div")<{
     ownerState: { active?: boolean };
-}>(({ theme, ownerState }) => ({
-    color: theme.palette.mode === "dark" ? theme.palette.grey[700] : "#eaeaf0",
+}>(({ ownerState }) => ({
+    color: "var(--nex-color-border-strong)",
     display: "flex",
     height: 22,
     alignItems: "center",
     ...(ownerState.active && {
-        color: "#784af4",
+        color: "var(--nex-color-accent-ink)",
     }),
     "& .QontoStepIcon-completedIcon": {
-        color: "#784af4",
+        color: "var(--nex-color-accent-ink)",
         zIndex: 1,
         fontSize: 18,
     },
@@ -130,10 +128,10 @@ QontoStepIcon.propTypes = {
 
 const ColorlibStepIconRoot = styled("div")<{
     ownerState: StepIconOwnerState;
-}>(({ theme, ownerState }) => ({
-    backgroundColor: theme.palette.mode === "dark" ? theme.palette.grey[700] : "#ccc",
+}>(({ ownerState }) => ({
+    backgroundColor: "var(--nex-color-surface-subtle)",
     zIndex: 1,
-    color: "#fff",
+    color: "var(--nex-color-text-secondary)",
     width: 50,
     height: 50,
     display: "flex",
@@ -141,13 +139,13 @@ const ColorlibStepIconRoot = styled("div")<{
     justifyContent: "center",
     alignItems: "center",
     ...(ownerState.active && {
-        backgroundImage:
-            "linear-gradient( 136deg, rgb(235 235 235) 0%, rgb(225 139 150) 50%, rgb(255 170 43) 100%)",
-        boxShadow: "0 4px 10px 0 rgba(0,0,0,.25)",
+        backgroundColor: "var(--nex-color-accent)",
+        color: "var(--nex-color-accent-contrast)",
+        boxShadow: "0 4px 10px 0 var(--nex-overlay-backdrop)",
     }),
     ...(ownerState.completed && {
-        backgroundImage:
-            "linear-gradient( 136deg, rgb(235 235 235) 0%, rgb(225 139 150) 50%, rgb(255 170 43) 100%)",
+        backgroundColor: "var(--nex-color-accent)",
+        color: "var(--nex-color-accent-contrast)",
     }),
 }));
 
@@ -207,9 +205,6 @@ const CountdownComponent: React.FC<CountdownProps> = ({ timeReSendMail, onCountd
 const steps: string[] = ["Invia il codice", "inserisci il codice", "Cambia la Password"];
 
 export default function ChangeEmaPass(props: ChangeEmaPassProps) {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-    const palette = (MainTheme() as any).palette as any;
 
     const [userContext] = useContext(UserContext) as any;
 
@@ -360,19 +355,18 @@ export default function ChangeEmaPass(props: ChangeEmaPassProps) {
 
     const css_icon_psdres: React.CSSProperties = {
         borderRadius: "100%",
-        background: (palette as any).primary.main,
+        background: "var(--nex-color-accent)",
         width: "5em",
         height: "5em",
         padding: "15px",
-        boxShadow: `0rem 0rem 0.8rem 0.5rem rgb(255 255 255 / 44%), 0rem 0rem 0rem 0.7rem rgb(${darkMode ? "193 100 100" : "100 189 193"
-            } / 10%) !important`,
+        boxShadow: "0rem 0rem 0.8rem 0.5rem var(--nex-color-accent-soft), 0rem 0rem 0rem 0.7rem var(--nex-color-accent-soft)",
         color: "var(--nex-color-accent-contrast)",
         marginBottom: "25px",
     };
 
     return (
         <div>
-            <Backdrop sx={{ color: "#fff", zIndex: (theme: Theme) => theme.zIndex.drawer + 1 }} open={open}>
+            <Backdrop sx={{ color: "var(--nex-color-text-primary)", zIndex: (theme: Theme) => theme.zIndex.drawer + 1 }} open={open}>
                 <Card sx={{ width: "50%", borderRadius: "10px", maxWidth: "500px" }}>
                     <Stack alignItems="flex-end">
                         <IconButton
@@ -411,7 +405,7 @@ export default function ChangeEmaPass(props: ChangeEmaPassProps) {
                                                     variant="body2"
                                                     fontWeight="medium"
                                                     style={{
-                                                        color: `${palette.grey[500]}`,
+                                                        color: "var(--nex-color-text-muted)",
                                                         fontWeight: "200",
                                                         fontSize: "0.7em",
                                                         textAlign: "center",
@@ -441,7 +435,7 @@ export default function ChangeEmaPass(props: ChangeEmaPassProps) {
                                             <LoadingButton
                                                 variant="contained"
                                                 loading={loadStatus.sendEmail}
-                                                sx={{ ml: "auto", maxWidth: 150, mt: 5, color: "#fff" }}
+                                                sx={{ ml: "auto", maxWidth: 150, mt: 5, color: "var(--nex-color-accent-contrast)" }}
                                                 onClick={sendEmail}
                                             >
                                                 Reset
@@ -482,7 +476,7 @@ export default function ChangeEmaPass(props: ChangeEmaPassProps) {
                                                         fontWeight: "200",
                                                         fontSize: "0.7em",
                                                         textAlign: "center",
-                                                        color: (palette as any).grey[500],
+                                                        color: "var(--nex-color-text-muted)",
                                                     }}
                                                     mt={1}
                                                 >
@@ -512,7 +506,7 @@ export default function ChangeEmaPass(props: ChangeEmaPassProps) {
                                         <LoadingButton
                                             variant="contained"
                                             loading={loadStatus.checkVCode}
-                                            sx={{ ml: "auto", color: "#fff", mt: 5 }}
+                                            sx={{ ml: "auto", color: "var(--nex-color-accent-contrast)", mt: 5 }}
                                             onClick={CheckRCode}
                                         >
                                             Verifica
@@ -559,7 +553,7 @@ export default function ChangeEmaPass(props: ChangeEmaPassProps) {
 
                                             <MDBox
                                                 style={{
-                                                    color: "#344767",
+                                                    color: "var(--nex-color-text-secondary)",
                                                     display: "flex",
                                                     justifyContent: "center",
                                                     alignItems: "center",
@@ -613,7 +607,7 @@ export default function ChangeEmaPass(props: ChangeEmaPassProps) {
                                         <LoadingButton
                                             variant="contained"
                                             loading={loadStatus.changePassword}
-                                            sx={{ ml: "auto", color: "#fff", mt: 5 }}
+                                            sx={{ ml: "auto", color: "var(--nex-color-accent-contrast)", mt: 5 }}
                                             onClick={() => ChangePassword(handlePassField, handleConfPassField)}
                                         >
                                             Finish

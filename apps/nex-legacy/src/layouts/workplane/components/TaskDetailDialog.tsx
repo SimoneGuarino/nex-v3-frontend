@@ -46,10 +46,10 @@ function formatDeclaredValueEuro(value: string | null | undefined): string {
 function PracticeField({ label, value, icon, tone = "default" }: { label: string; value: React.ReactNode; icon: React.ReactNode; tone?: "default" | "priority" }) {
     return (
         <div className="flex min-w-0 items-start gap-2.5 py-1">
-            <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xl [&>svg]:h-5 [&>svg]:w-5 ${tone === "priority" ? "bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400" : "bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300"}`}>{icon}</span>
+            <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xl [&>svg]:h-5 [&>svg]:w-5 ${tone === "priority" ? "nex-op-status-danger" : "nex-op-status-info"}`}>{icon}</span>
             <div className="min-w-0 flex-1">
-                <dt className="break-words text-xs font-medium leading-4 text-slate-500 dark:text-slate-400">{label}</dt>
-                <dd className="mt-0.5 min-w-0 break-words text-sm font-semibold leading-5 text-slate-900 dark:text-neutral-100">{value}</dd>
+                <dt className="break-words text-xs font-medium leading-4 nex-op-muted">{label}</dt>
+                <dd className="mt-0.5 min-w-0 break-words text-sm font-semibold leading-5 nex-op-text">{value}</dd>
             </div>
         </div>
     );
@@ -67,12 +67,12 @@ function PracticeSection({ title, description, icon, children }: PracticeSection
     return (
         <section aria-label={title} className="min-w-0">
             <FDBox variant="solid" color="light" border radius="xl" shadow="sm"
-                className="min-w-0 overflow-hidden border-slate-200/90 bg-white/95 dark:border-neutral-700 dark:bg-neutral-900/90">
-                <header className="flex min-w-0 items-start gap-3 border-b border-slate-100 px-4 py-3 dark:border-neutral-700/80 sm:px-5">
-                    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 text-xl [&>svg]:h-6 [&>svg]:w-6 dark:bg-sky-950/60 dark:text-sky-300">{icon}</span>
+                className="min-w-0 overflow-hidden nex-op-workplane-card-translucent">
+                <header className="flex min-w-0 items-start gap-3 border-b nex-op-border px-4 py-3 sm:px-5">
+                    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl nex-op-status-info text-xl [&>svg]:h-6 [&>svg]:w-6">{icon}</span>
                     <div className="min-w-0">
-                        <h4 className="text-sm font-bold leading-5 text-slate-900 dark:text-neutral-100">{title}</h4>
-                        {description && <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{description}</p>}
+                        <h4 className="text-sm font-bold leading-5 nex-op-text">{title}</h4>
+                        {description && <p className="mt-0.5 text-xs leading-relaxed nex-op-muted">{description}</p>}
                     </div>
                 </header>
                 <div className="min-w-0 px-4 py-3 sm:px-5">{children}</div>
@@ -92,16 +92,16 @@ function WorkplaneOperationHeader({ mode, title, onClick, disabled }: {
             : { title: "Aggiungi partecipante", description: "Scegli una persona da coinvolgere", icon: <FiUserPlus size={24} /> };
     return (
         <FDBox variant="solid" color="light" border radius="xl" shadow="sm"
-            className="min-w-0 border-sky-100 bg-gradient-to-br from-sky-50 to-white p-4 dark:border-sky-900/50 dark:from-sky-950/40 dark:to-neutral-900 sm:p-5">
+            className="min-w-0 nex-op-workplane-hero p-4 sm:p-5">
             <button type="button" onClick={onClick} disabled={disabled}
-                className="mb-4 inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:opacity-50 dark:text-sky-300 dark:hover:bg-sky-950"
+                className="mb-4 inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-semibold nex-op-info nex-op-document-info-hover nex-op-workplane-focus focus-visible:outline-none focus-visible:ring-2 disabled:opacity-50"
                 aria-label="Torna al dettaglio della pratica"><FiArrowLeft aria-hidden="true" />Torna al dettaglio</button>
             <div className="flex min-w-0 items-center gap-3">
-                <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-900/70 dark:text-sky-200">{config.icon}</span>
+                <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl nex-op-status-info">{config.icon}</span>
                 <div className="min-w-0">
-                    <h3 className="text-lg font-bold text-slate-900 dark:text-white">{config.title}</h3>
-                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{config.description}</p>
-                    <p className="mt-1 truncate text-xs font-medium text-slate-700 dark:text-slate-300" title={title}>{title}</p>
+                    <h3 className="text-lg font-bold nex-op-text">{config.title}</h3>
+                    <p className="mt-0.5 text-xs nex-op-muted">{config.description}</p>
+                    <p className="mt-1 truncate text-xs font-medium nex-op-secondary" title={title}>{title}</p>
                 </div>
             </div>
         </FDBox>
@@ -279,7 +279,7 @@ export default function TaskDetailDialog({ taskId, onClose, onChanged, options, 
             {taskId && (
                 <motion.button key="workplane-detail-backdrop" type="button"
                     aria-label="Chiudi dettaglio pratica" onClick={() => dismiss("backdrop")}
-                    className="fixed inset-0 z-40 cursor-default bg-black/35 dark:bg-black/55"
+                    className="fixed inset-0 z-40 cursor-default nex-op-portfolio-backdrop"
                     initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.16 } }}
                     exit={{ opacity: 0, transition: { duration: 0.16 } }} />
             )}
@@ -296,7 +296,7 @@ export default function TaskDetailDialog({ taskId, onClose, onChanged, options, 
                             footer={
                                 mode === null && !canDelete && !actions?.close ? undefined : (
                                     <footer aria-label="Azioni finali pratica"
-                                        className="max-h-[55vh] shrink-0 overflow-y-auto border-t border-slate-200 bg-white/95 p-3 dark:border-slate-700 dark:bg-neutral-900/95 sm:p-4">
+                                        className="max-h-[55vh] shrink-0 overflow-y-auto border-t nex-op-border nex-op-workplane-footer p-3 sm:p-4">
                                         {mode === null ? (
                                             <>
                                                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -312,7 +312,7 @@ export default function TaskDetailDialog({ taskId, onClose, onChanged, options, 
                                                 </div>
                                                 {confirmClose && actions?.close && task && (
                                                     <div role="group" aria-label="Conferma chiusura pratica"
-                                                        className="mt-3 grid min-w-0 gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                                                        className="mt-3 grid min-w-0 gap-3 rounded-lg border nex-op-status-warning p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                                                         <p className="min-w-0 text-xs leading-relaxed sm:text-sm">Confermi la chiusura? I contenuti saranno consultabili in sola lettura e la percentuale rimarrà invariata.</p>
                                                         <div className="flex flex-wrap justify-end gap-2">
                                                             <FDButton asMotion={false} type="button" variant="outline" size="sm" disabled={locked} onClick={() => setConfirmClose(false)}>Annulla</FDButton>
@@ -323,7 +323,7 @@ export default function TaskDetailDialog({ taskId, onClose, onChanged, options, 
                                                 )}
                                                 {confirmDelete && canDelete && task && (
                                                     <div role="group" aria-label="Conferma cancellazione definitiva"
-                                                        className="mt-3 grid min-w-0 gap-3 rounded-lg border border-red-300 bg-red-50 p-3 text-red-900 dark:border-red-900 dark:bg-red-950/30 dark:text-red-100 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                                                        className="mt-3 grid min-w-0 gap-3 rounded-lg border nex-op-status-danger p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                                                         <p className="min-w-0 text-xs leading-relaxed sm:text-sm">Saranno eliminati la pratica, i commenti, gli allegati e la cronologia. La richiesta viene presa in carico e completata in modo asincrono. L'operazione è irreversibile. Confermi?</p>
                                                         <div className="flex flex-wrap justify-end gap-2">
                                                             <FDButton asMotion={false} type="button" variant="outline" size="sm" disabled={locked}
@@ -349,11 +349,11 @@ export default function TaskDetailDialog({ taskId, onClose, onChanged, options, 
                                     </footer>
                                 )
                             }>
-                            <div className="min-w-0 space-y-3 pb-4 text-sm text-slate-700 dark:text-slate-200 sm:space-y-4">
-                                {showInitialPlaceholder && <p role="status" className="text-xs text-slate-500">Caricamento pratica...</p>}
-                                {loading && task && <p role="status" className="text-xs text-slate-500">Aggiornamento pratica...</p>}
+                            <div className="min-w-0 space-y-3 pb-4 text-sm nex-op-secondary sm:space-y-4">
+                                {showInitialPlaceholder && <p role="status" className="text-xs nex-op-muted">Caricamento pratica...</p>}
+                                {loading && task && <p role="status" className="text-xs nex-op-muted">Aggiornamento pratica...</p>}
                                 {error && (
-                                    <div role="alert" className="space-y-2 rounded-lg bg-red-50 p-3 text-red-700 dark:bg-red-950/30 dark:text-red-300">
+                                    <div role="alert" className="space-y-2 rounded-lg nex-op-status-danger p-3">
                                         <p>{error}</p>
                                         {conflict && <FDButton asMotion={false} size="sm" variant="outline" disabled={locked}
                                             onClick={() => { setMode(null); setConflict(false); setError(""); setRevision((value) => value + 1); }}>
@@ -361,39 +361,39 @@ export default function TaskDetailDialog({ taskId, onClose, onChanged, options, 
                                         </FDButton>}
                                     </div>
                                 )}
-                                {notice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">{notice}</p>}
+                                {notice && <p role="status" className="rounded-lg nex-op-status-success p-3">{notice}</p>}
                                 {task && (mode === null ? (
                                     <>
                                         <FDBox variant="solid" color="light" border radius="xl" shadow="sm"
-                                            className="min-w-0 border-sky-100 bg-gradient-to-br from-sky-50/90 to-white p-4 dark:border-sky-900/50 dark:from-sky-950/40 dark:to-neutral-900 sm:p-5">
+                                            className="min-w-0 nex-op-workplane-hero p-4 sm:p-5">
                                             <header className="flex min-w-0 items-start gap-3">
-                                                <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-xl text-sky-700 dark:bg-sky-900/70 dark:text-sky-200"><FiClipboard /></span>
+                                                <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl nex-op-status-info text-xl"><FiClipboard /></span>
                                                 <div className="min-w-0 flex-1 space-y-1.5">
                                                     <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                                        <span className="inline-flex min-w-0 items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200">
+                                                        <span className="inline-flex min-w-0 items-center gap-1 text-xs font-bold nex-op-secondary">
                                                             <FiHash aria-hidden="true" className="shrink-0" /> <span className="break-all">Pratica {task.id}</span>
                                                         </span>
                                                         <span className={task.status === "OPEN"
-                                                            ? "inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200"
-                                                            : "inline-flex items-center gap-1 rounded-full bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-neutral-700 dark:text-neutral-100"}>
+                                                            ? "inline-flex items-center gap-1 rounded-full nex-op-status-success px-2.5 py-1 text-xs font-semibold"
+                                                            : "inline-flex items-center gap-1 rounded-full nex-op-status-neutral px-2.5 py-1 text-xs font-semibold"}>
                                                             <FiCheckCircle aria-hidden="true" />{task.status === "OPEN" ? "Aperta" : "Chiusa"}
                                                         </span>
                                                     </div>
-                                                    <h3 className="break-words text-lg font-bold leading-snug tracking-tight text-slate-900 dark:text-white sm:text-xl">{task.title}</h3>
-                                                    <p className="flex min-w-0 items-center gap-1.5 break-words text-xs text-slate-600 dark:text-slate-400">
+                                                    <h3 className="break-words text-lg font-bold leading-snug tracking-tight nex-op-text sm:text-xl">{task.title}</h3>
+                                                    <p className="flex min-w-0 items-center gap-1.5 break-words text-xs nex-op-secondary">
                                                         <FiCalendar aria-hidden="true" className="shrink-0" />Creata il {formatWorkplaneDate(task.createdAt)}
                                                     </p>
                                                 </div>
                                             </header>
-                                            <div className="mt-4 border-t border-sky-100 pt-3 dark:border-sky-900/60">
+                                            <div className="mt-4 border-t nex-op-panel-info-border pt-3">
                                                 <div className="mb-2 flex items-center justify-between gap-2">
-                                                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300"><FiActivity aria-hidden="true" />Avanzamento</span>
+                                                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold nex-op-secondary"><FiActivity aria-hidden="true" />Avanzamento</span>
                                                     <span className="flex items-center gap-2">
                                                         <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${progressVisual.badge}`}>{progressVisual.label}</span>
-                                                        <span className="text-sm font-bold tabular-nums text-slate-900 dark:text-white">{progressVisual.value}%</span>
+                                                        <span className="text-sm font-bold tabular-nums nex-op-text">{progressVisual.value}%</span>
                                                     </span>
                                                 </div>
-                                                <div className="h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-neutral-700">
+                                                <div className="h-2.5 overflow-hidden rounded-full nex-op-progress-track">
                                                     <motion.div role="progressbar" aria-label="Avanzamento pratica" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressVisual.value}
                                                         className={`h-full rounded-full ${progressVisual.bar}`} initial={false}
                                                         animate={{ width: `${progressVisual.value}%` }}
@@ -412,7 +412,7 @@ export default function TaskDetailDialog({ taskId, onClose, onChanged, options, 
                                             </div>
                                         </FDBox>
                                         {task.status === "CLOSED" && (
-                                            <p className="rounded-lg bg-amber-50 dark:bg-amber-950/30 p-3 text-amber-900 dark:text-amber-100">Pratica chiusa: sola lettura fino alla riapertura autorizzata.</p>
+                                            <p className="rounded-lg nex-op-status-warning p-3">Pratica chiusa: sola lettura fino alla riapertura autorizzata.</p>
                                         )}
                                         <PracticeSection title="Informazioni generali" description="Dati principali e impostazioni della pratica" icon={<FiClipboard />}>
                                             <dl className="grid min-w-0 grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-0">
@@ -426,7 +426,7 @@ export default function TaskDetailDialog({ taskId, onClose, onChanged, options, 
                                         </PracticeSection>
 
                                         {task.dataVersion !== 2 && (
-                                            <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+                                            <p role="status" className="rounded-xl border nex-op-status-warning p-4 text-sm">
                                                 <strong>Dati operativi da completare.</strong> Questa pratica storica conserva la descrizione originale; cliente, spedizione e prodotti non vengono ricostruiti automaticamente.
                                             </p>
                                         )}
@@ -446,10 +446,10 @@ export default function TaskDetailDialog({ taskId, onClose, onChanged, options, 
                                             {task.products && task.products.length > 0 ? (
                                                 <ul className="grid min-w-0 grid-cols-1 gap-3" aria-label="Prodotti della pratica">
                                                     {task.products.map((line) => (
-                                                        <li key={line.lineId} className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-neutral-700 dark:bg-neutral-800/70 sm:p-4">
-                                                            <div className="mb-2 min-w-0 border-b border-slate-200 pb-2 dark:border-neutral-700">
-                                                                <p className="break-all text-sm font-bold text-slate-900 dark:text-white">{formatOperationalText(line.productCode)}</p>
-                                                                <p className="break-words text-xs text-slate-600 dark:text-slate-300">{formatOperationalText(line.productDescription)}</p>
+                                                        <li key={line.lineId} className="min-w-0 rounded-xl border nex-op-border nex-op-panel-subtle p-3 sm:p-4">
+                                                            <div className="mb-2 min-w-0 border-b nex-op-border pb-2">
+                                                                <p className="break-all text-sm font-bold nex-op-text">{formatOperationalText(line.productCode)}</p>
+                                                                <p className="break-words text-xs nex-op-secondary">{formatOperationalText(line.productDescription)}</p>
                                                             </div>
                                                             <dl className="grid min-w-0 grid-cols-1 gap-x-4 sm:grid-cols-2">
                                                                 <PracticeField icon={<FiHash />} label="Quantità" value={formatOperationalText(line.quantity)} />
@@ -461,21 +461,21 @@ export default function TaskDetailDialog({ taskId, onClose, onChanged, options, 
                                                         </li>
                                                     ))}
                                                 </ul>
-                                            ) : <p className="text-sm text-amber-700 dark:text-amber-300">Nessun prodotto registrato: verificare i dati della pratica.</p>}
+                                            ) : <p className="text-sm nex-op-warning">Nessun prodotto registrato: verificare i dati della pratica.</p>}
                                         </PracticeSection>
 
                                         <PracticeSection title="Persone coinvolte" description="Responsabilità e partecipazione alla pratica" icon={<FiUsers />}>
-                                            <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-3 md:divide-x md:divide-slate-200 md:dark:divide-neutral-700">
+                                            <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-3 md:divide-x nex-op-workplane-divider">
                                                 <div className="min-w-0 space-y-2">
-                                                    <h5 className="text-xs font-semibold text-slate-500 dark:text-slate-400">Creatore</h5>
+                                                    <h5 className="text-xs font-semibold nex-op-muted">Creatore</h5>
                                                     <WorkplanePerson user={task.people?.creator} />
                                                 </div>
                                                 <div className="min-w-0 space-y-2 md:pl-4">
-                                                    <h5 className="text-xs font-semibold text-slate-500 dark:text-slate-400">Responsabile</h5>
-                                                    {task.ownerId ? <WorkplanePerson user={task.people?.owner} /> : <p className="text-sm text-slate-500">Non assegnato</p>}
+                                                    <h5 className="text-xs font-semibold nex-op-muted">Responsabile</h5>
+                                                    {task.ownerId ? <WorkplanePerson user={task.people?.owner} /> : <p className="text-sm nex-op-muted">Non assegnato</p>}
                                                 </div>
                                                 <div className="min-w-0 space-y-2 md:pl-4">
-                                                    <h5 className="text-xs font-semibold text-slate-500 dark:text-slate-400">Partecipanti</h5>
+                                                    <h5 className="text-xs font-semibold nex-op-muted">Partecipanti</h5>
                                                     <WorkplaneParticipantGroup participants={participants} expanded={participantsExpanded} onToggle={() => setParticipantsExpanded((value) => !value)} />
                                                 </div>
                                             </div>
@@ -499,18 +499,18 @@ export default function TaskDetailDialog({ taskId, onClose, onChanged, options, 
                                         </PracticeSection>
 
                                         <PracticeSection title="Descrizione della pratica" description="Contesto e informazioni operative" icon={<FiFileText />}>
-                                            <p className="min-w-0 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800 dark:text-slate-200">{task.description || "Nessuna descrizione."}</p>
+                                            <p className="min-w-0 whitespace-pre-wrap break-words text-sm leading-relaxed nex-op-text">{task.description || "Nessuna descrizione."}</p>
                                         </PracticeSection>
 
                                         <PracticeSection title="Collaborazione" description="Commenti, documenti e storico degli eventi" icon={<FiMessageSquare />}>
-                                            <nav role="tablist" aria-label="Dettaglio della pratica" className="flex min-w-0 overflow-x-auto border-b border-slate-200 dark:border-slate-700">
+                                            <nav role="tablist" aria-label="Dettaglio della pratica" className="flex min-w-0 overflow-x-auto border-b nex-op-border">
                                                 {([
                                                     ["comments", `Commenti (${task.commentCount})`, <FiMessageSquare aria-hidden="true" />],
                                                     ["attachments", `Allegati (${task.attachmentCount})`, <FiPaperclip aria-hidden="true" />],
                                                     ["history", "Cronologia", <FiClock aria-hidden="true" />],
                                                 ] as const).map(([tab, label, icon]) => (
                                                     <button key={tab} id={`workplane-tab-${tab}`} type="button"
-                                                        className={`inline-flex min-w-max flex-1 items-center justify-center gap-2 border-b-2 px-3 py-3 text-xs font-semibold transition-colors sm:text-sm ${activeTab === tab ? "border-sky-600 text-sky-700 dark:border-sky-400 dark:text-sky-300" : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"}`}
+                                                        className={`inline-flex min-w-max flex-1 items-center justify-center gap-2 border-b-2 px-3 py-3 text-xs font-semibold transition-colors sm:text-sm ${activeTab === tab ? "nex-op-workplane-tab-active" : "nex-op-workplane-tab-idle"}`}
                                                         role="tab" aria-controls="workplane-collab-panel" aria-selected={activeTab === tab} disabled={locked}
                                                         tabIndex={activeTab === null ? (tab === "comments" ? 0 : -1) : activeTab === tab ? 0 : -1}
                                                         onKeyDown={(event) => {
@@ -527,7 +527,7 @@ export default function TaskDetailDialog({ taskId, onClose, onChanged, options, 
                                             </nav>
                                             <div id="workplane-collab-panel" role="tabpanel" aria-labelledby={activeTab ? `workplane-tab-${activeTab}` : undefined} className="min-w-0 pt-3">
                                                 {activeTab === null && (
-                                                    <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-500 dark:bg-neutral-800 dark:text-slate-400">
+                                                    <p className="rounded-lg nex-op-panel-subtle nex-op-muted p-3 text-xs">
                                                         Seleziona Commenti, Allegati o Cronologia per consultare i dettagli.
                                                     </p>
                                                 )}

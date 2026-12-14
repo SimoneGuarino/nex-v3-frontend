@@ -125,7 +125,7 @@ export async function DistsListAPI({
                         { key: [{ key: 'Prezzo' }, { key: 'PrezzoListino' }], type: 'eur', conditionToHide: [null, '', 0, undefined] },
                         { key: 'Disponibili', type: 'pz', conditionToHide: [null, '', 0, undefined] },
                         { key: '', type: 'tax', elmToTake: ['Siae', 'Raee'], conditionToHide: [null, undefined, 0], sx: { fontSize: 'calc(0.40vw + 0.40vh) !important' } },
-                        { key: 'Promo', type: 'promo', condition: [null, false, undefined], sx: { fontWeight: '600', fontSize: '11px !important', color: '#e1a12c' } },
+                        { key: 'Promo', type: 'promo', condition: [null, false, undefined], sx: { fontWeight: '600', fontSize: '11px !important', color: 'var(--nex-color-chart-economic)' } },
                     ],
                     label: dist,
                     type: 'supplier',

@@ -5,7 +5,6 @@ import {
     Menu, MenuItem, ListItemIcon, ListItemText
 } from "@mui/material";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
-import { MainTheme } from "assets/settingsTheme";
 import MDTypography from "components/MDTypography";
 import { LoadScreen } from "components/Load";
 import {
@@ -30,7 +29,6 @@ const NewspaperIcon = IoNewspaperOutline as React.FC<{ size?: number, className?
 
 type DateFilter = "none" | "7" | "30";
 type ViewKind = "pubbliche" | "bozze";
-const paletteOf = () => MainTheme().palette;
 const dateFilterLabel: Record<DateFilter, string> = {
     none: "Tutto", "7": "Ultimi 7g", "30": "Ultimi 30g"
 };
@@ -54,7 +52,6 @@ const ReleaseNotesPanel: React.FC<{ onClose: () => void; openReleaseNotes: boole
     ({ onClose, openReleaseNotes }) => {
         const { preferences } = useNexTheme();
         const darkMode = preferences.mode === "dark";
-        const palette = paletteOf();
 
         const [userState] = useUserContext();
         const isDev = String(userState?.details?.ruolo || "").trim().toLowerCase() === "dev";
@@ -211,23 +208,23 @@ const ReleaseNotesPanel: React.FC<{ onClose: () => void; openReleaseNotes: boole
                             className="relative h-full w-full"
                             style={{
                                 background:
-                                    "radial-gradient(1200px 500px at 20% -20%, rgba(0, 153, 255, 0.95), transparent 60%)," +
-                                    "radial-gradient(1200px 600px at 120% -20%, rgba(55, 0, 255, 0.94), transparent 60%)," +
-                                    (darkMode ? "#0B0B0C" : "#dfdfdfff"),
+                                    "radial-gradient(1200px 500px at 20% -20%, color-mix(in srgb, var(--nex-color-brand-core) 12%, transparent), transparent 60%)," +
+                                    "radial-gradient(1200px 600px at 120% -20%, color-mix(in srgb, var(--nex-color-brand-evolution) 12%, transparent), transparent 60%)," +
+                                    "var(--nex-color-bg-app)",
                             }}
                         >
                             {/* header */}
                             <div className="relative">
-                                <div className="absolute inset-0 top-[-40%] blur-2xl opacity-70 pointer-events-none"
-                                    style={{ background: "conic-gradient(from 45deg, rgba(34, 174, 255, 0.35), rgba(236,72,153,.35), rgba(0, 255, 242, 0.59))" }} />
-                                <div className="flex relative px-5 sm:px-8 pt-6 pb-5 border-b border-neutral-400/90 dark:border-neutral-700">
+                                <div className="absolute inset-0 top-[-40%] blur-2xl opacity-10 pointer-events-none"
+                                    style={{ background: "var(--nex-gradient-signature)" }} />
+                                <div className="flex relative px-5 sm:px-8 pt-6 pb-5 border-b nex-op-border">
                                     {view === "bozze" && (
                                         <IconButton onClick={() => setView("pubbliche")} sx={{ mr: 0.5 }}>
                                             {icon_back()}
                                         </IconButton>
                                     )}
 
-                                    <h1 className="text-4xl dark:text-gray-200 text-gray-700 pl-4 font-extrabold px-5 sm:px-8 select-none">
+                                    <h1 className="text-4xl nex-op-text pl-4 font-extrabold px-5 sm:px-8 select-none">
                                         <NewspaperIcon className="inline-block mr-2 mb-0.5" />{view === "pubbliche" ? "Release Notes" : "Bozze"}
                                     </h1>
 
@@ -254,7 +251,6 @@ const ReleaseNotesPanel: React.FC<{ onClose: () => void; openReleaseNotes: boole
                                             <ReleaseCard
                                                 note={n}
                                                 onClick={() => setSelected(n)}
-                                                palette={palette}
                                             />
                                             {i < filtered.length - 1 && <Divider sx={{ opacity: 0.08 }} />}
                                         </m.div>

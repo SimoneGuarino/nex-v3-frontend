@@ -69,7 +69,7 @@ export default function ProfileDetailsCard() {
             const isEd = !!editing[name];
             return (
                 <FDBox variant="ghost" className="flex flex-col gap-1">
-                    <p className="text-xs text-gray-400 dark:text-gray-500">{label}</p>
+                    <p className="text-xs nex-op-muted">{label}</p>
                     <div className="flex items-center gap-1.5">
                         {isEd ? (
                             <FDInput
@@ -110,7 +110,7 @@ export default function ProfileDetailsCard() {
         <Card>
             <MDBox p={2}>
                 <m.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .35 }}>
-                    <p className="text-xs text-gray-400 dark:text-gray-500">Informazioni utente</p>
+                    <p className="text-xs nex-op-muted">Informazioni utente</p>
                 </m.div>
 
                 <FDBox variant="ghost">
@@ -128,29 +128,29 @@ export default function ProfileDetailsCard() {
                         <Grid item xs={12}><Divider /></Grid>
 
                         <Grid item xs={12} md={6}>
-                            <p className="text-xs text-gray-400 dark:text-gray-500">Email</p>
+                            <p className="text-xs nex-op-muted">Email</p>
                             <p className="text-sm">{d?.username}</p>
                         </Grid>
                         <Grid item xs={6} md={3}>
-                            <p className="text-xs text-gray-400 dark:text-gray-500">Divisione</p>
+                            <p className="text-xs nex-op-muted">Divisione</p>
                             <p className="text-sm">{d?.Divisione ?? "—"}</p>
                         </Grid>
                         <Grid item xs={6} md={3}>
-                            <p className="text-xs text-gray-400 dark:text-gray-500">Sede</p>
+                            <p className="text-xs nex-op-muted">Sede</p>
                             <p className="text-sm">{d?.Sede ?? "—"}</p>
                         </Grid>
 
                         <Grid item xs={12}><Divider /></Grid>
 
                         <Grid item xs={12} md={6}>
-                            <p className="text-xs text-gray-400 dark:text-gray-500">Ruolo</p>
+                            <p className="text-xs nex-op-muted">Ruolo</p>
                             <div className="flex flex-wrap gap-6 items-center">
                                 <MDTypography variant="button">
                                     {typeof d?.ruolo === "string" ? d?.ruolo : "—"}
                                     <span style={{ opacity: .6 }}>({d?.descrizioneRuolo ?? "—"})</span>
                                 </MDTypography>
                                 <div className="flex gap-1 flex-wrap">
-                                    <p className="text-xs text-gray-400 dark:text-gray-500">Ruoli disponibili</p>
+                                    <p className="text-xs nex-op-muted">Ruoli disponibili</p>
                                     <div className="flex gap-1 flex-wrap">
                                         {groupContexts.map((group: { _id: string; name?: string; key?: string; description?: string }) => {
                                             return (
@@ -162,7 +162,7 @@ export default function ProfileDetailsCard() {
                             </div>
                         </Grid>
                         <Grid item xs={12} md={6}>
-                            <p className="text-xs text-gray-400 dark:text-gray-500">Codici</p>
+                            <p className="text-xs nex-op-muted">Codici</p>
                             <div className="flex gap-1 flex-wrap">
                                 {d?.codici?.buyer && <Tag text={`Buyer: ${d.codici.buyer}`} />}
                                 {d?.codici?.agente && <Tag text={`Agente: ${d.codici.agente}`} />}
@@ -174,11 +174,11 @@ export default function ProfileDetailsCard() {
                         <Grid item xs={12}><Divider /></Grid>
 
                         <Grid item xs={12} md={6}>
-                            <p className="text-xs text-gray-400 dark:text-gray-500">Ultimo accesso</p>
+                            <p className="text-xs nex-op-muted">Ultimo accesso</p>
                             <MDTypography variant="button">{formatDate((d as any)?.stato?.ultimoAccesso?.$date || d?.stato?.ultimoAccesso)}</MDTypography>
                         </Grid>
                         <Grid item xs={12} md={6}>
-                            <p className="text-xs text-gray-400 dark:text-gray-500">Registrato</p>
+                            <p className="text-xs nex-op-muted">Registrato</p>
                             <MDTypography variant="button">{formatDate((d as any)?.registrato?.$date || d?.registrato)}</MDTypography>
                         </Grid>
                     </Grid>

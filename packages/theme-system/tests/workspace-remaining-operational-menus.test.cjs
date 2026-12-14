@@ -242,12 +242,170 @@ function operational(src){
     visit(src);
     return {count:attrs.length,sha256:crypto.createHash('sha256').update(JSON.stringify(attrs)).digest('hex')};
 }
+// Preserve the historical contract by reversing the exact approved financial presentation edits.
+const financialPresentationEdits=[
+  {
+    "offset": 2967,
+    "before": "const palette = [\"#2563eb\", \"#ef44a2\", \"#e2d628\", \"#59af52\", \"#7c3aed\", \"#22d3ee\"];\n",
+    "after": "const palette = [\"var(--nex-color-info)\", \"var(--nex-color-core-ink)\", \"var(--nex-color-chart-economic)\", \"var(--nex-color-success)\", \"var(--nex-color-evolution-ink)\", \"var(--nex-color-danger)\"];\n"
+  },
+  {
+    "offset": 24561,
+    "before": "            if (lbl === \"current\") map[k] = \"#2563eb\";\n            else if (lbl === \"previous\") map[k] = \"#ef4444\";\n",
+    "after": "            if (lbl === \"current\") map[k] = \"var(--nex-color-info)\";\n            else if (lbl === \"previous\") map[k] = \"var(--nex-color-text-secondary)\";\n"
+  },
+  {
+    "offset": 28236,
+    "before": "                                tick={{ fontSize: 12, fill: \"#4B5563\" }}\n",
+    "after": "                                tick={{ fontSize: 12, fill: \"var(--nex-color-text-muted)\" }}\n"
+  },
+  {
+    "offset": 28642,
+    "before": "                                tick={{ fontSize: 12, fill: \"#4B5563\" }}\n",
+    "after": "                                tick={{ fontSize: 12, fill: \"var(--nex-color-text-muted)\" }}\n"
+  },
+  {
+    "offset": 29029,
+    "before": "                                cursor={{ stroke: \"#9CA3AF\", strokeDasharray: \"4 4\" }}\n",
+    "after": "                                cursor={{ stroke: \"var(--nex-color-border-strong)\", strokeDasharray: \"4 4\" }}\n"
+  },
+  {
+    "offset": 30216,
+    "before": "                                        <div className=\"bg-gray-900 text-white text-sm rounded-lg p-2 pointer-events-none min-w-[220px]\">\n",
+    "after": "                                        <div className=\"nex-op-profile-tooltip nex-op-text text-sm rounded-lg p-2 pointer-events-none min-w-[220px]\">\n"
+  },
+  {
+    "offset": 30947,
+    "before": "                                                    const color = colorForKey[k] || \"#ffffff\";\n",
+    "after": "                                                    const color = colorForKey[k] || \"var(--nex-color-text-primary)\";\n"
+  },
+  {
+    "offset": 34325,
+    "before": "                                const stroke = colorForKey[k] || \"#8884d8\";\n",
+    "after": "                                const stroke = colorForKey[k] || \"var(--nex-color-info)\";\n"
+  },
+  {
+    "offset": 35371,
+    "before": "                                    stroke=\"#6b7280\"\n",
+    "after": "                                    stroke=\"var(--nex-color-text-secondary)\"\n"
+  }
+];
+function historicalFinancialSource(f,s){
+ if(f!=="apps/nex-legacy/src/layouts/fatturati/components/charts/LineChart.tsx")return s;
+ s=s.replace(/\r\n/g,"\n");
+ for(const e of [...financialPresentationEdits].sort((a,b)=>b.offset-a.offset)){assert.equal(s.slice(e.offset,e.offset+e.after.length),e.after,"financial edit drift");s=s.slice(0,e.offset)+e.before+s.slice(e.offset+e.after.length);}
+ return s;
+}
+// Approved commercial presentation only, retaining historical operational fingerprints.
+const commercialPresentationEdits={
+  "apps/nex-legacy/src/layouts/AI/index.tsx": [
+    {
+      "offset": 50930,
+      "before": "            icon: <IoCloud className={selectedModel === agentSelectValue ? \"text-yellow-500\" : \"\"} />,\n",
+      "after": "            icon: <IoCloud className={selectedModel === agentSelectValue ? \"nex-op-accent\" : \"\"} />,\n"
+    },
+    {
+      "offset": 51946,
+      "before": "                <div className={`${isEmbedded ? 'relative h-full min-h-0 w-full overflow-hidden rounded-[28px] border border-slate-100 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900' : `fixed inset-0 overflow-hidden ${mode === 'fullscreen' ? 'z-50' : 'z-20 pointer-events-none'}`}`}>\n",
+      "after": "                <div className={`${isEmbedded ? 'relative h-full min-h-0 w-full overflow-hidden rounded-[28px] border nex-op-border nex-op-panel-surface shadow-sm' : `fixed inset-0 overflow-hidden ${mode === 'fullscreen' ? 'z-50' : 'z-20 pointer-events-none'}`}`}>\n"
+    },
+    {
+      "offset": 52829,
+      "before": "                        className={`relative pointer-events-auto z-20 bg-white dark:bg-zinc-800 transition-colors duration-300\n                    ${isEmbedded ? 'h-full w-full shadow-none rounded-[28px]' : 'shadow-2xl'} flex flex-row overflow-hidden dark:text-white text-black`}\n",
+      "after": "                        className={`relative pointer-events-auto z-20 nex-op-panel-surface transition-colors duration-300\n                    ${isEmbedded ? 'h-full w-full shadow-none rounded-[28px]' : 'shadow-2xl'} flex flex-row overflow-hidden nex-op-text`}\n"
+    }
+  ],
+  "apps/nex-legacy/src/layouts/buyerAssistant/components/Topbar.tsx": [
+    {
+      "offset": 11406,
+      "before": "                <span className=\"text-xs text-sky-500 ml-1 font-bold\">\n",
+      "after": "                <span className=\"text-xs nex-op-accent ml-1 font-bold\">\n"
+    },
+    {
+      "offset": 12516,
+      "before": "                  className=\"text-yellow-600 dark:text-yellow-400 text-md\"\n",
+      "after": "                  className=\"nex-op-warning text-md\"\n"
+    }
+  ],
+  "apps/nex-legacy/src/layouts/compare/index.tsx": [
+    {
+      "offset": 20366,
+      "before": "            <span class=\"w-[10px] h-[10px] rounded-full bg-red-200 shrink-0 self-start mt-[2px]\"></span>\n",
+      "after": "            <span class=\"w-[10px] h-[10px] rounded-full nex-op-commercial-danger-marker shrink-0 self-start mt-[2px]\"></span>\n"
+    },
+    {
+      "offset": 20666,
+      "before": "            <span class=\"w-[10px] h-[10px] rounded-full bg-blue-200 shrink-0 self-start mt-[2px]\"></span>\n",
+      "after": "            <span class=\"w-[10px] h-[10px] rounded-full nex-op-commercial-info-marker shrink-0 self-start mt-[2px]\"></span>\n"
+    },
+    {
+      "offset": 24887,
+      "before": "                                {AiOutlineInfoCircle({ size: \"1.3em\", color: darkMode ? \"#8b8b8b\" : \"#6e6e6e\" })}\n",
+      "after": "                                {AiOutlineInfoCircle({ size: \"1.3em\", color: \"var(--nex-color-text-muted)\" })}\n"
+    },
+    {
+      "offset": 26095,
+      "before": "                                            className=\"text-xs text-sky-500 ml-1 font-bold\">({chips.length})</span>\n",
+      "after": "                                            className=\"text-xs nex-op-accent ml-1 font-bold\">({chips.length})</span>\n"
+    },
+    {
+      "offset": 29818,
+      "before": "                                                color: \"#344767\",\n",
+      "after": "                                                color: \"var(--nex-color-text-secondary)\",\n"
+    },
+    {
+      "offset": 33023,
+      "before": "                        backgroundColor: \"#0000004d\",\n",
+      "after": "                        backgroundColor: \"var(--nex-overlay-backdrop)\",\n"
+    }
+  ]
+};
+function historicalCommercialSource(f,s){
+ const edits=commercialPresentationEdits[f];if(!edits)return s;
+ s=s.replace(/\r\n/g,"\n");
+ for(const e of [...edits].sort((a,b)=>b.offset-a.offset)){assert.equal(s.slice(e.offset,e.offset+e.after.length),e.after,"commercial edit drift");s=s.slice(0,e.offset)+e.before+s.slice(e.offset+e.after.length);}
+ return s;
+}
+// Preserve original JSX fingerprint through the approved Drive palette removal.
+const documentsFilterEdits=[
+  {
+    "offset": 139,
+    "before": "import { MainTheme } from 'assets/settingsTheme';\nimport { useMaterialUIController } from 'context/index';\n",
+    "after": ""
+  },
+  {
+    "offset": 1394,
+    "before": "    const [controller] = useMaterialUIController();\n    const { darkMode } = controller;\n    const palette = MainTheme().palette;\n",
+    "after": ""
+  },
+  {
+    "offset": 7333,
+    "before": "                            sx={{ height: 28, backgroundColor: `${darkMode ? palette.grey[300] : palette.grey[800]}` }} /> \n",
+    "after": "                            sx={{ height: 28, backgroundColor: \"var(--nex-color-border)\" }} />\n"
+  },
+  {
+    "offset": 7458,
+    "before": "                        <Skeleton sx={{ width: 300, height: 45, bgcolor: `${darkMode ? '#1c1c1c' : ''}` }} />\n",
+    "after": "                        <Skeleton sx={{ width: 300, height: 45, bgcolor: \"var(--nex-color-disabled-bg)\" }} />\n"
+  },
+  {
+    "offset": 9447,
+    "before": "                            {tags.length > 0 ? <span className=\"ml-1 text-xs text-sky-500\" data-tooltip-id='actionBar-tooltip' data-tooltip-content={`Filtri Attivi: (${tags.map(tag => tag.label).join(', ')})`}>\n",
+    "after": "                            {tags.length > 0 ? <span className=\"ml-1 text-xs nex-op-accent\" data-tooltip-id='actionBar-tooltip' data-tooltip-content={`Filtri Attivi: (${tags.map(tag => tag.label).join(', ')})`}>\n"
+  },
+  {
+    "offset": 10541,
+    "before": "                        sx={{ height: 28, backgroundColor: `${darkMode ? palette.grey[300] : palette.grey[800]}` }} />\n",
+    "after": "                        sx={{ height: 28, backgroundColor: \"var(--nex-color-border)\" }} />\n"
+  }
+];
+function historicalDocumentsSource(f,s){if(f!=="apps/nex-legacy/src/layouts/drive/brandsDrive/filters/index.js")return s;s=s.replace(/\r\n/g,"\n");for(const e of [...documentsFilterEdits].sort((a,b)=>b.offset-a.offset)){assert.equal(s.slice(e.offset,e.offset+e.after.length),e.after,"documents filter edit drift");s=s.slice(0,e.offset)+e.before+s.slice(e.offset+e.after.length);}return s;}
 test('nine panels and four submenus become adaptive; portable JSX contracts are preserved',()=>{
-    const selectors=new Set(Object.keys(styles).flatMap(s=>s.match(/\.nex-op-[\w-]+/g)||[]));
+    const selectors=new Set([...Object.keys(styles),...Object.keys(operationalSharedStyles)].flatMap(s=>s.match(/\.nex-op-[\w-]+/g)||[]));
     for(const [f,expected] of Object.entries(contract)) {
         const s=read(f),src=ts.createSourceFile(f,s,ts.ScriptTarget.Latest,true,f.endsWith('.js')?ts.ScriptKind.JSX:ts.ScriptKind.TSX);
         assert.equal(src.parseDiagnostics.length,0,f);
-        assert.deepEqual(operational(src),expected,f);
+        assert.deepEqual(operational(ts.createSourceFile(f,historicalFinancialSource(f,historicalCommercialSource(f,historicalDocumentsSource(f,s))),ts.ScriptTarget.Latest,true,f.endsWith('.js')?ts.ScriptKind.JSX:ts.ScriptKind.TSX)),expected,f);
         if(parents[f]) {
             assert.ok((s.match(/panelPresentation="adaptive"/g)||[]).length>=parents[f][0],f);
             assert.ok((s.match(/submenuPresentation="adaptive"/g)||[]).length>=parents[f][1],f);

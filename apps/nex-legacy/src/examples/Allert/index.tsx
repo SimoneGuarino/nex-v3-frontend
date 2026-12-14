@@ -44,13 +44,13 @@ export type AllertProps = BaseProps & (WithButtons | WithSingleAction);
 export default function Allert(props: AllertProps) {
     return (
         <Backdrop
-            sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 1 }}
+            sx={{ color: 'var(--nex-color-text-primary)', zIndex: (theme) => theme.zIndex.drawer + 1 }}
             open={true}
         >
             <Paper elevation={0} sx={{ textAlign: "center", padding: "10px 20px 10px 20px", borderRadius: "10px", maxWidth: "27em" }}>
                 <Stack direction="row">
                     {/* chiamata corretta per TS: passa direttamente false */}
-                    <IconButton onClick={() => props.close(false)} aria-label="sendPost" style={{ marginLeft: "auto", borderRadius: "10px", color: "#7f55da" }}>
+                    <IconButton onClick={() => props.close(false)} aria-label="sendPost" style={{ marginLeft: "auto", borderRadius: "10px", color: "var(--nex-color-text-secondary)" }}>
                         <CloseOutlinedIcon />
                     </IconButton>
                 </Stack>
@@ -73,7 +73,7 @@ export default function Allert(props: AllertProps) {
                                 sx={data.sx}
                                 onClick={() => data.function()}
                                 aria-label="sendPost"
-                                style={{ minWidth: "2em", margin: "2px", marginLeft: "9px", borderRadius: "10px", backgroundColor: "#7f55da", color: "#fff" }}
+                                style={{ minWidth: "2em", margin: "2px", marginLeft: "9px", borderRadius: "10px", backgroundColor: "var(--nex-color-accent)", color: "var(--nex-color-accent-contrast)" }}
                             >
                                 {data.name}
                             </IconButton>
@@ -82,7 +82,7 @@ export default function Allert(props: AllertProps) {
                         <IconButton
                             onClick={() => props.action()}
                             aria-label="sendPost"
-                            style={{ minWidth: "2em", margin: "2px", marginLeft: "9px", borderRadius: "10px", backgroundColor: "#7f55da", color: "#fff" }}
+                            style={{ minWidth: "2em", margin: "2px", marginLeft: "9px", borderRadius: "10px", backgroundColor: "var(--nex-color-accent)", color: "var(--nex-color-accent-contrast)" }}
                         >
                             {props.icon}
                         </IconButton>

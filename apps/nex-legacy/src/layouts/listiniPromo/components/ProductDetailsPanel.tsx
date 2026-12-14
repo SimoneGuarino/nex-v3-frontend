@@ -148,7 +148,7 @@ const ProductDetailsPanel: React.FC<Props> = ({
                             <span>Prodotti: {details.productsCount}</span>
                             {selectedCustomer && (
                                 <div>
-                                    <span className="inline-flex rounded-md bg-sky-100 px-2 py-1 text-xs font-semibold text-sky-800 dark:bg-sky-950 dark:text-sky-200">
+                                    <span className="inline-flex rounded-md nex-op-panel-info-bg px-2 py-1 text-xs font-semibold nex-op-info">
                                         Cliente: {selectedCustomer.code}
                                         {selectedCustomer.name ? ` - ${selectedCustomer.name}` : ""}
                                     </span>
@@ -202,7 +202,7 @@ const ProductDetailsPanel: React.FC<Props> = ({
                                     <span className="hidden sm:inline">Filtri</span>
 
                                     {activeFiltersLabels.length > 0 && (
-                                        <span className="mb-0.5 text-xs font-bold text-sky-500">
+                                        <span className="mb-0.5 text-xs font-bold nex-op-accent">
                                             ({activeFiltersLabels.length})
                                         </span>
                                     )}

@@ -102,7 +102,7 @@ export function QueueListDialog() {
                             color={darkMode ? "neutral" : "light"}
                         >
                             <div className="flex items-center gap-1">
-                                <span className={`flex items-center justify-center aspect-square w-[1.5rem] h-[1.5rem] rounded-full text-sm text-neutral-600 font-semibold ${index === 0 ? "bg-green-400" : "bg-yellow-400"}`}>{`${index + 1}`}</span>
+                                <span className={`flex items-center justify-center aspect-square w-[1.5rem] h-[1.5rem] rounded-full text-sm font-semibold ${index === 0 ? "nex-op-pill-ok" : "nex-op-pill-warn"}`}>{`${index + 1}`}</span>
                                 <span>{e.prefisso_brand}</span>
 
                                 {index === 0 ? (
@@ -119,7 +119,7 @@ export function QueueListDialog() {
                                     </div>
                                 )}
                             </div>
-                            <div className="flex items-center justify-center gap-2 text-xs text-neutral-500 dark:text-neutral-300">
+                            <div className="flex items-center justify-center gap-2 text-xs nex-op-muted">
                                 <div
                                     className="flex items-center gap-1"
                                     data-tooltip-id="buyer-assistant-tooltip"

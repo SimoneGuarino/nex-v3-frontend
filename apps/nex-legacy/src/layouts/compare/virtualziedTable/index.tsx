@@ -224,7 +224,7 @@ export function VirtualizedTable(props: VirtualizedTableProps) {
             {
                 key: [],
                 fieldToTake: [
-                    { key: 'Variance', type: 'button', title: 'Variazioni Prezzo & Stock Fornitori', ariaLabel: 'escludi', icon: <GoGraphIcon />, funcAction: IteamInspectVariation, onHoverColor: '#9797976b', dataTour: "comp-variaz" },
+                    { key: 'Variance', type: 'button', title: 'Variazioni Prezzo & Stock Fornitori', ariaLabel: 'escludi', icon: <GoGraphIcon />, funcAction: IteamInspectVariation, onHoverColor: 'var(--nex-color-hover)', dataTour: "comp-variaz" },
                 ],
                 label: 'Variazioni',
                 type: 'info',
@@ -293,7 +293,7 @@ export function VirtualizedTable(props: VirtualizedTableProps) {
                 sortType: 'Number',
                 multiSort: true,
                 width: 140,
-                color: { prop: ['Prezzo', 'PrezzoListino'], type: 'lowest', cond: '>=', exclude: [0, null, undefined], true: '#ff62621f', false: '#9bc3ff29' },
+                color: { prop: ['Prezzo', 'PrezzoListino'], type: 'lowest', cond: '>=', exclude: [0, null, undefined], true: 'var(--nex-color-danger-soft)', false: 'var(--nex-color-info-soft)' },
                 sx: { alignItems: 'flex-end', textAlign: 'right' }
             },
             // c.m. gestionale — solo sort su CostoMedioGestionale (no multisort, no campo nascosto)

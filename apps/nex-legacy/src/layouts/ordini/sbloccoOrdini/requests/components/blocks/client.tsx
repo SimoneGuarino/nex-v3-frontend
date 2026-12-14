@@ -8,7 +8,7 @@ import { icon_people, icon_view } from 'config/icons';
 import { statusList } from 'layouts/ordini/sbloccoOrdini/statusToColor';
 import { Tag } from 'components/Tag/Tag';
 import { useMaterialUIController } from 'context/index';
-import { MainTheme } from 'assets/settingsTheme';
+
 import MDTypography from 'components/MDTypography';
 import { FDButton } from '@nex/fd-ui';
 import { VscRequestChanges } from "react-icons/vsc";
@@ -47,14 +47,13 @@ export const ClientDetails: React.FC<ClientDetailsProps> = ({ data, companyActiv
     companyList, ChangeSendPanelStatus, checkAdminDev, FBAlreadyInRequest, ChangeCommentsPanelStatus }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
     const { isOpen, index: tourIndex } = useTour();
     const lockInteractions = (isOpen && checkAdminDev && (tourIndex === 5 || tourIndex === 6)) ||
         (isOpen && !checkAdminDev && (tourIndex === 4 || tourIndex === 5));
 
     const titleCSS = {
         fontWeight: 500,
-        color: palette.grey[600]
+        color: 'var(--nex-color-text-muted)'
     };
 
     return <Grow
@@ -79,7 +78,7 @@ export const ClientDetails: React.FC<ClientDetailsProps> = ({ data, companyActiv
                     {icon_people({ width: 30, height: 30 })}
                     <MDTypography variant='h5'>Informazioni Cliente {companyList[companyActived]}</MDTypography>
                 </Stack>
-                <Divider sx={{ backgroundColor: '#000' }} />
+                <Divider sx={{ backgroundColor: 'var(--nex-color-border)' }} />
                 <Stack direction='row' justifyContent='space-between' gap={2}>
                     <MDTypography variant='body2' sx={titleCSS}>Ragione Sociale</MDTypography>
                     <MDTypography variant='body2'>{data.dettagli.cliente.nome}</MDTypography>
@@ -112,7 +111,7 @@ export const ClientDetails: React.FC<ClientDetailsProps> = ({ data, companyActiv
 
                 <Stack direction='row' mt='auto' justifyContent='space-between'>
                     <ToggleButtonGroup
-                        sx={{ backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[200]}`, width: 'fit-content', }}
+                        sx={{ backgroundColor: `var(--nex-color-surface-subtle)`, width: 'fit-content', }}
                         value={companyActived}
                         exclusive
                         onChange={(e) => !lockInteractions && HandleCompanyChange(e)}
@@ -126,7 +125,7 @@ export const ClientDetails: React.FC<ClientDetailsProps> = ({ data, companyActiv
                                     color: "var(--nex-color-accent-ink) !important"
                                 }
                                     : {
-                                        color: `${palette.grey[500]}`
+                                        color: `var(--nex-color-text-muted)`
                                     }}>{data}</ToggleButton>
                         ))}
 
@@ -150,7 +149,7 @@ export const ClientDetails: React.FC<ClientDetailsProps> = ({ data, companyActiv
 
             </Stack></Card> : <Skeleton sx={{
                 borderRadius: 3, height: 200,
-                width: '100%', bgcolor: `${darkMode ? '#1c1c1c' : ''}`
+                width: '100%', bgcolor: 'var(--nex-color-disabled-bg)'
             }} variant="rounded" />}
         </Grid>
     </Grow>

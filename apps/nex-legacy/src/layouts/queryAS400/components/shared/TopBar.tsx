@@ -49,14 +49,14 @@ export function TopBar({
             className="flex flex-col lg:flex-row justify-between lg:items-center sticky top-0 z-2 gap-1"
         >
             <div className="flex w-full lg:w-fit justify-between lg:justify-start items-center gap-6">
-                <div className="p-2 rounded-xl bg-[#5442f5] flex items-center justify-center text-white">
+                <div className="p-2 rounded-xl nex-op-doc-tool-icon flex items-center justify-center">
                     <DBIcon size={24} />
                 </div>
 
                 {/* switch per cambiare tab matched/unmatched */}
                 <FDBox variant="gradient-simple" border={true} radius="md" pad="sm" className="flex items-center gap-4 w-max text-[0.8em]">
                     <span
-                        className={`text-sm font-medium ${!isEditor ? "text-neutral-800 dark:text-neutral-200" : "text-neutral-500"
+                        className={`text-sm font-medium ${!isEditor ? "nex-op-text" : "nex-op-muted"
                             }`}
                     >
                         Salvate
@@ -69,8 +69,8 @@ export function TopBar({
                     />
                     <span
                         className={`text-sm font-medium ${isEditor
-                            ? "text-neutral-900 dark:text-neutral-200"
-                            : "text-neutral-500"
+                            ? "nex-op-text"
+                            : "nex-op-muted"
                             }`}
                     >
                         Editor

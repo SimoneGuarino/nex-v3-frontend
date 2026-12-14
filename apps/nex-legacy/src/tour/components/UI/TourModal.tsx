@@ -6,7 +6,9 @@ import { FDButton, FDBackdrop, FDBox} from "@nex/fd-ui";
 import OnboardingBG from "assets/images/tour/user_onboarding_loading.webp";
 import locationIMG from "assets/images/tour/firstOpen_location.webp";
 
-import nexLogoWhite from "assets/images/login/logo_nex_transp.webp";
+import nexLogo from "assets/images/login/logo_nex_transp.webp";
+import nexLogoWhite from "assets/images/login/logo_nex_transp_white.webp";
+import { useNexTheme } from "@nex/theme-system";
 import { MdClose } from "react-icons/md"; // o le tue icone
 import { FDIconButton } from "@nex/fd-ui";
 
@@ -22,6 +24,7 @@ type TourModalProps = {
 };
 
 const TourModal: React.FC<TourModalProps> = ({ open, onClose, hasTourHere, onStart, firstOpen }) => {
+    const { preferences } = useNexTheme();
     if (!open) return null;
 
     const handleStart = () => {
@@ -52,9 +55,9 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose, hasTourHere, onSta
                     onClick={(e) => e.stopPropagation()}
                 >
                     {/* Header Image */}
-                    <div className="bg-gray-200">
+                    <div className="nex-op-panel-subtle">
                         <div className="px-4 flex items-center justify-between pt-4 pb-0">
-                            <img src={nexLogoWhite} alt="" className="w-20" loading="lazy" />
+                            <img src={preferences.mode === "dark" ? nexLogoWhite : nexLogo} alt="" className="w-20" loading="lazy" />
                             <FDIconButton variant="dark" size="small" icon={<MdCloseIcon />} onClick={onClose} className="float-right" />
                         </div>
                         <img
@@ -68,7 +71,7 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose, hasTourHere, onSta
                     <div className="p-6 font-light overflow-auto">
                         <h2 className="text-xl font-semibold mb-3">Benvenuto nel Tour</h2>
 
-                        <div className="text-sm text-neutral-700 dark:text-neutral-200 space-y-6 mb-4">
+                        <div className="text-sm nex-op-secondary space-y-6 mb-4">
                             <p>
                                 Il tour guidato ti aiuta a scoprire le funzioni principali della pagina che stai usando.
                                 È disponibile solo nelle sezioni in cui è stato previsto: quando sei in una pagina senza tour,
@@ -95,21 +98,19 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose, hasTourHere, onSta
                                 </div>
                             )}
 
-                            <p className="text-[12px] text-neutral-400 dark:text-neutral-600">
+                            <p className="text-[12px] nex-op-muted">
                                 Quando chiudi il tour, la pagina torna a funzionare normalmente
                                 e puoi sempre riaprirlo (se previsto in quella sezione) per ripartire da capo.
                             </p>
                         </div>
 
-                        <div className="mb-4 rounded-lg border border-blue-300 bg-blue-50 px-3 py-2 text-xs 
-                            text-blue-900 dark:bg-blue-900/20 dark:border-blue-500 dark:text-blue-100">
+                        <div className="mb-4 rounded-lg border nex-op-pill-info px-3 py-2 text-xs">
                             Premendo "Avvia" verrà avviato il tour guidato per questa pagina.
                             Buon viaggio!
                         </div>
 
                         {!hasTourHere && (
-                            <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs 
-                            text-amber-900 dark:bg-amber-900/20 dark:border-amber-500 dark:text-amber-100">
+                            <div className="mb-4 rounded-lg border nex-op-pill-warn px-3 py-2 text-xs">
                                 In questa pagina, al momento, non è disponibile il tour guidato.
                                 Potrai avviarlo quando ti trovi in una sezione che supporta il tour.
                             </div>

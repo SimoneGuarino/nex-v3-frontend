@@ -45,7 +45,7 @@ const ExportFornitori = ({
             sx={{
                 transition: "transform 150ms ease-in",
                 transform: isOpen ? "rotate(0deg)" : "rotate(180deg)",
-                color: darkMode ? "#fff" : "#555",
+                color: "var(--nex-color-text-secondary)",
                 pointerEvents: "none",
                 position: "absolute",
                 right: 12,

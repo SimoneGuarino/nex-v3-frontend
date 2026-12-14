@@ -16,10 +16,10 @@ type SuccessProps = {
 export function Success({ success, setSuccess }: SuccessProps): JSX.Element {
     return (
         <Fade in={success} timeout={1000}>
-            <Backdrop open={success} sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 2 }}>
+            <Backdrop open={success} sx={{ color: 'var(--nex-color-text-primary)', zIndex: (theme) => theme.zIndex.drawer + 2 }}>
                 <Stack
                     sx={{
-                        backgroundColor: '#fff',
+                        backgroundColor: 'var(--nex-color-surface)',
                         width: '30%',
                         height: '70%',
                         minWidth: '450px',
@@ -34,7 +34,7 @@ export function Success({ success, setSuccess }: SuccessProps): JSX.Element {
                         <Slide direction="down" in={success} timeout={2000} mountOnEnter unmountOnExit>
                             <IconButton
                                 onClick={() => setSuccess(false)}
-                                sx={{ fontSize: '1.5em', color: '#c92020bd', ml: 'auto', textAlign: 'center' }}
+                                sx={{ fontSize: '1.5em', color: 'var(--nex-color-text-secondary)', ml: 'auto', textAlign: 'center' }}
                             >
                                 {icon_close()}
                             </IconButton>
@@ -42,14 +42,14 @@ export function Success({ success, setSuccess }: SuccessProps): JSX.Element {
 
                         <Stack alignItems="center" justifyContent="center" height="100%">
                             <Grow in={success} timeout={1000}>
-                                <DoneRoundedIcon sx={{ color: '#7ec143ad', width: '50%', height: '50%' }} />
+                                <DoneRoundedIcon sx={{ color: 'var(--nex-color-success)', width: '50%', height: '50%' }} />
                             </Grow>
                             <Grow in={success} timeout={200}>
                                 <span
                                     style={{
                                         position: 'absolute',
                                         height: 280,
-                                        border: '3px solid #7ec143ad',
+                                        border: '3px solid var(--nex-color-success)',
                                         borderRadius: '50%',
                                         minWidth: 300,
                                     }}

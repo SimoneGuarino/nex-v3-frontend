@@ -462,7 +462,7 @@ const Topbar: React.FC<TopbarProps> = ({
                             <MdFilterListIcon className="mr-1.5" />
                             Filtri
                             {filtersCount > 0 && (
-                                <span className="text-xs text-sky-500 ml-1 font-bold">
+                                <span className="text-xs nex-op-info ml-1 font-bold">
                                     ({filtersCount})
                                 </span>
                             )}

@@ -67,7 +67,7 @@ export default function FoceldaLogo({
         fontFamily: 'sans-serif',
         fontWeight: 900,
         fontSize: 'xxx-large',
-        backgroundColor: background || '#ccc',
+        backgroundColor: background || 'var(--nex-color-surface-subtle)',
         position: 'relative',
         overflow: 'hidden',
         display: 'flex',

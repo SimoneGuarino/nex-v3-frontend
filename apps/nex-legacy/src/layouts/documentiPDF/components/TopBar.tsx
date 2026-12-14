@@ -80,13 +80,13 @@ const TopBar: React.FC<Props> = ({
     showCorrelated,
 }) => {
     return (
-        <FDBox radius='xl' className="dark:border dark:border-white/10 bg-white dark:bg-neutral-900/60 dark:shadow-xl backdrop-blur-sm">
+        <FDBox radius='xl' className="dark:border nex-op-doc-card dark:shadow-xl backdrop-blur-sm">
             <div className="mx-auto max-w-[1400px] py-3 flex flex-col gap-3">
                 {/* Row 1: search + view + actions */}
-                <div className={`px-4 flex flex-wrap ${selectionCount > 0 ? 'justify-center md:justify-between' : 'justify-between'} items-center gap-3 border-b border-neutral-200 dark:border-neutral-800 pb-3`}>
+                <div className={`px-4 flex flex-wrap ${selectionCount > 0 ? 'justify-center md:justify-between' : 'justify-between'} items-center gap-3 border-b nex-op-border pb-3`}>
                     <div className='flex flex-wrap items-center gap-4'>
                         <p className='text-sm font-semibold' data-tour="docs-filters-select-file-2">
-                            <HiOutlineClipboardDocumentIcon size={22} className='inline mr-1 text-neutral-500' />
+                            <HiOutlineClipboardDocumentIcon size={22} className='inline mr-1 nex-op-muted' />
                             Documenti {selectionCount > 0 && ` - ${selectionCount} selezionat${selectionCount > 1 ? "i" : "o"}`}
                         </p>
                         {selectionCount > 0 && (<div className='flex items-center gap-2'>
@@ -185,14 +185,14 @@ const TopBar: React.FC<Props> = ({
                                     <span
                                         data-tooltip-id='general-documents-tooltip'
                                         data-tooltip-content={`${chips.length} filtr${chips.length > 1 ? "i" : "o"} attiv${chips.length > 1 ? "i" : "o"} - ${chips.map(c => c.label).join(", ")}`}
-                                        className="text-xs text-sky-500 ml-1 font-bold">({chips.length})</span>
+                                        className="text-xs nex-op-accent ml-1 font-bold">({chips.length})</span>
                                 )}
                             </FDButton>
                         </div>
                         <span data-tour="docs-ric">
                             <FDIconButton variant='text' rounded='md'
                                 dataTooltipContent='Ricerca Mirata' dataTooltipId='general-documents-tooltip'
-                                size='small' className='border border-neutral-200 dark:border-neutral-800'
+                                size='small' className='border nex-op-doc-control-border'
                                 //onClick={() => setOpenSearch(true)} icon={<MdSearchIcon size={18} />} />
                                 onClick={() => {
                                     setOpenFiltersPanel(false);   //chiudi il pannello filtri

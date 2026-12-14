@@ -77,12 +77,12 @@ function renderCounters(
             {items.map(({ key, label }) => (
                 <div
                     key={String(key)}
-                    className="rounded-xl border border-neutral-200 px-3 py-2 dark:border-neutral-800"
+                    className="rounded-xl border nex-op-border px-3 py-2"
                 >
-                    <div className="text-xs uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
+                    <div className="text-xs uppercase tracking-[0.16em] nex-op-muted">
                         {label}
                     </div>
-                    <div className="mt-1 text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                    <div className="mt-1 text-sm font-semibold nex-op-text">
                         {String(summary[key] ?? 0)}
                     </div>
                 </div>
@@ -100,20 +100,20 @@ function renderWarnings(warnings: CofaceImportWarning[] | null | undefined) {
     if (!warnings || warnings.length === 0) return null;
 
     return (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/60 dark:bg-amber-950/40">
-            <div className="mb-2 text-sm font-semibold text-amber-800 dark:text-amber-200">
+        <div className="rounded-2xl border nex-op-panel-warning-border nex-op-panel-warning-bg p-4">
+            <div className="mb-2 text-sm font-semibold nex-op-warning">
                 Warning non bloccanti
             </div>
             <div className="space-y-2">
                 {warnings.map((warning, index) => (
                     <div
                         key={`${warning.sheet ?? "sheet"}-${warning.rowNumber ?? index}-${warning.code ?? "warning"}`}
-                        className="rounded-xl border border-amber-200/80 bg-white/70 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-neutral-950/40 dark:text-amber-100"
+                        className="rounded-xl border nex-op-panel-warning-border nex-op-panel-surface nex-op-warning px-3 py-2 text-sm"
                     >
                         <div className="font-medium">
                             {warning.sheet || "Sheet"}{warning.rowNumber ? ` Â· Riga ${warning.rowNumber}` : ""}
                         </div>
-                        <div className="mt-1 text-xs uppercase tracking-[0.16em] text-amber-700 dark:text-amber-300">
+                        <div className="mt-1 text-xs uppercase tracking-[0.16em] nex-op-warning">
                             {warning.code || "warning"}
                         </div>
                         <div className="mt-1 text-sm">
@@ -143,14 +143,14 @@ function renderSheets(
             {sheets.map((sheet, index) => (
                 <div
                     key={`${String(sheet.sheet ?? sheet.name ?? "sheet")}-${index}`}
-                    className="rounded-xl border border-neutral-200 px-3 py-3 dark:border-neutral-800"
+                    className="rounded-xl border nex-op-border px-3 py-3"
                 >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                        <div className="text-sm font-semibold nex-op-text">
                             {String(sheet.sheet ?? sheet.name ?? `Sheet ${index + 1}`)}
                         </div>
                         {sheet.competenceYear !== undefined && sheet.competenceYear !== null && (
-                            <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
+                            <span className="rounded-full nex-op-status-neutral px-2.5 py-1 text-xs font-medium">
                                 {sheet.competenceYear}
                             </span>
                         )}
@@ -159,12 +159,12 @@ function renderSheets(
                         {valueKeys.map((key) => (
                             <div
                                 key={key}
-                                className="rounded-lg bg-neutral-50 px-3 py-2 text-sm dark:bg-neutral-900/70"
+                                className="rounded-lg nex-op-panel-subtle px-3 py-2 text-sm"
                             >
-                                <div className="text-[11px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+                                <div className="text-[11px] uppercase tracking-[0.14em] nex-op-muted">
                                     {key}
                                 </div>
-                                <div className="mt-1 font-medium text-neutral-900 dark:text-neutral-100">
+                                <div className="mt-1 font-medium nex-op-text">
                                     {String(sheet[key] ?? 0)}
                                 </div>
                             </div>
@@ -187,19 +187,19 @@ function renderFileInfo(fileName?: string | null, fileChecksum?: string | null) 
 
     return (
         <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-            <div className="rounded-xl border border-neutral-200 px-3 py-2 dark:border-neutral-800">
-                <div className="text-xs uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
+            <div className="rounded-xl border nex-op-border px-3 py-2">
+                <div className="text-xs uppercase tracking-[0.16em] nex-op-muted">
                     File
                 </div>
-                <div className="mt-1 text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                <div className="mt-1 text-sm font-semibold nex-op-text">
                     {fileName || "-"}
                 </div>
             </div>
-            <div className="rounded-xl border border-neutral-200 px-3 py-2 dark:border-neutral-800">
-                <div className="text-xs uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
+            <div className="rounded-xl border nex-op-border px-3 py-2">
+                <div className="text-xs uppercase tracking-[0.16em] nex-op-muted">
                     Checksum
                 </div>
-                <div className="mt-1 break-all text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                <div className="mt-1 break-all text-sm font-medium nex-op-text">
                     {fileChecksum || "-"}
                 </div>
             </div>
@@ -214,13 +214,13 @@ function renderFileInfo(fileName?: string | null, fileChecksum?: string | null) 
  */
 function Section(props: { title: string; subtitle?: string; children: React.ReactNode }) {
     return (
-        <div className="rounded-2xl border border-neutral-200 p-4 dark:border-neutral-800">
+        <div className="rounded-2xl border nex-op-border p-4">
             <div className="mb-3">
-                <div className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                <div className="text-sm font-semibold nex-op-text">
                     {props.title}
                 </div>
                 {props.subtitle && (
-                    <div className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                    <div className="mt-1 text-xs nex-op-muted">
                         {props.subtitle}
                     </div>
                 )}
@@ -262,13 +262,13 @@ export function CofaceImportDialog({
     const statusTone = useMemo(() => {
         switch (activeResult?.status) {
             case "COMPLETED":
-                return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300";
+                return "nex-op-status-success";
             case "FAILED":
-                return "bg-rose-500/15 text-rose-700 dark:text-rose-300";
+                return "nex-op-status-danger";
             case "RUNNING":
-                return "bg-sky-500/15 text-sky-700 dark:text-sky-300";
+                return "nex-op-status-info";
             default:
-                return "bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300";
+                return "nex-op-status-neutral";
         }
     }, [activeResult?.status]);
 
@@ -329,11 +329,11 @@ export function CofaceImportDialog({
                         <div className="flex flex-col gap-4">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                    <div className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                                    <div className="text-sm font-semibold nex-op-text">
                                         Job {activeResult.jobId || "-"}
                                     </div>
                                     {polling && (
-                                        <div className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                                        <div className="mt-1 text-xs nex-op-muted">
                                             Polling in corso sul job di import...
                                         </div>
                                     )}
@@ -346,13 +346,13 @@ export function CofaceImportDialog({
                             {renderFileInfo(activeResult.fileName, activeResult.fileChecksum)}
 
                             {activeResult.errorMessage && (
-                                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
+                                <div className="rounded-xl border nex-op-status-danger px-3 py-2 text-sm">
                                     {activeResult.errorMessage}
                                 </div>
                             )}
 
                             {reportHasErrors && (
-                                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+                                <div className="rounded-xl border nex-op-status-warning px-3 py-2 text-sm">
                                     Il backend ha completato l'import con righe non importate. Verifica{" "}
                                     <code>errorCount</code>{" "}
                                     e il dettaglio per sheet.
@@ -372,7 +372,7 @@ export function CofaceImportDialog({
                     </Section>
                 )}
 
-                <div className="flex items-center justify-end gap-2 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+                <div className="flex items-center justify-end gap-2 border-t nex-op-border pt-4">
                     <FDButton variant="outline" color="neutral" onClick={onClose}>
                         Chiudi
                     </FDButton>

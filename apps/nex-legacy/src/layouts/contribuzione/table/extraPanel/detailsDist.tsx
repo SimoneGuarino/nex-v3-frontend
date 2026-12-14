@@ -25,22 +25,22 @@ interface DistBlockProps {
 };
 const Block: React.FC<DistBlockProps> = ({ element, name }) => {
     return <div className="py-4 px-2">
-        <h3 className="text-[1.3rem] mb-2 font-semibold text-slate-800 dark:text-slate-100">
+        <h3 className="text-[1.3rem] mb-2 font-semibold nex-op-text">
             {name}
         </h3>
         <div className="flex flex-row items-center">
-            <p className="m-0 text-base font-light text-[#344767] dark:text-slate-300">
+            <p className="m-0 text-base font-light nex-op-secondary">
                 Prezzo
             </p>
-            <p className="m-0 text-base font-light ml-auto text-slate-700 dark:text-slate-200">
+            <p className="m-0 text-base font-light ml-auto nex-op-text">
                 {Convert.euro(PickLowest(element.Prezzo, element.PrezzoListino)).Data}
             </p>
         </div>
         <div className="flex flex-row items-center mt-1 mb-0">
-            <p className="m-0 text-base font-light text-[#344767] dark:text-slate-300">
+            <p className="m-0 text-base font-light nex-op-secondary">
                 Disponibilità
             </p>
-            <p className="m-0 text-base font-light ml-auto text-slate-700 dark:text-slate-200">
+            <p className="m-0 text-base font-light ml-auto nex-op-text">
                 {element.Disponibili}
             </p>
         </div>
@@ -57,7 +57,7 @@ const DistInterface: React.FC<DistInterfaceProps> = ({ dist }) => {
             if (e.Disponibili > 0 && (e.Prezzo > 0 || e.PrezzoListino > 0)) {
                 blocks.push(<React.Fragment key={key}>
                     <Block element={e} name={key} />
-                    <span className="block w-full h-px bg-slate-200 dark:bg-neutral-600 m-0" />
+                    <span className="block w-full h-px nex-op-finance-divider m-0" />
                 </React.Fragment>)
             }
         }
@@ -77,10 +77,10 @@ interface GenBlockProps {
 };
 const GenBlock: React.FC<GenBlockProps> = ({ element, propName }) => {
     return <div className="flex flex-row items-center">
-        <p className="text-sm font-medium leading-[1.57] tracking-[0.007em] text-slate-500">
+        <p className="text-sm font-medium leading-[1.57] tracking-[0.007em] nex-op-muted">
             {propName}
         </p>
-        <p className="text-sm font-medium leading-[1.57] tracking-[0.007em] ml-auto text-slate-700">
+        <p className="text-sm font-medium leading-[1.57] tracking-[0.007em] ml-auto nex-op-text">
             {element ? element : 'Non Specifico/a'}
         </p>
     </div>
@@ -102,9 +102,9 @@ const Contribution: React.FC<ContributionProps> = ({ arr, fieldToIgnore }) => {
                 }
             }
             blocks.push(<div key={i} className="flex flex-col gap-2">
-                <h3 className="text-[1.3rem] mb-2 font-semibold text-slate-800">{e.da}</h3>
+                <h3 className="text-[1.3rem] mb-2 font-semibold nex-op-text">{e.da}</h3>
                 {preBlock}
-                <span className="block w-full h-px bg-slate-200 m-0" aria-hidden="true" />
+                <span className="block w-full h-px nex-op-finance-divider m-0" aria-hidden="true" />
             </div>)
         }
         return blocks;
@@ -173,7 +173,7 @@ export const DetailsDist: React.FC<DetailsDistProps> = ({
                     className="pointer-events-auto w-[75%] sm:w-[40%]"
                 >
                     <div className="flex items-center gap-2 px-6 pt-6 pb-0">
-                        <span className="text-slate-500">{icon_info()}</span>
+                        <span className="nex-op-muted">{icon_info()}</span>
                         <h4 className="text-2xl font-semibold mb-0">
                             Dettagli Fornitori
                         </h4>
@@ -184,7 +184,7 @@ export const DetailsDist: React.FC<DetailsDistProps> = ({
                             variant="text"
                             size="medium"
 
-                            className="ml-auto text-slate-400 hover:text-slate-600"
+                            className="ml-auto nex-op-finance-close"
                         />
 
                     </div>
@@ -193,7 +193,7 @@ export const DetailsDist: React.FC<DetailsDistProps> = ({
 
 
                     <div className="flex flex-col px-6 py-4 max-h-[70vh] overflow-auto">
-                        <span className="block h-px w-full bg-slate-200 dark:bg-neutral-600 mb-4" />
+                        <span className="block h-px w-full nex-op-finance-divider mb-4" />
                         {settingsProductExpanded.distributors ? (
                             CheckEmptyData(SortDataByLowest(dist)) ? (
                                 <DistInterface dist={SortDataByLowest(dist)} />
@@ -204,7 +204,7 @@ export const DetailsDist: React.FC<DetailsDistProps> = ({
                                         className="avoid-drag self-center w-[300px] grayscale opacity-40"
                                         loading="lazy"
                                     />
-                                    <p className="text-[0.94rem] text-slate-400 font-bold self-center">
+                                    <p className="text-[0.94rem] nex-op-muted font-bold self-center">
                                         Nessun Fornitore Correlato trovato.
                                     </p>
                                 </>

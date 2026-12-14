@@ -1,5 +1,5 @@
 import React from 'react';
-import { MainTheme } from 'assets/settingsTheme';
+
 import { useMaterialUIController } from 'context/index';
 
 import { Card, Grid, Grow, Stack } from '@mui/material';
@@ -19,18 +19,17 @@ interface BlocksProps {
 const Blocks: React.FC<BlocksProps> = ({ index, title, esito, scadenza, valore }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
 
     return <Card elevation={1} key={index}
-        sx={{ width: '33.3%', minWidth: 250, backgroundColor: `${darkMode ? palette.grey[900] : palette.grey[200]}` }}>
+        sx={{ width: '33.3%', minWidth: 250, backgroundColor: `var(--nex-color-surface-subtle)` }}>
         <Stack p={2} gap={2}
             sx={{ height: '100%', }}>
             <MDTypography variant='h6'>{title.toUpperCase()}</MDTypography>
             {['esito', 'scadenza', 'valore'].map((e: string, i: number) => (
                 <Stack key={i} direction='row' justifyContent='space-between'>
                     <MDTypography variant='body2' fontSize='0.8rem'>{e}</MDTypography>
-                    <Tag text={eval(e) || 'Vuoto'} color={`${darkMode ? palette.grey[700] : palette.grey[300]}`} />
+                    <Tag text={eval(e) || 'Vuoto'} color={`var(--nex-color-surface-subtle)`} />
                 </Stack>
             ))}
         </Stack>

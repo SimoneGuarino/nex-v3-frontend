@@ -251,7 +251,7 @@ export function renderCourierCell(value: unknown) {
     const courierName = String(value || "").trim();
 
     if (!courierName) {
-        return <span className="text-gray-400 dark:text-gray-500">/</span>;
+        return <span className="nex-op-muted">/</span>;
     }
 
     const courierLogo = COURIER_LOGO_BY_CODE[courierName.toUpperCase()];

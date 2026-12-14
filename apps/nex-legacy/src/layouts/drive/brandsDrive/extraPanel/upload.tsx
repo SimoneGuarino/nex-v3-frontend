@@ -16,14 +16,12 @@ import MDTypography from 'components/MDTypography';
 import { icon_close, icon_file, icon_info } from '../../../../config/icons';
 import { AttachmentsForm } from 'components/Upload';
 import { PopupInfo } from 'components/PopupInfo';
-import { MainTheme } from 'assets/settingsTheme';
 import LoadingButton from '@mui/lab/LoadingButton';
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { format } from 'date-fns';
 import { GetDate } from 'utils/index';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { it } from 'date-fns/locale';
-import { useMaterialUIController } from 'context/index';
 import { useTour } from "tour/TourProvider";
 
 interface UploadProps {
@@ -48,9 +46,6 @@ interface UploadProps {
 
 export const UploadPanel: React.FC<UploadProps> = ({ panelStatus, folderSelected, filesTypesSelected, ChangeUploadPanelStatus,
     folderList, typesList, UploadFiles, loadStatus }) => {
-    const [controller] = useMaterialUIController();
-    const { darkMode } = controller;
-    const palette = MainTheme().palette;
     const { isOpen, index: tourIndex } = useTour();
     const lockInteractions = isOpen && tourIndex === 6;
 
@@ -111,10 +106,10 @@ export const UploadPanel: React.FC<UploadProps> = ({ panelStatus, folderSelected
 
 
 
-    return <Backdrop open={panelStatus} sx={{ color: '#fff', zIndex: (theme: any) => theme.zIndex.drawer + 1 }}>
+    return <Backdrop open={panelStatus} sx={{ color: "var(--nex-color-text-primary)", zIndex: (theme: any) => theme.zIndex.drawer + 1 }}>
         <Card data-tour="drive-upload-modal" sx={{
             overflow: 'auto',
-            backgroundColor: darkMode ? palette.dark.main : '',
+            backgroundColor: "var(--nex-color-surface)",
             width: '40%', maxHeight: '60%', borderRadius: 5, transition: 'all 200ms ease-in', p: 2, gap: 2, pt: 0
         }}>{lockInteractions && (
             <div
@@ -198,9 +193,9 @@ export const UploadPanel: React.FC<UploadProps> = ({ panelStatus, folderSelected
                             <DatePicker
                                 className='transition-all-css-100'
                                 sx={!dateRangeStatus.da ? {
-                                    backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[300]}`,
+                                    backgroundColor: "var(--nex-color-hover)",
                                     borderRadius: 2, cursor: 'no-drop', width: 150,
-                                } : { cursor: 'no-drop', backgroundColor: palette.background.card, width: 150 }}
+                                } : { cursor: 'no-drop', backgroundColor: "var(--nex-color-disabled-bg)", width: 150 }}
                                 disabled={!dateRangeStatus.da}
                                 defaultValue={new Date(dateState.da)}
                                 onChange={e => handleFilterChange('da', e)}
@@ -219,9 +214,9 @@ export const UploadPanel: React.FC<UploadProps> = ({ panelStatus, folderSelected
                                 disabled={!dateRangeStatus.a}
                                 className='transition-all-css-100'
                                 sx={!dateRangeStatus.a ? {
-                                    backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[300]}`,
+                                    backgroundColor: "var(--nex-color-hover)",
                                     borderRadius: 2, cursor: 'no-drop', width: 150,
-                                } : { cursor: 'no-drop', backgroundColor: palette.background.card, width: 150 }}
+                                } : { cursor: 'no-drop', backgroundColor: "var(--nex-color-disabled-bg)", width: 150 }}
                                 defaultValue={new Date(dateState.a)}
                                 onChange={e => handleFilterChange('a', e)}
                             />
@@ -231,7 +226,7 @@ export const UploadPanel: React.FC<UploadProps> = ({ panelStatus, folderSelected
                 </LocalizationProvider>
             </Stack>
 
-            <Divider sx={{ backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}` }} />
+            <Divider sx={{ backgroundColor: "var(--nex-color-border)" }} />
 
 
             {selectedFile.length > 0 && <Collapse in={true}>
@@ -248,12 +243,12 @@ export const UploadPanel: React.FC<UploadProps> = ({ panelStatus, folderSelected
                                     <MDTypography variant='body2' fontSize="0.8rem">
                                         {parseFloat((item.size / (1024 * 1024))?.toFixed(2))} MB
                                     </MDTypography>
-                                    <Divider orientation='vertical' sx={{ backgroundColor: '#000', height: 20 }} />
+                                    <Divider orientation='vertical' sx={{ backgroundColor: "var(--nex-color-border)", height: 20 }} />
                                     <IconButton
                                         disabled={loadStatus}
                                         onClick={() => deleteAttached(index)}
                                         sx={{ padding: "3px" }} aria-label="delete" size="small">
-                                        {icon_close({ color: loadStatus ? palette.grey[500] : palette.error.main })}
+                                        {icon_close({ color: loadStatus ? "var(--nex-color-disabled-text)" : "var(--nex-color-danger)" })}
                                     </IconButton>
                                 </Stack>
 
@@ -261,7 +256,7 @@ export const UploadPanel: React.FC<UploadProps> = ({ panelStatus, folderSelected
                         ))
                         }
                     </TransitionGroup>
-                    <Divider sx={{ backgroundColor: '#000' }} />
+                    <Divider sx={{ backgroundColor: "var(--nex-color-border)" }} />
                 </Stack>
             </Collapse>}
 
@@ -287,7 +282,7 @@ export const UploadPanel: React.FC<UploadProps> = ({ panelStatus, folderSelected
                         Reset();
                     }}
                     variant='contained'
-                    sx={{ width: 200, color: '#fff' }}>
+                    sx={{ width: 200, color: "var(--nex-color-accent-contrast)" }}>
                     Carica il file
                 </LoadingButton>}
             </Stack>

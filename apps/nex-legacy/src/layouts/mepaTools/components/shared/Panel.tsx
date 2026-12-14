@@ -47,12 +47,12 @@ type PanelProps = {
  */
 export function Panel({ title, icon, children, className, onHoverTitle }: PanelProps) {
     return (
-        <div className={`rounded-[28px] border border-slate-100 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 ${className ?? ""}`}>
+        <div className={`rounded-[28px] border nex-op-border nex-op-panel-surface nex-op-text p-5 shadow-sm ${className ?? ""}`}>
             <div className="mb-4 flex items-center gap-2">
                 <span>{icon}</span>
                 <h3 className="font-semibold">{title}</h3>
                 {onHoverTitle && (
-                    <GoInfo className="ml-auto text-sky-600" data-tooltip-id="general-mepa-ai-tooltip" data-tooltip-content={onHoverTitle} />
+                    <GoInfo className="ml-auto nex-op-info" data-tooltip-id="general-mepa-ai-tooltip" data-tooltip-content={onHoverTitle} />
                 )}
             </div>
             {children}

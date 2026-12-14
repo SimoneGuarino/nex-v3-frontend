@@ -3,7 +3,7 @@ import { Backdrop, IconButton, Stack } from '@mui/material';
 import { icon_close } from 'config/icons';
 import { UsersRequests } from '../../requests';
 import { useMaterialUIController } from 'context/index';
-import { MainTheme } from 'assets/settingsTheme';
+
 import { useTour } from "tour/TourProvider";
 
 interface DataClientToPassProps {
@@ -124,7 +124,6 @@ export const Overview: React.FC<OverviewProps> = ({ overviewStatus, element, ind
 }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const isGroup = (element.codiciFb && Array.isArray(element.codiciFb) && element.codiciFb.length > 0);
 
@@ -148,7 +147,7 @@ export const Overview: React.FC<OverviewProps> = ({ overviewStatus, element, ind
 
     return <Backdrop open={overviewStatus} sx={{ zIndex: (theme: any) => theme.zIndex.drawer + 1 }}>
         <Stack sx={{
-            backgroundColor: `${darkMode ? '#1c1c1c' : palette.grey[300]}`, width: '90%', height: '90%', borderRadius: 5, p: 2,
+            backgroundColor: `var(--nex-color-surface-subtle)`, width: '90%', height: '90%', borderRadius: 5, p: 2,
             alignItems: 'center', overflow: 'auto', position: 'relative'
         }}>
             <UsersRequests setErr={setErr} userContext={userContext} elementToView={!isGroup ? prepareObjToView : null}

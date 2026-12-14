@@ -74,7 +74,7 @@ const InteractionFooter: React.FC<InteractionFooterProps> = ({ isUser, message, 
                                         exit={{ scale: 0.5, rotate: 45, opacity: 0 }}
                                         transition={{ duration: 0.3, ease: "easeOut" }}
                                     >
-                                        <AiFillPushpin className="text-blue-500" />
+                                        <AiFillPushpin className="nex-op-accent" />
                                     </motion.div>
                                 ) : (
                                     <motion.div
@@ -95,14 +95,14 @@ const InteractionFooter: React.FC<InteractionFooterProps> = ({ isUser, message, 
                         disabled
                         dataTooltipId='general-ai-tooltip'
                         dataTooltipContent={`[In Sviluppo] Risposta sbagliata`}
-                        icon={<AiOutlineLike className="text-gray-300 dark:text-gray-600" />}
+                        icon={<AiOutlineLike className="nex-op-muted" />}
                     />
                     <FDIconButton
                         variant="text"
                         disabled
                         dataTooltipId='general-ai-tooltip'
                         dataTooltipContent={`[In Sviluppo] Risposta giusta`}
-                        icon={<AiOutlineDislike className="text-gray-300 dark:text-gray-600" />}
+                        icon={<AiOutlineDislike className="nex-op-muted" />}
                     />
                     {isError && <FDIconButton
                         variant="text"

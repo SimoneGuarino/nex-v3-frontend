@@ -84,27 +84,27 @@ function ClaimBoardLoadingSkeleton() {
             {Array.from({ length: 3 }, (_value, index) => (
                 <div
                     key={`coface-claims-skeleton-${index}`}
-                    className="overflow-hidden rounded-[28px] border border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+                    className="overflow-hidden rounded-[28px] border nex-op-border nex-op-panel-surface shadow-sm"
                 >
                     <div className="space-y-4 p-5">
                         <div className="flex items-center gap-2">
-                            <div className="h-7 w-24 animate-pulse rounded-full bg-neutral-200 dark:bg-neutral-800" />
-                            <div className="h-7 w-20 animate-pulse rounded-full bg-neutral-200 dark:bg-neutral-800" />
+                            <div className="h-7 w-24 animate-pulse rounded-full nex-op-skeleton" />
+                            <div className="h-7 w-20 animate-pulse rounded-full nex-op-skeleton" />
                         </div>
-                        <div className="h-7 w-2/3 animate-pulse rounded-xl bg-neutral-200 dark:bg-neutral-800" />
-                        <div className="h-4 w-1/2 animate-pulse rounded-xl bg-neutral-200 dark:bg-neutral-800" />
+                        <div className="h-7 w-2/3 animate-pulse rounded-xl nex-op-skeleton" />
+                        <div className="h-4 w-1/2 animate-pulse rounded-xl nex-op-skeleton" />
                     </div>
-                    <div className="grid grid-cols-2 gap-3 border-y border-neutral-200/80 p-5 dark:border-neutral-800/80">
+                    <div className="grid grid-cols-2 gap-3 border-y nex-op-border p-5">
                         {Array.from({ length: 4 }, (_item, metricIndex) => (
                             <div key={`metric-${metricIndex}`} className="space-y-2">
-                                <div className="h-3 w-24 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
-                                <div className="h-6 w-28 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
+                                <div className="h-3 w-24 animate-pulse rounded nex-op-skeleton" />
+                                <div className="h-6 w-28 animate-pulse rounded nex-op-skeleton" />
                             </div>
                         ))}
                     </div>
                     <div className="flex items-center gap-3 p-5">
-                        <div className="h-4 w-28 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
-                        <div className="h-4 w-20 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
+                        <div className="h-4 w-28 animate-pulse rounded nex-op-skeleton" />
+                        <div className="h-4 w-20 animate-pulse rounded nex-op-skeleton" />
                     </div>
                 </div>
             ))}
@@ -123,19 +123,19 @@ function DetailRow({ row }: { row: CofaceClaimCardRow }) {
             className={clsx(
                 "rounded-2xl border px-3.5 py-3",
                 row.isEmpty
-                    ? "border-neutral-200/80 bg-neutral-50/80 dark:border-neutral-800/80 dark:bg-neutral-900/70"
-                    : "border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950/70"
+                    ? "nex-op-border nex-op-panel-subtle"
+                    : "nex-op-border nex-op-panel-surface"
             )}
         >
-            <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+            <div className="text-[11px] font-medium uppercase tracking-[0.14em] nex-op-muted">
                 {row.label}
             </div>
             <div
                 className={clsx(
                     "mt-1 text-sm leading-relaxed",
                     row.isEmpty
-                        ? "text-neutral-500 dark:text-neutral-400"
-                        : "font-medium text-neutral-900 dark:text-neutral-100"
+                        ? "nex-op-muted"
+                        : "font-medium nex-op-text"
                 )}
             >
                 {row.value}
@@ -246,15 +246,15 @@ function ClaimCard({
             <div className="flex items-start justify-between gap-4 p-5">
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-700 dark:border-sky-900/70 dark:bg-sky-950/50 dark:text-sky-200">
+                        <span className="inline-flex items-center rounded-full border nex-op-status-info px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em]">
                             {model.primaryPill}
                         </span>
                     </div>
-                    <h3 className="mt-4 truncate text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+                    <h3 className="mt-4 truncate text-xl font-semibold tracking-tight nex-op-text">
                         {model.title}
                     </h3>
                     {model.metaItems.length > 0 && (
-                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-500 dark:text-neutral-400">
+                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm nex-op-muted">
                             {model.metaItems.map((item) => (
                                 <span key={item}>{item}</span>
                             ))}
@@ -309,10 +309,10 @@ function ClaimCard({
             </div>
 
 
-            <div className="border-t border-neutral-200/80 px-5 py-4 dark:border-neutral-800/80">
+            <div className="border-t nex-op-border px-5 py-4">
                 <div className="overflow-x-auto">
                     <div
-                        className="flex min-w-max items-center gap-1 rounded-[22px] border border-neutral-200/80 bg-neutral-100/80 p-1.5 dark:border-neutral-800/80 dark:bg-neutral-900/60"
+                        className="flex min-w-max items-center gap-1 rounded-[22px] border nex-op-border nex-op-panel-subtle p-1.5"
                         role="tablist"
                         aria-label={`Sezioni pratica ${model.title}`}
                     >
@@ -339,7 +339,7 @@ function ClaimCard({
                                     variant={isActive ? "solid" : "textHover"}
                                     className={clsx(
                                         "shrink-0 border",
-                                        isActive ? "border-sky-500/20 shadow-sm" : "border-transparent"
+                                        isActive ? "nex-op-coface-tab-active shadow-sm" : "border-transparent"
                                     )}
                                     role="tab"
                                     id={tabId}
@@ -381,23 +381,23 @@ function ClaimCard({
                             {model.summaryMetrics.map((metric) => (
                                 <div
                                     key={metric.key}
-                                    className="rounded-2xl border border-neutral-200/90 bg-white px-4 py-3 dark:border-neutral-800/90 dark:bg-neutral-950/70"
+                                    className="rounded-2xl border nex-op-border nex-op-panel-surface px-4 py-3"
                                 >
-                                    <div className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                                    <div className="text-xs font-medium nex-op-muted">
                                         {metric.label}
                                     </div>
                                     <div
                                         className={clsx(
                                             "mt-1 text-xl font-semibold tracking-tight",
                                             metric.tone === "primary"
-                                                ? "text-sky-700 dark:text-sky-300"
-                                                : "text-neutral-900 dark:text-neutral-100"
+                                                ? "nex-op-info"
+                                                : "nex-op-text"
                                         )}
                                     >
                                         {metric.value}
                                     </div>
                                     {metric.helper && (
-                                        <div className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                                        <div className="mt-1 text-xs nex-op-muted">
                                             {metric.helper}
                                         </div>
                                     )}
@@ -405,7 +405,7 @@ function ClaimCard({
                             ))}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-neutral-200/80 pt-4 text-xs text-neutral-500 dark:border-neutral-800/80 dark:text-neutral-400">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t nex-op-border nex-op-muted pt-4 text-xs">
                             <span className="inline-flex items-center gap-1.5">
                                 <FiCalendarIcon size={14} />
                                 Segnalato: {model.reportedAtLabel}
@@ -434,9 +434,9 @@ function ClaimCard({
                             ))}
                         </div>
 
-                        <div className="rounded-[24px] border border-neutral-200 bg-white px-4 py-4 dark:border-neutral-800 dark:bg-neutral-950/70">
+                        <div className="rounded-[24px] border nex-op-border nex-op-panel-surface px-4 py-4">
                             <div className="flex items-center justify-between gap-2">
-                                <div className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                                <div className="text-sm font-semibold nex-op-text">
                                     Note
                                 </div>
                                 {!model.noteEmpty && noteNeedsClamp && (
@@ -455,8 +455,8 @@ function ClaimCard({
                                 className={clsx(
                                     "mt-2 whitespace-pre-wrap text-sm leading-6",
                                     model.noteEmpty
-                                        ? "italic text-neutral-500 dark:text-neutral-400"
-                                        : "text-neutral-700 dark:text-neutral-200"
+                                        ? "italic nex-op-muted"
+                                        : "nex-op-secondary"
                                 )}
                             >
                                 {visibleNote}
@@ -495,11 +495,11 @@ export function CofaceClaimsBoard({
 
     if (!loading && items.length === 0) {
         return (
-            <div className="rounded-[28px] border border-dashed border-neutral-300 bg-neutral-50/70 px-6 py-12 text-center shadow-sm dark:border-neutral-700 dark:bg-neutral-900/40">
-                <div className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
+            <div className="rounded-[28px] border border-dashed nex-op-panel-border-strong nex-op-panel-subtle px-6 py-12 text-center shadow-sm">
+                <div className="text-base font-semibold nex-op-text">
                     Nessuna pratica trovata
                 </div>
-                <div className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
+                <div className="mt-2 text-sm nex-op-muted">
                     Prova a modificare i filtri o seleziona un altro anno di competenza.
                 </div>
             </div>
@@ -509,7 +509,7 @@ export function CofaceClaimsBoard({
     return (
         <div className="space-y-4">
             {loading && items.length > 0 && (
-                <div className="text-xs font-medium uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400">
+                <div className="text-xs font-medium uppercase tracking-[0.12em] nex-op-muted">
                     Aggiornamento pratiche in corso...
                 </div>
             )}

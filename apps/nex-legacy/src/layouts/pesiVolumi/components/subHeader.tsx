@@ -49,7 +49,7 @@ export const SubHeader: React.FC<TagProps> = ({
                             <span
                                 data-tooltip-id='general-documents-tooltip'
                                 data-tooltip-content={`${chips.length} filtr${chips.length > 1 ? "i" : "o"} attiv${chips.length > 1 ? "i" : "o"} - ${chips.map(c => c.label).join(", ")}`}
-                                className="text-xs text-sky-500 ml-1 font-bold">({chips.length})</span>
+                                className="text-xs nex-op-accent ml-1 font-bold">({chips.length})</span>
                         )}
                     </FDButton>
                 </div>

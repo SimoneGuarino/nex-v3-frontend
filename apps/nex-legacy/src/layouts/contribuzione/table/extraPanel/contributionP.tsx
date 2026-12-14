@@ -25,7 +25,7 @@ const NoProduct: React.FC<{ text: string, img: any; width?: number | null }> = (
                 borderRadius: 2, maxWidth: `${width ? width + "px" : "250px"}`, marginBottom: '1.5rem',
                 width: 'fit-content', height: 'fit-content', filter: 'grayscale(1)'
             }} />
-        <Typography variant='subtitle2' color='#000' style={{ textAlign: 'center' }}>{text}</Typography>
+        <Typography variant='subtitle2' color='var(--nex-color-text-primary)' style={{ textAlign: 'center' }}>{text}</Typography>
     </Stack>
 });
 
@@ -38,7 +38,7 @@ interface CompanyCardProps {
     RemoveElementFromList: any;
 };
 const CompanysCard_: React.FC<CompanyCardProps> = ({ data, index, RemoveElementFromList }) => {
-    const iconColor: string = '#3787a7';
+    const iconColor: string = 'var(--nex-color-info)';
 
     const Header = () => (
         <Stack direction='row' gap={1}>
@@ -46,7 +46,7 @@ const CompanysCard_: React.FC<CompanyCardProps> = ({ data, index, RemoveElementF
             <Stack>
                 <Stack direction='row' gap={1}>
                     {icon_people({ color: iconColor })}
-                    <Typography variant='subtitle2' color='#e5e5e5'>
+                    <Typography variant='subtitle2' color='var(--nex-color-text-secondary)'>
                         Nome
                     </Typography>
                 </Stack>
@@ -56,8 +56,8 @@ const CompanysCard_: React.FC<CompanyCardProps> = ({ data, index, RemoveElementF
                 </Typography>
             </Stack>
             <IconButton onClick={() => RemoveElementFromList(index, false)}
-                sx={{ marginLeft: 'auto', background: '#9bbfd5', height: 'fit-content' }}>
-                {icon_delete({ color: '#efefef' })}
+                sx={{ marginLeft: 'auto', background: 'var(--nex-color-danger-soft)', height: 'fit-content' }}>
+                {icon_delete({ color: 'var(--nex-color-danger)' })}
             </IconButton>
         </Stack>
     );
@@ -67,7 +67,7 @@ const CompanysCard_: React.FC<CompanyCardProps> = ({ data, index, RemoveElementF
         <Stack>
             <Stack direction='row' gap={1}>
                 {icon_creditCard({ color: iconColor })}
-                <Typography variant='subtitle2' color='#e5e5e5'>
+                <Typography variant='subtitle2' color='var(--nex-color-text-secondary)'>
                     Disponibilità
                 </Typography>
             </Stack>
@@ -86,7 +86,7 @@ const CompanysCard_: React.FC<CompanyCardProps> = ({ data, index, RemoveElementF
     const Footer = () => (
         <Stack mt='auto' direction='row' alignItems='flex-end'>
             <Stack>
-                <Typography variant='subtitle2' color='#e5e5e5'>
+                <Typography variant='subtitle2' color='var(--nex-color-text-secondary)'>
                     Codice
                 </Typography>
                 <Typography variant='body2'>
@@ -95,7 +95,7 @@ const CompanysCard_: React.FC<CompanyCardProps> = ({ data, index, RemoveElementF
             </Stack>
 
             <Stack ml='auto'>
-                <Typography variant='subtitle2' color='#e5e5e5'>
+                <Typography variant='subtitle2' color='var(--nex-color-text-secondary)'>
                     Data
                 </Typography>
                 <Typography variant='body2'>
@@ -107,13 +107,13 @@ const CompanysCard_: React.FC<CompanyCardProps> = ({ data, index, RemoveElementF
 
     return <Card key={index} sx={{
         minHeight: 260,
-        background: 'linear-gradient(161deg, #8dc6c9e8, #1e8ed9)',
-        display: 'flex', padding: 3, color: '#fff', gap: 1
+        background: 'linear-gradient(161deg, var(--nex-color-info-soft), var(--nex-color-surface))',
+        display: 'flex', padding: 3, color: 'var(--nex-color-text-primary)', gap: 1
     }}>
         {Header()}
-        <Divider sx={{ margin: 0, backgroundColor: '#057534' }} />
+        <Divider sx={{ margin: 0, backgroundColor: 'var(--nex-color-border)' }} />
         {Body()}
-        <Divider sx={{ margin: 0, backgroundColor: '#057534' }} />
+        <Divider sx={{ margin: 0, backgroundColor: 'var(--nex-color-border)' }} />
         {Footer()}
     </Card>
 }
@@ -129,20 +129,20 @@ const PersonalCard: React.FC<PersonalCardProps> = ({ data, index, RemoveElementF
     const Header = () => (
         <Stack direction='row' width='100%' gap={1}>
             <Stack flex='33%'>
-                <Typography variant='subtitle2' color='#e5e5e5'>
+                <Typography variant='subtitle2' color='var(--nex-color-text-secondary)'>
                     Nome
                 </Typography>
                 <Typography variant='subtitle2' color='inherit'>
                     {data?.codRaggruppamento?.toLowerCase()}
                 </Typography>
                 <IconButton onClick={() => RemoveElementFromList(null, true)}
-                    sx={{ mr: 'auto', mt: 1, background: '#767676', height: 'fit-content' }}>
-                    {icon_delete({ color: '#efefef' })}
+                    sx={{ mr: 'auto', mt: 1, background: 'var(--nex-color-danger-soft)', height: 'fit-content' }}>
+                    {icon_delete({ color: 'var(--nex-color-danger)' })}
                 </IconButton>
             </Stack>
 
             <Stack flex='33%' alignItems='center'>
-                <Typography variant='subtitle2' color='#e5e5e5'>
+                <Typography variant='subtitle2' color='var(--nex-color-text-secondary)'>
                     Codice
                 </Typography>
                 <Typography variant='body2'>
@@ -151,7 +151,7 @@ const PersonalCard: React.FC<PersonalCardProps> = ({ data, index, RemoveElementF
             </Stack>
 
             <Stack ml='auto' flex='33%' alignItems='center'>
-                <Typography variant='subtitle2' color='#e5e5e5'>
+                <Typography variant='subtitle2' color='var(--nex-color-text-secondary)'>
                     Data
                 </Typography>
                 <Typography variant='body2'>
@@ -163,7 +163,7 @@ const PersonalCard: React.FC<PersonalCardProps> = ({ data, index, RemoveElementF
 
     const Body = () => (
         <Stack ml='auto'>
-            <Typography variant='subtitle2' color='#e5e5e5'>
+            <Typography variant='subtitle2' color='var(--nex-color-text-secondary)'>
                 Disponibilità
             </Typography>
             <Stack>
@@ -178,8 +178,8 @@ const PersonalCard: React.FC<PersonalCardProps> = ({ data, index, RemoveElementF
     );
 
     return <Card key={index} sx={{
-        minHeight: 100, background: 'linear-gradient(161deg, #646464e8, #3c3c3c)',
-        display: 'flex', padding: 3, color: '#fff', gap: 1, flexDirection: 'row'
+        minHeight: 100, background: 'linear-gradient(161deg, var(--nex-color-surface-subtle), var(--nex-color-surface))',
+        display: 'flex', padding: 3, color: 'var(--nex-color-text-primary)', gap: 1, flexDirection: 'row'
     }}>
         {Header()}
         {Body()}
@@ -229,7 +229,7 @@ const ContributionBlock: React.FC<ContributionBlockProps> = ({ listToShowInSelec
                     ))}
                 </Select>
             </FormControl>
-            <IconButton sx={{ backgroundColor: '#ededed' }}
+            <IconButton sx={{ backgroundColor: 'var(--nex-color-hover)' }}
                 onClick={() => { AddElementToList(selectValue); !type && setSelectValue(""); }}>
                 {icon_send()}
             </IconButton>
@@ -344,19 +344,19 @@ export const ContributionP: React.FC<ContributionPProps> = ({ status, ChangeStat
     };
 
 
-    return <Backdrop open={status} sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+    return <Backdrop open={status} sx={{ color: 'var(--nex-color-text-primary)', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
         <Stack sx={{
             maxWidth: 600,
             width: '35%', height: '100%', borderRadius: 3, transition: 'all 200ms ease-in', p: 2,
-            backgroundColor: '#fff', position: 'inherit', right: 0, top: 0
+            backgroundColor: 'var(--nex-color-surface-overlay)', position: 'inherit', right: 0, top: 0
         }}>
             <Stack direction='row' alignItems='center' mb={2} gap={1.5}>
                 <Stack direction='row' alignItems='center'>
-                    {icon_saveMoney({ color: '#000', width: 30, height: 30 })}
-                    {icon_exchangeMoney({ color: '#000', width: 25, height: 25 })}
+                    {icon_saveMoney({ color: 'var(--nex-color-text-primary)', width: 30, height: 30 })}
+                    {icon_exchangeMoney({ color: 'var(--nex-color-text-primary)', width: 25, height: 25 })}
                 </Stack>
 
-                <Typography color='#000' sx={{ fontSize: '1.2rem', fontWeight: 'bold' }}>Aggiungi Contribuzione</Typography>
+                <Typography color='var(--nex-color-text-primary)' sx={{ fontSize: '1.2rem', fontWeight: 'bold' }}>Aggiungi Contribuzione</Typography>
                 <IconButton sx={{ ml: 'auto' }} onClick={() => ChangeStatusContributionP()}>
                     {icon_close()}
                 </IconButton>

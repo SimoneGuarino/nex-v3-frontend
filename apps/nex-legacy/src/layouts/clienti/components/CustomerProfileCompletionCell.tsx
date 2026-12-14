@@ -28,7 +28,7 @@ export const CustomerProfileCompletionCell: React.FC<Props> = React.memo(({ summ
         return (
             <div className="flex h-full w-full items-center">
                 <span
-                    className="inline-flex rounded-full border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 px-2 py-0.5 text-[10px] font-medium text-neutral-500 dark:text-neutral-400"
+                    className="inline-flex rounded-full border nex-op-border nex-op-panel-subtle px-2 py-0.5 text-[10px] font-medium nex-op-muted"
                     title="Completamento non disponibile"
                 >
                     —
@@ -39,12 +39,12 @@ export const CustomerProfileCompletionCell: React.FC<Props> = React.memo(({ summ
 
     return (
         <div className="flex h-full w-full min-w-0 items-center gap-2" title={status || `Profilazione ${percentage}%`}>
-            <span className="w-10 shrink-0 text-right text-[11px] font-semibold tabular-nums text-neutral-800 dark:text-neutral-100">
+            <span className="w-10 shrink-0 text-right text-[11px] font-semibold tabular-nums nex-op-text">
                 {percentage}%
             </span>
-            <div className="h-1.5 min-w-[54px] flex-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+            <div className="h-1.5 min-w-[54px] flex-1 overflow-hidden rounded-full nex-op-progress-track">
                 <div
-                    className="h-full rounded-full bg-sky-500"
+                    className="h-full rounded-full nex-op-progress-active"
                     style={{ width: `${percentage}%` }}
                     aria-hidden="true"
                 />

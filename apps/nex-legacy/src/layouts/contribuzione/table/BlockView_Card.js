@@ -15,7 +15,7 @@ import { FDIconButton } from "@nex/fd-ui";
 
 import ConvertModule from 'classes/convert';
 import { NumberToEuro } from 'utils/numberToEuro';
-import { MainTheme } from 'assets/settingsTheme';
+
 import { useMaterialUIController } from 'context/index';
 import MDTypography from 'components/MDTypography';
 import { Tag } from 'components/Tag/Tag';
@@ -29,7 +29,6 @@ checked, ChangeCheckedBlock, advicedPrice, HandleProductExpandedDist, ChangeDeta
 Contribuzione, ReduceEuroContributions, setContribution_selected }) {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const [editPriceMode, setEditPriceMode] = React.useState(false);
     const [advicedPriceText__, setAdvicedPriceText__] = React.useState(null);
@@ -77,8 +76,8 @@ Contribuzione, ReduceEuroContributions, setContribution_selected }) {
             height: 420,
         }} onClick={(e) => handleClick(e, index)}
         sx={selectedFile.includes(index) ? { backgroundColor: "var(--nex-color-accent-soft)" }
-            : { backgroundColor: `${darkMode ? '#1c1c1c' : ''}`, 
-            '&:hover': { backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[300]}` } }}>
+            : { backgroundColor: 'var(--nex-color-surface)',
+            '&:hover': { backgroundColor: `var(--nex-color-hover)` } }}>
             <Stack sx={{ height: 'inherit' }}>
                 <Stack p={2}>
                     <Stack direction='row'>
@@ -212,10 +211,10 @@ Contribuzione, ReduceEuroContributions, setContribution_selected }) {
                     </Stack>
 
                     {advicedPrice.from?.toUpperCase() != 'NESSUNO' && <Stack align-items="flex-end" alignItems='center' mt='auto'
-                        sx={{ backgroundColor: `${darkMode ? palette.grey[900]: '#fff6e7'}`, borderRadius: 2, padding: 1 }}>
+                        sx={{ backgroundColor: `var(--nex-color-warning-soft)`, borderRadius: 2, padding: 1 }}>
                         <Stack direction='row' width='100%' alignItems='center'>
                             <MDTypography variant="body2"  
-                                sx={{ fontSize: '0.7rem', color: '#d7a01e', fontWeight: 400 }}>
+                                sx={{ fontSize: '0.7rem', color: 'var(--nex-color-chart-economic)', fontWeight: 400 }}>
                                 PREZZO CONSIGLIATO</MDTypography>
                             <Stack direction='row' gap={1}
                                 sx={{ flexBasis: '100%', justifyContent: 'flex-end', alignItems: 'center' }}>
@@ -225,13 +224,13 @@ Contribuzione, ReduceEuroContributions, setContribution_selected }) {
 
                                 {!editPriceMode ? <MDTypography   sx={{
                                     fontSize: '1rem', textAlign: 'right',
-                                    fontWeight: 'bold', color: '#d7a01e'
+                                    fontWeight: 'bold', color: 'var(--nex-color-chart-economic)'
                                 }}>
                                     {Convert.euro(elm.advisedPrice).Data}
                                     <MDTypography variant='span' data-tooltip-id="general-compare-tooltip"
                                         data-tooltip-content='Margine di guadagno se usato il prezzo consigliato'
                                         style={{ fontSize: '0.7rem', marginLeft: "10px", padding: '2px 5px', borderRadius: '10px' }}
-                                        sx={advicedPrice.result ? { color: '#fff', backgroundColor: '#7fc754' } : { color: '#fff', backgroundColor: '#c76f54' }}>
+                                        sx={advicedPrice.result ? { color: 'var(--nex-color-success-contrast)', backgroundColor: 'var(--nex-color-success)' } : { color: 'var(--nex-color-danger-contrast)', backgroundColor: 'var(--nex-color-danger)' }}>
                                         {advicedPrice.percent}% {advicedPrice.result ? icon_TrendingUp() : icon_TrendingDown()}
                                     </MDTypography>
                                 </MDTypography>
@@ -256,12 +255,12 @@ Contribuzione, ReduceEuroContributions, setContribution_selected }) {
                         </Stack>
                         <Stack direction='row' width='100%'>
                             <MDTypography variant="body2"  
-                                sx={{ fontSize: '0.65rem', color: '#d7a01e' }}>
+                                sx={{ fontSize: '0.65rem', color: 'var(--nex-color-chart-economic)' }}>
                                 Fornitore con il prezzo piu basso</MDTypography>
                             <Stack direction='row' gap={2} ml='auto'>
                                 <MDTypography   sx={{
                                     fontSize: '0.68rem',
-                                    fontWeight: '400', alignSelf: 'flex-start', color: '#d7a01e'
+                                    fontWeight: '400', alignSelf: 'flex-start', color: 'var(--nex-color-chart-economic)'
                                 }}>
                                     {(advicedPrice.from.toLowerCase() == 'focelda' ? PickLowest((elm.Prezzo || 0),
                                         (elm.PrezzoListino || 0)) : PickLowest((elm.Fornitori[advicedPrice.from]?.Prezzo || 0),
@@ -269,7 +268,7 @@ Contribuzione, ReduceEuroContributions, setContribution_selected }) {
                                 </MDTypography>
                                 <MDTypography   sx={{
                                     fontSize: '0.68rem',
-                                    fontWeight: '400', alignSelf: 'flex-start', color: '#d7a01e'
+                                    fontWeight: '400', alignSelf: 'flex-start', color: 'var(--nex-color-chart-economic)'
                                 }}>
                                     {advicedPrice.from?.toUpperCase()}</MDTypography>
                             </Stack>
@@ -288,7 +287,7 @@ Contribuzione, ReduceEuroContributions, setContribution_selected }) {
                         data-tooltip-content='Focelda ha il prezzo piu basso rispetto agli altri fornitori'
                         style={{ fontSize: "1.3em", display: 'flex', marginLeft: 'auto', marginRight: '8px' }}>
                         {icon_firstPlace({
-                            color: "#dda31e",
+                            color: "var(--nex-color-chart-economic)",
                             alignSelf: "center",
                         })}
                     </span>}

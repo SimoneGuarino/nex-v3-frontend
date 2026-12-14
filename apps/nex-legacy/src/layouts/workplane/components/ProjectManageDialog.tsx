@@ -178,52 +178,52 @@ export default function ProjectManageDialog({ open, onClose, onProjectChanged, o
             {editing ? (
                 <div className="space-y-5 py-2">
                     <button type="button" onClick={handleClose} disabled={editBusy}
-                        className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-50 disabled:opacity-50 dark:text-sky-300 dark:hover:bg-sky-950/40">
+                        className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-xs font-semibold nex-op-info nex-op-document-info-hover disabled:opacity-50">
                         <FiArrowLeft aria-hidden="true" /> Torna ai progetti
                     </button>
                     <FDInput label="Nome progetto" value={editName} maxLength={160} required fullWidth
                         onChange={(event) => setEditName(event.target.value)} />
                     <FDTextArea label="Descrizione (facoltativa)" value={editDescription} maxLength={4000} rows={3}
                         onChange={(event) => setEditDescription(event.target.value)} fullWidth />
-                    <label className="flex min-h-11 items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm dark:border-neutral-700">
+                    <label className="flex min-h-11 items-center gap-3 rounded-xl border nex-op-border p-3 text-sm">
                         <input type="checkbox" checked={editSupplierMode} disabled={editBusy} onChange={event => setEditSupplierMode(event.target.checked)}
-                            className="h-4 w-4 accent-sky-600" />
-                        <span><strong>Selezione fornitori</strong><span className="block text-xs text-slate-500 dark:text-slate-400">Influenza le nuove pratiche; non modifica gli snapshot storici.</span></span>
+                            className="h-4 w-4 nex-op-native-choice" />
+                        <span><strong>Selezione fornitori</strong><span className="block text-xs nex-op-muted">Influenza le nuove pratiche; non modifica gli snapshot storici.</span></span>
                     </label>
                     <ProjectAudienceEditor mode={editAudienceMode} userIds={editAudienceUserIds} disabled={editBusy}
                         selectedLabels={userLabels} onChange={(mode, ids) => { setEditAudienceMode(mode); setEditAudienceUserIds(ids); }} />
-                    {editError && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{editError}</p>}
+                    {editError && <p role="alert" className="text-sm nex-op-danger">{editError}</p>}
                 </div>
             ) : deleting ? (
                 <div className="space-y-3 text-sm">
                     <button type="button" onClick={handleClose} disabled={deleteBusy}
-                        className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-50 disabled:opacity-50 dark:text-sky-300 dark:hover:bg-sky-950/40">
+                        className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-xs font-semibold nex-op-info nex-op-document-info-hover disabled:opacity-50">
                         <FiArrowLeft aria-hidden="true" /> Torna ai progetti
                     </button>
                     <p>Stai per eliminare <strong>{deleting.name}</strong>.</p>
                     <p>Il sistema consentirà l'operazione soltanto se il progetto è completamente vuoto. Se contiene ancora pratiche, devi eliminarle prima e attendere il completamento della loro cancellazione.</p>
-                    <p className="font-medium text-rose-700 dark:text-rose-300">Le pratiche non verranno mai lasciate senza progetto.</p>
-                    {deleteError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-700 dark:bg-red-950/30 dark:text-red-300">{deleteError}</p>}
+                    <p className="font-medium nex-op-danger">Le pratiche non verranno mai lasciate senza progetto.</p>
+                    {deleteError && <p role="alert" className="rounded-lg nex-op-status-danger p-3">{deleteError}</p>}
                 </div>
             ) : (
                 <div className="space-y-4">
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600 dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-slate-300">
+                    <div className="rounded-xl border nex-op-border nex-op-panel-subtle nex-op-secondary p-3 text-sm">
                         Puoi modificare nome, descrizione, tipo di anagrafica e utenti autorizzati dei progetti. Un progetto può essere eliminato solo quando non contiene più alcuna pratica: le pratiche non vengono spostate o scollegate automaticamente.
                     </div>
-                    {notice && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100">{notice}</p>}
-                    {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-300">{error}</p>}
-                    {loading && <p role="status" className="py-6 text-center text-sm text-slate-500">Caricamento progetti...</p>}
+                    {notice && <p role="status" className="rounded-lg border nex-op-status-success p-3 text-sm">{notice}</p>}
+                    {error && <p role="alert" className="rounded-lg nex-op-status-danger p-3 text-sm">{error}</p>}
+                    {loading && <p role="status" className="py-6 text-center text-sm nex-op-muted">Caricamento progetti...</p>}
                     {!loading && !error && projects.length === 0 && (
-                        <p role="status" className="py-8 text-center text-sm text-slate-500">Nessun progetto attivo disponibile.</p>
+                        <p role="status" className="py-8 text-center text-sm nex-op-muted">Nessun progetto attivo disponibile.</p>
                     )}
                     {!loading && projects.length > 0 && (
-                        <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 dark:divide-neutral-700 dark:border-neutral-700">
+                        <div className="divide-y nex-op-workplane-divider nex-op-border overflow-hidden rounded-xl border">
                             {projects.map((project) => (
-                                <div key={project.id} className="flex flex-col gap-3 bg-white p-4 dark:bg-neutral-900 sm:flex-row sm:items-center sm:justify-between">
+                                <div key={project.id} className="flex flex-col gap-3 nex-op-panel-surface p-4 sm:flex-row sm:items-center sm:justify-between">
                                     <div className="min-w-0 flex-1">
-                                        <p className="truncate font-medium text-slate-900 dark:text-slate-100">{project.name}</p>
-                                        <p className="text-xs font-semibold text-sky-700 dark:text-sky-300">{project.partyType === "SUPPLIER" ? "Fornitori" : "Clienti"} · {project.audienceMode === "ONLY" ? `Solo ${(project.audienceUserIds ?? []).length} utenti` : project.audienceMode === "ALL_EXCEPT" ? `Tutti tranne ${(project.audienceUserIds ?? []).length} utenti` : "Tutti gli utenti"}</p>
-                                        <p className="mt-1 break-words text-sm text-slate-500 dark:text-slate-400">
+                                        <p className="truncate font-medium nex-op-text">{project.name}</p>
+                                        <p className="text-xs font-semibold nex-op-info">{project.partyType === "SUPPLIER" ? "Fornitori" : "Clienti"} · {project.audienceMode === "ONLY" ? `Solo ${(project.audienceUserIds ?? []).length} utenti` : project.audienceMode === "ALL_EXCEPT" ? `Tutti tranne ${(project.audienceUserIds ?? []).length} utenti` : "Tutti gli utenti"}</p>
+                                        <p className="mt-1 break-words text-sm nex-op-muted">
                                             {project.description?.trim() || "Nessuna descrizione"}
                                         </p>
                                     </div>
@@ -240,7 +240,7 @@ export default function ProjectManageDialog({ open, onClose, onProjectChanged, o
                         </div>
                     )}
                     {projects.length < total && (
-                        <div className="flex items-center justify-between gap-3 text-xs text-slate-500">
+                        <div className="flex items-center justify-between gap-3 text-xs nex-op-muted">
                             <span>Progetti caricati: {projects.length} di {total}</span>
                             <FDButton asMotion={false} size="sm" variant="outline" loading={loadingMore} onClick={() => void loadMore()}>
                                 Carica altri

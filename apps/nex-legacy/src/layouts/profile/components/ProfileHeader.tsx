@@ -131,7 +131,7 @@ export default function ProfileHeader() {
                         }}
                     >
                         {bgUploading ? (
-                            <div className="absolute h-full w-full bg-black/5 dark:bg-white/5 animate-pulse " />
+                            <div className="absolute h-full w-full nex-op-skeleton animate-pulse " />
                         ) : <MDBox
                             sx={{
                                 position: "absolute", inset: 0,
@@ -174,7 +174,7 @@ export default function ProfileHeader() {
                             <div style={{ position: "relative" }}>
                                 <div className="rounded-full w-24 h-24 overflow-hidden">
                                     {avatarUploading ? (
-                                        <div className="h-full w-full bg-black/5 dark:bg-white/5 animate-pulse" />
+                                        <div className="h-full w-full nex-op-skeleton animate-pulse" />
                                     ) : <img src={avatarUrl || defaultAvatar} />}
                                 </div>
                                 <input ref={avInput} type="file" accept="image/*" hidden onChange={onAvatarSelected} />

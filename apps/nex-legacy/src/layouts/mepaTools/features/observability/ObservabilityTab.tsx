@@ -132,12 +132,12 @@ const downloadTextFile = (fileName: string, text: string, mimeType = "applicatio
 
 const diagnosticStatusClass = (status?: string | null) => {
   if (status === "PASS")
-    return "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/20 dark:text-emerald-100";
+    return "nex-op-status-success";
   if (status === "WARNING")
-    return "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/70 dark:bg-amber-950/20 dark:text-amber-100";
+    return "nex-op-status-warning";
   if (status === "FAIL")
-    return "border-red-200 bg-red-50 text-red-800 dark:border-red-900/70 dark:bg-red-950/20 dark:text-red-100";
-  return "border-slate-200 bg-slate-50 text-slate-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200";
+    return "nex-op-status-danger";
+  return "nex-op-status-neutral";
 };
 
 const formatDuration = (value?: number | null) => {
@@ -174,18 +174,18 @@ const runtimeCardClass = (status?: string | null) =>
 const workspaceComponentStatusClass = (status?: string | null) => {
   const normalized = String(status ?? "").toUpperCase();
   if (normalized === "COMPLETED") {
-    return "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/20 dark:text-emerald-100";
+    return "nex-op-status-success";
   }
   if (normalized === "COMPLETED_WITH_WARNINGS" || normalized === "RETRY_WAIT" || normalized === "RETRYING") {
-    return "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/70 dark:bg-amber-950/20 dark:text-amber-100";
+    return "nex-op-status-warning";
   }
   if (normalized === "FAILED") {
-    return "border-red-200 bg-red-50 text-red-800 dark:border-red-900/70 dark:bg-red-950/20 dark:text-red-100";
+    return "nex-op-status-danger";
   }
   if (normalized === "RUNNING") {
-    return "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900/70 dark:bg-blue-950/20 dark:text-blue-100";
+    return "nex-op-status-info";
   }
-  return "border-slate-200 bg-slate-50 text-slate-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200";
+  return "nex-op-status-neutral";
 };
 
 const workspaceExecutionDiagnosticStatus = (snapshot?: WorkspaceSnapshot | null) => {
@@ -205,9 +205,9 @@ const operationalTitle = (status?: string | null) => {
 
 const statusIcon = (status?: string | null) =>
   status === "PASS" ? (
-    <FiCheckCircle className="text-emerald-500" />
+    <FiCheckCircle className="nex-op-panel-success-text" />
   ) : (
-    <FiAlertTriangle className="text-amber-500" />
+    <FiAlertTriangle className="nex-op-warning" />
   );
 
 const isAttentionCriterion = (item: any) => item?.status === "WARNING" || item?.status === "FAIL";
@@ -523,17 +523,17 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
             <div className={`rounded-3xl border p-4 ${diagnosticStatusClass(pipelineActive ? "WARNING" : enterprise.status)}`}>
               <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.12em] opacity-70">
+                  <p className="text-xs font-bold uppercase tracking-[0.12em]">
                     Centro controllo operativo
                   </p>
                   <p className="mt-1 text-lg font-bold">{pipelineActive ? "Elaborazione in corso" : operationalTitle(enterprise.status)}</p>
-                  <p className="mt-1 text-sm leading-6 opacity-85">
+                  <p className="mt-1 text-sm leading-6">
                     Controllo runtime, RAG, degraded mode e coerenza della pipeline per questa gara.
                   </p>
-                  <p className="mt-1 text-xs opacity-75">Verifica effettuata: {formatMaybeDate(enterprise.generatedAt)}</p>
+                  <p className="mt-1 text-xs">Verifica effettuata: {formatMaybeDate(enterprise.generatedAt)}</p>
                   {pipelineActive ? <p className="mt-1 text-xs">Gli artefatti possono essere temporaneamente non allineati. La verifica verrà aggiornata al termine dell'elaborazione.</p> : null}
                 </div>
-                <span className="w-fit rounded-full bg-white/70 px-3 py-1 text-xs font-black uppercase tracking-[0.12em] dark:bg-neutral-950/60">
+                <span className="w-fit rounded-full nex-op-panel-surface nex-op-text px-3 py-1 text-xs font-black uppercase tracking-[0.12em]">
                   {pipelineActive ? "IN ELABORAZIONE" : enterprise.status}
                 </span>
               </div>
@@ -578,29 +578,29 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
               <div
                 className={`rounded-2xl border p-3 text-xs ${runtimeCardClass(enterprise.runtime?.mongo?.status)}`}
               >
-                <p className="font-black uppercase tracking-[0.12em] opacity-70">MongoDB</p>
+                <p className="font-black uppercase tracking-[0.12em]">MongoDB</p>
                 <p className="mt-1 text-sm font-bold">{enterprise.runtime?.mongo?.status ?? "—"}</p>
-                <p className="mt-1 leading-5 opacity-85">
+                <p className="mt-1 leading-5">
                   {enterprise.runtime?.mongo?.message ?? "—"}
                 </p>
               </div>
               <div
                 className={`rounded-2xl border p-3 text-xs ${runtimeCardClass(enterprise.runtime?.vespa?.status)}`}
               >
-                <p className="font-black uppercase tracking-[0.12em] opacity-70">Vespa</p>
+                <p className="font-black uppercase tracking-[0.12em]">Vespa</p>
                 <p className="mt-1 text-sm font-bold">{enterprise.runtime?.vespa?.status ?? "—"}</p>
-                <p className="mt-1 leading-5 opacity-85">
+                <p className="mt-1 leading-5">
                   {enterprise.runtime?.vespa?.message ?? "—"}
                 </p>
               </div>
               <div
                 className={`rounded-2xl border p-3 text-xs ${runtimeCardClass(enterprise.runtime?.embeddings?.status)}`}
               >
-                <p className="font-black uppercase tracking-[0.12em] opacity-70">Embeddings</p>
+                <p className="font-black uppercase tracking-[0.12em]">Embeddings</p>
                 <p className="mt-1 text-sm font-bold">
                   {enterprise.runtime?.embeddings?.status ?? "—"}
                 </p>
-                <p className="mt-1 leading-5 opacity-85">
+                <p className="mt-1 leading-5">
                   {enterprise.runtime?.embeddings?.provider ?? "—"} ·{" "}
                   {enterprise.runtime?.embeddings?.model ?? "—"}
                 </p>
@@ -608,41 +608,41 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
               <div
                 className={`rounded-2xl border p-3 text-xs ${runtimeCardClass(enterprise.runtime?.parser?.status)}`}
               >
-                <p className="font-black uppercase tracking-[0.12em] opacity-70">Parser</p>
+                <p className="font-black uppercase tracking-[0.12em]">Parser</p>
                 <p className="mt-1 text-sm font-bold">
                   {enterprise.runtime?.parser?.status ?? "—"}
                 </p>
-                <p className="mt-1 leading-5 opacity-85">
+                <p className="mt-1 leading-5">
                   {enterprise.runtime?.parser?.message ?? "—"}
                 </p>
               </div>
               <div
                 className={`rounded-2xl border p-3 text-xs ${runtimeCardClass(enterprise.runtime?.rabbitmq?.status)}`}
               >
-                <p className="font-black uppercase tracking-[0.12em] opacity-70">RabbitMQ</p>
+                <p className="font-black uppercase tracking-[0.12em]">RabbitMQ</p>
                 <p className="mt-1 text-sm font-bold">
                   {enterprise.runtime?.rabbitmq?.status ?? "—"}
                 </p>
-                <p className="mt-1 leading-5 opacity-85">
+                <p className="mt-1 leading-5">
                   {enterprise.runtime?.rabbitmq?.message ?? "—"}
                 </p>
               </div>
             </div>
 
             {enterprise.degradedMode?.active ? (
-              <div className="rounded-3xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 dark:border-amber-900/70 dark:bg-amber-950/20 dark:text-amber-100">
+              <div className="rounded-3xl border nex-op-status-warning p-4 text-xs">
                 <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
                   <div>
-                    <p className="font-black uppercase tracking-[0.12em] opacity-70">
+                    <p className="font-black uppercase tracking-[0.12em]">
                       Degraded mode
                     </p>
                     <p className="mt-1 text-sm font-bold">Servizi degradati governati</p>
-                    <p className="mt-1 leading-5 opacity-85">
+                    <p className="mt-1 leading-5">
                       Il sistema resta leggibile, ma alcuni servizi esterni richiedono fallback,
                       retry o intervento operativo.
                     </p>
                   </div>
-                  <span className="w-fit rounded-full bg-white/70 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] dark:bg-neutral-950/60">
+                  <span className="w-fit rounded-full nex-op-panel-surface nex-op-text px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em]">
                     {enterprise.degradedMode.policy}
                   </span>
                 </div>
@@ -654,15 +654,15 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
                     >
                       <div className="flex items-start justify-between gap-2">
                         <p className="font-bold">{service.service}</p>
-                        <span className="shrink-0 rounded-full bg-white/70 px-2 py-1 text-[10px] font-black dark:bg-neutral-950/60">
+                        <span className="shrink-0 rounded-full nex-op-panel-surface nex-op-text px-2 py-1 text-[10px] font-black">
                           {service.status}
                         </span>
                       </div>
-                      <p className="mt-1 leading-5 opacity-90">{service.message}</p>
-                      <p className="mt-2 leading-5 opacity-90">
+                      <p className="mt-1 leading-5">{service.message}</p>
+                      <p className="mt-2 leading-5">
                         Impatto: {service.operationalImpact}
                       </p>
-                      <p className="mt-1 leading-5 font-semibold opacity-90">
+                      <p className="mt-1 leading-5 font-semibold">
                         Azione: {service.recommendedAction}
                       </p>
                     </div>
@@ -672,8 +672,8 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
             ) : null}
 
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              <div className="rounded-3xl border border-slate-100 bg-white/80 p-4 dark:border-neutral-800 dark:bg-neutral-900/70">
-                <p className="text-sm font-bold text-slate-900 dark:text-neutral-100">
+              <div className="rounded-3xl border nex-op-border nex-op-panel-surface p-4">
+                <p className="text-sm font-bold nex-op-text">
                   Elementi da attenzionare
                 </p>
                 <div className="mt-3 space-y-2">
@@ -685,13 +685,13 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
                       >
                         <div className="flex items-start justify-between gap-2">
                           <p className="font-bold">{item.label}</p>
-                          <span className="shrink-0 rounded-full bg-white/70 px-2 py-1 text-[10px] font-black dark:bg-neutral-950/60">
+                          <span className="shrink-0 rounded-full nex-op-panel-surface nex-op-text px-2 py-1 text-[10px] font-black">
                             {item.status}
                           </span>
                         </div>
-                        <p className="mt-1 leading-5 opacity-90">{item.actual}</p>
+                        <p className="mt-1 leading-5">{item.actual}</p>
                         {item.nextAction ? (
-                          <p className="mt-2 leading-5 font-semibold opacity-90">
+                          <p className="mt-2 leading-5 font-semibold">
                             Azione: {item.nextAction}
                           </p>
                         ) : null}
@@ -703,8 +703,8 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-slate-100 bg-white/80 p-4 text-xs dark:border-neutral-800 dark:bg-neutral-900/70">
-                <p className="text-sm font-bold text-slate-900 dark:text-neutral-100">
+              <div className="rounded-3xl border nex-op-border nex-op-panel-surface p-4 text-xs">
+                <p className="text-sm font-bold nex-op-text">
                   Coerenza gara
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
@@ -731,7 +731,7 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
                   <InfoMini label="RAG" value={enterprise.consistency?.ragSyncStatus ?? "—"} />
                 </div>
                 {enterprise.nextActions?.length ? (
-                  <div className="mt-4 rounded-2xl bg-blue-50 p-3 leading-5 text-blue-900 dark:bg-blue-950/20 dark:text-blue-100">
+                  <div className="mt-4 rounded-2xl nex-op-status-info p-3 leading-5">
                     <p className="mb-2 font-bold">Azioni consigliate</p>
                     {enterprise.nextActions.slice(0, 4).map((action: string, index: number) => (
                       <p key={index}>• {action}</p>
@@ -758,16 +758,16 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
         {workspaceExecution || diagnostics ? (
           <div className="space-y-4">
             <div
-              className="rounded-3xl border border-slate-100 bg-white/80 p-4 dark:border-neutral-800 dark:bg-neutral-900/70"
+              className="rounded-3xl border nex-op-border nex-op-panel-surface p-4"
               data-testid="mepa-observability-workspace-execution"
             >
               <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                 <div className="min-w-0">
-                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400 dark:text-neutral-500">
+                  <p className="text-xs font-bold uppercase tracking-[0.12em] nex-op-secondary">
                     Workspace execution
                   </p>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <p className="text-base font-bold text-slate-900 dark:text-neutral-100">
+                    <p className="text-base font-bold nex-op-text">
                       {workspaceExecutionStatusLabel(
                         workspaceExecution?.status
                           ?? props.snapshot?.statusSummary?.analysisStatus
@@ -788,32 +788,32 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
                       </span>
                     ) : null}
                   </div>
-                  <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                  <p className="mt-1 text-xs leading-5 nex-op-secondary">
                     Il DAG a componenti è il riferimento canonico per lo stato complessivo della gara.
                     La traccia agentica resta disponibile sotto come dettaglio tecnico.
                   </p>
                   {workspaceExecution?.reasonCodes?.includes("WORKSPACE_TEMPORAL_REVIEW_DEPENDENT_ARTIFACTS_REQUIRE_REFRESH") ? (
-                    <p className="mt-2 text-xs text-amber-800 dark:text-amber-300">Timeline aggiornata manualmente. Nessun agent in elaborazione. Gli artefatti AI precedenti non sono più allineati: per aggiornarli, riparti da Analisi agentica in modalità a cascata.</p>
+                    <p className="mt-2 text-xs nex-op-warning">Timeline aggiornata manualmente. Nessun agent in elaborazione. Gli artefatti AI precedenti non sono più allineati: per aggiornarli, riparti da Analisi agentica in modalità a cascata.</p>
                   ) : null}
                 </div>
                 <div className="shrink-0 text-left lg:text-right">
-                  <p className="text-2xl font-black text-slate-950 dark:text-white">
+                  <p className="text-2xl font-black nex-op-text">
                     {workspaceProgress.percent}%
                   </p>
-                  <p className="text-xs font-semibold text-slate-500 dark:text-neutral-400">
+                  <p className="text-xs font-semibold nex-op-secondary">
                     {workspaceProgress.completed}/{workspaceProgress.total || 0} componenti completati
                   </p>
                 </div>
               </div>
 
-              <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-800">
+              <div className="mt-4 h-2.5 overflow-hidden rounded-full nex-op-progress-track">
                 <div
                   className={`h-full rounded-full transition-[width] duration-500 ${
                     workspaceExecution?.status === "FAILED"
-                      ? "bg-red-500"
+                      ? "nex-op-status-bar-danger"
                       : workspaceExecution?.consumerReady
-                        ? "bg-emerald-500"
-                        : "bg-blue-500"
+                        ? "nex-op-status-bar-success"
+                        : "nex-op-status-bar-info"
                   }`}
                   style={{ width: `${workspaceProgress.percent}%` }}
                   role="progressbar"
@@ -851,25 +851,25 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
               </div>
 
               {workspaceCurrentComponents ? (
-                <p className="mt-3 text-xs text-slate-500 dark:text-neutral-400">
-                  <span className="font-bold text-slate-700 dark:text-neutral-200">In esecuzione:</span>{" "}
+                <p className="mt-3 text-xs nex-op-secondary">
+                  <span className="font-bold nex-op-text">In esecuzione:</span>{" "}
                   {workspaceCurrentComponents}
                 </p>
               ) : null}
             </div>
 
             {workspaceComponents.length ? (
-              <div className="rounded-3xl border border-slate-100 bg-white/80 p-4 dark:border-neutral-800 dark:bg-neutral-900/70">
+              <div className="rounded-3xl border nex-op-border nex-op-panel-surface p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-sm font-bold text-slate-900 dark:text-neutral-100">
+                    <p className="text-sm font-bold nex-op-text">
                       Stato componenti
                     </p>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-neutral-400">
+                    <p className="mt-1 text-xs nex-op-secondary">
                       {workspaceComponents.length} componenti dal read model durevole, ordinati per priorità di esecuzione.
                     </p>
                   </div>
-                  <span className="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-black uppercase tracking-[0.08em] text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
+                  <span className="rounded-full nex-op-panel-subtle px-3 py-1 text-[10px] font-black uppercase tracking-[0.08em] nex-op-secondary">
                     {workspaceExecution?.executionOwner ?? "COMPONENT_DAG"}
                   </span>
                 </div>
@@ -888,7 +888,7 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
                       <div
                         key={component.component}
                         className={`rounded-2xl border p-3 text-xs ${workspaceComponentStatusClass(component.status)} ${
-                          isCurrent ? "ring-2 ring-blue-400/40" : ""
+                          isCurrent ? "ring-2 nex-op-status-ring-info" : ""
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -896,18 +896,18 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
                             <p className="truncate font-bold">
                               {workspaceExecutionComponentLabel(component.component)}
                             </p>
-                            <p className="mt-1 truncate opacity-70">{component.component}</p>
+                            <p className="mt-1 truncate">{component.component}</p>
                           </div>
-                          <span className="shrink-0 rounded-full bg-white/70 px-2 py-1 text-[10px] font-black dark:bg-neutral-950/60">
+                          <span className="shrink-0 rounded-full nex-op-panel-surface nex-op-text px-2 py-1 text-[10px] font-black">
                             {workspaceExecutionComponentStatusLabel(component.status)}
                           </span>
                         </div>
-                        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 opacity-80">
+                        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
                           <span>Tentativi: {component.attempts}/{component.maxAttempts}</span>
                           {component.updatedAt ? <span>Agg.: {formatMaybeDate(component.updatedAt)}</span> : null}
                         </div>
                         {component.component === "DEEP_DIVE_ASSESSMENT" && component.status === "COMPLETED_WITH_WARNINGS" ? (
-                          <details className="mt-3 border-t border-current/10 pt-2">
+                          <details className="mt-3 border-t nex-op-border pt-2">
                             <summary className="cursor-pointer font-semibold">Motivi degli avvisi</summary>
                             {deepDive ? (
                               <div className="mt-2 space-y-2 break-words">
@@ -915,10 +915,10 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
                                 <p>Tecnico: {deepDive.technicalAssessment.status} · {deepDive.technicalAssessment.summary.reviewRequired}/{deepDive.technicalAssessment.summary.total} da verificare</p>
                                 <p>SLA/KPI: {deepDive.slaKpiAssessment.status} · {deepDive.slaKpiAssessment.summary.reviewRequired}/{deepDive.slaKpiAssessment.summary.total} da verificare</p>
                                 {deepDive.openGaps.map(gap => <p key={`${gap.area}:${gap.code}`}>{gap.code} · {gap.count}</p>)}
-                                {Array.from(new Set([...(deepDive.validity.reasonCodes ?? []), ...(deepDive.slaKpiAssessment.coverage?.reasonCodes ?? [])])).map(code => <p key={code} className="opacity-75">{code}</p>)}
-                                <p className="opacity-75">Generato: {formatMaybeDate(deepDive.generatedAt)}</p>
+                                {Array.from(new Set([...(deepDive.validity.reasonCodes ?? []), ...(deepDive.slaKpiAssessment.coverage?.reasonCodes ?? [])])).map(code => <p key={code} className="">{code}</p>)}
+                                <p className="">Generato: {formatMaybeDate(deepDive.generatedAt)}</p>
                               </div>
-                            ) : <p className="mt-2 opacity-75">Dettaglio corrente non disponibile. Aggiorna diagnostica dopo il completamento della pipeline.</p>}
+                            ) : <p className="mt-2">Dettaglio corrente non disponibile. Aggiorna diagnostica dopo il completamento della pipeline.</p>}
                           </details>
                         ) : null}
                       </div>
@@ -927,7 +927,7 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
                 </div>
               </div>
             ) : workspaceExecution ? (
-              <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3 text-xs text-slate-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
+              <div className="rounded-2xl border nex-op-border nex-op-panel-subtle p-3 text-xs nex-op-secondary">
                 Il workspace execution è disponibile, ma il backend non ha restituito il dettaglio dei componenti.
               </div>
             ) : null}
@@ -959,22 +959,22 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
                       >
                         <div className="flex items-start justify-between gap-2">
                           <p className="font-bold">{item.label}</p>
-                          <span className="shrink-0 rounded-full bg-white/70 px-2 py-1 text-[10px] font-black dark:bg-neutral-950/60">
+                          <span className="shrink-0 rounded-full nex-op-panel-surface nex-op-text px-2 py-1 text-[10px] font-black">
                             {item.status}
                           </span>
                         </div>
-                        <p className="mt-1 leading-5 opacity-90">{item.actual}</p>
+                        <p className="mt-1 leading-5">{item.actual}</p>
                       </div>
                     ))}
                   </div>
                 ) : null}
 
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-100 bg-white/80 p-4 text-xs dark:border-neutral-800 dark:bg-neutral-900/70">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border nex-op-border nex-op-panel-surface p-4 text-xs">
                   <div>
-                    <p className="text-sm font-bold text-slate-900 dark:text-neutral-100">
+                    <p className="text-sm font-bold nex-op-text">
                       Traccia agentica
                     </p>
-                    <p className="mt-1 text-slate-500 dark:text-neutral-400">
+                    <p className="mt-1 nex-op-secondary">
                       Dettaglio tecnico di {diagnosticSteps.length || diagnostics.agentPipeline?.totalExpected || 0} step agentici.
                       Non rappresenta l’avanzamento complessivo del workspace, governato dal DAG componenti sopra.
                     </p>
@@ -991,8 +991,8 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
                 </div>
 
                 {showPipelineDetails ? (
-                  <div className="rounded-3xl border border-slate-100 bg-white/80 p-4 dark:border-neutral-800 dark:bg-neutral-900/70">
-                    <p className="text-sm font-bold text-slate-900 dark:text-neutral-100">
+                  <div className="rounded-3xl border nex-op-border nex-op-panel-surface p-4">
+                    <p className="text-sm font-bold nex-op-text">
                       Trace agenti
                     </p>
                     <div className="mt-3 max-h-[420px] space-y-2 overflow-auto pr-1">
@@ -1004,15 +1004,15 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
                           >
                             <div className="flex items-center justify-between gap-2">
                               <p className="font-bold">{step.role}</p>
-                              <span className="shrink-0 rounded-full bg-white/70 px-2 py-1 text-[10px] font-black dark:bg-neutral-950/60">
+                              <span className="shrink-0 rounded-full nex-op-panel-surface nex-op-text px-2 py-1 text-[10px] font-black">
                                 {step.status}
                               </span>
                             </div>
-                            <p className="mt-1 opacity-80">
+                            <p className="mt-1">
                               Durata: {formatDuration(step.durationMs)} · modello: {step.model ?? "—"}
                             </p>
                             {step.error?.message ? (
-                              <p className="mt-2 break-words text-red-700 dark:text-red-200">
+                              <p className="mt-2 break-words nex-op-danger">
                                 {step.error.message}
                               </p>
                             ) : null}
@@ -1026,7 +1026,7 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
                 ) : null}
               </>
             ) : (
-              <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3 text-xs text-slate-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
+              <div className="rounded-2xl border nex-op-border nex-op-panel-subtle p-3 text-xs nex-op-secondary">
                 Il dettaglio diagnostico tecnico non è ancora stato caricato. Lo stato componenti sopra resta aggiornato dal workspace realtime.
               </div>
             )}
@@ -1038,10 +1038,10 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
 
       <Panel
         title="Corpus documentale"
-        icon={<FiFileText className="text-blue-500" />}
+        icon={<FiFileText className="nex-op-info" />}
         className="xl:col-span-2"
       >
-        <p className="text-sm leading-6 text-slate-600 dark:text-neutral-300">
+        <p className="text-sm leading-6 nex-op-secondary">
           Metriche tecniche del corpus governato e dell&apos;archivio workspace. Questi indicatori sono mantenuti in Osservabilità per non appesantire la gestione documentale degli utenti.
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2 text-xs md:grid-cols-3 xl:grid-cols-6">
@@ -1056,7 +1056,7 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
 
       <Panel
         title="Azioni RAG / Vespa documentale"
-        icon={<FiRefreshCw className="text-emerald-500" />}
+        icon={<FiRefreshCw className="nex-op-panel-success-text" />}
       >
         <div className="mb-4 flex justify-end">
           <FDButton
@@ -1070,8 +1070,8 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
             <span className="font-semibold">Aggiorna diagnostica</span>
           </FDButton>
         </div>
-        <p className="text-sm text-slate-600 dark:text-neutral-300">{props.vespaStatus}</p>
-        <p className="mt-1 text-sm text-slate-600 dark:text-neutral-300">{props.embeddingStatus}</p>
+        <p className="text-sm nex-op-secondary">{props.vespaStatus}</p>
+        <p className="mt-1 text-sm nex-op-secondary">{props.embeddingStatus}</p>
         <div className="mt-4 grid grid-cols-2 gap-2 text-xs md:grid-cols-3">
           <InfoMini label="Documenti" value={String(props.ragStats?.mongoDocuments ?? "—")} />
           <InfoMini label="Mongo" value={String(ragMongoBlocks ?? "—")} />
@@ -1095,14 +1095,14 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
           </div>
         ) : null}
         {Number(ragFailedBlocks ?? 0) > 0 || Number(ragPendingBlocks ?? 0) > 0 ? (
-          <div className="mt-4 rounded-2xl bg-amber-50 p-3 text-xs leading-5 text-amber-800 dark:bg-amber-950/20 dark:text-amber-200">
+          <div className="mt-4 rounded-2xl nex-op-status-warning p-3 text-xs leading-5">
             Alcuni blocchi risultano non sincronizzati con Vespa. {props.isDev ? "Usa il sync diretto dopo aver verificato endpoint, schema e dimensione embedding." : "Contatta un utente abilitato alla manutenzione tecnica."}
           </div>
         ) : null}
       </Panel>
 
-      <Panel title="RAG catalogo prodotti" icon={<FiTarget className="text-blue-500" />}>
-        <div className="rounded-2xl bg-blue-50 p-3 text-xs text-blue-800 dark:bg-blue-950/20 dark:text-blue-200">
+      <Panel title="RAG catalogo prodotti" icon={<FiTarget className="nex-op-info" />}>
+        <div className="rounded-2xl nex-op-status-info p-3 text-xs">
           <p className="font-semibold">Control plane Vespa products-first</p>
           <p className="mt-1 leading-5">
             Il service-ai governa feed, policy e job verso Vespa. Le routine import verranno
@@ -1152,18 +1152,18 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
           </div>
         ) : null}
         {recommendedActions.length > 0 && (
-          <div className="mt-4 rounded-2xl bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950/20 dark:text-amber-200">
+          <div className="mt-4 rounded-2xl nex-op-status-warning p-3 text-xs">
             {recommendedActions.slice(0, 4).map((action: string, index: number) => (
               <p key={index}>• {action}</p>
             ))}
           </div>
         )}
-        <div className="mt-4 max-h-[220px] overflow-auto rounded-2xl border border-slate-100 dark:border-neutral-800">
+        <div className="mt-4 max-h-[220px] overflow-auto rounded-2xl border nex-op-border">
           {latestJobs.length ? (
             latestJobs.map((job: any) => (
               <div
                 key={job._id}
-                className="border-b border-slate-100 p-3 text-xs last:border-b-0 dark:border-neutral-800"
+                className="border-b nex-op-border p-3 text-xs last:border-b-0"
               >
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-semibold">
@@ -1171,7 +1171,7 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
                   </p>
                   <span>{Math.round(Number(job.progress ?? 0))}%</span>
                 </div>
-                <p className="mt-1 text-slate-500">
+                <p className="mt-1 nex-op-secondary">
                   fed {job.counters?.fed ?? 0} · failed {job.counters?.failed ?? 0} · batch{" "}
                   {job.input?.batchSize ?? "—"}
                 </p>
@@ -1185,11 +1185,11 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
 
       <Panel
         title="Profilo aziendale usato dagli agenti"
-        icon={<FiBriefcase className="text-purple-500" />}
+        icon={<FiBriefcase className="nex-op-profile-evolution-text" />}
       >
         {companyContextSummary ? (
           <div className="space-y-4">
-            <div className="rounded-2xl bg-purple-50 p-3 text-xs leading-5 text-purple-900 dark:bg-purple-950/20 dark:text-purple-100">
+            <div className="rounded-2xl nex-op-status-evolution p-3 text-xs leading-5">
               Questo è un dato tecnico di osservabilità: indica quale versione del fascicolo
               aziendale è stata passata agli agenti AI durante il run. Il fascicolo operativo
               consultabile dall'utente resta nella tab Adempimenti.
@@ -1212,7 +1212,7 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
             </div>
 
             {companyContextSummary.warnings.length ? (
-              <div className="rounded-2xl border border-amber-100 bg-amber-50 p-3 text-xs leading-5 text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-100">
+              <div className="rounded-2xl border nex-op-status-warning p-3 text-xs leading-5">
                 <p className="mb-1 font-bold">Avvisi del profilo usato dagli agenti</p>
                 {companyContextSummary.warnings
                   .slice(0, 4)
@@ -1223,25 +1223,25 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
             ) : null}
 
             {companyContextSummary.blocks.length ? (
-              <div className="rounded-2xl border border-slate-100 bg-white/80 p-3 text-xs dark:border-neutral-800 dark:bg-neutral-900/70">
-                <p className="mb-2 font-bold text-slate-900 dark:text-neutral-100">
+              <div className="rounded-2xl border nex-op-border nex-op-panel-surface p-3 text-xs">
+                <p className="mb-2 font-bold nex-op-text">
                   Blocchi informativi inviati agli agenti
                 </p>
                 <div className="space-y-2">
                   {companyContextSummary.blocks.map((block: any, index: number) => (
                     <div
                       key={`${block.key}-${index}`}
-                      className="rounded-xl bg-slate-50 p-2 dark:bg-neutral-950"
+                      className="rounded-xl nex-op-panel-subtle p-2"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
-                        <p className="font-semibold text-slate-900 dark:text-neutral-100">
+                        <p className="font-semibold nex-op-text">
                           {block.title}
                         </p>
-                        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-neutral-900 dark:text-neutral-300">
+                        <span className="rounded-full nex-op-panel-surface px-2 py-0.5 text-[10px] font-bold nex-op-secondary">
                           {block.provider}
                         </span>
                       </div>
-                      <p className="mt-1 text-slate-500 dark:text-neutral-400">{block.section}</p>
+                      <p className="mt-1 nex-op-secondary">{block.section}</p>
                     </div>
                   ))}
                 </div>
@@ -1302,7 +1302,7 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
             </div>
 
             {showCompanyContextRaw ? (
-              <pre className="max-h-[320px] overflow-auto rounded-2xl bg-slate-950 p-4 text-xs text-slate-100">
+              <pre className="max-h-[320px] overflow-auto rounded-2xl nex-op-panel-subtle p-4 text-xs nex-op-text">
                 {rawCompanyContextPreview}
               </pre>
             ) : null}
@@ -1312,7 +1312,7 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
         )}
       </Panel>
 
-      <Panel title="Agent run" icon={<FiTarget className="text-purple-500" />}>
+      <Panel title="Agent run" icon={<FiTarget className="nex-op-profile-evolution-text" />}>
         {agentRunSummary ? (
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 xl:grid-cols-4">
@@ -1328,7 +1328,7 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
               <InfoMini label="Aggiornato" value={agentRunSummary.updatedAt} />
             </div>
             {agentRunSummary.sampleErrors.length ? (
-              <div className="rounded-2xl bg-red-50 p-3 text-xs text-red-800 dark:bg-red-950/20 dark:text-red-100">
+              <div className="rounded-2xl nex-op-status-danger p-3 text-xs">
                 {agentRunSummary.sampleErrors.map((error: string, index: number) => (
                   <p key={`${index}-${error.slice(0, 24)}`} className="break-words">
                     • {error}
@@ -1336,7 +1336,7 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
                 ))}
               </div>
             ) : null}
-            <div className="rounded-2xl bg-purple-50 p-3 text-xs leading-5 text-purple-900 dark:bg-purple-950/20 dark:text-purple-100">
+            <div className="rounded-2xl nex-op-status-evolution p-3 text-xs leading-5">
               Il payload esportato è il JSON completo dell'ultimo Agent run disponibile per questa
               gara: puoi copiarlo e incollarlo direttamente in chat/debug ticket oppure scaricarlo
               come file.
@@ -1375,7 +1375,7 @@ export const ObservabilityTab = React.memo(function ObservabilityTab(props: Obse
             </div>
 
             {showRawAgentRun ? (
-              <pre className="max-h-[360px] overflow-auto rounded-2xl bg-slate-950 p-4 text-xs text-slate-100">
+              <pre className="max-h-[360px] overflow-auto rounded-2xl nex-op-panel-subtle p-4 text-xs nex-op-text">
                 {rawAgentRunPreview}
               </pre>
             ) : null}

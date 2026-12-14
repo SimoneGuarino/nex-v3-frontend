@@ -33,7 +33,7 @@ export const StockVariation: React.FC<StockVariationProps> = ({ data }) => {
                 subtitle={<SubtitleNode positive={true} pct={0} desc="dato unico" />}
                 extra={
                     <Box component="div" className="py-2 text-center">
-                        <Typography variant="caption" className="text-gray-500">
+                        <Typography variant="caption" className="nex-op-commercial-mui-muted">
                             Solo una rilevazione presente: {new Date(single.timestamp).toLocaleDateString()}
                         </Typography>
                     </Box>
@@ -60,27 +60,27 @@ export const StockVariation: React.FC<StockVariationProps> = ({ data }) => {
             subtitle={<SubtitleNode positive={positive} pct={pct} desc="rispetto a ieri" />}
             extra={
                 <div className='!mt-auto'>
-                    <Divider sx={{ backgroundColor: '#000', width: '100%', height: '1px' }} />
+                    <Divider sx={{ backgroundColor: 'var(--nex-color-border)', width: '100%', height: '1px' }} />
                     <Box component="div" className="grid grid-cols-2 gap-4 text-center">
                         <Box component="div" >
-                            <Typography variant="caption" className="text-gray-500 uppercase">
+                            <Typography variant="caption" className="nex-op-commercial-mui-muted uppercase">
                                 Da
                             </Typography>
-                            <Typography variant="h6" className="font-semibold text-gray-800">
+                            <Typography variant="h6" className="font-semibold nex-op-commercial-mui-text">
                                 {first.disponibilita} pz
                             </Typography>
-                            <Typography variant="caption" className="text-gray-500">
+                            <Typography variant="caption" className="nex-op-commercial-mui-muted">
                                 {new Date(first.timestamp).toLocaleDateString()}
                             </Typography>
                         </Box>
                         <Box component="div" >
-                            <Typography variant="caption" className="text-gray-500 uppercase">
+                            <Typography variant="caption" className="nex-op-commercial-mui-muted uppercase">
                                 A
                             </Typography>
-                            <Typography variant="h6" className="font-semibold text-gray-800">
+                            <Typography variant="h6" className="font-semibold nex-op-commercial-mui-text">
                                 {last.disponibilita} pz
                             </Typography>
-                            <Typography variant="caption" className="text-gray-500">
+                            <Typography variant="caption" className="nex-op-commercial-mui-muted">
                                 {new Date(last.timestamp).toLocaleDateString()}
                             </Typography>
                         </Box>

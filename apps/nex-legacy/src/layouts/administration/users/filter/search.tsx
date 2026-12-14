@@ -4,7 +4,6 @@ import { icon_search } from '../../../../config/icons';
 import React from 'react';
 import SkeletonSearch from './SkeletonSearch';
 import { HintBlock } from './hintBlock';
-import { MainTheme } from 'assets/settingsTheme';
 import { useNexTheme } from '@nex/theme-system';
 
 interface SearchProps {
@@ -25,7 +24,6 @@ type StatusType = "Online" | "Offline";
 export const Search: React.FC<SearchProps> = ({ baseData, setData}) => {
     const { preferences } = useNexTheme();
     const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
     const [hintData, setHintData] = React.useState<Array<hintDataInterface> | null>(null);
     //definisce il focus per la ricerca in modo tale da far partire il fetch
@@ -110,7 +108,7 @@ export const Search: React.FC<SearchProps> = ({ baseData, setData}) => {
                 {icon_search({ color: '#9f9f9f' })}
                 <InputBase style={{
                     width: '100%', border: 'none !important', fontSize: '0.8rem',
-                    color: `${darkMode ? palette.grey[400] : palette.grey[800]}`
+                    color: "var(--nex-color-text-primary)"
                 }}
                     value={text}
                     onFocus={() => setSearchBoxFocus(true)}
@@ -128,7 +126,7 @@ export const Search: React.FC<SearchProps> = ({ baseData, setData}) => {
                 </Stack>
             </Stack>
             {resultBox && <Stack id="hintBox" sx={{maxHeight: 500, overflow: 'auto !important', 
-            backgroundColor: `${darkMode ? palette.grey[900] : palette.grey[100]}`}}>
+            backgroundColor: "var(--nex-color-surface-overlay)"}}>
                     {resultBox && !loadStat && text != "" ?
                         (hintData !== null && hintData !== undefined ?
                             hintData.map((elm: any, index: number) => (

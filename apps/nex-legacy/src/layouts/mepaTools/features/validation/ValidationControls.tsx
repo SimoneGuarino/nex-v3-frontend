@@ -21,12 +21,12 @@ export function CriticalityCard({ _key, item, targetId, onValidate }: { _key: st
     const id = targetId ?? String(item?.id ?? item?.key ?? item?.title ?? "criticality");
 
     return (
-        <div key={_key} className="mb-2 rounded-2xl border border-slate-100 p-3 text-sm dark:border-neutral-800">
+        <div key={_key} className="mb-2 rounded-2xl border nex-op-border p-3 text-sm">
             <div className="flex items-start justify-between gap-3">
                 <p className="font-semibold">{item?.title ?? "Criticità"}</p>
                 <span className={`rounded-full px-2 py-1 text-xs font-semibold ring-1 ${severityClass(severity)}`}>{severity}</span>
             </div>
-            <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-neutral-400">{item?.description ?? item?.rationale ?? "Dettaglio non disponibile."}</p>
+            <p className="mt-2 text-xs leading-5 nex-op-secondary">{item?.description ?? item?.rationale ?? "Dettaglio non disponibile."}</p>
             <EvidenceHint evidenceRefs={item?.evidenceRefs} />
             <ValidationActions status={item?.validationStatus} targetType="CRITICALITY" targetId={id} onValidate={onValidate} />
         </div>
@@ -44,13 +44,13 @@ export function ActionCard({ _key, item, targetId, onValidate }: { _key: string;
     const id = targetId ?? String(item?.id ?? item?.key ?? item?.title ?? "action");
 
     return (
-        <div key={_key} className="mb-2 rounded-2xl border border-slate-100 p-3 text-sm dark:border-neutral-800">
+        <div key={_key} className="mb-2 rounded-2xl border nex-op-border p-3 text-sm">
             <div className="flex items-start justify-between gap-3">
                 <p className="font-semibold">{item?.title ?? "Azione suggerita"}</p>
                 <span className={`rounded-full px-2 py-1 text-xs font-semibold ring-1 ${severityClass(priority)}`}>{priority}</span>
             </div>
-            <p className="mt-1 text-xs font-medium text-slate-500">Owner: {item?.ownerRole ?? "UFFICIO_GARE"}</p>
-            <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-neutral-400">{item?.rationale ?? item?.description ?? "Dettaglio non disponibile."}</p>
+            <p className="mt-1 text-xs font-medium nex-op-secondary">Owner: {item?.ownerRole ?? "UFFICIO_GARE"}</p>
+            <p className="mt-2 text-xs leading-5 nex-op-secondary">{item?.rationale ?? item?.description ?? "Dettaglio non disponibile."}</p>
             <ValidationActions status={item?.validationStatus} targetType="SUGGESTED_ACTION" targetId={id} onValidate={onValidate} />
         </div>
     );
@@ -83,7 +83,7 @@ export function ValidationSummary({ summary }: { summary?: { total?: number; val
  */
 export function ValidationStatusBadge({ value }: { value?: string }) {
     const normalized = String(value ?? "AI_PROPOSED").toUpperCase();
-    const cls = normalized === "VALIDATED" ? "bg-emerald-50 text-emerald-700" : normalized === "CORRECTED" ? "bg-blue-50 text-blue-700" : normalized === "REJECTED" ? "bg-red-50 text-red-700" : "bg-slate-100 text-slate-600";
+    const cls = normalized === "VALIDATED" ? "nex-op-status-success" : normalized === "CORRECTED" ? "nex-op-status-info" : normalized === "REJECTED" ? "nex-op-status-danger" : "nex-op-status-neutral";
 
     return <span className={`rounded-full px-2 py-1 text-xs font-semibold ${cls}`}>{normalized}</span>;
 }
@@ -108,16 +108,16 @@ export function ValidationActions({ status, targetType, targetId, sectionKey, on
                 variant="text"
                 dataTooltipId='general-mepa-ai-tooltip'
                 dataTooltipContent={`Risposta giusta`}
-                className={isValidated ? "!bg-gray-100 dark:!bg-neutral-800" : ""}
-                icon={isValidated ? <AiFillLike className="text-gray-500" /> : <AiOutlineLike className="text-gray-500" />}
+                className={isValidated ? "nex-op-validation-approved" : ""}
+                icon={isValidated ? <AiFillLike className="nex-op-product-icon-inherit" /> : <AiOutlineLike className="nex-op-product-icon-inherit" />}
                 onClick={() => onValidate({ targetType, targetId, sectionKey, decision: isValidated ? "NEEDS_REVIEW" : "VALIDATED" })}
             />
             <FDIconButton
                 variant="text"
                 dataTooltipId='general-mepa-ai-tooltip'
                 dataTooltipContent={`Risposta sbagliata`}
-                className={isRejected ? "!bg-gray-100 dark:!bg-neutral-800" : ""}
-                icon={isRejected ? <AiFillDislike className="text-gray-500" /> : <AiOutlineDislike className="text-gray-500" />}
+                className={isRejected ? "nex-op-validation-rejected" : ""}
+                icon={isRejected ? <AiFillDislike className="nex-op-product-icon-inherit" /> : <AiOutlineDislike className="nex-op-product-icon-inherit" />}
                 onClick={() => onValidate({ targetType, targetId, sectionKey, decision: isRejected ? "NEEDS_REVIEW" : "REJECTED" })}
             />
         </div>
@@ -137,13 +137,13 @@ export function EvidenceHint({ evidenceRefs }: { evidenceRefs?: Array<Record<str
     const chunkId = first?.chunkId ? String(first.chunkId) : "";
     const label = `${String(first.documentTitle ?? first.documentId ?? "documento")} ${first.page ? `· pag. ${first.page}` : ""} ${chunkId ? `· chunk ${chunkId.slice(0, 8)}` : ""}`;
 
-    if (!chunkId) return <p className="mt-2 text-[11px] text-blue-600 dark:text-blue-300">Fonte: {label}</p>;
+    if (!chunkId) return <p className="mt-2 text-[11px] nex-op-info">Fonte: {label}</p>;
 
     return (
         <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("nex:mepa:evidence:open", { detail: { chunkId } }))}
-            className="mt-2 text-left text-[11px] font-semibold text-blue-600 underline-offset-2 hover:underline dark:text-blue-300"
+            className="mt-2 text-left text-[11px] font-semibold underline-offset-2 hover:underline nex-op-accent nex-op-focus"
         >
             Fonte: {label}
         </button>

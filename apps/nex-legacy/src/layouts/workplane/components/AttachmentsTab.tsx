@@ -16,12 +16,12 @@ const MAX_CLIENT_UPLOAD_BYTES = 100 * 1024 * 1024; // Technical ceiling; stricte
 const ALLOWED_EXTENSIONS = /\.(pdf|png|jpg|jpeg)$/i;
 const formatBytes = (size: number) => `${(size / 1024).toLocaleString("it-IT", { maximumFractionDigits: 1 })} KiB`;
 const attachmentIcons: Record<WorkplaneAttachmentType, { label: string; icon: IconType; tone: string }> = {
-    pdf: { label: "PDF", icon: FiFileText, tone: "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" },
-    image: { label: "Immagine", icon: FiImage, tone: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" },
-    document: { label: "Documento", icon: FiFileText, tone: "bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300" },
-    spreadsheet: { label: "Foglio di calcolo", icon: FiGrid, tone: "bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-300" },
-    archive: { label: "Archivio", icon: FiArchive, tone: "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" },
-    other: { label: "File", icon: FiFile, tone: "bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-slate-300" },
+    pdf: { label: "PDF", icon: FiFileText, tone: "nex-op-status-danger" },
+    image: { label: "Immagine", icon: FiImage, tone: "nex-op-status-success" },
+    document: { label: "Documento", icon: FiFileText, tone: "nex-op-status-info" },
+    spreadsheet: { label: "Foglio di calcolo", icon: FiGrid, tone: "nex-op-status-success" },
+    archive: { label: "Archivio", icon: FiArchive, tone: "nex-op-status-warning" },
+    other: { label: "File", icon: FiFile, tone: "nex-op-status-neutral" },
 };
 
 /** Private-file adapter: no static URL, no multipart buffering and no public filesystem path. */
@@ -128,37 +128,37 @@ export default function AttachmentsTab({ taskId, canUpload, onChanged }: Props) 
     return (
         <section aria-label="Allegati della pratica" className="space-y-4">
             {canUpload && (
-                <div className="space-y-3 rounded-xl bg-slate-50 dark:bg-neutral-800 p-3">
+                <div className="space-y-3 rounded-xl nex-op-panel-subtle p-3">
                     <label htmlFor="workplane-upload" className="block text-sm font-medium">Carica un allegato</label>
                     <input id="workplane-upload" ref={fileInput} type="file" accept=".pdf,.png,.jpg,.jpeg" disabled={busy}
-                        className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:px-3 file:py-2 file:bg-sky-100 dark:file:bg-sky-900"
+                        className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:px-3 file:py-2 nex-op-collab-file"
                         onChange={(event) => {
                             if (busy) return;
                             setFile(event.target.files?.[0] ?? null);
                             key.current = crypto.randomUUID(); setError("");
                         }} />
-                    <p className="text-xs text-slate-500">PDF, PNG e JPEG. Il server verifica il formato reale e applica il limite configurato.</p>
+                    <p className="text-xs nex-op-muted">PDF, PNG e JPEG. Il server verifica il formato reale e applica il limite configurato.</p>
                     <div className="flex justify-end">
                         <FDButton asMotion={false} color="primary" size="sm" disabled={!file} loading={busy}
                             onClick={() => void upload()}>Carica file</FDButton>
                     </div>
                 </div>
             )}
-            {error && !selectedPreview && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-            {loading && <p role="status" className="text-sm text-slate-500">Caricamento allegati...</p>}
-            {!loading && !items.length && !error && <p className="text-sm text-slate-500">Nessun allegato presente.</p>}
+            {error && !selectedPreview && <p role="alert" className="text-sm nex-op-danger">{error}</p>}
+            {loading && <p role="status" className="text-sm nex-op-muted">Caricamento allegati...</p>}
+            {!loading && !items.length && !error && <p className="text-sm nex-op-muted">Nessun allegato presente.</p>}
             <ul className="space-y-2">
                 {items.map((attachment) => {
                     const visual = attachmentIcons[getWorkplaneAttachmentType(attachment.name, attachment.mime)];
                     const FileIcon = visual.icon;
-                    return <li key={attachment.id} className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-neutral-700 p-3">
+                    return <li key={attachment.id} className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border nex-op-border p-3">
                         <div className="flex min-w-0 flex-1 items-start gap-3">
                             <span role="img" aria-label={`Tipo file: ${visual.label}`} className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${visual.tone}`}>
                                 <FileIcon className="h-6 w-6" />
                             </span>
                             <div className="min-w-0 flex-1">
-                                <p className="break-words text-sm font-semibold text-slate-900 dark:text-neutral-100" title={attachment.name}>{attachment.name}</p>
-                                <p className="mt-0.5 text-xs text-slate-500">{formatBytes(attachment.sizeBytes)} · {formatWorkplaneDate(attachment.createdAt)}</p>
+                                <p className="break-words text-sm font-semibold nex-op-text" title={attachment.name}>{attachment.name}</p>
+                                <p className="mt-0.5 text-xs nex-op-muted">{formatBytes(attachment.sizeBytes)} · {formatWorkplaneDate(attachment.createdAt)}</p>
                                 <div className="mt-2"><WorkplanePerson user={attachment.uploader} compact /></div>
                             </div>
                         </div>
@@ -175,7 +175,7 @@ export default function AttachmentsTab({ taskId, canUpload, onChanged }: Props) 
             </ul>
             {nextCursor && <FDButton asMotion={false} variant="outline" size="sm" loading={moreLoading}
                 onClick={() => void loadMore()}>Carica altri allegati</FDButton>}
-            {!canUpload && <p className="text-xs text-slate-500">Caricamento disabilitato: pratica chiusa o azione non consentita.</p>}
+            {!canUpload && <p className="text-xs nex-op-muted">Caricamento disabilitato: pratica chiusa o azione non consentita.</p>}
             {selectedPreview && (
                 <AttachmentPreviewDialog key={selectedPreview.id} attachment={selectedPreview}
                     onClose={() => { setPreviewSelection(null); setError(""); }}

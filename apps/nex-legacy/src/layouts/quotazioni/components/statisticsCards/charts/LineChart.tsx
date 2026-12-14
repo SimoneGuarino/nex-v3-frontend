@@ -100,8 +100,8 @@ export function LineChart({
             <div
                 className="rounded-md px-2 py-1 text-xs shadow"
                 style={{
-                    background: "rgba(0,0,0,0.75)",
-                    color: "#fff",
+                    background: "var(--nex-color-surface-overlay)",
+                    color: "var(--nex-color-text-primary)",
                     pointerEvents: "none",
                     maxWidth: 200,
                 }}
@@ -126,7 +126,7 @@ export function LineChart({
     }
 
     return (
-        <div className="w-full" style={{ height }}>
+        <div className="w-full nex-op-analytics-chart" style={{ height }}>
             <ResponsiveContainer width="95%" height="100%" className="mx-auto">
                 <ReLineChart
                     data={data}
@@ -168,7 +168,7 @@ export function LineChart({
                         type="monotone"
                         dataKey="current"
                         name={labelCurrent}
-                        stroke="#2563eb"
+                        stroke="var(--nex-color-info)"
                         strokeWidth={2}
                         dot={false}
                     />
@@ -176,7 +176,7 @@ export function LineChart({
                         type="monotone"
                         dataKey="previous"
                         name={labelPrevious}
-                        stroke="#f97316"
+                        stroke="var(--nex-color-warning)"
                         strokeWidth={2}
                         dot={false}
                     />

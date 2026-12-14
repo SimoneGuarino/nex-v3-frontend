@@ -218,7 +218,7 @@ const FullCustomersPanel: React.FC<CustomersPanelProps> = ({
             {open && (
                 <>
                     <motion.div
-                        className={cn("fixed inset-0", zIndexClassName, "bg-black/35 dark:bg-black/55")}
+                        className={cn("fixed inset-0", zIndexClassName, "nex-op-portfolio-backdrop")}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1, transition: { duration: 0.16 } }}
                         exit={{ opacity: 0, transition: { duration: 0.16 } }}
@@ -378,7 +378,7 @@ const ScopedCustomersPanel: React.FC<CustomersPanelProps> = (props) => {
     }, [scope, props.onClose, props.closeOnEsc, props.tourMockPayload]);
     if (props.tourMockPayload || scope === "OWN") return <FullCustomersPanel {...props} />;
     return <>
-        <div className={cn("fixed inset-0 bg-black/35 dark:bg-black/55", props.zIndexClassName ?? "z-20")} onClick={props.closeOnBackdrop === false ? undefined : props.onClose} />
+        <div className={cn("fixed inset-0 nex-op-portfolio-backdrop", props.zIndexClassName ?? "z-20")} onClick={props.closeOnBackdrop === false ? undefined : props.onClose} />
         <div role="dialog" aria-modal="true" className={cn("fixed inset-y-0 right-0 w-full max-w-6xl", props.zIndexClassName ?? "z-20", props.className ?? "")}>
             <SidePanelShell title={`Cliente ${code}`} onClose={props.onClose} bodyScrollable={false}>
                 {error ? <p className="p-4 text-sm">{error}</p> : scope === "PROFILE_EXTERNAL" ?

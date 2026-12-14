@@ -10,7 +10,7 @@ import { VariableSizeList } from 'react-window';
 import Typography from '@mui/material/Typography';
 
 import Stack from '@mui/material/Stack';
-import { MainTheme } from 'assets/settingsTheme';
+
 import { useMaterialUIController } from 'context/index';
 
 const LISTBOX_PADDING = 8; // px
@@ -127,7 +127,6 @@ const StyledPopper = React.memo(styled(Popper)({
 function Virtualize(props) {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const { data, dataToInsert } = props;
 
@@ -199,8 +198,8 @@ function Virtualize(props) {
                     placeholder={[data.label].toString()} {...params}
                     sx={{
                         cursor: "pointer", backgroundColor: `${Boolean(condition | false) ?
-                            darkMode ? palette.grey[900] : palette.grey[400]
-                            : darkMode ? palette.grey[800] : palette.grey[200]}`, borderRadius: 2
+                            'var(--nex-color-disabled-bg)'
+                            : 'var(--nex-color-surface-subtle)'}`, borderRadius: 2
                     }}
                     size="small" />}
                 renderOption={(props, option, state) => [props, option, state.index]}

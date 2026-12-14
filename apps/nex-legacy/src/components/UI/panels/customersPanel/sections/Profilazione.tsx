@@ -62,9 +62,9 @@ const ProfilazioneSetting: React.FC<ProfilazioneSettingProps> = ({
     subSwitches = [],
 }) => {
     return (
-        <div className="rounded-xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/70 dark:bg-neutral-900/40 p-3 flex flex-col gap-2">
+        <div className="rounded-xl border nex-op-border nex-op-panel-surface p-3 flex flex-col gap-2">
             <div className="flex w-full justify-between items-center gap-2">
-                <p className="text-[12px] font-semibold text-neutral-900 dark:text-neutral-100">
+                <p className="text-[12px] font-semibold nex-op-text">
                     {title}
                 </p>
 
@@ -75,14 +75,14 @@ const ProfilazioneSetting: React.FC<ProfilazioneSettingProps> = ({
             </div>
 
             {description && (
-                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                <p className="text-[11px] nex-op-muted">
                     {description}
                 </p>
             )}
 
             {checked && textarea && (
                 <div className="w-full mt-1 flex flex-col gap-1.5">
-                    <label htmlFor={textarea.id} className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                    <label htmlFor={textarea.id} className="text-[11px] nex-op-muted">
                         {textarea.label}
                     </label>
                     <textarea
@@ -95,10 +95,10 @@ const ProfilazioneSetting: React.FC<ProfilazioneSettingProps> = ({
                         placeholder={textarea.placeholder}
                         className={cn(
                             "w-full rounded-lg border px-3 py-2.5 text-[12px] leading-5",
-                            "bg-white/95 dark:bg-neutral-900/80 text-neutral-800 dark:text-neutral-100",
-                            "border-neutral-300 dark:border-neutral-700",
-                            "placeholder:text-neutral-400 dark:placeholder:text-neutral-500",
-                            "focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500",
+                            "nex-op-panel-surface nex-op-text",
+                            "nex-op-panel-border-strong",
+                            "nex-op-profile-placeholder",
+                            "focus:outline-none focus:ring-2 nex-op-profile-ring-color nex-op-profile-field-focus",
                             "resize-y min-h-[96px] max-h-[120px] overflow-y-auto",
                         )}
                     />
@@ -108,9 +108,9 @@ const ProfilazioneSetting: React.FC<ProfilazioneSettingProps> = ({
             {checked && subSwitches.length > 0 && (
                 <div className="mt-1 flex flex-col gap-2">
                     {subSwitches.map((sub) => (
-                        <div key={sub.id} className="rounded-lg border border-neutral-200/70 dark:border-neutral-800/70 bg-neutral-50/60 dark:bg-neutral-900/50 p-2.5 flex flex-col gap-1.5">
+                        <div key={sub.id} className="rounded-lg border nex-op-border nex-op-panel-subtle p-2.5 flex flex-col gap-1.5">
                             <div className="flex w-full justify-between items-center gap-2">
-                                <p className="text-[12px] font-semibold text-neutral-900 dark:text-neutral-100">
+                                <p className="text-[12px] font-semibold nex-op-text">
                                     {sub.title}
                                 </p>
                                 <div className="shrink-0 flex items-center gap-2">
@@ -119,7 +119,7 @@ const ProfilazioneSetting: React.FC<ProfilazioneSettingProps> = ({
                                 </div>
                             </div>
                             {sub.description && (
-                                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                                <p className="text-[11px] nex-op-muted">
                                     {sub.description}
                                 </p>
                             )}
@@ -268,19 +268,19 @@ export const Profilazione: React.FC<{
             onActivate={onOpenDetails}
             className={
                 isSummary && hasActiveSummarySignals
-                    ? "border-amber-300 dark:border-amber-700 ring-1 ring-amber-300/45 dark:ring-amber-700/35 bg-amber-50/40 dark:bg-amber-950/10"
+                    ? "nex-op-panel-warning-border ring-1 nex-op-shared-warning-ring nex-op-panel-warning-bg"
                     : ""
             }
             clickableClassName={
                 isSummary && hasActiveSummarySignals
-                    ? "cursor-pointer hover:bg-amber-50/70 dark:hover:bg-amber-950/25 transition"
-                    : "cursor-pointer hover:bg-neutral-50 dark:hover:bg-neutral-900/80 transition"
+                    ? "cursor-pointer nex-op-shared-warning-hover transition"
+                    : "cursor-pointer nex-op-hover transition"
             }
         >
             <SectionHeader
                 title="Profilazione"
                 description={isSummary ? "Scheda profilazione cliente" : "Dettaglio profilazione cliente"}
-                dotClassName={isSummary && hasActiveSummarySignals ? "bg-amber-500 animate-pulse" : "bg-sky-500"}
+                dotClassName={isSummary && hasActiveSummarySignals ? "nex-op-profile-warning-dot animate-pulse" : "nex-op-info-dot"}
                 rightContent={
                     isSummary ? (
                         <div className="flex flex-wrap items-center justify-end gap-2">
@@ -335,35 +335,35 @@ export const Profilazione: React.FC<{
             <div className="p-4 space-y-3">
                 {isSummary ? (
                     hasActiveSummarySignals ? (
-                        <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/30 p-3">
-                            <p className="text-[12px] font-semibold text-amber-900 dark:text-amber-200">
+                        <div className="rounded-xl border nex-op-panel-warning-border nex-op-panel-warning-bg p-3">
+                            <p className="text-[12px] font-semibold nex-op-warning">
                                 Report con segnalazioni attive
                             </p>
-                            <p className="mt-1 text-[11px] text-amber-800/90 dark:text-amber-200/90">
+                            <p className="mt-1 text-[11px] nex-op-warning">
                                 Sono presenti uno o piu campi valorizzati.
                             </p>
                             <div className="mt-2 flex flex-wrap gap-1.5">
                                 {activeSummarySignals.slice(0, 4).map((signal) => (
                                     <span
                                         key={signal}
-                                        className="inline-flex items-center rounded-full border border-amber-300 dark:border-amber-700 px-2 py-[2px] text-[10px] font-medium text-amber-900 dark:text-amber-200 bg-white/75 dark:bg-amber-950/25"
+                                        className="inline-flex items-center rounded-full border nex-op-panel-warning-border px-2 py-[2px] text-[10px] font-medium nex-op-warning nex-op-panel-warning-bg"
                                     >
                                         {signal}
                                     </span>
                                 ))}
                                 {activeSummarySignals.length > 4 && (
-                                    <span className="inline-flex items-center rounded-full border border-amber-300 dark:border-amber-700 px-2 py-[2px] text-[10px] font-medium text-amber-900 dark:text-amber-200 bg-white/75 dark:bg-amber-950/25">
+                                    <span className="inline-flex items-center rounded-full border nex-op-panel-warning-border px-2 py-[2px] text-[10px] font-medium nex-op-warning nex-op-panel-warning-bg">
                                         +{activeSummarySignals.length - 4} altri
                                     </span>
                                 )}
                             </div>
                         </div>
                     ) : (
-                        <div className="rounded-xl border border-neutral-200/70 dark:border-neutral-800/70 bg-neutral-50/60 dark:bg-neutral-900/40 p-3">
-                            <p className="text-[12px] font-semibold text-neutral-900 dark:text-neutral-100">
+                        <div className="rounded-xl border nex-op-border nex-op-panel-subtle p-3">
+                            <p className="text-[12px] font-semibold nex-op-text">
                                 Nessuna segnalazione attiva
                             </p>
-                            <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                            <p className="mt-1 text-[11px] nex-op-muted">
                                 Apri i dettagli per aggiornare la profilazione.
                             </p>
                         </div>

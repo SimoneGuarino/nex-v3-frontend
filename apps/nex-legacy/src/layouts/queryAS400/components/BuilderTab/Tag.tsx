@@ -25,7 +25,7 @@ export function Tag({ paramName, onClick, disabled = false }: TagProps) {
             color="transparent"
             disabled={disabled}
             onClick={() => onClick?.(paramName)}
-            className=" bg-blue-100/50 dark:bg-blue-800/10 !text-blue-400 dark:text-blue-400 border border-blue-300 dark:border-blue-400"
+            className=" nex-op-doc-query-token border"
         >
             {`{{${paramName}}}`}
         </FDButton>

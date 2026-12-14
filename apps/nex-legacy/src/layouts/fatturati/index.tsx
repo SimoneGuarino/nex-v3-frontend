@@ -1265,7 +1265,7 @@ export function Fatturati() {
                     <div className="w-full flex flex-col lg:flex-row lg:flex-wrap gap-4">
                         <div className="flex-1 min-w-[320px] flex">
                             {(!data || seriesLoading) ? (
-                                <div className="w-full h-full min-h-[350px] bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />
+                                <div className="w-full h-full min-h-[350px] nex-op-skeleton rounded animate-pulse" />
                             ) : (
                                 <LineChart
                                     ctxOpenFor={ctxOpenFor}
@@ -1287,7 +1287,7 @@ export function Fatturati() {
 
                         <div className="flex-1 min-w-[320px] flex">
                             {(!breakdown || breakdownLoading) ? (
-                                <div className="w-full h-full min-h-[350px] bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />
+                                <div className="w-full h-full min-h-[350px] nex-op-skeleton rounded animate-pulse" />
                             ) : (
                                 <BreakdownBarChart
                                     items={(breakdown as any).items}
@@ -1302,7 +1302,7 @@ export function Fatturati() {
                 )}
 
                 {(!breakdown || breakdownLoading) ? (
-                    <div className="w-full h-full min-h-[350px] bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />
+                    <div className="w-full h-full min-h-[350px] nex-op-skeleton rounded animate-pulse" />
                 ) : (
                     <TablePanel
                         breakdown={breakdown}

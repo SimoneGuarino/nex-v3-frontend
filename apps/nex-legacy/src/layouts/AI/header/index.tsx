@@ -93,7 +93,7 @@ const AIHeader: React.FC<AIHeaderProps> = ({ mode, conversation_id, showHero, is
     const closeTooltipText = isSettingsOpen ? 'Torna alla chat' : embedded ? 'Nascondi assistente AI' : 'Chiudi';
 
     return (
-        <div className={`w-auto pr-3 pb-2 pt-4 pl-6 flex dark:text-white text-black text-sm ${(!showHero || isSettingsOpen) ? 'ml-12' : 'ml-0'} transition-margin duration-300 relative z-10`}>
+        <div className={`w-auto pr-3 pb-2 pt-4 pl-6 flex nex-op-text text-sm ${(!showHero || isSettingsOpen) ? 'ml-12' : 'ml-0'} transition-margin duration-300 relative z-10`}>
             <div className="flex items-center gap-2">
                 {!mepaLocked && <div ref={menuRef} className="hover:scale-105 transition-transform cursor-pointer mr-2"
                     onClick={(e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
@@ -102,7 +102,7 @@ const AIHeader: React.FC<AIHeaderProps> = ({ mode, conversation_id, showHero, is
                             menuRef.current = e.currentTarget;
                         }
                     }}>
-                    <FDButton variant="ghost" size="small" className="!text-xs hover:!bg-gray-100 dark:hover:!bg-neutral-700 !px-1"
+                    <FDButton variant="ghost" size="small" className="!text-xs nex-op-commercial-important-hover !px-1"
                     rightIcon={!isSettingsOpen ? <FiChevronDownIcon size={12} /> : undefined} >
                         {isSettingsOpen ? '' : <>{model.replace(/_/g, " ")}<span className="ml-2 opacity-50 !text-sm">{version}</span></>}
                     </FDButton>
@@ -120,7 +120,7 @@ const AIHeader: React.FC<AIHeaderProps> = ({ mode, conversation_id, showHero, is
             </div>
             {!mepaLocked && <FDIconButton
                 icon={<SettingIcon size={20} />}
-                className={`h-fit ml-auto z-10 transition-colors duration-200 ${isSettingsOpen ? 'text-blue-500 dark:text-blue-400' : ''}`}
+                className={`h-fit ml-auto z-10 transition-colors duration-200 ${isSettingsOpen ? 'nex-op-accent' : ''}`}
                 variant="text"
                 dataTooltipId='general-ai-tooltip'
                 dataTooltipContent={isSettingsOpen ? "Chiudi impostazioni" : "Apri impostazioni"}

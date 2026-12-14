@@ -2,15 +2,15 @@
 export function workplaneProgressVisual(rawValue: number) {
     const value = Number.isFinite(rawValue) ? Math.max(0, Math.min(100, rawValue)) : 0;
     if (value === 0) return {
-        value, label: 'Da iniziare', bar: 'bg-amber-500',
-        badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
+        value, label: 'Da iniziare', bar: 'nex-op-status-bar-warning',
+        badge: 'nex-op-status-warning',
     };
     if (value === 100) return {
-        value, label: 'Completato', bar: 'bg-emerald-500',
-        badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200',
+        value, label: 'Completato', bar: 'nex-op-status-bar-success',
+        badge: 'nex-op-status-success',
     };
     return {
-        value, label: 'In corso', bar: 'bg-sky-500',
-        badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200',
+        value, label: 'In corso', bar: 'nex-op-status-bar-info',
+        badge: 'nex-op-status-info',
     };
 }

@@ -37,7 +37,7 @@ export function EvidenceViewer({
             {open ? (
                 <>
                     <motion.div
-                        className="fixed inset-0 z-[1490] bg-slate-950/25 backdrop-blur-[2px]"
+                        className="fixed inset-0 z-[1490] nex-op-portfolio-backdrop backdrop-blur-[2px]"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
@@ -50,7 +50,7 @@ export function EvidenceViewer({
                             <SidePanelShell
                                 title="Fonte documentale della gara"
                                 onClose={onClose}
-                                bodyClassName="bg-neutral-100/70 dark:bg-neutral-950/75"
+                                bodyClassName="nex-op-panel-subtle"
                             >
                                 <EvidenceViewerContent evidence={evidence} loading={loading} />
                             </SidePanelShell>
@@ -161,22 +161,22 @@ function formatEvidenceDate(value?: string | null) {
  */
 function EvidenceHero({ vm }: { vm: EvidenceViewModel }) {
     return (
-        <SectionContainer className="overflow-hidden bg-white/90 dark:bg-neutral-900/70">
+        <SectionContainer className="overflow-hidden nex-op-panel-surface">
             <SectionHeader
                 title="Fonte documentale"
                 description="Origine e qualità dell'evidenza recuperata dal corpus gara."
-                icon={<FiFileText className="text-sky-500" />}
+                icon={<FiFileText className="nex-op-info" />}
                 rightContent={<SectionPill tone={vm.qualityTone}>{vm.qualityLabel}</SectionPill>}
             />
             <div className="space-y-3 p-4">
-                <div className="rounded-xl border border-neutral-200/70 bg-white p-4 dark:border-neutral-800/70 dark:bg-neutral-950/60">
+                <div className="rounded-xl border nex-op-border nex-op-panel-surface p-4">
                     <div className="flex flex-wrap gap-2">
                         <SectionPill tone="neutral">{vm.documentType}</SectionPill>
                         <SectionPill tone="neutral">{vm.pageLabel}</SectionPill>
                         <SectionPill tone="neutral">{vm.sectionLabel}</SectionPill>
                     </div>
-                    <h3 className="mt-3 text-[15px] font-semibold leading-snug text-neutral-950 dark:text-neutral-50">{vm.title}</h3>
-                    <p className="mt-2 text-[12px] leading-5 text-neutral-500 dark:text-neutral-400">{vm.subtitle}</p>
+                    <h3 className="mt-3 text-[15px] font-semibold leading-snug nex-op-text">{vm.title}</h3>
+                    <p className="mt-2 text-[12px] leading-5 nex-op-secondary">{vm.subtitle}</p>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -201,16 +201,16 @@ function EvidenceHero({ vm }: { vm: EvidenceViewModel }) {
 /** Main read-only excerpt section. */
 function EvidenceContentSection({ vm }: { vm: EvidenceViewModel }) {
     return (
-        <SectionContainer className="overflow-hidden bg-white/90 dark:bg-neutral-900/70">
+        <SectionContainer className="overflow-hidden nex-op-panel-surface">
             <SectionHeader
                 title="Estratto indicizzato"
                 description="Testo recuperato dal motore RAG e usato come evidenza documentale."
-                icon={<FiLayers className="text-sky-500" />}
+                icon={<FiLayers className="nex-op-info" />}
                 rightContent={<SectionPill tone="neutral">Read-only</SectionPill>}
             />
             <div className="p-4">
-                <div className="max-h-[54vh] overflow-auto rounded-xl border border-neutral-200/70 bg-neutral-50/70 p-4 dark:border-neutral-800/70 dark:bg-neutral-950/50">
-                    <p className="whitespace-pre-wrap text-[12px] leading-6 text-neutral-700 dark:text-neutral-200">{vm.text}</p>
+                <div className="max-h-[54vh] overflow-auto rounded-xl border nex-op-border nex-op-panel-subtle p-4">
+                    <p className="whitespace-pre-wrap text-[12px] leading-6 nex-op-text">{vm.text}</p>
                 </div>
             </div>
         </SectionContainer>
@@ -220,11 +220,11 @@ function EvidenceContentSection({ vm }: { vm: EvidenceViewModel }) {
 /** Technical traceability, demoted to the bottom exactly like secondary customer-panel details. */
 function EvidenceTraceabilitySection({ vm }: { vm: EvidenceViewModel }) {
     return (
-        <SectionContainer className="overflow-hidden bg-white/90 dark:bg-neutral-900/70">
+        <SectionContainer className="overflow-hidden nex-op-panel-surface">
             <SectionHeader
                 title="Tracciabilità"
                 description="Metadati utili a verificare l'origine dell'evidenza senza esporre ID tecnici come contenuto principale."
-                icon={<FiDatabase className="text-sky-500" />}
+                icon={<FiDatabase className="nex-op-info" />}
                 rightContent={<SectionPill tone="ok"><FiCheckCircle className="mr-1" /> collegata alla gara</SectionPill>}
             />
             <div className="space-y-3 p-4">
@@ -236,8 +236,8 @@ function EvidenceTraceabilitySection({ vm }: { vm: EvidenceViewModel }) {
                     </div>
                 </SectionBlock>
                 <SectionBlock title="Nota operativa">
-                    <div className="flex gap-2 text-[11px] leading-5 text-neutral-600 dark:text-neutral-300">
-                        <FiHash className="mt-0.5 shrink-0 text-neutral-400" />
+                    <div className="flex gap-2 text-[11px] leading-5 nex-op-secondary">
+                        <FiHash className="mt-0.5 shrink-0 nex-op-secondary" />
                         <p>
                             Questa fonte viene recuperata dalla gara corrente e deve essere usata come supporto alla verifica. La decisione finale resta nel flusso operativo del dettaglio prodotto e della successiva quotazione.
                         </p>
@@ -252,19 +252,19 @@ function EvidenceTraceabilitySection({ vm }: { vm: EvidenceViewModel }) {
 function EvidenceLoadingState() {
     return (
         <div className="space-y-4">
-            <SectionContainer className="overflow-hidden bg-white/90 dark:bg-neutral-900/70">
-                <SectionHeader title="Fonte documentale" description="Caricamento evidenza in corso..." icon={<FiFileText className="text-sky-500" />} />
+            <SectionContainer className="overflow-hidden nex-op-panel-surface">
+                <SectionHeader title="Fonte documentale" description="Caricamento evidenza in corso..." icon={<FiFileText className="nex-op-info" />} />
                 <div className="space-y-3 p-4">
-                    <div className="h-4 w-32 rounded-full bg-neutral-100 dark:bg-neutral-800" />
-                    <div className="h-6 w-4/5 rounded-full bg-neutral-100 dark:bg-neutral-800" />
-                    <div className="h-4 w-full rounded-full bg-neutral-100 dark:bg-neutral-800" />
-                    <div className="h-4 w-2/3 rounded-full bg-neutral-100 dark:bg-neutral-800" />
+                    <div className="h-4 w-32 rounded-full nex-op-skeleton" />
+                    <div className="h-6 w-4/5 rounded-full nex-op-skeleton" />
+                    <div className="h-4 w-full rounded-full nex-op-skeleton" />
+                    <div className="h-4 w-2/3 rounded-full nex-op-skeleton" />
                 </div>
             </SectionContainer>
-            <SectionContainer className="overflow-hidden bg-white/90 dark:bg-neutral-900/70">
-                <SectionHeader title="Estratto indicizzato" description="Preparazione contenuto fonte." icon={<FiLayers className="text-sky-500" />} />
+            <SectionContainer className="overflow-hidden nex-op-panel-surface">
+                <SectionHeader title="Estratto indicizzato" description="Preparazione contenuto fonte." icon={<FiLayers className="nex-op-info" />} />
                 <div className="p-4">
-                    <div className="h-40 rounded-xl bg-neutral-100 dark:bg-neutral-800" />
+                    <div className="h-40 rounded-xl nex-op-skeleton" />
                 </div>
             </SectionContainer>
         </div>

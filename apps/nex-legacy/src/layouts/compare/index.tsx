@@ -537,11 +537,11 @@ function Tables() {
     const legendHTML = `
         <div class="flex flex-col text-sm">
           <div class="flex items-start gap-2">
-            <span class="w-[10px] h-[10px] rounded-full bg-red-200 shrink-0 self-start mt-[2px]"></span>
+            <span class="w-[10px] h-[10px] rounded-full nex-op-commercial-danger-marker shrink-0 self-start mt-[2px]"></span>
             <span class="leading-snug">Almeno un fornitore ha un prezzo minore o uguale a Focelda</span>
           </div>
           <div class="flex items-start gap-2 mt-1">
-            <span class="w-[10px] h-[10px] rounded-full bg-blue-200 shrink-0 self-start mt-[2px]"></span>
+            <span class="w-[10px] h-[10px] rounded-full nex-op-commercial-info-marker shrink-0 self-start mt-[2px]"></span>
             <span class="leading-snug">Focelda ha il prezzo più basso</span>
           </div>
         </div>
@@ -620,7 +620,7 @@ function Tables() {
                                 data-tooltip-place="right"
                                 size="small"
                             >
-                                {AiOutlineInfoCircle({ size: "1.3em", color: darkMode ? "#8b8b8b" : "#6e6e6e" })}
+                                {AiOutlineInfoCircle({ size: "1.3em", color: "var(--nex-color-text-muted)" })}
                             </IconButton>
 
                             {/* Filters */}
@@ -634,7 +634,7 @@ function Tables() {
                                         <span
                                             data-tooltip-id='general-compare-tooltip'
                                             data-tooltip-content={`${chips.length} filtr${chips.length > 1 ? "i" : "o"} attiv${chips.length > 1 ? "i" : "o"} - ${chips.map(c => c.value).join(", ")}`}
-                                            className="text-xs text-sky-500 ml-1 font-bold">({chips.length})</span>
+                                            className="text-xs nex-op-accent ml-1 font-bold">({chips.length})</span>
                                     )}
                                 </FDButton>
                             </div>
@@ -696,7 +696,7 @@ function Tables() {
                                                 padding: 0,
                                                 minWidth: 44,
                                                 borderRadius: "50%",
-                                                color: "#344767",
+                                                color: "var(--nex-color-text-secondary)",
                                             }}
                                         >
                                             {icon_upload({ width: "1.5em", height: "1.5em" })}
@@ -756,7 +756,7 @@ function Tables() {
                         top: 0,
                         width: "100%",
                         height: "100%",
-                        backgroundColor: "#0000004d",
+                        backgroundColor: "var(--nex-overlay-backdrop)",
                     }}
                 />
             )}

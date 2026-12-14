@@ -11,7 +11,6 @@ import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
 import { GenStatusColor } from '../status';
 import { ItemBoxStyled } from './itemBoxStyled';
-import { MainTheme } from 'assets/settingsTheme';
 import MDTypography from 'components/MDTypography';
 
 
@@ -57,7 +56,6 @@ const RenderRow = ({ index, elm, setRowSelected, rowSelected, setStatusBox, list
 
 function VirtuosoGridVI({ setData, abortController, CreateChat, chronoPanelStatus,
     data, listOfRequestStatus, TakeRequest, ChangeStatusDB, ChangeItemChrono, rowSelected, setRowSelected, statusBox, setStatusBox, openOverview, closeOverview, lockCrono, lockChatCard, lockOverviewOpen, isActive, }) {
-    const palette = MainTheme().palette;
 
     const [userContext] = useContext(UserContext);
     //Stato delle animazioni di scroll nel pannello laterale di Overview (Dettagli della richiesta)
@@ -176,7 +174,7 @@ function VirtuosoGridVI({ setData, abortController, CreateChat, chronoPanelStatu
                         fontWeight: 600,
                         padding: '0.5rem 0.5rem 0',
                         width: '100%',
-                        background: palette.background.default,
+                        background: "var(--nex-color-bg-app)",
                         borderBottomRightRadius: 20,
                         backdropFilter: 'blur(10px)',
                     }}>{CalculateGroups().groups[index]}</MDTypography>

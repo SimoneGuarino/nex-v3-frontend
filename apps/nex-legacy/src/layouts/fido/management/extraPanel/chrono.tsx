@@ -1,6 +1,5 @@
 import { Backdrop, Card, Divider, IconButton, Stack } from "@mui/material";
 import { useNexTheme } from "@nex/theme-system";
-import { MainTheme } from "assets/settingsTheme";
 import MDTypography from "components/MDTypography";
 import { Tag } from "components/Tag/Tag";
 import { icon_ArrowRight, icon_close, icon_info } from "config/icons";
@@ -33,13 +32,12 @@ interface ItemProps {
 const Item: React.FC<ItemProps> = ({ details, index, status, status_prev }) => {
     const { preferences } = useNexTheme();
     const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
     const statusIsChanged = details?.statoPrecedente !== undefined
         ? details.stato != details.statoPrecedente : false;
 
 
-    return <Card key={index} sx={{ backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[300]}` }}>
+    return <Card key={index} sx={{ backgroundColor: "var(--nex-color-surface-subtle)" }}>
         <Stack p={2}>
             {statusIsChanged ? <>
                 <MDTypography fontWeight="light" fontSize="0.8rem" sx={{ mb: 1 }}>Lo stato della richiesta è cambiata</MDTypography>
@@ -50,14 +48,14 @@ const Item: React.FC<ItemProps> = ({ details, index, status, status_prev }) => {
                 </Stack></>
                 : <Tag text={status} fontSize={'1rem'} />}
 
-            {details?.fido && <><Divider sx={{ backgroundColor: `${darkMode ? palette.grey[300] : palette.grey[800]}` }} />
+            {details?.fido && <><Divider sx={{ backgroundColor: "var(--nex-color-border)" }} />
                 <MDTypography fontWeight="light" fontSize="0.8rem" sx={{ mb: 1 }}>Fido richiesto variato</MDTypography>
                 <Stack direction='row' alignItems='center'>
-                    <Tag text={NumberToEuro({ convert: details.fido?.valore })} fontSize={'1rem'} color={`${darkMode ? palette.grey[600] : palette.grey[200]}`} />
+                    <Tag text={NumberToEuro({ convert: details.fido?.valore })} fontSize={'1rem'} color={"var(--nex-color-surface)"} />
                     {icon_ArrowRight({ m: '0px 20px' })}
-                    <Tag text={NumberToEuro({ convert: details.fido?.variazione })} fontSize={'1rem'} color={`${darkMode ? palette.grey[600] : palette.grey[200]}`} />
+                    <Tag text={NumberToEuro({ convert: details.fido?.variazione })} fontSize={'1rem'} color={"var(--nex-color-surface)"} />
                 </Stack></>}
-            <Divider sx={{ backgroundColor: `${darkMode ? palette.grey[300] : palette.grey[800]}` }} />
+            <Divider sx={{ backgroundColor: "var(--nex-color-border)" }} />
             <Stack mt={2} gap={2}>
                 <Stack>
                     <MDTypography variant="body2" fontWeight="light" fontSize="0.8rem">Cambiamento fatto da:</MDTypography>
@@ -91,7 +89,6 @@ export const ChronoPanel: React.FC<ChronoPanelProps> = ({ dataList, creationDate
     const disabled = !isActive;
     const { preferences } = useNexTheme();
     const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
     return (
         <Backdrop open={status} sx={{ color: '#fff', zIndex: (theme: any) => theme.zIndex.drawer + 1 }}>

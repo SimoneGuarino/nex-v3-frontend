@@ -21,7 +21,7 @@ import { statusList } from 'layouts/ordini/sbloccoOrdini/statusToColor';
 import { ChronoAPI } from '../../../fetchData/chronoData';
 import { CustomersAPI } from '../../../fetchData/customers';
 import { Tag } from 'components/Tag/Tag';
-import { MainTheme } from 'assets/settingsTheme';
+
 import { useMaterialUIController } from 'context/index';
 import MDTypography from 'components/MDTypography';
 
@@ -119,7 +119,6 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
 }) => {
     const [controller] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
 
     // Abort il panding del fetch all server
@@ -181,7 +180,7 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
                     <GenSelect label='Stati' value={stateSelected} onChange={setStateSelected} items={[...statusList, 'tutti']} onLoadFilters={onLoadFilters} />
                     <GenSelect label='Clienti' value={userSelected_Cliente} propToTakeFromData={['ragioneSociale']}
                         onChange={setUserSelected_Cliente} items={customersList.customersFromRequest} onLoadFilters={onLoadFilters} />
-                    <Divider orientation='vertical' sx={{ backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}`, height: 40 }} />
+                    <Divider orientation='vertical' sx={{ backgroundColor: `var(--nex-color-border-strong)`, height: 40 }} />
                 </Stack>
 
                 <Stack direction='row' gap={1} alignItems='center'>
@@ -189,7 +188,7 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
                     <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={it}>
                         <DatePicker
                             sx={!dateRangeStatus ? {
-                                backgroundColor: `${darkMode ? palette.grey[700] : palette.grey[400]}`,
+                                backgroundColor: `var(--nex-color-disabled-bg)`,
                                 borderRadius: 2, opacity: 0.8, width: 150
                             } : { width: 150 }}
                             disabled={!dateRangeStatus}
@@ -199,7 +198,7 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
                         <MDTypography variant='body1'>-</MDTypography>
                         <DatePicker
                             sx={!dateRangeStatus ? {
-                                backgroundColor: `${darkMode ? palette.grey[700] : palette.grey[400]}`,
+                                backgroundColor: `var(--nex-color-disabled-bg)`,
                                 borderRadius: 2, opacity: 0.8, width: 150
                             } : { width: 150 }}
                             disabled={!dateRangeStatus}
@@ -210,7 +209,7 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
                 </Stack>
 
                 <Stack direction='row' sx={{ ml: 'auto' }}>
-                    <Divider orientation='vertical' sx={{ backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}`, height: 40 }} />
+                    <Divider orientation='vertical' sx={{ backgroundColor: `var(--nex-color-border-strong)`, height: 40 }} />
 
                     <Stack alignItems='center' direction='row'>
                         <Stack direction='row' gap={0.5} alignItems='center'
@@ -220,14 +219,14 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
                                 {NumberToEuro({ convert: tableEuroTotal })}
                             </MDTypography>
                         </Stack>
-                        <Divider orientation='vertical' sx={{ backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}`, height: 40 }} />
+                        <Divider orientation='vertical' sx={{ backgroundColor: `var(--nex-color-border-strong)`, height: 40 }} />
                         <MDTypography variant='body2' fontSize='0.9rem'>
                             {loadedNumberData} di {tableTotalData}
                         </MDTypography>
                     </Stack>
 
-                    <Divider orientation='vertical' sx={{ backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}`, height: 40 }} />
-                    <IconButton sx={{ backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[200]}` }} onClick={() => Search()}>
+                    <Divider orientation='vertical' sx={{ backgroundColor: `var(--nex-color-border-strong)`, height: 40 }} />
+                    <IconButton sx={{ backgroundColor: `var(--nex-color-surface-subtle)` }} onClick={() => Search()}>
                         {icon_search()}
                     </IconButton>
                 </Stack>

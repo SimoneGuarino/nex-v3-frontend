@@ -166,7 +166,7 @@ const TopBar: React.FC<TopBarProps> = ({
                                 </Fragment>
                             ))}
                         </div>
-                        <span className="!mx-2 border-l h-10 w-1 border-gray-300 dark:border-gray-700" />
+                        <span className="!mx-2 border-l h-10 w-1 nex-op-field-border" />
                     </>}
 
                     {/* Tab Switcher */}
@@ -190,8 +190,8 @@ const TopBar: React.FC<TopBarProps> = ({
                                 variant="contained"
                                 size="medium"
                                 sx={{
-                                    bgcolor: "#EDE7F6",
-                                    color: "#7C7B87",
+                                    bgcolor: "var(--nex-color-accent-soft)",
+                                    color: "var(--nex-color-accent-ink)",
                                     textTransform: "none",
                                     fontWeight: 500,
                                     borderRadius: "20px",
@@ -200,7 +200,7 @@ const TopBar: React.FC<TopBarProps> = ({
                                     boxShadow: "none",
                                     mr: 4, // spazio tra Objective e John Doe
                                     "&:hover": {
-                                        bgcolor: "#e0d9f0",
+                                        bgcolor: "var(--nex-color-hover)",
                                         boxShadow: "none",
                                     },
                                 }}
@@ -243,19 +243,19 @@ const TopBar: React.FC<TopBarProps> = ({
                         </Fragment>}
 
                         <div className="flex items-center gap-1">
-                            {loadStatus.users ? <div className="h-full w-[150px] bg-gray-200 dark:bg-neutral-700 rounded-md col-span-1 !p-6 animate-pulse" />
+                            {loadStatus.users ? <div className="h-full w-[150px] nex-op-skeleton rounded-md col-span-1 !p-6 animate-pulse" />
                                 : <div className={`flex items-center gap-1 cursor-pointer`} onClick={(e: React.MouseEvent<HTMLDivElement>) => !loadStatus.users && handleMenuOpen(e)}>
                                     <div className={`flex items-center gap-2 ${defaultStyles.button.default} !px-2 !py-1.5 rounded-s-3xl min-h-[45px]`}>
                                         {currentUser ? <Fragment>
-                                            <span className='bg-gray-300 dark:bg-gray-800 text-gray-700 dark:text-gray-300 !w-8 !h-8 !text-sm rounded-full flex items-center justify-center'>
+                                            <span className='nex-op-panel-subtle nex-op-secondary !w-8 !h-8 !text-sm rounded-full flex items-center justify-center'>
                                                 {currentUser.nome[0] + currentUser.cognome[0] || ""}
                                             </span>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                                            <p className="text-xs nex-op-muted">
                                                 {currentUser.nome + " " + currentUser.cognome}
                                             </p>
                                         </Fragment> : loadStatus.users ?
-                                            <div className="w-5 h-5 border-2 border-gray-300 border-t-gray-700 dark:border-gray-500 dark:border-t-white rounded-full animate-spin" />
-                                            : <p className="text-xs text-gray-500 dark:text-gray-400">
+                                            <div className="w-5 h-5 border-2 nex-op-menu-spinner rounded-full animate-spin" />
+                                            : <p className="text-xs nex-op-muted">
                                                 Seleziona l'utente
                                             </p>}
                                     </div>
@@ -291,7 +291,7 @@ const TopBar: React.FC<TopBarProps> = ({
                                     sx={{ gap: 1.5, px: 2 }}
                                 >
                                     <div className={`flex items-center gap-2 !px-2 !py-1.5`}>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                        <p className="text-xs nex-op-muted">
                                             Deseleziona
                                         </p>
                                     </div>
@@ -303,10 +303,10 @@ const TopBar: React.FC<TopBarProps> = ({
                                         sx={{ gap: 1.5, px: 2 }}
                                     >
                                         <div className={`flex items-center gap-2 !px-2 !py-1.5`}>
-                                            <span className='bg-gray-300 dark:bg-gray-800 text-gray-700 dark:text-gray-300 !w-8 !h-8 !text-sm rounded-full flex items-center justify-center'>
+                                            <span className='nex-op-panel-subtle nex-op-secondary !w-8 !h-8 !text-sm rounded-full flex items-center justify-center'>
                                                 {user.nome[0] || ""}{user.cognome[0] || ""}
                                             </span>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                                            <p className="text-xs nex-op-muted">
                                                 {user.nome} {user.cognome}
                                             </p>
                                         </div>

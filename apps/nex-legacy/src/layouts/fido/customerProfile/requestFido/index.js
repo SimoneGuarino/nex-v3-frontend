@@ -67,7 +67,7 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { Notifications } from 'utils/index';
 import { useMaterialUIController } from 'context/index';
-import { MainTheme } from 'assets/settingsTheme';
+
 import { icon_add, icon_info } from 'config/icons';
 
 
@@ -106,7 +106,6 @@ NumericFormatCustom.propTypes = {
 function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisabled = false, closeDisabled = false, tourOpen = false, }) {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     //chiave del pannello attualmente attivo.
     const [activeKey, setActiveKey] = useState(0);
@@ -495,11 +494,11 @@ function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisab
                     </Stack>
                     <Stack sx={{ maxHeight: 250, overflow: 'auto' }}>
                         {(userASW.Dettagli[key] || []).map((e, y) => (
-                            <Stack direction='row' alignItems='center' mb={1} p={1} sx={{ backgroundColor: "#f8f8f8", borderRadius: "5px" }}>
+                            <Stack direction='row' alignItems='center' mb={1} p={1} sx={{ backgroundColor: "var(--nex-color-surface-subtle)", borderRadius: "5px" }}>
                                 <MDTypography key={y} component="p" width={'100%'}
                                     sx={{ fontWeight: "300", fontSize: "1rem" }}
                                 >{e}</MDTypography>
-                                <IconButton aria-label="delete" size="small" sx={{ color: '#d63838' }} onClick={(() => AUIE_Actions(key, keyMother, 'remove', e))}>
+                                <IconButton aria-label="delete" size="small" sx={{ color: 'var(--nex-color-danger)' }} onClick={(() => AUIE_Actions(key, keyMother, 'remove', e))}>
                                     <CloseRoundedIcon />
                                 </IconButton>
                             </Stack>
@@ -535,14 +534,14 @@ function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisab
                     </Stack>
                     <Stack sx={{ maxHeight: 250, overflow: 'auto' }}>
                         {(userASW.Dettagli[keyMother][key] || []).map((e, y) => (
-                            <Stack key={y} direction='row' alignItems='center' mb={1} p={1} sx={{ backgroundColor: "#f8f8f8", borderRadius: "5px" }}>
+                            <Stack key={y} direction='row' alignItems='center' mb={1} p={1} sx={{ backgroundColor: "var(--nex-color-surface-subtle)", borderRadius: "5px" }}>
                                 <MDTypography component="p" width={'100%'}
                                     sx={{ fontWeight: "300", fontSize: "1rem" }}
                                 >{e.Tipo}</MDTypography>
                                 <MDTypography component="p" width={'100%'}
                                     sx={{ fontWeight: "300", fontSize: "1rem" }}
                                 >{e.Indirizzo}</MDTypography>
-                                <IconButton aria-label="delete" size="small" sx={{ color: '#d63838' }} onClick={(() => AUIE_Actions(key, keyMother, 'remove', e))}>
+                                <IconButton aria-label="delete" size="small" sx={{ color: 'var(--nex-color-danger)' }} onClick={(() => AUIE_Actions(key, keyMother, 'remove', e))}>
                                     <CloseRoundedIcon />
                                 </IconButton>
                             </Stack>
@@ -577,13 +576,13 @@ function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisab
      * Generazione del footer Go Back e Go next
      */
     const NextPrevBTN = () => (
-        <Stack direction='row' width='100%' height='100%' pb={3} alignItems='flex-end' flexBasis='10%' sx={{ boxShadow: '0rem -1rem 3rem 0rem rgb(0 0 0 / 10%)', borderTop: '1px solid #ccc' }} p={'10px 2em 10px'}>
+        <Stack direction='row' width='100%' height='100%' pb={3} alignItems='flex-end' flexBasis='10%' sx={{ boxShadow: '0rem -1rem 3rem 0rem var(--nex-overlay-backdrop)', borderTop: '1px solid var(--nex-color-border)' }} p={'10px 2em 10px'}>
             <Button size="large" variant="outlined"
                 onClick={() => activeKey > 0 &&
                     setActiveKey(prev => prev - 1)}
                 sx={{
-                    color: `${darkMode ? palette.white.main : palette.black.main}`, borderColor: '#ccc',
-                    maxHeight: 40, '&:hover': { borderColor: '#2a76bd', }
+                    color: `var(--nex-color-text-primary)`, borderColor: 'var(--nex-color-border)',
+                    maxHeight: 40, '&:hover': { borderColor: 'var(--nex-color-focus-ring)', }
                 }}
             >
                 go Back
@@ -591,12 +590,12 @@ function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisab
             <Button size="large"
                 disabled={activeKey == (main.length - 1) ? checkAllQsCompleted() : false}
                 variant='contained'
-                color='secondary'
+                color='primary'
                 onClick={() => activeKey < (main.length - 1) ?
                     setActiveKey(prev => prev + 1)
                     : SendFidoRequest()}
                 sx={{
-                    color: '#fff',
+                    color: 'var(--nex-color-accent-contrast)',
                     marginLeft: 'auto',
                 }}
                 style={activeKey == (main.length - 1) ? { alignSelf: 'flex-end' } : {}}
@@ -620,14 +619,14 @@ function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisab
                         sx={{ fontWeight: "bold", fontSize: "1.5em", lineHeight: "40px", marginBottom: 2 }}
                     >{`${dataChoose.required ? '* ' : ''}` + dataChoose.title}</MDTypography>
                     <MDTypography component="p"
-                        style={{ fontWeight: "400", color: '#737373', fontSize: "0.865rem" }}
+                        style={{ fontWeight: "400", color: 'var(--nex-color-text-muted)', fontSize: "0.865rem" }}
                     >{dataChoose.question}</MDTypography>
 
                 </Stack>
 
                 <Stack height={'100%'} gap={0.5}>
                     {dataChoose?.desclaimer && <MDTypography component="p"
-                        style={{ fontWeight: "500", color: '#e7b974', fontSize: "0.80rem", textTransform: 'uppercase' }}
+                        style={{ fontWeight: "500", color: 'var(--nex-color-warning)', fontSize: "0.80rem", textTransform: 'uppercase' }}
                     ><InfoOutlinedIcon sx={{ marginRight: 1 }} />{dataChoose.desclaimer}</MDTypography>}
 
                     {dynamicType(dataChoose.type_asw, dataChoose.key, main[activeKey].keyRegrupInObj, dataChoose, dataElm)}
@@ -666,10 +665,10 @@ function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisab
      */
     const GenNavBar = () => (
         <Grid container item overflow='auto' xs={4} md={4} lg={4} justifyContent='center'
-            sx={{ backgroundColor: `${darkMode ? palette.dark.main : '#f9f9f9'}`, borderRadius: 5, zIndex: 1 }} gap={2}>
+            sx={{ backgroundColor: `var(--nex-color-surface-subtle)`, borderRadius: 5, zIndex: 1 }} gap={2}>
             <Stack width={'100%'} p={2}>
                 <Stack gap={1}>
-                    <FoceldaLogo color='#fff' type='avatar' background='#635bff' />
+                    <FoceldaLogo color='var(--nex-color-core-contrast)' type='avatar' background='var(--nex-color-core-action)' />
                     <MDTypography component="p"
                         style={{ textAlign: 'left', marginTop: "0.3em", padding: '0 10px', alignSelf: 'center', fontSize: '0.8rem', fontWeight: 600, textTransform: 'uppercase' }}
                     >Modulo Richiesta Fido</MDTypography>
@@ -684,34 +683,34 @@ function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisab
                                     onClick={() => changeKey(data.key)}
                                     sx={checkTabComplete(data.key, data.keyRegrupInObj) ?
                                         {
-                                            border: '1px solid #b6d69d', backgroundColor: '#7cff0d14', color: '#7eb056',
-                                            '&:hover': { color: '#669e29', backgroundColor: '#396f0b5c', }
+                                            border: '1px solid var(--nex-color-success)', backgroundColor: 'var(--nex-color-success-soft)', color: 'var(--nex-color-success)',
+                                            '&:hover': { color: 'var(--nex-color-success)', backgroundColor: 'var(--nex-color-success-soft)', }
                                         } :
                                         {
-                                            border: `1px solid ${darkMode ? palette.grey[700] : palette.grey[400]}`, color: `${darkMode ? palette.grey[700] : palette.grey[400]}`,
-                                            '&:hover': { color: `${darkMode ? '#d8d7de' : '#504c63'}`, backgroundColor: `${darkMode ? '#33333380' : ''}` }
+                                            border: `1px solid var(--nex-color-border-strong)`, color: "var(--nex-color-text-muted)",
+                                            '&:hover': { color: 'var(--nex-color-text-secondary)', backgroundColor: 'var(--nex-color-hover)' }
                                         }
                                     }
                                     style={activeKey == index ?
-                                        { marginTop: "0.3em", justifyContent: 'center', width: '100%', backgroundColor: '#ffc50029', color: '#d9b478' }
+                                        { marginTop: "0.3em", justifyContent: 'center', width: '100%', backgroundColor: 'var(--nex-color-accent-soft)', color: 'var(--nex-color-accent-ink)' }
                                         : { marginTop: "0.3em", justifyContent: 'center', width: '100%' }}
                                 >
                                     {userASW.Dettagli[data.key] !== undefined ?
                                         <Fade in={true}>
-                                            {<CheckBoxOutlinedIcon sx={{ color: '#18872d', marginRight: 'auto' }} />}
+                                            {<CheckBoxOutlinedIcon sx={{ color: 'var(--nex-color-success)', marginRight: 'auto' }} />}
                                         </Fade>
                                         : null}
                                     {data.navBar_title}</Button>
                             </Stack>
                             {(main.filter(e => e.navBar !== false).length - 1) != index &&
-                                <Divider orientation='vertical' sx={{ margin: 0, maxHeight: 20, width: 3, backgroundColor: '#9d9d9d', alignSelf: 'center' }} />}
+                                <Divider orientation='vertical' sx={{ margin: 0, maxHeight: 20, width: 3, backgroundColor: 'var(--nex-color-border)', alignSelf: 'center' }} />}
                         </Stack>
                     ))}
                 </Stack>
                 <Divider />
                 <Stack p={2} direction='row' sx={{
-                    background: `${darkMode ? palette.grey[900] : '#f5fdff'}`,
-                    border: `1px solid ${darkMode ? palette.black.main : '#d2f6ff'}`, borderRadius: 2, marginTop: 'auto'
+                    background: `var(--nex-color-info-soft)`,
+                    border: `1px solid var(--nex-color-info)`, borderRadius: 2, marginTop: 'auto'
                 }}>
                     {icon_info()}
                     <MDTypography component="p" style={{
@@ -724,8 +723,8 @@ function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisab
                 </Stack>
                 {(data && "statoUltimoFido" in data && data.statoUltimoFido == 3) &&
                     <Stack p={2} direction='row' sx={{
-                        background: `${darkMode ? '#2e2515' : '#ffe8ca'}`,
-                        border: `1px solid ${darkMode ? palette.warning.main : palette.warning.main}`, borderRadius: 2, mt: 1
+                        background: 'var(--nex-color-warning-soft)',
+                        border: `1px solid var(--nex-color-warning)`, borderRadius: 2, mt: 1
                     }}>
                         {icon_info()}
                         <MDTypography component="p" style={{
@@ -742,7 +741,7 @@ function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisab
 
     return (
         <Backdrop
-            sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 1 }}
+            sx={{ color: 'var(--nex-color-text-primary)', zIndex: (theme) => theme.zIndex.drawer + 1 }}
             open={isOpen} onClick={(e) => { if (e.target !== e.currentTarget) return; if (closeDisabled) return; handleClose(); }}
         >
             {isOpen && (
@@ -756,7 +755,7 @@ function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisab
                             {GenNavBar()}
                             {GenBody()}
                         </Stack>
-                        <IconButton data-tour="fido-request-panel-close" aria-label="add" size="medium" sx={{ position: 'absolute', zIndex: 1, color: '#c74a4a' }} disabled={closeDisabled} onClick={() => handleClose()} >
+                        <IconButton data-tour="fido-request-panel-close" aria-label="add" size="medium" sx={{ position: 'absolute', zIndex: 1, color: 'var(--nex-color-text-secondary)' }} disabled={closeDisabled} onClick={() => handleClose()} >
                             <CloseRoundedIcon />
                         </IconButton>
                     </Stack>

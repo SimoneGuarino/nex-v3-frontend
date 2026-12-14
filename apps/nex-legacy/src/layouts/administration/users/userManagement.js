@@ -20,14 +20,14 @@ function UserManagement() {
         <DashboardLayout>
             <MDBox pt={5} translate="no">
                 <MDTypography variant="h2">Gestione Utenti</MDTypography>
-                <Divider sx={{ backgroundColor: "#ccc" }} />
+                <Divider sx={{ backgroundColor: "var(--nex-color-border)" }} />
                 <MDBox
                     mt={4}
                     p={4}
                     sx={{
                         borderRadius: "18px",
-                        background: "rgba(255,255,255,0.92)",
-                        border: "1px solid rgba(15,23,42,0.10)",
+                        background: "var(--nex-color-surface)",
+                        border: "1px solid var(--nex-color-border)",
                     }}
                 >
                     <MDTypography variant="h4" mb={1}>Nuovo Access Builder</MDTypography>

@@ -16,10 +16,10 @@ export function optionLabel(options: { value: string; label: string }[] | undefi
 export function priorityBadgeClass(priority: string): string {
     switch (priority) {
         case "URGENT":
-        case "HIGH": return "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200";
-        case "MEDIUM": return "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200";
-        case "NORMAL": return "bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200";
-        default: return "bg-slate-100 text-slate-700 dark:bg-neutral-700 dark:text-neutral-200";
+        case "HIGH": return "nex-op-status-danger";
+        case "MEDIUM": return "nex-op-status-warning";
+        case "NORMAL": return "nex-op-status-info";
+        default: return "nex-op-status-neutral";
     }
 }
 

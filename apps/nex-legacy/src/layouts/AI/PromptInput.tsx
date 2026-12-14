@@ -96,16 +96,16 @@ const PromptInput: React.FC<PromptInputProps> = ({
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.6 }}
-            className={`${embedded ? "absolute bottom-4 left-0 right-0" : "fixed bottom-4"} flex w-[-webkit-fill-available] flex-col items-center justify-center px-4 text-black sm:px-8 dark:text-white`}
+            className={`${embedded ? "absolute bottom-4 left-0 right-0" : "fixed bottom-4"} flex w-[-webkit-fill-available] flex-col items-center justify-center px-4 nex-op-text sm:px-8`}
         >
             {!talkMode ? (
-                <div className="relative flex w-full max-w-3xl items-center rounded-2xl border border-gray-200 bg-white/10 px-4 py-3 shadow-lg backdrop-blur-md dark:border-neutral-600">
+                <div className="relative flex w-full max-w-3xl items-center rounded-2xl border nex-op-border nex-op-panel-surface px-4 py-3 shadow-lg backdrop-blur-md">
                     <input
                         type="text"
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={handleKeyDown}
-                        className="flex-grow bg-transparent py-2 text-sm text-black/80 outline-none placeholder:text-neutral-300/70 sm:text-base dark:text-white"
+                        className="flex-grow bg-transparent py-2 text-sm nex-op-text outline-none nex-op-collab-placeholder sm:text-base"
                         placeholder="Scrivi un messaggio..."
                     />
                     <FDIconButton
@@ -149,7 +149,7 @@ const PromptInput: React.FC<PromptInputProps> = ({
                 </motion.div>
             )}
 
-            <span className="mt-2 text-xs text-gray-300 dark:text-gray-400">
+            <span className="mt-2 text-xs nex-op-muted">
                 Anche l'AI puo sbagliare, controlla sempre le informazioni fornite.
             </span>
         </motion.div>

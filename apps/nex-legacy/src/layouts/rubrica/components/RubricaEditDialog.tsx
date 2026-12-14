@@ -243,22 +243,22 @@ export default function RubricaEditDialog({ open, item, onClose, onSaved }: Rubr
             open={open}
             onClose={saving ? () => undefined : onClose}
             title={title}
-            titleIcon={<FiEdit3 className="text-sky-600" />}
+            titleIcon={<FiEdit3 className="nex-op-accent" />}
             size="3xl"
             hideActions
             disableBackdropClose={saving}
             className="w-full"
         >
             {loading && (
-                <div className="flex min-h-56 items-center justify-center text-sm text-neutral-500">
+                <div className="flex min-h-56 items-center justify-center text-sm nex-op-muted">
                     Caricamento informazioni…
                 </div>
             )}
 
             {!loading && loadError && (
                 <div className="flex min-h-56 flex-col items-center justify-center gap-4 text-center">
-                    <FiInfo className="text-2xl text-rose-500" />
-                    <p className="max-w-md text-sm text-neutral-600 dark:text-neutral-300">{loadError}</p>
+                    <FiInfo className="text-2xl nex-op-danger" />
+                    <p className="max-w-md text-sm nex-op-secondary">{loadError}</p>
                     <FDButton variant="outline" color="neutral" onClick={() => void loadContext()}>
                         Riprova
                     </FDButton>
@@ -267,7 +267,7 @@ export default function RubricaEditDialog({ open, item, onClose, onSaved }: Rubr
 
             {!loading && !loadError && context && draft && (
                 <div className="space-y-6">
-                    <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-4 text-sm text-sky-900 dark:border-sky-900/60 dark:bg-sky-950/30 dark:text-sky-100">
+                    <div className="rounded-xl border nex-op-panel-info-border nex-op-panel-info-bg p-4 text-sm nex-op-info">
                         <div className="flex gap-3">
                             <FiInfo className="mt-0.5 shrink-0" />
                             <div>
@@ -282,10 +282,10 @@ export default function RubricaEditDialog({ open, item, onClose, onSaved }: Rubr
                     {SECTIONS.map((section) => (
                         <section key={section.title} className="space-y-3">
                             <div className="flex items-start gap-2">
-                                <span className="mt-0.5 text-neutral-500">{section.icon}</span>
+                                <span className="mt-0.5 nex-op-muted">{section.icon}</span>
                                 <div>
-                                    <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{section.title}</h3>
-                                    <p className="text-xs text-neutral-500 dark:text-neutral-400">{section.description}</p>
+                                    <h3 className="text-sm font-semibold nex-op-text">{section.title}</h3>
+                                    <p className="text-xs nex-op-muted">{section.description}</p>
                                 </div>
                             </div>
 
@@ -297,7 +297,7 @@ export default function RubricaEditDialog({ open, item, onClose, onSaved }: Rubr
                                     const sourceLabel = displayValue(context.source[field]) || "—";
 
                                     return (
-                                        <div key={field} className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
+                                        <div key={field} className="rounded-xl border nex-op-border p-3">
                                             <FDInput
                                                 fullWidth
                                                 size="sm"
@@ -320,16 +320,16 @@ export default function RubricaEditDialog({ open, item, onClose, onSaved }: Rubr
                                                         animate={{ opacity: 1, y: 0 }}
                                                         className={
                                                             pendingReset
-                                                                ? "font-medium text-amber-600 dark:text-amber-300"
+                                                                ? "font-medium nex-op-warning"
                                                                 : personalized
-                                                                    ? "font-medium text-violet-600 dark:text-violet-300"
-                                                                    : "text-neutral-500"
+                                                                    ? "font-medium nex-op-accent"
+                                                                    : "nex-op-muted"
                                                         }
                                                     >
                                                         {pendingReset ? "Ripristino al salvataggio" : personalized ? "Personalizzato" : "Sistema"}
                                                     </motion.span>
                                                     {(personalized || pendingReset) && (
-                                                        <p className="truncate text-neutral-400" title={sourceLabel}>
+                                                        <p className="truncate nex-op-muted" title={sourceLabel}>
                                                             Sistema: {sourceLabel}
                                                         </p>
                                                     )}
@@ -340,7 +340,7 @@ export default function RubricaEditDialog({ open, item, onClose, onSaved }: Rubr
                                                         type="button"
                                                         disabled={saving}
                                                         onClick={() => handleReset(field)}
-                                                        className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-50 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+                                                        className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 nex-op-muted transition nex-op-hover nex-op-hover-text disabled:opacity-50"
                                                         title="Ripristina il valore proveniente dal sistema"
                                                     >
                                                         <FiRotateCcw />
@@ -357,10 +357,10 @@ export default function RubricaEditDialog({ open, item, onClose, onSaved }: Rubr
 
                     <section className="space-y-3">
                         <div className="flex items-start gap-2">
-                            <FiLock className="mt-0.5 text-neutral-500" />
+                            <FiLock className="mt-0.5 nex-op-muted" />
                             <div>
-                                <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Codici operativi</h3>
-                                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                                <h3 className="text-sm font-semibold nex-op-text">Codici operativi</h3>
+                                <p className="text-xs nex-op-muted">
                                     Buyer e Agenti sono governati dai domini operativi NEX e sono sempre in sola lettura dalla Rubrica.
                                 </p>
                             </div>
@@ -373,15 +373,15 @@ export default function RubricaEditDialog({ open, item, onClose, onSaved }: Rubr
                                 ["Agente 4", context.readOnly.agente4],
                                 ["Buyer", context.readOnly.buyer],
                             ] as Array<[string, string | null | undefined]>).map(([label, value]) => (
-                                <div key={label} className="rounded-lg bg-neutral-100 px-3 py-2 dark:bg-neutral-800/70">
-                                    <p className="text-[10px] uppercase tracking-wide text-neutral-400">{label}</p>
-                                    <p className="mt-1 truncate text-sm font-medium text-neutral-700 dark:text-neutral-200">{value || "—"}</p>
+                                <div key={label} className="rounded-lg nex-op-panel-subtle px-3 py-2">
+                                    <p className="text-[10px] uppercase tracking-wide nex-op-muted">{label}</p>
+                                    <p className="mt-1 truncate text-sm font-medium nex-op-secondary">{value || "—"}</p>
                                 </div>
                             ))}
                         </div>
                     </section>
 
-                    <div className="sticky bottom-0 -mx-5 -mb-4 flex items-center justify-end gap-2 border-t border-neutral-200 bg-white/95 px-5 py-4 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95">
+                    <div className="sticky bottom-0 -mx-5 -mb-4 flex items-center justify-end gap-2 border-t nex-op-border nex-op-doc-sticky px-5 py-4 backdrop-blur">
                         <FDButton variant="outline" color="neutral" onClick={onClose} disabled={saving} icon={<FiX />}>
                             Annulla
                         </FDButton>

@@ -34,7 +34,7 @@ export function NoData({ height = 84 }: NoDataProps) {
                 <MDTypography
                     component="h3"
                     style={{
-                        color: "#9c9c9c",
+                        color: "var(--nex-color-text-muted)",
                         fontWeight: "normal",
                         textAlign: "center",
                         fontSize: "0.7em",

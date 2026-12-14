@@ -14,7 +14,7 @@ import ErrorIMG from 'assets/images/5203299_trasparent.webp';
 import { Tooltip } from "react-tooltip";
 import { FiltersBar } from "./extraBar/filtersBar";
 import { useMaterialUIController } from "context/index";
-import { MainTheme } from "assets/settingsTheme";
+
 import { ExtraFooter } from "./extraBar/extraFooter";
 import { icon_filter, icon_view } from "config/icons";
 import { GroupedDetails } from "./extraPanel/groupedDetails";
@@ -81,7 +81,7 @@ const SkeletonTableLoad: React.FC<{}> = React.memo(() => {
     return <Fade in={true} timeout={400}><Stack gap={2} height='100%'>
         <Skeleton sx={{
             borderRadius: 3, width: '100%', height: '100%',
-            bgcolor: `${darkMode ? '#1c1c1c' : ''}`, minHeight: 580
+            bgcolor: 'var(--nex-color-disabled-bg)', minHeight: 580
         }} variant="rounded" />
     </Stack></Fade>
 });
@@ -92,7 +92,7 @@ const SkeletonFiltersLoad: React.FC<{}> = React.memo(() => {
     return <Fade in={true} timeout={400}><Stack gap={2} mb={2}>
         <Skeleton sx={{
             borderRadius: 3, width: '100%', minHeight: 100,
-            bgcolor: `${darkMode ? '#1c1c1c' : ''}`,
+            bgcolor: 'var(--nex-color-disabled-bg)',
         }} variant="rounded" />
     </Stack></Fade>
 });
@@ -102,7 +102,6 @@ const SkeletonFiltersLoad: React.FC<{}> = React.memo(() => {
 const TargetStocks: React.FC<{}> = () => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = React.useContext<UserContextProps | any>(UserContext);
     const CheckAdminDev = CheckAdminPermissions({
@@ -156,7 +155,7 @@ const TargetStocks: React.FC<{}> = () => {
             key: [], fieldToTake: [
                 {
                     key: 'View', type: 'button', title: 'Vedi i dettagli', ariaLabel: 'edit', icon: icon_view(),
-                    funcAction: BridgeOpenDetails, onHoverColor: '#efb530a3'
+                    funcAction: BridgeOpenDetails, onHoverColor: 'var(--nex-color-accent-soft)'
                 },
             ], label: 'Opzioni', type: 'info', width: 100, sx: { alignItems: 'center', flexDirection: 'row' }
         },
@@ -174,28 +173,28 @@ const TargetStocks: React.FC<{}> = () => {
             key: 'q1', label: 'Q1', sort: true, sortType: "Number", type: 'eur', width: 150, sx: { alignItems: 'center' },
             color: {
                 type: 'func', prop: () => CheckRangeDateQuorters({ range: { from: new Date("2024-01-01"), to: new Date("2024-03-31"), } }),
-                true: '#62a1ff1f', false: null
+                true: 'var(--nex-color-accent-soft)', false: null
             }
         },
         {
             key: 'q2', label: 'Q2', sort: true, sortType: "Number", type: 'eur', width: 150, sx: { alignItems: 'center' },
             color: {
                 type: 'func', prop: () => CheckRangeDateQuorters({ range: { from: new Date("2024-01-04"), to: new Date("2024-06-30"), } }),
-                true: '#62a1ff1f', false: null
+                true: 'var(--nex-color-accent-soft)', false: null
             }
         },
         {
             key: 'q3', label: 'Q3', sort: true, sortType: "Number", type: 'eur', width: 150, sx: { alignItems: 'center' },
             color: {
                 type: 'func', prop: () => CheckRangeDateQuorters({ range: { from: new Date("2024-07-01"), to: new Date("2024-09-30"), } }),
-                true: '#62a1ff1f', false: null
+                true: 'var(--nex-color-accent-soft)', false: null
             }
         },
         {
             key: 'q4', label: 'Q4', sort: true, sortType: "Number", type: 'eur', width: 150, sx: { alignItems: 'center' },
             color: {
                 type: 'func', prop: () => CheckRangeDateQuorters({ range: { from: new Date("2024-10-01"), to: new Date("2024-12-31"), } }),
-                true: '#62a1ff1f', false: null
+                true: 'var(--nex-color-accent-soft)', false: null
             }
         },
 

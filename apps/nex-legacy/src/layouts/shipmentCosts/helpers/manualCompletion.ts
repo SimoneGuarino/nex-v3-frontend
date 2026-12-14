@@ -122,7 +122,7 @@ export function getMatchedOriginPresentation(
             origin: "MONETARY_COMPLETION",
             label: "Compilazione manuale",
             tooltip: "Valori TTRAS e REAL verificati manualmente senza associare una riga del corriere.",
-            className: "border-emerald-300 bg-emerald-100 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200",
+            className: "nex-op-status-success",
         };
     }
     // Il warning storico o manualMatch=true identificano l'associazione tra due righe reali.
@@ -132,7 +132,7 @@ export function getMatchedOriginPresentation(
             origin: "ROW_ASSOCIATION",
             label: "Associazione manuale",
             tooltip: "Ordine chiuso associando manualmente una riga reale del corriere.",
-            className: "border-emerald-300 bg-emerald-100 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200",
+            className: "nex-op-status-success",
         };
     }
     // Tutti gli altri risultati sono prodotti dal processo automatico.
@@ -140,7 +140,7 @@ export function getMatchedOriginPresentation(
         origin: "AUTOMATIC",
         label: "Automatico",
         tooltip: "Ordine riconciliato automaticamente dalla pipeline del corriere.",
-        className: "border-emerald-300 bg-emerald-100 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200",
+        className: "nex-op-status-success",
     };
 }
 

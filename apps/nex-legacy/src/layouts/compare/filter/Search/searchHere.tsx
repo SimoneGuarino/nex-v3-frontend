@@ -48,7 +48,7 @@ type HintDataState = { dati: HintItem[] };
 
 function Spinner() {
     return (
-        <div className="w-5 h-5 border-2 border-gray-300 border-t-gray-700 dark:border-gray-500 dark:border-t-white rounded-full animate-spin !mt-2" />
+        <div className="w-5 h-5 border-2 nex-op-menu-spinner rounded-full animate-spin !mt-2" />
     );
 }
 
@@ -56,14 +56,14 @@ function SkeletonLoad() {
     return (
         <div className="w-full flex flex-col items-center gap-4 !p-4">
             <div className="flex w-full gap-4 items-start">
-                <div className="w-[70px] h-[70px] rounded-md bg-gray-200 dark:bg-neutral-700 animate-pulse" />
+                <div className="w-[70px] h-[70px] rounded-md nex-op-skeleton animate-pulse" />
                 <div className="flex flex-col w-full gap-2">
-                    <div className="h-6 w-3/4 bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />
+                    <div className="h-6 w-3/4 nex-op-skeleton rounded animate-pulse" />
                     <div className="grid grid-cols-2 gap-2">
-                        <div className="h-4 w-full bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />
-                        <div className="h-4 w-full bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />
-                        <div className="h-4 w-full bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />
-                        <div className="h-4 w-full bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />
+                        <div className="h-4 w-full nex-op-skeleton rounded animate-pulse" />
+                        <div className="h-4 w-full nex-op-skeleton rounded animate-pulse" />
+                        <div className="h-4 w-full nex-op-skeleton rounded animate-pulse" />
+                        <div className="h-4 w-full nex-op-skeleton rounded animate-pulse" />
                     </div>
                 </div>
             </div>
@@ -182,7 +182,7 @@ function SearchHere({
 
     // Render singolo elemento della lista di hint
     const RenderElm = useCallback((data: HintItem, index: number) => (
-        <FDBox key={index} style={elmSelected == index ? { backgroundColor: "#badfff" } : undefined}
+        <FDBox key={index} style={elmSelected == index ? { backgroundColor: "var(--nex-color-accent-soft)" } : undefined}
             className={`flex w-full ${infiniteScrollAnim ? "pointer-events-none opacity-50" : ""}`}>
             <HintBox
                 itemKey={index}
@@ -272,7 +272,7 @@ function SearchHere({
                     backgroundColor: "var(--nex-color-surface-overlay)",
                 }}
             >
-                <SearchOutlinedIcon sx={{ color: "#9f9f9f" }} className="shrink-0" />
+                <SearchOutlinedIcon sx={{ color: "var(--nex-color-text-muted)" }} className="shrink-0" />
                 <InputBase
                     className="w-full py-2"
                     style={{
@@ -308,7 +308,7 @@ function SearchHere({
                           w-full max-w-full
                           max-h-[60vh] overflow-y-auto
                           rounded-md shadow-lg
-                          border border-gray-200 dark:border-neutral-700
+                          border nex-op-border
                         "
                     >
                         {hintsBoxActive && loadBool === false ? (

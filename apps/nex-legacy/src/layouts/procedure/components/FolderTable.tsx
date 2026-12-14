@@ -98,16 +98,16 @@ const FileRow = React.memo(function FileRow({
         <li className="w-full py-2 text-sm">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 md:items-center">
                 <div className="flex items-center gap-2 min-w-0" data-tour="procedure-nome">
-                    <Icon className="text-xl shrink-0 text-neutral-500" />
+                    <Icon className="text-xl shrink-0 nex-op-muted" />
                     <h3 className="truncate">{file.nome}</h3>
                 </div>
 
-                <span className="text-xs md:text-sm text-neutral-600 dark:text-neutral-300" data-tour="procedure-data">
+                <span className="text-xs md:text-sm nex-op-secondary" data-tour="procedure-data">
                     {formatDate(file.ultima_modifica)}
                 </span>
 
                 <div className="flex flex-wrap items-center gap-2 justify-start md:justify-end">
-                    <span className="text-xs text-neutral-600 dark:text-neutral-300">{formatSizeMB(file.dimensione)}</span>
+                    <span className="text-xs nex-op-secondary">{formatSizeMB(file.dimensione)}</span>
 
                     <FDButton
                         dataTour="procedure-preview-btn"
@@ -181,14 +181,14 @@ export const FolderTable = React.memo(function FolderTable({ category, onOpenPre
         <section
             className={clsx(
                 "relative h-full rounded-2xl p-5 sm:p-6",
-                "bg-gradient-to-br from-white/90 to-white/60 dark:from-neutral-900/80 dark:to-neutral-900/60",
-                "backdrop-blur supports-[backdrop-filter]:backdrop-blur border border-black/5 dark:border-white/10",
+                "bg-gradient-to-br nex-op-doc-folder-gradient",
+                "backdrop-blur supports-[backdrop-filter]:backdrop-blur border nex-op-border",
                 "shadow-sm",
                 "w-full flex flex-col gap-2"
             )}
 
         >
-            <div className="w-full rounded-md p-3 mb-2 bg-neutral-200/50 dark:bg-neutral-800/50">
+            <div className="w-full rounded-md p-3 mb-2 nex-op-panel-subtle">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
                         <button
@@ -202,7 +202,7 @@ export const FolderTable = React.memo(function FolderTable({ category, onOpenPre
                             </h2>
                         </button>
 
-                        <span className="text-xs text-neutral-600 dark:text-neutral-300">
+                        <span className="text-xs nex-op-secondary">
                             Ultima modifica: <span className="font-medium">{formatDate(category.ultima_modifica)}</span>
                         </span>
                     </div>
@@ -215,7 +215,7 @@ export const FolderTable = React.memo(function FolderTable({ category, onOpenPre
                         <button
                             type="button"
                             onClick={handleToggleExpanded}
-                            className="text-xs px-2 py-1 rounded-md border border-black/10 dark:border-white/10"
+                            className="text-xs px-2 py-1 rounded-md border nex-op-panel-border-strong"
                         >
                             {expanded ? "Nascondi" : "Mostra"}
                         </button>
@@ -225,7 +225,7 @@ export const FolderTable = React.memo(function FolderTable({ category, onOpenPre
 
             {expanded && (
                 <ul
-                    className="divide-solid divide-neutral-200 dark:divide-neutral-800 divide-y px-2"
+                    className="divide-solid nex-op-workplane-divider divide-y px-2"
                     // aiuta la scalabilità (browser moderni): evita lavoro di layout/render per sezioni off-screen
                     style={{ contentVisibility: "auto", containIntrinsicSize: "600px" } as any}
                 >
@@ -255,7 +255,7 @@ export const FolderTable = React.memo(function FolderTable({ category, onOpenPre
 
             {/* opzionale: se vuoi surfacing error locale */}
             {err && (
-                <div className="mt-2 text-xs text-red-600 dark:text-red-400">
+                <div className="mt-2 text-xs nex-op-danger">
                     Errore durante il download. Riprova o contatta un tecnico.
                 </div>
             )}

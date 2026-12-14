@@ -5,7 +5,7 @@ import { Fade, Stack } from '@mui/material';
 import { icon_view } from 'config/icons';
 import { ExitinigOrderAPI, FindOrderAPI } from './fetchData/findOrder';
 import { useMaterialUIController } from 'context/index';
-import { MainTheme } from 'assets/settingsTheme';
+
 
 
 interface TableProps {
@@ -31,7 +31,6 @@ export const CustomersOrdersTable: React.FC<TableProps> = ({
 }) => {
     const [controller] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const HandleCheckChange = ({ index, bool }: { index: number, bool: boolean }) => {
         setData((prev: any) => {
@@ -85,13 +84,13 @@ export const CustomersOrdersTable: React.FC<TableProps> = ({
                 {
                     key: 'Exclude', type: 'button', title: 'Ispeziona FB', ariaLabel: 'escludi', dataTour: "sblocco-table", icon: icon_view({
                         color: onLoad ?
-                            '#ccc'
+                            'var(--nex-color-disabled-text)'
                             : darkMode ?
-                                palette.grey[600]
+                                'var(--nex-color-text-muted)'
                                 : false
                     }),
                     loadState: onLoad,
-                    funcAction: Search, onHoverColor: '#f038426b'
+                    funcAction: Search, onHoverColor: 'var(--nex-color-accent-soft)'
                 },
             ], label: 'Opzioni', type: 'info', excludeLogic: true, sx: { alignItems: 'flex-start' }
         },

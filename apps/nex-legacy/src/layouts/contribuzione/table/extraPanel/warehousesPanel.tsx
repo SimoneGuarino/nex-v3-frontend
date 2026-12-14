@@ -36,7 +36,7 @@ interface TagBoxProps {
 
 
 const TagBox: React.FC<TagBoxProps> = ({ children }) => {
-    return <MDTypography sx={{ borderRadius: 4, backgroundColor: '#e9e9e9', p: '0 10px', fontSize: '0.75rem' }}>
+    return <MDTypography sx={{ borderRadius: 4, backgroundColor: 'var(--nex-color-surface-subtle)', p: '0 10px', fontSize: '0.75rem' }}>
         {children}</MDTypography>
 }
 
@@ -59,7 +59,7 @@ export const WarehousesPanel: React.FC<TagPProps> = ({ status, ChangeStatusTagP,
         })
     }
 
-    return <Backdrop open={status} sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+    return <Backdrop open={status} sx={{ color: 'var(--nex-color-text-primary)', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
         <Card sx={{ width: '40%', maxHeight: '60%', borderRadius: 5, transition: 'all 200ms ease-in', p: 2 }}>
         <Stack width='100%' height='100%'>
             <Stack direction='row' alignItems='center' mb={2}>
@@ -76,7 +76,7 @@ export const WarehousesPanel: React.FC<TagPProps> = ({ status, ChangeStatusTagP,
                         control={<Radio />}
                         label="Filtra"
                     />
-                    <Divider orientation='vertical' sx={{ height: 40, backgroundColor: '#000' }} />
+                    <Divider orientation='vertical' sx={{ height: 40, backgroundColor: 'var(--nex-color-border)' }} />
                     <FormControlLabel
                         sx={{ margin: 0 }}
                         value={1}
@@ -96,7 +96,7 @@ export const WarehousesPanel: React.FC<TagPProps> = ({ status, ChangeStatusTagP,
                     labelId="demo-multiple-checkbox-label"
                     id="demo-multiple-checkbox"
                     value={warehouses_selected}
-                    input={<OutlinedInput sx={{ height: 40, backgroundColor: '#fff' }} label="Lista" />}
+                    input={<OutlinedInput sx={{ height: 40, backgroundColor: 'var(--nex-color-surface)' }} label="Lista" />}
                     renderValue={(selected) => {
                         return <Stack direction='row' gap={0.3}>{selected.map((name, index) => (
                             <TagBox key={index}>{name}</TagBox>
@@ -106,9 +106,9 @@ export const WarehousesPanel: React.FC<TagPProps> = ({ status, ChangeStatusTagP,
             </FormControl>
 
             <PopupInfo title='Tags' body='seleziona uno o piu elementi per filtrare i prodotti con disponibilità provenienti dai magazzini selezionati'
-                icon={icon_info({ color: '#327df7' })} close={false} />
+                icon={icon_info({ color: 'var(--nex-color-info)' })} close={false} />
 
-            <Divider sx={{ width: '100%', backgroundColor: '#000' }} />
+            <Divider sx={{ width: '100%', backgroundColor: 'var(--nex-color-border)' }} />
             <Stack sx={{ overflow: 'auto' }}>
                 {warehouses_list.length > 0 ? warehouses_list.map((e: warehouseObject) => (
                     <MenuItem key={e.Nome} value={e.Codice} onClick={() => AddElementToList(e.Nome)}>
@@ -120,7 +120,7 @@ export const WarehousesPanel: React.FC<TagPProps> = ({ status, ChangeStatusTagP,
                         width: 300,
                         alignSelf: 'center', filter: "grayscale(1)", opacity: "0.4"
                     }} />
-                    <MDTypography sx={{ fontSize: '0.94rem', color: '#ccc', alignSelf: 'center', fontWeight: 'bold' }}>Nessun Magazzino trovato.</MDTypography>
+                    <MDTypography sx={{ fontSize: '0.94rem', color: 'var(--nex-color-text-muted)', alignSelf: 'center', fontWeight: 'bold' }}>Nessun Magazzino trovato.</MDTypography>
                 </React.Fragment>}
             </Stack>
 

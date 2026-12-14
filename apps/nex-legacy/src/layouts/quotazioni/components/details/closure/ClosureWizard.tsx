@@ -343,9 +343,9 @@ export const ClosureWizard: React.FC<Props> = ({
                                     color="error"
                                     radius="2xl"
                                     pad="sm"
-                                    className="mb-4 border border-blue-200/70 dark:border-blue-500/20 bg-blue-50/70 dark:bg-blue-500/10"
+                                    className="mb-4 border nex-op-panel-info-border nex-op-panel-info-bg"
                                 >
-                                    <div className="text-sm text-blue-800 dark:text-blue-200">Nella testata dell'ordine cambiare canale di vendita in as400 con: 0019 BID DA VENDOR</div>
+                                    <div className="text-sm nex-op-info">Nella testata dell'ordine cambiare canale di vendita in as400 con: 0019 BID DA VENDOR</div>
                                 </FDBox>*/}
 
                                 {/* Step indicator */}

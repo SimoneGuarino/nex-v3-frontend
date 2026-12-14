@@ -212,7 +212,7 @@ export const EditQuery = forwardRef<EditQueryHandle, EditQueryProps>(function Ed
 
     return (
         <div className="w-full lg:overflow-y-hidden grid grid-cols-12 overflow-x-hidden">
-            <div className="p-2 col-span-12 lg:col-span-8 lg:border-r lg:border-r-neutral-300 lg:dark:border-r-neutral-700 flex flex-col gap-2">
+            <div className="p-2 col-span-12 lg:col-span-8 lg:border-r nex-op-doc-responsive-border flex flex-col gap-2">
                 <FDCodeEditor
                     ref={codeEditorRef}
                     language="SQL"
@@ -229,7 +229,7 @@ export const EditQuery = forwardRef<EditQueryHandle, EditQueryProps>(function Ed
                 />
             </div>
             <div className="col-span-12 lg:col-span-4 flex flex-col relative min-h-0">
-                <div className="sticky top-0 flex items-center justify-between gap-1 pb-1 border-b border-b-neutral-300 dark:border-b-neutral-700">
+                <div className="sticky top-0 flex items-center justify-between gap-1 pb-1 border-b nex-op-border">
                     <div className="flex items-center gap-1">
                         <FDButton
                             size="small"
@@ -316,7 +316,7 @@ export const EditQuery = forwardRef<EditQueryHandle, EditQueryProps>(function Ed
                         ))}
                     </div>
                 ) : (
-                    <div className="p-4 text-sm text-neutral-500 dark:text-neutral-400">
+                    <div className="p-4 text-sm nex-op-muted">
                         Nessun parametro configurato.
                     </div>
                 )}

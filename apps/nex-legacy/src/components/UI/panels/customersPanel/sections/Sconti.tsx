@@ -20,7 +20,7 @@ const typeLabelMap: Record<ScontiViewType, string> = {
 };
 
 const TableCell: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
-    <td className={cn("px-3 py-2 text-[12px] text-neutral-700 dark:text-neutral-300", className)}>
+    <td className={cn("px-3 py-2 text-[12px] nex-op-secondary", className)}>
         {children}
     </td>
 );
@@ -28,7 +28,7 @@ const TableCell: React.FC<{ children: React.ReactNode; className?: string }> = (
 const TableHeader: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
     <th
         className={cn(
-            "px-3 py-2 text-left text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-900/50",
+            "px-3 py-2 text-left text-[11px] font-semibold nex-op-secondary nex-op-panel-subtle",
             className
         )}
     >
@@ -91,13 +91,13 @@ const ScontoRow: React.FC<{
     );
 
     return (
-        <div className="rounded-xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/70 dark:bg-neutral-900/40">
-            <div className="px-4 py-3 border-b border-neutral-200/60 dark:border-neutral-800/70 flex items-start justify-between gap-3">
+        <div className="rounded-xl border nex-op-border nex-op-panel-surface">
+            <div className="px-4 py-3 border-b nex-op-border flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <p className="text-[12px] font-semibold text-neutral-900 dark:text-neutral-100 line-clamp-2">
+                    <p className="text-[12px] font-semibold nex-op-text line-clamp-2">
                         {getScontoHeaderLabel(row, type)}
                     </p>
-                    <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                    <p className="mt-1 text-[11px] nex-op-muted truncate">
                         {fornitore}
                     </p>
                 </div>
@@ -167,7 +167,7 @@ const TypeSwitch: React.FC<{
 
     return (
         <div
-            className="inline-flex items-center gap-2 rounded-full border border-neutral-200/70 dark:border-neutral-800/70 bg-neutral-50/80 dark:bg-neutral-900/50 px-2 py-1"
+            className="inline-flex items-center gap-2 rounded-full border nex-op-border nex-op-panel-subtle px-2 py-1"
             onClick={(event) => event.stopPropagation()}
         >
             <button
@@ -175,8 +175,8 @@ const TypeSwitch: React.FC<{
                 className={cn(
                     "px-2 py-[3px] rounded-full text-[11px] font-medium transition",
                     !isCategoriaActive
-                        ? "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-200"
-                        : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+                        ? "nex-op-shared-accent-bg nex-op-accent"
+                        : "nex-op-muted nex-op-hover-text"
                 )}
                 onClick={(event) => {
                     event.stopPropagation();
@@ -200,8 +200,8 @@ const TypeSwitch: React.FC<{
                 className={cn(
                     "px-2 py-[3px] rounded-full text-[11px] font-medium transition",
                     isCategoriaActive
-                        ? "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-200"
-                        : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+                        ? "nex-op-shared-accent-bg nex-op-accent"
+                        : "nex-op-muted nex-op-hover-text"
                 )}
                 onClick={(event) => {
                     event.stopPropagation();
@@ -264,7 +264,7 @@ export const Sconti: React.FC<{
 
                 <div className="p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-[12px] font-semibold text-neutral-900 dark:text-neutral-100">
+                        <p className="text-[12px] font-semibold nex-op-text">
                             {typeLabelMap[activeType]}
                         </p>
                         <TypeSwitch activeType={activeType} onChange={setActiveType} />
@@ -275,7 +275,7 @@ export const Sconti: React.FC<{
                             <div className="overflow-x-auto">
                                 <table className="w-full text-[12px]">
                                     <thead>
-                                        <tr className="border-b border-neutral-200 dark:border-neutral-800">
+                                        <tr className="border-b nex-op-border">
                                             {activeType === "categoria" && (
                                                 <TableHeader>Cod. sconto</TableHeader>
                                             )}
@@ -289,7 +289,7 @@ export const Sconti: React.FC<{
                                         {visibleRows.map((row, index) => (
                                             <tr
                                                 key={`${activeType}-${index}-${toText(row?.PREFISSO_FORNITORE)}-${toText(row?.CODICE_LINEA)}`}
-                                                className="border-b border-neutral-100 dark:border-neutral-800/50 hover:bg-neutral-50 dark:hover:bg-neutral-900/40 transition"
+                                                className="border-b nex-op-border nex-op-hover transition"
                                             >
                                                 {activeType === "categoria" && (
                                                     <TableCell>{toDisplayText(row?.CODICE_SCONTO)}</TableCell>
@@ -305,14 +305,14 @@ export const Sconti: React.FC<{
                             </div>
 
                             {hiddenRows > 0 && (
-                                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                                <p className="text-[11px] nex-op-muted">
                                     Sono presenti altri {formatNumberIt(hiddenRows)} sconti in questa tipologia.
                                 </p>
                             )}
                         </div>
                     ) : (
                         <SectionBlock>
-                            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                            <p className="text-[11px] nex-op-muted">
                                 Nessuno sconto disponibile per {activeType === "cliente" ? "cliente" : "categoria"}.
                             </p>
                         </SectionBlock>
@@ -350,8 +350,8 @@ export const Sconti: React.FC<{
                     ))}
                 </div>
             ) : (
-                <div className="rounded-2xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/70 dark:bg-neutral-900/40 p-4">
-                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                <div className="rounded-2xl border nex-op-border nex-op-panel-surface p-4">
+                    <p className="text-[11px] nex-op-muted">
                         Nessuno sconto disponibile per questa tipologia.
                     </p>
                 </div>

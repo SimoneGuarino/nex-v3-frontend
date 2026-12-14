@@ -212,7 +212,7 @@ export default function WarehouseSearchPanel({
             <div className="flex flex-col gap-4" data-tour="listiniPromo-interrogaMagazzino">
                 <div className="flex flex-col gap-1">
                     <div className="text-lg font-semibold">Interroga magazzino</div>
-                    <div className="text-sm text-neutral-500">
+                    <div className="text-sm nex-op-muted">
                         Cerca prodotti e disponibilità senza selezionare obbligatoriamente periodo promo o
                         promo.
                     </div>
@@ -336,7 +336,7 @@ export default function WarehouseSearchPanel({
                 </div>
 
                 {!!validationError && (
-                    <div className="text-sm text-red-600" role="alert" aria-live="polite">
+                    <div className="text-sm nex-op-danger" role="alert" aria-live="polite">
                         {validationError}
                     </div>
                 )}
@@ -378,7 +378,7 @@ export default function WarehouseSearchPanel({
                                 }
                             />
                             <span
-                                className={`text-sm font-medium ${!onlyAvailable ? "text-neutral-500" : "text-neutral-800 dark:text-neutral-200"}`}
+                                className={`text-sm font-medium ${!onlyAvailable ? "nex-op-muted" : "nex-op-text"}`}
                             >
                                 Solo disponibili
                             </span>
@@ -406,7 +406,7 @@ export default function WarehouseSearchPanel({
                             />
 
                             <span
-                                className={`text-sm font-medium ${!onlyOnPromo ? "text-neutral-500" : "text-neutral-800 dark:text-neutral-200"}`}
+                                className={`text-sm font-medium ${!onlyOnPromo ? "nex-op-muted" : "nex-op-text"}`}
                             >
                                 Solo in promo
                             </span>

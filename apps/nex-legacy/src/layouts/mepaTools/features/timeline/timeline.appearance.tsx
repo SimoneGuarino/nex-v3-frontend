@@ -368,8 +368,8 @@ export function resolveTimelineAppearance(
 export function timelineStatusAccent(event: MepaTimelineExperienceEvent) {
     if (event.semanticStatus === "SUPERSEDED") {
         return {
-            ring: "ring-slate-300 dark:ring-neutral-600",
-            dot: "bg-slate-400",
+            ring: "nex-op-timeline-status-ring-neutral",
+            dot: "nex-op-status-bar-neutral",
             label: "Sostituito",
         };
     }
@@ -379,49 +379,49 @@ export function timelineStatusAccent(event: MepaTimelineExperienceEvent) {
         || event.calendarization?.status === "REVIEW_REQUIRED"
     ) {
         return {
-            ring: "ring-amber-300 dark:ring-amber-700",
-            dot: "bg-amber-500",
+            ring: "nex-op-status-ring-warning",
+            dot: "nex-op-status-bar-warning",
             label: "Da verificare",
         };
     }
     if (event.calendarization?.status === "WAITING_FOR_CALENDAR_POLICY") {
         return {
-            ring: "ring-violet-300 dark:ring-violet-700",
-            dot: "bg-violet-500",
+            ring: "nex-op-status-ring-info",
+            dot: "nex-op-status-bar-info",
             label: "Calendario da definire",
         };
     }
     if (["WAITING_FOR_ANCHOR", "WAITING_FOR_ANCHOR_PRECISION"].includes(event.calendarization?.status ?? "")) {
         return {
-            ring: "ring-slate-300 dark:ring-neutral-700",
-            dot: "bg-slate-400",
+            ring: "nex-op-timeline-status-ring-neutral",
+            dot: "nex-op-status-bar-neutral",
             label: "In attesa",
         };
     }
     if (event.temporalStatus === "OVERDUE") {
         return {
-            ring: "ring-rose-300 dark:ring-rose-800",
-            dot: "bg-rose-500",
+            ring: "nex-op-status-ring-danger",
+            dot: "nex-op-status-bar-danger",
             label: "Scaduto",
         };
     }
     if (event.temporalStatus === "TODAY") {
         return {
-            ring: "ring-emerald-300 dark:ring-emerald-700",
-            dot: "bg-emerald-500",
+            ring: "nex-op-timeline-status-ring-success",
+            dot: "nex-op-status-bar-success",
             label: "Oggi",
         };
     }
     if (event.calendarization?.status === "MATERIALIZED") {
         return {
-            ring: "ring-cyan-300 dark:ring-cyan-800",
-            dot: "bg-cyan-500",
+            ring: "nex-op-status-ring-info",
+            dot: "nex-op-status-bar-info",
             label: "Calendarizzato",
         };
     }
     return {
-        ring: "ring-white/80 dark:ring-neutral-700",
-        dot: "bg-emerald-500",
+        ring: "nex-op-timeline-status-ring-neutral",
+        dot: "nex-op-status-bar-success",
         label: "Corrente",
     };
 }

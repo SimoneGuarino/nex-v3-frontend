@@ -39,7 +39,6 @@ import { StatusRequestedFidi } from './statusRequestedFidi/index.js';
 import { StringAvatar } from 'utils';
 import { Card } from '@mui/material';
 
-import { MainTheme } from 'assets/settingsTheme.tsx';
 import { useMaterialUIController } from 'context';
 import { PaymentsMethodAPI } from './fetch/paymentsMethod';
 import { enqueueSnackbar } from 'components/MessageBox';
@@ -55,7 +54,6 @@ const Sanitize = new sanitizeModule();
 function FidoCliente() {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = useContext(UserContext);
     const [customersSelected, setCustomersSelected] = React.useState(null);
@@ -203,10 +201,10 @@ function FidoCliente() {
                                                 xs={BoxElement.directionPart ? (12 / BoxElement?.part?.length) : 12}
                                                 md={BoxElement.directionPart ? (12 / BoxElement?.part?.length) : 12}
                                                 lg={BoxElement.directionPart ? (12 / BoxElement?.part?.length) : 12}
-                                                justifyContent='center' gap={2} sx={{ backgroundColor: `${darkMode ? '#151515' : palette.white.main}`, borderRadius: 2 }}>
+                                                justifyContent='center' gap={2} sx={{ backgroundColor: `var(--nex-color-surface)`, borderRadius: 2 }}>
                                                 {dynamicElmCompose(BoxElement.key, BoxPart, BoxElement, BoxElement.autoAdd)}
                                             </Grid>
-                                            {BoxElement.divider && ((BoxElement?.part?.length - 1) != i && <Divider orientation={BoxElement.directionPart && "vertical"} sx={{ backgroundColor: '#ccc' }} style={BoxElement.directionPart ? { height: '100%' } : { width: '100%', height: 1 }} />)}
+                                            {BoxElement.divider && ((BoxElement?.part?.length - 1) != i && <Divider orientation={BoxElement.directionPart && "vertical"} sx={{ backgroundColor: 'var(--nex-color-border)' }} style={BoxElement.directionPart ? { height: '100%' } : { width: '100%', height: 1 }} />)}
                                         </Fragment>
                                     ))
                                     :
@@ -217,10 +215,10 @@ function FidoCliente() {
                                                     xs={BoxElement.directionPart ? (12 / BoxElement?.part?.length) : 12}
                                                     md={BoxElement.directionPart ? (12 / BoxElement?.part?.length) : 12}
                                                     lg={BoxElement.directionPart ? (12 / BoxElement?.part?.length) : 12}
-                                                    justifyContent='center' gap={2} sx={{ backgroundColor: `${darkMode ? '#151515' : palette.white.main}`, borderRadius: 2 }}>
+                                                    justifyContent='center' gap={2} sx={{ backgroundColor: `var(--nex-color-surface)`, borderRadius: 2 }}>
                                                     {dynamicElmCompose(BoxElement.key, BoxPart, BoxElement)}
                                                 </Grid>
-                                                {BoxElement.divider && ((BoxElement?.part?.length - 1) != i && <Divider orientation={BoxElement.directionPart && "vertical"} sx={{ backgroundColor: '#ccc' }} style={BoxElement.directionPart ? { height: '100%' } : { width: '100%', height: 1 }} />)}
+                                                {BoxElement.divider && ((BoxElement?.part?.length - 1) != i && <Divider orientation={BoxElement.directionPart && "vertical"} sx={{ backgroundColor: 'var(--nex-color-border)' }} style={BoxElement.directionPart ? { height: '100%' } : { width: '100%', height: 1 }} />)}
                                             </Fragment>
                                         ))}
                                         {generatePart(BoxElement)}
@@ -315,7 +313,7 @@ function FidoCliente() {
                     elmArray.push(<Stack
                         key={key} sx={{ width: '100%', maxWidth: '100%', borderRadius: 3, justifyContent: 'center' }}
                     >
-                        <MDTypography component="h3" style={{ color: '#363636', fontWeight: 300, fontSize: '0.67em' }}>
+                        <MDTypography component="h3" style={{ color: 'var(--nex-color-text-secondary)', fontWeight: 300, fontSize: '0.67em' }}>
                             {key.split(/(?=[A-Z])/).join(' ')}
                         </MDTypography>
                         <MDTypography component="h3" sx={{ fontWeight: 400, fontSize: '0.89rem' }}>
@@ -448,18 +446,18 @@ function FidoCliente() {
                         {e.typeof !== 'euro' ? data[selectFrom][e.key] : Convert.euro(data[selectFrom][e.key]).Data}
                     </MDTypography>
                     <MDTypography component="h3" sx={e.labelsx ? { ...e.labelsx } : { ...e.keysx, fontSize: '0.7rem' }}
-                        style={{ color: '#929292', fontWeight: 300 }}>
+                        style={{ color: 'var(--nex-color-text-muted)', fontWeight: 300 }}>
                         {e.label}
                     </MDTypography>
                     {e.desc && <MDTypography component="span" sx={e.descsx ? e.descsx : { ...e.keysx, fontSize: '0.7rem' }}
-                        style={{ color: '#929292', fontWeight: 300 }}>
+                        style={{ color: 'var(--nex-color-text-muted)', fontWeight: 300 }}>
                         {e.desc}
                     </MDTypography>}
                 </Stack>
                 break;
             case 'label-key':
                 component = <Stack key={index} direction={e?.direction} gap={e?.gap} sx={e?.sx}>
-                    <MDTypography component="h3" sx={e.labelsx ? e.labelsx : e.keysx} style={{ color: '#929292', fontWeight: 300 }}>
+                    <MDTypography component="h3" sx={e.labelsx ? e.labelsx : e.keysx} style={{ color: 'var(--nex-color-text-muted)', fontWeight: 300 }}>
                         {e?.label ?
                             e.label
                             : data[selectFrom] ? Object.keys(data[selectFrom]).find(elm => elm === e.key) &&
@@ -470,8 +468,8 @@ function FidoCliente() {
                     <MDTypography component="h3" sx={e.keysx} style={e.keyDiff ?
                         (selectFrom && data[selectFrom] && e.key && data[selectFrom][e.key]) ?
                             (e.keyDiff - Number(data[selectFrom][e.key])) < 3 ?
-                                { color: '#3aac3a', backgroundColor: '#4bbf4b54' }
-                                : { color: '#be4949', backgroundColor: '#efb8b8' }
+                                { color: 'var(--nex-color-success)', backgroundColor: 'var(--nex-color-success-soft)' }
+                                : { color: 'var(--nex-color-danger)', backgroundColor: 'var(--nex-color-danger-soft)' }
                             : {}
                         : {}}>
                         {e?.typeof !== 'euro' ?
@@ -484,7 +482,7 @@ function FidoCliente() {
                                 : 'Non Disponibile'
                         }
                     </MDTypography>
-                    {e.desc && <MDTypography component="span" sx={e.descsx ? e.descsx : e.keysx} style={{ color: '#929292', fontWeight: 300 }}>
+                    {e.desc && <MDTypography component="span" sx={e.descsx ? e.descsx : e.keysx} style={{ color: 'var(--nex-color-text-muted)', fontWeight: 300 }}>
                         {e.desc}
                     </MDTypography>}
                 </Stack>
@@ -492,7 +490,7 @@ function FidoCliente() {
             case 'key-label-multi':
                 e.keyToTake.find(elm => elm !== e.key) && e.keyToTake.unshift(e.key);
                 component = <Stack key={index} direction={e.direction} gap={e.gap} sx={e.sx}>
-                    <MDTypography component="h3" sx={e.labelsx} style={{ color: '#929292', fontWeight: 300 }}>
+                    <MDTypography component="h3" sx={e.labelsx} style={{ color: 'var(--nex-color-text-muted)', fontWeight: 300 }}>
                         {e.label ? e.label : Object.keys(data[selectFrom]).find(elm => elm === e.key).split(/(?=[A-Z])/).join(' ')}
                     </MDTypography>
                     <Stack direction='row' gap={1}>
@@ -515,7 +513,7 @@ function FidoCliente() {
                     fontWeight: 300,
                     fontSize: '0.76em',
                     marginRight: 'auto',
-                    backgroundColor: '#cccccc3b',
+                    backgroundColor: 'var(--nex-color-surface-subtle)',
                     padding: 0.7,
                     borderRadius: 2,
                     mb: 1.5
@@ -554,7 +552,7 @@ function FidoCliente() {
                     </MDTypography>
                     <Stack direction='row' gap={e.gap} sx={{ height: '100%' }}>
                         <ProgressCharts percent={((selectPositionData[e.values[0]] / selectPositionData[e.values[1]]) * 100)} icon={<AttachMoneyIcon />} />
-                        <MDTypography component="h3" sx={e.keysx} style={selectPositionData[e.values[0]] < 0 ? { color: '#bb3535' } : {}}>
+                        <MDTypography component="h3" sx={e.keysx} style={selectPositionData[e.values[0]] < 0 ? { color: 'var(--nex-color-danger)' } : {}}>
                             {Convert.euro(selectPositionData[e.values[0]]).Data}
                         </MDTypography>
                         <Tooltip>
@@ -564,14 +562,14 @@ function FidoCliente() {
                             </MDTypography>
                         </Tooltip>
                     </Stack>
-                    {e.desc && <MDTypography component="span" sx={e.descsx ? e.descsx : e.keysx} style={{ color: '#929292', fontWeight: 300 }}>
+                    {e.desc && <MDTypography component="span" sx={e.descsx ? e.descsx : e.keysx} style={{ color: 'var(--nex-color-text-muted)', fontWeight: 300 }}>
                         {e.desc}
                     </MDTypography>}
                 </Stack>
                 break;
             case 'ChangeStatus':
                 component = <MDTypography key={index} component="h3" sx={e.sx} style={e.condition.includes(data[selectFrom][e.key]) ?
-                    { backgroundColor: "#4bbf4b54", color: "#3aac3a" } : { backgroundColor: "#efb8b8", color: "#be4949" }}>
+                    { backgroundColor: "var(--nex-color-success-soft)", color: "var(--nex-color-success)" } : { backgroundColor: "var(--nex-color-danger-soft)", color: "var(--nex-color-danger)" }}>
                     {e.from ? data[e.from][e.key] : data[BoxElement.from][e.key]}
                 </MDTypography>
                 break;
@@ -613,17 +611,17 @@ function FidoCliente() {
                                 <Stack sx={{
                                     gap: 1, padding: '5px 15px 0px 15px', borderRadius: 3, width: '100%', alignItems: 'flex-start', padding: 2
                                 }} key={x} style={{
-                                    background: `linear-gradient(17deg, ${darkMode ? palette.dark.main : palette.white.main} 33%,
-                                    ${indexKey != 0 ? difFatturato < 0 ? '#ca673929' : '#c4eac47d' : '#fff'} 110%)`
+                                    background: `linear-gradient(17deg, var(--nex-color-surface) 33%,
+                                    ${indexKey != 0 ? difFatturato < 0 ? 'var(--nex-color-danger-soft)' : 'var(--nex-color-success-soft)' : 'var(--nex-color-surface)'} 110%)`
                                 }} p={2}>
                                     <Stack direction='row' width='100%'>
                                         <MDTypography component="span" sx={{
                                             alignSelf: 'flex-end', 
-                                            color: '#aeaeae', 
+                                            color: 'var(--nex-color-text-secondary)',
                                             fontWeight: 300, 
                                             fontSize: '0.76em', 
                                             marginRight: 'auto', 
-                                            backgroundColor: '#cccccc3b', 
+                                            backgroundColor: 'var(--nex-color-surface-subtle)',
                                             padding: 0.7, 
                                             borderRadius: 2
                                         }} style={{ marginRight: 'auto' }}>
@@ -634,13 +632,13 @@ function FidoCliente() {
                                             (difFatturato && difFatturato !== "NaN") &&
                                             <Tooltip title={`Fatturato ${difFatturato < 0 ? 'diminuito' : 'aumentato'} del ${difFatturato}%`}>
                                                 <span style={{
-                                                    backgroundColor: difFatturato > 0 ? "#4bbf4b54" : "#efb8b8",
+                                                    backgroundColor: difFatturato > 0 ? "var(--nex-color-success-soft)" : "var(--nex-color-danger-soft)",
                                                     marginLeft: '15px',
                                                     padding: "0 10px",
                                                     borderRadius: "12px",
                                                     fontSize: "1.1rem",
                                                     alignSelf: 'center',
-                                                    color: difFatturato > 0 ? "#3aac3a" : '#be4962',
+                                                    color: difFatturato > 0 ? "var(--nex-color-success)" : 'var(--nex-color-danger)',
                                                 }}>{
                                                         difFatturato > 0 ?
                                                             <>{difFatturato}% <TrendingUpIcon /></> : <>{difFatturato}%<TrendingDownIcon /></>
@@ -660,7 +658,7 @@ function FidoCliente() {
                                                 Insoluti
                                             </MDTypography>
                                             <MDTypography component="span" sx={{
-                                                fontSize: '0.74rem', color: '#9e9e9e'
+                                                fontSize: '0.74rem', color: 'var(--nex-color-text-muted)'
                                             }}>
                                                 {DataPropriety[key + "Insoluti"] || DataPropriety[key + "Insoluti"] == 0
                                                     ? DataPropriety[key + "Insoluti"] : "Valore non presente"}
@@ -672,7 +670,7 @@ function FidoCliente() {
                                             {FidoActived != 0 ? 'Focelda' : 'IOT'}
                                         </MDTypography>
                                         <MDTypography component="span" sx={{
-                                            fontSize: '0.74rem', color: '#9e9e9e'
+                                            fontSize: '0.74rem', color: 'var(--nex-color-text-muted)'
                                         }}>
                                             Fatturato del {key} del cliente ${FidoActived != 0 ? 'Focelda' : 'IOT'}.
                                         </MDTypography>
@@ -766,7 +764,7 @@ function FidoCliente() {
             />
             {!reqCustomersDataStatus && (data && "statoUltimoFido" in data && [0, 1].includes(data.statoUltimoFido)) &&
                 <Fade in={true} timeout={1000}><Stack className='css-width-100'><PopupInfo body='Questo fido è gia stato richiesto ed è in fase di Elaborazione o Attesa.' title='Stato del Fido Richiesto'
-                    icon={icon_info({ color: '#cd8e00' })} sx={{ mt: 2 }}
+                    icon={icon_info({ color: 'var(--nex-color-warning)' })} sx={{ mt: 2 }}
                     close={false} theme='info' /></Stack></Fade>}
 
             {customersSelected && <Fragment>

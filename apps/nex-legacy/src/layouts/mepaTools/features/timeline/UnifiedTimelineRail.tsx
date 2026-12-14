@@ -91,21 +91,21 @@ function ActiveEventPreview({
                     style={{ width: density === "compact" ? 38 : 46, height: density === "compact" ? 38 : 46 }}
                 >
                     <TimelineEventGlyph appearance={appearance} className={density === "compact" ? "h-4 w-4" : "h-5 w-5"} />
-                    <span className={`absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white dark:border-neutral-900 ${status.dot}`} />
+                    <span className={`absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 nex-op-neg-timeline-border ${status.dot}`} />
                 </motion.span>
                 <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                         <p className={`min-w-0 truncate font-bold ${density === "compact" ? "text-sm" : "text-base"} ${appearance.strongText}`}>
                             {event.title}
                         </p>
-                        <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] ${appearance.border} ${appearance.text} bg-white/70 dark:bg-neutral-950/50`}>
+                        <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] ${appearance.border} ${appearance.text} nex-op-panel-surface`}>
                             {timelineCategoryLabel(appearance.category)}
                         </span>
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/70 px-2 py-0.5 text-[9px] font-bold text-slate-500 dark:bg-neutral-950/50 dark:text-neutral-400">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold nex-op-panel-surface nex-op-secondary">
                             <TimelineStatusGlyph event={event} className="h-3 w-3" /> {status.label}
                         </span>
                     </div>
-                    <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-neutral-400">
+                    <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] nex-op-secondary">
                         <span className="inline-flex items-center gap-1.5 font-semibold"><FiCalendarIcon /> {formatTimelineWindow(event, { compact: true })}</span>
                         <span>{timelineCalendarizationLabel(event.calendarization?.status)}</span>
                         {density === "expanded" ? <span>{humanizeCode(event.phase)}</span> : null}
@@ -116,13 +116,13 @@ function ActiveEventPreview({
                     onClick={(clickEvent: React.MouseEvent<HTMLButtonElement>) => onOpenAppearance(clickEvent.currentTarget, event)}
                     aria-label={`Personalizza indicatore di ${event.title}`}
                     title="Personalizza indicatore"
-                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl border bg-white/70 text-slate-500 shadow-sm transition hover:-translate-y-px hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 dark:bg-neutral-950/50 dark:text-neutral-400 dark:hover:text-white ${appearance.border} ${appearance.focusRing}`}
+                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl border shadow-sm transition hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 nex-op-panel-surface nex-op-secondary nex-op-hover-text nex-op-analytics-focus-offset ${appearance.border} ${appearance.focusRing}`}
                 >
                     <FiSlidersIcon />
                 </button>
             </div>
             {density === "expanded" && event.description ? (
-                <p className="mt-3 line-clamp-2 border-t border-black/5 pt-2 text-xs leading-5 text-slate-500 dark:border-white/10 dark:text-neutral-400">
+                <p className="mt-3 line-clamp-2 border-t pt-2 text-xs leading-5 nex-op-border nex-op-secondary">
                     {event.description}
                 </p>
             ) : null}
@@ -222,12 +222,12 @@ export function UnifiedTimelineRail({
 
     if (!axis.items.length) {
         return (
-            <div className={`rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 px-5 py-8 text-center dark:border-neutral-700 dark:bg-neutral-900/40 ${className}`}>
-                <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl bg-slate-200 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400">
+            <div className={`rounded-2xl border border-dashed px-5 py-8 text-center nex-op-field-border nex-op-panel-subtle ${className}`}>
+                <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl nex-op-status-neutral">
                     <FiTargetIcon className="h-5 w-5" />
                 </span>
-                <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-neutral-200">Nessun evento posizionabile sull’asse</p>
-                <p className="mt-1 text-xs text-slate-500 dark:text-neutral-400">Le durate in attesa di anchor restano disponibili nel calendario e nel registro.</p>
+                <p className="mt-3 text-sm font-semibold nex-op-text">Nessun evento posizionabile sull’asse</p>
+                <p className="mt-1 text-xs nex-op-secondary">Le durate in attesa di anchor restano disponibili nel calendario e nel registro.</p>
             </div>
         );
     }
@@ -244,11 +244,11 @@ export function UnifiedTimelineRail({
                 />
             ) : null}
 
-            <div className="relative mt-3 overflow-hidden rounded-[22px] border border-slate-200 bg-[radial-gradient(circle_at_1px_1px,rgba(148,163,184,0.22)_1px,transparent_0)] bg-[length:20px_20px] dark:border-neutral-800 dark:bg-[radial-gradient(circle_at_1px_1px,rgba(82,82,91,0.35)_1px,transparent_0)]">
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-white via-white/80 to-transparent dark:from-neutral-950 dark:via-neutral-950/75" />
+            <div className="relative mt-3 overflow-hidden rounded-[22px] border bg-[length:20px_20px] nex-op-border nex-op-panel-surface nex-op-timeline-grid">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-20 nex-op-timeline-grid-fade" />
                 <div
                     ref={scrollRef}
-                    className="overflow-x-auto overscroll-x-contain px-3 pb-2 pt-1 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-neutral-700"
+                    className="overflow-x-auto overscroll-x-contain px-3 pb-2 pt-1 scrollbar-thin nex-op-timeline-scroll"
                 >
                     <div
                         role="group"
@@ -260,10 +260,10 @@ export function UnifiedTimelineRail({
                             <div
                                 key={tick.value}
                                 aria-hidden="true"
-                                className="absolute bottom-7 top-3 w-px bg-slate-200/70 dark:bg-neutral-800/80"
+                                className="absolute bottom-7 top-3 w-px nex-op-timeline-grid-line"
                                 style={{ left: `${tick.position}%` }}
                             >
-                                <span className={`absolute -left-8 bottom-[-22px] w-16 text-center text-[9px] font-semibold ${tick.emphasized ? "text-slate-700 dark:text-neutral-300" : "text-slate-400 dark:text-neutral-600"}`}>
+                                <span className={`absolute -left-8 bottom-[-22px] w-16 text-center text-[9px] font-semibold ${tick.emphasized ? "nex-op-text" : "nex-op-secondary"}`}>
                                     {tick.label}
                                 </span>
                             </div>
@@ -271,12 +271,12 @@ export function UnifiedTimelineRail({
 
                         <div
                             aria-hidden="true"
-                            className="absolute left-0 right-0 h-1 rounded-full bg-slate-200 shadow-inner dark:bg-neutral-800"
+                            className="absolute left-0 right-0 h-1 rounded-full shadow-inner nex-op-timeline-axis-track"
                             style={{ top: axisY }}
                         />
                         <motion.div
                             aria-hidden="true"
-                            className="absolute left-0 h-1 rounded-full bg-gradient-to-r from-sky-500 via-violet-500 to-fuchsia-500 shadow-[0_0_18px_rgba(14,165,233,0.35)]"
+                            className="absolute left-0 h-1 rounded-full nex-op-timeline-axis-progress"
                             style={{ top: axisY }}
                             initial={reduceMotion ? false : { width: 0 }}
                             animate={{ width: `${axis.progressPosition}%` }}
@@ -285,10 +285,10 @@ export function UnifiedTimelineRail({
 
                         <div
                             aria-hidden="true"
-                            className="absolute bottom-7 top-4 z-10 w-px bg-rose-500/60"
+                            className="absolute bottom-7 top-4 z-10 w-px nex-op-timeline-today-line"
                             style={{ left: `${axis.todayPosition}%` }}
                         >
-                            <span className="absolute -left-5 -top-2 inline-flex items-center gap-1 rounded-full bg-rose-500 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-white shadow-lg shadow-rose-500/20">
+                            <span className="absolute -left-5 -top-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-[0.1em] shadow-lg nex-op-check-active nex-op-status-action-shadow">
                                 Oggi
                             </span>
                         </div>
@@ -316,7 +316,7 @@ export function UnifiedTimelineRail({
                                         }}
                                         onMouseEnter={() => setHoveredId(event.eventId)}
                                         onMouseLeave={() => setHoveredId(null)}
-                                        className={`group absolute flex h-7 min-w-7 items-center overflow-hidden rounded-full border bg-white/90 pr-2 text-left shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:bg-neutral-900/90 dark:focus-visible:ring-offset-neutral-950 ${appearance.border} ${appearance.focusRing} ${selected ? "ring-2 ring-slate-950/15 dark:ring-white/20" : ""}`}
+                                        className={`group absolute flex h-7 min-w-7 items-center overflow-hidden rounded-full border pr-2 text-left shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 nex-op-panel-surface nex-op-analytics-focus-offset ${appearance.border} ${appearance.focusRing} ${selected ? "ring-2 nex-op-document-ring" : ""}`}
                                         style={{ left: `${left}%`, width: `${width}%`, top }}
                                         initial={reduceMotion ? false : { scaleX: 0, transformOrigin: "left" }}
                                         animate={{ scaleX: 1 }}
@@ -348,7 +348,7 @@ export function UnifiedTimelineRail({
                                         }}
                                         onMouseEnter={() => setHoveredId(event.eventId)}
                                         onMouseLeave={() => setHoveredId(null)}
-                                        className={`absolute z-20 grid -translate-x-1/2 place-items-center rounded-2xl border-4 border-white shadow-xl transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:border-neutral-950 dark:focus-visible:ring-offset-neutral-950 ${appearance.node} ${appearance.nodeHover} ${appearance.focusRing} ${selected ? `scale-110 ring-4 ${status.ring}` : ""}`}
+                                        className={`absolute z-20 grid -translate-x-1/2 place-items-center rounded-2xl border-4 shadow-xl transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 nex-op-neg-timeline-border nex-op-analytics-focus-offset ${appearance.node} ${appearance.nodeHover} ${appearance.focusRing} ${selected ? `scale-110 ring-4 ${status.ring}` : ""}`}
                                         style={{
                                             left: `${item.startPosition}%`,
                                             top: axisY - nodeSize / 2 + 2,
@@ -360,21 +360,21 @@ export function UnifiedTimelineRail({
                                         transition={{ duration: reduceMotion ? 0 : 0.24 }}
                                     >
                                         <TimelineEventGlyph appearance={appearance} className={density === "compact" ? "h-4 w-4" : "h-5 w-5"} />
-                                        <span className={`absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white dark:border-neutral-950 ${status.dot}`} />
+                                        <span className={`absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 nex-op-neg-timeline-border ${status.dot}`} />
                                     </motion.button>
                                     <button
                                         type="button"
                                         onClick={() => selectEvent(event)}
                                         onMouseEnter={() => setHoveredId(event.eventId)}
                                         onMouseLeave={() => setHoveredId(null)}
-                                        className={`absolute -translate-x-1/2 text-center focus-visible:outline-none ${selected || hoveredId === event.eventId ? "z-30" : "z-10"}`}
+                                        className={`absolute -translate-x-1/2 text-center focus-visible:outline-none nex-op-focus ${selected || hoveredId === event.eventId ? "z-30" : "z-10"}`}
                                         style={{ left: `${item.startPosition}%`, top: labelTop, width: density === "compact" ? 118 : 150 }}
                                     >
-                                        <span className={`block truncate text-[10px] font-bold leading-4 ${selected || hoveredId === event.eventId ? appearance.strongText : "text-slate-500 dark:text-neutral-400"}`}>
+                                        <span className={`block truncate text-[10px] font-bold leading-4 ${selected || hoveredId === event.eventId ? appearance.strongText : "nex-op-secondary"}`}>
                                             {event.title}
                                         </span>
                                         {density === "expanded" ? (
-                                            <span className="mt-0.5 block truncate text-[9px] text-slate-400 dark:text-neutral-600">
+                                            <span className="mt-0.5 block truncate text-[9px] nex-op-secondary">
                                                 {formatTimelineDate(item.start.toISOString(), event.datePrecision, { compact: true })}
                                             </span>
                                         ) : null}
@@ -383,10 +383,10 @@ export function UnifiedTimelineRail({
                             );
                         })}
 
-                        <div aria-hidden="true" className="absolute bottom-7 left-0 text-[9px] font-semibold text-slate-400 dark:text-neutral-600">
+                        <div aria-hidden="true" className="absolute bottom-7 left-0 text-[9px] font-semibold nex-op-secondary">
                             {axis.start ? formatTimelineDate(axis.start.toISOString(), "DATE", { compact: true }) : null}
                         </div>
-                        <div aria-hidden="true" className="absolute bottom-7 right-0 text-[9px] font-semibold text-slate-400 dark:text-neutral-600">
+                        <div aria-hidden="true" className="absolute bottom-7 right-0 text-[9px] font-semibold nex-op-secondary">
                             {axis.end ? formatTimelineDate(axis.end.toISOString(), "DATE", { compact: true }) : null}
                         </div>
                     </div>
@@ -394,12 +394,12 @@ export function UnifiedTimelineRail({
             </div>
 
             {density === "expanded" ? (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[10px] text-slate-500 dark:text-neutral-400">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[10px] nex-op-secondary">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Corrente</span>
-                        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-amber-500" /> Da verificare</span>
-                        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-violet-500" /> Regola calendario</span>
-                        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-slate-400" /> In attesa</span>
+                        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full nex-op-status-bar-success" /> Corrente</span>
+                        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full nex-op-status-bar-warning" /> Da verificare</span>
+                        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full nex-op-status-bar-info" /> Regola calendario</span>
+                        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full nex-op-status-bar-neutral" /> In attesa</span>
                     </div>
                     <span className="inline-flex items-center gap-1.5 font-semibold"><FiMoreHorizontalIcon /> Click destro su un indicatore per personalizzarlo</span>
                 </div>

@@ -81,7 +81,7 @@ const SkeletonTableLoad: React.FC<{}> = React.memo(() => {
     return <Fade in={true} timeout={400}><Stack gap={2} height='100%'>
         <Skeleton sx={{
             borderRadius: 3, width: '100%', height: '100%',
-            bgcolor: `${darkMode ? '#1c1c1c' : ''}`, minHeight: 580
+            bgcolor: 'var(--nex-color-disabled-bg)', minHeight: 580
         }} variant="rounded" />
     </Stack></Fade>
 });
@@ -92,7 +92,7 @@ const SkeletonFiltersLoad: React.FC<{}> = React.memo(() => {
     return <Fade in={true} timeout={400}><Stack gap={2} mb={2}>
         <Skeleton sx={{
             borderRadius: 3, width: '100%', minHeight: 100,
-            bgcolor: `${darkMode ? '#1c1c1c' : ''}`,
+            bgcolor: 'var(--nex-color-disabled-bg)',
         }} variant="rounded" />
     </Stack></Fade>
 });

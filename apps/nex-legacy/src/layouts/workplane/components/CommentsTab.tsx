@@ -79,7 +79,7 @@ export default function CommentsTab({ taskId, canWrite, onChanged }: Props) {
             {canWrite && (
                 <div className="space-y-2">
                     {parentId && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs nex-op-secondary">
                             <span>Stai rispondendo a un commento</span>
                             <FDButton asMotion={false} size="sm" variant="outline" disabled={busy}
                                 onClick={() => { setParentId(null); idempotencyKey.current = crypto.randomUUID(); }}>Annulla risposta</FDButton>
@@ -90,39 +90,39 @@ export default function CommentsTab({ taskId, canWrite, onChanged }: Props) {
                             <UserAvatar src={currentUser.immagini?.avatar ?? null} name={currentUser.nome} cognome={currentUser.cognome}
                                 size={9} className="!h-9 !w-9 shrink-0 rounded-full [&>img]:!h-9 [&>img]:!w-9 [&>img]:rounded-full" />
                         ) : (
-                            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-neutral-800"><FiUser /></span>
+                            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full nex-op-status-neutral"><FiUser /></span>
                         )}
-                        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-2xl border border-slate-200 bg-white px-2 py-1 shadow-sm focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/20 dark:border-neutral-700 dark:bg-neutral-900">
+                        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-2xl border nex-op-border nex-op-panel-surface nex-op-collab-focus-within px-2 py-1 shadow-sm focus-within:ring-2">
                             <textarea aria-label="Scrivi un commento" placeholder="Aggiungi un commento..." value={body}
                                 maxLength={10000} rows={1} disabled={busy}
-                                className="min-h-9 min-w-0 flex-1 resize-y bg-transparent px-2 py-1.5 text-sm leading-5 text-slate-900 outline-none placeholder:text-slate-400 disabled:opacity-60 dark:text-neutral-100 dark:placeholder:text-neutral-500"
+                                className="min-h-9 min-w-0 flex-1 resize-y bg-transparent px-2 py-1.5 text-sm leading-5 nex-op-text nex-op-collab-placeholder outline-none disabled:opacity-60"
                                 onChange={(event) => { if (!busy) { setBody(event.target.value); idempotencyKey.current = crypto.randomUUID(); } }}
                                 onKeyDown={(event) => {
                                     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); void submit(); }
                                 }} />
                             <button type="button" aria-label="Invia commento" title="Invia commento (Ctrl+Invio)"
                                 disabled={busy || !body.trim()} onClick={() => void submit()}
-                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sky-600 transition-colors hover:bg-sky-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed disabled:text-slate-300 dark:text-sky-400 dark:hover:bg-sky-950/40 dark:disabled:text-neutral-600">
+                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full nex-op-accent nex-op-menu-action nex-op-profile-outline nex-op-profile-action-disabled-text transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed">
                                 <FiSend aria-hidden="true" className="h-5 w-5" />
                             </button>
                         </div>
                     </div>
                 </div>
             )}
-            {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-            {loading && <p role="status" className="text-sm text-slate-500">Caricamento commenti...</p>}
-            {!loading && items.length === 0 && !error && <p className="text-sm text-slate-500">Nessun commento presente.</p>}
-            <ol className="divide-y divide-slate-200 dark:divide-neutral-700" aria-label="Elenco commenti">
+            {error && <p role="alert" className="text-sm nex-op-danger">{error}</p>}
+            {loading && <p role="status" className="text-sm nex-op-muted">Caricamento commenti...</p>}
+            {!loading && items.length === 0 && !error && <p className="text-sm nex-op-muted">Nessun commento presente.</p>}
+            <ol className="divide-y nex-op-workplane-divider" aria-label="Elenco commenti">
                 {items.map((item) => (
                     <li key={item.id} className="min-w-0 py-3 first:pt-0 last:pb-0">
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs nex-op-muted">
                             <WorkplanePerson user={item.author} compact /><time dateTime={item.createdAt}>{formatWorkplaneDate(item.createdAt)}</time>
                         </div>
                         <div className="ml-12 mt-1 min-w-0 space-y-1.5">
-                            {item.parentId && <p className="text-xs text-sky-700 dark:text-sky-300">In risposta a un commento</p>}
-                            <p className="whitespace-pre-wrap break-words text-sm leading-5 text-slate-800 dark:text-slate-200">{item.body}</p>
+                            {item.parentId && <p className="text-xs nex-op-info">In risposta a un commento</p>}
+                            <p className="whitespace-pre-wrap break-words text-sm leading-5 nex-op-text">{item.body}</p>
                             {canWrite && <button type="button" disabled={busy}
-                                className="text-xs font-medium text-sky-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:opacity-50 dark:text-sky-300"
+                                className="text-xs font-medium nex-op-accent nex-op-profile-outline hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
                                 onClick={() => { setParentId(item.id); idempotencyKey.current = crypto.randomUUID(); }}>Rispondi</button>}
                         </div>
                     </li>
@@ -130,7 +130,7 @@ export default function CommentsTab({ taskId, canWrite, onChanged }: Props) {
             </ol>
             {nextCursor && <FDButton asMotion={false} size="sm" variant="outline" loading={moreLoading}
                 onClick={() => void loadMore()}>Carica commenti precedenti</FDButton>}
-            {!canWrite && <p className="text-xs text-slate-500">Pratica chiusa: commenti disponibili in sola lettura.</p>}
+            {!canWrite && <p className="text-xs nex-op-muted">Pratica chiusa: commenti disponibili in sola lettura.</p>}
         </section>
     );
 }

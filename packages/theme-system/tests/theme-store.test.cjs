@@ -67,7 +67,8 @@ test('separate module copies share one document authority and one storage listen
     assert.equal(f.doc.documentElement.dataset.themeAccent, 'violet');
     assert.equal(f.doc.documentElement.style.colorScheme, 'dark');
     assert.ok(f.classes.has('dark'));
-    assert.equal(f.vars.size, 48);
+    assert.equal(f.vars.size, 52);
+    for (const k of ["rating-b", "rating-b-soft", "rating-d", "rating-d-soft"]) assert.ok(f.vars.has("--nex-color-"+k));
 });
 test('updates are atomic, immutable, stable and notify both roots once', () => {
     const f = fixture(); const a = A.getDocumentThemeStore(f.doc), b = B.getDocumentThemeStore(f.doc);

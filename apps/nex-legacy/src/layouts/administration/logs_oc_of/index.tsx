@@ -113,7 +113,7 @@ export const OCFLogs: React.FC<ConfiguratoreFornitoriProps> = () => {
                 results={tableData.length}
                 loadStatus={loadStatus}
                 blockCondition={{
-                    bg: '#ffdbdb',
+                    bg: 'var(--nex-color-danger-soft)',
                     condition: "elm?.Differenze?.includes(columns[columnIndex].key)"
                 }}
             />

@@ -91,7 +91,7 @@ type Stats = LineChartSeriesStats;
 // ——————————————————————————————————————————————————————————
 // UTILS
 // ——————————————————————————————————————————————————————————
-const palette = ["#2563eb", "#ef44a2", "#e2d628", "#59af52", "#7c3aed", "#22d3ee"];
+const palette = ["var(--nex-color-info)", "var(--nex-color-core-ink)", "var(--nex-color-chart-economic)", "var(--nex-color-success)", "var(--nex-color-evolution-ink)", "var(--nex-color-danger)"];
 
 const nfEUR = new Intl.NumberFormat("it-IT", {
     style: "currency",
@@ -678,8 +678,8 @@ export const LineChart: React.FC<LineChartProps> = ({
         const map: Record<string, string> = {};
         keys.forEach((k, idx) => {
             const lbl = labelByKey[k];
-            if (lbl === "current") map[k] = "#2563eb";
-            else if (lbl === "previous") map[k] = "#ef4444";
+            if (lbl === "current") map[k] = "var(--nex-color-info)";
+            else if (lbl === "previous") map[k] = "var(--nex-color-text-secondary)";
             else map[k] = baseColors[idx % baseColors.length];
         });
         return map;
@@ -764,7 +764,7 @@ export const LineChart: React.FC<LineChartProps> = ({
                             <XAxis
                                 dataKey="ts"
                                 tickFormatter={fmtXTick}
-                                tick={{ fontSize: 12, fill: "#4B5563" }}
+                                tick={{ fontSize: 12, fill: "var(--nex-color-text-muted)" }}
                                 axisLine={false}
                                 tickLine={false}
                                 dy={8}
@@ -772,7 +772,7 @@ export const LineChart: React.FC<LineChartProps> = ({
                                 domain={["dataMin", "dataMax"]}
                             />
                             <YAxis
-                                tick={{ fontSize: 12, fill: "#4B5563" }}
+                                tick={{ fontSize: 12, fill: "var(--nex-color-text-muted)" }}
                                 tickFormatter={(v: number) => fmtY(v, valueType)}
                                 axisLine={false}
                                 tickLine={false}
@@ -780,7 +780,7 @@ export const LineChart: React.FC<LineChartProps> = ({
                             />
 
                             <ReTooltip
-                                cursor={{ stroke: "#9CA3AF", strokeDasharray: "4 4" }}
+                                cursor={{ stroke: "var(--nex-color-border-strong)", strokeDasharray: "4 4" }}
                                 content={({ active, payload }: any) => {
                                     if (!active || !payload?.length) return null;
                                     const row = payload[0]?.payload || {};
@@ -800,7 +800,7 @@ export const LineChart: React.FC<LineChartProps> = ({
                                         granularity === "day" && isDayCurrentPreviousOverlap;
 
                                     return (
-                                        <div className="bg-gray-900 text-white text-sm rounded-lg p-2 pointer-events-none min-w-[220px]">
+                                        <div className="nex-op-profile-tooltip nex-op-text text-sm rounded-lg p-2 pointer-events-none min-w-[220px]">
                                             <div className="opacity-70 mb-1">{header}</div>
 
                                             <div className="flex flex-col gap-1">
@@ -810,7 +810,7 @@ export const LineChart: React.FC<LineChartProps> = ({
                                                     const val = row[k];
                                                     if (typeof val !== "number") return null;
 
-                                                    const color = colorForKey[k] || "#ffffff";
+                                                    const color = colorForKey[k] || "var(--nex-color-text-primary)";
 
                                                     let dateLabel: string | null = null;
                                                     if (showSeriesDate && meta && meta[k]?.x) {
@@ -861,7 +861,7 @@ export const LineChart: React.FC<LineChartProps> = ({
                                 if (!visible[k]) return null;
 
                                 const lbl = s.label.toLowerCase();
-                                const stroke = colorForKey[k] || "#8884d8";
+                                const stroke = colorForKey[k] || "var(--nex-color-info)";
                                 const isPrevious = lbl === "previous";
 
                                 return (
@@ -882,7 +882,7 @@ export const LineChart: React.FC<LineChartProps> = ({
                             {focusRow && (
                                 <ReferenceLine
                                     x={focusRow.ts}
-                                    stroke="#6b7280"
+                                    stroke="var(--nex-color-text-secondary)"
                                     strokeDasharray="4 4"
                                     ifOverflow="visible"
                                 />

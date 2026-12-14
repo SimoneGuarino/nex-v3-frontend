@@ -93,6 +93,17 @@ const children=[
   "apps/nex-legacy/src/layouts/fatturati/components/FiltersMenu.tsx",
   "apps/nex-legacy/src/layouts/compare/virtualziedTable/comments/CommentsPanel.tsx"
 ];
+const cofacePaint = {
+  "var(--nex-color-warning)": "#f59e0b",
+  "var(--nex-color-info)": "#06b6d4",
+  "var(--nex-color-evolution-ink)": "#8b5cf6",
+  "var(--nex-color-success)": "#10b981",
+  "var(--nex-color-danger)": "#ef4444",
+  "var(--nex-color-core-ink)": "#84cc16",
+  "var(--nex-color-surface)": "#ffffff",
+  "var(--nex-color-border-strong)": "rgba(15, 23, 42, 0.18)",
+  "var(--nex-color-hover)": "rgba(15, 23, 42, 0.06)"
+};
 function operational(src){
     const presentation = n => ts.isJsxAttribute(n) && /^(className)$/.test(n.name.getText(src));
     // Compare source tokens, not TypeScript printer output (which varies by compiler version).
@@ -103,7 +114,16 @@ function operational(src){
             for (const child of children) tokens(child,out);
         } else {
             const text = n.getText(src);
-            if (text) out.push(text);
+            if (text) {
+                let value = text;
+                if (src.fileName.endsWith('/CofaceTrendCharts.tsx') && ts.isStringLiteral(n)) {
+                    const attr = (function ancestor(node) { return !node ? undefined : ts.isJsxAttribute(node) ? node : ancestor(node.parent); })(n);
+                    if (attr && /^(fill|stroke|cursor|dot|activeDot)$/.test(attr.name.getText(src)) && Object.hasOwn(cofacePaint,n.text)) {
+                        value = JSON.stringify(cofacePaint[n.text]);
+                    }
+                }
+                out.push(value);
+            }
         }
     }
     const attrs = [];
@@ -119,12 +139,33 @@ function operational(src){
     visit(src);
     return {count:attrs.length,sha256:crypto.createHash('sha256').update(JSON.stringify(attrs)).digest('hex')};
 }
+// Approved commercial presentation only, retaining historical operational fingerprints.
+const commercialPresentationEdits={
+  "apps/nex-legacy/src/layouts/compare/virtualziedTable/index.tsx": [
+    {
+      "offset": 8696,
+      "before": "                    { key: 'Variance', type: 'button', title: 'Variazioni Prezzo & Stock Fornitori', ariaLabel: 'escludi', icon: <GoGraphIcon />, funcAction: IteamInspectVariation, onHoverColor: '#9797976b', dataTour: \"comp-variaz\" },\n",
+      "after": "                    { key: 'Variance', type: 'button', title: 'Variazioni Prezzo & Stock Fornitori', ariaLabel: 'escludi', icon: <GoGraphIcon />, funcAction: IteamInspectVariation, onHoverColor: 'var(--nex-color-hover)', dataTour: \"comp-variaz\" },\n"
+    },
+    {
+      "offset": 12058,
+      "before": "                color: { prop: ['Prezzo', 'PrezzoListino'], type: 'lowest', cond: '>=', exclude: [0, null, undefined], true: '#ff62621f', false: '#9bc3ff29' },\n",
+      "after": "                color: { prop: ['Prezzo', 'PrezzoListino'], type: 'lowest', cond: '>=', exclude: [0, null, undefined], true: 'var(--nex-color-danger-soft)', false: 'var(--nex-color-info-soft)' },\n"
+    }
+  ]
+};
+function historicalCommercialSource(f,s){
+ const edits=commercialPresentationEdits[f];if(!edits)return s;
+ s=s.replace(/\r\n/g,"\n");
+ for(const e of [...edits].sort((a,b)=>b.offset-a.offset)){assert.equal(s.slice(e.offset,e.offset+e.after.length),e.after,"commercial edit drift");s=s.slice(0,e.offset)+e.before+s.slice(e.offset+e.after.length);}
+ return s;
+}
 test('seven contextual menus become adaptive and portable JSX contracts are preserved',()=>{
-    const selectors=new Set(Object.keys(styles).flatMap(s=>s.match(/\.nex-op-[\w-]+/g)||[]));
+    const selectors=new Set([...Object.keys(styles),...Object.keys(operationalSharedStyles)].flatMap(s=>s.match(/\.nex-op-[\w-]+/g)||[]));
     for(const [f,expected] of Object.entries(contract)) {
         const s=read(f),src=ts.createSourceFile(f,s,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
         assert.equal(src.parseDiagnostics.length,0,f);
-        assert.deepEqual(operational(src),expected,f);
+        assert.deepEqual(operational(ts.createSourceFile(f,historicalCommercialSource(f,s),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX)),expected,f);
         if(parents[f]) {
             assert.equal((s.match(/panelPresentation="adaptive"/g)||[]).length,parents[f],f);
             assert.doesNotMatch(s,/panelPresentation="legacy-dark"/,f);

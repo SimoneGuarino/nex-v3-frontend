@@ -34,10 +34,10 @@ export default function TaskEditPanel({ task, options, projects, busy, onCancel:
 
     return (
         <form id="workplane-edit-form" aria-label="Modifica pratica" className="min-w-0 space-y-4" onSubmit={(event) => { event.preventDefault(); save(); }}>
-            <FDBox variant="solid" color="light" radius="xl" border shadow="sm" className="min-w-0 overflow-hidden border-slate-200 bg-white dark:border-neutral-700 dark:bg-neutral-900">
-                <header className="flex items-center gap-3 border-b border-slate-100 px-4 py-3 dark:border-neutral-700 sm:px-5">
-                    <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300"><FiEdit3 size={22} /></span>
-                    <div><h4 className="text-sm font-bold text-slate-900 dark:text-white">Dati principali</h4><p className="text-xs text-slate-500 dark:text-slate-400">Titolo, descrizione e progetto della pratica</p></div>
+            <FDBox variant="solid" color="light" radius="xl" border shadow="sm" className="min-w-0 overflow-hidden nex-op-workplane-card">
+                <header className="flex items-center gap-3 border-b nex-op-border px-4 py-3 sm:px-5">
+                    <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl nex-op-status-info"><FiEdit3 size={22} /></span>
+                    <div><h4 className="text-sm font-bold nex-op-text">Dati principali</h4><p className="text-xs nex-op-muted">Titolo, descrizione e progetto della pratica</p></div>
                 </header>
                 <div className="grid min-w-0 grid-cols-1 gap-4 px-4 py-4 sm:px-5">
                     <FDInput label="Titolo" value={operational.title} maxLength={240} fullWidth required disabled={busy}
@@ -56,10 +56,10 @@ export default function TaskEditPanel({ task, options, projects, busy, onCancel:
                 </div>
             </FDBox>
 
-            <FDBox variant="solid" color="light" radius="xl" border shadow="sm" className="min-w-0 overflow-hidden border-slate-200 bg-white dark:border-neutral-700 dark:bg-neutral-900">
-                <header className="flex items-center gap-3 border-b border-slate-100 px-4 py-3 dark:border-neutral-700 sm:px-5">
-                    <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300"><FiSliders size={22} /></span>
-                    <div><h4 className="text-sm font-bold text-slate-900 dark:text-white">Impostazioni</h4><p className="text-xs text-slate-500 dark:text-slate-400">Priorità, contesto, visibilità e avanzamento</p></div>
+            <FDBox variant="solid" color="light" radius="xl" border shadow="sm" className="min-w-0 overflow-hidden nex-op-workplane-card">
+                <header className="flex items-center gap-3 border-b nex-op-border px-4 py-3 sm:px-5">
+                    <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl nex-op-status-info"><FiSliders size={22} /></span>
+                    <div><h4 className="text-sm font-bold nex-op-text">Impostazioni</h4><p className="text-xs nex-op-muted">Priorità, contesto, visibilità e avanzamento</p></div>
                 </header>
                 <div className="grid min-w-0 grid-cols-1 gap-4 px-4 py-4 sm:grid-cols-2 sm:px-5">
                     <FDSelect label="Priorità" fullWidth menuPortal disabled={busy} value={operational.priority} options={options.priority}
@@ -80,7 +80,7 @@ export default function TaskEditPanel({ task, options, projects, busy, onCancel:
                     ? { id: task.supplier.supplierId, codiceCliente: task.supplier.supplierCode, ragioneSociale: task.supplier.supplierName }
                     : task.customer ? { id: task.customer.customerId, codiceCliente: task.customer.customerCode, ragioneSociale: task.customer.customerName } : null} />
 
-            {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-200">{error}</p>}
+            {error && <p role="alert" className="rounded-lg nex-op-status-danger p-3 text-sm">{error}</p>}
         </form>
     );
 }

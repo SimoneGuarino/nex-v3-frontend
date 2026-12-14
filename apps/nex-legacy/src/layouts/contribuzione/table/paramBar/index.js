@@ -88,7 +88,7 @@ ChangeStatusFilters, ChangeRibassoType, FilterByQuantity }) {
                 }}
             />
 
-            <Divider orientation='vertical' sx={{ backgroundColor: '#ccc', height: 50 }} />
+            <Divider orientation='vertical' sx={{ backgroundColor: 'var(--nex-color-border)', height: 50 }} />
 
             <TextField
                 label="Margine"
@@ -109,7 +109,7 @@ ChangeStatusFilters, ChangeRibassoType, FilterByQuantity }) {
                 onChange={(e) => HandleChange(e.target.value, 'ribasso')}
                 sx={{ m: 1, width: '15ch' }}
                 InputProps={{
-                    startAdornment: <Stack direction='row' sx={{ borderRight: '1px solid #ccc' }}>
+                    startAdornment: <Stack direction='row' sx={{ borderRight: '1px solid var(--nex-color-border)' }}>
                         <InputAdornment onClick={() => ChangeRibassoType()} className='transition-all-css'
                             sx={{ cursor: 'pointer', width: '100%', height: '100%',
                                 backgroundColor: !paramState.ribasso_type ? "var(--nex-color-accent)" : "transparent", p: 0.5, borderRadius: 1 }}
@@ -126,7 +126,7 @@ ChangeStatusFilters, ChangeRibassoType, FilterByQuantity }) {
                 }}
             />
 
-            <Divider orientation='vertical' sx={{ backgroundColor: '#ccc', height: 50 }} />
+            <Divider orientation='vertical' sx={{ backgroundColor: 'var(--nex-color-border)', height: 50 }} />
             <Stack direction='row' alignItems='center' gap={1}>
                 <FDIconButton onClick={() => ChangeStatusFilters()} ariaLabel="Apri filtri"
                     icon={icon_filter({ width: 28 })} />

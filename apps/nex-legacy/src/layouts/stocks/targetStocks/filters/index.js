@@ -10,7 +10,7 @@ import { format } from 'date-fns';
 
 import { icon_close, icon_search } from 'config/icons';
 import LoadingButton from '@mui/lab/LoadingButton';
-import { MainTheme } from 'assets/settingsTheme';
+
 import { useMaterialUIController } from 'context/index';
 
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } };
@@ -20,7 +20,6 @@ export function FiltersStock({ filterStatus, setFilterStatus, filtersData, DataR
 userChoose, setUserChoose, CheckAdminDev, categorySelected, setCategorySelected, tableLoad }) {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const handleFilterChange = React.useCallback((type, from, e) => {
         switch (type) {
@@ -83,11 +82,11 @@ userChoose, setUserChoose, CheckAdminDev, categorySelected, setCategorySelected,
 
 
     return (
-        <Backdrop open={filterStatus} sx={{ color: '#fff', justifyContent: 'flex-end', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+        <Backdrop open={filterStatus} sx={{ color: 'var(--nex-color-text-primary)', justifyContent: 'flex-end', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
             <Slide direction="left" in={filterStatus} timeout={700}>
                 <Card sx={{
                     zIndex: 2, padding: 5, width: "25%", height: "100%", minWidth: '350px', borderTopRightRadius: 2, borderBottomRightRadius: 2,
-                    maxWidth: '400px', position: 'relative', boxShadow: '0 1rem 6rem rgba(0, 0, 0, 0.1)',
+                    maxWidth: '400px', position: 'relative', boxShadow: '0 1rem 6rem var(--nex-overlay-backdrop)',
                 }}>
                 <Stack gap={3} sx={{ width: '100%', height: '100%' }}
                     alignItems="center"
@@ -167,7 +166,7 @@ userChoose, setUserChoose, CheckAdminDev, categorySelected, setCategorySelected,
                     <LoadingButton variant='contained' loading={tableLoad} onClick={() => {
                         setFilterStatus(false);
                         DataRetrive(userChoose);
-                    }} sx={{ marginTop: 'auto', backgroundColor: palette.primary.main, mb: 1 }}>
+                    }} sx={{ marginTop: 'auto', backgroundColor: 'var(--nex-color-accent)', color: 'var(--nex-color-accent-contrast)', mb: 1 }}>
                         {icon_search({ color: "var(--nex-color-accent-contrast)"})}
                     </LoadingButton>
                 </Stack>

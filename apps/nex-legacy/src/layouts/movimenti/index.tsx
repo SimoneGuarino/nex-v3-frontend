@@ -222,7 +222,7 @@ export function Movimenti() {
                     <div className="flex-1 flex items-center justify-center">
                         <div className="text-center">
                             <div className="text-6xl mb-4 opacity-50">📋</div>
-                            <p className="text-lg text-neutral-600 dark:text-neutral-400">
+                            <p className="text-lg nex-op-secondary">
                                 Applica i filtri e premi <span className="font-semibold">"Cerca"</span> per visualizzare i movimenti
                             </p>
                         </div>

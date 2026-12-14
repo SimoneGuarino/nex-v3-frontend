@@ -21,7 +21,7 @@ function load(file, dependencies = {}) {
 }
 const tokens = load(path.join(src, 'tokens.ts'));
 const mui = load(path.join(src, 'muiPalette.ts'), { './tokens': tokens });
-const { getLegacyConsumerPalette } = load(path.join(src, 'legacyConsumerPalette.ts'), { './tokens': tokens, './muiPalette': mui });
+const md = load(path.join(src, 'legacyMdPresentation.ts'), { './tokens': tokens });
 const modes = ['light', 'dark'];
 const accents = ['core', 'blue', 'violet', 'emerald'];
 function luminance(hex) {
@@ -34,10 +34,17 @@ function contrast(a, b) {
     const x = luminance(a), y = luminance(b);
     return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
 }
+// The retired adapter is deliberately not loaded or recreated. All current MUI colors
+// come from the canonical projection, while explicit MD grey-N inputs preserve exact legacy values.
+const fixedGreyKeys = {
+    100: ['light','bg-app'], 200: ['light','surface-subtle'], 300: ['light','pressed'],
+    400: ['light','border'], 500: ['dark','text-muted'], 600: ['light','text-muted'],
+    700: ['light','text-secondary'], 800: ['dark','surface-elevated'], 900: ['dark','bg-app'],
+};
 for (const mode of modes) for (const accent of accents) {
-    test(`compatibility palette ${mode}/${accent} derives every value from shared tokens`, () => {
-        const p = { mode, accent }, t = tokens.getSemanticThemeTokens(p), palette = getLegacyConsumerPalette(p);
-        const allowed = new Set([mode, 'transparent', ...modes.flatMap(mode => Object.values(tokens.getSemanticThemeTokens({ mode, accent })))]);
+    test(`canonical MUI projection ${mode}/${accent} and exact fixed MD grey compatibility`, () => {
+        const p = { mode, accent }, t = tokens.getSemanticThemeTokens(p), palette = mui.getNexMuiPalette(p);
+        const allowed = new Set([mode, ...Object.values(t)]);
         const inspect = value => {
             if (value && typeof value === 'object') Object.values(value).forEach(inspect);
             else assert.ok(allowed.has(value), `independent or missing color: ${value}`);
@@ -45,53 +52,41 @@ for (const mode of modes) for (const accent of accents) {
         inspect(palette);
         assert.equal(palette.mode, mode);
         assert.equal(palette.primary.main, t['--nex-color-accent']);
-        assert.equal(palette.primary.light, t['--nex-color-accent-soft']);
         assert.equal(palette.primary.dark, t['--nex-color-accent-hover']);
         assert.equal(palette.error.main, t['--nex-color-danger']);
-        assert.equal(palette.background.card, t['--nex-color-surface']);
-        assert.equal(palette.coloredSkeleton.background, t['--nex-color-disabled-bg']);
+        assert.equal(palette.background.paper, t['--nex-color-surface']);
+        assert.equal(palette.action.disabledBackground, t['--nex-color-disabled-bg']);
         assert.ok(contrast(palette.primary.main, palette.primary.contrastText) >= 4.5);
         assert.ok(contrast(palette.primary.dark, palette.primary.contrastText) >= 4.5);
         assert.ok(contrast(palette.error.main, palette.error.contrastText) >= 4.5);
         assert.ok(contrast(t['--nex-color-text-secondary'], t['--nex-color-surface-subtle']) >= 4.5);
-        const greys = Object.values(palette.grey).map(luminance);
+        const greys = Object.entries(fixedGreyKeys).map(([key,[fixedMode,token]]) => {
+            const expected = tokens.getSemanticThemeTokens({ mode:fixedMode, accent:'core' })['--nex-color-'+token];
+            for(const usage of ['foreground','background']) assert.equal(md.resolveLegacyMdColor(`grey-${key}`,usage),expected);
+            return luminance(expected);
+        });
         assert.ok(greys.every((value, i) => !i || value < greys[i - 1]));
-        assert.equal(JSON.stringify(palette.grey), JSON.stringify(getLegacyConsumerPalette({ ...p, mode: mode === 'dark' ? 'light' : 'dark' }).grey));
     });
 }
 function* walk(dir) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
         const file = path.join(dir, e.name);
-        if (e.isDirectory()) yield* walk(file);
-        else if (/\.[jt]sx?$/.test(e.name)) yield file;
+        if (e.isDirectory() && !['node_modules','dist','build','coverage','.git','.vite','.cache'].includes(e.name)) yield* walk(file);
+        else if (e.isFile() && /\.[cm]?[jt]sx?$/.test(e.name)) yield file;
     }
 }
-test('MainTheme facade is palette-only, with no static Legacy theme import or MainColors consumer', () => {
-    const bridge = fs.readFileSync(path.join(legacy, 'assets/settingsTheme.tsx'), 'utf8');
-    assert.match(bridge, /getLegacyConsumerPalette\(preferences\)/);
-    assert.doesNotMatch(bridge, /from\s+["'](?:\.\/theme|assets\/theme)/);
-    let callers = 0;
-    for (const file of walk(legacy)) {
-        if (file.endsWith('settingsTheme.tsx')) continue;
-        const source = fs.readFileSync(file, 'utf8');
-        assert.doesNotMatch(source, /\bMainColors\b/, file);
-        if (!/assets\/settingsTheme/.test(source)) continue;
-        const calls = [...source.matchAll(/\bMainTheme\(\)/g)];
-        for (const match of calls) {
-            assert.match(source.slice(match.index + match[0].length), /^(?:\s+as\s+any\))?\.palette\b/, file);
-            callers++;
-        }
-        // Static references through the compatibility object (not other MUI theme objects).
-        for (const match of source.matchAll(/(?<![\w.])palette\.([\w]+)(?:\.([\w]+)|\[(\d+)\])?/g)) {
-            for (const mode of modes) for (const accent of accents) {
-                const p = getLegacyConsumerPalette({ mode, accent });
-                assert.ok(p[match[1]] !== undefined, `${file}: ${match[0]}`);
-                const key = match[2] ?? match[3];
-                if (key !== undefined) assert.ok(p[match[1]][key] !== undefined, `${file}: ${match[0]}`);
-            }
+test('MainTheme facade and transitional projection are absent; no source consumer or MainColors remains', () => {
+    const root=path.resolve(__dirname,'../../..');
+    assert.equal(fs.existsSync(path.join(legacy,'assets/settingsTheme.tsx')),false);
+    assert.equal(fs.existsSync(path.join(src,'legacyConsumerPalette.ts')),false);
+    for (const parent of ['apps','packages']) for (const project of fs.readdirSync(path.join(root,parent),{withFileTypes:true})) {
+        if(!project.isDirectory() || project.name==='nex-legacy-v2')continue;
+        const dir=path.join(root,parent,project.name,'src');if(!fs.existsSync(dir))continue;
+        for (const file of walk(dir)) {
+            const source = fs.readFileSync(file, 'utf8');
+            assert.doesNotMatch(source, /\b(?:MainTheme|MainColors|getLegacyConsumerPalette|settingsTheme|legacyConsumerPalette)\b/, file);
         }
     }
-    assert.ok(callers > 0);
 });
 test('Fido and Orders status helpers are pure and preserve status mapping', () => {
     const fido = load(path.join(legacy, 'layouts/fido/status.js'));

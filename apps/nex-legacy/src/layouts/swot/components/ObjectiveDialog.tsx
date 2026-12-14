@@ -70,7 +70,7 @@ const stepsHowItWorks = [{
     title: "Step 1",
     desc: "Seleziona i filtri desiderati per il tuo obiettivo.",
     icon: (
-        <svg className="w-10 h-10 text-blue-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+        <svg className="w-10 h-10 nex-op-info" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="10" />
             <path d="M12 8v4l3 3" />
         </svg>
@@ -79,7 +79,7 @@ const stepsHowItWorks = [{
     title: "Step 2",
     desc: "Inserisci il valore dell'obiettivo che vuoi raggiungere.",
     icon: (
-        <svg className="w-10 h-10 text-green-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+        <svg className="w-10 h-10 nex-op-panel-success-text" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <rect x="4" y="4" width="16" height="16" rx="2" />
             <path d="M9 12h6" />
         </svg>
@@ -88,7 +88,7 @@ const stepsHowItWorks = [{
     title: "Step 3",
     desc: "Salva per aggiungere il nuovo obiettivo.",
     icon: (
-        <svg className="w-10 h-10 text-purple-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+        <svg className="w-10 h-10 nex-op-accent" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path d="M5 13l4 4L19 7" />
         </svg>
     )
@@ -238,7 +238,7 @@ const ObjectiveDialog = ({ open, onClose, onSubmit, loadStatus, categoryData, Ch
         <div className="flex gap-4 flex-wrap">
             {dataSelects.map((elements, index) => {
                 return <div key={index} className="flex flex-col gap-2 w-1/3">
-                    <p className="text-sm font-semibold mb-2 text-gray-300 dark:text-gray-600">{elements.label}</p>
+                    <p className="text-sm font-semibold mb-2 nex-op-muted">{elements.label}</p>
                     <VirtualizedList data={elements} HandleDataToInsert={HandleDataToInsert}
                         dataToInsert={dataToInsert}
                         brand={"brand"} linea={"linea"} />
@@ -276,16 +276,16 @@ const ObjectiveDialog = ({ open, onClose, onSubmit, loadStatus, categoryData, Ch
 
     return (
         <Backdrop open={open} sx={{ zIndex: (theme: any) => theme.zIndex.drawer + 1 }}>
-            <div className="flex flex-col gap-4 !p-8 bg-white dark:bg-neutral-900 rounded-lg shadow-lg w-full max-w-2xl h-auto max-h-[90vh] overflow-y-auto">
-                <p className="flex flex-col gap-2 text-gray-800 dark:text-gray-200">
+            <div className="flex flex-col gap-4 !p-8 nex-op-panel-surface rounded-lg shadow-lg w-full max-w-2xl h-auto max-h-[90vh] overflow-y-auto">
+                <p className="flex flex-col gap-2 nex-op-text">
                     <span className="text-lg font-semibold">Configura Obiettivo</span>
-                    <span className="text-sm text-gray-500 ml-2">Seleziona i filtri per l'obiettivo</span>
+                    <span className="text-sm nex-op-muted ml-2">Seleziona i filtri per l'obiettivo</span>
                 </p>
 
                 {(!loadStatus.categoires && open) ? <>
                     <div className="flex flex-col items-center !mb-6">
                         <motion.h2
-                            className="text-xl font-bold !mb-4 text-gray-800 dark:text-gray-200"
+                            className="text-xl font-bold !mb-4 nex-op-text"
                             variants={fadeInDown}
                             initial="hidden"
                             whileInView="show"
@@ -305,15 +305,15 @@ const ObjectiveDialog = ({ open, onClose, onSubmit, loadStatus, categoryData, Ch
                             {stepsHowItWorks.map((step, _) => (
                                 <motion.div
                                     key={step.title}
-                                    className="flex flex-col items-center bg-gray-100 dark:bg-neutral-800 rounded-xl !p-6 shadow-md transition duration-500 ease-in-out hover:scale-105"
+                                    className="flex flex-col items-center nex-op-panel-subtle rounded-xl !p-6 shadow-md transition duration-500 ease-in-out hover:scale-105"
                                     variants={fadeInUp}
                                     transition={{ duration: 0.4, ease: "easeOut" }}
                                 >
                                     <div className="mb-3 text-3xl">{step.icon}</div>
-                                    <span className="font-semibold text-lg !mb-2 text-gray-700 dark:text-gray-100 text-center">
+                                    <span className="font-semibold text-lg !mb-2 nex-op-secondary text-center">
                                         {step.title}
                                     </span>
-                                    <span className="text-sm text-gray-500 dark:text-gray-300 text-center">
+                                    <span className="text-sm nex-op-muted text-center">
                                         {step.desc}
                                     </span>
                                 </motion.div>
@@ -322,7 +322,7 @@ const ObjectiveDialog = ({ open, onClose, onSubmit, loadStatus, categoryData, Ch
                     </div>
 
                     <motion.h2
-                        className="text-xl font-bold text-gray-800 dark:text-gray-200"
+                        className="text-xl font-bold nex-op-text"
                         variants={fadeInDown}
                         initial="hidden"
                         whileInView="show"
@@ -333,7 +333,7 @@ const ObjectiveDialog = ({ open, onClose, onSubmit, loadStatus, categoryData, Ch
                     </motion.h2>
                     {filterRender}
                     <div className="flex flex-col gap-2 !mt-6">
-                        <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">Obiettivo</p>
+                        <p className="text-sm font-semibold nex-op-text">Obiettivo</p>
                         <TextField
                             label="Inserisci l'obiettivo"
                             value={dataToInsert.target || ''}
@@ -345,12 +345,12 @@ const ObjectiveDialog = ({ open, onClose, onSubmit, loadStatus, categoryData, Ch
                             }}
                             variant="standard"
                         />
-                        {errors.target && <span className="text-red-500 text-sm">{errors.target}</span>}
+                        {errors.target && <span className="nex-op-danger text-sm">{errors.target}</span>}
                     </div>
 
                     {/* Selezione del trimestre */}
                     <div className="flex flex-col gap-2 !mt-6">
-                        <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2">
+                        <p className="text-sm font-semibold nex-op-text mb-2">
                             Seleziona il Trimestre
                         </p>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -395,17 +395,17 @@ const ObjectiveDialog = ({ open, onClose, onSubmit, loadStatus, categoryData, Ch
                 </>
                     :
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 overflow-auto !p-6 animate-pulse">
-                        <div className="h-40 bg-gray-200 dark:bg-neutral-700 rounded-md col-span-1" />
-                        <div className="h-40 bg-gray-200 dark:bg-neutral-700 rounded-md col-span-1" />
-                        <div className="h-40 bg-gray-200 dark:bg-neutral-700 rounded-md col-span-1" />
+                        <div className="h-40 nex-op-skeleton rounded-md col-span-1" />
+                        <div className="h-40 nex-op-skeleton rounded-md col-span-1" />
+                        <div className="h-40 nex-op-skeleton rounded-md col-span-1" />
                         <div className="col-span-3 grid gap-4">
-                            <div className="h-40 bg-gray-200 dark:bg-neutral-700 rounded-md" />
-                            <div className="h-40 bg-gray-200 dark:bg-neutral-700 rounded-md" />
+                            <div className="h-40 nex-op-skeleton rounded-md" />
+                            <div className="h-40 nex-op-skeleton rounded-md" />
                         </div>
-                        <div className="col-span-3 h-20 bg-gray-200 dark:bg-neutral-700 rounded-md" />
+                        <div className="col-span-3 h-20 nex-op-skeleton rounded-md" />
                         <div className="col-span-3 flex justify-end gap-4">
-                            <div className="h-15 w-32 bg-gray-200 dark:bg-neutral-700 rounded-md" />
-                            <div className="h-15 w-32 bg-gray-200 dark:bg-neutral-700 rounded-md" />
+                            <div className="h-15 w-32 nex-op-skeleton rounded-md" />
+                            <div className="h-15 w-32 nex-op-skeleton rounded-md" />
                         </div>
                     </div>}
             </div>

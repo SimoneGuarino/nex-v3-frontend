@@ -22,8 +22,8 @@ export function InfoPanel() {
                     />
                 </div>
                 <div className="flex flex-col">
-                    <span className="text-red-500 !text-xs/4">Attenzione, gli LTI-TEST non sono più attivi da Aprile 2025, sono già stati resi noti i nuovi codici di lavorazione univoci, nel caso abbiate già inserito un LTI-TEST nell’FB lo dovete rimuovere e sostituire con un dei codici sottostanti (nel link ?).</span>
-                    <span className="text-red-500 !text-xs/4">Il codice univoco inserito in FB verrà comunque controllato se adeguato alla lavorazione richiesta.</span>
+                    <span className="nex-op-danger !text-xs/4">Attenzione, gli LTI-TEST non sono più attivi da Aprile 2025, sono già stati resi noti i nuovi codici di lavorazione univoci, nel caso abbiate già inserito un LTI-TEST nell’FB lo dovete rimuovere e sostituire con un dei codici sottostanti (nel link ?).</span>
+                    <span className="nex-op-danger !text-xs/4">Il codice univoco inserito in FB verrà comunque controllato se adeguato alla lavorazione richiesta.</span>
                 </div>
                 {expanded && (
                     <div className="text-xs">

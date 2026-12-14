@@ -19,14 +19,14 @@ interface subtitleNodeProps {
 
 export const SubtitleNode = ({ positive, pct, desc }: subtitleNodeProps) => {
     const badge = (
-        <span className={`inline-block text-xs font-medium ${positive ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'
+        <span className={`inline-block text-xs font-medium ${positive ? 'nex-op-panel-success-bg nex-op-panel-success-text' : 'nex-op-panel-danger-bg nex-op-danger'
             } !px-2 !py-0.5 rounded-full`}>
             {positive ? '+' : ''}{pct.toFixed(1)}%
         </span>
     );
 
     return (
-        <Box component="div"  className="flex items-center !space-x-1 text-gray-500 text-xs">
+        <Box component="div"  className="flex items-center !space-x-1 nex-op-muted text-xs">
             {badge}
             <span>{desc ? desc : "vs last month"}</span>
         </Box>
@@ -104,11 +104,11 @@ export const EnhancedStatCard: React.FC<EnhancedStatCardProps> = ({
 
     return (
         <Card
-            className="relative border-l-4 max-w-sm dark:!bg-neutral-800 rounded-xl shadow hover:shadow-md transition-shadow !p-6"
+            className="relative border-l-4 max-w-sm nex-op-commercial-card rounded-xl shadow hover:shadow-md transition-shadow !p-6"
             sx={{ borderColor }}
         >
                 <Box component="div"  className="flex items-center justify-between">
-                    <MDTypography variant="subtitle2" className="uppercase text-gray-700 font-medium">
+                    <MDTypography variant="subtitle2" className="uppercase nex-op-commercial-mui-secondary font-medium">
                         {title}
                     </MDTypography>
                     <IconButton
@@ -117,17 +117,17 @@ export const EnhancedStatCard: React.FC<EnhancedStatCardProps> = ({
                         data-tooltip-content={description}
                         data-tooltip-id="general-tooltip"
                     >
-                        <InfoOutlinedIcon fontSize="small" className="text-gray-400 hover:text-gray-600" />
+                        <InfoOutlinedIcon fontSize="small" className="nex-op-muted nex-op-hover-text" />
                     </IconButton>
                 </Box>
                 <Box component="div"  className={layout === 'horizontal' ? 'flex items-center justify-between space-x-4' : 'space-y-2'}>
                     <Typography
                         variant="h4"
                         className={`font-extrabold ${positive === undefined
-                            ? 'text-gray-800'
+                            ? 'nex-op-text'
                             : positive
-                                ? 'text-green-600'
-                                : 'text-red-600'
+                                ? 'nex-op-panel-success-text'
+                                : 'nex-op-danger'
                             }`}
                     >
                         {value}
@@ -144,7 +144,7 @@ export const EnhancedStatCard: React.FC<EnhancedStatCardProps> = ({
                 {subtitle && (
                     <Box component="div"  className="mt-1">
                         {typeof subtitle === 'string'
-                            ? <Typography variant="caption" className="text-gray-500">{subtitle}</Typography>
+                            ? <Typography variant="caption" className="nex-op-commercial-mui-muted">{subtitle}</Typography>
                             : subtitle
                         }
                     </Box>

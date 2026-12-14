@@ -115,9 +115,9 @@ export function Procedure() {
             <div className="w-full flex flex-col gap-2">
                 {loading && (
                     <div className="h-[90vh] flex flex-col w-full gap-2">
-                        <div className="h-1/3 w-full bg-gray-200 dark:bg-neutral-700 rounded-xl animate-pulse" />
-                        <div className="h-1/3 w-full bg-gray-200 dark:bg-neutral-700 rounded-xl animate-pulse" />
-                        <div className="h-1/3 w-full bg-gray-200 dark:bg-neutral-700 rounded-xl animate-pulse" />
+                        <div className="h-1/3 w-full nex-op-skeleton rounded-xl animate-pulse" />
+                        <div className="h-1/3 w-full nex-op-skeleton rounded-xl animate-pulse" />
+                        <div className="h-1/3 w-full nex-op-skeleton rounded-xl animate-pulse" />
                     </div>
                 )}
 

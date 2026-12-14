@@ -103,7 +103,7 @@ export default function EditPromptDialog({
                             disabled={!isEdit && !!defaultAgentNome}
                         />
                         {!isEdit && defaultAgentNome && (
-                            <p className="text-xs text-gray-400 mt-1">Agente pre-selezionato</p>
+                            <p className="text-xs nex-op-muted mt-1">Agente pre-selezionato</p>
                         )}
                     </div>
 

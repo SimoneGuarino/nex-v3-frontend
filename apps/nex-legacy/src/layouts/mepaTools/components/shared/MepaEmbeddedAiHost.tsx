@@ -49,13 +49,13 @@ const EmbeddedAiLayout = React.lazy(async () => {
  */
 function EmbeddedAiSkeleton() {
     return (
-        <div className="flex h-full min-h-[320px] flex-col justify-end overflow-hidden rounded-[28px] border border-slate-100 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="flex h-full min-h-[320px] flex-col justify-end overflow-hidden rounded-[28px] border nex-op-border nex-op-panel-surface p-4">
             <div className="mx-auto mb-auto mt-16 flex w-full max-w-sm flex-col items-center text-center">
-                <div className="h-16 w-16 animate-pulse rounded-full bg-slate-100 dark:bg-neutral-800" />
-                <div className="mt-5 h-3 w-40 animate-pulse rounded-full bg-slate-100 dark:bg-neutral-800" />
-                <div className="mt-3 h-8 w-64 animate-pulse rounded-2xl bg-slate-100 dark:bg-neutral-800" />
+                <div className="h-16 w-16 animate-pulse rounded-full nex-op-skeleton" />
+                <div className="mt-5 h-3 w-40 animate-pulse rounded-full nex-op-skeleton" />
+                <div className="mt-3 h-8 w-64 animate-pulse rounded-2xl nex-op-skeleton" />
             </div>
-            <div className="mt-8 h-11 animate-pulse rounded-2xl bg-slate-100 dark:bg-neutral-800" />
+            <div className="mt-8 h-11 animate-pulse rounded-2xl nex-op-skeleton" />
         </div>
     );
 }
@@ -172,12 +172,12 @@ export function MepaEmbeddedAiHost({
         <div
             ref={containerRef}
             className={`h-full min-h-0 rounded-[32px] transition-all duration-500 ${attentionActive
-                    ? "ring-4 ring-violet-400/55 shadow-[0_0_0_8px_rgba(139,92,246,0.12),0_24px_70px_rgba(139,92,246,0.28)]"
-                    : "ring-0 ring-transparent"
+                    ? "ring-4 nex-op-mepa-ai-attention"
+                    : "ring-0 nex-op-mepa-ai-idle"
                 }`}
         >
             {interactionLock?.locked ? (
-                <div className="flex h-full min-h-[320px] items-center justify-center rounded-[28px] border border-slate-100 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+                <div className="flex h-full min-h-[320px] items-center justify-center rounded-[28px] border nex-op-border nex-op-panel-surface p-5">
                     <div className="w-full max-w-xl">
                         <WorkspaceProcessingLockNotice lock={interactionLock} surface="chat" />
                     </div>

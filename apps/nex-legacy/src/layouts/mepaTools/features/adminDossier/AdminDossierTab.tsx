@@ -76,30 +76,30 @@ const OPEN_STATUSES = new Set(["TO_PREPARE", "TO_VERIFY", "IN_PROGRESS", "BLOCKE
 function toneBadgeClass(tone: AdminTone) {
     const classes: Record<AdminTone, string> = {
         emerald:
-            "bg-emerald-50 text-emerald-700 ring-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-200 dark:ring-emerald-900",
+            "nex-op-status-success",
         amber:
-            "bg-amber-50 text-amber-700 ring-amber-100 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-900",
-        red: "bg-red-50 text-red-700 ring-red-100 dark:bg-red-950/40 dark:text-red-200 dark:ring-red-900",
-        blue: "bg-blue-50 text-blue-700 ring-blue-100 dark:bg-blue-950/40 dark:text-blue-200 dark:ring-blue-900",
+            "nex-op-status-warning",
+        red: "nex-op-status-danger",
+        blue: "nex-op-status-info",
         slate:
-            "bg-slate-100 text-slate-600 ring-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:ring-neutral-700",
+            "nex-op-status-neutral",
         purple:
-            "bg-purple-50 text-purple-700 ring-purple-100 dark:bg-purple-950/40 dark:text-purple-200 dark:ring-purple-900",
+            "nex-op-status-neutral",
     };
     return classes[tone];
 }
 
 function buttonClass(variant: "primary" | "secondary" | "danger" | "ghost" = "secondary") {
     if (variant === "primary") {
-        return "inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50";
+        return "inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 nex-op-portfolio-action nex-op-portfolio-action-text nex-op-status-action-shadow nex-op-focus";
     }
     if (variant === "danger") {
-        return "inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-3 py-2 text-xs font-bold text-white shadow-sm shadow-red-600/20 transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50";
+        return "inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 nex-op-product-danger-fill nex-op-admin-danger-action nex-op-focus";
     }
     if (variant === "ghost") {
-        return "inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-slate-500 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:text-neutral-300 dark:hover:bg-neutral-800";
+        return "inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold nex-op-secondary transition nex-op-hover disabled:cursor-not-allowed disabled:opacity-50 nex-op-focus";
     }
-    return "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800";
+    return "inline-flex items-center justify-center gap-2 rounded-xl border nex-op-border nex-op-panel-surface px-3 py-2 text-xs font-bold nex-op-secondary transition nex-op-hover disabled:cursor-not-allowed disabled:opacity-50 nex-op-focus";
 }
 
 function statusLabel(status?: string | null) {
@@ -374,7 +374,7 @@ function filterItems(items: MepaAdminDossierItem[], view: ChecklistView) {
 function MiniMetric({ label, value, tone = "slate" }: { label: string; value: React.ReactNode; tone?: AdminTone }) {
     return (
         <div className={`rounded-2xl p-3 ring-1 ${toneBadgeClass(tone)}`}>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] opacity-70">{label}</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em]">{label}</p>
             <p className="mt-1 text-xl font-black leading-none">{value}</p>
         </div>
     );
@@ -383,8 +383,8 @@ function MiniMetric({ label, value, tone = "slate" }: { label: string; value: Re
 function ProgressBar({ value }: { value: number }) {
     const safeValue = Math.min(100, Math.max(0, Number.isFinite(value) ? value : 0));
     return (
-        <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-800">
-            <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${safeValue}%` }} />
+        <div className="h-2 overflow-hidden rounded-full nex-op-progress-track">
+            <div className="h-full rounded-full transition-all nex-op-status-bar-info" style={{ width: `${safeValue}%` }} />
         </div>
     );
 }
@@ -411,11 +411,11 @@ function SummaryCard({ dossier }: { dossier: MepaTenderAdminDossier }) {
     return (
         <FDBox radius="lg" pad="md">
             <div className="mb-2 flex items-center justify-between gap-3">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Avanzamento Checklist Gara</p>
-                <span className="text-sm font-black text-slate-900 dark:text-white">{percent}%</span>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] nex-op-secondary">Avanzamento Checklist Gara</p>
+                <span className="text-sm font-black nex-op-text">{percent}%</span>
             </div>
             <ProgressBar value={percent} />
-            <p className="mt-3 text-sm leading-6 text-slate-500 dark:text-neutral-400">
+            <p className="mt-3 text-sm leading-6 nex-op-secondary">
                 {visibleNextAction}
             </p>
         </FDBox>
@@ -424,22 +424,22 @@ function SummaryCard({ dossier }: { dossier: MepaTenderAdminDossier }) {
 
 function SourceEvidenceList({ evidence }: { evidence: MepaAdminEvidenceRef[] }) {
     if (!evidence.length) {
-        return <p className="text-xs text-slate-400">Nessuna fonte documentale collegata a questo item.</p>;
+        return <p className="text-xs nex-op-secondary">Nessuna fonte documentale collegata a questo item.</p>;
     }
     return (
         <div className="space-y-2">
             {evidence.slice(0, 3).map((ref, index) => (
-                <div key={`${ref.documentId ?? "source"}-${ref.chunkId ?? index}-${index}`} className="rounded-2xl border border-slate-100 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-slate-500 dark:text-neutral-400">
-                        <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-300"><FiLink /> Fonte {index + 1}</span>
+                <div key={`${ref.documentId ?? "source"}-${ref.chunkId ?? index}-${index}`} className="rounded-2xl border nex-op-border nex-op-panel-surface p-3">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold nex-op-secondary">
+                        <span className="inline-flex items-center gap-1 nex-op-info"><FiLink /> Fonte {index + 1}</span>
                         {ref.documentTitle && <span>{ref.documentTitle}</span>}
                         {ref.page != null && <span>pag. {ref.page}</span>}
                         {ref.sectionTitle && <span>{compactText(ref.sectionTitle, 80)}</span>}
                     </div>
-                    {ref.excerpt && <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-neutral-300">{compactText(ref.excerpt, 360)}</p>}
+                    {ref.excerpt && <p className="mt-2 text-xs leading-5 nex-op-secondary">{compactText(ref.excerpt, 360)}</p>}
                 </div>
             ))}
-            {evidence.length > 3 && <p className="text-xs font-semibold text-slate-400">+{evidence.length - 3} fonti aggiuntive disponibili.</p>}
+            {evidence.length > 3 && <p className="text-xs font-semibold nex-op-secondary">+{evidence.length - 3} fonti aggiuntive disponibili.</p>}
         </div>
     );
 }
@@ -484,16 +484,16 @@ function ManualChecklistItemForm({
     };
 
     return (
-        <div className="mb-6 overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
-            <div className="flex flex-col gap-4 border-b border-slate-100 bg-slate-50/70 px-5 py-4 dark:border-neutral-800 dark:bg-neutral-950/50 sm:flex-row sm:items-start sm:justify-between">
+        <div className="mb-6 overflow-hidden rounded-[28px] border nex-op-border nex-op-panel-surface shadow-sm">
+            <div className="flex flex-col gap-4 border-b nex-op-border nex-op-panel-subtle px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 items-start gap-3">
-                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:ring-blue-900">
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl ring-1 nex-op-status-info">
                         <FiPlus />
                     </div>
                     <div className="min-w-0">
-                        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-blue-600 dark:text-blue-300">Nuova attività manuale</p>
-                        <h4 className="mt-1 text-base font-black text-slate-950 dark:text-white">Aggiungi un controllo alla Checklist Gara</h4>
-                        <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500 dark:text-neutral-400">
+                        <p className="text-[10px] font-black uppercase tracking-[0.18em] nex-op-info">Nuova attività manuale</p>
+                        <h4 className="mt-1 text-base font-black nex-op-text">Aggiungi un controllo alla Checklist Gara</h4>
+                        <p className="mt-1 max-w-3xl text-sm leading-6 nex-op-secondary">
                             Inserisci un'attività che l'amministrazione vuole tracciare. Rimarrà nella checklist anche dopo una rigenerazione AI.
                         </p>
                     </div>
@@ -516,8 +516,8 @@ function ManualChecklistItemForm({
             <div className="space-y-6 p-5">
                 <section>
                     <div className="mb-3">
-                        <p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500 dark:text-neutral-400">Dettagli attività</p>
-                        <p className="mt-1 text-xs leading-5 text-slate-400">Descrivi in modo operativo cosa deve essere fatto e chi dovrebbe occuparsene.</p>
+                        <p className="text-xs font-black uppercase tracking-[0.14em] nex-op-secondary">Dettagli attività</p>
+                        <p className="mt-1 text-xs leading-5 nex-op-secondary">Descrivi in modo operativo cosa deve essere fatto e chi dovrebbe occuparsene.</p>
                     </div>
                     <div className="grid gap-4 lg:grid-cols-2">
                         <FDInput
@@ -550,7 +550,7 @@ function ManualChecklistItemForm({
                         />
                     </div>
                     <div className="mt-5">
-                        <p className="mb-2 text-xs font-bold text-slate-600 dark:text-neutral-300">Descrizione</p>
+                        <p className="mb-2 text-xs font-bold nex-op-secondary">Descrizione</p>
                         <FDTextArea
                             placeholder="Spiega cosa va verificato, preparato o confermato..."
                             helperText="Aggiungi il contesto necessario per permettere a chi prende in carico l'attività di capire subito cosa fare."
@@ -564,16 +564,16 @@ function ManualChecklistItemForm({
                             size="md"
                             radius="2xl"
                             color="light"
-                            className="min-h-[120px] bg-white dark:bg-neutral-900"
+                            className="min-h-[120px] nex-op-panel-surface"
                             disabled={loading}
                         />
                     </div>
                 </section>
 
-                <section className="rounded-[22px] border border-slate-100 bg-slate-50/70 p-4 dark:border-neutral-800 dark:bg-neutral-950/50">
+                <section className="rounded-[22px] border nex-op-border nex-op-panel-subtle p-4">
                     <div className="mb-4">
-                        <p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500 dark:text-neutral-400">Classificazione operativa</p>
-                        <p className="mt-1 text-xs leading-5 text-slate-400">Queste informazioni determinano dove compare l'attività e se deve essere risolta prima della decisione.</p>
+                        <p className="text-xs font-black uppercase tracking-[0.14em] nex-op-secondary">Classificazione operativa</p>
+                        <p className="mt-1 text-xs leading-5 nex-op-secondary">Queste informazioni determinano dove compare l'attività e se deve essere risolta prima della decisione.</p>
                     </div>
                     <div className="grid gap-4 lg:grid-cols-3">
                         <FDSelect
@@ -628,7 +628,7 @@ function ManualChecklistItemForm({
                 </section>
 
                 <section>
-                    <p className="mb-2 text-xs font-bold text-slate-600 dark:text-neutral-300">Note iniziali</p>
+                    <p className="mb-2 text-xs font-bold nex-op-secondary">Note iniziali</p>
                     <FDTextArea
                         placeholder="Aggiungi riferimenti, indicazioni operative o informazioni utili..."
                         helperText="Facoltativo. Le note potranno essere aggiornate anche successivamente."
@@ -642,13 +642,13 @@ function ManualChecklistItemForm({
                         size="md"
                         radius="2xl"
                         color="light"
-                        className="min-h-[108px] bg-white dark:bg-neutral-900"
+                        className="min-h-[108px] nex-op-panel-surface"
                         disabled={loading}
                     />
                 </section>
             </div>
 
-            <div className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/50 px-5 py-4 dark:border-neutral-800 dark:bg-neutral-950/40 sm:flex-row sm:items-center sm:justify-end">
+            <div className="flex flex-col-reverse gap-2 border-t nex-op-border nex-op-panel-subtle px-5 py-4 sm:flex-row sm:items-center sm:justify-end">
                 <FDButton
                     type="button"
                     variant="ghost"
@@ -729,7 +729,7 @@ function ItemCard({
     );
 
     return (
-        <article className={`rounded-[24px] border bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-neutral-900 ${blocking ? "border-red-200 ring-1 ring-red-100 dark:border-red-900 dark:ring-red-950" : "border-slate-100 dark:border-neutral-800"}`}>
+        <article className={`rounded-[24px] border nex-op-panel-surface p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${blocking ? "ring-1 nex-op-panel-danger-border nex-op-status-ring-danger" : "nex-op-border"}`}>
             <div className="flex items-start gap-3">
                 <div className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-2xl text-base ring-1 ${toneBadgeClass(blocking ? "red" : statusTone(item.status))}`}>
                     {categoryIcon(item.category)}
@@ -742,22 +742,22 @@ function ItemCard({
                         <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${toneBadgeClass(severityTone(item.severity))}`}>
                             {severityLabel(item.severity)}
                         </span>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-500 dark:bg-neutral-800 dark:text-neutral-300">
+                        <span className="rounded-full nex-op-panel-subtle px-2.5 py-1 text-[11px] font-bold nex-op-secondary">
                             {categoryLabel(item.category)}
                         </span>
                         {item.manual && (
-                            <span className="rounded-full bg-purple-50 px-2.5 py-1 text-[11px] font-black text-purple-700 ring-1 ring-purple-100 dark:bg-purple-950/30 dark:text-purple-200 dark:ring-purple-900">
+                            <span className="rounded-full px-2.5 py-1 text-[11px] font-black ring-1 nex-op-status-neutral">
                                 Aggiunta manualmente
                             </span>
                         )}
                     </div>
-                    <h5 className="mt-3 text-sm font-black leading-5 text-slate-900 dark:text-white">{title}</h5>
-                    {item.description && <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-neutral-400">{compactText(item.description, 320)}</p>}
+                    <h5 className="mt-3 text-sm font-black leading-5 nex-op-text">{title}</h5>
+                    {item.description && <p className="mt-2 text-xs leading-5 nex-op-secondary">{compactText(item.description, 320)}</p>}
                 </div>
             </div>
 
             {relatedMissingDocuments.length > 0 && (
-                <div className="mt-3 rounded-2xl border border-amber-100 bg-amber-50/70 p-3 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-200">
+                <div className="mt-3 rounded-2xl border nex-op-panel-warning-border nex-op-panel-warning-bg p-3 nex-op-warning">
                     <p className="text-[10px] font-black uppercase tracking-[0.16em]">Documento collegato da reperire</p>
                     {relatedMissingDocuments.slice(0, 2).map((related) => (
                         <p key={related.itemId} className="mt-1 text-xs leading-5">
@@ -768,7 +768,7 @@ function ItemCard({
             )}
 
             {relatedRequirements.length > 0 && (
-                <div className="mt-3 rounded-2xl border border-blue-100 bg-blue-50/70 p-3 text-blue-800 dark:border-blue-900/50 dark:bg-blue-950/20 dark:text-blue-200">
+                <div className="mt-3 rounded-2xl border nex-op-panel-info-border nex-op-panel-info-bg p-3 nex-op-info">
                     <p className="text-[10px] font-black uppercase tracking-[0.16em]">Requisito collegato</p>
                     {relatedRequirements.slice(0, 2).map((related) => (
                         <p key={related.itemId} className="mt-1 text-xs leading-5">
@@ -778,15 +778,15 @@ function ItemCard({
                 </div>
             )}
 
-            <div className="mt-4 rounded-2xl bg-slate-50 p-3 dark:bg-neutral-950">
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Azione richiesta</p>
-                <p className="mt-1 text-sm leading-6 text-slate-700 dark:text-neutral-200">{action}</p>
+            <div className="mt-4 rounded-2xl nex-op-panel-subtle p-3">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] nex-op-secondary">Azione richiesta</p>
+                <p className="mt-1 text-sm leading-6 nex-op-text">{action}</p>
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-bold text-slate-500 dark:text-neutral-400">
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 dark:bg-neutral-800">Owner: {ownerLabel(item.ownerRole)}</span>
-                {item.dueAt && <span className="rounded-full bg-slate-100 px-2.5 py-1 dark:bg-neutral-800">Scadenza: {formatDateTime(item.dueAt)}</span>}
-                <button type="button" onClick={() => setSourcesOpen((value) => !value)} className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 transition hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700">
+            <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-bold nex-op-secondary">
+                <span className="rounded-full nex-op-panel-subtle px-2.5 py-1">Owner: {ownerLabel(item.ownerRole)}</span>
+                {item.dueAt && <span className="rounded-full nex-op-panel-subtle px-2.5 py-1">Scadenza: {formatDateTime(item.dueAt)}</span>}
+                <button type="button" onClick={() => setSourcesOpen((value) => !value)} className="inline-flex items-center gap-1 rounded-full nex-op-panel-subtle px-2.5 py-1 transition nex-op-hover">
                     {sourcesOpen ? <FiChevronDown /> : <FiChevronRight />} Fonti: {evidence.length}
                 </button>
             </div>
@@ -820,9 +820,9 @@ function ItemCard({
             </div>
 
             {deleteOpen && item.manual && (
-                <div className="mt-4 rounded-[22px] border border-red-100 bg-red-50/70 p-4 dark:border-red-900/50 dark:bg-red-950/20">
-                    <p className="text-sm font-black text-red-800 dark:text-red-200">Eliminare questa attività?</p>
-                    <p className="mt-1 text-xs leading-5 text-red-700/80 dark:text-red-300/80">
+                <div className="mt-4 rounded-[22px] border nex-op-panel-danger-border nex-op-panel-danger-bg p-4">
+                    <p className="text-sm font-black nex-op-danger">Eliminare questa attività?</p>
+                    <p className="mt-1 text-xs leading-5 nex-op-danger">
                         Verrà rimossa dalla Checklist Gara e non ricomparirà con una rigenerazione AI. La rimozione resta tracciata nel Workplan.
                     </p>
                     <div className="mt-3 flex flex-wrap justify-end gap-2">
@@ -857,8 +857,8 @@ function ItemCard({
             )}
 
             {notesOpen && (
-                <div className="mt-4 rounded-[22px] border border-slate-100 bg-slate-50/70 p-4 dark:border-neutral-800 dark:bg-neutral-950/50">
-                    <p className="mb-2 text-xs font-bold text-slate-600 dark:text-neutral-300">Note operative</p>
+                <div className="mt-4 rounded-[22px] border nex-op-border nex-op-panel-subtle p-4">
+                    <p className="mb-2 text-xs font-bold nex-op-secondary">Note operative</p>
                     <FDTextArea
                         placeholder="Aggiungi riferimenti, chiarimenti o indicazioni per chi prenderà in carico l'attività..."
                         helperText="Le note restano associate a questa attività della Checklist."
@@ -872,7 +872,7 @@ function ItemCard({
                         size="md"
                         radius="2xl"
                         color="light"
-                        className="min-h-[108px] bg-white dark:bg-neutral-900"
+                        className="min-h-[108px] nex-op-panel-surface"
                         disabled={loading}
                     />
                     <div className="mt-3 flex justify-end">
@@ -894,15 +894,15 @@ function ItemCard({
             )}
 
             {editOpen && canManage && (
-                <div className="mt-4 overflow-hidden rounded-[22px] border border-slate-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
-                    <div className="border-b border-slate-100 bg-slate-50/70 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-950/50">
+                <div className="mt-4 overflow-hidden rounded-[22px] border nex-op-border nex-op-panel-surface shadow-sm">
+                    <div className="border-b nex-op-border nex-op-panel-subtle px-4 py-3">
                         <div className="flex items-center gap-2">
-                            <div className="grid h-8 w-8 place-items-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:ring-blue-900">
+                            <div className="grid h-8 w-8 place-items-center rounded-xl ring-1 nex-op-status-info">
                                 <FiEdit2 />
                             </div>
                             <div>
-                                <p className="text-xs font-black text-slate-900 dark:text-white">Modifica attività</p>
-                                <p className="mt-0.5 text-[11px] text-slate-400">Correggi il testo operativo senza alterare fonti o classificazione documentale.</p>
+                                <p className="text-xs font-black nex-op-text">Modifica attività</p>
+                                <p className="mt-0.5 text-[11px] nex-op-secondary">Correggi il testo operativo senza alterare fonti o classificazione documentale.</p>
                             </div>
                         </div>
                     </div>
@@ -938,7 +938,7 @@ function ItemCard({
                             />
                         </div>
                         <div>
-                            <p className="mb-2 text-xs font-bold text-slate-600 dark:text-neutral-300">Descrizione</p>
+                            <p className="mb-2 text-xs font-bold nex-op-secondary">Descrizione</p>
                             <FDTextArea
                                 placeholder="Aggiorna la descrizione operativa dell'attività..."
                                 helperText="Questa modifica riguarda solo il testo mostrato agli utenti."
@@ -952,12 +952,12 @@ function ItemCard({
                                 size="md"
                                 radius="2xl"
                                 color="light"
-                                className="min-h-[112px] bg-white dark:bg-neutral-900"
+                                className="min-h-[112px] nex-op-panel-surface"
                                 disabled={loading}
                             />
                         </div>
                     </div>
-                    <div className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-950/40 sm:flex-row sm:justify-end">
+                    <div className="flex flex-col-reverse gap-2 border-t nex-op-border nex-op-panel-subtle px-4 py-3 sm:flex-row sm:justify-end">
                         <FDButton
                             type="button"
                             variant="ghost"
@@ -1051,15 +1051,15 @@ function CompanyProfileCard({
 
     return (
         <div className="space-y-4">
-            <div className="rounded-[28px] border border-purple-100 bg-purple-50/70 p-4 dark:border-purple-900/60 dark:bg-purple-950/20">
+            <div className="rounded-[28px] border nex-op-border nex-op-panel-subtle p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-purple-600 dark:text-purple-300">Fascicolo aziendale Focelda</p>
-                        <h4 className="mt-2 text-lg font-black text-slate-900 dark:text-white">{nestedValue(profile, "company.legalName", "FOCELDA S.p.A.")}</h4>
-                        <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600 dark:text-neutral-300">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.22em] nex-op-secondary">Fascicolo aziendale Focelda</p>
+                        <h4 className="mt-2 text-lg font-black nex-op-text">{nestedValue(profile, "company.legalName", "FOCELDA S.p.A.")}</h4>
+                        <p className="mt-2 max-w-4xl text-sm leading-6 nex-op-secondary">
                             Base dati aziendale versionata usata dall’agent amministrativo per DURC, certificazioni, IBAN, soggetti art. 94, firma e scadenze.
                         </p>
-                        <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-purple-700 dark:text-purple-200">
+                        <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold nex-op-secondary">
                             <span>Versione attiva: {activeVersion ?? "n.d."}</span>
                             <span>Stato: {String(activeStatus)}</span>
                             {profileVersion?.updatedAt && <span>Aggiornata: {formatDate(profileVersion.updatedAt)}</span>}
@@ -1086,19 +1086,19 @@ function CompanyProfileCard({
             </div>
 
             {expiredCertifications.length > 0 && (
-                <div className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-800 ring-1 ring-amber-100 dark:bg-amber-950/30 dark:text-amber-200 dark:ring-amber-900">
+                <div className="rounded-2xl p-4 text-sm ring-1 nex-op-status-warning">
                     <b>Certificazioni da verificare o aggiornare.</b>
                     <p className="mt-1 leading-6">{expiredCertifications.map((cert: any) => `${cert.code} scadenza ${cert.expiresAt}`).join(" · ")}</p>
                 </div>
             )}
 
             {editorOpen && (
-                <div className="rounded-3xl border border-slate-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+                <div className="rounded-3xl border nex-op-border nex-op-panel-surface p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-400">Governance profilo aziendale</p>
-                            <h5 className="mt-1 font-bold text-slate-900 dark:text-white">Crea nuova versione del profilo Focelda</h5>
-                            <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-neutral-400">
+                            <p className="text-[11px] font-bold uppercase tracking-[0.22em] nex-op-secondary">Governance profilo aziendale</p>
+                            <h5 className="mt-1 font-bold nex-op-text">Crea nuova versione del profilo Focelda</h5>
+                            <p className="mt-1 text-sm leading-6 nex-op-secondary">
                                 Le versioni attive sono immutabili: ogni modifica crea una nuova versione in <b>mepa_company_profiles</b>.
                             </p>
                         </div>
@@ -1110,22 +1110,22 @@ function CompanyProfileCard({
                     <input
                         value={changeReason}
                         onChange={(event) => setChangeReason(event.target.value)}
-                        className="mt-4 w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-400 dark:border-neutral-700 dark:bg-neutral-950"
+                        className="mt-4 w-full rounded-2xl border px-3 py-2 text-sm outline-none nex-op-field-border nex-op-panel-surface nex-op-text nex-op-collab-field-focus nex-op-workplane-focus nex-op-collab-placeholder"
                         placeholder="Motivo della modifica"
                     />
                     <textarea
                         value={jsonDraft}
                         onChange={(event) => setJsonDraft(event.target.value)}
-                        className="mt-3 min-h-[360px] w-full rounded-2xl border border-slate-200 bg-slate-950 px-3 py-3 font-mono text-xs leading-5 text-slate-100 outline-none focus:border-blue-400 dark:border-neutral-700"
+                        className="mt-3 min-h-[360px] w-full rounded-2xl border px-3 py-3 font-mono text-xs leading-5 outline-none nex-op-field-border nex-op-panel-surface nex-op-text nex-op-collab-field-focus nex-op-workplane-focus"
                         spellCheck={false}
                     />
-                    {parseError && <p className="mt-2 rounded-xl bg-red-50 p-3 text-xs font-semibold text-red-700 dark:bg-red-950/30 dark:text-red-200">JSON non valido: {parseError}</p>}
+                    {parseError && <p className="mt-2 rounded-xl nex-op-panel-danger-bg p-3 text-xs font-semibold nex-op-danger">JSON non valido: {parseError}</p>}
                     {Array.isArray(versions) && versions.length > 0 && (
                         <div className="mt-4 space-y-2">
-                            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-400">Versioni recenti</p>
+                            <p className="text-[11px] font-bold uppercase tracking-[0.22em] nex-op-secondary">Versioni recenti</p>
                             {versions.slice(0, 6).map((version: any) => (
-                                <div key={version._id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-3 text-xs dark:bg-neutral-950">
-                                    <span className="font-bold text-slate-700 dark:text-neutral-200">v{version.version} · {version.status} · {version.changeReason || "senza nota"}</span>
+                                <div key={version._id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl nex-op-panel-subtle p-3 text-xs">
+                                    <span className="font-bold nex-op-text">v{version.version} · {version.status} · {version.changeReason || "senza nota"}</span>
                                     {version.status !== "ACTIVE" && <button type="button" disabled={loading} onClick={() => onActivateVersion?.(version._id)} className={buttonClass("secondary")}>Attiva</button>}
                                 </div>
                             ))}
@@ -1135,28 +1135,28 @@ function CompanyProfileCard({
             )}
 
             <div className="flex flex-col">
-                <div className="rounded-2xl border border-slate-100 p-4 dark:border-neutral-800">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-400">Certificazioni e registri</p>
+                <div className="rounded-2xl border nex-op-border p-4">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.22em] nex-op-secondary">Certificazioni e registri</p>
                     <div className="mt-3 space-y-2">
                         {certifications.slice(0, 8).map((cert: any) => (
-                            <div key={cert.code} className="flex items-start justify-between gap-3 rounded-xl bg-slate-50 p-3 text-xs dark:bg-neutral-950">
+                            <div key={cert.code} className="flex items-start justify-between gap-3 rounded-xl nex-op-panel-subtle p-3 text-xs">
                                 <div>
-                                    <p className="font-bold text-slate-800 dark:text-neutral-100">{cert.label}</p>
-                                    <p className="mt-1 text-slate-500 dark:text-neutral-400">{cert.certificateNumber} · {cert.issuer}</p>
+                                    <p className="font-bold nex-op-text">{cert.label}</p>
+                                    <p className="mt-1 nex-op-secondary">{cert.certificateNumber} · {cert.issuer}</p>
                                 </div>
-                                <span className="shrink-0 rounded-full bg-white px-2 py-1 font-bold text-slate-500 dark:bg-neutral-900">{cert.expiresAt ?? "n.d."}</span>
+                                <span className="shrink-0 rounded-full nex-op-panel-surface px-2 py-1 font-bold nex-op-secondary">{cert.expiresAt ?? "n.d."}</span>
                             </div>
                         ))}
                     </div>
                 </div>
-                <div className="rounded-2xl border border-slate-100 p-4 dark:border-neutral-800">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-400">Struttura fascicolo consigliata</p>
+                <div className="rounded-2xl border nex-op-border p-4">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.22em] nex-op-secondary">Struttura fascicolo consigliata</p>
                     <div className="mt-3 flex flex-wrap gap-2">
                         {folders.map((folder: string) => (
-                            <span key={folder} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{folder}</span>
+                            <span key={folder} className="rounded-full nex-op-panel-subtle px-3 py-1 text-xs font-bold nex-op-secondary">{folder}</span>
                         ))}
                     </div>
-                    <p className="mt-4 text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                    <p className="mt-4 text-xs leading-5 nex-op-secondary">
                         Per RTI, avvalimento o doppia firma, separare documenti Focelda, partner/mandante e raggruppamento.
                     </p>
                 </div>
@@ -1170,20 +1170,20 @@ function RiskFlagCard({ risk }: { risk: MepaAdminRiskFlag }) {
     const [sourcesOpen, setSourcesOpen] = useState(false);
     const evidence = getEvidence(risk);
     return (
-        <div className="rounded-[24px] border border-slate-100 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="rounded-[24px] border nex-op-border nex-op-panel-surface p-4 shadow-sm">
             <div className="flex items-start justify-between gap-3">
                 <div>
-                    <h5 className="text-sm font-black text-slate-900 dark:text-white">{risk.title || risk.label}</h5>
-                    {risk.description && <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-neutral-300">{risk.description}</p>}
+                    <h5 className="text-sm font-black nex-op-text">{risk.title || risk.label}</h5>
+                    {risk.description && <p className="mt-2 text-sm leading-6 nex-op-secondary">{risk.description}</p>}
                 </div>
                 <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${toneBadgeClass(severityTone(risk.severity))}`}>{severityLabel(risk.severity)}</span>
             </div>
             {risk.recommendedAction && (
-                <p className="mt-3 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600 dark:bg-neutral-950 dark:text-neutral-300">
+                <p className="mt-3 rounded-xl nex-op-panel-subtle p-3 text-xs leading-5 nex-op-secondary">
                     <b>Azione:</b> {risk.recommendedAction}
                 </p>
             )}
-            <button type="button" onClick={() => setSourcesOpen((value) => !value)} className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-300">
+            <button type="button" onClick={() => setSourcesOpen((value) => !value)} className="mt-3 inline-flex items-center gap-1 text-xs font-bold nex-op-accent nex-op-hover-text nex-op-focus">
                 {sourcesOpen ? <FiChevronDown /> : <FiChevronRight />} Fonti rischio: {evidence.length}
             </button>
             {sourcesOpen && <div className="mt-3"><SourceEvidenceList evidence={evidence} /></div>}
@@ -1194,21 +1194,21 @@ function RiskFlagCard({ risk }: { risk: MepaAdminRiskFlag }) {
 function BlockersPanel({ blockers }: { blockers: Array<any> }) {
     if (!blockers.length) {
         return (
-            <div className="rounded-[28px] border border-emerald-100 bg-emerald-50 p-4 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
+            <div className="rounded-[28px] border nex-op-panel-success-border nex-op-panel-success-bg p-4 nex-op-panel-success-text">
                 <div className="flex items-center gap-2 font-black"><FiCheckCircle /> Nessuna attività bloccante nella Checklist Gara</div>
                 <p className="mt-1 text-sm leading-6">Le attività decisionali obbligatorie non risultano bloccate. Completa comunque le verifiche ancora aperte.</p>
             </div>
         );
     }
     return (
-        <div className="rounded-[28px] border border-red-100 bg-red-50 p-4 text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200">
+        <div className="rounded-[28px] border nex-op-panel-danger-border nex-op-panel-danger-bg p-4 nex-op-danger">
             <div className="flex items-center gap-2 font-black"><FiAlertTriangle /> Attività prioritarie da completare</div>
             <div className="mt-3 space-y-2">
                 {blockers.slice(0, 6).map((blocker: any) => (
-                    <div key={blocker.code ?? blocker.label} className="rounded-2xl bg-white/70 p-3 dark:bg-neutral-950/70">
+                    <div key={blocker.code ?? blocker.label} className="rounded-2xl nex-op-panel-surface p-3">
                         <p className="text-sm font-black">{blocker.title || blocker.label}</p>
-                        {(blocker.actionRequired || blocker.label) && <p className="mt-1 text-xs leading-5 opacity-90">{blocker.actionRequired || blocker.label}</p>}
-                        {blocker.ownerRole && <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.14em] opacity-70">Owner: {ownerLabel(blocker.ownerRole)}</p>}
+                        {(blocker.actionRequired || blocker.label) && <p className="mt-1 text-xs leading-5">{blocker.actionRequired || blocker.label}</p>}
+                        {blocker.ownerRole && <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.14em]">Owner: {ownerLabel(blocker.ownerRole)}</p>}
                     </div>
                 ))}
             </div>
@@ -1241,20 +1241,20 @@ function ChecklistSection({
     if (!visibleItems.length && view !== "all") return null;
 
     return (
-        <section className="rounded-[28px] border border-slate-100 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+        <section className="rounded-[28px] border nex-op-border nex-op-panel-surface p-4 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex items-start gap-3">
-                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 dark:bg-blue-950/30 dark:text-blue-200 dark:ring-blue-900">
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl ring-1 nex-op-status-info">
                         <SectionIcon title={section.title} category={section.key} />
                     </div>
                     <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Gruppo operativo</p>
-                        <h4 className="mt-1 font-black text-slate-900 dark:text-white">{section.title}</h4>
-                        {section.description && <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500 dark:text-neutral-400">{section.description}</p>}
+                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] nex-op-secondary">Gruppo operativo</p>
+                        <h4 className="mt-1 font-black nex-op-text">{section.title}</h4>
+                        {section.description && <p className="mt-1 max-w-3xl text-sm leading-6 nex-op-secondary">{section.description}</p>}
                     </div>
                 </div>
                 <div className="min-w-[160px]">
-                    <div className="mb-2 flex justify-between text-xs font-bold text-slate-500 dark:text-neutral-400">
+                    <div className="mb-2 flex justify-between text-xs font-bold nex-op-secondary">
                         <span>{done}/{items.length}</span>
                         <span>{percent}%</span>
                     </div>
@@ -1285,7 +1285,7 @@ function ViewFilter({ value, onChange, counts }: { value: ChecklistView; onChang
                     key={option.value}
                     type="button"
                     onClick={() => onChange(option.value)}
-                    className={`rounded-full px-3 py-1.5 text-xs font-black ring-1 transition ${value === option.value ? "bg-blue-600 text-white ring-blue-600" : "bg-white text-slate-600 ring-slate-200 hover:bg-slate-50 dark:bg-neutral-900 dark:text-neutral-300 dark:ring-neutral-700 dark:hover:bg-neutral-800"}`}
+                    className={`rounded-full px-3 py-1.5 text-xs font-black ring-1 transition ${value === option.value ? "nex-op-portfolio-action nex-op-portfolio-action-text nex-op-portfolio-selected nex-op-focus" : "nex-op-panel-surface nex-op-secondary nex-op-status-ring-neutral nex-op-hover nex-op-focus"}`}
                 >
                     {option.label}
                 </button>
@@ -1315,7 +1315,7 @@ export function AdminDossierTab(props: any) {
         return (
             <Panel
                 title="Checklist gara"
-                icon={<FiClipboard className="text-blue-600" />}
+                icon={<FiClipboard className="nex-op-info" />}
                 onHoverTitle="Genera la Checklist Gara governata dai documenti indicizzati e dal Canonical Workplan."
             >
                 <EmptyState text="La Checklist Gara non è ancora stata generata. L’agent arricchirà i Work Item canonici senza creare una seconda checklist; le attività di invio saranno gestite nella tab Submission dopo il GO." />
@@ -1355,17 +1355,17 @@ export function AdminDossierTab(props: any) {
         <div className="space-y-5">
             <Panel
                 title="Checklist gara"
-                icon={<FiClipboard className="text-blue-600" />}
+                icon={<FiClipboard className="nex-op-info" />}
                 onHoverTitle="Elenco operativo degli adempimenti e delle verifiche della gara."
             >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="max-w-4xl">
-                        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-blue-600 dark:text-blue-300">Administrative compliance agent</p>
-                        <h2 className="mt-2 text-2xl font-black text-slate-950 dark:text-white">Cosa dobbiamo chiarire e completare per la gara</h2>
-                        <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-neutral-300">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.22em] nex-op-info">Administrative compliance agent</p>
+                        <h2 className="mt-2 text-2xl font-black nex-op-text">Cosa dobbiamo chiarire e completare per la gara</h2>
+                        <p className="mt-2 text-sm leading-6 nex-op-secondary">
                             Qui trovi le attività da verificare e completare, con responsabili, stato e fonti documentali. La struttura della checklist sarà rivista in una fase dedicata.
                         </p>
-                        {dossier.generatedAt && <p className="mt-1 text-xs text-slate-400">Generato: {formatDateTime(dossier.generatedAt)}</p>}
+                        {dossier.generatedAt && <p className="mt-1 text-xs nex-op-secondary">Generato: {formatDateTime(dossier.generatedAt)}</p>}
                     </div>
                     <div className="flex flex-wrap gap-2">
                         <button type="button" disabled={loading} onClick={() => props.onGenerateAdminDossier?.(true)} className={buttonClass("secondary")}><FiRefreshCw /> Rigenera AI</button>
@@ -1388,9 +1388,9 @@ export function AdminDossierTab(props: any) {
                     <SummaryCard dossier={dossier} />
                     <BlockersPanel blockers={blockers} />
 
-                    <Panel title="Checklist operativa" icon={<FiCheckSquare className="text-blue-600" />}>
+                    <Panel title="Checklist operativa" icon={<FiCheckSquare className="nex-op-info" />}>
                         <div className="mb-5">
-                            <p className="max-w-2xl text-sm leading-6 text-slate-500 dark:text-neutral-400">
+                            <p className="max-w-2xl text-sm leading-6 nex-op-secondary">
                                 Lavora gli adempimenti in ordine di priorità. I codici tecnici sono nascosti: l’utente vede solo azione, owner, stato e fonti.
                             </p>
                             <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -1430,13 +1430,13 @@ export function AdminDossierTab(props: any) {
                         </div>
                     </Panel>
 
-                    <div className="rounded-[28px] border border-blue-100 bg-blue-50/60 p-4 text-sm leading-6 text-blue-800 dark:border-blue-900/50 dark:bg-blue-950/20 dark:text-blue-200">
+                    <div className="rounded-[28px] border nex-op-panel-info-border nex-op-panel-info-bg p-4 text-sm leading-6 nex-op-info">
                         <b>Verifiche aperte:</b> controlla i requisiti ancora da confermare e aggiorna le attività documentate. Gli adempimenti relativi all’invio saranno riesaminati nella futura revisione della checklist.
                     </div>
                 </div>
 
                 <aside className="space-y-5">
-                    <Panel title="Fascicolo Focelda" icon={<FiBriefcase className="text-purple-600" />}>
+                    <Panel title="Fascicolo Focelda" icon={<FiBriefcase className="nex-op-secondary" />}>
                         <CompanyProfileCard
                             dossier={dossier}
                             profileVersion={props.companyProfile}
@@ -1448,7 +1448,7 @@ export function AdminDossierTab(props: any) {
                     </Panel>
 
                     {risks.length > 0 && (
-                        <Panel title="Rischi amministrativi" icon={<FiShield className="text-amber-500" />}>
+                        <Panel title="Rischi amministrativi" icon={<FiShield className="nex-op-warning" />}>
                             <div className="space-y-3">
                                 {risks.map((risk) => <RiskFlagCard key={risk.code} risk={risk} />)}
                             </div>

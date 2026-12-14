@@ -5,7 +5,6 @@ import { Stack, Fade, Tooltip } from '@mui/material'
 import MDTypography from "components/MDTypography";
 
 // themes
-import { MainTheme } from 'assets/settingsTheme';
 import { icon_chrono, icon_forum, icon_time } from 'config/icons';
 import { useGeneralDataContext } from 'context/GeneralDataContext';
 import { ConvertToItalianDate } from 'utils/italianDate';
@@ -32,7 +31,6 @@ export function ItemBoxStyled({ index, elmDetails, elm, rowSelected,
 
     const { preferences } = useNexTheme();
     const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
     if (elmDetails == undefined) { console.error('Sembra che elmDetails in rowStyled sia undefined.'); return; }
 
 
@@ -42,7 +40,7 @@ export function ItemBoxStyled({ index, elmDetails, elm, rowSelected,
                 color={rowSelected == index ? "warning" : "light"} onClick={() => { if (!lockOverviewOpen) openOverview(index); }}
                 style={{ display: 'flex', width: '100%', borderRadius: 20, padding: 15, justifyContent: "flex-start", gap: 10 }}
             >
-                <span style={{ height: '100%', backgroundColor: darkMode ? palette.grey[900] : palette.grey[400], width: 7, borderRadius: 8 }}></span>
+                <span style={{ height: '100%', backgroundColor: "var(--nex-color-border-strong)", width: 7, borderRadius: 8 }}></span>
                 <Stack direction='row' width='100%' height='100%' gap={2} flexWrap='wrap' alignItems='center'>
                     <Stack gap={2} alignItems='flex-start' flex={40}>
                         <Stack direction='row' gap={2} alignItems='center' width='100%'>
@@ -66,7 +64,7 @@ export function ItemBoxStyled({ index, elmDetails, elm, rowSelected,
 
                             <Stack alignItems='flex-start' width='100%'>
                                 <MDTypography component="h3" sx={rowSelected != index ? {
-                                    color: `${darkMode ? palette.grey[500] : "#6977ac"}`
+                                    color: "var(--nex-color-text-secondary)"
                                 }
                                     : { color: "var(--nex-color-warning)" }
                                 }
@@ -106,11 +104,11 @@ export function ItemBoxStyled({ index, elmDetails, elm, rowSelected,
 
                     <Stack alignItems='flex-start' ml='auto' direction='row' gap={5} flex={20}>
                         <Stack alignItems='flex-start'>
-                            <MDTypography component="h3" sx={{ color: `${darkMode ? palette.grey[500] : "#6977ac"}` }}
+                            <MDTypography component="h3" sx={{ color: "var(--nex-color-text-secondary)" }}
                                 style={{ fontWeight: 300, fontSize: '0.89rem', }}>
                                 fido richiesto
                             </MDTypography>
-                            <MDTypography component="h3" sx={{ color: `${darkMode ? palette.grey[500] : "#6977ac"}` }}
+                            <MDTypography component="h3" sx={{ color: "var(--nex-color-text-secondary)" }}
                                 style={{ fontWeight: 500, fontSize: '1.7rem', marginTop: '-10px' }}>
                                 {Convert.euro(elmDetails.FidoRichiesto).Data}
                             </MDTypography>
@@ -119,8 +117,8 @@ export function ItemBoxStyled({ index, elmDetails, elm, rowSelected,
                             <MDTypography component="span"
                                 sx={{
                                     ml: 'auto',
-                                    backgroundColor: `${darkMode ? '#2125299e' : palette.grey[300]}`, padding: 1,
-                                    minWidth: 50, color: `${darkMode ? palette.grey[500] : "#6977ac"}`,
+                                    backgroundColor: "var(--nex-color-surface-subtle)", padding: 1,
+                                    minWidth: 50, color: "var(--nex-color-text-secondary)",
                                     borderRadius: '50%', fontWeight: 600
                                 }}
                                 className='flex justify-center items-center'

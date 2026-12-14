@@ -251,10 +251,10 @@ export function profileStatusDescription(status: CustomerProfileStatus | null | 
 }
 
 export function profileStatusDotClass(status: CustomerProfileStatus | null | undefined): string {
-    if (status === "PROFILATO") return "bg-emerald-500";
-    if (status === "DA_RIVEDERE") return "bg-orange-500";
-    if (status === "IN_CORSO") return "bg-amber-500";
-    return "bg-neutral-400";
+    if (status === "PROFILATO") return "nex-op-profile-success-dot";
+    if (status === "DA_RIVEDERE") return "nex-op-profile-warning-dot";
+    if (status === "IN_CORSO") return "nex-op-info-dot";
+    return "nex-op-profile-neutral-dot";
 }
 
 export function normalizePercentage(value: unknown): number | null {

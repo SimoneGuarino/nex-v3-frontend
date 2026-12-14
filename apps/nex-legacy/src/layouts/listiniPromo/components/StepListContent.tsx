@@ -145,8 +145,8 @@ export default function StepListContent({
             <span
               className={`text-sm font-medium ${
                 searchMode === "WAREHOUSE"
-                  ? "text-neutral-800 dark:text-neutral-200"
-                  : "text-neutral-500"
+                  ? "nex-op-text"
+                  : "nex-op-muted"
               }`}
             >
               Interroga magazzino
@@ -166,8 +166,8 @@ export default function StepListContent({
             <span
               className={`text-sm font-medium ${
                 searchMode === "PROMO"
-                  ? "text-neutral-800 dark:text-neutral-200"
-                  : "text-neutral-500"
+                  ? "nex-op-text"
+                  : "nex-op-muted"
               }`}
             >
               Promo/Listini
@@ -219,13 +219,13 @@ export default function StepListContent({
           promoInfiniteScrollLoading ||
           warehouseInfiniteScrollLoading ||
           (detailsLoading && loadedCount === 0)) && (
-          <div className="text-sm text-neutral-500 px-2 mt-4 mb-2 flex items-center gap-2">
-            <div className="w-5 h-5 border-2 border-gray-300 border-t-gray-700 dark:border-gray-500 dark:border-t-white rounded-full animate-spin" />
+          <div className="text-sm nex-op-muted px-2 mt-4 mb-2 flex items-center gap-2">
+            <div className="w-5 h-5 border-2 nex-op-menu-spinner rounded-full animate-spin" />
             <span>Caricamento degli elementi...</span>
           </div>
         )}
 
-        {!!detailsError && <div className="text-sm text-red-600 px-2">{detailsError}</div>}
+        {!!detailsError && <div className="text-sm nex-op-danger px-2">{detailsError}</div>}
 
         <FDSkeletonSwitch
           loading={view === "grid" ? detailsLoading || warehouseSearchLoading : false}

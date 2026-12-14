@@ -10,7 +10,7 @@ import { Stack } from "@mui/material";
 import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
 import { FidoRequestRow } from "./FidoRequestRow";
-import { MainTheme } from "assets/settingsTheme";
+
 import MDTypography from "components/MDTypography";
 import { AllowedFidoRequestStatus, FidoRequestDTO } from "../types/fidoRequestTypes";
 import { UserState } from "types/UserContext";
@@ -89,7 +89,6 @@ export function VirtuosoGridVI({
     isActive,
     onActionLoad,
 }: VirtuosoGridVIProps) {
-    const palette = MainTheme().palette;
 
     /*   const [userContext] = useContext(UserContext); */
     const [userContext] = useUserContext();
@@ -212,7 +211,7 @@ export function VirtuosoGridVI({
                                 fontWeight: 600,
                                 padding: "0.5rem 0.5rem 0",
                                 width: "100%",
-                                background: palette.background.default,
+                                background: 'var(--nex-color-bg-app)',
                                 borderBottomRightRadius: 20,
                                 backdropFilter: "blur(10px)",
                             }}

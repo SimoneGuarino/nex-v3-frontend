@@ -37,29 +37,29 @@ const outcomeMeta: Record<
 
 const toneClasses: Record<Tone, { badge: string; panel: string; icon: string }> = {
     emerald: {
-        badge: "bg-emerald-100 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:ring-emerald-900",
-        panel: "border-emerald-200 bg-emerald-50/50 dark:border-emerald-900/60 dark:bg-emerald-950/20",
-        icon: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200",
+        badge: "nex-op-status-success",
+        panel: "nex-op-panel-success-border nex-op-panel-success-bg",
+        icon: "nex-op-status-success",
     },
     amber: {
-        badge: "bg-amber-100 text-amber-700 ring-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:ring-amber-900",
-        panel: "border-amber-200 bg-amber-50/50 dark:border-amber-900/60 dark:bg-amber-950/20",
-        icon: "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-200",
+        badge: "nex-op-status-warning",
+        panel: "nex-op-panel-warning-border nex-op-panel-warning-bg",
+        icon: "nex-op-status-warning",
     },
     red: {
-        badge: "bg-red-100 text-red-700 ring-red-200 dark:bg-red-950/50 dark:text-red-200 dark:ring-red-900",
-        panel: "border-red-200 bg-red-50/50 dark:border-red-900/60 dark:bg-red-950/20",
-        icon: "bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-200",
+        badge: "nex-op-status-danger",
+        panel: "nex-op-panel-danger-border nex-op-panel-danger-bg",
+        icon: "nex-op-status-danger",
     },
     blue: {
-        badge: "bg-blue-100 text-blue-700 ring-blue-200 dark:bg-blue-950/50 dark:text-blue-200 dark:ring-blue-900",
-        panel: "border-blue-200 bg-blue-50/50 dark:border-blue-900/60 dark:bg-blue-950/20",
-        icon: "bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-200",
+        badge: "nex-op-status-info",
+        panel: "nex-op-panel-info-border nex-op-panel-info-bg",
+        icon: "nex-op-status-info",
     },
     slate: {
-        badge: "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-neutral-800 dark:text-neutral-200 dark:ring-neutral-700",
-        panel: "border-slate-200 bg-slate-50/70 dark:border-neutral-700 dark:bg-neutral-900/50",
-        icon: "bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300",
+        badge: "nex-op-status-neutral",
+        panel: "nex-op-border nex-op-panel-subtle",
+        icon: "nex-op-status-neutral",
     },
 };
 
@@ -113,15 +113,15 @@ function FactCard({
     note: string;
 }) {
     return (
-        <div className="rounded-[22px] border border-slate-100 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="rounded-[22px] border nex-op-border nex-op-panel-surface p-4">
             <div className="flex items-start gap-3">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl nex-op-panel-subtle nex-op-secondary">
                     {icon}
                 </span>
                 <div className="min-w-0">
-                    <p className="text-[10px] font-extrabold uppercase tracking-[0.08em] text-slate-400">{label}</p>
-                    <p className="mt-1 text-sm font-bold text-slate-900 dark:text-neutral-100">{value}</p>
-                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-neutral-400">{note}</p>
+                    <p className="text-[10px] font-extrabold uppercase tracking-[0.08em] nex-op-secondary">{label}</p>
+                    <p className="mt-1 text-sm font-bold nex-op-text">{value}</p>
+                    <p className="mt-1 text-xs leading-5 nex-op-secondary">{note}</p>
                 </div>
             </div>
         </div>
@@ -140,24 +140,24 @@ function ReasonList({
     emptyText?: string;
 }) {
     return (
-        <div className="rounded-[22px] border border-slate-100 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="rounded-[22px] border nex-op-border nex-op-panel-surface p-4">
             <div className="flex items-center gap-2">
-                {tone === "emerald" ? <FiCheckCircle className="h-4 w-4 text-emerald-600" /> : null}
-                {tone === "amber" ? <FiAlertTriangle className="h-4 w-4 text-amber-600" /> : null}
-                {tone === "red" ? <FiShield className="h-4 w-4 text-red-600" /> : null}
-                <h3 className="text-sm font-bold text-slate-900 dark:text-neutral-100">{title}</h3>
+                {tone === "emerald" ? <FiCheckCircle className="h-4 w-4 nex-op-panel-success-text" /> : null}
+                {tone === "amber" ? <FiAlertTriangle className="h-4 w-4 nex-op-warning" /> : null}
+                {tone === "red" ? <FiShield className="h-4 w-4 nex-op-danger" /> : null}
+                <h3 className="text-sm font-bold nex-op-text">{title}</h3>
             </div>
             {items.length ? (
                 <div className="mt-3 space-y-2.5">
                     {items.map((item) => (
-                        <div key={item.code} className="rounded-2xl bg-slate-50 p-3 dark:bg-neutral-800/70">
-                            <p className="text-sm font-semibold text-slate-900 dark:text-neutral-100">{item.title}</p>
-                            <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-neutral-300">{item.summary}</p>
+                        <div key={item.code} className="rounded-2xl nex-op-panel-subtle p-3">
+                            <p className="text-sm font-semibold nex-op-text">{item.title}</p>
+                            <p className="mt-1 text-xs leading-5 nex-op-secondary">{item.summary}</p>
                         </div>
                     ))}
                 </div>
             ) : emptyText ? (
-                <p className="mt-3 text-xs leading-5 text-slate-500 dark:text-neutral-400">{emptyText}</p>
+                <p className="mt-3 text-xs leading-5 nex-op-secondary">{emptyText}</p>
             ) : null}
         </div>
     );
@@ -180,11 +180,11 @@ export function PrequalificationOverview({
                         {building ? <FiClock className="h-5 w-5" /> : <FiAlertTriangle className="h-5 w-5" />}
                     </span>
                     <div>
-                        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-blue-600 dark:text-blue-300">
+                        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] nex-op-info">
                             Prequalifica automatica
                         </p>
-                        <h2 className="mt-2 text-lg font-bold text-slate-950 dark:text-white">{projection.headline}</h2>
-                        <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-neutral-300">{projection.summary}</p>
+                        <h2 className="mt-2 text-lg font-bold nex-op-text">{projection.headline}</h2>
+                        <p className="mt-1 text-sm leading-6 nex-op-secondary">{projection.summary}</p>
                     </div>
                 </div>
             </div>
@@ -209,21 +209,21 @@ export function PrequalificationOverview({
         <div className="pl-2">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="min-w-0">
-                    <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-blue-600 dark:text-blue-300">
+                    <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] nex-op-info">
                         Prequalifica automatica · pipeline completata
                     </p>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                         <span className={`rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] ring-1 ${toneClasses[meta.tone].badge}`}>
                             {meta.label}
                         </span>
-                        <span className="text-xs font-semibold text-slate-500 dark:text-neutral-400">
+                        <span className="text-xs font-semibold nex-op-secondary">
                             {projection.blockingReasons.length} blocker confermati · {projection.checks.length} verifiche
                         </span>
                     </div>
-                    <h2 className="mt-3 text-xl font-bold leading-tight text-slate-950 sm:text-2xl dark:text-white">
+                    <h2 className="mt-3 text-xl font-bold leading-tight nex-op-text sm:text-2xl">
                         {projection.headline}
                     </h2>
-                    <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600 dark:text-neutral-300">
+                    <p className="mt-2 max-w-4xl text-sm leading-6 nex-op-secondary">
                         {projection.summary}
                     </p>
                 </div>
@@ -286,8 +286,8 @@ export function PrequalificationOverview({
             ) : null}
 
             {!compact ? (
-                <div className="mt-4 flex flex-col gap-3 rounded-[22px] border border-blue-100 bg-white/80 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-blue-900/50 dark:bg-neutral-900/70">
-                    <p className="max-w-3xl text-xs leading-5 text-slate-600 dark:text-neutral-300">
+                <div className="mt-4 flex flex-col gap-3 rounded-[22px] border nex-op-panel-info-border nex-op-panel-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="max-w-3xl text-xs leading-5 nex-op-secondary">
                         Questa è la prequalifica iniziale. La Checklist gara raccoglie le verifiche e gli adempimenti da approfondire.
                     </p>
                     <div className="flex flex-wrap gap-2">

@@ -11,7 +11,7 @@ import { icon_save } from 'config/icons';
 import { FDIconButton } from "@nex/fd-ui";
 import { icon_multiFunction } from 'config/icons';
 import { CheckAdminPermissions } from 'utils/checkAdminPermissions';
-import { MainTheme } from 'assets/settingsTheme';
+
 import { useMaterialUIController } from 'context/index';
 
 
@@ -22,8 +22,7 @@ ribassoVisibility, ChangeRIBVisibility, marginVisibility, ChangeMARGVisibility, 
 contributionsList, setTemp_param, userContext, buyerTarget}) {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
-    const { trasparent } = palette;
+    const trasparent = "transparent";
 
 
 
@@ -39,7 +38,7 @@ contributionsList, setTemp_param, userContext, buyerTarget}) {
                     style={rounded ? { height: "fit-content" } : undefined} icon={icon} />
                 break;
             case 'LoadingButton':
-                elmToReturn = <LoadingButton sx={{ padding: 0, width: 25, height: 25, minWidth: 25, color: '#666b72' }}
+                elmToReturn = <LoadingButton sx={{ padding: 0, width: 25, height: 25, minWidth: 25, color: 'var(--nex-color-text-secondary)' }}
                     loading={status}
                     data-tooltip-id="general-compare-tooltip"
                     data-tooltip-content={tooltip_content}
@@ -59,11 +58,11 @@ contributionsList, setTemp_param, userContext, buyerTarget}) {
 
     return <Fade in={selectedFile.length > 0}>
         <Stack direction='row' sx={selectedFile.length > 0 ? { display: 'flex' } : { display: 'none' }}
-            style={{ backgroundColor: palette.primary.light, padding: '2px 20px', borderRadius: 15, flexWrap: "wrap" }}
+            style={{ backgroundColor: 'var(--nex-color-accent-soft)', padding: '2px 20px', borderRadius: 15, flexWrap: "wrap" }}
             alignItems='center'>
             <Stack direction='row'>
-                {genIconButton('annulla selezione', 'IconButton', icon_close({ color: `${darkMode ? palette.white.main : ""}`}), () => MakeEmptySelection())}
-                {genIconButton('salva i cambiamenti', 'IconButton', icon_save({ color: `${darkMode ? palette.white.main : ""}`}), () => SetParamOnBlock(temp_param))}
+                {genIconButton('annulla selezione', 'IconButton', icon_close({ color: `var(--nex-color-text-primary)`}), () => MakeEmptySelection())}
+                {genIconButton('salva i cambiamenti', 'IconButton', icon_save({ color: `var(--nex-color-text-primary)`}), () => SetParamOnBlock(temp_param))}
             </Stack>
 
             <Divider orientation='vertical' sx={{ height: 60, width: "1px" }} />
@@ -101,9 +100,9 @@ contributionsList, setTemp_param, userContext, buyerTarget}) {
                     value={temp_param.margin}
                     onChange={(e) => Temp_HandleChange(e, 'margin')}
                     id="outlined-start-adornment"
-                    style={!marginVisibility ? {backgroundColor: `${darkMode ? palette.grey[700] : palette.grey[400]}`, 
+                    style={!marginVisibility ? {backgroundColor: `var(--nex-color-disabled-bg)`,
                     borderRadius: 9, opacity: 0.8} : {}}
-                    sx={{ m: 1, width: '10ch', color: '#fff' }}
+                    sx={{ m: 1, width: '10ch', color: "var(--nex-color-text-primary)" }}
                     InputProps={{
                         startAdornment: <InputAdornment position="start">{icon_percent({ width: 20, height: 20})}</InputAdornment>,
                     }}
@@ -117,25 +116,25 @@ contributionsList, setTemp_param, userContext, buyerTarget}) {
                 <TextField
                     disabled={!ribassoVisibility}
                     label={<MDTypography variant='p'><span data-tooltip-id="general-compare-tooltip"
-                        data-tooltip-content='Questo elemento ha funzionalità multiple'>{icon_multiFunction({ color: `${darkMode ? "white" : 'black'}`})}</span>
+                        data-tooltip-content='Questo elemento ha funzionalità multiple'>{icon_multiFunction({ color: "var(--nex-color-text-primary)"})}</span>
                         Ribasso</MDTypography>}
                     id="outlined-start-adornment"
                     value={temp_param.ribasso}
                     onChange={(e) => Temp_HandleChange(e, 'ribasso')}
                     sx={{ m: 1, width: '15ch' }}
-                    style={!ribassoVisibility ? {backgroundColor: `${darkMode ? palette.grey[700] : palette.grey[400]}`, 
+                    style={!ribassoVisibility ? {backgroundColor: `var(--nex-color-disabled-bg)`,
                     borderRadius: 9, opacity: 0.8} : {}}
                     InputProps={{
-                        startAdornment: <Stack direction='row' sx={{ borderRight: '1px solid #ccc' }}>
+                        startAdornment: <Stack direction='row' sx={{ borderRight: '1px solid var(--nex-color-border)' }}>
                             <InputAdornment onClick={() => ChangeRibassoType__temp()} className='transition-all-css'
                             sx={{ cursor: 'pointer', width: '100%', height: '100%',
-                                backgroundColor: `${!temp_param.ribasso_type ? palette.primary.dark : trasparent}`, p: 0.5, borderRadius: 1 }}
+                                backgroundColor: `${!temp_param.ribasso_type ? 'var(--nex-color-accent)' : trasparent}`, p: 0.5, borderRadius: 1 }}
                             position="start">
-                                {icon_percent({ width: 15, height: 15, color: `${!temp_param.ribasso_type ? palette.primary.contrastText : palette.primary.dark}`})}</InputAdornment>
+                                {icon_percent({ width: 15, height: 15, color: `${!temp_param.ribasso_type ? 'var(--nex-color-accent-contrast)' : 'var(--nex-color-accent-ink)'}`})}</InputAdornment>
                             <InputAdornment onClick={() => ChangeRibassoType__temp()} className='transition-all-css'
                             sx={{ cursor: 'pointer', width: '100%', height: '100%',
-                                backgroundColor: `${temp_param.ribasso_type ? palette.primary.dark : trasparent}`, p: 0.5, borderRadius: 1 }}
-                            position="start">{icon_eurSymbol({ width: 15, height: 15, color: `${temp_param.ribasso_type ? palette.primary.contrastText : palette.primary.dark}` })}</InputAdornment>
+                                backgroundColor: `${temp_param.ribasso_type ? 'var(--nex-color-accent)' : trasparent}`, p: 0.5, borderRadius: 1 }}
+                            position="start">{icon_eurSymbol({ width: 15, height: 15, color: `${temp_param.ribasso_type ? 'var(--nex-color-accent-contrast)' : 'var(--nex-color-accent-ink)'}` })}</InputAdornment>
                         </Stack>,
                     }}
                 />

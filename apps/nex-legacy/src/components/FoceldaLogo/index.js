@@ -60,7 +60,7 @@ export default function FoceldaLogo ({color, type, background, sx}){
         maxHeight: styleBasedOnType.maxHeigth,
         borderRadius: styleBasedOnType.borderRadius,
         fontFamily: 'sans-serif', fontWeight: 900, fontSize: 'xxx-large',
-        backgroundColor: (background || '#ccc'),
+        backgroundColor: (background || 'var(--nex-color-surface-subtle)'),
         position: "relative",
         overflow: "hidden",
         display: "flex",

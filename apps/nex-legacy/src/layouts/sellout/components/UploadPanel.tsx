@@ -35,13 +35,13 @@ const UploadPanel: React.FC<UploadPanelProps> = ({
 
     return (
         <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40"
+            className="fixed inset-0 z-[9999] flex items-center justify-center nex-op-finance-scrim"
             onClick={() => {
                 if (!uploading) onClose();
             }}
         >
             <div className="w-[min(640px,95vw)]" onClick={(e) => e.stopPropagation()}>
-                <FDBox radius="2xl" pad="md" className="bg-white dark:bg-neutral-900">
+                <FDBox radius="2xl" pad="md" className="nex-op-doc-card">
                     <div className="flex items-center justify-between mb-3">
                         <h3 className="text-lg font-semibold">Upload CSV alternativo</h3>
                         <span className="text-sm opacity-70">

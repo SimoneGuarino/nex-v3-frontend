@@ -55,23 +55,23 @@ export const GeneralChart: React.FC<ChartProps> = ({ data, productName }) => {
     const positive = delta >= 0;
 
     // Colors
-    const lineColor = positive ? '#22c55e' : '#ef4444';
+    const lineColor = positive ? 'var(--nex-color-success)' : 'var(--nex-color-danger)';
 
     return (
         <div className="col-span-3">
             {/* Header */}
             <div className="flex justify-between items-start mb-4">
                 <div>
-                    <h3 className="text-lg font-medium text-gray-800 dark:text-gray-300">{productName}</h3>
-                    <div className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
+                    <h3 className="text-lg font-medium nex-op-text">{productName}</h3>
+                    <div className="text-2xl font-semibold nex-op-text">
                         {metric === 'prezzo' ? '€' + last.toLocaleString() : last.toLocaleString() + ' pz'}
                     </div>
                     <div className="!mt-1 flex items-center gap-1">
-                        <span className={`inline-block !px-2 !py-0.5 rounded-full text-xs font-medium ${positive ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'
+                        <span className={`inline-block !px-2 !py-0.5 rounded-full text-xs font-medium ${positive ? 'nex-op-panel-success-bg nex-op-panel-success-text' : 'nex-op-panel-danger-bg nex-op-danger'
                             }`}>
                             {positive && '+'}{pct.toFixed(1)}%
                         </span>
-                        <span className="ml-2 text-sm text-gray-500">vs {days} giorni fa</span>
+                        <span className="ml-2 text-sm nex-op-muted">vs {days} giorni fa</span>
                     </div>
                 </div>
 
@@ -82,8 +82,8 @@ export const GeneralChart: React.FC<ChartProps> = ({ data, productName }) => {
                             key={opt}
                             onClick={() => setMetric(opt)}
                             className={`!px-3 !py-1 !text-sm !rounded-full transition ${metric === opt
-                                ? '!bg-gray-500 !text-white'
-                                : '!bg-white dark:!bg-neutral-800 !text-neutral-700'
+                                ? 'nex-op-commercial-segment-active'
+                                : 'nex-op-commercial-segment-idle'
                                 }`}
                         >
                             {opt === 'prezzo' ? 'Prezzo' : 'Disponibilità'}
@@ -99,8 +99,8 @@ export const GeneralChart: React.FC<ChartProps> = ({ data, productName }) => {
                         key={d}
                         onClick={() => setDays(d)}
                         className={`!px-3 !py-1 !text-sm !rounded-full transition ${days === d
-                            ? '!bg-gray-500 !text-white'
-                            : '!bg-white dark:!bg-neutral-800 !text-neutral-700'
+                            ? 'nex-op-commercial-segment-active'
+                            : 'nex-op-commercial-segment-idle'
                             }`}
                     >
                         {d}gg
@@ -122,7 +122,7 @@ export const GeneralChart: React.FC<ChartProps> = ({ data, productName }) => {
                             dataKey="x"
                             axisLine={false}
                             tickLine={false}
-                            tick={{ fontSize: 12, fill: '#4B5563' }}
+                            tick={{ fontSize: 12, fill: 'var(--nex-color-text-secondary)' }}
                             dy={8}
                             tickFormatter={ts => format(ts as number, 'dd MMM')}
                         />
@@ -130,7 +130,7 @@ export const GeneralChart: React.FC<ChartProps> = ({ data, productName }) => {
                             dataKey="y"
                             axisLine={false}
                             tickLine={false}
-                            tick={{ fill: '#4B5563' }}
+                            tick={{ fill: 'var(--nex-color-text-secondary)' }}
                             tickFormatter={v =>
                                 metric === 'prezzo' ? `€${v.toLocaleString()}` : v.toLocaleString()
                             }
@@ -142,7 +142,7 @@ export const GeneralChart: React.FC<ChartProps> = ({ data, productName }) => {
                                 if (!active || !payload?.length) return null;
                                 const { y } = payload[0].payload;
                                 return (
-                                    <div className="bg-gray-900 text-white text-sm rounded-lg !p-2 pointer-events-none">
+                                    <div className="nex-op-profile-tooltip nex-op-text text-sm rounded-lg !p-2 pointer-events-none">
                                         <div className="opacity-75">{format(label as number, 'dd MMM yyyy')}</div>
                                         <div className="font-semibold">
                                             {metric === 'prezzo' ? '€' : ''}{y.toLocaleString()}

@@ -22,7 +22,6 @@ import {
     icon_search, icon_Shuffle, icon_sort, icon_TrendingDown, icon_TrendingUp
 } from "config/icons";
 import { useMaterialUIController } from "context/index";
-import { MainTheme } from "assets/settingsTheme";
 import { NumberToEuro } from "utils/numberToEuro";
 import { Tag } from "components/Tag/Tag";
 import { CheckAdminPermissions } from "utils/checkAdminPermissions";
@@ -61,7 +60,6 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ q_, item_, brandSelected, setBrandSelected, BridgeClose }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
 
     return <Stack direction='row' alignItems='center'>
@@ -79,8 +77,8 @@ export const Header: React.FC<HeaderProps> = ({ q_, item_, brandSelected, setBra
         </Stack>
         <Stack direction='row' sx={{ ml: 'auto' }} gap={1}>
             {(brandSelected && brandSelected.nome) && <IconButton sx={{
-                backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[200]}`,
-                "&:hover": { backgroundColor: `${darkMode ? palette.grey[700] : palette.grey[300]}` }
+                backgroundColor: "var(--nex-color-surface-subtle)",
+                "&:hover": { backgroundColor: "var(--nex-color-hover)" }
             }} onClick={() => setBrandSelected(null)}>
                 {icon_ArrowLeft()}
             </IconButton>}
@@ -108,7 +106,6 @@ interface FiltersProps {
 export const Filters: React.FC<FiltersProps> = ({ item_, dataCopy, brandSelected, SortElements }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const [userContext, setUserContext] = React.useContext<UserContextProps | any>(UserContext);
     const CheckAdminDev = CheckAdminPermissions({
@@ -271,15 +268,15 @@ export const Filters: React.FC<FiltersProps> = ({ item_, dataCopy, brandSelected
                     <TextField {...params} sx={{
                         '&.MuiFormControl-root div .MuiButtonBase-root ': {
                             fontSize: '1.1rem',
-                            color: `${darkMode ? palette.grey[500] : palette.black.main}`,
-                            backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[400]}`
+                            color: "var(--nex-color-text-primary)",
+                            backgroundColor: "var(--nex-color-surface-subtle)"
                         },
                         '&.MuiFormControl-root div .MuiInputBase-input': { fontSize: '0.8rem' },
                         '&.MuiFormControl-root div .MuiOutlinedInput-notchedOutline': { border: 'none' }
                     }}
                         placeholder="Marche" />
                 )}
-                sx={{ width: 200, backgroundColor: `${darkMode ? palette.dark.light : palette.grey[200]}`, borderRadius: 5 }}
+                sx={{ width: 200, backgroundColor: "var(--nex-color-surface-subtle)", borderRadius: 5 }}
             />}
 
             {Boolean(CheckAdminDev) && <Autocomplete
@@ -292,20 +289,20 @@ export const Filters: React.FC<FiltersProps> = ({ item_, dataCopy, brandSelected
                     <TextField {...params} sx={{
                         '&.MuiFormControl-root div .MuiButtonBase-root ': {
                             fontSize: '1.1rem',
-                            color: `${darkMode ? palette.grey[500] : palette.black.main}`,
-                            backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[400]}`
+                            color: "var(--nex-color-text-primary)",
+                            backgroundColor: "var(--nex-color-surface-subtle)"
                         },
                         '&.MuiFormControl-root div .MuiInputBase-input': { fontSize: '0.8rem' },
                         '&.MuiFormControl-root div .MuiOutlinedInput-notchedOutline': { border: 'none' }
                     }}
                         placeholder="Commerciali" />
                 )}
-                sx={{ width: 200, backgroundColor: `${darkMode ? palette.dark.light : palette.grey[200]}`, borderRadius: 5 }}
+                sx={{ width: 200, backgroundColor: "var(--nex-color-surface-subtle)", borderRadius: 5 }}
             />}
 
-            <MDButton sx={{ ml: 'auto', color: '#fff' }} variant="contained" color={`${darkMode ? "primary" : "secondary"}`}
+            <MDButton sx={{ ml: 'auto' }} variant="contained" color="primary"
                 onClick={OrganizeParms}>
-                <span>{icon_search({ color: '#fff', mr: 1, mt: 0.5 })}</span>Cerca
+                <span>{icon_search({ color: "var(--nex-color-accent-contrast)", mr: 1, mt: 0.5 })}</span>Cerca
             </MDButton>
         </Stack>
 
@@ -323,7 +320,6 @@ interface LineInspectProps {
 export const LineInspect: React.FC<LineInspectProps> = ({ q_, item_, SumBrandTarget, setBrandSelected }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
 
 
@@ -334,15 +330,15 @@ export const LineInspect: React.FC<LineInspectProps> = ({ q_, item_, SumBrandTar
             return <Button key={i} onClick={() => setBrandSelected(brand)}
                 sx={{
                     p: 2, borderRadius: 2, justifyContent: 'flex-start',
-                    backgroundColor: `${darkMode ? palette.dark.main : palette.grey[200]}`,
-                    "&:Hover": { backgroundColor: `${darkMode ? palette.grey[900] : palette.grey[300]}` }
+                    backgroundColor: "var(--nex-color-surface-subtle)",
+                    "&:Hover": { backgroundColor: "var(--nex-color-hover)" }
                 }}>
                 <MDTypography sx={{ minWidth: 150 }} >{brand.nome}</MDTypography>
                 <Divider orientation="vertical" />
                 <Stack direction='row' gap={1} width={'100%'}>
                     {(summedQuarters && summedQuarters.fatturati && summedQuarters.quarters) && ['q1', 'q2', 'q3', 'q4'].map((trimestre: string, x: number) => (
                         <Stack key={x} alignItems='center' justifyContent='space-between' width='25%' alignContent='center'
-                            sx={{ backgroundColor: `${q_?.quarter == trimestre ? darkMode ? "" : palette.info.light : ""}`, borderRadius: 2 }}>
+                            sx={{ backgroundColor: `${q_?.quarter == trimestre ? "var(--nex-color-accent-soft)" : ""}`, borderRadius: 2 }}>
                             <Stack direction='row' alignItems='center' gap={1}>
                                 {q_?.quarter == trimestre && <span style={{ height: 20 }}
                                     data-tooltip-id='general-obiettivi-commerciali-tooltip'
@@ -379,7 +375,6 @@ interface AgentsInspectProps {
 export const AgentsInspect: React.FC<AgentsInspectProps> = ({ brandSelected }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
 
 
@@ -389,7 +384,7 @@ export const AgentsInspect: React.FC<AgentsInspectProps> = ({ brandSelected }) =
                 <Stack key={i} maxWidth={300} height={300} width={300}
                     sx={{
                         borderRadius: 2, justifyContent: 'flex-start',
-                        backgroundColor: `${darkMode ? palette.dark.main : palette.grey[200]}`
+                        backgroundColor: "var(--nex-color-surface-subtle)"
                     }}>
                     <Stack p={2}>
                         <Stack direction='row' alignItems='center' justifyContent='space-between'>

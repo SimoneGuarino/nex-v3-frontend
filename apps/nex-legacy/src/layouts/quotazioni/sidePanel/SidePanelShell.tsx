@@ -115,10 +115,10 @@ export const SidePanelShell: React.FC<SidePanelShellProps> = ({
             {...rest}
         >
             {/* HEADER */}
-            <header className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-4 dark:border-neutral-800/80">
+            <header className="flex shrink-0 items-center justify-between border-b nex-op-border px-5 py-4">
                 <div className="min-w-0">
                     {title && (
-                        <h2 className="text-sm font-semibold tracking-tight text-neutral-900 dark:text-neutral-50 truncate">
+                        <h2 className="text-sm font-semibold tracking-tight nex-op-text truncate">
                             {title}
                         </h2>
                     )}
@@ -133,10 +133,10 @@ export const SidePanelShell: React.FC<SidePanelShellProps> = ({
                             disabled={closeDisabled}
                             data-tour={closeButtonDataTour}
                             className={[
-                                "inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/5 bg-white/70 text-neutral-600 shadow-sm transition dark:border-white/10 dark:bg-neutral-900/70 dark:text-neutral-300",
+                                "inline-flex h-8 w-8 items-center justify-center rounded-full border nex-op-border nex-op-panel-surface nex-op-secondary shadow-sm transition",
                                 closeDisabled
                                     ? "cursor-not-allowed opacity-50"
-                                    : "hover:bg-white hover:text-neutral-900 dark:hover:bg-neutral-900",
+                                    : "nex-op-hover nex-op-hover-text",
                             ].join(" ")}
                             aria-label="Chiudi pannello"
                         >

@@ -39,7 +39,7 @@ export function TagFilter({
         });
     }, [userChoose]); // fedeltà all'originale
 
-    const style: React.CSSProperties = { color: '#000' };
+    const style: React.CSSProperties = { color: 'var(--nex-color-accent-ink)' };
 
     const elaborateTag = () => {
         const tags: React.ReactNode[] = [];
@@ -52,7 +52,7 @@ export function TagFilter({
                         direction="row"
                         alignItems="center"
                         gap={1}
-                        sx={{ backgroundColor: '#ffc107', borderRadius: 2, padding: '0 10px', height: 'fit-content' }}
+                        sx={{ backgroundColor: 'var(--nex-color-accent-soft)', borderRadius: 2, padding: '0 10px', height: 'fit-content' }}
                     >
                         <Stack alignItems="center">
                             {descr && (

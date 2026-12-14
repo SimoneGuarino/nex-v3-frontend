@@ -8,7 +8,7 @@ import avatarNoChild from 'assets/images/emptyBox-removebg.png'
 import { icon_close } from 'config/icons';
 import MDTypography from 'components/MDTypography';
 import { useMaterialUIController } from 'context/index';
-import { MainTheme } from 'assets/settingsTheme';
+
 import { Tag } from 'components/Tag/Tag';
 import { NumberToEuro } from 'utils/numberToEuro';
 import { ExtraFooter } from '../extraBar/extraFooter';
@@ -50,7 +50,6 @@ const Row: React.FC<SingleButtonSupplierPorps> = ({ index, item,
 }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const details = [
         { key: 'gruppo', label: 'Gruppo' },
@@ -65,7 +64,7 @@ const Row: React.FC<SingleButtonSupplierPorps> = ({ index, item,
 
     
     return <Stack key={index} sx={{
-        backgroundColor: `${darkMode ? palette.grey[700] : '#e9eef3'}`,
+        backgroundColor: `var(--nex-color-surface-subtle)`,
         p: 2, pb: 3, borderRadius: 5, display: 'flex',
         justifyContent: 'flex-start',
         gap: 2,
@@ -84,7 +83,7 @@ const Row: React.FC<SingleButtonSupplierPorps> = ({ index, item,
                 <Stack key={i} alignItems='center' sx={{
                     minWidth: 100,
                     p: 1,
-                    backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[300]}`,
+                    backgroundColor: `var(--nex-color-surface-subtle)`,
                     borderRadius: 2
                 }}>
                     <MDTypography variant='body1' fontSize='0.8rem'>{element.toUpperCase()}</MDTypography>
@@ -94,11 +93,11 @@ const Row: React.FC<SingleButtonSupplierPorps> = ({ index, item,
             ))}
         </Stack>
 
-        <Divider sx={{ backgroundColor: '#000', width: '100%', height: '1px', margin: 0 }} />
+        <Divider sx={{ backgroundColor: 'var(--nex-color-border)', width: '100%', height: '1px', margin: 0 }} />
 
         <Stack direction='row' gap={1} sx={{
             p: 1, borderRadius: 2,
-            backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[400]}`,
+            backgroundColor: `var(--nex-color-surface-elevated)`,
         }}>
             {sales.map((element: { key: string, label: string }, y: number) => (
                 <Stack key={y} alignItems='center' sx={{ minWidth: 100 }}>
@@ -114,7 +113,6 @@ const Row: React.FC<SingleButtonSupplierPorps> = ({ index, item,
 const GeneralDetails: React.FC<{ item: DataProps }> = ({ item }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
     const detailsToShow = ['buyer', 'marca', 'linea', 'descrizioneLinea']
     const q_ = [
@@ -124,7 +122,7 @@ const GeneralDetails: React.FC<{ item: DataProps }> = ({ item }) => {
         {key: 'q4_gr', label: "q4"}];
 
     return <Stack sx={{
-        border: "1px solid #ccc",    
+        border: "1px solid var(--nex-color-border)",
         p: 1, pl: 3, pr: 3, borderRadius: 5, display: 'flex',
         justifyContent: 'space-around',
         alignItems: 'center',
@@ -140,12 +138,12 @@ const GeneralDetails: React.FC<{ item: DataProps }> = ({ item }) => {
                         <MDTypography variant='title2' fontSize='0.8rem'>{((item as any)[element] || "Non Presente")}</MDTypography>
                     </Stack>
                     {detailsToShow.length !== (index + 1) &&
-                        <Divider orientation="vertical" sx={{ backgroundColor: '#ccc' }} />}
+                        <Divider orientation="vertical" sx={{ backgroundColor: 'var(--nex-color-border)' }} />}
                 </React.Fragment>
             ))}
         </Stack>
 
-        <Divider sx={{ backgroundColor: '#ccc', width: '100%', margin: 0 }} />
+        <Divider sx={{ backgroundColor: 'var(--nex-color-border)', width: '100%', margin: 0 }} />
 
         <Stack direction='row' width={'100%'} gap={1} sx={{ justifyContent: 'space-around', alignItems: 'center' }}>
             <MDTypography variant='title2' sx={{fontWeight: 600}} fontSize='0.9rem'>Obietivo generale</MDTypography>
@@ -172,11 +170,10 @@ export const GroupedDetails: React.FC<EditPanelProps> = ({ statusMode, ChangeSta
 }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
 
 
-    return <Backdrop open={statusMode} sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+    return <Backdrop open={statusMode} sx={{ color: 'var(--nex-color-text-primary)', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
         {statusMode && <Card sx={{
             height: '95%', width: '70%', maxWidth: 1200, minWidth: 580, maxHeight: 1000, minHeight: 580
         }}>

@@ -55,12 +55,12 @@ export function FDColorPicker({ value, onChange, disabled, ariaLabel = "Selezion
             >
                 <span className="flex min-w-0 items-center gap-2">
                     <span
-                        className={`h-5 w-5 shrink-0 rounded-full border border-black/10 shadow-sm ${selectedPalette.bg}`}
+                        className={`h-5 w-5 shrink-0 rounded-full border nex-op-field-border shadow-sm ${selectedPalette.bg}`}
                         aria-hidden="true"
                     />
-                    <span className="truncate text-xs font-semibold text-slate-700 dark:text-neutral-200">Colore</span>
+                    <span className="truncate text-xs font-semibold nex-fd-overlay-text">Colore</span>
                 </span>
-                <FiChevronDownIcon className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`} />
+                <FiChevronDownIcon className={`h-3.5 w-3.5 shrink-0 nex-fd-overlay-secondary transition-transform ${open ? "rotate-180" : ""}`} />
             </FDButton>
 
             <ContextMenu
@@ -78,7 +78,7 @@ export function FDColorPicker({ value, onChange, disabled, ariaLabel = "Selezion
                                 <p className="text-xs font-black nex-fd-overlay-text">Colore tag</p>
                                 <p className="mt-0.5 text-[10px] font-medium nex-fd-overlay-muted">Scegli dalla palette Focelda</p>
                             </div>
-                            <span className={`h-5 w-5 rounded-full border border-black/10 shadow-sm ${selectedPalette.bg}`} aria-hidden="true" />
+                            <span className={`h-5 w-5 rounded-full border nex-op-field-border shadow-sm ${selectedPalette.bg}`} aria-hidden="true" />
                         </div>
 
                         <div className="grid grid-cols-4 gap-1.5" role="group" aria-label={ariaLabel}>
@@ -101,7 +101,7 @@ export function FDColorPicker({ value, onChange, disabled, ariaLabel = "Selezion
                                         className={`group !h-11 !min-w-0 !justify-center !p-1.5 ${selected ? "nex-fd-menu-selected" : "nex-fd-overlay-item"}`}
                                         onClick={() => handleSelect(option.value)}
                                     >
-                                        <span className={`relative flex h-7 w-7 items-center justify-center rounded-full border border-black/10 shadow-sm transition-transform group-hover:scale-110 ${swatch.bg}`} aria-hidden="true">
+                                        <span className={`relative flex h-7 w-7 items-center justify-center rounded-full border nex-op-field-border shadow-sm transition-transform group-hover:scale-110 ${swatch.bg}`} aria-hidden="true">
                                             {selected ? <FiCheckIcon className={`h-4 w-4 ${selectedIconClass(option.value)}`} /> : null}
                                         </span>
                                     </FDButton>
@@ -110,7 +110,7 @@ export function FDColorPicker({ value, onChange, disabled, ariaLabel = "Selezion
                         </div>
 
                         <div className="mt-2 flex items-center gap-2 rounded-xl nex-fd-overlay-subtle px-2.5 py-2">
-                            <span className={`h-4 w-4 shrink-0 rounded-full border border-black/10 ${selectedPalette.bg}`} aria-hidden="true" />
+                            <span className={`h-4 w-4 shrink-0 rounded-full border nex-op-field-border ${selectedPalette.bg}`} aria-hidden="true" />
                             <span className="min-w-0 truncate text-[11px] font-semibold nex-fd-overlay-secondary">{selectedOption.label}</span>
                             <FiCheckIcon className="ml-auto h-3.5 w-3.5 nex-fd-menu-accent" />
                         </div>

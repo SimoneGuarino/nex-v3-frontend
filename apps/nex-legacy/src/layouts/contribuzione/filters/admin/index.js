@@ -42,7 +42,7 @@ function AdminFilter(props){
     return (
         CheckAdminDev ?
             <Stack sx={{width:'inherit', p: 2}}>
-                <Divider style={{ background: '#ccc', width: '100%' }} />
+                <Divider style={{ background: 'var(--nex-color-border)', width: '100%' }} />
                 <MDTypography variant="h6" sx={{mb: 1}}>Filtri per Admin</MDTypography>
                 <VirtualizedBuyerFilter data={data} buyerTarget={buyerTarget} setBuyerTarget={setBuyerTarget} />
             </Stack>

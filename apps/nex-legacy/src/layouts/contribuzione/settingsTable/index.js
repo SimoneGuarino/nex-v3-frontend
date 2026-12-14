@@ -42,7 +42,7 @@ function Settings({ columns, visibleColumns, setVisibleColumns, toggleColumnVisi
                 elevation: 0,
                 sx: {
                     overflow: 'visible',
-                    filter: 'drop-shadow(0px 2px 8px rgba(0,0,0,0.32))',
+                    filter: 'drop-shadow(0px 2px 8px var(--nex-overlay-backdrop))',
                     mt: 1.5,
                     minWidth: 250,
                     '& .MuiAvatar-root': {
@@ -77,7 +77,7 @@ function Settings({ columns, visibleColumns, setVisibleColumns, toggleColumnVisi
                 </MDTypography>
             </Stack>
 
-            <Divider sx={{ backgroundColor: '#000' }} />
+            <Divider sx={{ backgroundColor: 'var(--nex-color-border)' }} />
 
             {columns.map((col, index) => {
                 return <MenuItem key={index} onClick={() => toggleColumnVisibility(col)}>
@@ -93,7 +93,7 @@ function Settings({ columns, visibleColumns, setVisibleColumns, toggleColumnVisi
             })}
 
 
-            <Divider sx={{ backgroundColor: '#000' }} />
+            <Divider sx={{ backgroundColor: 'var(--nex-color-border)' }} />
 
             <Button onClick={() => ChangeAllStats()}
             sx={{ direction: 'row', display: 'flex', gap: 1, p: '0 15px', alignItems: 'center' }}>

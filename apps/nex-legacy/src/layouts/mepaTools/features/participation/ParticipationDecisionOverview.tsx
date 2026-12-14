@@ -48,27 +48,27 @@ function severityClasses(severity: ParticipationDecisionSeverity) {
         }
     > = {
         positive: {
-            shell: "border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-white dark:border-emerald-900/60 dark:from-emerald-950/35 dark:via-neutral-900 dark:to-neutral-900",
-            icon: "bg-emerald-100 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:ring-emerald-900",
-            badge: "bg-emerald-600 text-white",
+            shell: "nex-op-panel-success-border nex-op-panel-success-bg",
+            icon: "nex-op-status-success",
+            badge: "nex-op-status-success",
             button: "success",
         },
         attention: {
-            shell: "border-amber-200 bg-gradient-to-br from-amber-50 via-white to-white dark:border-amber-900/60 dark:from-amber-950/35 dark:via-neutral-900 dark:to-neutral-900",
-            icon: "bg-amber-100 text-amber-700 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:ring-amber-900",
-            badge: "bg-amber-500 text-white",
+            shell: "nex-op-panel-warning-border nex-op-panel-warning-bg",
+            icon: "nex-op-status-warning",
+            badge: "nex-op-status-warning",
             button: "primary",
         },
         negative: {
-            shell: "border-red-200 bg-gradient-to-br from-red-50 via-white to-white dark:border-red-900/60 dark:from-red-950/35 dark:via-neutral-900 dark:to-neutral-900",
-            icon: "bg-red-100 text-red-700 ring-red-200 dark:bg-red-950/60 dark:text-red-200 dark:ring-red-900",
-            badge: "bg-red-600 text-white",
+            shell: "nex-op-panel-danger-border nex-op-panel-danger-bg",
+            icon: "nex-op-status-danger",
+            badge: "nex-op-status-danger",
             button: "error",
         },
         neutral: {
-            shell: "border-slate-200 bg-gradient-to-br from-slate-50 via-white to-white dark:border-neutral-700 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-900",
-            icon: "bg-slate-100 text-slate-600 ring-slate-200 dark:bg-neutral-800 dark:text-neutral-200 dark:ring-neutral-700",
-            badge: "bg-slate-600 text-white",
+            shell: "nex-op-border nex-op-panel-subtle",
+            icon: "nex-op-status-neutral",
+            badge: "nex-op-status-neutral",
             button: "neutral",
         },
     };
@@ -85,28 +85,28 @@ function DecisionIcon({ severity }: { severity: ParticipationDecisionSeverity })
 function questionTone(status: ParticipationPlainDimension["status"]) {
     if (status === "READY") {
         return {
-            shell: "border-emerald-100 bg-emerald-50/65 dark:border-emerald-900/50 dark:bg-emerald-950/20",
-            badge: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200",
+            shell: "nex-op-panel-success-border nex-op-panel-success-bg",
+            badge: "nex-op-status-success",
             icon: <FiCheck className="h-4 w-4" />,
         };
     }
     if (status === "BLOCKED") {
         return {
-            shell: "border-red-100 bg-red-50/65 dark:border-red-900/50 dark:bg-red-950/20",
-            badge: "bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-200",
+            shell: "nex-op-panel-danger-border nex-op-panel-danger-bg",
+            badge: "nex-op-status-danger",
             icon: <FiXCircle className="h-4 w-4" />,
         };
     }
     if (status === "REVIEW") {
         return {
-            shell: "border-amber-100 bg-amber-50/65 dark:border-amber-900/50 dark:bg-amber-950/20",
-            badge: "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-200",
+            shell: "nex-op-panel-warning-border nex-op-panel-warning-bg",
+            badge: "nex-op-status-warning",
             icon: <FiAlertTriangle className="h-4 w-4" />,
         };
     }
     return {
-        shell: "border-slate-100 bg-slate-50/65 dark:border-neutral-800 dark:bg-neutral-950/60",
-        badge: "bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300",
+        shell: "nex-op-border nex-op-panel-subtle",
+        badge: "nex-op-status-neutral",
         icon: <FiClock className="h-4 w-4" />,
     };
 }
@@ -123,8 +123,8 @@ function ReasonList({
     positive?: boolean;
 }) {
     return (
-        <div className="rounded-[24px] border border-slate-100 bg-white/75 p-4 dark:border-neutral-800 dark:bg-neutral-900/75">
-            <p className="text-xs font-bold uppercase tracking-[0.1em] text-slate-400">
+        <div className="rounded-[24px] border nex-op-border nex-op-panel-surface p-4">
+            <p className="text-xs font-bold uppercase tracking-[0.1em] nex-op-secondary">
                 {title}
             </p>
             <div className="mt-3 space-y-3">
@@ -134,10 +134,10 @@ function ReasonList({
                             <span
                                 className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
                                     positive
-                                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200"
+                                        ? "nex-op-status-success"
                                         : reason.tone === "NEGATIVE"
-                                          ? "bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-200"
-                                          : "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-200"
+                                          ? "nex-op-status-danger"
+                                          : "nex-op-status-warning"
                                 }`}
                             >
                                 {positive ? (
@@ -147,17 +147,17 @@ function ReasonList({
                                 )}
                             </span>
                             <div>
-                                <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                                <p className="text-sm font-semibold nex-op-text">
                                     {participationReadableText(reason.title)}
                                 </p>
-                                <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                                <p className="mt-1 text-xs leading-5 nex-op-secondary">
                                     {participationReadableText(reason.summary)}
                                 </p>
                             </div>
                         </div>
                     ))
                 ) : (
-                    <p className="text-sm text-slate-500 dark:text-neutral-400">
+                    <p className="text-sm nex-op-secondary">
                         {emptyText}
                     </p>
                 )}
@@ -198,8 +198,8 @@ function SourceReadinessNotice({
         <section
             className={`rounded-[22px] border p-4 ${
                 staleOrBlocked
-                    ? "border-red-200 bg-red-50 text-red-800 dark:border-red-900/60 dark:bg-red-950/25 dark:text-red-200"
-                    : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/25 dark:text-amber-200"
+                    ? "nex-op-panel-danger-border nex-op-panel-danger-bg nex-op-danger"
+                    : "nex-op-panel-warning-border nex-op-panel-warning-bg nex-op-warning"
             }`}
             role="status"
             aria-live="polite"
@@ -272,7 +272,7 @@ export function ParticipationDecisionOverview({
                                 <DecisionIcon severity={decision.severity} />
                             </span>
                             <div className="min-w-0">
-                                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                                <p className="text-[11px] font-bold uppercase tracking-[0.16em] nex-op-secondary">
                                     Fase 2 · Pre-qualifica
                                 </p>
                                 <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -281,20 +281,20 @@ export function ParticipationDecisionOverview({
                                     >
                                         {decision.answer}
                                     </span>
-                                    <span className="text-xs font-semibold text-slate-500 dark:text-neutral-400">
+                                    <span className="text-xs font-semibold nex-op-secondary">
                                         Pre-qualifica AI · confidenza {prospect?.confidence ?? assessment.confidence}
                                     </span>
                                 </div>
                                 <h2
                                     id="participation-executive-answer-title"
-                                    className="mt-3 max-w-4xl text-2xl font-bold leading-tight text-slate-950 dark:text-white md:text-3xl"
+                                    className="mt-3 max-w-4xl text-2xl font-bold leading-tight nex-op-text md:text-3xl"
                                 >
                                     {decision.title}
                                 </h2>
-                                <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600 dark:text-neutral-300">
+                                <p className="mt-3 max-w-3xl text-sm leading-6 nex-op-secondary">
                                     {decision.summary}
                                 </p>
-                                <p className="mt-3 text-xs font-medium text-slate-400">
+                                <p className="mt-3 text-xs font-medium nex-op-secondary">
                                     Questa fase decide se vale la pena investire tempo nell&apos;analisi completa, non se partecipare alla gara.
                                 </p>
                             </div>
@@ -346,14 +346,14 @@ export function ParticipationDecisionOverview({
                 </section>
             ) : null}
 
-            <section className="rounded-[28px] border border-slate-100 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+            <section className="rounded-[28px] border nex-op-border nex-op-panel-surface p-5 shadow-sm">
                 <div className="flex items-center gap-2">
-                    <FiShield className="text-blue-500" />
+                    <FiShield className="nex-op-info" />
                     <div>
-                        <h3 className="font-semibold text-slate-900 dark:text-white">
+                        <h3 className="font-semibold nex-op-text">
                             Prospetto decisionale
                         </h3>
-                        <p className="mt-0.5 text-xs text-slate-500 dark:text-neutral-400">
+                        <p className="mt-0.5 text-xs nex-op-secondary">
                             Le domande della checklist sono risolte internamente e sintetizzate qui.
                         </p>
                     </div>
@@ -367,7 +367,7 @@ export function ParticipationDecisionOverview({
                                 className={`rounded-[22px] border p-4 ${tone.shell}`}
                             >
                                 <div className="flex items-start justify-between gap-2">
-                                    <p className="text-sm font-bold leading-5 text-slate-900 dark:text-white">
+                                    <p className="text-sm font-bold leading-5 nex-op-text">
                                         {dimension.label}
                                     </p>
                                     <span
@@ -376,10 +376,10 @@ export function ParticipationDecisionOverview({
                                         {tone.icon}
                                     </span>
                                 </div>
-                                <p className="mt-3 text-base font-bold text-slate-900 dark:text-white">
+                                <p className="mt-3 text-base font-bold nex-op-text">
                                     {dimension.statusLabel}
                                 </p>
-                                <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                                <p className="mt-2 text-xs leading-5 nex-op-secondary">
                                     {dimension.summary}
                                 </p>
                             </div>
@@ -388,20 +388,20 @@ export function ParticipationDecisionOverview({
                 </div>
             </section>
 
-            <section className="rounded-[28px] border border-slate-100 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+            <section className="rounded-[28px] border nex-op-border nex-op-panel-surface p-5 shadow-sm">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-500">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.14em] nex-op-info">
                             Solo ciò che può cambiare l&apos;esito
                         </p>
-                        <h3 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
+                        <h3 className="mt-1 text-xl font-bold nex-op-text">
                             Condizioni decisive ancora aperte
                         </h3>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">
+                        <p className="mt-1 text-sm nex-op-secondary">
                             Le attività operative e le clausole secondarie non vengono mostrate come priorità.
                         </p>
                     </div>
-                    <span className="text-xs font-semibold text-slate-400">
+                    <span className="text-xs font-semibold nex-op-secondary">
                         massimo 3 condizioni
                     </span>
                 </div>
@@ -415,31 +415,31 @@ export function ParticipationDecisionOverview({
                                 onClick={() =>
                                     onFocusRequirement(item.requirement.requirementId)
                                 }
-                                className="group flex gap-3 rounded-[22px] border border-slate-100 bg-slate-50/70 p-4 text-left transition hover:border-blue-200 hover:bg-blue-50/50 hover:shadow-sm dark:border-neutral-800 dark:bg-neutral-950/70 dark:hover:border-blue-800 dark:hover:bg-blue-950/20"
+                                className="group flex gap-3 rounded-[22px] border nex-op-border nex-op-panel-subtle p-4 text-left transition nex-op-collab-option-hover hover:shadow-sm"
                             >
-                                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-sm font-bold text-amber-700 dark:bg-amber-950/60 dark:text-amber-200">
+                                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full nex-op-panel-warning-bg text-sm font-bold nex-op-warning">
                                     {index + 1}
                                 </span>
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-start justify-between gap-3">
                                         <div>
-                                            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400">
+                                            <p className="text-[10px] font-bold uppercase tracking-[0.1em] nex-op-secondary">
                                                 {item.owner}
                                             </p>
-                                            <p className="mt-1 text-sm font-bold leading-5 text-slate-900 dark:text-white">
+                                            <p className="mt-1 text-sm font-bold leading-5 nex-op-text">
                                                 {item.title}
                                             </p>
                                         </div>
-                                        <FiArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-blue-500" />
+                                        <FiArrowRight className="mt-1 h-4 w-4 shrink-0 nex-op-secondary transition group-hover:translate-x-0.5 nex-op-portfolio-arrow-hover" />
                                     </div>
-                                    <p className="mt-2 line-clamp-3 text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                                    <p className="mt-2 line-clamp-3 text-xs leading-5 nex-op-secondary">
                                         {item.reason}
                                     </p>
                                 </div>
                             </button>
                         ))
                     ) : (
-                        <div className="col-span-full rounded-2xl border border-dashed border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/25 dark:text-emerald-200">
+                        <div className="col-span-full rounded-2xl border border-dashed nex-op-panel-success-border nex-op-panel-success-bg p-5 text-sm nex-op-panel-success-text">
                             Non risultano condizioni decisive ancora aperte. Le attività di busta restano disponibili nell&apos;analisi tecnica.
                         </div>
                     )}
@@ -449,20 +449,20 @@ export function ParticipationDecisionOverview({
             <button
                 type="button"
                 onClick={onToggleDetails}
-                className="flex w-full items-center justify-between rounded-[22px] border border-slate-100 bg-white px-5 py-4 text-left shadow-sm transition hover:border-blue-200 hover:bg-blue-50/30 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-blue-800 dark:hover:bg-blue-950/20"
+                className="flex w-full items-center justify-between rounded-[22px] border nex-op-border nex-op-panel-surface px-5 py-4 text-left shadow-sm transition nex-op-collab-option-hover"
             >
                 <div>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                    <p className="text-sm font-semibold nex-op-text">
                         Come è stata determinata questa risposta
                     </p>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-neutral-400">
+                    <p className="mt-1 text-xs nex-op-secondary">
                         Audit, governance, evidenze e controlli tecnici restano disponibili senza appesantire la decisione principale.
                     </p>
                 </div>
                 {detailsOpen ? (
-                    <FiChevronUp className="h-5 w-5 text-slate-400" />
+                    <FiChevronUp className="h-5 w-5 nex-op-secondary" />
                 ) : (
-                    <FiChevronDown className="h-5 w-5 text-slate-400" />
+                    <FiChevronDown className="h-5 w-5 nex-op-secondary" />
                 )}
             </button>
         </div>

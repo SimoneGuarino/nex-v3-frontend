@@ -178,7 +178,7 @@ function ResultsViewerBase({
             </FDBox>
 
             {rows.length === 0 ? (
-                <FDBox variant="ghost" className="p-3 text-sm text-neutral-500">
+                <FDBox variant="ghost" className="p-3 text-sm nex-op-doc-box-muted">
                     {result ? "nessuna riga" : "nessun risultato da mostrare"}
                 </FDBox>
             ) : expanded && (

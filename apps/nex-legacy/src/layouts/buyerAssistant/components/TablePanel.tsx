@@ -106,10 +106,10 @@ function renderFlagGest({ elm }: { elm: any }): JSX.Element | null {
                     display: "inline-block",
                     marginRight: 6,
                     backgroundColor: color,
-                    border: color === "#ffffff" ? "1px solid #bdbdbd" : undefined,
+                    border: color === "#ffffff" ? "1px solid var(--nex-color-border-strong)" : undefined,
                 }}
             />
-            <span className="text-black dark:text-white">{s}</span>
+            <span className="nex-op-text">{s}</span>
         </span>
     );
 };
@@ -231,7 +231,7 @@ export default function TablePanel({ tableData, setTableData, tableTotalData, fi
     return (
         <>
             {loading && tableData.length === 0 ? (
-                <div className="h-full w-full bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />
+                <div className="h-full w-full nex-op-skeleton rounded animate-pulse" />
             ) : (
                 <TableVirtualized
                     className="h-full"
