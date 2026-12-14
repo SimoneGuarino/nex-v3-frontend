@@ -33,7 +33,7 @@ export default function NotificationFilters({
                     >
                         <span className="inline-flex items-center gap-2">
                             <span>{definition.label}</span>
-                            <span className="rounded-full bg-black/5 px-2 py-0.5 text-[11px] font-semibold dark:bg-white/10">{counters[definition.key]}</span>
+                            <span className="rounded-full nex-workspace-notification-counter px-2 py-0.5 text-[11px] font-semibold">{counters[definition.key]}</span>
                         </span>
                     </FDButton>
                 );

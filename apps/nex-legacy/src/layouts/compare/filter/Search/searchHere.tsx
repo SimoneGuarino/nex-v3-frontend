@@ -21,7 +21,6 @@ import { SendData } from "./hintbox/fetchData/sendData";
 import { Button, Card, InputBase } from "@mui/material";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import { useMaterialUIController } from "context/index";
-import theme from "assets/theme";
 import { enqueueSnackbar } from "components/MessageBox";
 import { FDBox } from "@nex/fd-ui";
 
@@ -207,7 +206,7 @@ function SearchHere({
             <Divider
                 component="div"
                 variant="inset"
-                sx={{ backgroundColor: `${darkMode ? theme.palette.grey[300] : "#9268ef"}`, margin: 0 }}
+                sx={{ backgroundColor: "var(--nex-color-border)", margin: 0 }}
             />
         </FDBox>
     ),
@@ -269,8 +268,8 @@ function SearchHere({
                     pl: 1,
                     alignItems: "center",
                     borderRadius: 2,
-                    border: `1px solid ${darkMode ? "black" : "#ccc"}`,
-                    backgroundColor: `${darkMode ? theme.palette.grey[900] : theme.palette.background.paper}`,
+                    border: "1px solid var(--nex-color-border)",
+                    backgroundColor: "var(--nex-color-surface-overlay)",
                 }}
             >
                 <SearchOutlinedIcon sx={{ color: "#9f9f9f" }} className="shrink-0" />
@@ -281,7 +280,7 @@ function SearchHere({
                         width: "100%",
                         border: "none !important",
                         fontSize: "1rem",
-                        color: `${darkMode ? "white" : "black"}`,
+                        color: "var(--nex-color-text-primary)",
                     }}
                     value={handleSearchText}
                     onFocus={() => setSearchBoxFocus(true)}
@@ -303,7 +302,7 @@ function SearchHere({
                 <Fragment>
                     <Stack
                         id="hintBox"
-                        sx={{ backgroundColor: `${darkMode ? theme.palette.grey[900] : theme.palette.background.paper}` }}
+                        sx={{ backgroundColor: "var(--nex-color-surface-overlay)" }}
                         className="
                           absolute left-0 right-0 mt-2 z-[100000]
                           w-full max-w-full

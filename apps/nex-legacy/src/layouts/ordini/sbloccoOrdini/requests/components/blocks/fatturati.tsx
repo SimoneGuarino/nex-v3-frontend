@@ -2,10 +2,7 @@ import React from 'react';
 import { Card, Divider, Grid, Grow, Paper, Stack, Typography } from '@mui/material';
 import { NumberToEuro } from 'utils/numberToEuro';
 import { Tag } from 'components/Tag/Tag';
-import theme from 'assets/theme';
 import { icon_TrendingDown, icon_TrendingUp } from 'config/icons';
-import { useMaterialUIController } from 'context/index';
-import { MainTheme } from 'assets/settingsTheme';
 import MDTypography from 'components/MDTypography';
 
 
@@ -18,21 +15,17 @@ interface BlocksProps {
     insoluti: number;
 }
 const Blocks: React.FC<BlocksProps> = ({ year, percent, insoluti, amount, companyActived }) => {
-    const [controller, dispatch] = useMaterialUIController();
-    const { darkMode } = controller;
-    const palette = MainTheme().palette;
 
 
     return <Card elevation={1} sx={{ width: '33.3%', minWidth: 400 }}><Stack p={2} gap={2}
         sx={{
-            height: '100%', background: `linear-gradient(17deg, ${darkMode ? palette.grey[900] : palette.white.main} 33%, 
-        ${darkMode ? "rgb(194 231 255 / 13%)" : "rgb(194 231 255 / 38%)"} 50%)`
+            height: '100%', color: "var(--nex-color-text-primary)", background: "linear-gradient(17deg, var(--nex-color-surface) 33%, var(--nex-color-accent-soft) 50%)"
         }}>
         <Stack direction='row'>
-            <Tag text={"Fatturato " + year} fontSize='0.8rem' color={palette.primary.main} textColor='#fff' />
+            <Tag text={"Fatturato " + year} fontSize='0.8rem' color="var(--nex-color-accent)" textColor="var(--nex-color-accent-contrast)" />
             {percent && <Tag text={Math.round(percent) + "%"}
-                icon={percent > 0 ? icon_TrendingUp({ width: 25, height: 25, color: '#fff' }) : icon_TrendingDown({ width: 25, height: 25, color: '#fff' })}
-                fontSize='0.8rem' color={percent > 0 ? theme.palette.success.light : theme.palette.error.light} sx={{ ml: 'auto' }} textColor='#fff' />}
+                icon={percent > 0 ? icon_TrendingUp({ width: 25, height: 25, color: "var(--nex-color-success-contrast)" }) : icon_TrendingDown({ width: 25, height: 25, color: "var(--nex-color-danger-contrast)" })}
+                fontSize='0.8rem' color={percent > 0 ? "var(--nex-color-success)" : "var(--nex-color-danger)"} sx={{ ml: 'auto' }} textColor={percent > 0 ? "var(--nex-color-success-contrast)" : "var(--nex-color-danger-contrast)"} />}
         </Stack>
 
         <Typography variant='h4' sx={{ fontWeight: 500 }}>{NumberToEuro({ convert: amount })}</Typography>
@@ -48,7 +41,7 @@ const Blocks: React.FC<BlocksProps> = ({ year, percent, insoluti, amount, compan
                 </MDTypography>
             </Stack>
 
-            <Divider sx={{ m: 1, backgroundColor: `${darkMode ? palette.grey[500] : palette.black.main}`, }} />
+            <Divider sx={{ m: 1, backgroundColor: "var(--nex-color-border)", }} />
 
             <MDTypography variant='body2' sx={{ fontWeight: 500, }}>{companyActived}</MDTypography>
             <MDTypography variant='body2' sx={{ fontSize: '0.66rem', mt: 'auto' }}>

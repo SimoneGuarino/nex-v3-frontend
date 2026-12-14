@@ -47,14 +47,14 @@ export const CustomerNotesHeader: React.FC<CustomerNotesHeaderProps> = ({
     /** Controlla l'espansione della sezione filtri/metriche avanzate. */
     const [expand, setExpand] = useState(true);
     return (
-        <div className="border border-neutral-200 bg-white/75 px-5 py-4 backdrop-blur supports-[backdrop-filter]:backdrop-blur dark:border-neutral-700 dark:bg-neutral-900/70 rounded-xl">
+        <div className="border nex-op-border nex-op-panel-translucent px-5 py-4 backdrop-blur supports-[backdrop-filter]:backdrop-blur rounded-xl">
             <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                        <p className="text-[11px] font-semibold uppercase tracking-wide nex-op-muted">
                             Note Cliente
                         </p>
-                        <p className="text-sm text-neutral-600 dark:text-neutral-300">
+                        <p className="text-sm nex-op-secondary">
                             {rowsCount} note caricate su {total || rowsCount} disponibili
                         </p>
                     </div>
@@ -102,29 +102,29 @@ export const CustomerNotesHeader: React.FC<CustomerNotesHeaderProps> = ({
                                 skeleton={FDSkeletonPresets.fieldRow("", "full")}
                                 className=""
                             >
-                                <div className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-neutral-900 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100">
+                                <div className="rounded-xl border nex-op-border nex-op-panel-surface px-3 py-2 nex-op-text">
                                     <p className="text-xs uppercase tracking-wide">Totali</p>
                                     <p className="text-xl font-semibold">{summary.total}</p>
                                 </div>
                             </FDSkeletonSwitch>
 
-                            <div className="rounded-xl border border-rose-200/80 bg-rose-50/70 px-3 py-2 text-rose-900 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-100">
+                            <div className="rounded-xl border nex-op-panel-danger-border nex-op-panel-danger-bg px-3 py-2 nex-op-danger">
                                 <p className="text-xs uppercase tracking-wide">Amministrative</p>
                                 <p className="text-xl font-semibold">{summary.ammi}</p>
                             </div>
-                            <div className="rounded-xl border border-sky-200/80 bg-sky-50/70 px-3 py-2 text-sky-900 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-100">
+                            <div className="rounded-xl border nex-op-panel-info-border nex-op-panel-info-bg px-3 py-2 nex-op-info">
                                 <p className="text-xs uppercase tracking-wide">Commerciali</p>
                                 <p className="text-xl font-semibold">{summary.commerciali}</p>
                             </div>
-                            <div className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-neutral-900 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100">
+                            <div className="rounded-xl border nex-op-border nex-op-panel-surface px-3 py-2 nex-op-text">
                                 <p className="text-xs uppercase tracking-wide">Visualizzate</p>
                                 <p className="text-xl font-semibold">{rowsCount}</p>
                             </div>
                         </div>
 
                         <div className="grid gap-2 lg:grid-cols-2">
-                            <div className="rounded-xl border border-neutral-200 bg-white px-3 py-2 dark:border-neutral-700 dark:bg-neutral-800">
-                                <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-300">
+                            <div className="rounded-xl border nex-op-border nex-op-panel-surface px-3 py-2">
+                                <label className="block text-xs font-semibold uppercase tracking-wide nex-op-secondary">
                                     Cerca nota
                                 </label>
                                 <FDInput
@@ -139,8 +139,8 @@ export const CustomerNotesHeader: React.FC<CustomerNotesHeaderProps> = ({
                                 />
                             </div>
 
-                            <div className="rounded-xl border border-neutral-200 bg-white px-3 py-2 dark:border-neutral-700 dark:bg-neutral-800">
-                                <label className=" block text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-300">
+                            <div className="rounded-xl border nex-op-border nex-op-panel-surface px-3 py-2">
+                                <label className=" block text-xs font-semibold uppercase tracking-wide nex-op-secondary">
                                     Ordinamento Nota
                                 </label>
                                 <FDSelect
@@ -160,11 +160,11 @@ export const CustomerNotesHeader: React.FC<CustomerNotesHeaderProps> = ({
                                 />
                             </div>
 
-                            <div className="rounded-xl col-span-2 border border-neutral-200 bg-white px-3 py-2 dark:border-neutral-700 dark:bg-neutral-800">
-                                <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-300">
+                            <div className="rounded-xl col-span-2 border nex-op-border nex-op-panel-surface px-3 py-2">
+                                <label className="mb-1 block text-xs font-semibold uppercase tracking-wide nex-op-secondary">
                                     Tipologia
                                 </label>
-                                <div className="grid grid-cols-3 gap-1 rounded-md bg-neutral-100 p-1 dark:bg-neutral-700">
+                                <div className="grid grid-cols-3 gap-1 rounded-md nex-op-panel-subtle p-1">
                                     {NOTE_SCOPE_OPTIONS.map((option) => {
                                         const isActive = scopeFilter === option.value;
                                         return (
@@ -173,8 +173,8 @@ export const CustomerNotesHeader: React.FC<CustomerNotesHeaderProps> = ({
                                                 type="button"
                                                 onClick={() => onScopeFilterChange(option.value)}
                                                 className={`rounded-md px-2 py-1 text-xs font-semibold transition ${isActive
-                                                    ? "bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-neutral-100"
-                                                    : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-neutral-100"
+                                                    ? "nex-op-panel-selected shadow-sm"
+                                                    : "nex-op-secondary nex-op-hover-text"
                                                     }`}
                                             >
                                                 {option.label}

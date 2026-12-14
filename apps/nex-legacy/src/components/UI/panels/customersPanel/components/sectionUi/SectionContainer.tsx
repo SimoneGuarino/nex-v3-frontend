@@ -2,10 +2,10 @@ import React from "react";
 import { cn } from "../../helpers/panelUtils";
 
 const baseClassName =
-    "rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 bg-white/80 dark:bg-neutral-900/60 shadow-sm";
+    "rounded-2xl border nex-op-section";
 
 const baseClassNameDarkMode =
-    "rounded-2xl border border-neutral-800/80 bg-neutral-800/60 shadow-sm";
+    "rounded-2xl border nex-op-section nex-op-pinned-dark";
 
 type SectionContainerProps = {
     children: React.ReactNode;
@@ -24,7 +24,7 @@ export const SectionContainer: React.FC<SectionContainerProps> = ({
     className,
     dataTour,
     pinnedDarkMode = false,
-    clickableClassName = "cursor-pointer hover:bg-neutral-50 dark:hover:bg-neutral-900/80 transition",
+    clickableClassName = "cursor-pointer nex-op-hover transition",
 }) => {
     const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
         if (!clickable) return;
@@ -36,7 +36,7 @@ export const SectionContainer: React.FC<SectionContainerProps> = ({
     return (
         <div
             data-tour={dataTour}
-            className={cn(pinnedDarkMode ? baseClassNameDarkMode : baseClassName, clickable ? clickableClassName : "", className)}
+            className={cn(pinnedDarkMode ? baseClassNameDarkMode : baseClassName, clickable ? `nex-op-focus ${clickableClassName}` : "", className)}
             onClick={() => clickable && onActivate?.()}
             role={clickable ? "button" : undefined}
             tabIndex={clickable ? 0 : undefined}

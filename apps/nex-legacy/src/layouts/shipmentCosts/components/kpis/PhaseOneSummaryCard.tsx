@@ -40,29 +40,29 @@ type MetricTone = "neutral" | "blue" | "emerald" | "amber" | "violet";
 
 const METRIC_TONES: Record<MetricTone, { icon: string; value: string; surface: string }> = {
     neutral: {
-        icon: "bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-300",
-        value: "text-slate-950 dark:text-white",
-        surface: "border-slate-200/80 bg-white/75 dark:border-white/10 dark:bg-white/[0.04]",
+        icon: "nex-op-panel-subtle nex-op-secondary",
+        value: "nex-op-text",
+        surface: "nex-op-border nex-op-panel-surface",
     },
     blue: {
-        icon: "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
-        value: "text-blue-800 dark:text-blue-200",
-        surface: "border-blue-100 bg-blue-50/55 dark:border-blue-500/20 dark:bg-blue-500/[0.06]",
+        icon: "nex-op-panel-info-bg nex-op-info",
+        value: "nex-op-info",
+        surface: "nex-op-panel-info-border nex-op-ship-wash-info",
     },
     emerald: {
-        icon: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
-        value: "text-emerald-800 dark:text-emerald-200",
-        surface: "border-emerald-100 bg-emerald-50/55 dark:border-emerald-500/20 dark:bg-emerald-500/[0.06]",
+        icon: "nex-op-panel-success-bg nex-op-panel-success-text",
+        value: "nex-op-panel-success-text",
+        surface: "nex-op-panel-success-border nex-op-ship-wash-success",
     },
     amber: {
-        icon: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
-        value: "text-amber-800 dark:text-amber-200",
-        surface: "border-amber-100 bg-amber-50/55 dark:border-amber-500/20 dark:bg-amber-500/[0.06]",
+        icon: "nex-op-panel-warning-bg nex-op-warning",
+        value: "nex-op-warning",
+        surface: "nex-op-panel-warning-border nex-op-ship-wash-warning",
     },
     violet: {
-        icon: "bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300",
-        value: "text-violet-800 dark:text-violet-200",
-        surface: "border-violet-100 bg-violet-50/55 dark:border-violet-500/20 dark:bg-violet-500/[0.06]",
+        icon: "nex-op-profile-evolution-bg nex-op-profile-evolution-text",
+        value: "nex-op-profile-evolution-text",
+        surface: "nex-op-profile-evolution-border nex-op-ship-wash-evolution",
     },
 };
 
@@ -91,7 +91,7 @@ function SummaryMetric({
         <div className={`rounded-2xl border p-3 ${classes.surface}`}>
             <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                    <p className="min-h-8 text-[11px] font-semibold uppercase leading-4 tracking-[0.08em] text-slate-500 dark:text-slate-400">
+                    <p className="min-h-8 text-[11px] font-semibold uppercase leading-4 tracking-[0.08em] nex-op-muted">
                         {label}
                     </p>
                     <div className="mt-1 flex flex-nowrap items-center gap-2">
@@ -106,7 +106,7 @@ function SummaryMetric({
                     {icon}
                 </div>
             </div>
-            <p className="mt-2 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-[11px] leading-4 nex-op-muted">
                 {helper}
             </p>
         </div>
@@ -152,37 +152,37 @@ export function PhaseOneSummaryCard({
         <FDBox
             radius="xl"
             border
-            className="relative w-full overflow-hidden border-slate-200/80 bg-gradient-to-br from-white via-white to-blue-50/60 p-3 dark:border-white/10 dark:from-neutral-950 dark:via-neutral-950 dark:to-blue-950/25 lg:col-span-2"
+            className="relative w-full overflow-hidden nex-op-ship-summary-info p-3 lg:col-span-2"
             data-tour="shipment-phase-one-summary"
         >
-            <div className="pointer-events-none absolute -right-14 -top-20 h-44 w-44 rounded-full bg-blue-500/20 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 left-24 h-44 w-44 rounded-full bg-emerald-500/15 blur-3xl" />
+            <div className="pointer-events-none absolute -right-14 -top-20 h-44 w-44 rounded-full nex-op-ship-glow-info blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 left-24 h-44 w-44 rounded-full nex-op-ship-glow-success blur-3xl" />
             <div className="relative flex flex-col gap-4">
                 <button
                     type="button"
-                    className="flex w-full items-center gap-3 rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950"
+                    className="flex w-full items-center gap-3 rounded-xl text-left focus:outline-none focus-visible:ring-2 nex-op-ship-focus focus-visible:ring-offset-2"
                     aria-expanded={isExpanded}
                     aria-controls="shipment-as400-statistics"
                     onClick={() => setIsExpanded(!isExpanded)}
                 >
-                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-700 shadow-sm ring-1 ring-blue-100 dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-500/20">
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl nex-op-panel-info-bg nex-op-info shadow-sm ring-1 nex-op-ship-info-ring">
                         {FiPieChart({ "aria-hidden": true })}
                     </div>
                     <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-base font-bold tracking-tight text-slate-950 dark:text-white">
+                            <h3 className="text-base font-bold tracking-tight nex-op-text">
                                 Stato riconciliazione ordini AS400
                             </h3>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-blue-700 dark:bg-blue-500/15 dark:text-blue-200">
+                            <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-info-bg px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide nex-op-info">
                                 {FiBarChart2({ "aria-hidden": true })}
                                 Statistiche del periodo
                             </span>
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs nex-op-muted">
                             Ordini riconciliati, ancora aperti e copertura dei corrieri nel periodo selezionato.
                         </p>
                     </div>
-                    <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-300">
+                    <span className="flex shrink-0 items-center gap-2 text-xs font-semibold nex-op-muted">
                         <span className="hidden sm:inline">{isExpanded ? "Nascondi" : "Mostra"}</span>
                         {FiChevronDown({
                             className: `text-lg transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`,
@@ -198,17 +198,17 @@ export function PhaseOneSummaryCard({
                         ) : error ? (
                             <div
                                 role="status"
-                                className="flex min-h-[190px] items-center justify-center rounded-2xl border border-dashed border-amber-300 bg-amber-50/70 p-5 text-center dark:border-amber-500/30 dark:bg-amber-500/[0.06]"
+                                className="flex min-h-[190px] items-center justify-center rounded-2xl border border-dashed nex-op-panel-warning-border nex-op-panel-warning-bg p-5 text-center"
                             >
                                 <div>
                                     {FiAlertCircle({
-                                        className: "mx-auto text-2xl text-amber-600 dark:text-amber-300",
+                                        className: "mx-auto text-2xl nex-op-warning",
                                         "aria-hidden": true,
                                     })}
-                                    <p className="mt-2 text-sm font-bold text-amber-900 dark:text-amber-100">
+                                    <p className="mt-2 text-sm font-bold nex-op-warning">
                                         Riepilogo non disponibile
                                     </p>
-                                    <p className="mt-1 text-xs text-amber-800/80 dark:text-amber-200/80">
+                                    <p className="mt-1 text-xs nex-op-warning">
                                         {error}
                                     </p>
                                 </div>
@@ -224,11 +224,11 @@ export function PhaseOneSummaryCard({
                                             // Totale, Matched e Unmatched restano sulla stessa riga, nell'ordine richiesto.
                                             <div className="flex min-w-0 flex-nowrap items-center gap-1" aria-label="Ripartizione degli ordini AS400">
                                                 {/* Matched somma riconciliazioni automatiche e manuali. */}
-                                                <span className="whitespace-nowrap rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold tabular-nums text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200">
+                                                <span className="whitespace-nowrap rounded-full nex-op-panel-success-bg px-2 py-1 text-[10px] font-bold tabular-nums nex-op-panel-success-text">
                                                     Matched {integer.format(matchedOrders)}
                                                 </span>
                                                 {/* Unmatched somma le due anomalie riferite agli ordini interni. */}
-                                                <span className="whitespace-nowrap rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold tabular-nums text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">
+                                                <span className="whitespace-nowrap rounded-full nex-op-panel-warning-bg px-2 py-1 text-[10px] font-bold tabular-nums nex-op-warning">
                                                     Unmatched {integer.format(unmatchedOrders)}
                                                 </span>
                                             </div>

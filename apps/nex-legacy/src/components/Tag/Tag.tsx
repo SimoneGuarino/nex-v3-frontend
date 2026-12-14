@@ -1,8 +1,6 @@
 import React from 'react';
 import { Stack } from '@mui/material';
-import { MainTheme } from 'assets/settingsTheme';
 import MDTypography from 'components/MDTypography';
-import { useNexTheme } from '@nex/theme-system';
 
 
 interface TagProps {
@@ -32,12 +30,8 @@ interface TagProps {
  * @returns 
  */
 export const Tag: React.FC<TagProps> = ({ text, color, textColor, data_tooltip_id, data_tooltip_content, icon, rightIcon, fontSize, sx, className }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
-
-    const bgColor = darkMode ? palette.grey[800] : palette.grey[200];
-    const color_ = darkMode ? palette.grey[500] : palette.grey[600];
+    const bgColor = "var(--nex-color-surface-subtle)";
+    const color_ = "var(--nex-color-text-secondary)";
     const fontSize_ = fontSize ? fontSize : 'inherit'
 
     return <Stack data-tooltip-id={data_tooltip_id} className={className}

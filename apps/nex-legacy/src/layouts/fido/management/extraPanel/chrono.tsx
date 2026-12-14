@@ -111,11 +111,11 @@ export const ChronoPanel: React.FC<ChronoPanelProps> = ({ dataList, creationDate
                     </Stack>
 
                     <IconButton sx={{
-                        ml: 'auto', backgroundColor: palette.error.light,
-                        "&:hover": { backgroundColor: palette.error.dark }
+                        ml: 'auto', backgroundColor: "var(--nex-color-danger)",
+                        "&:hover": { backgroundColor: "var(--nex-color-danger)", filter: "brightness(.9)" }
                     }} onClick={disabled ? undefined : () => ChangeVisibility()} tabIndex={disabled ? -1 : 0} aria-disabled={disabled}
                     >
-                        {icon_close({ color: '#fff' })}
+                        {icon_close({ color: "var(--nex-color-danger-contrast)" })}
                     </IconButton>
                 </Stack>
                 <MDTypography sx={{ pl: 1.5 }} variant="body2">La richiesta è stata creata: {ConvertToItalianDate(creationDate, { time: true })}</MDTypography>

@@ -104,7 +104,7 @@ function SettingsTable(props: SettingsTableProps): JSX.Element {
                 elevation: 0,
                 sx: {
                     overflow: 'auto',
-                    filter: 'drop-shadow(0px 2px 8px rgba(0,0,0,0.32))',
+                    boxShadow: 'var(--nex-panel-shadow)',
                     mt: 1.5,
                     minWidth: 220,
                     maxHeight: 360,
@@ -137,7 +137,7 @@ function SettingsTable(props: SettingsTableProps): JSX.Element {
                         </Stack>
                     </MenuItem>
 
-                    <div style={{ height: 1, background: 'rgba(0,0,0,0.08)', margin: '4px 8px' }} />
+                    <div style={{ height: 1, background: 'var(--nex-color-border)', margin: '4px 8px' }} />
 
                     {columns.map((col, index) => (
                         <MenuItem

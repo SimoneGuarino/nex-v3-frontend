@@ -266,7 +266,7 @@ export function FiltersDocumentsPDF({ folderList, typesList,
                 </div>
             </FDBox>
 
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 openFor={extraFilters}
                 pos={filterBtnRef}
                 onClose={onClose}
@@ -276,7 +276,7 @@ export function FiltersDocumentsPDF({ folderList, typesList,
                         <div className="text-sm font-medium">Filtri</div>
                         <div className="flex flex-col gap-4">
                             {/* Disclaimer: se l'utente seleziona un filtro, i prodotti ricercati saranno tra quelli che attualmente Focelda possiede nel proprio Database, e non farà riferimento ai prodotti registrati nel database degli altri fornitori */}
-                            <div className="text-xs text-yellow-500 border border-dashed border-yellow-700 p-2 rounded">
+                            <div className="text-xs nex-op-pill-warn border border-dashed p-2 rounded">
                                 Seleziona un intervallo di date per filtrare i file in base alla loro data di validità.
                                 Selezionando solo la data di inizio, verranno mostrati i file validi a partire da quella data.
                                 Selezionando solo la data di fine, verranno mostrati i file validi fino a quella data.
@@ -285,7 +285,7 @@ export function FiltersDocumentsPDF({ folderList, typesList,
                             {/* Picker per definire i range di date o singole date */}
                             <div
                                 className="inline-flex items-center gap-2 rounded-full border 
-                                border-neutral-700/70 bg-neutral-700/40 px-2 py-1 w-fit"
+                                nex-op-border nex-op-menu-group px-2 py-1 w-fit"
                                 onClick={(event) => event.stopPropagation()}
                             >
                                 <button
@@ -293,8 +293,8 @@ export function FiltersDocumentsPDF({ folderList, typesList,
                                     className={clsx(
                                         "px-2 py-[3px] rounded-full text-[11px] font-medium transition",
                                         !isRangedDate
-                                            ? "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-200"
-                                            : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+                                            ? "nex-fd-menu-selected"
+                                            : "nex-op-muted nex-op-menu-action nex-op-focus"
                                     )}
                                     onClick={(event) => {
                                         event.stopPropagation();
@@ -318,8 +318,8 @@ export function FiltersDocumentsPDF({ folderList, typesList,
                                     className={clsx(
                                         "px-2 py-[3px] rounded-full text-[11px] font-medium transition",
                                         isRangedDate
-                                            ? "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-200"
-                                            : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+                                            ? "nex-fd-menu-selected"
+                                            : "nex-op-muted nex-op-menu-action nex-op-focus"
                                     )}
                                     onClick={(event) => {
                                         event.stopPropagation();

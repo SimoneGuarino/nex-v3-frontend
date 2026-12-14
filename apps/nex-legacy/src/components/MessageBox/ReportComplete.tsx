@@ -12,9 +12,7 @@ import { TypeToIcon } from "./utils/typeToIcon";
 
 import { formatDistanceToNow } from "date-fns";
 import { it } from 'date-fns/locale';
-import { MainTheme } from "assets/settingsTheme";
 import { icon_close } from "config/icons";
-import { useNexTheme } from "@nex/theme-system";
 
 
 
@@ -41,7 +39,7 @@ const useStyles: any = makeStyles(() => ({
     expand: {
         padding: "8px 8px",
         transform: "rotate(0deg)",
-        color: "#000",
+        color: "var(--nex-color-text-muted)",
         transition: "all .2s"
     },
     expandOpen: {
@@ -72,9 +70,6 @@ const ReportComplete = forwardRef<HTMLDivElement, ReportCompleteProps>(
     ({ id, ...props }, ref) => {
         const classes = useStyles();
         const { closeSnackbar } = useSnackbar();
-        const { preferences } = useNexTheme();
-        const darkMode = preferences.mode === "dark";
-        const palette = MainTheme().palette;
 
 
         const handleDismiss = useCallback(() => {
@@ -84,20 +79,20 @@ const ReportComplete = forwardRef<HTMLDivElement, ReportCompleteProps>(
 
         return (
             <SnackbarContent ref={ref} className={classes.root}>
-                <Card className={classes.card} sx={{ backgroundColor: darkMode ? '#252525' : palette.white.main }}>
+                <Card className={classes.card} sx={{ backgroundColor: "var(--nex-color-surface-overlay)" }}>
                     {TypeToIcon({ type: props.type })}
 
                     <Stack gap={1} alignItems='flex-start' width='100%' sx={{ pt: 1, ml: 2 }}>
                         <Stack className={classes.stack}>
                             <Typography variant="subtitle2" className={classes.typography} sx={{
-                                color: darkMode ? palette.white.main : palette.black.main
+                                color: "var(--nex-color-text-primary)"
                             }}>
                                 {props.title || 'Nex Dashboard'}
                             </Typography>
                             <Typography
                                 gutterBottom
                                 variant="caption"
-                                style={{ color: darkMode ? palette.grey[500] : palette.grey[600], display: "block" }}
+                                style={{ color: "var(--nex-color-text-muted)", display: "block" }}
                             >
                                 {props.message}
                             </Typography>
@@ -105,7 +100,7 @@ const ReportComplete = forwardRef<HTMLDivElement, ReportCompleteProps>(
                         </Stack>
 
                         <Stack className={classes.stack}>
-                            <Typography variant="body2" sx={{ fontSize: '0.7rem', color: darkMode ? palette.white.main : palette.black.main }}>
+                            <Typography variant="body2" sx={{ fontSize: '0.7rem', color: "var(--nex-color-text-primary)" }}>
                                 {formatDistanceToNow(props.date, { locale: it }) + " fa"}
                             </Typography>
                         </Stack>
@@ -116,7 +111,7 @@ const ReportComplete = forwardRef<HTMLDivElement, ReportCompleteProps>(
                         className={classes.expand}
                         onClick={handleDismiss}
                     >
-                        {icon_close({ color: palette.grey[500] })}
+                        {icon_close({ color: "var(--nex-color-text-muted)" })}
                     </IconButton>
 
                 </Card>

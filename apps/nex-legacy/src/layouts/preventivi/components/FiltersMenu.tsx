@@ -80,7 +80,7 @@ export default function FiltersMenu(props: FiltersMenuProps) {
     } = props;
 
     return (
-        <ContextMenu
+        <ContextMenu panelPresentation="adaptive"
             openFor={open}
             pos={anchorRef}
             onClose={onClose}

@@ -137,7 +137,7 @@ export const ProfilazioneEsterna: React.FC<{
                 <SectionHeader
                     title="Profilazione esterna"
                     description="Contesto generale e storico delle visite commerciali effettuate sul cliente"
-                    dotClassName={effectiveStatus === "PROFILATO" ? "bg-emerald-500" : effectiveStatus === "IN_CORSO" ? "bg-amber-500" : "bg-neutral-400"}
+                    dotClassName={effectiveStatus === "PROFILATO" ? "nex-op-profile-success-dot" : effectiveStatus === "IN_CORSO" ? "nex-op-profile-warning-dot" : "nex-op-profile-neutral-dot"}
                     rightContent={
                         <div className="flex flex-wrap items-center gap-2">
                             <SectionPill tone={profileStatusTone(effectiveStatus)}>{profileStatusLabel(effectiveStatus)}</SectionPill>
@@ -148,11 +148,11 @@ export const ProfilazioneEsterna: React.FC<{
 
                 <div className="p-4 space-y-4">
                     {editingGeneral && conflict && (
-                        <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/20">
+                        <div className="rounded-xl border nex-op-panel-warning-border nex-op-panel-warning-bg p-3">
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
-                                    <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">Versione più recente disponibile</p>
-                                    <p className="mt-1 text-[11px] text-amber-800 dark:text-amber-300">Il contesto esterno è cambiato mentre stavi modificando la nota.</p>
+                                    <p className="text-xs font-semibold nex-op-warning">Versione più recente disponibile</p>
+                                    <p className="mt-1 text-[11px] nex-op-warning">Il contesto esterno è cambiato mentre stavi modificando la nota.</p>
                                 </div>
                                 <FDButton size="small" variant="outline" color="warning" icon={<FiRefreshCw />} loading={reloading} onClick={() => void handleReload()}>Ricarica versione</FDButton>
                             </div>
@@ -160,7 +160,7 @@ export const ProfilazioneEsterna: React.FC<{
                     )}
 
                     {!canEdit && (
-                        <div className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-[11px] text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900/50 dark:text-neutral-300">
+                        <div className="rounded-xl border nex-op-border nex-op-panel-subtle px-3 py-2.5 text-[11px] nex-op-secondary">
                             <div className="flex items-center gap-2"><FiLock /> {canEditVisits ? "Contesto generale in sola lettura. Puoi registrare le visite commerciali." : "Profilazione esterna in sola lettura."}</div>
                         </div>
                     )}
@@ -197,7 +197,7 @@ export const ProfilazioneEsterna: React.FC<{
                     )}
 
                     {!optionsData?.configured && canEditVisits && (
-                        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-200">
+                        <div className="rounded-xl border nex-op-panel-warning-border nex-op-panel-warning-bg p-3 text-xs nex-op-warning">
                             <div className="flex items-center gap-2 font-semibold"><FiAlertCircle /> Tassonomie visite in configurazione</div>
                             <p className="mt-1">Classificazione, esito e prossima azione sono governati dal Registry.</p>
                         </div>

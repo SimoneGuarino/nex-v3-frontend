@@ -144,23 +144,23 @@ function ProductReviewKpi({
 }) {
   const toneClass: Record<string, string> = {
     slate:
-      "border-slate-200/80 bg-white text-slate-950 dark:border-white/10 dark:bg-neutral-950 dark:text-neutral-50",
+      "nex-op-border nex-op-panel-surface nex-op-text",
     emerald:
-      "border-emerald-200/80 bg-emerald-50 text-emerald-950 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-100",
+      "nex-op-product-success-border nex-op-product-success-bg nex-op-product-success-text",
     amber:
-      "border-amber-200/80 bg-amber-50 text-amber-950 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-100",
-    red: "border-rose-200/80 bg-rose-50 text-rose-950 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-100",
-    blue: "border-blue-200/80 bg-blue-50 text-blue-950 dark:border-blue-500/25 dark:bg-blue-500/10 dark:text-blue-100",
+      "nex-op-product-warning-border nex-op-product-warning-bg nex-op-product-warning-text",
+    red: "nex-op-product-danger-border nex-op-product-danger-bg nex-op-product-danger-text",
+    blue: "nex-op-product-info-border nex-op-product-info-bg nex-op-product-info-text",
     violet:
-      "border-violet-200/80 bg-violet-50 text-violet-950 dark:border-violet-500/25 dark:bg-violet-500/10 dark:text-violet-100",
+      "nex-op-product-evolution-border nex-op-product-evolution-bg nex-op-product-evolution-text",
   };
   const accentClass: Record<string, string> = {
-    slate: "bg-slate-400 dark:bg-neutral-500",
-    emerald: "bg-emerald-500",
-    amber: "bg-amber-500",
-    red: "bg-rose-500",
-    blue: "bg-blue-500",
-    violet: "bg-violet-500",
+    slate: "nex-op-status-bar-neutral",
+    emerald: "nex-op-product-success-fill",
+    amber: "nex-op-product-warning-fill",
+    red: "nex-op-product-danger-fill",
+    blue: "nex-op-product-info-fill",
+    violet: "nex-op-product-evolution-fill",
   };
   return (
     <div
@@ -168,13 +168,13 @@ function ProductReviewKpi({
     >
       <div className={`absolute inset-y-4 left-0 w-1 rounded-r-full ${accentClass[tone]}`} />
       <div className="pl-2">
-        <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500 dark:text-neutral-400">
+        <p className="text-[10px] font-black uppercase tracking-[0.16em] nex-op-muted">
           {label}
         </p>
         <div className="mt-2 flex items-end gap-2">
           <p className="text-[26px] font-black leading-none tracking-tight">{value}</p>
           {note ? (
-            <span className="mb-0.5 rounded-full border border-black/5 bg-white/80 px-2 py-0.5 text-[10px] font-black text-slate-500 dark:border-white/10 dark:bg-white/10 dark:text-neutral-300">
+            <span className="mb-0.5 rounded-full border nex-op-border nex-op-panel-translucent px-2 py-0.5 text-[10px] font-black nex-op-muted">
               {note}
             </span>
           ) : null}
@@ -202,9 +202,9 @@ function productRowVisualState(item: ExtractedItemView) {
   const isReviewed = status === "VALIDATED" || status === "CORRECTED";
   if (isServiceOrSolutionRequirementRow(item) && !isReviewed) {
     return {
-      icon: <FiLayers className="text-white" />,
-      wrap: "bg-violet-600",
-      border: "border-violet-200 bg-violet-50/40 dark:border-violet-500/30 dark:bg-violet-500/10",
+      icon: <FiLayers className="nex-op-product-icon-inherit" />,
+      wrap: "nex-op-product-evolution-fill",
+      border: "nex-op-product-evolution-border nex-op-product-evolution-bg",
       title: "Servizio/soluzione da validare",
       subtitle:
         "La riga non è un prodotto catalogo: richiede verifica tecnica, economica e operativa.",
@@ -212,9 +212,9 @@ function productRowVisualState(item: ExtractedItemView) {
   }
   if (isReviewed) {
     return {
-      icon: <MdVerifiedUser className="text-white" />,
-      wrap: "bg-blue-600",
-      border: "border-blue-200 bg-blue-50/50 dark:border-blue-500/30 dark:bg-blue-500/10",
+      icon: <MdVerifiedUser className="nex-op-product-icon-inherit" />,
+      wrap: "nex-op-product-info-fill",
+      border: "nex-op-product-info-border nex-op-product-info-bg",
       title: status === "CORRECTED" ? "Già corretta" : "Già validata",
       subtitle:
         status === "CORRECTED"
@@ -224,28 +224,28 @@ function productRowVisualState(item: ExtractedItemView) {
   }
   if (bucket === "READY") {
     return {
-      icon: <FiCheckCircle className="text-white" />,
-      wrap: "bg-emerald-600",
+      icon: <FiCheckCircle className="nex-op-product-icon-inherit" />,
+      wrap: "nex-op-product-success-fill",
       border:
-        "border-emerald-200 bg-emerald-50/40 dark:border-emerald-500/30 dark:bg-emerald-500/10",
+        "nex-op-product-success-border nex-op-product-success-bg",
       title: "Prodotto consigliato trovato",
       subtitle: "Esiste una proposta catalogo utilizzabile per la futura quotazione.",
     };
   }
   if (bucket === "BUYER_REVIEW") {
     return {
-      icon: <FiAlertTriangle className="text-white" />,
-      wrap: "bg-amber-500",
-      border: "border-amber-200 bg-amber-50/40 dark:border-amber-500/30 dark:bg-amber-500/10",
+      icon: <FiAlertTriangle className="nex-op-product-icon-inherit" />,
+      wrap: "nex-op-product-warning-fill",
+      border: "nex-op-product-warning-border nex-op-product-warning-bg",
       title: "Associazione proposta",
       subtitle:
         "Il sistema ha trovato un candidato catalogo, ma con confidenza o compatibilità da confermare.",
     };
   }
   return {
-    icon: <FiX className="text-white" />,
-    wrap: "bg-rose-500",
-    border: "border-rose-200 bg-rose-50/40 dark:border-rose-500/30 dark:bg-rose-500/10",
+    icon: <FiX className="nex-op-product-icon-inherit" />,
+    wrap: "nex-op-product-danger-fill",
+    border: "nex-op-product-danger-border nex-op-product-danger-bg",
     title: "Nessun prodotto trovato",
     subtitle: "Serve ricerca manuale o una correzione della riga estratta.",
   };
@@ -460,7 +460,7 @@ const ProductReviewRow = React.memo(function ProductReviewRow({ item, rowId, sel
     <button
       type="button"
       onClick={() => onSelect(rowId)}
-      className={`w-full rounded-[24px] border p-4 text-left transition-all duration-150 ${selected ? "border-blue-300 bg-blue-50/70 shadow-sm dark:border-blue-400/50 dark:bg-blue-500/10" : `border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm dark:border-white/10 dark:bg-neutral-950 dark:hover:border-white/20 dark:hover:bg-neutral-900/80`} ${state.border}`}
+      className={`w-full rounded-[24px] border p-4 text-left transition-all duration-150 ${selected ? "nex-op-product-selected shadow-sm" : `nex-op-border nex-op-panel-surface nex-op-profile-border-hover hover:shadow-sm`} ${state.border}`}
     >
       <div className="flex gap-4">
         <div className={`mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${state.wrap}`}>
@@ -473,23 +473,23 @@ const ProductReviewRow = React.memo(function ProductReviewRow({ item, rowId, sel
                 <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${operationalStatus.className}`}>{operationalStatus.label}</span>
                 <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${productProposalClass(item)}`}>{productProposalLabel(item)}</span>
                 {isBundleParent ? (
-                  <span className="rounded-full bg-violet-100 px-2.5 py-1 text-[11px] font-black text-violet-700 ring-1 ring-violet-200 dark:bg-violet-500/15 dark:text-violet-200 dark:ring-violet-500/20">
+                  <span className="rounded-full nex-op-product-evolution-bg px-2.5 py-1 text-[11px] font-black nex-op-product-evolution-text ring-1 nex-op-product-evolution-ring">
                     Soluzione composta
                   </span>
                 ) : isCatalogComponent ? (
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-black text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-200 dark:ring-emerald-500/20">
+                  <span className="rounded-full nex-op-product-success-bg px-2.5 py-1 text-[11px] font-black nex-op-product-success-text ring-1 nex-op-product-success-ring">
                     Componente catalogabile
                   </span>
                 ) : isManualComponent ? (
-                  <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-black text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-200 dark:ring-amber-500/20">
+                  <span className="rounded-full nex-op-product-warning-bg px-2.5 py-1 text-[11px] font-black nex-op-product-warning-text ring-1 nex-op-product-warning-ring">
                     Componente manuale
                   </span>
                 ) : null}
-                <span className="rounded-full bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 ring-1 ring-slate-200">Lotto {lot}</span>
-                {requiresQuotationLink ? <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700 ring-1 ring-amber-200 dark:bg-amber-950/30 dark:text-amber-200 dark:ring-amber-800/50">Da collegare</span> : null}
+                <span className="rounded-full nex-op-panel-subtle px-2.5 py-1 text-[11px] font-bold nex-op-secondary ring-1 nex-op-product-neutral-ring">Lotto {lot}</span>
+                {requiresQuotationLink ? <span className="rounded-full nex-op-product-warning-bg px-2.5 py-1 text-[11px] font-bold nex-op-product-warning-text ring-1 nex-op-product-warning-ring">Da collegare</span> : null}
               </div>
-              <p className="line-clamp-2 text-[15px] font-bold leading-6 text-slate-900 dark:text-neutral-50">{title}</p>
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-neutral-400">
+              <p className="line-clamp-2 text-[15px] font-bold leading-6 nex-op-text">{title}</p>
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs nex-op-muted">
                 {isServiceRow ? (
                   <>
                     <span>Tipo: {isBundleParent ? "Soluzione composta" : "Servizio / soluzione"}</span>
@@ -514,27 +514,27 @@ const ProductReviewRow = React.memo(function ProductReviewRow({ item, rowId, sel
                 <span>{quantity}</span>
               </div>
             </div>
-            <div className="shrink-0 rounded-2xl bg-slate-50 px-3 py-2 text-right ring-1 ring-slate-200 dark:bg-neutral-900 dark:ring-white/10">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-neutral-500">Quantità / UM</p>
-              <p className="mt-1 text-sm font-bold text-slate-800 dark:text-neutral-100">{quantity}</p>
+            <div className="shrink-0 rounded-2xl nex-op-panel-subtle px-3 py-2 text-right ring-1 nex-op-product-neutral-ring">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] nex-op-muted">Quantità / UM</p>
+              <p className="mt-1 text-sm font-bold nex-op-text">{quantity}</p>
             </div>
           </div>
 
           <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
             <div
-              className={`rounded-2xl border px-3 py-2 ${candidate ? "border-emerald-100 bg-emerald-50/70 dark:border-emerald-500/25 dark:bg-emerald-500/10" : "border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-neutral-900/70"}`}
+              className={`rounded-2xl border px-3 py-2 ${candidate ? "nex-op-product-success-border nex-op-product-success-bg" : "nex-op-border nex-op-panel-subtle"}`}
             >
               {candidate ? (
                 <>
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-semibold text-slate-900 dark:text-neutral-50">
+                    <p className="font-semibold nex-op-text">
                       {productCandidatePrimaryText(candidate)}
                     </p>
-                    <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-slate-600 ring-1 ring-slate-200 dark:bg-white/10 dark:text-neutral-300 dark:ring-white/10">
+                    <span className="rounded-full nex-op-panel-surface px-2 py-0.5 text-[11px] font-bold nex-op-secondary ring-1 nex-op-product-neutral-ring">
                       {topConfidenceNote(item)}
                     </span>
                     {isValidated ? (
-                      <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-700">
+                      <span className="rounded-full nex-op-product-info-bg px-2 py-0.5 text-[11px] font-bold nex-op-product-info-text">
                         Utilizzato
                       </span>
                     ) : (
@@ -545,46 +545,46 @@ const ProductReviewRow = React.memo(function ProductReviewRow({ item, rowId, sel
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-neutral-400">
+                  <p className="mt-1 text-xs nex-op-muted">
                     {productCandidateMetaText(candidate)}
                   </p>
-                  <p className="mt-1 text-xs font-medium text-slate-600 dark:text-neutral-300">
+                  <p className="mt-1 text-xs font-medium nex-op-secondary">
                     {state.subtitle}
                   </p>
                 </>
               ) : isServiceRow ? (
                 <>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-black text-violet-700 dark:bg-violet-500/15 dark:text-violet-200">
+                    <span className="rounded-full nex-op-product-evolution-bg px-2 py-0.5 text-[11px] font-black nex-op-product-evolution-text">
                       Catalogo n/a
                     </span>
-                    <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-slate-600 ring-1 ring-slate-200 dark:bg-white/10 dark:text-neutral-300 dark:ring-white/10">
+                    <span className="rounded-full nex-op-panel-surface px-2 py-0.5 text-[11px] font-bold nex-op-secondary ring-1 nex-op-product-neutral-ring">
                       Validazione tecnica/commerciale
                     </span>
                     {linkedRequirementCount ? (
-                      <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700 ring-1 ring-blue-100 dark:bg-blue-500/10 dark:text-blue-200 dark:ring-blue-500/20">
+                      <span className="rounded-full nex-op-product-info-bg px-2 py-0.5 text-[11px] font-bold nex-op-product-info-text ring-1 nex-op-product-info-ring">
                         {linkedRequirementCount} requisiti collegati
                       </span>
                     ) : null}
                   </div>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-neutral-400">
+                  <p className="mt-1 text-xs nex-op-muted">
                     Matching prodotti saltato: validare perimetro, quantità, requisiti, effort, SLA e
                     quotabilità della soluzione.
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="font-semibold text-slate-700 dark:text-neutral-100">
+                  <p className="font-semibold nex-op-secondary">
                     Nessun match trovato
                   </p>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-neutral-400">
+                  <p className="mt-1 text-xs nex-op-muted">
                     Apri il dettaglio per ricerca manuale o correzione della riga.
                   </p>
                 </>
               )}
             </div>
             <div className="flex items-center justify-end">
-              <span className="inline-flex items-center rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-200">
+              <span className="inline-flex items-center rounded-2xl border nex-op-border nex-op-panel-surface px-3 py-2 text-xs font-semibold nex-op-secondary shadow-sm">
                 {selected ? "Dettaglio aperto" : "Apri dettaglio"}
               </span>
             </div>
@@ -602,21 +602,21 @@ function BundleComponentChip({ item }: { item: ExtractedItemView }) {
   const isManual = isManualComponentRow(item);
   if (candidate) {
     return (
-      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-black text-emerald-700 ring-1 ring-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-200 dark:ring-emerald-500/20">
+      <span className="rounded-full nex-op-product-success-bg px-2 py-0.5 text-[11px] font-black nex-op-product-success-text ring-1 nex-op-product-success-ring">
         Match proposto
       </span>
     );
   }
   if (isCatalog) {
     return (
-      <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-black text-rose-700 ring-1 ring-rose-100 dark:bg-rose-500/10 dark:text-rose-200 dark:ring-rose-500/20">
+      <span className="rounded-full nex-op-product-danger-bg px-2 py-0.5 text-[11px] font-black nex-op-product-danger-text ring-1 nex-op-product-danger-ring">
         Catalogo da associare
       </span>
     );
   }
   if (isManual) {
     return (
-      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-black text-amber-700 ring-1 ring-amber-100 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-500/20">
+      <span className="rounded-full nex-op-product-warning-bg px-2 py-0.5 text-[11px] font-black nex-op-product-warning-text ring-1 nex-op-product-warning-ring">
         Quotazione manuale
       </span>
     );
@@ -642,36 +642,36 @@ function BundleComponentRow({
   const isCatalog = isCatalogComponentRow(item);
   const isManual = isManualComponentRow(item);
   const iconClass = candidate
-    ? "bg-emerald-500"
+    ? "nex-op-product-success-fill"
     : isCatalog
-      ? "bg-rose-500"
-      : "bg-amber-500";
+      ? "nex-op-product-danger-fill"
+      : "nex-op-product-warning-fill";
   const quantity = compactQuantityLabel(item);
   return (
     <button
       type="button"
       onClick={() => onSelect(rowId)}
       className={`group flex w-full items-start gap-3 rounded-2xl border px-3 py-3 text-left transition ${selected
-        ? "border-blue-300 bg-blue-50/70 shadow-sm dark:border-blue-400/50 dark:bg-blue-500/10"
-        : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:bg-neutral-950 dark:hover:border-white/20 dark:hover:bg-neutral-900"
+        ? "nex-op-product-selected shadow-sm"
+        : "nex-op-border nex-op-panel-surface nex-op-profile-border-hover nex-op-hover"
         }`}
     >
       <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${iconClass}`}>
-        {candidate ? <FiCheck className="text-white" /> : isCatalog ? <FiSearch className="text-white" /> : <FiLayers className="text-white" />}
+        {candidate ? <FiCheck className="nex-op-product-icon-inherit" /> : isCatalog ? <FiSearch className="nex-op-product-icon-inherit" /> : <FiLayers className="nex-op-product-icon-inherit" />}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
-          <span className="line-clamp-1 text-sm font-black text-slate-900 dark:text-neutral-50">
+          <span className="line-clamp-1 text-sm font-black nex-op-text">
             {title}
           </span>
           <BundleComponentChip item={item} />
         </span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-slate-500 dark:text-neutral-400">
+        <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold nex-op-muted">
           <span>{isCatalog ? "Componente catalogabile" : "Componente manuale"}</span>
           <span>{quantity}</span>
           {componentKind ? <span>{componentKind.replace(/_/g, " ")}</span> : null}
         </span>
-        <span className="mt-1 block text-xs text-slate-500 dark:text-neutral-400">
+        <span className="mt-1 block text-xs nex-op-muted">
           {candidate
             ? productCandidatePrimaryText(candidate)
             : isCatalog
@@ -679,7 +679,7 @@ function BundleComponentRow({
               : "Voce di servizio/effort da validare fuori dal catalogo prodotti."}
         </span>
       </span>
-      <span className="shrink-0 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-black text-slate-500 opacity-80 transition group-hover:opacity-100 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
+      <span className="shrink-0 rounded-full border nex-op-border nex-op-panel-surface px-2.5 py-1 text-[11px] font-black nex-op-muted opacity-80 transition group-hover:opacity-100">
         Apri
       </span>
     </button>
@@ -714,11 +714,11 @@ const ProductReviewBundleCard = React.memo(function ProductReviewBundleCard({
   return (
     <div
       className={`overflow-hidden rounded-[28px] border shadow-sm transition ${parentSelected
-        ? "border-blue-300 bg-blue-50/40 dark:border-blue-400/50 dark:bg-blue-500/10"
-        : "border-violet-200 bg-white dark:border-violet-500/25 dark:bg-neutral-950"
+        ? "nex-op-product-selected"
+        : "nex-op-product-evolution-border nex-op-panel-surface"
         }`}
     >
-      <div className="border-b border-violet-100 bg-gradient-to-r from-violet-50 via-white to-slate-50 p-4 dark:border-violet-500/20 dark:from-violet-500/10 dark:via-neutral-950 dark:to-neutral-950">
+      <div className="border-b nex-op-product-evolution-border nex-op-product-solution-header p-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <button
             type="button"
@@ -726,55 +726,55 @@ const ProductReviewBundleCard = React.memo(function ProductReviewBundleCard({
             className="min-w-0 flex-1 text-left"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-violet-600 px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-white">
+              <span className="rounded-full nex-op-product-evolution-fill px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.12em]">
                 Bundle soluzione
               </span>
-              <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-black text-violet-700 ring-1 ring-violet-100 dark:bg-white/10 dark:text-violet-200 dark:ring-white/10">
+              <span className="rounded-full nex-op-panel-surface px-2.5 py-1 text-[11px] font-black nex-op-product-evolution-text ring-1 nex-op-product-evolution-ring">
                 {totalChildren} componenti
               </span>
               {catalogCount ? (
-                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-black text-emerald-700 ring-1 ring-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-200 dark:ring-emerald-500/20">
+                <span className="rounded-full nex-op-product-success-bg px-2.5 py-1 text-[11px] font-black nex-op-product-success-text ring-1 nex-op-product-success-ring">
                   {catalogCount} catalogo
                 </span>
               ) : null}
               {manualCount ? (
-                <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-black text-amber-700 ring-1 ring-amber-100 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-500/20">
+                <span className="rounded-full nex-op-product-warning-bg px-2.5 py-1 text-[11px] font-black nex-op-product-warning-text ring-1 nex-op-product-warning-ring">
                   {manualCount} manuali
                 </span>
               ) : null}
               {/* Questo badge evita che un bundle sembri "completo" se il bridge segnala ancora righe mancanti. */}
               {requiresQuotationLink ? (
-                <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-black text-amber-700 ring-1 ring-amber-200 dark:bg-amber-950/30 dark:text-amber-200 dark:ring-amber-800/50">
+                <span className="rounded-full nex-op-product-warning-bg px-2.5 py-1 text-[11px] font-black nex-op-product-warning-text ring-1 nex-op-product-warning-ring">
                   Da collegare
                 </span>
               ) : null}
               {linkedRequirementCount ? (
-                <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-black text-blue-700 ring-1 ring-blue-100 dark:bg-blue-500/10 dark:text-blue-200 dark:ring-blue-500/20">
+                <span className="rounded-full nex-op-product-info-bg px-2.5 py-1 text-[11px] font-black nex-op-product-info-text ring-1 nex-op-product-info-ring">
                   {linkedRequirementCount} requisiti
                 </span>
               ) : null}
             </div>
-            <h3 className="mt-3 line-clamp-2 text-[16px] font-black leading-6 text-slate-950 dark:text-neutral-50">
+            <h3 className="mt-3 line-clamp-2 text-[16px] font-black leading-6 nex-op-text">
               {title}
             </h3>
-            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-neutral-300">
+            <p className="mt-2 text-sm leading-6 nex-op-secondary">
               Voce contrattuale padre: valida il perimetro complessivo, poi associa a catalogo solo i componenti atomici realmente acquistabili.
             </p>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-slate-500 dark:text-neutral-400">
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold nex-op-muted">
               <span>Quantità bundle: {quantity}</span>
               {firstEvidence?.documentTitle || firstEvidence?.documentId ? (
                 <span className="max-w-[520px] truncate">Fonte: {String(firstEvidence.documentTitle ?? firstEvidence.documentId)}</span>
               ) : null}
             </div>
           </button>
-          <div className="flex shrink-0 flex-col gap-2 rounded-2xl border border-violet-100 bg-white/80 px-4 py-3 text-right dark:border-white/10 dark:bg-neutral-900/80">
-            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">Quantità / UM</p>
-            <p className="text-lg font-black text-slate-950 dark:text-neutral-50">{quantity}</p>
+          <div className="flex shrink-0 flex-col gap-2 rounded-2xl border nex-op-product-evolution-border nex-op-panel-translucent px-4 py-3 text-right">
+            <p className="text-[10px] font-black uppercase tracking-[0.16em] nex-op-muted">Quantità / UM</p>
+            <p className="text-lg font-black nex-op-text">{quantity}</p>
             {parent ? (
               <button
                 type="button"
                 onClick={() => parentRowId && onSelect(parentRowId)}
-                className="rounded-full border border-slate-200 px-3 py-1 text-xs font-black text-slate-600 transition hover:border-violet-200 hover:text-violet-700 dark:border-white/10 dark:text-neutral-300 dark:hover:text-violet-200"
+                className="rounded-full border nex-op-border px-3 py-1 text-xs font-black nex-op-secondary transition nex-op-product-evolution-border-hover nex-op-product-evolution-text-hover"
               >
                 Dettaglio bundle
               </button>
@@ -786,10 +786,10 @@ const ProductReviewBundleCard = React.memo(function ProductReviewBundleCard({
       <div className="grid gap-4 p-4 xl:grid-cols-[minmax(0,1fr)_minmax(320px,0.55fr)]">
         <div>
           <div className="mb-2 flex items-center justify-between gap-3">
-            <p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500 dark:text-neutral-400">
+            <p className="text-xs font-black uppercase tracking-[0.14em] nex-op-muted">
               Componenti catalogabili
             </p>
-            <span className="rounded-full bg-slate-50 px-2.5 py-1 text-[11px] font-black text-slate-500 ring-1 ring-slate-200 dark:bg-white/5 dark:text-neutral-300 dark:ring-white/10">
+            <span className="rounded-full nex-op-panel-subtle px-2.5 py-1 text-[11px] font-black nex-op-muted ring-1 nex-op-product-neutral-ring">
               {catalogCount}
             </span>
           </div>
@@ -808,7 +808,7 @@ const ProductReviewBundleCard = React.memo(function ProductReviewBundleCard({
                 );
               })
             ) : (
-              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-sm text-slate-500 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-400">
+              <div className="rounded-2xl border border-dashed nex-op-border nex-op-panel-subtle px-3 py-4 text-sm nex-op-muted">
                 Nessun componente catalogabile rilevato in questo bundle.
               </div>
             )}
@@ -817,10 +817,10 @@ const ProductReviewBundleCard = React.memo(function ProductReviewBundleCard({
 
         <div>
           <div className="mb-2 flex items-center justify-between gap-3">
-            <p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500 dark:text-neutral-400">
+            <p className="text-xs font-black uppercase tracking-[0.14em] nex-op-muted">
               Componenti manuali / servizi
             </p>
-            <span className="rounded-full bg-slate-50 px-2.5 py-1 text-[11px] font-black text-slate-500 ring-1 ring-slate-200 dark:bg-white/5 dark:text-neutral-300 dark:ring-white/10">
+            <span className="rounded-full nex-op-panel-subtle px-2.5 py-1 text-[11px] font-black nex-op-muted ring-1 nex-op-product-neutral-ring">
               {manualCount}
             </span>
           </div>
@@ -839,7 +839,7 @@ const ProductReviewBundleCard = React.memo(function ProductReviewBundleCard({
                 );
               })
             ) : (
-              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-sm text-slate-500 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-400">
+              <div className="rounded-2xl border border-dashed nex-op-border nex-op-panel-subtle px-3 py-4 text-sm nex-op-muted">
                 Nessun componente manuale rilevato in questo bundle.
               </div>
             )}
@@ -877,29 +877,29 @@ function ManualProductSearchDrawer({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[1500] flex justify-end bg-slate-950/30 backdrop-blur-[1px]">
-      <aside className="h-full w-full max-w-xl overflow-hidden border-l border-slate-200 bg-white shadow-2xl dark:border-neutral-800 dark:bg-neutral-950">
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 p-5 dark:border-neutral-800">
+    <div className="fixed inset-0 z-[1500] flex justify-end nex-op-portfolio-backdrop backdrop-blur-[1px]">
+      <aside className="h-full w-full max-w-xl overflow-hidden border-l nex-op-border nex-op-panel-surface shadow-2xl">
+        <div className="flex items-start justify-between gap-4 border-b nex-op-border p-5">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-600">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] nex-op-product-info-text">
               Catalogo prodotti
             </p>
             <h3 className="mt-1 text-lg font-semibold">Ricerca manuale / override</h3>
-            <p className="mt-1 text-xs leading-5 text-slate-500">
+            <p className="mt-1 text-xs leading-5 nex-op-muted">
               Usala per verifiche puntuali quando l'AI non ha trovato un candidato affidabile.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 dark:border-neutral-800"
+            className="rounded-xl border nex-op-border p-2 nex-op-muted nex-op-hover"
           >
             <FiX />
           </button>
         </div>
         <div className="flex h-[calc(100%-88px)] flex-col overflow-hidden p-5">
-          <div className="rounded-3xl border border-blue-100 bg-blue-50/70 p-4 dark:border-blue-900/40 dark:bg-blue-950/20">
-            <label className="text-xs font-semibold text-blue-800 dark:text-blue-200">
+          <div className="rounded-3xl border nex-op-product-info-border nex-op-product-info-bg p-4">
+            <label className="text-xs font-semibold nex-op-product-info-text">
               Ricerca libera nel catalogo
             </label>
             <FDInput
@@ -916,11 +916,11 @@ function ManualProductSearchDrawer({
             <button
               onClick={onMatchProducts}
               disabled={loading === "products"}
-              className="mt-3 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              className="mt-3 inline-flex items-center gap-2 rounded-xl nex-op-product-success-fill px-4 py-2 text-sm font-semibold disabled:opacity-50"
             >
               <FiCpu /> Cerca prodotti
             </button>
-            <p className="mt-2 text-xs text-blue-700/80 dark:text-blue-200/80">
+            <p className="mt-2 text-xs nex-op-product-info-text">
               Provider: {providerLabel(productSearchMeta.retrievalProvider)}
               {productSearchMeta.searchMode ? ` · ${productSearchMeta.searchMode}` : ""}
             </p>
@@ -930,21 +930,21 @@ function ManualProductSearchDrawer({
               candidates.map((candidate) => (
                 <div
                   key={`${candidate.source}-${candidate.productId}`}
-                  className="mb-2 rounded-2xl border border-slate-100 p-3 text-sm dark:border-neutral-800"
+                  className="mb-2 rounded-2xl border nex-op-border p-3 text-sm"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-semibold leading-5">{candidate.title}</p>
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-0.5 text-xs nex-op-muted">
                         {candidate.brand ?? "—"} · {candidate.manufacturerCode ?? "—"} ·{" "}
                         {candidate.ean ?? "EAN n.d."}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">
+                    <span className="shrink-0 rounded-full nex-op-product-success-bg px-2 py-1 text-xs font-semibold nex-op-product-success-text">
                       {scorePct(candidate.scores.final)}
                     </span>
                   </div>
-                  <p className="mt-2 text-xs leading-5 text-slate-500">{candidate.rationale}</p>
+                  <p className="mt-2 text-xs leading-5 nex-op-muted">{candidate.rationale}</p>
                 </div>
               ))
             ) : (
@@ -963,9 +963,9 @@ const productDetailPillToneClass: Record<ProductDetailPillTone, string> = {
   slate: "",
   emerald: "",
   amber: "",
-  rose: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200",
-  blue: "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-200",
-  sky: "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200",
+  rose: "nex-op-product-danger-border nex-op-product-danger-bg nex-op-product-danger-text",
+  blue: "nex-op-product-info-border nex-op-product-info-bg nex-op-product-info-text",
+  sky: "nex-op-product-core-border nex-op-product-core-bg nex-op-product-core-text",
 };
 
 const productDetailPillToneAlias: Record<ProductDetailPillTone, "neutral" | "ok" | "warn"> = {
@@ -1043,12 +1043,12 @@ function CatalogCandidateCard({
 
   const frameClass =
     variant === "ai"
-      ? "border-emerald-200 bg-emerald-50/60 dark:border-emerald-500/25 dark:bg-emerald-500/10"
+      ? "nex-op-product-success-border nex-op-product-success-bg"
       : variant === "manual"
-        ? "border-sky-200 bg-sky-50/65 dark:border-sky-500/30 dark:bg-sky-500/10"
+        ? "nex-op-product-core-border nex-op-product-core-bg"
         : selected
-          ? "border-blue-300 bg-blue-50/70 ring-1 ring-blue-300/60 dark:border-blue-400/40 dark:bg-blue-500/10 dark:ring-blue-400/30"
-          : "border-slate-200 bg-white dark:border-white/10 dark:bg-neutral-950";
+          ? "nex-op-product-selected ring-1"
+          : "nex-op-border nex-op-panel-surface";
   const rolePill =
     variant === "ai"
       ? "Prodotto AI"
@@ -1087,18 +1087,18 @@ function CatalogCandidateCard({
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] ${variant === "ai"
-              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200"
+              ? "nex-op-product-success-bg nex-op-product-success-text"
               : variant === "manual"
-                ? "bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-200"
+                ? "nex-op-product-core-bg nex-op-product-core-text"
                 : selected
-                  ? "bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-200"
-                  : "bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300"
+                  ? "nex-op-panel-info-bg nex-op-info"
+                  : "nex-op-panel-subtle nex-op-secondary"
               }`}
           >
             {rolePill}
           </span>
           {isPrimary ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-700 dark:bg-amber-950/60 dark:text-amber-200">
+            <span className="inline-flex items-center gap-1 rounded-full nex-op-product-warning-bg px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] nex-op-product-warning-text">
               <FiStar className="h-3 w-3" />
               Principale
             </span>
@@ -1106,14 +1106,14 @@ function CatalogCandidateCard({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <span className="rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-black text-slate-700 ring-1 ring-slate-200 dark:bg-neutral-900/80 dark:text-neutral-100 dark:ring-white/10">
+          <span className="rounded-full nex-op-panel-translucent px-2.5 py-1 text-[10px] font-black nex-op-secondary ring-1 nex-op-product-neutral-ring">
             {score}
           </span>
           <button
             type="button"
             onClick={(event) => event.stopPropagation()}
             onMouseEnter={() => setShowReasons(true)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-600 shadow-sm transition hover:bg-slate-100 dark:border-white/10 dark:bg-neutral-900/80 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border nex-op-border nex-op-panel-translucent nex-op-secondary shadow-sm transition nex-op-hover"
             data-tooltip-id="general-mepa-ai-tooltip"
             data-tooltip-content="Perche questo prodotto e stato proposto"
             aria-label="Mostra motivazioni del match"
@@ -1124,7 +1124,7 @@ function CatalogCandidateCard({
       </div>
 
       <div className="relative z-10 mt-4 flex items-start gap-3">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/70 bg-white/90 shadow-inner dark:border-white/10 dark:bg-neutral-900/80">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border nex-op-border nex-op-panel-translucent shadow-inner">
           {thumbnailUrl ? (
             <img
               src={thumbnailUrl}
@@ -1132,26 +1132,26 @@ function CatalogCandidateCard({
               className="h-full w-full object-contain"
             />
           ) : (
-            <FiPackage className="h-5 w-5 text-slate-400 dark:text-neutral-500" />
+            <FiPackage className="h-5 w-5 nex-op-muted" />
           )}
         </div>
         <div
           className={`min-w-0 flex-1 transition-opacity duration-200 ${showReasons ? "opacity-0" : "opacity-100"}`}
         >
-          <p className="line-clamp-2 text-[13px] font-semibold leading-5 text-slate-900 dark:text-neutral-100">
+          <p className="line-clamp-2 text-[13px] font-semibold leading-5 nex-op-text">
             {productCandidatePrimaryText(candidate)}
           </p>
-          <p className="mt-1 text-[11px] text-slate-500 dark:text-neutral-400">
+          <p className="mt-1 text-[11px] nex-op-muted">
             {productCandidateMetaText(candidate)}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="inline-flex items-center rounded-full bg-white/90 px-2 py-1 font-semibold text-slate-700 ring-1 ring-slate-200 dark:bg-neutral-900/80 dark:text-neutral-200 dark:ring-white/10">
+            <span className="inline-flex items-center rounded-full nex-op-panel-translucent px-2 py-1 font-semibold nex-op-secondary ring-1 nex-op-product-neutral-ring">
               {confidenceLabel(candidate)}
             </span>
-            <span className="inline-flex items-center rounded-full bg-white/90 px-2 py-1 font-semibold text-slate-700 ring-1 ring-slate-200 dark:bg-neutral-900/80 dark:text-neutral-200 dark:ring-white/10">
+            <span className="inline-flex items-center rounded-full nex-op-panel-translucent px-2 py-1 font-semibold nex-op-secondary ring-1 nex-op-product-neutral-ring">
               {quotationUsabilityLabel(candidate)}
             </span>
-            <span className="inline-flex items-center rounded-full bg-white/90 px-2 py-1 font-semibold text-slate-700 ring-1 ring-slate-200 dark:bg-neutral-900/80 dark:text-neutral-200 dark:ring-white/10">
+            <span className="inline-flex items-center rounded-full nex-op-panel-translucent px-2 py-1 font-semibold nex-op-secondary ring-1 nex-op-product-neutral-ring">
               {quantityLabel}
             </span>
           </div>
@@ -1162,8 +1162,8 @@ function CatalogCandidateCard({
         className={`relative z-10 mt-4 flex flex-wrap items-center gap-2 transition-opacity duration-200 ${showReasons ? "opacity-0" : "opacity-100"}`}
       >
         {quantityEditable ? (
-          <div className="flex min-w-[140px] items-center gap-2 rounded-2xl border border-slate-200 bg-white/90 px-3 py-2 text-[11px] dark:border-white/10 dark:bg-neutral-900/80">
-            <span className="font-semibold text-slate-500 dark:text-neutral-400">Q.ta</span>
+          <div className="flex min-w-[140px] items-center gap-2 rounded-2xl border nex-op-border nex-op-panel-translucent px-3 py-2 text-[11px]">
+            <span className="font-semibold nex-op-muted">Q.ta</span>
             <input
               type="number"
               min={0}
@@ -1173,9 +1173,9 @@ function CatalogCandidateCard({
                 onQuantityChange?.(event.target.value);
               }}
               onClick={(event) => event.stopPropagation()}
-              className="w-full bg-transparent text-[13px] font-semibold text-slate-900 outline-none dark:text-neutral-100"
+              className="w-full bg-transparent text-[13px] font-semibold nex-op-text outline-none"
             />
-            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 dark:text-neutral-500">
+            <span className="text-[10px] font-bold uppercase tracking-[0.12em] nex-op-muted">
               {String(unit ?? "PZ")
                 .trim()
                 .toUpperCase() || "PZ"}
@@ -1191,8 +1191,8 @@ function CatalogCandidateCard({
               onSetPrimary();
             }}
             className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${isPrimary
-              ? "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-200"
-              : "bg-white/90 text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 dark:bg-neutral-900/80 dark:text-neutral-200 dark:ring-white/10 dark:hover:bg-neutral-800"
+              ? "nex-op-product-warning-bg nex-op-product-warning-text"
+              : "nex-op-panel-translucent nex-op-secondary ring-1 nex-op-product-neutral-ring nex-op-hover"
               }`}
           >
             <FiStar className="h-3.5 w-3.5" />
@@ -1207,7 +1207,7 @@ function CatalogCandidateCard({
               event.stopPropagation();
               onOpenProductDetails(candidate);
             }}
-            className="inline-flex items-center gap-1 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50 dark:bg-neutral-900/80 dark:text-neutral-200 dark:ring-white/10 dark:hover:bg-neutral-800"
+            className="inline-flex items-center gap-1 rounded-full nex-op-panel-translucent px-3 py-1.5 text-[11px] font-semibold nex-op-secondary ring-1 nex-op-product-neutral-ring transition nex-op-hover"
           >
             <span>Apri scheda</span>
             <FiChevronRight className="h-3.5 w-3.5" />
@@ -1221,7 +1221,7 @@ function CatalogCandidateCard({
               event.stopPropagation();
               onRemove();
             }}
-            className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1.5 text-[11px] font-semibold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-200 dark:ring-rose-800/60"
+            className="inline-flex items-center gap-1 rounded-full nex-op-product-danger-bg px-3 py-1.5 text-[11px] font-semibold nex-op-product-danger-text ring-1 nex-op-product-danger-ring transition nex-op-product-danger-hover"
           >
             <FiTrash2 className="h-3.5 w-3.5" />
             Rimuovi
@@ -1236,8 +1236,8 @@ function CatalogCandidateCard({
               onToggleSelect();
             }}
             className={`ml-auto inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${selected
-              ? "bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-200"
-              : "bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-neutral-200"
+              ? "nex-op-panel-info-bg nex-op-info"
+              : "nex-op-portfolio-action nex-op-portfolio-action-text"
               }`}
           >
             {selected ? (
@@ -1251,7 +1251,7 @@ function CatalogCandidateCard({
       </div>
 
       <div
-        className={`absolute inset-0 z-20 rounded-[24px] bg-slate-950/92 p-4 text-white transition-opacity duration-200 ${showReasons ? "overflow-y-auto opacity-100" : "pointer-events-none overflow-hidden opacity-0"}`}
+        className={`absolute inset-0 z-20 rounded-[24px] nex-op-product-reasons p-4 transition-opacity duration-200 ${showReasons ? "overflow-y-auto opacity-100" : "pointer-events-none overflow-hidden opacity-0"}`}
         onMouseEnter={() => setShowReasons(true)}
         onMouseLeave={() => setShowReasons(false)}
         onClick={(event) => event.stopPropagation()}
@@ -1259,10 +1259,10 @@ function CatalogCandidateCard({
         onWheel={(event) => event.stopPropagation()}
       >
         <div className="min-h-full pt-12 pb-2 pr-5">
-          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-300">
+          <p className="text-[10px] font-black uppercase tracking-[0.14em] nex-op-secondary">
             Match reasons
           </p>
-          <div className="mt-3 space-y-2 text-[12px] leading-5 text-slate-100">
+          <div className="mt-3 space-y-2 text-[12px] leading-5 nex-op-text">
             {reasons.map((reason, index) => (
               <p key={`${productCandidateRef(candidate)}-reason-${index}`}>• {reason}</p>
             ))}
@@ -1325,19 +1325,19 @@ function ContextualManualSearchPanel({
           pad="lg"
           variant="gradient"
           shadow="sm"
-          className="border-neutral-200/80 bg-white/90 dark:border-neutral-700/80 dark:bg-neutral-900/95"
+          className="nex-op-border nex-op-panel-translucent"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] nex-op-muted">
                 Prodotti AI
               </p>
-              <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+              <p className="mt-1 text-[11px] nex-op-muted">
                 Proposta automatica e alternative generate dagli agenti. Restano visibili come
                 confronto e non sono rimovibili.
               </p>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 px-2 py-1 text-[10px] font-semibold text-emerald-700 dark:border-emerald-800 dark:text-emerald-200">
+            <span className="inline-flex items-center gap-1 rounded-full border nex-op-product-success-border px-2 py-1 text-[10px] font-semibold nex-op-product-success-text">
               <FiLayers className="h-3 w-3" />
               {automaticCandidates.length}
             </span>
@@ -1366,19 +1366,19 @@ function ContextualManualSearchPanel({
           pad="lg"
           variant="gradient"
           shadow="sm"
-          className="flex min-h-0 flex-1 flex-col border-neutral-200/80 bg-white/90 dark:border-neutral-700/80 dark:bg-neutral-900/95"
+          className="flex min-h-0 flex-1 flex-col nex-op-border nex-op-panel-translucent"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] nex-op-muted">
                 Prodotti manuali
               </p>
-              <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+              <p className="mt-1 text-[11px] nex-op-muted">
                 Seleziona uno o più prodotti dalla ricerca. Se i manuali sono più di uno, scegli
                 esplicitamente il principale.
               </p>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full border border-sky-200 px-2 py-1 text-[10px] font-semibold text-sky-700 dark:border-sky-800 dark:text-sky-200">
+            <span className="inline-flex items-center gap-1 rounded-full border nex-op-product-core-border px-2 py-1 text-[10px] font-semibold nex-op-product-core-text">
               <FiPackage className="h-3 w-3" />
               {manualSelections.length}
             </span>
@@ -1403,11 +1403,11 @@ function ContextualManualSearchPanel({
               )) : <EmptyState text="Nessun prodotto manuale ancora aggiunto." />}
             </div>
 
-            <div className="mt-4 rounded-[22px] border border-dashed border-slate-200 bg-slate-50/90 p-4 dark:border-neutral-800 dark:bg-neutral-950/70">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
+            <div className="mt-4 rounded-[22px] border border-dashed nex-op-border nex-op-panel-subtle p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] nex-op-muted">
                 Passaggio operativo verso Quotazioni
               </p>
-              <p className="mt-2 text-[12px] leading-5 text-neutral-600 dark:text-neutral-300">
+              <p className="mt-2 text-[12px] leading-5 nex-op-secondary">
                 Questa ricerca manuale serve solo quando vuoi confermare un prodotto da trasferire.
                 Se invece non trovi alcun prodotto adatto, puoi tornare alla riga e validarla senza prodotto:
                 il bridge la porterà in Quotazioni come richiesta descrittiva da lavorare lì.
@@ -1415,15 +1415,15 @@ function ContextualManualSearchPanel({
             </div>
           </div>
 
-          <div className="mt-4 rounded-[22px] border border-slate-200 bg-slate-50/90 p-4 dark:border-neutral-800 dark:bg-neutral-950/70">
-            <div className="space-y-2 text-[11px] text-slate-500 dark:text-neutral-400">
+          <div className="mt-4 rounded-[22px] border nex-op-border nex-op-panel-subtle p-4">
+            <div className="space-y-2 text-[11px] nex-op-muted">
               {/* Spiega all'utente che una selezione vuota è una scelta valida e intenzionale. */}
               {!hasManualSelections ? <p>Conferma senza prodotti per trasferire la riga come richiesta descrittiva.</p> : null}
               {missingPrimary ? <p>Con più prodotti manuali devi indicare quale elemento è il principale per il match governato.</p> : null}
               {invalidQuantity ? <p>Ogni prodotto manuale deve avere una quantità valida maggiore di zero.</p> : null}
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-[11px] font-semibold text-slate-700 dark:text-neutral-200">
+              <span className="text-[11px] font-semibold nex-op-secondary">
                 Dati pronti per la quotazione
               </span>
               <FDButton
@@ -1448,17 +1448,17 @@ function ContextualManualSearchPanel({
           pad="lg"
           variant="gradient"
           shadow="xl"
-          className="flex h-full min-h-0 flex-col border-neutral-200/80 bg-white/90 dark:border-neutral-700/80 dark:bg-neutral-900/95"
+          className="flex h-full min-h-0 flex-col nex-op-border nex-op-panel-translucent"
         >
-          <div className="flex items-start justify-between gap-3 border-b border-neutral-100/80 pb-3 dark:border-neutral-800/80">
+          <div className="flex items-start justify-between gap-3 border-b nex-op-border pb-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] nex-op-muted">
                 Ricerca manuale contestuale
               </p>
-              <p className="mt-1 text-sm font-medium text-neutral-900 dark:text-neutral-50 line-clamp-2">
+              <p className="mt-1 text-sm font-medium nex-op-text line-clamp-2">
                 {extractedItemTitle(item)}
               </p>
-              <p className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
+              <p className="mt-0.5 text-[11px] nex-op-muted">
                 Ricerca RAG su catalogo prodotti con staging manuale e conferma finale.
               </p>
             </div>
@@ -1481,7 +1481,7 @@ function ContextualManualSearchPanel({
                 variant="outline"
                 color="light"
                 fullWidth
-                leftIcon={<FiSearch className="text-slate-400" />}
+                leftIcon={<FiSearch className="nex-op-muted" />}
               />
               <FDButton
                 radius="2xl"
@@ -1494,7 +1494,7 @@ function ContextualManualSearchPanel({
                 Cerca catalogo
               </FDButton>
             </div>
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-500 dark:text-neutral-400">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] nex-op-muted">
               <span>
                 {loading
                   ? "Ricerca RAG in corso..."
@@ -1549,12 +1549,12 @@ function ContextualManualSearchPanel({
                 {Array.from({ length: 6 }).map((_, index) => (
                   <div
                     key={`manual-search-skeleton-${index}`}
-                    className="animate-pulse rounded-[24px] border border-neutral-200 p-4 dark:border-neutral-800"
+                    className="animate-pulse rounded-[24px] border nex-op-border p-4"
                   >
-                    <div className="h-4 w-24 rounded bg-neutral-200 dark:bg-neutral-700" />
-                    <div className="mt-4 h-4 w-3/4 rounded bg-neutral-200 dark:bg-neutral-700" />
-                    <div className="mt-2 h-3 w-1/2 rounded bg-neutral-200 dark:bg-neutral-700" />
-                    <div className="mt-4 h-10 rounded-2xl bg-neutral-200 dark:bg-neutral-700" />
+                    <div className="h-4 w-24 rounded nex-op-skeleton" />
+                    <div className="mt-4 h-4 w-3/4 rounded nex-op-skeleton" />
+                    <div className="mt-2 h-3 w-1/2 rounded nex-op-skeleton" />
+                    <div className="mt-4 h-10 rounded-2xl nex-op-skeleton" />
                   </div>
                 ))}
               </div>
@@ -1874,7 +1874,7 @@ function ProductSectionCard({
   description,
   children,
   rightContent,
-  dotClassName = "bg-sky-500",
+  dotClassName = "nex-op-product-core-fill",
 }: {
   title: React.ReactNode;
   description?: React.ReactNode;
@@ -1883,7 +1883,7 @@ function ProductSectionCard({
   dotClassName?: string;
 }) {
   return (
-    <SectionContainer className="overflow-hidden bg-white/90 dark:bg-neutral-900/70">
+    <SectionContainer className="overflow-hidden nex-op-panel-translucent">
       <SectionHeader
         title={title}
         description={description}
@@ -1924,7 +1924,7 @@ function LinkedRequirementsDetailCard({ item }: { item: ExtractedItemView }) {
     <ProductSectionCard
       title={`Requisiti collegati${count ? ` (${count})` : ""}`}
       description="Specifiche tecniche, funzionali o contrattuali che qualificano la voce di soluzione."
-      dotClassName="bg-violet-500"
+      dotClassName="nex-op-product-evolution-fill"
     >
       <div className="space-y-2">
         {rows.slice(0, 8).map((row, index) => {
@@ -1933,19 +1933,19 @@ function LinkedRequirementsDetailCard({ item }: { item: ExtractedItemView }) {
           return (
             <SectionBlock
               key={`${String(row.id ?? row.key ?? "req")}-${index}`}
-              className="bg-white/70 dark:bg-neutral-900/40"
+              className="nex-op-panel-translucent"
             >
-              <p className="text-[12px] font-semibold leading-5 text-neutral-900 dark:text-neutral-100">
+              <p className="text-[12px] font-semibold leading-5 nex-op-text">
                 {text || `Requisito collegato ${index + 1}`}
               </p>
               {meta ? (
-                <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">{meta}</p>
+                <p className="mt-1 text-[11px] nex-op-muted">{meta}</p>
               ) : null}
             </SectionBlock>
           );
         })}
         {count > rows.slice(0, 8).length ? (
-          <p className="px-1 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+          <p className="px-1 text-[11px] font-medium nex-op-muted">
             + {count - rows.slice(0, 8).length} requisiti ulteriori collegati alla stessa voce.
           </p>
         ) : null}
@@ -1988,7 +1988,7 @@ function ProductDetailHero({ item }: { item: ExtractedItemView }) {
           ? "Voce estratta dalle tabelle di gara: non è un articolo catalogo, ma una componente da validare tecnicamente e commercialmente."
           : "Dati estratti dai documenti e usati come base per l'associazione automatica catalogo."
       }
-      dotClassName="bg-blue-500"
+      dotClassName="nex-op-product-info-fill"
       rightContent={
         <div className="hidden shrink-0 flex-wrap justify-end gap-2 sm:flex">
           <ProductDetailPill tone={statusTone}>{state.title}</ProductDetailPill>
@@ -2063,7 +2063,7 @@ function ProductRecommendationPanel({
     <ProductSectionCard
       title="Proposta catalogo"
       description={kind === "manual" ? "Prodotto selezionato manualmente dall'utente nel flusso di review." : "Prodotto associato automaticamente prima del passaggio al flusso Quotazioni."}
-      dotClassName={kind === "manual" ? "bg-sky-500" : "bg-emerald-500"}
+      dotClassName={kind === "manual" ? "nex-op-product-core-fill" : "nex-op-product-success-fill"}
       rightContent={
         <div className="flex flex-wrap justify-end gap-2">
           {onOpenManualSearch ? (
@@ -2095,8 +2095,8 @@ function ProductRecommendationPanel({
       </SectionBlock>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <SectionBlock title="perché è stato scelto" className="bg-white/70 dark:bg-neutral-900/40">
-          <div className="space-y-2 text-[11px] leading-5 text-neutral-700 dark:text-neutral-300">
+        <SectionBlock title="perché è stato scelto" className="nex-op-panel-translucent">
+          <div className="space-y-2 text-[11px] leading-5 nex-op-secondary">
             {matchReasons.length ? (
               matchReasons.map((reason: any, index: number) => (
                 <p key={index}>• {String(reason)}</p>
@@ -2110,8 +2110,8 @@ function ProductRecommendationPanel({
           </div>
         </SectionBlock>
 
-        <SectionBlock title="controlli automatici" className="bg-white/70 dark:bg-neutral-900/40">
-          <div className="space-y-2 text-[11px] leading-5 text-neutral-700 dark:text-neutral-300">
+        <SectionBlock title="controlli automatici" className="nex-op-panel-translucent">
+          <div className="space-y-2 text-[11px] leading-5 nex-op-secondary">
             {checks.length ? (
               checks.map((note, index) => <p key={index}>• {String(note)}</p>)
             ) : (
@@ -2174,7 +2174,7 @@ function ProductEvidenceSources({
 }) {
   if (!Array.isArray(evidenceRefs) || !evidenceRefs.length) {
     return (
-      <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+      <p className="text-[11px] nex-op-muted">
         Nessuna evidenza documentale disponibile.
       </p>
     );
@@ -2189,10 +2189,10 @@ function ProductEvidenceSources({
         const content = (
           <>
             <span className="min-w-0 flex-1 text-left">
-              <span className="block truncate text-[11px] font-semibold text-neutral-900 dark:text-neutral-100">
+              <span className="block truncate text-[11px] font-semibold nex-op-text">
                 Fonte {index + 1}
               </span>
-              <span className="block truncate text-[10px] text-neutral-500 dark:text-neutral-400">
+              <span className="block truncate text-[10px] nex-op-muted">
                 {label}
               </span>
             </span>
@@ -2204,7 +2204,7 @@ function ProductEvidenceSources({
           return (
             <div
               key={`${label}-${index}`}
-              className="flex items-center gap-3 rounded-xl border border-neutral-200/70 bg-neutral-50/60 p-3 dark:border-neutral-800/70 dark:bg-neutral-900/40"
+              className="flex items-center gap-3 rounded-xl border nex-op-border nex-op-panel-subtle p-3"
             >
               {content}
             </div>
@@ -2216,7 +2216,7 @@ function ProductEvidenceSources({
             key={`${chunkId}-${index}`}
             type="button"
             onClick={() => onOpenEvidence(chunkId)}
-            className="flex w-full items-center gap-3 rounded-xl border border-neutral-200/70 bg-neutral-50/60 p-3 text-left transition hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-sky-300 dark:border-neutral-800/70 dark:bg-neutral-900/40 dark:hover:bg-neutral-900"
+            className="flex w-full items-center gap-3 rounded-xl border nex-op-border nex-op-panel-subtle p-3 text-left transition nex-op-hover focus:outline-none focus:ring-2 nex-op-profile-ring-color"
             title="Apri evidenza documentale"
           >
             {content}
@@ -2303,18 +2303,18 @@ function ExtractedItemCard({
               ? "Questo elemento è stato scomposto da una voce di soluzione composta e può essere risolto tramite Catalog Grounding."
               : "Questa è la riga contrattuale padre: conserva il perimetro della fornitura e collega componenti catalogabili/manuali."
           }
-          dotClassName={isCatalogComponent ? "bg-emerald-500" : "bg-violet-500"}
+          dotClassName={isCatalogComponent ? "nex-op-product-success-fill" : "nex-op-product-evolution-fill"}
         >
           <SectionBlock>
-            <div className="grid gap-2 text-[11px] text-neutral-600 dark:text-neutral-300 sm:grid-cols-2">
+            <div className="grid gap-2 text-[11px] nex-op-secondary sm:grid-cols-2">
               <SectionKeyValue k="Tipo" v={String(technicalAttributes.itemType ?? "soluzione")} />
               <SectionKeyValue k="Decisione" v={String(technicalAttributes.bundleDecision ?? "n.d.")} />
               <SectionKeyValue k="Componenti catalogabili" v={String(technicalAttributes.catalogableComponentCount ?? (isCatalogComponent ? 1 : 0))} />
               <SectionKeyValue k="Componenti manuali" v={String(technicalAttributes.manualComponentCount ?? 0)} />
             </div>
             {parentLabel ? (
-              <p className="mt-3 rounded-2xl bg-slate-50 px-3 py-2 text-[11px] leading-5 text-slate-600 ring-1 ring-slate-200 dark:bg-white/5 dark:text-neutral-300 dark:ring-white/10">
-                <span className="font-bold text-slate-800 dark:text-neutral-100">Voce padre:</span>{" "}
+              <p className="mt-3 rounded-2xl nex-op-panel-subtle px-3 py-2 text-[11px] leading-5 nex-op-secondary ring-1 nex-op-product-neutral-ring">
+                <span className="font-bold nex-op-text">Voce padre:</span>{" "}
                 {parentLabel}
               </p>
             ) : null}
@@ -2337,13 +2337,13 @@ function ExtractedItemCard({
         <ProductSectionCard
           title="Modalità di validazione"
           description="La riga rappresenta una soluzione o un servizio: il catalogo prodotti non è il canale corretto di risoluzione automatica."
-          dotClassName="bg-violet-500"
+          dotClassName="nex-op-product-evolution-fill"
         >
           <SectionBlock>
-            <p className="text-[11px] font-semibold text-neutral-900 dark:text-neutral-100">
+            <p className="text-[11px] font-semibold nex-op-text">
               Validazione tecnica/commerciale richiesta
             </p>
-            <p className="mt-1 text-[11px] leading-5 text-neutral-500 dark:text-neutral-400">
+            <p className="mt-1 text-[11px] leading-5 nex-op-muted">
               Controlla quantità, perimetro di servizio, requisiti collegati, effort, integrazione,
               SLA, deliverable, manutenzione e sostenibilità economica della soluzione.
             </p>
@@ -2353,7 +2353,7 @@ function ExtractedItemCard({
         <ProductSectionCard
           title="Proposta catalogo"
           description="Nessuna associazione automatica disponibile."
-          dotClassName="bg-rose-500"
+          dotClassName="nex-op-product-danger-fill"
           rightContent={onOpenManualSearch ? (
             <SectionActionButton onClick={onOpenManualSearch}>
               <span>Ricerca manuale</span>
@@ -2361,8 +2361,8 @@ function ExtractedItemCard({
           ) : null}
         >
           <SectionBlock>
-            <p className="text-[11px] font-semibold text-neutral-900 dark:text-neutral-100">Nessun prodotto consigliato disponibile</p>
-            <p className="mt-1 text-[11px] leading-5 text-neutral-500 dark:text-neutral-400">
+            <p className="text-[11px] font-semibold nex-op-text">Nessun prodotto consigliato disponibile</p>
+            <p className="mt-1 text-[11px] leading-5 nex-op-muted">
               Gli agenti non hanno prodotto una proposta catalogo sufficientemente affidabile. Procedi con ricerca manuale o correzione della riga estratta.
             </p>
           </SectionBlock>
@@ -2372,7 +2372,7 @@ function ExtractedItemCard({
       <ProductSectionCard
         title="Dati estratti e normalizzati"
         description="Campi tecnici prodotti dal processo di estrazione e matching."
-        dotClassName="bg-slate-400"
+        dotClassName="nex-op-status-bar-neutral"
         rightContent={
           onEdit ? (
             <SectionActionButton onClick={onEdit}>
@@ -2382,7 +2382,7 @@ function ExtractedItemCard({
         }
       >
         <div className={`grid grid-cols-1 gap-2 ${isDev && "sm:grid-cols-2"}`}>
-          <SectionBlock className="bg-white/70 dark:bg-neutral-900/40" contentClassName="space-y-2">
+          <SectionBlock className="nex-op-panel-translucent" contentClassName="space-y-2">
             <SectionKeyValue
               k="Decisione estrazione"
               v={String(item.match?.decisionReasonCode ?? item.match?.decisionReason ?? "n.d.")}
@@ -2404,7 +2404,7 @@ function ExtractedItemCard({
           {isDev && (
             <SectionBlock
               title="attributi tecnici"
-              className="bg-white/70 dark:bg-neutral-900/40"
+              className="nex-op-panel-translucent"
               contentClassName="space-y-2"
             >
               {visibleTechnicalAttributes.length > 0 ? (
@@ -2416,7 +2416,7 @@ function ExtractedItemCard({
                   />
                 ))
               ) : (
-                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                <p className="text-[11px] nex-op-muted">
                   Nessun attributo tecnico disponibile.
                 </p>
               )}
@@ -2428,7 +2428,7 @@ function ExtractedItemCard({
       <ProductSectionCard
         title="Fonti e tracciabilità"
         description="Apri l'evidenza documentale collegata alla riga."
-        dotClassName="bg-blue-500"
+        dotClassName="nex-op-product-info-fill"
       >
         <ProductEvidenceSources
           evidenceRefs={evidenceRefs as Array<Record<string, any>>}
@@ -2437,7 +2437,7 @@ function ExtractedItemCard({
       </ProductSectionCard>
 
       {alternatives.length > 0 ? (
-        <ProductSectionCard title={`Prodotti alternativi (${alternatives.length})`} description="Candidati secondari deduplicati rispetto alla proposta principale." dotClassName="bg-sky-500">
+        <ProductSectionCard title={`Prodotti alternativi (${alternatives.length})`} description="Candidati secondari deduplicati rispetto alla proposta principale." dotClassName="nex-op-product-core-fill">
           <div className="space-y-2">
             {alternatives.slice(0, 3).map((candidate: any, index: number) => {
               // Recuperiamo l'origine conservata prima della deduplicazione per scegliere l'azione corretta.
@@ -2449,7 +2449,7 @@ function ExtractedItemCard({
 
               // La struttura grafica resta invariata: cambia soltanto il tipo inviato alla validazione.
               return (
-                <SectionBlock key={`${productCandidateRef(candidate)}-${index}`} className="bg-white/70 dark:bg-neutral-900/40">
+                <SectionBlock key={`${productCandidateRef(candidate)}-${index}`} className="nex-op-panel-translucent">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -2457,8 +2457,8 @@ function ExtractedItemCard({
                         <ProductDetailPill tone="slate">{confidenceLabel(candidate)}</ProductDetailPill>
                         <ProductDetailPill tone="blue">{scorePct(Number(candidate?.scores?.final ?? 0))}</ProductDetailPill>
                       </div>
-                      <p className="mt-2 text-[13px] font-semibold leading-5 text-neutral-900 dark:text-neutral-100">{productCandidatePrimaryText(candidate)}</p>
-                      <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">{productCandidateMetaText(candidate)}</p>
+                      <p className="mt-2 text-[13px] font-semibold leading-5 nex-op-text">{productCandidatePrimaryText(candidate)}</p>
+                      <p className="mt-1 text-[11px] nex-op-muted">{productCandidateMetaText(candidate)}</p>
                     </div>
                     <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
                       {productCandidateProductDetailsId(candidate) && onOpenProductDetails ? (
@@ -2487,7 +2487,7 @@ function ExtractedItemCard({
         <ProductSectionCard
           title="Azioni operative"
           description="Le validazioni alimentano il successivo flusso Quotazioni, anche quando una riga validata senza prodotto diventa richiesta descrittiva."
-          dotClassName="bg-emerald-500"
+          dotClassName="nex-op-product-success-fill"
         >
           <div className="flex flex-wrap gap-2">
             <SectionActionButton onClick={() => onEdit?.()}>
@@ -2623,16 +2623,16 @@ function ProductDetailSidePanel({
   };
 
   const reviewPresentation = readOnly
-    ? { label: "Sola lettura", className: "bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-950/40 dark:text-blue-200 dark:ring-blue-800" }
+    ? { label: "Sola lettura", className: "nex-op-product-info-bg nex-op-product-info-text nex-op-product-info-ring" }
     : requiresExplicitCorrection
-      ? { label: "Correzione richiesta", className: "bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-800" }
+      ? { label: "Correzione richiesta", className: "nex-op-product-warning-bg nex-op-product-warning-text nex-op-product-warning-ring" }
       : isRejected
-        ? { label: "Esclusa", className: "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-neutral-800 dark:text-neutral-200 dark:ring-neutral-700" }
+        ? { label: "Esclusa", className: "nex-op-panel-subtle nex-op-secondary nex-op-product-neutral-ring" }
         : isValidated
-          ? { label: "Validata", className: "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-200 dark:ring-emerald-800" }
+          ? { label: "Validata", className: "nex-op-product-success-bg nex-op-product-success-text nex-op-product-success-ring" }
           : isCorrected
-            ? { label: "Corretta", className: "bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-950/40 dark:text-sky-200 dark:ring-sky-800" }
-            : { label: "Da validare", className: "bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-800" };
+            ? { label: "Corretta", className: "nex-op-product-core-bg nex-op-product-core-text nex-op-product-core-ring" }
+            : { label: "Da validare", className: "nex-op-product-warning-bg nex-op-product-warning-text nex-op-product-warning-ring" };
 
   const reviewGuidance = readOnly
     ? "La riga è consultabile; il lavoro operativo prosegue nel modulo Quotazioni."
@@ -2647,7 +2647,7 @@ function ProductDetailSidePanel({
             : "Controlla la proposta e scegli Valida riga oppure Correggi. Il dettaglio può essere chiuso in qualsiasi momento.";
 
   const footer = item && !readOnly ? (
-    <div className="flex items-center justify-end rounded-b-xl border-t border-neutral-200/70 bg-white/95 p-3 backdrop-blur dark:border-neutral-800/70 dark:bg-neutral-950/95">
+    <div className="flex items-center justify-end rounded-b-xl border-t nex-op-border nex-op-panel-translucent p-3 backdrop-blur">
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
         <>
             {requiresExplicitCorrection ? (
@@ -2709,7 +2709,7 @@ function ProductDetailSidePanel({
               ariaLabel="Elimina riga"
               dataTooltipId="general-mepa-ai-tooltip"
               dataTooltipContent="Elimina riga"
-              className="border-red-200 !text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:!text-red-300 dark:hover:bg-red-950/30"
+              className="nex-op-product-delete-action"
               icon={<FiTrash2 className="h-3.5 w-3.5" />}
               onClick={() => onDelete?.(item)}
             />
@@ -2740,7 +2740,7 @@ function ProductDetailSidePanel({
                     <div
                       className={
                         reviewGuidanceCanPin && reviewGuidancePinned
-                          ? "sticky top-0 z-20 -mx-1 rounded-2xl bg-white/90 p-1 shadow-sm backdrop-blur dark:bg-neutral-950/90"
+                          ? "sticky top-0 z-20 -mx-1 rounded-2xl nex-op-panel-translucent p-1 shadow-sm backdrop-blur"
                           : ""
                       }
                     >
@@ -2754,10 +2754,10 @@ function ProductDetailSidePanel({
                         <div className="flex items-start gap-3">
                           <span className={`mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full ${
                             readOnly
-                              ? "bg-blue-500"
+                              ? "nex-op-product-info-fill"
                               : requiresExplicitCorrection || !isTerminalReview
-                                ? "bg-amber-500"
-                                : "bg-emerald-500"
+                                ? "nex-op-product-warning-fill"
+                                : "nex-op-product-success-fill"
                           }`} />
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-bold">{reviewPresentation.label}</p>
@@ -2771,7 +2771,7 @@ function ProductDetailSidePanel({
                               ariaLabel={reviewGuidancePinned ? "Sblocca guida revisione" : "Mantieni guida revisione visibile"}
                               dataTooltipId="general-mepa-ai-tooltip"
                               dataTooltipContent={reviewGuidancePinned ? "Sblocca guida durante lo scroll" : "Mantieni guida visibile durante lo scroll"}
-                              className="shrink-0 !text-amber-700 hover:bg-amber-100/70 dark:!text-amber-200 dark:hover:bg-amber-900/30"
+                              className="shrink-0 nex-op-product-pin-action"
                               icon={reviewGuidancePinned ? <BsPinAngleFill className="h-3.5 w-3.5" /> : <BsPinAngle className="h-3.5 w-3.5" />}
                               onClick={() => setReviewGuidancePinned((current) => !current)}
                             />
@@ -2804,7 +2804,7 @@ function ProductDetailSidePanel({
                       contentState="front"
                       onClose={onCloseManualSearch}
                       bodyScrollable={false}
-                      bodyClassName="bg-neutral-100/70 dark:bg-neutral-950/75"
+                      bodyClassName="nex-op-panel-subtle"
                     >
                       {manualSearchContent}
                     </SidePanelShell>
@@ -2820,7 +2820,7 @@ function ProductDetailSidePanel({
                       animateVariant="visible"
                       contentState="front"
                       onClose={onCloseEvidence}
-                      bodyClassName="bg-neutral-100/70 dark:bg-neutral-950/75"
+                      bodyClassName="nex-op-panel-subtle"
                     >
                       <EvidenceViewerContent evidence={evidence} loading={evidenceLoading} />
                     </SidePanelShell>
@@ -2880,14 +2880,14 @@ const ProductDiagnosticsSummary = React.memo(function ProductDiagnosticsSummary(
   if (!rows.length) return null;
 
   return (
-    <div className="mt-4 grid grid-cols-1 gap-2 rounded-2xl bg-slate-50 p-4 text-xs text-slate-600 dark:bg-neutral-950 dark:text-neutral-300 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="mt-4 grid grid-cols-1 gap-2 rounded-2xl nex-op-panel-subtle p-4 text-xs nex-op-secondary sm:grid-cols-2 xl:grid-cols-4">
       {rows.map((row) => (
         <div
           key={row.label}
-          className="rounded-2xl border border-slate-200 bg-white px-3 py-2 dark:border-neutral-800 dark:bg-neutral-900"
+          className="rounded-2xl border nex-op-border nex-op-panel-surface px-3 py-2"
         >
-          <p className="font-bold uppercase tracking-[0.12em] text-slate-400">{row.label}</p>
-          <p className="mt-1 break-words font-semibold text-slate-700 dark:text-neutral-100">
+          <p className="font-bold uppercase tracking-[0.12em] nex-op-muted">{row.label}</p>
+          <p className="mt-1 break-words font-semibold nex-op-secondary">
             {row.value}
           </p>
         </div>
@@ -3565,12 +3565,12 @@ export const ProductsTab = React.memo(function ProductsTab(props: {
     <div className="space-y-5">
       <Panel
         title={boardTitle}
-        icon={solutionReview ? <FiLayers className="text-violet-500" /> : <FiCpu className="text-emerald-500" />}
-        className="dark:border-white/10 dark:bg-neutral-950/70"
+        icon={solutionReview ? <FiLayers className="nex-op-product-evolution-text" /> : <FiCpu className="nex-op-product-success-text" />}
+        className="nex-op-border nex-op-panel-surface"
       >
         <div className="flex flex-col gap-6">
           {readOnly ? (
-            <div className="rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/20 dark:text-blue-100">
+            <div className="rounded-2xl border nex-op-product-info-border nex-op-product-info-bg px-4 py-3 text-sm nex-op-product-info-text">
               La quotazione è già stata creata. Le righe restano consultabili in questa tab, ma prodotti, alternative e validazioni si modificano ora nel modulo Quotazioni.
             </div>
           ) : stats.review > 0 ? (
@@ -3579,15 +3579,15 @@ export const ProductsTab = React.memo(function ProductsTab(props: {
               radius="xl"
               pad="sm"
               color="warning"
-              className="border border-amber-200/70 dark:border-amber-500/20"
+              className="border nex-op-product-warning-border"
             >
               <div className="flex items-start gap-3">
-                <FiCheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
+                <FiCheckCircle className="mt-0.5 h-4 w-4 shrink-0 nex-op-product-warning-text" />
                 <div>
-                  <p className="text-xs font-bold text-amber-900 dark:text-amber-100">
+                  <p className="text-xs font-bold nex-op-product-warning-text">
                     {stats.review} {stats.review === 1 ? "riga da revisionare" : "righe da revisionare"}
                   </p>
-                  <p className="mt-1 text-[11px] leading-5 text-amber-800/90 dark:text-amber-200/80">
+                  <p className="mt-1 text-[11px] leading-5 nex-op-product-warning-text">
                     Apri una riga e scegli esplicitamente <strong>Valida riga</strong> oppure <strong>Correggi riga</strong>. Puoi chiudere il dettaglio in qualsiasi momento e riprendere la revisione in seguito.
                   </p>
                 </div>
@@ -3596,7 +3596,7 @@ export const ProductsTab = React.memo(function ProductsTab(props: {
           ) : null}
           <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
             <div className="max-w-4xl">
-              <p className="text-sm leading-6 text-slate-600 dark:text-neutral-400">
+              <p className="text-sm leading-6 nex-op-secondary">
                 {boardDescription}
               </p>
             </div>
@@ -3700,7 +3700,7 @@ export const ProductsTab = React.memo(function ProductsTab(props: {
                 variant="outline"
                 color="light"
                 fullWidth
-                leftIcon={<FiSearch className="text-slate-400" />}
+                leftIcon={<FiSearch className="nex-op-muted" />}
               />
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -3735,7 +3735,7 @@ export const ProductsTab = React.memo(function ProductsTab(props: {
       </Panel>
 
       {showDiagnostics && props.isDev && (
-        <Panel title="Azioni AI e diagnostica" icon={<FiTarget className="text-violet-500" />}>
+        <Panel title="Azioni AI e diagnostica" icon={<FiTarget className="nex-op-product-evolution-text" />}>
           <div className="flex flex-wrap gap-2">
             <FDButton
               radius="2xl"
@@ -3766,8 +3766,8 @@ export const ProductsTab = React.memo(function ProductsTab(props: {
 
       <Panel
         title={`${mainPanelLabel} (${reviewEntries.length})`}
-        icon={<FiFileText className="text-blue-500" />}
-        className="dark:border-white/10 dark:bg-neutral-950/70"
+        icon={<FiFileText className="nex-op-product-info-text" />}
+        className="nex-op-border nex-op-panel-surface"
       >
         <div className="space-y-3">
           {visibleEntries.length ? (
@@ -3804,8 +3804,8 @@ export const ProductsTab = React.memo(function ProductsTab(props: {
             />
           )}
           {hasMoreRows ? (
-            <div className="flex flex-col items-center justify-between gap-3 rounded-3xl border border-dashed border-slate-200 bg-slate-50/70 p-4 text-center sm:flex-row sm:text-left dark:border-neutral-800 dark:bg-neutral-950/70">
-              <p className="text-sm text-slate-500 dark:text-neutral-400">
+            <div className="flex flex-col items-center justify-between gap-3 rounded-3xl border border-dashed nex-op-border nex-op-panel-subtle p-4 text-center sm:flex-row sm:text-left">
+              <p className="text-sm nex-op-muted">
                 Mostrate {visibleEntries.length}{" "}
                 {solutionReview ? "bundle/righe soluzione" : "righe fornitura"} su{" "}
                 {reviewEntries.length}. Il rendering progressivo protegge mobile e notebook
@@ -3814,7 +3814,7 @@ export const ProductsTab = React.memo(function ProductsTab(props: {
               <button
                 type="button"
                 onClick={() => setVisibleLimit((current) => current + PRODUCT_ROWS_INCREMENT)}
-                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 sm:w-auto dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
+                className="w-full rounded-2xl border nex-op-border nex-op-panel-surface px-4 py-2.5 text-sm font-semibold nex-op-secondary shadow-sm nex-op-hover sm:w-auto"
               >
                 Mostra altre{" "}
                 {Math.min(PRODUCT_ROWS_INCREMENT, reviewEntries.length - visibleEntries.length)} voci
@@ -3827,17 +3827,17 @@ export const ProductsTab = React.memo(function ProductsTab(props: {
       {stats.linkedTechnicalRequirements > 0 ? (
         <Panel
           title={`${solutionReview ? "Requisiti servizio collegati" : "Specifiche tecniche collegate"} (${stats.linkedTechnicalRequirements})`}
-          icon={<FiLayers className="text-blue-500" />}
-          className="dark:border-white/10 dark:bg-neutral-950/70"
+          icon={<FiLayers className="nex-op-product-info-text" />}
+          className="nex-op-border nex-op-panel-surface"
         >
           <div className="space-y-2">
             {linkedTechnicalRequirementPreviews.map((item) => (
               <div
                 key={item.id}
-                className="rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-sm text-slate-700 dark:border-white/10 dark:bg-neutral-900/60 dark:text-neutral-200"
+                className="rounded-2xl border nex-op-border nex-op-panel-subtle px-4 py-3 text-sm nex-op-secondary"
               >
-                <p className="font-semibold text-slate-900 dark:text-neutral-100">{item.title}</p>
-                <p className="mt-1 text-[11px] text-slate-500 dark:text-neutral-400">
+                <p className="font-semibold nex-op-text">{item.title}</p>
+                <p className="mt-1 text-[11px] nex-op-muted">
                   {solutionReview
                     ? "Requisito collegato alla soluzione principale · non è una riga prodotto da catalogo."
                     : "Specifica tecnica collegata alla fornitura principale · non è una riga prodotto da quotare."}
@@ -3849,7 +3849,7 @@ export const ProductsTab = React.memo(function ProductsTab(props: {
               </div>
             ))}
             {stats.linkedTechnicalRequirements > linkedTechnicalRequirementPreviews.length ? (
-              <p className="px-1 text-[12px] text-slate-500 dark:text-neutral-400">
+              <p className="px-1 text-[12px] nex-op-muted">
                 + {stats.linkedTechnicalRequirements - linkedTechnicalRequirementPreviews.length}{" "}
                 requisiti ulteriori disponibili nel dettaglio/diagnostica agentica.
               </p>
@@ -3914,7 +3914,7 @@ export const ProductsTab = React.memo(function ProductsTab(props: {
       <AnimatePresence>
         {selectedProductDetailsId ? (
           <div
-            className="fixed inset-0 z-[1700] flex justify-end bg-slate-950/30 backdrop-blur-[1px]"
+            className="fixed inset-0 z-[1700] flex justify-end nex-op-portfolio-backdrop backdrop-blur-[1px]"
             aria-modal="true"
             role="dialog"
           >
@@ -4087,11 +4087,11 @@ function ExtractedItemEditor({
   };
 
   return (
-    <div className="fixed inset-0 z-[1500] flex items-center justify-center bg-slate-950/30 p-4 backdrop-blur-[1px]">
-      <div className="w-full max-w-2xl rounded-[28px] bg-white p-5 shadow-2xl dark:bg-neutral-900">
+    <div className="fixed inset-0 z-[1500] flex items-center justify-center nex-op-portfolio-backdrop p-4 backdrop-blur-[1px]">
+      <div className="w-full max-w-2xl rounded-[28px] nex-op-panel-surface p-5 shadow-2xl">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-600">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] nex-op-product-success-text">
               Product Requirement
             </p>
             <h3 className="text-lg font-semibold">
@@ -4102,7 +4102,7 @@ function ExtractedItemEditor({
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-xl border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 dark:border-neutral-800"
+            className="rounded-xl border nex-op-border p-2 nex-op-muted nex-op-hover"
           >
             <FiX />
           </button>
@@ -4112,17 +4112,17 @@ function ExtractedItemEditor({
           radius="xl"
           pad="sm"
           color="warning"
-          className="my-3 w-full border border-amber-200/80 bg-amber-50/80 text-amber-950 shadow-sm dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-100"
+          className="my-3 w-full border nex-op-product-warning-border nex-op-product-warning-bg nex-op-product-warning-text shadow-sm"
         >
           <div className="flex items-start gap-3">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white dark:bg-amber-400 dark:text-amber-950">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full nex-op-product-warning-fill">
               <FiAlertTriangle className="h-3.5 w-3.5" />
             </span>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.14em] text-amber-800 dark:text-amber-200">
+              <p className="text-[10px] font-black uppercase tracking-[0.14em] nex-op-product-warning-text">
                 IMPORTANTE
               </p>
-              <p className="mt-1 text-xs font-medium leading-5 text-amber-900 dark:text-amber-100">
+              <p className="mt-1 text-xs font-medium leading-5 nex-op-product-warning-text">
                 Se la riga viene validata senza un prodotto selezionato, perché riguarda un
                 servizio o una soluzione, una necessità non riconducibile al catalogo oppure
                 un match catalogo non utilizzabile, l'AI la porterà in Quotazioni come
@@ -4133,72 +4133,72 @@ function ExtractedItemEditor({
           </div>
         </FDBox>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <label className="md:col-span-2 text-xs font-semibold text-slate-500">
+          <label className="md:col-span-2 text-xs font-semibold nex-op-muted">
             {/* È l'unico testo descrittivo modificabile; la descrizione originale resta nello storico. */}
             Descrizione richiesta
             <textarea
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               rows={3}
-              className="mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm outline-none dark:border-neutral-800 dark:bg-neutral-950"
+              className="mt-1 w-full rounded-2xl border nex-op-border nex-op-panel-subtle p-3 text-sm outline-none"
             />
           </label>
-          <label className="text-xs font-semibold text-slate-500">
+          <label className="text-xs font-semibold nex-op-muted">
             Quantità
             <input
               value={quantity}
               onChange={(event) => setQuantity(event.target.value)}
-              className="mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm outline-none dark:border-neutral-800 dark:bg-neutral-950"
+              className="mt-1 w-full rounded-2xl border nex-op-border nex-op-panel-subtle p-3 text-sm outline-none"
             />
           </label>
-          <label className="text-xs font-semibold text-slate-500">
+          <label className="text-xs font-semibold nex-op-muted">
             Unità
             <input
               value={unit}
               onChange={(event) => setUnit(event.target.value)}
-              className="mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm outline-none dark:border-neutral-800 dark:bg-neutral-950"
+              className="mt-1 w-full rounded-2xl border nex-op-border nex-op-panel-subtle p-3 text-sm outline-none"
             />
           </label>
-          <label className="text-xs font-semibold text-slate-500">
+          <label className="text-xs font-semibold nex-op-muted">
             Lotto
             <input
               value={lot}
               onChange={(event) => setLot(event.target.value)}
-              className="mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm outline-none dark:border-neutral-800 dark:bg-neutral-950"
+              className="mt-1 w-full rounded-2xl border nex-op-border nex-op-panel-subtle p-3 text-sm outline-none"
             />
           </label>
-          <label className="text-xs font-semibold text-slate-500">
+          <label className="text-xs font-semibold nex-op-muted">
             Categoria suggerita
             <input
               value={categoryHint}
               onChange={(event) => setCategoryHint(event.target.value)}
-              className="mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm outline-none dark:border-neutral-800 dark:bg-neutral-950"
+              className="mt-1 w-full rounded-2xl border nex-op-border nex-op-panel-subtle p-3 text-sm outline-none"
             />
           </label>
-          <label className="md:col-span-2 text-xs font-semibold text-slate-500">
+          <label className="md:col-span-2 text-xs font-semibold nex-op-muted">
             Certificazioni, separate da virgola
             <input
               value={certifications}
               onChange={(event) => setCertifications(event.target.value)}
-              className="mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm outline-none dark:border-neutral-800 dark:bg-neutral-950"
+              className="mt-1 w-full rounded-2xl border nex-op-border nex-op-panel-subtle p-3 text-sm outline-none"
             />
           </label>
-          <label className="md:col-span-2 text-xs font-semibold text-slate-500">
+          <label className="md:col-span-2 text-xs font-semibold nex-op-muted">
             Note operative
             <textarea
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               rows={2}
-              className="mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm outline-none dark:border-neutral-800 dark:bg-neutral-950"
+              className="mt-1 w-full rounded-2xl border nex-op-border nex-op-panel-subtle p-3 text-sm outline-none"
             />
           </label>
-          <label className="md:col-span-2 flex cursor-pointer items-start gap-3 rounded-2xl border border-rose-200/80 bg-rose-50/80 p-3.5 text-sm text-rose-950 shadow-sm transition-colors hover:border-rose-300 hover:bg-rose-50 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-100 dark:hover:border-rose-400/40 dark:hover:bg-rose-500/15">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300">
+          <label className="md:col-span-2 flex cursor-pointer items-start gap-3 rounded-2xl border nex-op-product-danger-border nex-op-product-danger-bg p-3.5 text-sm nex-op-product-danger-text shadow-sm transition-colors nex-op-product-danger-border-hover nex-op-product-danger-hover">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl nex-op-product-danger-bg nex-op-product-danger-text">
               <FiTrash2 className="h-4 w-4" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-bold">Escludi dalla futura quotazione</span>
-              <span className="mt-0.5 block text-xs font-medium leading-5 text-rose-700 dark:text-rose-200/80">
+              <span className="mt-0.5 block text-xs font-medium leading-5 nex-op-product-danger-text">
                 La riga resterà tracciata nel tab prodotti, ma non verrà trasferita in Quotazioni.
               </span>
             </span>
@@ -4207,7 +4207,7 @@ function ExtractedItemEditor({
               disabled={saving}
               checked={exclude}
               onChange={(event) => setExclude(event.target.checked)}
-              className="mt-1 h-4 w-4 shrink-0 accent-rose-600"
+              className="mt-1 h-4 w-4 shrink-0 nex-op-product-checkbox"
             />
           </label>
         </div>

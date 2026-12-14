@@ -13,41 +13,26 @@ type NavbarRowOwnerState = {
 
 // navbar
 function navbar(theme: Theme, ownerState: NavbarOwnerState) {
-  const { palette, boxShadows, functions, transitions, breakpoints, borders } = theme;
-  const { transparentNavbar, absolute, light, darkMode } = ownerState;
+  const { transitions, breakpoints } = theme;
+  const { transparentNavbar, absolute } = ownerState;
 
-  const { dark, white, text, transparent, background } = palette;
-  const { navbarBoxShadow } = boxShadows as any;
-  const { rgba, pxToRem } = functions as any;
-  const { borderRadius } = borders;
+  const pxToRem = (value: number) => `${value / 16}rem`;
 
     return {
         zIndex: 10,
-        boxShadow: transparentNavbar || absolute ? "none" : navbarBoxShadow,
+        boxShadow: transparentNavbar || absolute ? "none" : "var(--nex-panel-shadow)",
         backdropFilter: transparentNavbar || absolute ? "none" : `saturate(200%) blur(${pxToRem(30)})`,
         backgroundColor:
             transparentNavbar || absolute
-                ? `${transparent.main} !important`
-                : rgba(darkMode ? background.default : white.main, 0.8),
+                ? "transparent !important"
+                : "var(--nex-color-surface-overlay)",
 
-        color: () => {
-            let color;
-
-      if (light) {
-        color = white.main;
-      } else if (transparentNavbar) {
-        color = text.primary;
-      } else {
-        color = dark.main;
-      }
-
-            return color;
-        },
+        color: "var(--nex-color-text-primary)",
         top: absolute ? 0 : pxToRem(12),
         minHeight: pxToRem(75),
         display: "grid",
         alignItems: "center",
-        borderRadius: borderRadius.xl,
+        borderRadius: "0.75rem",
         paddingTop: pxToRem(8),
         paddingBottom: pxToRem(8),
         paddingRight: absolute ? pxToRem(8) : 0,
@@ -108,11 +93,11 @@ const navbarRow = ({ breakpoints }: Theme, { isMini }: NavbarRowOwnerState) => (
 });
 
 // navbarIconButton
-const navbarIconButton = ({ typography: { size }, breakpoints }: Theme) => ({
+const navbarIconButton = ({ breakpoints }: Theme) => ({
   px: 1,
 
     "& .material-icons, .material-icons-round": {
-        fontSize: `${size.xl} !important`,
+        fontSize: "1.25rem !important",
     },
 
     "& .MuiTypography-root": {

@@ -9,7 +9,6 @@ const MdFilterListIcon = MdFilterList as React.FC<{ size?: number; className?: s
 
 interface TagProps {
     chips: FilterChip[];
-    theme: any;
     loadingTable: boolean;
     tabList: string[];
     tabActived: number;

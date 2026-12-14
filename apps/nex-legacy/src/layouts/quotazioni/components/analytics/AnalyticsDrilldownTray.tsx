@@ -87,14 +87,14 @@ function DrilldownSidePanel({
 }) {
     return (
         <div
-            className="fixed inset-0 z-[120] flex justify-end bg-neutral-950/50 p-2 backdrop-blur-[2px] sm:p-3"
+            className="fixed inset-0 z-[120] flex justify-end nex-op-analytics-backdrop p-2 backdrop-blur-[2px] sm:p-3"
             role="presentation"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) onClose();
             }}
         >
             <div className={`h-full w-full ${drilldownPanelWidthClasses[size]}`} role="dialog" aria-modal="true" aria-label={title}>
-                <SidePanelShell title={title} onClose={onClose} bodyClassName="bg-neutral-50/95 dark:bg-neutral-950/80">
+                <SidePanelShell title={title} onClose={onClose} bodyClassName="nex-op-panel-subtle">
                     {children}
                 </SidePanelShell>
             </div>
@@ -176,13 +176,13 @@ export function AnalyticsDrilldownTray({
     return (
         <DrilldownSidePanel title={economicTarget ? panelPresentation.title : data.title} size={panelPresentation.size} onClose={onClose}>
             <div className="flex min-h-0 flex-1 flex-col gap-4">
-                <div className="flex flex-col gap-4 rounded-2xl border border-neutral-200/80 bg-white/70 p-4 lg:flex-row lg:items-start lg:justify-between dark:border-neutral-800 dark:bg-neutral-900/40">
+                <div className="flex flex-col gap-4 rounded-2xl border nex-op-border nex-op-panel-translucent p-4 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                             <AnalyticsPill tone="neutral">{periodLabel || "Intervallo attuale"}</AnalyticsPill>
                         </div>
                         {data.summary.helper && (
-                            <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
+                            <p className="mt-2 text-sm nex-op-muted">
                                 {data.summary.helper}
                             </p>
                         )}
@@ -190,11 +190,11 @@ export function AnalyticsDrilldownTray({
 
                     {/* I record completi mostrano gia il valore principale e non necessitano di una seconda Sintesi. */}
                     {!economicTarget && data.detailType !== "record" && typeof data.summary.primaryValue !== "undefined" && (
-                        <div className="min-w-[180px] rounded-2xl border border-neutral-200/80 bg-white/90 px-4 py-3 shadow-sm dark:border-neutral-800 dark:bg-neutral-950/70">
-                            <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
+                        <div className="min-w-[180px] rounded-2xl border nex-op-border nex-op-panel-translucent px-4 py-3 shadow-sm">
+                            <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] nex-op-muted">
                                 {"meta" in data && data.meta ? data.meta.primaryLabel : "Valore principale"}
                             </p>
-                            <p className="mt-2 text-2xl font-extrabold text-neutral-950 dark:text-neutral-50">
+                            <p className="mt-2 text-2xl font-extrabold nex-op-text">
                                 {"meta" in data && data.meta
                                     ? formatAnalyticsDrilldownValue(data.summary.primaryValue, data.meta.primaryFormat)
                                     : String(data.summary.primaryValue)}
@@ -252,7 +252,7 @@ export function AnalyticsDrilldownTray({
                         )}
 
                         {highestQuotationRecord && (
-                            <div className="rounded-3xl border border-neutral-200/80 bg-white/90 p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950/70">
+                            <div className="rounded-3xl border nex-op-border nex-op-panel-translucent p-4 shadow-sm">
                                 <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
                                     <div>
                                         <div className="flex flex-wrap items-center gap-2">
@@ -261,25 +261,25 @@ export function AnalyticsDrilldownTray({
                                             )}
                                             <AnalyticsPill tone="neutral">{highestQuotationRecord.tipologia.replaceAll("_", " ")}</AnalyticsPill>
                                         </div>
-                                        <h5 className="mt-3 text-lg font-extrabold text-neutral-950 dark:text-neutral-50">
+                                        <h5 className="mt-3 text-lg font-extrabold nex-op-text">
                                             {highestQuotationRecord.title || "Quotazione senza titolo"}
                                         </h5>
-                                        <div className="mt-3 grid grid-cols-1 gap-2 text-sm text-neutral-600 dark:text-neutral-300">
-                                            <p><span className="font-semibold text-neutral-950 dark:text-neutral-50">Cliente:</span> {highestQuotationRecord.customerLabel}</p>
-                                            <p><span className="font-semibold text-neutral-950 dark:text-neutral-50">Agente:</span> {highestQuotationRecord.agentLabel}</p>
+                                        <div className="mt-3 grid grid-cols-1 gap-2 text-sm nex-op-secondary">
+                                            <p><span className="font-semibold nex-op-text">Cliente:</span> {highestQuotationRecord.customerLabel}</p>
+                                            <p><span className="font-semibold nex-op-text">Agente:</span> {highestQuotationRecord.agentLabel}</p>
                                             {highestQuotationRecord.buyerLabel && (
-                                                <p><span className="font-semibold text-neutral-950 dark:text-neutral-50">Buyer:</span> {highestQuotationRecord.buyerLabel}</p>
+                                                <p><span className="font-semibold nex-op-text">Buyer:</span> {highestQuotationRecord.buyerLabel}</p>
                                             )}
-                                            <p><span className="font-semibold text-neutral-950 dark:text-neutral-50">Data:</span> {new Date(highestQuotationRecord.createdAt).toLocaleDateString("it-IT")}</p>
+                                            <p><span className="font-semibold nex-op-text">Data:</span> {new Date(highestQuotationRecord.createdAt).toLocaleDateString("it-IT")}</p>
                                         </div>
                                     </div>
 
-                                    <div className="flex flex-col justify-between gap-4 rounded-3xl border border-sky-200/70 bg-gradient-to-br from-white via-sky-50 to-sky-100/60 p-4 dark:border-sky-500/20 dark:from-neutral-950 dark:via-sky-950/20 dark:to-neutral-900">
+                                    <div className="flex flex-col justify-between gap-4 rounded-3xl border nex-op-analytics-emphasis-info p-4">
                                         <div>
-                                            <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
+                                            <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] nex-op-muted">
                                                 Valore quotato
                                             </p>
-                                            <p className="mt-2 text-3xl font-extrabold text-sky-800 dark:text-sky-300">
+                                            <p className="mt-2 text-3xl font-extrabold nex-op-info">
                                                 {analyticsFormatters.currency(highestQuotationRecord.quotedValue)}
                                             </p>
                                         </div>

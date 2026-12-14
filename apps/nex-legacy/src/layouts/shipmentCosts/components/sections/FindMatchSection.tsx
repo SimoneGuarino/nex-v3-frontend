@@ -94,12 +94,12 @@ function toAmountOrText(value: unknown, fallback = "N.D."): string {
 
 function DetailBlock({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
     return (
-        <div className="rounded-2xl border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-950">
+        <div className="rounded-2xl border nex-op-border nex-op-panel-surface p-3">
             <div className="mb-2 flex items-center gap-2">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-300">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl nex-op-product-info-bg nex-op-product-info-text">
                     {icon}
                 </span>
-                <span className="text-xs font-black text-neutral-950 dark:text-white">{title}</span>
+                <span className="text-xs font-black nex-op-text">{title}</span>
             </div>
             <div className="flex flex-col gap-1 text-xs">{children}</div>
         </div>
@@ -108,7 +108,7 @@ function DetailBlock({ title, icon, children }: { title: string; icon: React.Rea
 
 function CandidateSkeleton() {
     return (
-        <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 p-6 text-sm text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900/40 dark:text-neutral-400">
+        <div className="flex h-full items-center justify-center rounded-2xl border border-dashed nex-op-panel-border-strong nex-op-panel-subtle p-6 text-sm nex-op-muted">
             Caricamento candidati...
         </div>
     );
@@ -275,28 +275,28 @@ export function FindMatchSection({ unmatchedType, selectedCarrier, restoredSelec
     }, [loading, loadingMore, hasMore, loadMore]);
 
     return (
-        <section data-tour="shipment-association-candidate" className="overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-950">
-            <div className="border-b border-neutral-200 bg-gradient-to-r from-neutral-50 to-white px-4 py-4 dark:border-neutral-800 dark:from-neutral-900 dark:to-neutral-950">
+        <section data-tour="shipment-association-candidate" className="overflow-hidden rounded-3xl border nex-op-border nex-op-panel-surface shadow-sm">
+            <div className="border-b nex-op-border nex-op-ship-reconcile-gradient px-4 py-4">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div className="flex min-w-0 items-center gap-3">
-                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-sky-600 text-white">
+                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl nex-op-product-info-fill">
                             <IoSearchOutline size={18} />
                         </span>
                         <div className="min-w-0">
-                            <h3 className="text-base font-black tracking-tight text-neutral-950 dark:text-white">
+                            <h3 className="text-base font-black tracking-tight nex-op-text">
                                 Ricerca candidato
                             </h3>
-                            <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                            <p className="mt-0.5 text-xs nex-op-muted">
                                 Filtra, seleziona una riga e verifica i dettagli prima della preview.
                             </p>
                         </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full border border-neutral-200 bg-white px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400">
+                        <span className="rounded-full border nex-op-border nex-op-panel-surface px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] nex-op-muted">
                             {oppositeUnmatchedType === "fornitore" ? "Report corriere" : "Ordini interni"}
                         </span>
-                        <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
+                        <span className="rounded-full border nex-op-product-info-border nex-op-product-info-bg px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] nex-op-product-info-text">
                             {rows.length} / {total}
                         </span>
                     </div>
@@ -346,24 +346,24 @@ export function FindMatchSection({ unmatchedType, selectedCarrier, restoredSelec
                     />
                 </div>
 
-                <div className="mt-3 flex items-start gap-2 rounded-2xl border border-neutral-200 bg-white/80 px-3 py-2 text-xs text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950/60 dark:text-neutral-400">
+                <div className="mt-3 flex items-start gap-2 rounded-2xl border nex-op-border nex-op-panel-surface px-3 py-2 text-xs nex-op-muted">
                     <IoFilterOutline size={16} className="mt-0.5 shrink-0" />
                     <span>
                         Il corriere viene ereditato dall'ordine sorgente:{" "}
-                        <b className="text-neutral-900 dark:text-neutral-100">{autoSupplierFilter || "N.D."}</b>.
+                        <b className="nex-op-text">{autoSupplierFilter || "N.D."}</b>.
                     </span>
                 </div>
             </div>
 
             <div className="flex min-h-[420px] max-h-[600px] gap-0">
-                <div className="flex-[40%] flex min-h-0 flex-col border-b border-neutral-200 bg-neutral-50/60 dark:border-neutral-800 dark:bg-neutral-900/20 lg:border-b-0 lg:border-r">
-                    <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
+                <div className="flex-[40%] flex min-h-0 flex-col border-b nex-op-border nex-op-panel-subtle lg:border-b-0 lg:border-r">
+                    <div className="flex items-center justify-between border-b nex-op-border px-4 py-3">
                         <div>
-                            <p className="text-xs font-black text-neutral-950 dark:text-white">Candidati disponibili</p>
-                            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Selezione singola</p>
+                            <p className="text-xs font-black nex-op-text">Candidati disponibili</p>
+                            <p className="text-[11px] nex-op-muted">Selezione singola</p>
                         </div>
                         {selectedRowKey && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                            <span className="inline-flex items-center gap-1 rounded-full nex-op-product-success-bg px-2 py-1 text-[10px] font-bold nex-op-product-success-text">
                                 <IoCheckmarkCircleOutline size={13} />
                                 selezionato
                             </span>
@@ -379,7 +379,7 @@ export function FindMatchSection({ unmatchedType, selectedCarrier, restoredSelec
                         {loading && rows.length === 0 ? (
                             <CandidateSkeleton />
                         ) : rows.length === 0 ? (
-                            <div className="flex h-full min-h-[220px] flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-300 bg-white p-6 text-center text-sm text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400">
+                            <div className="flex h-full min-h-[220px] flex-col items-center justify-center rounded-2xl border border-dashed nex-op-panel-border-strong nex-op-panel-surface p-6 text-center text-sm nex-op-muted">
                                 <IoInformationCircleOutline size={24} className="mb-2" />
                                 Nessun dato trovato
                             </div>
@@ -394,20 +394,20 @@ export function FindMatchSection({ unmatchedType, selectedCarrier, restoredSelec
                                             key={row?._id || rowKey}
                                             type="button"
                                             className={cx(
-                                                "w-full rounded-2xl border p-3 text-left transition-all",
+                                                "w-full rounded-2xl border p-3 text-left transition-all nex-op-ship-focus",
                                                 isSelected
-                                                    ? "border-sky-300 bg-sky-50 shadow-sm ring-2 ring-sky-200/60 dark:border-sky-500/50 dark:bg-sky-500/10 dark:ring-sky-500/20"
-                                                    : "border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:border-neutral-700 dark:hover:bg-neutral-900",
+                                                    ? "nex-op-neg-selected shadow-sm ring-2"
+                                                    : "nex-op-border nex-op-panel-surface nex-op-profile-border-hover nex-op-hover",
                                             )}
                                             onClick={() => setSelectedRowKey(rowKey)}
                                             data-tour="shipment-association-candidate-pickCandidate"
                                         >
                                             <div className="flex items-start justify-between gap-3">
                                                 <div className="min-w-0">
-                                                    <p className="truncate text-sm font-black text-neutral-950 dark:text-white">
+                                                    <p className="truncate text-sm font-black nex-op-text">
                                                         {row?.orderNumber || "N/A"}
                                                     </p>
-                                                    <p className="mt-0.5 truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+                                                    <p className="mt-0.5 truncate text-[11px] nex-op-muted">
                                                         {row?.supplier || autoSupplierFilter || "N.D."}
                                                         {row?.competenceMonth ? ` · ${row.competenceMonth}` : ""}
                                                     </p>
@@ -416,8 +416,8 @@ export function FindMatchSection({ unmatchedType, selectedCarrier, restoredSelec
                                                     className={cx(
                                                         "mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
                                                         isSelected
-                                                            ? "border-sky-600 bg-sky-600 text-white"
-                                                            : "border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-950",
+                                                            ? "nex-op-check-active"
+                                                            : "nex-op-panel-border-strong nex-op-panel-surface",
                                                     )}
                                                 >
                                                     {isSelected && <IoCheckmarkCircleOutline size={14} />}
@@ -426,23 +426,23 @@ export function FindMatchSection({ unmatchedType, selectedCarrier, restoredSelec
 
                                             <div className="mt-3 grid grid-cols-3 gap-2 text-[11px]">
                                                 <div>
-                                                    <p className="font-bold text-neutral-400">REAL</p>
-                                                    <p className="font-black text-neutral-900 dark:text-neutral-100">{toAmount(row?.real)}</p>
+                                                    <p className="font-bold nex-op-muted">REAL</p>
+                                                    <p className="font-black nex-op-text">{toAmount(row?.real)}</p>
                                                 </div>
                                                 <div>
-                                                    <p className="font-bold text-neutral-400">NOLO</p>
-                                                    <p className="font-black text-neutral-900 dark:text-neutral-100">{toAmount(row?.nolo)}</p>
+                                                    <p className="font-bold nex-op-muted">NOLO</p>
+                                                    <p className="font-black nex-op-text">{toAmount(row?.nolo)}</p>
                                                 </div>
                                                 <div>
-                                                    <p className="font-bold text-neutral-400">TTRAS</p>
-                                                    <p className="font-black text-neutral-900 dark:text-neutral-100">{toAmount(row?.ttras)}</p>
+                                                    <p className="font-bold nex-op-muted">TTRAS</p>
+                                                    <p className="font-black nex-op-text">{toAmount(row?.ttras)}</p>
                                                 </div>
                                             </div>
                                         </button>
                                     );
                                 })}
                                 {loadingMore && (
-                                    <div className="rounded-2xl border border-neutral-200 bg-white p-3 text-center text-xs text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400">
+                                    <div className="rounded-2xl border nex-op-border nex-op-panel-surface p-3 text-center text-xs nex-op-muted">
                                         Caricamento altri dati...
                                     </div>
                                 )}
@@ -451,28 +451,28 @@ export function FindMatchSection({ unmatchedType, selectedCarrier, restoredSelec
                     </div>
                 </div>
 
-                <div data-tour="shipment-association-candidate-details" className="flex-[60%] flex min-h-0 flex-col bg-white dark:bg-neutral-950">
-                    <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
+                <div data-tour="shipment-association-candidate-details" className="flex-[60%] flex min-h-0 flex-col nex-op-panel-surface">
+                    <div className="flex items-center justify-between border-b nex-op-border px-4 py-3">
                         <div>
-                            <p className="text-xs font-black text-neutral-950 dark:text-white">Dettaglio candidato</p>
-                            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Controllo rapido dei dati selezionati</p>
+                            <p className="text-xs font-black nex-op-text">Dettaglio candidato</p>
+                            <p className="text-[11px] nex-op-muted">Controllo rapido dei dati selezionati</p>
                         </div>
                         {detailsLoading && (
-                            <span className="rounded-full bg-neutral-100 px-2 py-1 text-[10px] font-bold text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400">
+                            <span className="rounded-full nex-op-panel-subtle px-2 py-1 text-[10px] font-bold nex-op-muted">
                                 caricamento
                             </span>
                         )}
                     </div>
 
                     {!selectedRowKey ? (
-                        <div className="m-3 flex h-full min-h-[320px] flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 p-6 text-center text-sm text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900/40 dark:text-neutral-400">
+                        <div className="m-3 flex h-full min-h-[320px] flex-col items-center justify-center rounded-2xl border border-dashed nex-op-panel-border-strong nex-op-panel-subtle p-6 text-center text-sm nex-op-muted">
                             <IoSearchOutline size={26} className="mb-2" />
                             Seleziona una riga per visualizzare il dettaglio.
                         </div>
                     ) : detailsLoading ? (
                         <CandidateSkeleton />
                     ) : detailsError ? (
-                        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">
+                        <div className="rounded-2xl border nex-op-product-danger-border nex-op-product-danger-bg p-4 text-sm nex-op-product-danger-text">
                             {detailsError}
                         </div>
                     ) : selectedDetails ? (
@@ -533,7 +533,7 @@ export function FindMatchSection({ unmatchedType, selectedCarrier, restoredSelec
                             )}
                         </div>
                     ) : (
-                        <div className="p-3 rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 p-4 text-sm text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900/40 dark:text-neutral-400">
+                        <div className="p-3 rounded-2xl border border-dashed nex-op-panel-border-strong nex-op-panel-subtle p-4 text-sm nex-op-muted">
                             Nessun dettaglio disponibile per l'ordine selezionato.
                         </div>
                     )}

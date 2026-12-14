@@ -120,7 +120,7 @@ export function DocumentRowActionsMenu({
                         title: deleteBusy ? "Eliminazione..." : "Elimina documento",
                         icon: <FiTrash2 />,
                         disabled: disabled || deleteBusy,
-                        className: "text-red-600 dark:text-red-300",
+                        className: "nex-fd-menu-danger",
                         separator: true,
                         onClick: () => void onDelete(),
                     }] : []),

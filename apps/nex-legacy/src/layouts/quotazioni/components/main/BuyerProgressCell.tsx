@@ -20,7 +20,7 @@ type GlobalProgressCellProps = {
 export const BuyerProgressCell: React.FC<BuyerProgressCellProps> = React.memo(({ progress }) => {
     if (!progress || !progress.total) {
         return (
-            <span className="text-xs text-gray-400 dark:text-gray-600">
+            <span className="text-xs nex-op-muted">
                 Nessun prodotto
             </span>
         );
@@ -45,9 +45,9 @@ export const BuyerProgressCell: React.FC<BuyerProgressCellProps> = React.memo(({
     };
 
     const chipClassByStatus: Record<typeof status, string> = {
-        todo: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200",
-        waiting: "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200",
-        done: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200",
+        todo: "nex-op-status-warning",
+        waiting: "nex-op-status-info",
+        done: "nex-op-status-success",
     };
 
     const barTodo = total ? (toDo / total) * 100 : 0;
@@ -75,10 +75,10 @@ export const BuyerProgressCell: React.FC<BuyerProgressCellProps> = React.memo(({
             </div>
 
             {/* mini progress bar */}
-            <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-neutral-800">
+            <div className="flex h-1.5 w-full overflow-hidden rounded-full nex-op-progress-track">
                 {barTodo > 0 && (
                     <motion.div
-                        className="h-full bg-amber-400 dark:bg-amber-500"
+                        className="h-full nex-op-status-bar-warning"
                         style={{ width: `${barTodo}%` }}
                         layout
                         transition={{ duration: 0.2 }}
@@ -86,7 +86,7 @@ export const BuyerProgressCell: React.FC<BuyerProgressCellProps> = React.memo(({
                 )}
                 {barWaiting > 0 && (
                     <motion.div
-                        className="h-full bg-sky-400 dark:bg-sky-500"
+                        className="h-full nex-op-status-bar-info"
                         style={{ width: `${barWaiting}%` }}
                         layout
                         transition={{ duration: 0.2 }}
@@ -94,7 +94,7 @@ export const BuyerProgressCell: React.FC<BuyerProgressCellProps> = React.memo(({
                 )}
                 {barDone > 0 && (
                     <motion.div
-                        className="h-full bg-emerald-400 dark:bg-emerald-500"
+                        className="h-full nex-op-status-bar-success"
                         style={{ width: `${barDone}%` }}
                         layout
                         transition={{ duration: 0.2 }}
@@ -103,7 +103,7 @@ export const BuyerProgressCell: React.FC<BuyerProgressCellProps> = React.memo(({
             </div>
 
             {/* testo secondario compatto */}
-            <div className="flex justify-between text-[10px] text-gray-500 dark:text-gray-400">
+            <div className="flex justify-between text-[10px] nex-op-muted">
                 <span>{total} totali</span>
                 {done > 0 && <span>{done} completati</span>}
             </div>

@@ -25,7 +25,7 @@
 }
 
 .oddRow {
-  background-color: rgba(0, 0, 0, .1);
+  background-color: var(--nex-color-surface-subtle);
 }
 
 .cell,
@@ -52,5 +52,5 @@
 tbody[data-test-id="virtuoso-item-list"] tr {
     height: fit-content;
     display: block;
-    border-bottom: 1px solid #e1e1e1 !important;
+    border-bottom: 1px solid var(--nex-color-border) !important;
 }

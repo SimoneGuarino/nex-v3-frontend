@@ -6,12 +6,13 @@
     "scripts": {
         
         "dev": "vite --host 0.0.0.0 --port 3002 --strictPort",
-        "prebuild": "npm run build -w @nex/shared-platform && npm run build -w @nex/ui-feedback",
+        "prebuild": "npm run build -w @nex/theme-system && npm run build -w @nex/shared-platform && npm run build -w @nex/ui-feedback",
         "build": "vite build",
         "preview": "vite preview --host 0.0.0.0 --port 3002 --strictPort"
     },
     "dependencies": {
         "@nex/shared-platform": "*",
+        "@nex/theme-system": "*",
         "@nex/ui-feedback": "*",
         "@tailwindcss/vite": "^4.2.1",
         "react": "^18.2.0",

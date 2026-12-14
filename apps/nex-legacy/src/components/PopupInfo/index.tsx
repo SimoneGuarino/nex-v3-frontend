@@ -5,54 +5,21 @@ import MDTypography from "components/MDTypography";
 
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
-import { MainTheme } from "assets/settingsTheme";
-import { useNexTheme } from "@nex/theme-system";
 import { FDIconButton } from "@nex/fd-ui";
 
 // Tipi per il tema passato a ChooseColor
 type ThemeKey = string | null | undefined;
 
-interface Palette {
-    grey: Record<number, string>;
-    black: { main: string };
-    [key: string]: any;
-}
-
 interface ColorChoice {
-    bg: string | null;
+    bg: string;
     text: string;
 }
 
-function ChooseColor(
-    key: ThemeKey,
-    darkMode: boolean,
-    palette: Palette
-): ColorChoice {
-    const key_ = key?.toLowerCase();
-    let colors: ColorChoice = {
-        bg: null,
-        text: darkMode ? palette.grey[500] : palette.black.main,
-    };
-
-    switch (key_) {
-        case "info":
-            if (darkMode) {
-                colors.bg = "#897e6336";
-                colors.text = "#cd8e00";
-            } else {
-                colors.bg = "#ffe4a8";
-            }
-            break;
-        default:
-            if (darkMode) {
-                colors.bg = "#1b1f23";
-            } else {
-                colors.bg = "#d3e3fd7a";
-            }
-            break;
-    }
-
-    return colors;
+// Historical "info" selects the attention/warning appearance; default is informational.
+function ChooseColor(key: ThemeKey): ColorChoice {
+    return key?.toLowerCase() === "info"
+        ? { bg: "var(--nex-color-warning-soft)", text: "var(--nex-color-warning)" }
+        : { bg: "var(--nex-color-info-soft)", text: "var(--nex-color-info)" };
 }
 
 // Props per PopupInfo
@@ -80,9 +47,6 @@ export function PopupInfo({
     sx,
     className,
 }: PopupInfoProps): JSX.Element {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
     const closeVar = close === undefined ? true : close;
     const iconVar = icon === undefined ? <HomeOutlinedIcon /> : icon;
@@ -93,7 +57,8 @@ export function PopupInfo({
                 className={className}
                 sx={{
                     ...sx,
-                    backgroundColor: `${ChooseColor(theme, darkMode, palette).bg}`,
+                    backgroundColor: ChooseColor(theme).bg,
+                    color: ChooseColor(theme).text,
                     p: 1.5,
                     borderRadius: 10,
                     flexWrap: "wrap",
@@ -104,7 +69,7 @@ export function PopupInfo({
                     <MDTypography
                         component="p"
                         style={{
-                            color: ChooseColor(theme, darkMode, palette).text,
+                            color: ChooseColor(theme).text,
                             textAlign: "center",
                             fontSize: "0.7em",
                             fontWeight: 500,
@@ -115,7 +80,7 @@ export function PopupInfo({
                     <MDTypography
                         component="p"
                         style={{
-                            color: ChooseColor(theme, darkMode, palette).text,
+                            color: ChooseColor(theme).text,
                             textAlign: "center",
                             fontSize: "0.6em",
                             fontWeight: 200,
@@ -133,7 +98,7 @@ export function PopupInfo({
                 </Stack>
             </Stack>
         ),
-        [className, sx, theme, darkMode, palette, iconVar, title, body, closeVar, handleChangeinfo]
+        [className, sx, theme, iconVar, title, body, closeVar, handleChangeinfo]
     );
 
     return infoMemo;

@@ -64,7 +64,6 @@ export function Overview({ data, setData, abortController, rowSelected, setRowSe
     const darkMode = preferences.mode === "dark";
     const palette = MainTheme().palette;
 
-    const { primary } = palette;
 
     //const CloseOverview = () => { setStatusBox(!statusBox); setRowSelected(null) };
 
@@ -91,7 +90,7 @@ export function Overview({ data, setData, abortController, rowSelected, setRowSe
     }, [rowSelected]);
 
     const textColor = darkMode ? '#fff' : '#000';
-    const headerBgColor = darkMode ? palette.primary.dark : 'moccasin';
+    const headerBgColor = "var(--nex-color-accent-soft)";
     const reasumeBgColor = darkMode ? palette.grey[900] : '#d7edfb';;
     const highlightsTextColor = '#edb062';
     const iconsColor = darkMode ? '#fff' : '';
@@ -578,8 +577,7 @@ export function Overview({ data, setData, abortController, rowSelected, setRowSe
                                         </MDTypography>
                                     </Stack>
                                     <MDTypography component="h3" sx={{
-                                        backgroundColor: genColorForRequestStatus(listOfRequestStatus[data[rowSelected].Stato]),
-                                        color: genColorForRequestStatus(listOfRequestStatus[data[rowSelected].Stato]), fontSize: '0.75rem',
+                                        ...genColorForRequestStatus(listOfRequestStatus[data[rowSelected].Stato]), fontSize: '0.75rem',
                                         padding: 0.5, pl: 1, pr: 1, fontWeight: 600, alignSelf: 'center', borderRadius: 5, textAlign: 'center'
                                     }}>
                                         {listOfRequestStatus[data[rowSelected].Stato]}

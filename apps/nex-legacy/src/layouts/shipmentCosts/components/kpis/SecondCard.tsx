@@ -85,42 +85,42 @@ const CARRIER_META: Record<
 > = {
     GLS: {
         label: "GLS",
-        color: "#2563eb",
-        softClass: "bg-blue-50 dark:bg-blue-500/10",
-        textClass: "text-blue-700 dark:text-blue-300",
-        ringClass: "ring-blue-500/25",
-        gradientClass: "from-blue-500/15 via-sky-500/10 to-transparent",
+        color: "var(--nex-color-info)",
+        softClass: "nex-op-panel-info-bg",
+        textClass: "nex-op-info",
+        ringClass: "nex-op-product-info-ring",
+        gradientClass: "nex-op-ship-carrier-gradient-info",
     },
     BRT: {
         label: "BRT",
-        color: "#f59e0b",
-        softClass: "bg-amber-50 dark:bg-amber-500/10",
-        textClass: "text-amber-700 dark:text-amber-300",
-        ringClass: "ring-amber-500/25",
-        gradientClass: "from-amber-500/15 via-orange-500/10 to-transparent",
+        color: "var(--nex-color-warning)",
+        softClass: "nex-op-panel-warning-bg",
+        textClass: "nex-op-warning",
+        ringClass: "nex-op-product-warning-ring",
+        gradientClass: "nex-op-ship-carrier-gradient-warning",
     },
     TNT: {
         label: "TNT",
-        color: "#10b981",
-        softClass: "bg-emerald-50 dark:bg-emerald-500/10",
-        textClass: "text-emerald-700 dark:text-emerald-300",
-        ringClass: "ring-emerald-500/25",
-        gradientClass: "from-emerald-500/15 via-teal-500/10 to-transparent",
+        color: "var(--nex-color-success)",
+        softClass: "nex-op-panel-success-bg",
+        textClass: "nex-op-panel-success-text",
+        ringClass: "nex-op-product-success-ring",
+        gradientClass: "nex-op-ship-carrier-gradient-success",
     },
     // OTHER usa un'identità viola distinta senza rappresentare un supplier reale.
     OTHER: {
         // L'etichetta breve mantiene raggiungibile il quarto pulsante anche su schermi stretti.
         label: "Altri",
         // Il colore viola distingue il raggruppamento dalle tre pipeline configurate.
-        color: "#8b5cf6",
+        color: "var(--nex-color-evolution-ink)",
         // Lo sfondo segue la stessa grammatica cromatica delle card esistenti.
-        softClass: "bg-violet-50 dark:bg-violet-500/10",
+        softClass: "nex-op-profile-evolution-bg",
         // Il testo mantiene contrasto adeguato in tema chiaro e scuro.
-        textClass: "text-violet-700 dark:text-violet-300",
+        textClass: "nex-op-profile-evolution-text",
         // L'anello rende evidente la selezione anche senza affidarsi soltanto al riempimento.
-        ringClass: "ring-violet-500/25",
+        ringClass: "nex-op-product-evolution-ring",
         // Il gradiente integra il nuovo gruppo nel design system del pannello.
-        gradientClass: "from-violet-500/15 via-purple-500/10 to-transparent",
+        gradientClass: "nex-op-ship-carrier-gradient-evolution",
     },
 };
 
@@ -166,9 +166,9 @@ function MetricCard({ label, value, icon, helper, explanation, emphasis }: Metri
         <FDBox
             radius="2xl"
             border
-            className={`group overflow-hidden p-3 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${emphasis
-                ? "bg-gradient-to-br from-slate-950 to-slate-800 text-white border-white/10 shadow-lg dark:from-white/10 dark:to-white/5"
-                : "bg-white/80 dark:bg-white/[0.04] border-black/5 dark:border-white/10"
+            className={`group overflow-hidden p-3 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 nex-op-ship-focus ${emphasis
+                ? "nex-op-ship-metric-emphasis shadow-lg"
+                : "nex-op-ship-analytics-surface"
                 }`}
             tabIndex={0}
             aria-label={`${label}: ${value}. ${explanation}`}
@@ -176,28 +176,28 @@ function MetricCard({ label, value, icon, helper, explanation, emphasis }: Metri
             <div className="relative transition-all duration-200 group-hover:-translate-y-2 group-hover:opacity-0 group-focus:-translate-y-2 group-focus:opacity-0">
                 <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                        <p className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${emphasis ? "text-white/60" : "text-slate-500 dark:text-slate-400"}`}>
+                        <p className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${emphasis ? "nex-op-secondary" : "nex-op-muted"}`}>
                             {label}
                         </p>
-                        <p className={`mt-2 truncate text-lg font-bold tabular-nums ${emphasis ? "text-white" : "text-slate-950 dark:text-white"}`}>
+                        <p className={`mt-2 truncate text-lg font-bold tabular-nums ${emphasis ? "nex-op-text" : "nex-op-text"}`}>
                             {value}
                         </p>
                         {helper && (
-                            <p className={`mt-1 text-xs ${emphasis ? "text-white/55" : "text-slate-500 dark:text-slate-400"}`}>
+                            <p className={`mt-1 text-xs ${emphasis ? "nex-op-secondary" : "nex-op-muted"}`}>
                                 {helper}
                             </p>
                         )}
                     </div>
-                    <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${emphasis ? "bg-white/10 text-white" : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300"}`}>
+                    <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${emphasis ? "nex-op-ship-icon" : "nex-op-ship-icon"}`}>
                         {icon}
                     </div>
                 </div>
             </div>
             <div className="pointer-events-none absolute inset-0 flex translate-y-2 flex-col justify-center p-3 opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus:translate-y-0 group-focus:opacity-100">
-                <p className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${emphasis ? "text-white/70" : "text-slate-500 dark:text-slate-400"}`}>
+                <p className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${emphasis ? "nex-op-secondary" : "nex-op-muted"}`}>
                     {label}
                 </p>
-                <p className={`mt-1 text-[11px] leading-relaxed ${emphasis ? "text-white/90" : "text-slate-700 dark:text-slate-200"}`}>
+                <p className={`mt-1 text-[11px] leading-relaxed ${emphasis ? "nex-op-secondary" : "nex-op-secondary"}`}>
                     {explanation}
                 </p>
             </div>
@@ -215,22 +215,22 @@ function CarrierCostTooltip({ active, payload, totalCost }: any) {
     const meta = CARRIER_META[item.supplier];
 
     return (
-        <div className="max-w-[260px] rounded-2xl border border-slate-200 bg-white/95 p-3 text-xs shadow-xl backdrop-blur dark:border-white/10 dark:bg-slate-950/95">
+        <div className="max-w-[260px] rounded-2xl border nex-op-border nex-op-analytics-tooltip p-3 text-xs shadow-xl backdrop-blur">
             <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: meta.color }} />
-                <p className="font-bold text-slate-950 dark:text-white">{item.label}</p>
+                <p className="font-bold nex-op-text">{item.label}</p>
             </div>
             <dl className="mt-2 grid grid-cols-2 gap-2">
                 <div>
-                    <dt className="text-slate-500 dark:text-slate-400">Costo</dt>
-                    <dd className="font-bold tabular-nums text-slate-950 dark:text-white">{eur.format(item.value)}</dd>
+                    <dt className="nex-op-muted">Costo</dt>
+                    <dd className="font-bold tabular-nums nex-op-text">{eur.format(item.value)}</dd>
                 </div>
                 <div>
-                    <dt className="text-slate-500 dark:text-slate-400">Quota</dt>
-                    <dd className="font-bold tabular-nums text-slate-950 dark:text-white">{percent.format(share)}%</dd>
+                    <dt className="nex-op-muted">Quota</dt>
+                    <dd className="font-bold tabular-nums nex-op-text">{percent.format(share)}%</dd>
                 </div>
             </dl>
-            <p className="mt-2 border-t border-slate-200 pt-2 leading-relaxed text-slate-500 dark:border-white/10 dark:text-slate-400">
+            <p className="mt-2 border-t nex-op-border pt-2 leading-relaxed nex-op-muted">
                 Costo = somma REAL degli ordini riconciliati. Quota = costo del gruppo ÷ costo totale × 100.
             </p>
         </div>
@@ -248,7 +248,7 @@ function CarrierTab({ carrier, selected, item, share, expanded = false, onClick 
         <div
             className={`overflow-hidden rounded-2xl border transition-all duration-200 ${selected
                 ? `border-transparent ${meta.softClass} ring-2 ${meta.ringClass} shadow-sm`
-                : "border-black/5 bg-white/70 hover:bg-white dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.07]"
+                : "nex-op-border nex-op-panel-surface nex-op-hover"
                 }`}
         >
             {/* Il pulsante seleziona il gruppo e, per OTHER, apre o chiude la mini-suddivisione. */}
@@ -266,17 +266,17 @@ function CarrierTab({ carrier, selected, item, share, expanded = false, onClick 
                             className="h-2.5 w-2.5 rounded-full shadow-sm"
                             style={{ backgroundColor: meta.color }}
                         />
-                        <span className={`text-sm font-bold ${selected ? meta.textClass : "text-slate-800 dark:text-slate-100"}`}>
+                        <span className={`text-sm font-bold ${selected ? meta.textClass : "nex-op-text"}`}>
                             {/* La card usa l'etichetta estesa “Altri fornitori”, mentre il selettore usa “Altri”. */}
                             {item.label}
                         </span>
                     </div>
                     {/* Percentuale e comando testuale restano separati visivamente, ma appartengono allo stesso pulsante accessibile. */}
-                    <span className="flex items-center gap-2 text-[11px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">
+                    <span className="flex items-center gap-2 text-[11px] font-semibold tabular-nums nex-op-muted">
                         {isExpandable && (
                             <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-bold transition-colors ${expanded
-                                ? `border-violet-300 bg-violet-100 ${meta.textClass} dark:border-violet-400/30 dark:bg-violet-500/15`
-                                : "border-slate-300 bg-white/70 text-slate-700 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
+                                ? `nex-op-profile-evolution-border nex-op-profile-evolution-bg ${meta.textClass} `
+                                : "nex-op-panel-border-strong nex-op-panel-surface nex-op-secondary"
                                 }`}>
                                 {/* La label rimane stabile, mentre il simbolo anticipa l'azione disponibile senza sostituire lo stato accessibile. */}
                                 <span>Dettagli</span>
@@ -295,14 +295,14 @@ function CarrierTab({ carrier, selected, item, share, expanded = false, onClick 
 
                 <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
                     <div>
-                        <p className="text-slate-500 dark:text-slate-400">Costo</p>
-                        <p className="mt-0.5 truncate font-bold tabular-nums text-slate-950 dark:text-white">
+                        <p className="nex-op-muted">Costo</p>
+                        <p className="mt-0.5 truncate font-bold tabular-nums nex-op-text">
                             {eur.format(item.costo_totale)}
                         </p>
                     </div>
                     <div className="text-right">
-                        <p className="text-slate-500 dark:text-slate-400">Ordini</p>
-                        <p className="mt-0.5 font-bold tabular-nums text-slate-950 dark:text-white">
+                        <p className="nex-op-muted">Ordini</p>
+                        <p className="mt-0.5 font-bold tabular-nums nex-op-text">
                             {integer.format(item.numero_ordini_totali)}
                         </p>
                     </div>
@@ -310,7 +310,7 @@ function CarrierTab({ carrier, selected, item, share, expanded = false, onClick 
 
                 <div className="pt-3">
                     {/* La barra conclude la sintesi prima dell'eventuale dettaglio espanso. */}
-                    <div className="h-1.5 overflow-hidden rounded-full bg-slate-200/80 dark:bg-white/10">
+                    <div className="h-1.5 overflow-hidden rounded-full nex-op-panel-subtle">
                         <div
                             className="h-full rounded-full transition-all duration-500"
                             style={{ width: `${Math.min(share, 100)}%`, backgroundColor: meta.color }}
@@ -323,7 +323,7 @@ function CarrierTab({ carrier, selected, item, share, expanded = false, onClick 
             {isExpandable && expanded && item.breakdown.length > 0 && (
                 <div
                     id="other-carriers-breakdown"
-                    className="max-h-48 space-y-1.5 overflow-y-auto border-t border-violet-200/70 px-3 py-2.5 dark:border-violet-400/15"
+                    className="max-h-48 space-y-1.5 overflow-y-auto border-t nex-op-profile-evolution-border px-3 py-2.5"
                 >
                     {/* Ogni supplier mantiene costo, ordini, media e peso sul totale OTHER. */}
                     {item.breakdown.map((supplierItem) => {
@@ -334,25 +334,25 @@ function CarrierTab({ carrier, selected, item, share, expanded = false, onClick 
                             // La riga compatta privilegia la scansione verticale e resta leggibile anche con molti supplier.
                             <div
                                 key={supplierItem.supplier}
-                                className="rounded-xl bg-white/65 px-2.5 py-2 ring-1 ring-black/5 dark:bg-white/[0.04] dark:ring-white/10"
+                                className="rounded-xl nex-op-panel-surface px-2.5 py-2 ring-1 nex-op-status-ring-neutral"
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0">
-                                        <p className="truncate text-xs font-bold text-violet-800 dark:text-violet-200">
+                                        <p className="truncate text-xs font-bold nex-op-profile-evolution-text">
                                             {/* Il codice reale permette di ritrovare lo stesso fornitore nei filtri e nelle tabelle. */}
                                             {supplierItem.supplier}
                                         </p>
-                                        <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                        <p className="mt-0.5 text-[11px] nex-op-muted">
                                             {/* Ordini e media descrivono il contributo specifico senza un ulteriore click. */}
                                             {integer.format(supplierItem.numero_ordini_totali)} ordini · media {eur.format(supplierItem.costo_medio_per_ordine)}
                                         </p>
                                     </div>
                                     <div className="shrink-0 text-right">
-                                        <p className="text-xs font-bold tabular-nums text-slate-950 dark:text-white">
+                                        <p className="text-xs font-bold tabular-nums nex-op-text">
                                             {/* Il costo è quello aggregato dal backend per il singolo supplier. */}
                                             {eur.format(supplierItem.costo_totale)}
                                         </p>
-                                        <p className="mt-0.5 text-[11px] font-semibold tabular-nums text-violet-600 dark:text-violet-300">
+                                        <p className="mt-0.5 text-[11px] font-semibold tabular-nums nex-op-profile-evolution-text">
                                             {/* La quota usa come denominatore esclusivamente il gruppo “Altri fornitori”. */}
                                             {percent.format(supplierShare)}%
                                         </p>
@@ -365,7 +365,7 @@ function CarrierTab({ carrier, selected, item, share, expanded = false, onClick 
             )}
             {/* Un periodo senza altri supplier mantiene l'accordion chiuso e non mostra contenitori vuoti. */}
             {isExpandable && expanded && item.breakdown.length === 0 && (
-                <p className="border-t border-violet-200/70 px-3 py-2.5 text-xs text-slate-500 dark:border-violet-400/15 dark:text-slate-400">
+                <p className="border-t nex-op-profile-evolution-border px-3 py-2.5 text-xs nex-op-muted">
                     Nessun altro fornitore con costi nel periodo.
                 </p>
             )}
@@ -511,26 +511,26 @@ export function SecondCard({ extended, filters, refreshRevision }: SecondCardPro
             shadow="sm"
             border
             data-tour="shipment-reportCorrieri"
-            className={`overflow-hidden col-span-1 lg:col-span-2 border-black/5 bg-white/90 dark:border-white/10 dark:bg-neutral-950/80 ${extended ? "min-h-[280px]" : "min-h-[170px]"}`}
+            className={`overflow-hidden col-span-1 lg:col-span-2 nex-op-ship-analytics-surface ${extended ? "min-h-[280px]" : "min-h-[170px]"}`}
         >
             {/* Il livello esterno mantiene la dissolvenza verticale entro h-30, indipendente dalla lunghezza orizzontale. */}
-            <div className={`pointer-events-none absolute inset-x-0 top-0 h-30 bg-gradient-to-b ${selectedMeta.gradientClass}`}>
+            <div className={`pointer-events-none absolute inset-x-0 top-0 h-30 ${selectedMeta.gradientClass}`}>
                 {/* Il secondo livello resta trasparente fino al 75% e accompagna il colore verso lo sfondo soltanto nell'ultimo tratto a destra. */}
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent via-75% to-white/90 dark:to-neutral-950/80" />
+                <div className="absolute inset-0 nex-op-ship-carrier-fade" />
             </div>
 
             <header className="relative z-1 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                        <div className="grid h-9 w-9 place-items-center rounded-2xl bg-slate-950 text-white shadow-sm dark:bg-white/10">
+                        <div className="grid h-9 w-9 place-items-center rounded-2xl nex-op-ship-icon shadow-sm">
                             <FiTruck className="text-lg" />
                         </div>
                         <div>
-                            <h3 className="text-base font-bold tracking-tight text-slate-950 dark:text-white">
+                            <h3 className="text-base font-bold tracking-tight nex-op-text">
                                 Costi per corriere
                             </h3>
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                <p className="text-xs nex-op-muted">
                                     Distribuzione costi e ordini per fornitore logistico · {year}
                                 </p>
                                 <button
@@ -586,30 +586,30 @@ export function SecondCard({ extended, filters, refreshRevision }: SecondCardPro
                         <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                             <div>
                                 <dt className={`text-[11px] font-bold uppercase tracking-[0.08em] ${selectedMeta.textClass}`}>Costo</dt>
-                                <dd className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                                <dd className="mt-1 text-xs leading-relaxed nex-op-secondary">
                                     {CARRIER_KPI_HELP.cost}
                                 </dd>
                             </div>
                             <div>
                                 <dt className={`text-[11px] font-bold uppercase tracking-[0.08em] ${selectedMeta.textClass}`}>Ordini</dt>
-                                <dd className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                                <dd className="mt-1 text-xs leading-relaxed nex-op-secondary">
                                     {CARRIER_KPI_HELP.orders}
                                 </dd>
                             </div>
                             <div>
                                 <dt className={`text-[11px] font-bold uppercase tracking-[0.08em] ${selectedMeta.textClass}`}>Media per ordine</dt>
-                                <dd className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                                <dd className="mt-1 text-xs leading-relaxed nex-op-secondary">
                                     {CARRIER_KPI_HELP.average}
                                 </dd>
                             </div>
                             <div>
                                 <dt className={`text-[11px] font-bold uppercase tracking-[0.08em] ${selectedMeta.textClass}`}>Quota</dt>
-                                <dd className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                                <dd className="mt-1 text-xs leading-relaxed nex-op-secondary">
                                     {CARRIER_KPI_HELP.share}
                                 </dd>
                             </div>
                         </dl>
-                        <p className="mt-3 border-t border-black/5 pt-2 text-[11px] leading-relaxed text-slate-500 dark:border-white/10 dark:text-slate-400">
+                        <p className="mt-3 border-t nex-op-border pt-2 text-[11px] leading-relaxed nex-op-muted">
                             “Altri fornitori” aggrega i supplier diversi da GLS, BRT e TNT. Tutti i valori rispettano i filtri applicati.
                         </p>
                     </aside>
@@ -640,12 +640,12 @@ export function SecondCard({ extended, filters, refreshRevision }: SecondCardPro
                     <FDBox
                         radius="2xl"
                         border
-                        className="flex min-h-[190px] flex-col overflow-hidden border-black/5 bg-slate-50/80 p-3 dark:border-white/10 dark:bg-white/[0.035]"
+                        className="flex min-h-[190px] flex-col overflow-hidden nex-op-ship-analytics-subtle p-3"
                     >
                         <div className="flex items-center justify-between gap-3">
                             <div>
                                 <p
-                                    className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 outline-none dark:text-slate-400"
+                                    className="text-[11px] font-semibold uppercase tracking-[0.16em] nex-op-muted outline-none"
                                     data-tooltip-id="shipment-costs-tooltip"
                                     data-tooltip-content={CARRIER_KPI_HELP.share}
                                     tabIndex={0}
@@ -654,13 +654,13 @@ export function SecondCard({ extended, filters, refreshRevision }: SecondCardPro
                                     {/* Il titolo descrive correttamente sia il singolo corriere sia il gruppo aggregato. */}
                                     {selectedShareTitle}
                                 </p>
-                                <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
+                                <p className="mt-1 text-sm font-semibold nex-op-text">
                                     {/* La frase usa nome leggibile e concordanza corretta per il gruppo plurale. */}
                                     {selectedShareSentence}
                                 </p>
                                 {/* La composizione di OTHER rende verificabile quali supplier contribuiscono ai totali. */}
                                 {carrier === OTHER_CARRIERS_GROUP_CODE && (
-                                    <p className="mt-1 max-w-[34rem] text-xs text-slate-500 dark:text-slate-400">
+                                    <p className="mt-1 max-w-[34rem] text-xs nex-op-muted">
                                         {/* Il conteggio anticipa il dettaglio mostrato sotto al grafico. */}
                                         {otherSuppliersCountLabel}
                                     </p>
@@ -698,7 +698,7 @@ export function SecondCard({ extended, filters, refreshRevision }: SecondCardPro
                                                 outerRadius="82%"
                                                 paddingAngle={4}
                                                 isAnimationActive={false}
-                                                stroke="rgba(255,255,255,0.92)"
+                                                stroke="var(--nex-color-surface-subtle)"
                                                 strokeWidth={2}
                                             >
                                                 {/* Ogni fetta usa i metadati del medesimo gruppo rappresentato dalle card. */}
@@ -720,7 +720,7 @@ export function SecondCard({ extended, filters, refreshRevision }: SecondCardPro
                                         </PieChart>
                                     </ResponsiveContainer>
                                 ) : (
-                                    <div className="grid h-full place-items-center rounded-2xl border border-dashed border-slate-300 bg-white/60 px-4 text-center text-xs text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
+                                    <div className="grid h-full place-items-center rounded-2xl border border-dashed nex-op-panel-border-strong nex-op-panel-surface px-4 text-center text-xs nex-op-muted">
                                         Nessun costo disponibile per i corrieri selezionati.
                                     </div>
                                 )}
@@ -728,26 +728,26 @@ export function SecondCard({ extended, filters, refreshRevision }: SecondCardPro
 
                             <div className="space-y-2">
                                 <div
-                                    className="rounded-2xl bg-white/70 p-3 outline-none ring-1 ring-black/5 focus:ring-2 focus:ring-blue-500/40 dark:bg-white/[0.04] dark:ring-white/10"
+                                    className="rounded-2xl nex-op-panel-surface p-3 outline-none ring-1 nex-op-status-ring-neutral focus:ring-2 nex-op-ship-focus"
                                     data-tooltip-id="shipment-costs-tooltip"
                                     data-tooltip-content={CARRIER_KPI_HELP.average}
                                     tabIndex={0}
                                     aria-label={`Costo medio ordine ${selectedCarrierData.label}: ${eur.format(selectedCarrierData.costo_medio_per_ordine)}. ${CARRIER_KPI_HELP.average}`}
                                 >
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">Costo medio ordine</p>
-                                    <p className="mt-1 text-xl font-bold tabular-nums text-slate-950 dark:text-white">
+                                    <p className="text-xs nex-op-muted">Costo medio ordine</p>
+                                    <p className="mt-1 text-xl font-bold tabular-nums nex-op-text">
                                         {eur.format(selectedCarrierData.costo_medio_per_ordine)}
                                     </p>
                                 </div>
                                 <div
-                                    className="rounded-2xl bg-white/70 p-3 outline-none ring-1 ring-black/5 focus:ring-2 focus:ring-blue-500/40 dark:bg-white/[0.04] dark:ring-white/10"
+                                    className="rounded-2xl nex-op-panel-surface p-3 outline-none ring-1 nex-op-status-ring-neutral focus:ring-2 nex-op-ship-focus"
                                     data-tooltip-id="shipment-costs-tooltip"
                                     data-tooltip-content={CARRIER_KPI_HELP.orders}
                                     tabIndex={0}
                                     aria-label={`Ordini gestiti ${selectedCarrierData.label}: ${integer.format(selectedCarrierData.numero_ordini_totali)}. ${CARRIER_KPI_HELP.orders}`}
                                 >
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">Ordini gestiti</p>
-                                    <p className="mt-1 text-xl font-bold tabular-nums text-slate-950 dark:text-white">
+                                    <p className="text-xs nex-op-muted">Ordini gestiti</p>
+                                    <p className="mt-1 text-xl font-bold tabular-nums nex-op-text">
                                         {integer.format(selectedCarrierData.numero_ordini_totali)}
                                     </p>
                                 </div>
@@ -801,24 +801,24 @@ export function SecondCard({ extended, filters, refreshRevision }: SecondCardPro
                                     onClick={() => handleCarrierSelection(group.supplier)}
                                     className={`rounded-2xl border p-3 text-left transition-all ${carrier === group.supplier
                                         ? `${meta.softClass} ${meta.ringClass} ring-2 border-transparent`
-                                        : "border-black/5 bg-white/70 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.07]"
+                                        : "nex-op-border nex-op-panel-surface nex-op-hover"
                                         } cursor-pointer`}
                                     aria-pressed={carrier === group.supplier}
                                 >
                                     <div className="flex items-center justify-between">
-                                        <span className={`text-sm font-bold ${carrier === group.supplier ? meta.textClass : "text-slate-900 dark:text-white"}`}>
+                                        <span className={`text-sm font-bold ${carrier === group.supplier ? meta.textClass : "nex-op-text"}`}>
                                             {/* La label estesa chiarisce il contenuto del raggruppamento. */}
                                             {group.label}
                                         </span>
-                                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                        <span className="text-xs font-semibold nex-op-muted">
                                             {percent.format(share)}%
                                         </span>
                                     </div>
-                                    <p className="mt-2 text-lg font-bold tabular-nums text-slate-950 dark:text-white">
+                                    <p className="mt-2 text-lg font-bold tabular-nums nex-op-text">
                                         {/* Il costo è il totale aggregato del gruppo selezionabile. */}
                                         {eur.format(group.costo_totale)}
                                     </p>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                    <p className="text-xs nex-op-muted">
                                         {/* Ordini e media descrivono l'intero gruppo, non il solo primo supplier trovato. */}
                                         {integer.format(group.numero_ordini_totali)} ordini · media {eur.format(group.costo_medio_per_ordine)}
                                     </p>
@@ -830,21 +830,19 @@ export function SecondCard({ extended, filters, refreshRevision }: SecondCardPro
                     <FDBox
                         radius="2xl"
                         border
-                        className="flex items-center gap-3 
-                        border-black/5 bg-white/70 dark:border-white/10 dark:bg-white/[0.04]
-                        text-slate-500 outline-none focus:ring-2 focus:ring-blue-500/40 dark:text-slate-400"
+                        className="flex items-center gap-3 nex-op-ship-analytics-surface nex-op-muted outline-none focus:ring-2 nex-op-ship-focus"
                         data-tooltip-id="shipment-costs-tooltip"
                         data-tooltip-content={`${CARRIER_KPI_HELP.totalCost} ${CARRIER_KPI_HELP.totalOrders}`}
                         tabIndex={0}
                         aria-label={`Costo totale: ${eur.format(totals.costo_totale)}. Ordini complessivi: ${integer.format(totals.numero_ordini_totali)}. ${CARRIER_KPI_HELP.totalCost} ${CARRIER_KPI_HELP.totalOrders}`}
                     >
                         <div className="grid h-10 w-10 place-items-center rounded-2xl">
-                            <FiActivity className="text-slate-500" />
+                            <FiActivity className="nex-op-muted" />
                         </div>
                         <div className="min-w-[160px]">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">Totale</p>
-                            <p className="text-lg font-bold tabular-nums text-slate-950 dark:text-white">{eur.format(totals.costo_totale)}</p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">{integer.format(totals.numero_ordini_totali)} ordini complessivi</p>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] nex-op-muted">Totale</p>
+                            <p className="text-lg font-bold tabular-nums nex-op-text">{eur.format(totals.costo_totale)}</p>
+                            <p className="text-xs nex-op-muted">{integer.format(totals.numero_ordini_totali)} ordini complessivi</p>
                         </div>
                     </FDBox>
                 </div>

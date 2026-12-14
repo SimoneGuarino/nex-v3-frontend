@@ -93,7 +93,7 @@ const EFFECT_CLASS: Record<FDSkeletonEffect, string> = {
  * Se la tua UI è prevalentemente dark come nel tuo snippet, questa base resta corretta.
  */
 const BASE_CLASS =
-    "block overflow-hidden bg-neutral-200 dark:bg-neutral-700";
+    "block overflow-hidden nex-fd-overlay-skeleton";
 
 /**
  * FDSkeleton: building block minimo, ultra-riusabile.
@@ -425,7 +425,7 @@ export const FDSkeletonPresets = {
             children: Array.from({ length: rows }).map((_, i) => ({
                 type: "col",
                 key: `card-${i}`,
-                className: "p-4 rounded-xl border border-neutral-200/40 dark:border-neutral-700/60",
+                className: "p-4 rounded-xl border nex-fd-overlay-divider",
                 gap: 0.75,
                 children: [
                     this.avatarWithText(),

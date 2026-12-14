@@ -12,6 +12,8 @@ export type ColorOption = {
     icon?: string; // optional for icons
 };
 
+// Content colors are a public payload (e.g. pinned AI messages), not UI theme roles.
+// Keep the exact legacy class strings and order until content data is migrated.
 const defaultColorOptions: ColorOption[] = [
     {
         main: 'bg-gray-100 dark:bg-gray-300',
@@ -131,7 +133,7 @@ export default function ColorSwitch({
         <div className="flex items-center gap-2">
             <FDIconButton
                 size="small"
-                icon={<CloseIcon size={20} className='text-red-500' />}
+                icon={<CloseIcon size={20} className="nex-fd-field-message-error" />}
                 onClick={() => onChange(null)}
             />
             {(colorOptions || defaultColorOptions).map((color: ColorOption) => (
@@ -139,11 +141,12 @@ export default function ColorSwitch({
                     key={color.main}
                     type="button"
                     onClick={() => onChange(color)}
+                    aria-pressed={selectedColor === color.main}
+                    aria-label={color.main}
                     className={clsx(
                         `w-${width} h-${height} rounded-full flex-shrink-0`,
-                        "transition-transform duration-200 hover:scale-110 cursor-pointer",
-                        (color.icon || color.main), color.type.text, color.type.title, color.type.subtitle,
-                        (selectedColor && selectedColor === color.main) && "ring-2 ring-offset-2 ring-violet-500"
+                        "transition-transform duration-200 hover:scale-110 cursor-pointer nex-fd-color-swatch",
+                        (color.icon || color.main), color.type.text, color.type.title, color.type.subtitle
                     )}
                 />
             ))}

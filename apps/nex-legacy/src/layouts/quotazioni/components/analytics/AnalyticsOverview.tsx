@@ -488,15 +488,15 @@ export function AnalyticsOverview({
                 {/* Il limite minimo a zero impedisce ai testi lunghi di allargare la griglia oltre il contenitore. */}
                 <div className="grid min-w-0 max-w-full grid-cols-1 items-stretch gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.9fr)_minmax(300px,0.9fr)]">
                     {/* L'altezza completa allinea la card del grafico alle altre due colonne della stessa riga. */}
-                    <FDBox variant="gradient-simple" border radius="xl" pad="md" shadow="sm" className="h-full min-w-0 border-neutral-200/80 bg-white/85 dark:border-neutral-800 dark:bg-neutral-950/60">
+                    <FDBox variant="gradient-simple" border radius="xl" pad="md" shadow="sm" className="h-full min-w-0 nex-op-border nex-op-panel-translucent nex-op-analytics-card">
                         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                             <div className="flex items-start gap-3">
-                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300">
+                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl nex-op-panel-info-bg nex-op-info">
                                     <TrendIcon size={18} />
                                 </span>
                                 <div>
-                                    <h3 className="text-sm font-bold text-neutral-950 dark:text-neutral-50">Andamento nel tempo</h3>
-                                    <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{chartSubtitle}</p>
+                                    <h3 className="text-sm font-bold nex-op-text">Andamento nel tempo</h3>
+                                    <p className="mt-0.5 text-xs nex-op-muted">{chartSubtitle}</p>
                                 </div>
                             </div>
                             <FDBox
@@ -505,7 +505,7 @@ export function AnalyticsOverview({
                                 border
                                 radius="lg"
                                 shadow="sm"
-                                className="flex p-1 border-neutral-200/90 dark:border-neutral-700 dark:bg-neutral-900"
+                                className="flex p-1 nex-op-border nex-op-analytics-toggle"
                                 role="group"
                                 aria-label="Metrica del grafico principale"
                             >
@@ -542,15 +542,15 @@ export function AnalyticsOverview({
                     </FDBox>
 
                     {/* Anche lo stato occupa tutta la riga, evitando il vuoto visivo mostrato sotto i progressivi. */}
-                    <FDBox variant="gradient-simple" border radius="xl" pad="md" shadow="sm" className="h-full min-w-0 border-neutral-200/80 bg-white/85 dark:border-neutral-800 dark:bg-neutral-950/60">
+                    <FDBox variant="gradient-simple" border radius="xl" pad="md" shadow="sm" className="h-full min-w-0 nex-op-border nex-op-panel-translucent nex-op-analytics-card">
                         <div className="flex items-start justify-between gap-3">
                             <div className="flex items-start gap-3">
-                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">
+                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl nex-op-profile-evolution-bg nex-op-profile-evolution-text">
                                     <PipelineIcon size={18} />
                                 </span>
                                 <div>
-                                    <h3 className="text-sm font-bold text-neutral-950 dark:text-neutral-50">Pipeline corrente</h3>
-                                    <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">Distribuzione delle quotazioni ancora da lavorare.</p>
+                                    <h3 className="text-sm font-bold nex-op-text">Pipeline corrente</h3>
+                                    <p className="mt-0.5 text-xs nex-op-muted">Distribuzione delle quotazioni ancora da lavorare.</p>
                                 </div>
                             </div>
                             <AnalyticsPill tone="neutral">{analyticsFormatters.integer(pipeline.total)} da lavorare</AnalyticsPill>
@@ -559,13 +559,13 @@ export function AnalyticsOverview({
                             {statusBadges.map((status) => (
                                 <div key={status.key}>
                                     <div className="flex items-center justify-between gap-3 text-xs">
-                                        <span className="font-semibold text-neutral-600 dark:text-neutral-300">{status.label}</span>
-                                        <span className="font-bold text-neutral-950 dark:text-neutral-50">
+                                        <span className="font-semibold nex-op-secondary">{status.label}</span>
+                                        <span className="font-bold nex-op-text">
                                             {analyticsFormatters.integer(status.value)}
-                                            <span className="ml-1 font-medium text-neutral-400">· {analyticsFormatters.percent(status.percentage)}</span>
+                                            <span className="ml-1 font-medium nex-op-muted">· {analyticsFormatters.percent(status.percentage)}</span>
                                         </span>
                                     </div>
-                                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
+                                    <div className="mt-2 h-2 overflow-hidden rounded-full nex-op-panel-subtle">
                                         <div className={`h-full rounded-full transition-[width] duration-500 ${status.barClassName}`} style={{ width: `${Math.min(100, status.percentage)}%` }} />
                                     </div>
                                 </div>
@@ -587,7 +587,7 @@ export function AnalyticsOverview({
                                     <AnalyticsSpotlightCard
                                         key={spotlight.title}
                                         title={spotlight.title}
-                                        icon={isTopCustomerCard ? <CrownIcon size={18} className="text-amber-500"/> : <HighlightIcon size={18} />}
+                                        icon={isTopCustomerCard ? <CrownIcon size={18} className="nex-op-warning"/> : <HighlightIcon size={18} />}
                                         heroIcon={isTopCustomerCard ? <FaRegBuilding size={32} /> : <DocumentListIcon size={32} />}
                                         value={spotlight.value}
                                         helper={spotlight.helper}
@@ -612,11 +612,11 @@ export function AnalyticsOverview({
             </section>
 
             <>
-                <FDBox variant="gradient-simple" border radius="xl" pad="md" shadow="sm" className="border-neutral-200/80 bg-white/85 dark:border-neutral-800 dark:bg-neutral-950/60" aria-labelledby="analytics-type-breakdown-title">
+                <FDBox variant="gradient-simple" border radius="xl" pad="md" shadow="sm" className="nex-op-border nex-op-panel-translucent nex-op-analytics-card" aria-labelledby="analytics-type-breakdown-title">
                     <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                         <div>
-                            <div className="flex items-center gap-2"><span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300"><BreakdownIcon size={16} /></span><h3 id="analytics-type-breakdown-title" className="text-sm font-bold text-neutral-950 dark:text-neutral-50">Dettaglio per tipologia</h3></div>
-                            <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                            <div className="flex items-center gap-2"><span className="inline-flex h-8 w-8 items-center justify-center rounded-lg nex-op-panel-info-bg nex-op-info"><BreakdownIcon size={16} /></span><h3 id="analytics-type-breakdown-title" className="text-sm font-bold nex-op-text">Dettaglio per tipologia</h3></div>
+                            <p className="text-sm nex-op-muted">
                                 Il dettaglio segue le metriche e le percentuali gia disponibili nel report.
                             </p>
                         </div>
@@ -687,7 +687,7 @@ export function AnalyticsOverview({
                             <div className="mt-4 overflow-x-auto overflow-y-hidden">
                                 <table className="min-w-full border-separate border-spacing-y-2 text-sm text-center">
                                     <thead>
-                                        <tr className="text-center text-[0.68rem] uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
+                                        <tr className="text-center text-[0.68rem] uppercase tracking-[0.16em] nex-op-muted">
                                             <th className="px-3 py-2">Tipologia</th>
                                             <th className="px-3 py-2">Create</th>
                                             <th className="px-3 py-2">Valore collegato</th>
@@ -708,8 +708,8 @@ export function AnalyticsOverview({
                                                 <tr
                                                     key={row.rawTipologia}
                                                     className={`rounded-2xl ${tipologiaActive
-                                                        ? "bg-sky-50 dark:bg-sky-950/20"
-                                                        : "bg-neutral-50 dark:bg-neutral-900/60"}`}
+                                                        ? "nex-op-panel-info-bg"
+                                                        : "nex-op-panel-subtle"}`}
                                                 >
                                                     <td className="rounded-l-2xl px-3 py-3">
                                                         {/* Il solo nome applica il filtro, cosi i valori della riga restano puramente informativi. */}
@@ -733,10 +733,10 @@ export function AnalyticsOverview({
                                                             {row.tipologia}
                                                         </FDButton>
                                                     </td>
-                                                    <td className="px-3 py-3 text-neutral-700 dark:text-neutral-200">{row.createdQuotes}</td>
-                                                    <td className="px-3 py-3 text-neutral-700 dark:text-neutral-200">{row.linkedQuotedValue}</td>
-                                                    <td className="px-3 py-3 text-neutral-700 dark:text-neutral-200">{row.winRate}</td>
-                                                    <td className="rounded-r-2xl px-3 py-3 text-neutral-700 dark:text-neutral-200">{row.closeRate}</td>
+                                                    <td className="px-3 py-3 nex-op-secondary">{row.createdQuotes}</td>
+                                                    <td className="px-3 py-3 nex-op-secondary">{row.linkedQuotedValue}</td>
+                                                    <td className="px-3 py-3 nex-op-secondary">{row.winRate}</td>
+                                                    <td className="rounded-r-2xl px-3 py-3 nex-op-secondary">{row.closeRate}</td>
                                                 </tr>
                                             );
                                         })}
@@ -755,12 +755,12 @@ export function AnalyticsOverview({
                     onClose={handleCloseCustomerPanel}
                     leadingContent={selectedCustomer ? (
                         // Il primo contenuto del pannello dichiara il cliente corrente e offre un solo percorso di ritorno.
-                        <nav className={`rounded-2xl border p-4 ${selectedCustomer.code === topCustomer?.code ? "border-emerald-300 bg-emerald-50/75 dark:border-emerald-800/70 dark:bg-emerald-950/25" : "border-sky-300 bg-sky-50/75 dark:border-sky-800/70 dark:bg-sky-950/25"}`} aria-label="Navigazione dettaglio clienti">
+                        <nav className={`rounded-2xl border p-4 ${selectedCustomer.code === topCustomer?.code ? "nex-op-panel-success-border nex-op-panel-success-bg" : "nex-op-panel-info-border nex-op-panel-info-bg"}`} aria-label="Navigazione dettaglio clienti">
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <div className="min-w-0" aria-live="polite">
-                                    <p className={`text-[10px] font-bold uppercase tracking-[0.12em] ${selectedCustomer.code === topCustomer?.code ? "text-emerald-800 dark:text-emerald-300" : "text-sky-800 dark:text-sky-300"}`}>Cliente visualizzato</p>
-                                    <p className="mt-1 truncate text-sm font-semibold text-neutral-950 dark:text-neutral-50">{selectedCustomer.label}</p>
-                                    {selectedCustomer.code === topCustomer?.code && <p className="mt-1 text-xs text-emerald-800 dark:text-emerald-300">1° in classifica</p>}
+                                    <p className={`text-[10px] font-bold uppercase tracking-[0.12em] ${selectedCustomer.code === topCustomer?.code ? "nex-op-panel-success-text" : "nex-op-info"}`}>Cliente visualizzato</p>
+                                    <p className="mt-1 truncate text-sm font-semibold nex-op-text">{selectedCustomer.label}</p>
+                                    {selectedCustomer.code === topCustomer?.code && <p className="mt-1 text-xs nex-op-panel-success-text">1° in classifica</p>}
                                 </div>
                                 {topCustomer && selectedCustomer.code !== topCustomer.code && (
                                     <FDButton size="small" radius="md" color="primary" variant="outline" asMotion={false} onClick={handleOpenTopCustomer}>

@@ -318,18 +318,18 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
             icon: <div className="w-60 h-25 flex relative mb-4">
                 <MDBox
                     position="relative"
-                    className="h-full w-full absolute -left-1 -top-1"
+                    className="h-full w-full absolute -left-1 -top-1 nex-fd-avatar-cover"
                     sx={{
                         overflow: "hidden",
                         background: userContext.details?.immagini?.cover
                             ? `url(${`${import.meta.env.VITE_API_USERS}${userContext?.details?.immagini?.cover}`}) center/cover no-repeat`
-                            : "radial-gradient(1000px 400px at -10% -20%, rgba(169, 85, 247, 0.52), transparent 60%), radial-gradient(1000px 450px at 110% -15%, rgba(59, 131, 246, 0.59), transparent 60%), #0d0e124d",
+                            : undefined,
                     }}
                 >
                     <MDBox
                         sx={{
                             position: "absolute", inset: 0,
-                            background: "linear-gradient(to bottom, rgba(0,0,0,.25), rgba(0,0,0,.35))",
+                            background: "var(--nex-overlay-backdrop)",
                         }}
                     />
                 </MDBox>
@@ -355,7 +355,7 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
                 {
                     component: (
                         <div className="flex max-w-72 flex-col items-start gap-2">
-                            <div className="px-2 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">
+                            <div className="px-2 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] nex-fd-overlay-muted">
                                 Gruppo operativo attivo
                             </div>
                             {groupContexts.map((group: { _id: string; name?: string; key?: string; description?: string }) => {
@@ -363,18 +363,17 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
                                 return (
                                     <FDButton
                                         key={group._id}
-                                        variant="ghost"
+                                        variant={active ? "soft" : "textHover"}
                                         color="primary"
                                         icon={<UserIcon size={16} />}
                                         className={
-                                            `${active ? "!bg-blue-600 hover:!bg-blue-700 "
-                                                : "hover:!bg-[#2e2e2e] focus:!bg-[#2e2e2e] focus:!outline-none"} justify-start w-full !px-3 !py-2`
+                                            "justify-start w-full !px-3 !py-2"
                                         }
                                         onClick={() => ChangeSessionGroupContext({ userContext, setUserContext, abortController, groupId: group._id, loadStatus, ChangeLoadStatus })}
                                     >
                                         <span className="flex min-w-0 flex-col items-start text-left">
                                             <span className="max-w-56 truncate text-sm">{group.name || group.key || group._id}</span>
-                                            {group.description ? <span className="max-w-56 truncate text-[11px] text-neutral-400">{group.description}</span> : null}
+                                            {group.description ? <span className="max-w-56 truncate text-[11px] nex-fd-overlay-muted">{group.description}</span> : null}
                                         </span>
                                     </FDButton>
                                 );
@@ -400,21 +399,23 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
                         <button
                             type="button"
                             onClick={() => toggleMode("light")}
+                            aria-label="Tema chiaro"
+                            aria-pressed={!darkMode}
                             className={clsx(
                                 `w-${5} h-${5} rounded-full flex-shrink-0`,
                                 "transition-transform duration-200 hover:scale-110 cursor-pointer",
-                                "bg-neutral-200",
-                                !darkMode && "ring-2 ring-offset-2 ring-violet-500"
+                                "nex-fd-menu-mode-swatch nex-fd-menu-mode-swatch-light"
                             )}
                         />
                         <button
                             type="button"
                             onClick={() => toggleMode("dark")}
+                            aria-label="Tema scuro"
+                            aria-pressed={darkMode}
                             className={clsx(
                                 `w-${5} h-${5} rounded-full flex-shrink-0`,
                                 "transition-transform duration-200 hover:scale-110 cursor-pointer",
-                                "bg-neutral-700",
-                                darkMode && "ring-2 ring-offset-2 ring-violet-500"
+                                "nex-fd-menu-mode-swatch nex-fd-menu-mode-swatch-dark"
                             )}
                         />
                     </div>
@@ -467,8 +468,8 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
         <Fragment>
             <header
                 className={`sticky w-full top-0 py-2 z-1 flex justify-between items-center pl-4
-                    border-b border-gray-200 dark:bg-stone-900 min-h-[4rem]
-                    bg-white dark:border-stone-800 overflow-hidden
+                    border-b nex-workspace-border min-h-[4rem]
+                    nex-workspace-surface overflow-hidden
                     ${miniSidenav ? "xl:pl-[7rem]" : "xl:pl-[19rem]"} transition-padding duration-200`}
                 translate="no"
             >
@@ -478,10 +479,10 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
                         <div className="inline-flex gradient-border-animated rounded-full overflow-hidden p-[3px]">
                             <FDButton
                                 variant="ghost"
-                                className="bg-white dark:bg-neutral-800 text-black dark:text-white !rounded-full relative z-10 px-4 py-2"
+                                className="nex-legacy-ai-button !rounded-full relative z-10 px-4 py-2"
                                 onClick={() => setOpen(!open)}
                             >
-                                <StarIcon size={20} className="mr-1 text-black dark:text-white" />
+                                <StarIcon size={20} className="mr-1" />
                                 <span className="text-lg font-semibold">AI</span>
                                 <Badge
                                     badgeContent={aiUnreadCount}
@@ -547,7 +548,7 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
                             className="h-fit"
                         />
 
-                        <span className="h-8 mx-4 bg-gray-300 dark:bg-neutral-700 block w-[1px] rounded-md" />
+                        <span className="h-8 mx-4 nex-workspace-divider block w-[1px] rounded-md" />
 
                         <UserInfo menuRef={userMenuRef} open={() => setUserMenu(true)} status={userMenu} />
                     </div>

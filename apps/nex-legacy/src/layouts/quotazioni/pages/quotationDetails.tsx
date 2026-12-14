@@ -1897,7 +1897,7 @@ export function QuotationDetails() {
             />
 
             {/* Context Menu per i filtri */}
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 openFor={openFilters}
                 pos={contextMenuRef}
                 onClose={(_e?: any, reason?: TourContextMenuCloseReason) => {

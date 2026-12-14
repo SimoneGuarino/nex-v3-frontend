@@ -127,8 +127,8 @@ const InfoRow = React.memo(function InfoRow(props: {
 }) {
     return (
         <div className={props.className ?? ""} data-tooltip-content={props.tooltip} data-tooltip-id="general-quotations-tooltip">
-            <span className="text-xs text-neutral-400 dark:text-neutral-700">{props.label} </span>
-            <span className="text-neutral-700 dark:text-neutral-300">{props.children}</span>
+            <span className="text-xs nex-op-muted">{props.label} </span>
+            <span className="nex-op-secondary">{props.children}</span>
         </div>
     );
 });
@@ -218,13 +218,13 @@ const ValidityWindowSection = React.memo(function ValidityWindowSection({
     }
 
     return (
-        <div className="relative mt-2 rounded-2xl border border-neutral-200/70 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/50 p-4">
+        <div className="relative mt-2 rounded-2xl border nex-op-border nex-op-panel-translucent p-4">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <div className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+                    <div className="text-sm font-semibold nex-op-text">
                         Finestra di validità
                     </div>
-                    <div className="mt-1 text-xs text-neutral-600 dark:text-neutral-300">
+                    <div className="mt-1 text-xs nex-op-secondary">
                         {isMepa ? (
                             <>
                                 Obbligatoria per <span className="font-semibold">MEPA</span>.
@@ -239,8 +239,8 @@ const ValidityWindowSection = React.memo(function ValidityWindowSection({
                     <span
                         className={[
                             "shrink-0 inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold shadow-sm",
-                            "border-amber-200 text-amber-800 bg-amber-50/70",
-                            "dark:border-amber-500/20 dark:text-amber-200 dark:bg-amber-500/10",
+                            "nex-op-panel-warning-border nex-op-warning nex-op-panel-warning-bg",
+                            "",
                         ].join(" ")}
                     >
                         Da completare
@@ -266,23 +266,23 @@ const ValidityWindowSection = React.memo(function ValidityWindowSection({
             )}
 
             {!editMode && (
-                <div className="mt-3 text-sm text-neutral-700 dark:text-neutral-200 space-y-1">
+                <div className="mt-3 text-sm nex-op-secondary space-y-1">
                     <div>
                         <span className="font-medium">Inizio:</span>{" "}
-                        <span className="text-neutral-700 dark:text-neutral-300">{validFromHuman ?? "N/A"}</span>
+                        <span className="nex-op-secondary">{validFromHuman ?? "N/A"}</span>
                     </div>
                     <div>
                         <span className="font-medium">Fine:</span>{" "}
-                        <span className="text-neutral-700 dark:text-neutral-300">{validToHuman ?? "N/A"}</span>
+                        <span className="nex-op-secondary">{validToHuman ?? "N/A"}</span>
                     </div>
                 </div>
             )}
 
             {(editMode && canEditDraftValidity) && (
                 <div className="mt-3">
-                    <div className="text-sm text-neutral-700 dark:text-neutral-200">
+                    <div className="text-sm nex-op-secondary">
                         <span className="font-medium">Inizio:</span>{" "}
-                        <span className="text-neutral-700 dark:text-neutral-300">{validFromHuman ?? "N/A"}</span>
+                        <span className="nex-op-secondary">{validFromHuman ?? "N/A"}</span>
                     </div>
 
                     <div className="mt-3" onClick={(e) => e.stopPropagation()}>
@@ -471,16 +471,16 @@ export default function QuotationDetailsCard({
             pad="lg"
             className={[
                 "relative flex flex-col",
-                "bg-white/90 dark:bg-neutral-900/80",
-                "border border-black/5 dark:border-white/10",
+                "nex-op-quote-detail-card",
+                "border nex-op-border ",
                 "backdrop-blur supports-[backdrop-filter]:backdrop-blur",
                 "transition-colors duration-200",
             ].join(" ")}
         >
             {/* HEADER - sempre visibile */}
             {sourceTenderId ? (
-                <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-violet-200 bg-violet-50 p-3 dark:border-violet-900/50 dark:bg-violet-950/20">
-                    <p className="text-sm text-purple-800 dark:text-white">Quotazione creata dal Tender Assistant MEPA.</p>
+                <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border nex-op-profile-evolution-border nex-op-profile-evolution-bg p-3">
+                    <p className="text-sm nex-op-profile-evolution-text">Quotazione creata dal Tender Assistant MEPA.</p>
                     <FDButton
                         color="secondary"
                         onClick={() => navigate(`/commerciale/gare_mepa_ai/${encodeURIComponent(sourceTenderId)}`)}
@@ -490,15 +490,15 @@ export default function QuotationDetailsCard({
                 </div>
             ) : null}
             {delegationContext ? (
-                <div className="mb-3 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-3 dark:border-amber-900/60 dark:bg-amber-950/20">
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                <div className="mb-3 flex items-start gap-3 rounded-2xl border nex-op-panel-warning-border nex-op-panel-warning-bg p-3">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl nex-op-panel-warning-bg nex-op-warning">
                         <MdOutlineSwapHorizIcon size={18} />
                     </div>
                     <div className="min-w-0">
-                        <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
+                        <p className="text-xs font-semibold nex-op-warning">
                             Quotazione creata in sostituzione
                         </p>
-                        <p className="mt-0.5 text-xs leading-5 text-amber-800/90 dark:text-amber-300/90">
+                        <p className="mt-0.5 text-xs leading-5 nex-op-warning">
                             {delegationContext.delegateDisplayName ?? "Il sostituto"} ha creato questa pratica per conto di {delegationContext.principalDisplayName ?? "commerciale titolare"}.
                             {delegationContext.capturedAt ? ` Operazione registrata il ${toHumanDate(delegationContext.capturedAt) ?? "-"}.` : ""}
                         </p>
@@ -511,23 +511,23 @@ export default function QuotationDetailsCard({
             >
                 <div className="flex flex-col gap-1 min-w-0">
                     <div className="flex items-center gap-2">
-                        <BsBoxSeamIcon className="w-4 h-4 text-neutral-500 dark:text-neutral-300" />
-                        <h3 className="text-[11px] uppercase tracking-[0.16em] text-neutral-400">Dettagli Quotazione</h3>
+                        <BsBoxSeamIcon className="w-4 h-4 nex-op-muted" />
+                        <h3 className="text-[11px] uppercase tracking-[0.16em] nex-op-muted">Dettagli Quotazione</h3>
                     </div>
 
                     {/* Totale quotazione – solo buyer/admin/dev */}
                     {isAdmin && typeof totalAmount === "number" && (
                         <motion.div
                             layout
-                            className="inline-flex items-center gap-2 rounded-full mt-2 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-700 px-3 py-[4px] shadow-sm"
+                            className="inline-flex items-center gap-2 rounded-full mt-2 nex-op-panel-success-bg border nex-op-panel-success-border px-3 py-[4px] shadow-sm"
                             initial={{ opacity: 0, y: 4 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.2, ease: [0.22, 0.61, 0.36, 1] }}
                         >
-                            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-600 dark:text-emerald-300">
+                            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] nex-op-panel-success-text">
                                 Potenziale Totale Quotazione
                             </span>
-                            <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-emerald-700 dark:text-emerald-200">
+                            <span className="inline-flex items-center gap-1 text-[13px] font-semibold nex-op-panel-success-text">
                                 <MdEuroIcon className="opacity-80" />
                                 {formatDecimal(totalAmount)}
                             </span>
@@ -537,7 +537,7 @@ export default function QuotationDetailsCard({
                     {/* Badge tipologia + stato */}
                     <div className="flex flex-wrap items-center gap-2 mt-1">
                         <span
-                            className="px-3 py-0.5 rounded-md text-[11px] font-medium bg-orange-400 text-white"
+                            className="px-3 py-0.5 rounded-md text-[11px] font-medium nex-op-quote-type"
                             data-tooltip-id="general-quotations-tooltip"
                             data-tooltip-content="Tipologia della quotazione"
                         >
@@ -555,7 +555,7 @@ export default function QuotationDetailsCard({
                             data-tour={quotation.stato === "OK" ? "quotazioni-end" : "quotazioni-details-status"}
                             className={[
                                 "px-3 py-0.5 rounded-md text-[11px] font-medium",
-                                statoColor ? `${statoColor.bg} ${statoColor.text}` : "bg-slate-500 text-white",
+                                statoColor ? `${statoColor.bg} ${statoColor.text}` : "nex-op-status-neutral",
                             ].join(" ")}
                             data-tooltip-id="general-quotations-tooltip"
                             data-tooltip-content="Stato della quotazione"
@@ -563,8 +563,8 @@ export default function QuotationDetailsCard({
                             {quotation.stato}
                         </span>
 
-                        <span className="text-[10px] text-neutral-500">
-                            Aggiornato il <span className="text-neutral-800 dark:text-neutral-200">{updatedAt}</span>
+                        <span className="text-[10px] nex-op-muted">
+                            Aggiornato il <span className="nex-op-text">{updatedAt}</span>
                         </span>
                     </div>
                 </div>
@@ -613,8 +613,8 @@ export default function QuotationDetailsCard({
                                 className={[
                                     "mt-3 rounded-2xl border p-3.5 transition-colors",
                                     isDraftQuotation
-                                        ? "border-sky-200 bg-sky-50/80 dark:border-sky-900/60 dark:bg-sky-950/20"
-                                        : "border-neutral-200 bg-neutral-50/70 dark:border-neutral-800 dark:bg-neutral-950/30",
+                                        ? "nex-op-panel-info-border nex-op-panel-info-bg "
+                                        : "nex-op-border nex-op-panel-subtle ",
                                 ].join(" ")}
                                 aria-label="Nota generale della richiesta"
                             >
@@ -624,8 +624,8 @@ export default function QuotationDetailsCard({
                                             className={[
                                                 "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl",
                                                 isDraftQuotation
-                                                    ? "bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-200"
-                                                    : "bg-neutral-200/70 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300",
+                                                    ? "nex-op-panel-info-bg nex-op-info "
+                                                    : "nex-op-panel-subtle nex-op-secondary ",
                                             ].join(" ")}
                                         >
                                             <MdOutlineStickyNote2Icon size={18} />
@@ -633,16 +633,16 @@ export default function QuotationDetailsCard({
 
                                         <div className="min-w-0">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <h4 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">
+                                                <h4 className="text-sm font-semibold nex-op-text">
                                                     Nota generale della richiesta
                                                 </h4>
                                                 {isDraftQuotation && (
-                                                    <span className="rounded-full border border-sky-200 bg-white/70 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.08em] text-sky-700 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-200">
+                                                    <span className="rounded-full border nex-op-panel-info-border nex-op-panel-info-bg px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.08em] nex-op-info">
                                                         Modificabile in bozza
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
+                                            <p className="mt-1 text-xs leading-5 nex-op-muted">
                                                 {isDraftQuotation
                                                     ? "Aggiungi il contesto generale che i buyer devono conoscere prima dell'apertura della quotazione."
                                                     : "Contesto generale definito durante la preparazione della quotazione."}
@@ -686,7 +686,7 @@ export default function QuotationDetailsCard({
                                                 disabled={isGeneralNoteSaving}
                                                 loading={isGeneralNoteSaving}
                                                 helperText="Questa nota è generale alla quotazione e non sostituisce le richieste descrittive sui prodotti non presenti a catalogo."
-                                                className="bg-white dark:bg-neutral-900"
+                                                className="nex-op-quote-note-surface"
                                             />
 
                                             <div className="mt-3 flex flex-wrap justify-end gap-2">
@@ -721,8 +721,8 @@ export default function QuotationDetailsCard({
                                             className={[
                                                 "mt-3 rounded-xl border px-3 py-2.5 text-sm leading-6",
                                                 normalizedCurrentNote
-                                                    ? "border-black/5 bg-white/80 text-neutral-700 dark:border-white/10 dark:bg-neutral-900/60 dark:text-neutral-200"
-                                                    : "border-dashed border-neutral-300 bg-white/40 text-neutral-500 dark:border-neutral-700 dark:bg-neutral-900/30 dark:text-neutral-400",
+                                                    ? "nex-op-border nex-op-panel-translucent nex-op-secondary "
+                                                    : "border-dashed nex-op-panel-border-strong nex-op-panel-translucent nex-op-muted ",
                                             ].join(" ")}
                                         >
                                             {normalizedCurrentNote ? (
@@ -791,7 +791,7 @@ export default function QuotationDetailsCard({
                             )}
 
                             {quotation.agente && Object.keys(quotation.agente).length > 0 && (
-                                <div className="text-xs border border-dashed border-gray-700 p-2 rounded space-y-2"
+                                <div className="text-xs border border-dashed nex-op-panel-border-strong p-2 rounded space-y-2"
                                     data-tooltip-id="general-quotations-tooltip"
                                     data-tooltip-content="Agente che ha creato la quotazione"
                                 >
@@ -812,7 +812,7 @@ export default function QuotationDetailsCard({
                                             <p className="">
                                                 {quotation.agente?.nome || "Sconosciuto"} {quotation.agente?.cognome || ""}
                                             </p>
-                                            <p className="text-neutral-500">
+                                            <p className="nex-op-muted">
                                                 {quotation.agente?.username}
                                             </p>
                                         </div>
@@ -833,7 +833,7 @@ export default function QuotationDetailsCard({
                             />
 
                             {hasAnyExtraSection && <div className="mt-6 flex gap-1 flex-col">
-                                <span className="text-[11px] uppercase tracking-[0.16em] text-neutral-400">Dettagli extra:</span>
+                                <span className="text-[11px] uppercase tracking-[0.16em] nex-op-muted">Dettagli extra:</span>
 
                                 {hasExtraTypeFields && <div>
                                     {extraType?.CIG && <InfoRow label="CIG:">{extraType?.CIG || "N/A"}</InfoRow>}
@@ -879,12 +879,12 @@ export default function QuotationDetailsCard({
                             }
 
                             <div className="pt-1 flex items-center justify-between gap-2">
-                                <span className="text-[11px] text-neutral-500">
-                                    Creato il <span className="text-neutral-800 dark:text-neutral-200">{createdAt}</span>
+                                <span className="text-[11px] nex-op-muted">
+                                    Creato il <span className="nex-op-text">{createdAt}</span>
                                 </span>
 
                                 {isAdmin && typeof totalAmount === "number" && (
-                                    <span className="text-[11px] text-neutral-600 dark:text-neutral-300">
+                                    <span className="text-[11px] nex-op-secondary">
                                         Valore attuale: <span className="font-semibold">{formatDecimal(totalAmount)} €</span>
                                     </span>
                                 )}

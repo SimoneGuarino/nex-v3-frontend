@@ -38,14 +38,14 @@ function TypeSupplierEur(props: TypeSupplierEurProps): JSX.Element {
       style={
         elm?.Prezzo > (Math.min(...lows) + (prop?.Siae ?? 0) + (prop?.Raee ?? 0)) &&
           (prop?.Disponibili !== 0) && (prop?.Disponibili !== undefined)
-          ? { color: '#d74040', fontWeight: 600 }
+          ? { color: 'var(--nex-color-danger)', fontWeight: 600 }
           : {}
       }
     >
       {addZeroes(Math.min(...lows), prop?.Siae, prop?.Raee)}
     </span>
   ) : (
-    <span style={{ color: '#b4b4b4' }}>/</span>
+    <span style={{ color: 'var(--nex-color-text-muted)' }}>/</span>
   );
 }
 

@@ -70,13 +70,13 @@ export function FDColorPicker({ value, onChange, disabled, ariaLabel = "Selezion
                 offset={6}
                 portal
                 onClose={() => setOpen(false)}
-                className="!w-[248px] !max-w-[calc(100vw-24px)] !rounded-2xl !border !border-slate-200 !bg-white !text-slate-900 !shadow-2xl dark:!border-neutral-700 dark:!bg-neutral-900 dark:!text-neutral-100"
+                className="!w-[248px] !max-w-[calc(100vw-24px)] !rounded-2xl !border"
                 panel={
                     <div className="w-full p-1">
                         <div className="mb-2 flex items-center justify-between px-1">
                             <div>
-                                <p className="text-xs font-black text-slate-900 dark:text-neutral-100">Colore tag</p>
-                                <p className="mt-0.5 text-[10px] font-medium text-slate-400">Scegli dalla palette Focelda</p>
+                                <p className="text-xs font-black nex-fd-overlay-text">Colore tag</p>
+                                <p className="mt-0.5 text-[10px] font-medium nex-fd-overlay-muted">Scegli dalla palette Focelda</p>
                             </div>
                             <span className={`h-5 w-5 rounded-full border border-black/10 shadow-sm ${selectedPalette.bg}`} aria-hidden="true" />
                         </div>
@@ -98,7 +98,7 @@ export function FDColorPicker({ value, onChange, disabled, ariaLabel = "Selezion
                                         aria-label={option.label}
                                         title={option.label}
                                         dataTooltipContent={option.label}
-                                        className={`group !h-11 !min-w-0 !justify-center !p-1.5 ${selected ? "bg-slate-100 dark:bg-neutral-800" : "hover:bg-slate-50 dark:hover:bg-neutral-800/60"}`}
+                                        className={`group !h-11 !min-w-0 !justify-center !p-1.5 ${selected ? "nex-fd-menu-selected" : "nex-fd-overlay-item"}`}
                                         onClick={() => handleSelect(option.value)}
                                     >
                                         <span className={`relative flex h-7 w-7 items-center justify-center rounded-full border border-black/10 shadow-sm transition-transform group-hover:scale-110 ${swatch.bg}`} aria-hidden="true">
@@ -109,10 +109,10 @@ export function FDColorPicker({ value, onChange, disabled, ariaLabel = "Selezion
                             })}
                         </div>
 
-                        <div className="mt-2 flex items-center gap-2 rounded-xl bg-slate-50 px-2.5 py-2 dark:bg-neutral-800/70">
+                        <div className="mt-2 flex items-center gap-2 rounded-xl nex-fd-overlay-subtle px-2.5 py-2">
                             <span className={`h-4 w-4 shrink-0 rounded-full border border-black/10 ${selectedPalette.bg}`} aria-hidden="true" />
-                            <span className="min-w-0 truncate text-[11px] font-semibold text-slate-600 dark:text-neutral-300">{selectedOption.label}</span>
-                            <FiCheckIcon className="ml-auto h-3.5 w-3.5 text-sky-500" />
+                            <span className="min-w-0 truncate text-[11px] font-semibold nex-fd-overlay-secondary">{selectedOption.label}</span>
+                            <FiCheckIcon className="ml-auto h-3.5 w-3.5 nex-fd-menu-accent" />
                         </div>
                     </div>
                 }

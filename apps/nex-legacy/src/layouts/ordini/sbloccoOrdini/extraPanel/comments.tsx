@@ -88,17 +88,17 @@ export const Comments: React.FC<CommentsProps> = ({ panelStatus, creata, esito, 
             <Stack direction='row' width='100%' alignItems='center'>
                 <MDTypography variant='h4'>Commenti</MDTypography>
                 <IconButton sx={{
-                    ml: 'auto', backgroundColor: palette.error.light,
-                    "&:hover": { backgroundColor: palette.error.dark },
+                    ml: 'auto', backgroundColor: "var(--nex-color-danger)",
+                    "&:hover": { backgroundColor: "var(--nex-color-danger)", filter: "brightness(.9)" },
                     '&.Mui-disabled': {
                         opacity: 1,
-                        backgroundColor: palette.error.light,
-                        color: '#fff',
+                        backgroundColor: "var(--nex-color-danger)",
+                        color: "var(--nex-color-danger-contrast)",
                         cursor: 'default',
                         pointerEvents: 'none',
                     },
                 }} disabled={lockInteractions} onClick={() => ChangePanelStatus()} data-tour="sblocco-comm-close">
-                    {icon_close({ color: '#fff' })}
+                    {icon_close({ color: "var(--nex-color-danger-contrast)" })}
                 </IconButton>
             </Stack>
 

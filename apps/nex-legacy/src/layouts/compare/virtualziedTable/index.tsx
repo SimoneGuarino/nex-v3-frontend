@@ -508,7 +508,7 @@ export function VirtualizedTable(props: VirtualizedTableProps) {
                     />
                 )}
 
-                <ContextMenu
+                <ContextMenu panelPresentation="adaptive"
                     openFor={commentsOpen}
                     pos={commentsPosRef as React.RefObject<HTMLElement | null>}
                     onClose={() => handleCloseMenu()}

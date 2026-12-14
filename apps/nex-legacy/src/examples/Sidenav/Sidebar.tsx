@@ -27,7 +27,6 @@ import SidebarContainer from "./SidebarContainer";
 import { useResponsiveSidebar } from "./useResponsiveSidebar";
 import SidebarItem from "./SidebarItem";
 import SidebarGroup from "./SidebarGroup";
-import { useNexTheme } from "@nex/theme-system";
 
 const Permission = new PermissionMoudle();
 
@@ -88,14 +87,14 @@ const RenderedRoutes = memo(function RenderedRoutes({
                         return (
                             <p
                                 key={key}
-                                className="px-7 mt-2 mb-1 ml-1 uppercase text-xs font-semibold text-neutral-800 dark:text-neutral-200"
+                                className="px-7 mt-2 mb-1 ml-1 uppercase text-xs font-semibold nex-workspace-secondary"
                             >
                                 {!miniSidenav && title}
                             </p>
                         );
 
                     case "divider":
-                        return <span key={key} className="bg-gray-300 dark:bg-neutral-700 m-6 block h-px rounded-md" />;
+                        return <span key={key} className="nex-workspace-divider m-6 block h-px rounded-md" />;
 
                     default:
                         return null;
@@ -111,11 +110,8 @@ function Sidenav({ color = "info", brand = "", brandName, routes, runtimeManaged
         React.Dispatch<React.SetStateAction<UserState | null>>
     ];
     const [controller, dispatch] = useMaterialUIController();
-    const { miniSidenav, transparentSidenav, whiteSidenav } = controller;
+    const { miniSidenav, transparentSidenav } = controller;
     const { isMobile } = useResponsiveSidebar(); // ora abbiamo isMobile
-
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
 
     const location = useLocation();
     const collapseName = location.pathname.replace("/", "");
@@ -201,7 +197,7 @@ function Sidenav({ color = "info", brand = "", brandName, routes, runtimeManaged
             {isMobile && !miniSidenav && (
                 <div
                     onClick={() => setSidebarOpen(dispatch, false)}
-                    className="fixed inset-0 z-10 bg-black/40 backdrop-blur-[1px]"
+                    className="fixed inset-0 z-10 nex-legacy-sidebar-backdrop backdrop-blur-[1px]"
                     aria-hidden
                 />
             )}
@@ -210,8 +206,6 @@ function Sidenav({ color = "info", brand = "", brandName, routes, runtimeManaged
                 onMouseEnter={handleFocus}
                 onMouseLeave={handleMouseLeave}
                 transparent={transparentSidenav}
-                white={whiteSidenav}
-                dark={darkMode}
                 isMobile={isMobile}
                 open={miniSidenav}
             >
@@ -227,12 +221,12 @@ function Sidenav({ color = "info", brand = "", brandName, routes, runtimeManaged
                             {Array.from({ length: 6 }).map((_, index) => (
                                 <div
                                     key={index}
-                                    className="h-10 animate-pulse rounded-xl bg-neutral-200/80 dark:bg-neutral-800/80"
+                                    className="h-10 animate-pulse rounded-xl nex-legacy-skeleton"
                                 />
                             ))}
                         </div>
                     ) : navigationError ? (
-                        <div className="mx-3 my-4 rounded-xl border border-amber-300/50 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-100">
+                        <div className="mx-3 my-4 rounded-xl border nex-workspace-warning-border nex-workspace-warning p-3 text-xs">
                             <div className="font-semibold">Navigazione non disponibile</div>
                             {!miniSidenav && <div className="mt-1 opacity-80">{navigationError}</div>}
                         </div>

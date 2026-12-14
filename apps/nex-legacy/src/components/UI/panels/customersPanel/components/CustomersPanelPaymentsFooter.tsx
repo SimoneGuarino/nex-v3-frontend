@@ -11,25 +11,25 @@ type CustomersPanelPaymentsFooterProps = {
 export const CustomersPanelPaymentsFooter: React.FC<CustomersPanelPaymentsFooterProps> = ({
     stats,
 }) => (
-    <div className="border-t border-neutral-200/60 dark:border-neutral-800/80 px-5 py-3 w-full">
+    <div className="border-t nex-op-border px-5 py-3 w-full">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-lg border border-neutral-200 dark:border-neutral-800 p-3 bg-neutral-50 dark:bg-neutral-900/50">
-                <p className="text-[11px] text-neutral-600 dark:text-neutral-400">Totale movimenti</p>
-                <p className="text-[14px] font-semibold text-neutral-900 dark:text-neutral-50 mt-1">
+            <div className="rounded-lg border nex-op-border p-3 nex-op-panel-subtle">
+                <p className="text-[11px] nex-op-secondary">Totale movimenti</p>
+                <p className="text-[14px] font-semibold nex-op-text mt-1">
                     {stats.total}
                 </p>
             </div>
 
-            <div className="rounded-lg border border-neutral-200 dark:border-neutral-800 p-3 bg-neutral-50 dark:bg-neutral-900/50">
-                <p className="text-[11px] text-neutral-600 dark:text-neutral-400">Pagamenti mostrati</p>
-                <p className="text-[14px] font-semibold text-neutral-900 dark:text-neutral-50 mt-1">
+            <div className="rounded-lg border nex-op-border p-3 nex-op-panel-subtle">
+                <p className="text-[11px] nex-op-secondary">Pagamenti mostrati</p>
+                <p className="text-[14px] font-semibold nex-op-text mt-1">
                     {stats.shown}
                 </p>
             </div>
 
-            <div className="rounded-lg border border-neutral-200 dark:border-neutral-800 p-3 bg-neutral-50 dark:bg-neutral-900/50">
-                <p className="text-[11px] text-neutral-600 dark:text-neutral-400">Imponibile totale</p>
-                <p className="text-[14px] font-semibold text-neutral-900 dark:text-neutral-50 mt-1">
+            <div className="rounded-lg border nex-op-border p-3 nex-op-panel-subtle">
+                <p className="text-[11px] nex-op-secondary">Imponibile totale</p>
+                <p className="text-[14px] font-semibold nex-op-text mt-1">
                     {formatCurrencyIt(stats.imponibile)}
                 </p>
             </div>

@@ -71,7 +71,7 @@ function MetricAction({
 function OutcomeValue({ label, value, tone }: { label: string; value: string; tone: string }) {
     return (
         <div className="min-w-0 px-2 first:pl-0 last:pr-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-neutral-400 dark:text-neutral-500">
+            <p className="text-[10px] font-bold uppercase tracking-[0.1em] nex-op-muted">
                 {label}
             </p>
             <p className={`mt-1 text-sm font-extrabold ${tone}`}>{value}</p>
@@ -88,10 +88,10 @@ function MetricIcon({
 }) {
     const classes =
         tone === "success"
-            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
+            ? "nex-op-panel-success-bg nex-op-panel-success-text"
             : tone === "purple"
-                ? "bg-violet-100 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300"
-                : "bg-sky-100 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300";
+                ? "nex-op-profile-evolution-bg nex-op-profile-evolution-text"
+                : "nex-op-panel-info-bg nex-op-info";
     return (
         <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${classes}`}>
             {children}
@@ -113,13 +113,13 @@ export function AnalyticsPerformanceSection({
                     <div className="flex flex-wrap items-center gap-2">
                         <h2
                             id="analytics-performance-title"
-                            className="text-lg font-extrabold tracking-tight text-neutral-950 dark:text-neutral-50"
+                            className="text-lg font-extrabold tracking-tight nex-op-text"
                         >
                             Performance complessiva
                         </h2>
                         {loading && <AnalyticsPill tone="neutral">Aggiornamento</AnalyticsPill>}
                     </div>
-                    <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+                    <p className="mt-1 text-sm nex-op-muted">
                         Volume, risultati commerciali e valore economico nello stesso colpo d'occhio.
                     </p>
                 </div>
@@ -128,7 +128,7 @@ export function AnalyticsPerformanceSection({
 
             <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-4">
                 <article
-                    className={`${performanceCardClassName} border-sky-200/80 bg-white dark:border-sky-500/20 dark:bg-neutral-950/70`}
+                    className={`${performanceCardClassName} nex-op-panel-info-border nex-op-panel-surface`}
                 >
                     <FDBox
                         variant="ghost"
@@ -147,20 +147,20 @@ export function AnalyticsPerformanceSection({
                                 onClick={() => onOpenMetric("createdQuotes")}
                             />
                         </div>
-                        <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.1em] text-neutral-500 dark:text-neutral-400">
+                        <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.1em] nex-op-muted">
                             Quotazioni create
                         </p>
-                        <p className="mt-1 text-3xl font-extrabold tracking-tight text-sky-800 dark:text-sky-300">
+                        <p className="mt-1 text-3xl font-extrabold tracking-tight nex-op-info">
                             {analyticsFormatters.integer(performance.createdQuotes)}
                         </p>
-                        <p className="mt-auto pt-3 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                        <p className="mt-auto pt-3 text-xs font-medium nex-op-muted">
                             {analyticsFormatters.integer(performance.pendingQuotes)} ancora pendenti
                         </p>
                     </FDBox>
                 </article>
 
                 <article
-                    className={`${performanceCardClassName} border-emerald-200/80 bg-white dark:border-emerald-500/20 dark:bg-neutral-950/70`}
+                    className={`${performanceCardClassName} nex-op-panel-success-border nex-op-panel-surface`}
                 >
                     <FDBox
                         variant="ghost"
@@ -179,34 +179,34 @@ export function AnalyticsPerformanceSection({
                                 onClick={() => onOpenMetric("closedQuotes")}
                             />
                         </div>
-                        <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.1em] text-neutral-500 dark:text-neutral-400">
+                        <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.1em] nex-op-muted">
                             Quotazioni chiuse
                         </p>
-                        <p className="mt-1 text-3xl font-extrabold tracking-tight text-emerald-800 dark:text-emerald-300">
+                        <p className="mt-1 text-3xl font-extrabold tracking-tight nex-op-panel-success-text">
                             {analyticsFormatters.integer(performance.closedQuotes)}
                         </p>
-                        <div className="mt-auto grid grid-cols-3 divide-x divide-neutral-200/80 pt-3 dark:divide-neutral-800">
+                        <div className="mt-auto grid grid-cols-3 divide-x nex-op-analytics-divider pt-3">
                             <OutcomeValue
                                 label="OK"
                                 value={analyticsFormatters.integer(performance.okQuotes)}
-                                tone="text-emerald-700 dark:text-emerald-300"
+                                tone="nex-op-panel-success-text"
                             />
                             <OutcomeValue
                                 label="KO"
                                 value={analyticsFormatters.integer(performance.koQuotes)}
-                                tone="text-rose-700 dark:text-rose-300"
+                                tone="nex-op-danger"
                             />
                             <OutcomeValue
                                 label="Annullate"
                                 value={analyticsFormatters.integer(performance.cancelledQuotes)}
-                                tone="text-neutral-700 dark:text-neutral-300"
+                                tone="nex-op-secondary"
                             />
                         </div>
                     </FDBox>
                 </article>
 
                 <article
-                    className={`${performanceCardClassName} border-violet-200/70 bg-white dark:border-violet-500/20 dark:bg-neutral-950/70`}
+                    className={`${performanceCardClassName} nex-op-profile-evolution-border nex-op-panel-surface`}
                 >
                     <FDBox
                         variant="ghost"
@@ -220,13 +220,13 @@ export function AnalyticsPerformanceSection({
                                 <TrendIcon size={20} />
                             </MetricIcon>
                         </div>
-                        <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.1em] text-neutral-500 dark:text-neutral-400">
+                        <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.1em] nex-op-muted">
                             Efficacia commerciale
                         </p>
-                        <div className="mt-2 grid grid-cols-2 divide-x divide-neutral-200 dark:divide-neutral-800">
+                        <div className="mt-2 grid grid-cols-2 divide-x nex-op-analytics-divider">
                             <div className="pr-3">
                                 <div className="flex items-center justify-between gap-1">
-                                    <p className="text-xl font-extrabold text-emerald-800 dark:text-emerald-300">
+                                    <p className="text-xl font-extrabold nex-op-panel-success-text">
                                         {analyticsFormatters.percent(performance.winRate)}
                                     </p>
                                     <MetricAction
@@ -235,11 +235,11 @@ export function AnalyticsPerformanceSection({
                                         onClick={() => onOpenMetric("winRate")}
                                     />
                                 </div>
-                                <p className="mt-1 text-[11px] font-medium text-neutral-500">Win rate</p>
+                                <p className="mt-1 text-[11px] font-medium nex-op-muted">Win rate</p>
                             </div>
                             <div className="pl-3">
                                 <div className="flex items-center justify-between gap-1">
-                                    <p className="text-xl font-extrabold text-amber-700 dark:text-amber-300">
+                                    <p className="text-xl font-extrabold nex-op-warning">
                                         {analyticsFormatters.percent(performance.closeRate)}
                                     </p>
                                     <MetricAction
@@ -248,17 +248,17 @@ export function AnalyticsPerformanceSection({
                                         onClick={() => onOpenMetric("closeRate")}
                                     />
                                 </div>
-                                <p className="mt-1 text-[11px] font-medium text-neutral-500">Tasso di chiusura</p>
+                                <p className="mt-1 text-[11px] font-medium nex-op-muted">Tasso di chiusura</p>
                             </div>
                         </div>
-                        <p className="mt-auto pt-3 text-[11px] text-neutral-400 dark:text-neutral-500">
+                        <p className="mt-auto pt-3 text-[11px] nex-op-muted">
                             OK sugli esiti · chiuse sulle create
                         </p>
                     </FDBox>
                 </article>
 
                 <article
-                    className={`${performanceCardClassName} border-emerald-200/80 bg-white dark:border-emerald-500/20 dark:bg-neutral-950/70`}
+                    className={`${performanceCardClassName} nex-op-panel-success-border nex-op-panel-surface`}
                 >
                     <FDBox
                         variant="ghost"
@@ -280,16 +280,16 @@ export function AnalyticsPerformanceSection({
                                 onClick={() => onOpenMetric("wonQuotedValue")}
                             />
                         </div>
-                        <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.1em] text-neutral-500 dark:text-neutral-400">
+                        <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.1em] nex-op-muted">
                             Valore economico
                         </p>
-                        <p className="mt-1 truncate text-2xl font-extrabold tracking-tight text-emerald-800 dark:text-emerald-300">
+                        <p className="mt-1 truncate text-2xl font-extrabold tracking-tight nex-op-panel-success-text">
                             {analyticsFormatters.currency(performance.wonQuotedValue)}
                         </p>
-                        <p className="mt-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                        <p className="mt-1 text-xs font-medium nex-op-muted">
                             Valore vinto
                         </p>
-                        <p className="mt-auto pt-3 text-[11px] text-neutral-400 dark:text-neutral-500">
+                        <p className="mt-auto pt-3 text-[11px] nex-op-muted">
                             Valore quotato e collegato nel dettaglio
                         </p>
                     </FDBox>

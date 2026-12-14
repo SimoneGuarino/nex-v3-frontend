@@ -53,13 +53,13 @@ function InfoPill({ label, value, tone = "neutral" }: { label: string; value: st
         <div
             className={cx(
                 "rounded-2xl border px-3 py-2",
-                tone === "neutral" && "border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950",
-                tone === "blue" && "border-sky-200 bg-sky-50 dark:border-sky-500/25 dark:bg-sky-500/10",
-                tone === "amber" && "border-amber-200 bg-amber-50 dark:border-amber-500/25 dark:bg-amber-500/10",
+                tone === "neutral" && "nex-op-border nex-op-panel-surface",
+                tone === "blue" && "nex-op-product-info-border nex-op-product-info-bg",
+                tone === "amber" && "nex-op-product-warning-border nex-op-product-warning-bg",
             )}
         >
-            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-neutral-400">{label}</p>
-            <p className="mt-1 truncate text-sm font-black text-neutral-950 dark:text-white">{value}</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.16em] nex-op-muted">{label}</p>
+            <p className="mt-1 truncate text-sm font-black nex-op-text">{value}</p>
         </div>
     );
 }
@@ -76,14 +76,14 @@ function DetailGroup({
     children: React.ReactNode;
 }) {
     return (
-        <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950">
+        <div className="rounded-2xl border nex-op-border nex-op-panel-surface p-4 shadow-sm">
             <div className="mb-3 flex items-start gap-2">
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-300">
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl nex-op-product-info-bg nex-op-product-info-text">
                     {icon}
                 </span>
                 <div className="min-w-0">
-                    <p className="text-sm font-black text-neutral-950 dark:text-white">{title}</p>
-                    {subtitle && <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{subtitle}</p>}
+                    <p className="text-sm font-black nex-op-text">{title}</p>
+                    {subtitle && <p className="text-[11px] nex-op-muted">{subtitle}</p>}
                 </div>
             </div>
             <div className="flex flex-col gap-1 text-xs">{children}</div>
@@ -113,19 +113,19 @@ export function OrderDetailsSection({ unmatchedType, orderNumber, openAssociatio
     const isInternalUnmatched = unmatchedType === "interno";
 
     return (
-        <section data-tour="shipment-association-details" className="overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-950">
-            <div className="border-b border-neutral-200 bg-gradient-to-r from-slate-50 to-white px-4 py-4 dark:border-neutral-800 dark:from-neutral-900 dark:to-neutral-950">
+        <section data-tour="shipment-association-details" className="overflow-hidden rounded-3xl border nex-op-border nex-op-panel-surface shadow-sm">
+            <div className="border-b nex-op-border nex-op-ship-reconcile-gradient px-4 py-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                            <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-slate-950 text-white dark:bg-white dark:text-slate-950">
+                            <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl nex-op-quote-delegation-step">
                                 {isSupplierUnmatched ? <IoReceiptOutline size={18} /> : <IoDocumentTextOutline size={18} />}
                             </span>
                             <div>
-                                <h2 className="text-base font-black tracking-tight text-neutral-950 dark:text-white">
+                                <h2 className="text-base font-black tracking-tight nex-op-text">
                                     Dettaglio ordine sorgente
                                 </h2>
-                                <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                                <p className="mt-0.5 text-xs nex-op-muted">
                                     Dati letti per guidare la riconciliazione manuale.
                                 </p>
                             </div>
@@ -133,10 +133,10 @@ export function OrderDetailsSection({ unmatchedType, orderNumber, openAssociatio
                     </div>
 
                     <div className="flex flex-wrap gap-2">
-                        <span className="rounded-full border border-neutral-200 bg-white px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400">
+                        <span className="rounded-full border nex-op-border nex-op-panel-surface px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] nex-op-muted">
                             {isSupplierUnmatched ? "Report corriere" : isInternalUnmatched ? "Ordine interno" : "N.D."}
                         </span>
-                        <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
+                        <span className="rounded-full border nex-op-product-info-border nex-op-product-info-bg px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] nex-op-product-info-text">
                             {orderNumber || "N.D."}
                         </span>
                     </div>
@@ -241,12 +241,12 @@ export function OrderDetailsSection({ unmatchedType, orderNumber, openAssociatio
                         </DetailGroup>
                     </div>
                 ) : (
-                    <div className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 px-4 py-5 text-sm text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900/40 dark:text-neutral-400">
+                    <div className="rounded-2xl border border-dashed nex-op-panel-border-strong nex-op-panel-subtle px-4 py-5 text-sm nex-op-muted">
                         <div className="flex gap-3">
                             <IoInformationCircleOutline size={20} className="shrink-0" />
                             <span>
                                 Nessun dettaglio trovato. Prova a contattare il supporto tecnico a{" "}
-                                <a href="mailto:helpdesk@focelda.it" className="font-bold text-blue-500 hover:underline">
+                                <a href="mailto:helpdesk@focelda.it" className="font-bold nex-op-product-info-text hover:underline">
                                     helpdesk@focelda.it
                                 </a>
                             </span>

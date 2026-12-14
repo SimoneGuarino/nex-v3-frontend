@@ -12,11 +12,12 @@ export function getAppRoute(appId: NexAppId): string {
     return APP_ROUTES[appId];
 }
 
-function inferAppFromPath(path: string): NexLoadingAppId {
-  if (path.startsWith("/legacy")) return "legacy";
-  if (path.startsWith("/survey-builder")) return "survey";
-  if (path.startsWith("/login")) return "shell";
-  return "unknown";
+// Match the application prefixes used by the Shell single-spa registry.
+export function resolveLoadingApp(pathname: string): NexLoadingAppId {
+  if (pathname.startsWith("/legacy")) return "legacy";
+  if (pathname.startsWith("/survey-builder")) return "survey";
+  if (pathname.startsWith("/access-builder")) return "access-builder";
+  return "shell";
 }
 
 export function navigateToPath(path: string, options?: { replace?: boolean }): void {
@@ -25,7 +26,17 @@ export function navigateToPath(path: string, options?: { replace?: boolean }): v
   const currentPath = window.location.pathname + window.location.search + window.location.hash;
   if (currentPath === path) return;
 
-  notifyShellLoadingStart({ app: inferAppFromPath(path), reason: "cross-app-navigation", label: "Cambio applicazione..." });
+  const target = new URL(path, window.location.href);
+  // History API navigation is same-origin only. Do not signal a failed transition.
+  if (target.origin !== window.location.origin) {
+    throw new Error("NEX navigation requires a same-origin URL");
+  }
+
+  const currentApp = resolveLoadingApp(window.location.pathname);
+  const targetApp = resolveLoadingApp(target.pathname);
+  if (currentApp !== targetApp) {
+    notifyShellLoadingStart({ app: targetApp, reason: "cross-app-navigation", label: "Cambio applicazione..." });
+  }
 
   if (options?.replace) {
     window.history.replaceState(null, "", path);

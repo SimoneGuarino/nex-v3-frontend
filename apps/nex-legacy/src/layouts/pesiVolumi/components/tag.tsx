@@ -22,7 +22,7 @@ interface TagBoxProps {
 
 const TagBox: React.FC<TagBoxProps> = ({ children }) => {
     return (
-        <span className='px-[5px] py-[1px] text-sm rounded-full bg-neutral-400 text-black'>
+        <span className='px-[5px] py-[1px] text-sm rounded-full nex-op-pill-neutral'>
             {children}
         </span>
     )
@@ -53,7 +53,7 @@ export const Tag: React.FC<TagProps> = ({
                 ? <TagBox>{warehouses_selected}</TagBox>
                 : <TagBox>Tutti i Magazzini</TagBox>}
 
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 openFor={open}
                 pos={triggerRef}
                 onClose={() => setOpen(false)}

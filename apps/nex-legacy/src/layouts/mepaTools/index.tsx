@@ -109,7 +109,7 @@ export default function MepaTools() {
 
     return (
         <DashboardLayout>
-            <div className="min-h-screen px-3 py-4 text-slate-900 sm:px-4 sm:py-5 lg:px-6 lg:py-6 dark:bg-neutral-950 dark:text-white">
+            <div className="min-h-screen px-3 py-4 nex-op-text sm:px-4 sm:py-5 lg:px-6 lg:py-6 nex-op-portfolio-canvas">
                 <div className="mx-auto flex max-w-[1500px] flex-col gap-6">
                     <MepaPageHeader
                         isDev={isDev}

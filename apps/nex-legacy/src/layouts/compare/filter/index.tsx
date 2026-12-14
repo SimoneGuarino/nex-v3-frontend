@@ -858,13 +858,13 @@ function Filter({
                 <div
                     data-tour="filters-panel-var"
                     className="flex flex-col w-full gap-3">
-                    <p className="text-xs text-neutral-500" translate="no">
+                    <p className="text-xs nex-op-muted" translate="no">
                         Impostando il prezzo in euro o in percentuale, potrai filtrare i prodotti che hanno un
                         prezzo Focelda più alto o più basso di una certa soglia rispetto al prezzo di listino.
                     </p>
 
                     <div className="flex gap-2">
-                        <div className="flex items-center gap-2 border border-neutral-600 rounded-md px-2 h-fit"
+                        <div className="flex items-center gap-2 border nex-op-field-border rounded-md px-2 h-fit"
                             data-tooltip-id="general-compare-tooltip"
                             data-tooltip-content={"Prezzo Focelda più alto del " + (dfValue ? "valore in euro" : "valore in percentuale") + " inserito rispetto al prezzo di listino"}>
                             <FDIconButton
@@ -876,8 +876,8 @@ function Filter({
                             <FDInput
                                 label={
                                     <div >
-                                        <PriceIcon className="inline text-neutral-500" size={20} />
-                                        <ArrowUpIcon className="inline text-neutral-500" size={25} />
+                                        <PriceIcon className="inline nex-op-muted" size={20} />
+                                        <ArrowUpIcon className="inline nex-op-muted" size={25} />
                                     </div>
                                 }
 
@@ -893,7 +893,7 @@ function Filter({
                             />
                         </div>
 
-                        <div className="flex items-center gap-2 border border-neutral-600 rounded-md px-2 h-fit"
+                        <div className="flex items-center gap-2 border nex-op-field-border rounded-md px-2 h-fit"
                             data-tooltip-id="general-compare-tooltip"
                             data-tooltip-content={"Prezzo Focelda più basso del " + (dfValue ? "valore in euro" : "valore in percentuale") + " inserito rispetto al prezzo di listino"}>
                             <FDIconButton
@@ -905,8 +905,8 @@ function Filter({
                             <FDInput
                                 label={
                                     <div >
-                                        <PriceIcon className="inline text-neutral-500" size={20} />
-                                        <ArrowDownIcon className="inline text-neutral-500" size={25} />
+                                        <PriceIcon className="inline nex-op-muted" size={20} />
+                                        <ArrowDownIcon className="inline nex-op-muted" size={25} />
                                     </div>
                                 }
 
@@ -927,7 +927,7 @@ function Filter({
                     <div className="shrink-0 flex items-center gap-2 justify-between w-full">
                         <span className="flex gap-2 items-center">
                             <BoxesIcon />
-                            <p className="text-xs text-neutral-500" translate="no">
+                            <p className="text-xs nex-op-muted" translate="no">
                                 Visualizza tutti i prodotti che hanno disponibilità Focelda diversa da zero
                             </p>
                         </span>
@@ -937,7 +937,7 @@ function Filter({
                     <div className="shrink-0 flex items-center gap-2 justify-between w-full">
                         <span className="flex gap-2 items-center">
                             <NoteIcon />
-                            <p className="text-xs text-neutral-500" translate="no">
+                            <p className="text-xs nex-op-muted" translate="no">
                                 Visualizza tutti i prodotti che hanno almeno 1 nota attiva
                             </p>
                         </span>
@@ -947,7 +947,7 @@ function Filter({
                     <div className="shrink-0 flex items-center gap-2 justify-between w-full">
                         <span className="flex gap-2 items-center">
                             <NoteIcon />
-                            <p className="text-xs text-neutral-500" translate="no">
+                            <p className="text-xs nex-op-muted" translate="no">
                                 Visualizza tutti i prodotti esclusi dalla lista
                             </p>
                         </span>
@@ -961,7 +961,7 @@ function Filter({
                 <div className="flex flex-col col-span-full gap-1" data-tour="filters-panel-cod">
                     <span className="flex gap-2 items-center">
                         <GeneralSearchIcon />
-                        <p className="text-xs text-neutral-500" translate="no">Cerca un Codice Promo del listino 03</p>
+                        <p className="text-xs nex-op-muted" translate="no">Cerca un Codice Promo del listino 03</p>
                     </span>
                     <FDInput
                         label="Codice Promo"
@@ -979,7 +979,7 @@ function Filter({
                 {isAdmin && <div>
                     <div className="flex flex-col">
                         <h6 className="text-sm" translate="no">Filtri per Admin</h6>
-                        <p className="text-xs text-neutral-500" translate="no">
+                        <p className="text-xs nex-op-muted" translate="no">
                             Impersona un buyer selezionandolo dalla lista, in modo tale da vedere i
                             prodotti assegnati
                         </p>

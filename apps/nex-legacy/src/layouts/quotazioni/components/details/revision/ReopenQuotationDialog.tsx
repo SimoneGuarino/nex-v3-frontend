@@ -89,7 +89,7 @@ const handleSubmit = async () => {
             open={open}
             onClose={onClose}
             title={`Riapri Quotazione Q-${formatProgNum(quotation?.prog_num)}`}
-            titleIcon={<FiRotateCcwIcon className="h-4 w-4 text-sky-500" />}
+            titleIcon={<FiRotateCcwIcon className="h-4 w-4 nex-op-info" />}
             size="3xl"
             disableBackdropClose
             customActions={
@@ -109,7 +109,7 @@ const handleSubmit = async () => {
             }
         >
             <div className="flex flex-col gap-4">
-                <div className="rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-3 text-xs text-sky-800 dark:border-sky-800 dark:bg-sky-950/30 dark:text-sky-200">
+                <div className="rounded-xl border nex-op-panel-info-border nex-op-panel-info-bg px-3 py-3 text-xs nex-op-info">
                     <p className="font-semibold">La quotazione KO rimarrà invariata.</p>
                     <p className="mt-1">
                         Verrà creata una nuova quotazione collegata alla precedente. Storico, KPI ed esito KO della pratica originale
@@ -118,24 +118,24 @@ const handleSubmit = async () => {
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <div className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-700">
-                        <p className="text-[11px] uppercase tracking-wide text-neutral-500">Cliente</p>
-                        <p className="mt-1 truncate text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                    <div className="rounded-xl border nex-op-border p-3">
+                        <p className="text-[11px] uppercase tracking-wide nex-op-muted">Cliente</p>
+                        <p className="mt-1 truncate text-sm font-semibold nex-op-text">
                             {customerLabel(quotation)}
                         </p>
                     </div>
-                    <div className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-700">
-                        <p className="text-[11px] uppercase tracking-wide text-neutral-500">Righe riportate</p>
-                        <p className="mt-1 text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                    <div className="rounded-xl border nex-op-border p-3">
+                        <p className="text-[11px] uppercase tracking-wide nex-op-muted">Righe riportate</p>
+                        <p className="mt-1 text-sm font-semibold nex-op-text">
                             {typeof rowsCount === "number" ? rowsCount : "N/D"}
                         </p>
                     </div>
-                    <div className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-700">
-                        <p className="text-[11px] uppercase tracking-wide text-neutral-500">Condizioni precedenti</p>
-                        <p className="mt-1 text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                    <div className="rounded-xl border nex-op-border p-3">
+                        <p className="text-[11px] uppercase tracking-wide nex-op-muted">Condizioni precedenti</p>
+                        <p className="mt-1 text-sm font-semibold nex-op-text">
                             {typeof previousConditionsCount === "number" ? previousConditionsCount : "Disponibili dopo la riapertura"}
                             {typeof expiredPreviousConditionsCount === "number" && expiredPreviousConditionsCount > 0 ? (
-                                <span className="ml-1 font-normal text-amber-600 dark:text-amber-300">
+                                <span className="ml-1 font-normal nex-op-warning">
                                     · {expiredPreviousConditionsCount} scadut{expiredPreviousConditionsCount === 1 ? "a" : "e"}
                                 </span>
                             ) : null}
@@ -143,7 +143,7 @@ const handleSubmit = async () => {
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-700">
+                <div className="rounded-xl border nex-op-border p-3">
                     <FDDate
                         type="datetime-local"
                         size="sm"
@@ -159,9 +159,9 @@ const handleSubmit = async () => {
                     />
                 </div>
 
-                <div className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-700">
-                    <label className="mb-2 block text-xs font-semibold text-neutral-600 dark:text-neutral-300">
-                        Motivo della riapertura <span className="text-red-500">*</span>
+                <div className="rounded-xl border nex-op-border p-3">
+                    <label className="mb-2 block text-xs font-semibold nex-op-secondary">
+                        Motivo della riapertura <span className="nex-op-danger">*</span>
                     </label>
                     <FDTextArea
                         value={reason}
@@ -173,14 +173,14 @@ const handleSubmit = async () => {
                         disabled={loading}
                     />
                     <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
-                        <span className={!validation.valid ? "text-neutral-400" : "text-emerald-600"}>
+                        <span className={!validation.valid ? "nex-op-muted" : "nex-op-panel-success-text"}>
                             {validation.message || "Pronta per la creazione della nuova revisione."}
                         </span>
-                        <span className="text-neutral-400">{reason.length}/500</span>
+                        <span className="nex-op-muted">{reason.length}/500</span>
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-200">
+                <div className="rounded-xl border nex-op-panel-warning-border nex-op-panel-warning-bg px-3 py-2 text-xs nex-op-warning">
                     I prezzi precedenti non verranno riconfermati automaticamente. Nella nuova revisione il buyer potrà consultarli e
                     riprenderli come precompilazione, verificandone prima validità e condizioni.
                 </div>

@@ -7,7 +7,6 @@ interface ContributionProps {
     ChangeStatusPanel: () => void;
     contribution_company_selected: string[];
     contribution_selected: {codRaggruppamento?: string; importoBudget?: number; importoConsolidato?: number, restante?: number};
-    theme: any;
 };
 
 interface TagBoxProps {
@@ -19,14 +18,12 @@ interface TagBoxProps {
 
 const TagBox: React.FC<TagBoxProps> = ({children, data_tooltip_id, data_tooltip_content}) => {
     return <Typography data-tooltip-id='general-compare-tooltip' data-tooltip-content='Modifica Contribuzione'
-    sx={{borderRadius: 4, backgroundColor: '#ffedad', p: '0 10px', fontSize: '0.75rem'}}>
+    sx={{borderRadius: 4, backgroundColor: "var(--nex-color-warning-soft)", color: "var(--nex-color-warning)", p: '0 10px', fontSize: '0.75rem'}}>
         {children}</Typography>
 }
 
 export const ContributionOnBar: React.FC<ContributionProps> = ({ ChangeStatusPanel, 
-    contribution_company_selected, contribution_selected, theme }) => {
-    const { palette } = theme;
-    const { primary } = palette;
+    contribution_company_selected, contribution_selected }) => {
 
 
     return <Stack direction='row' alignItems='center' gap={0.5}>
@@ -44,7 +41,7 @@ export const ContributionOnBar: React.FC<ContributionProps> = ({ ChangeStatusPan
 
         {/*TODO: Lista delle contribuzioni aziendali. */}
         {/*<React.Fragment>contribution_company_selected.length > 3 ? <Typography sx={{fontSize: '0.78rem', 
-        backgroundColor: primary.main, p: 0.5, borderRadius: 3}}>
+        backgroundColor: "var(--nex-color-accent)", color: "var(--nex-color-accent-contrast)", p: 0.5, borderRadius: 3}}>
             +{contribution_company_selected.length - 3}
         </Typography> : contribution_company_selected.length == 0 && <TagBox>nessuna contribuzione</TagBox></React.Fragment>*/}
 

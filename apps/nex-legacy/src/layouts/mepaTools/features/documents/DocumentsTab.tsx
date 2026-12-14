@@ -79,9 +79,9 @@ function documentStatusLabel(status: string, processed: boolean): string {
 }
 
 function documentRowTone(status: string): string {
-    if (status === "PENDING_DELETE") return "bg-red-50/50 dark:bg-red-950/10";
-    if (status === "PENDING_ADD") return "bg-amber-50/60 dark:bg-amber-950/10";
-    if (CLIENT_UPLOAD_STATUSES.has(status)) return "bg-blue-50/50 dark:bg-blue-950/10";
+    if (status === "PENDING_DELETE") return "nex-op-document-row-danger";
+    if (status === "PENDING_ADD") return "nex-op-document-row-warning";
+    if (CLIENT_UPLOAD_STATUSES.has(status)) return "nex-op-panel-info-bg";
     return "";
 }
 
@@ -100,13 +100,13 @@ function ClientUploadProgress({ doc }: { doc: MepaTenderDocument }) {
     const progress = Math.max(1, Math.min(100, Math.round(Number(upload.progress ?? 0))));
     const eta = formatRemainingTime(upload.estimatedRemainingMs);
     return (
-        <div className="mt-3 rounded-2xl border border-blue-100 bg-white/70 p-3 dark:border-blue-900/40 dark:bg-neutral-950/60">
+        <div className="mt-3 rounded-2xl border nex-op-panel-info-border nex-op-panel-translucent p-3">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-blue-700 dark:text-blue-200">{upload.phaseLabel ?? "Caricamento documento"}</span>
-                <span className="font-bold text-slate-500 dark:text-neutral-400">{progress}%{eta ? ` · circa ${eta}` : ""}</span>
+                <span className="font-semibold nex-op-info">{upload.phaseLabel ?? "Caricamento documento"}</span>
+                <span className="font-bold nex-op-muted">{progress}%{eta ? ` · circa ${eta}` : ""}</span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-blue-100 dark:bg-blue-950/60">
-                <div className="h-full rounded-full bg-blue-600 transition-all duration-500" style={{ width: `${progress}%` }} />
+            <div className="h-2 overflow-hidden rounded-full nex-op-progress-track">
+                <div className="h-full rounded-full nex-op-progress-active transition-all duration-500" style={{ width: `${progress}%` }} />
             </div>
         </div>
     );
@@ -749,7 +749,7 @@ export const DocumentsTab = React.memo(function DocumentsTab(props: DocumentsTab
         onClick: (event: React.MouseEvent<HTMLElement>) => { if (!event.ctrlKey && !event.metaKey) selectDocument(event, doc); },
         onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => selectionKey(event, doc),
     });
-    const selectedTone = (doc: MepaTenderDocument) => selectedIds.has(doc.documentId) ? "!border-sky-500 !bg-sky-50 ring-2 ring-inset ring-sky-500 dark:!bg-sky-950/50" : "";
+    const selectedTone = (doc: MepaTenderDocument) => selectedIds.has(doc.documentId) ? "nex-op-document-selected ring-2 ring-inset" : "";
     const movingTone = (doc: MepaTenderDocument) => moveSource?.sources.some(source => source.documentId === doc.documentId) ? "opacity-50" : "";
 
     const renderDocumentGrid = (laneDocuments: MepaTenderDocument[]) => (
@@ -762,8 +762,8 @@ export const DocumentsTab = React.memo(function DocumentsTab(props: DocumentsTab
                 const processed = Boolean(!workspaceReference && (doc.processedByAgents || status === "PROCESSED" || status === "PENDING_ADD"));
                 const name = doc.documentTitle ?? doc.originalFileName ?? doc.documentId;
                 const extension = (doc.originalFileName ?? "").match(/\.([a-z0-9]+)$/i)?.[1]?.toUpperCase() ?? "FILE";
-                const fileTone = extension === "PDF" ? "text-red-500" : ["XLS", "XLSX", "CSV"].includes(extension) ? "text-emerald-600" : ["DOC", "DOCX"].includes(extension) ? "text-blue-600" : ["ZIP", "P7M", "RAR"].includes(extension) ? "text-violet-500" : "text-slate-500";
-                return <article key={doc.documentId} {...documentSelectionProps(doc)} draggable={canDragDocument(doc)} onDragStart={event => startDocumentMove(event, doc)} onDragEnd={resetDrag} className={`min-w-0 ${canDragDocument(doc) ? "select-none cursor-grab active:cursor-grabbing" : ""} ${movingTone(doc)} ${selectedTone(doc)} rounded-2xl border border-slate-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900 ${documentRowTone(status)}`}>
+                const fileTone = extension === "PDF" ? "nex-op-danger" : ["XLS", "XLSX", "CSV"].includes(extension) ? "nex-op-panel-success-text" : ["DOC", "DOCX"].includes(extension) ? "nex-op-info" : ["ZIP", "P7M", "RAR"].includes(extension) ? "nex-op-profile-evolution-text" : "nex-op-muted";
+                return <article key={doc.documentId} {...documentSelectionProps(doc)} draggable={canDragDocument(doc)} onDragStart={event => startDocumentMove(event, doc)} onDragEnd={resetDrag} className={`min-w-0 ${canDragDocument(doc) ? "select-none cursor-grab active:cursor-grabbing" : ""} ${movingTone(doc)} ${selectedTone(doc)} rounded-2xl border nex-op-border nex-op-panel-surface p-3 ${documentRowTone(status)}`}>
                     <div className="flex items-start justify-between gap-2">
                         <FDButton variant="ghost" color="neutral" radius="xl"
                             icon={<FiFileText className={`!h-9 !w-9 ${fileTone}`} />}
@@ -776,7 +776,7 @@ export const DocumentsTab = React.memo(function DocumentsTab(props: DocumentsTab
                         />
                         <div className="flex items-center gap-2">
                             {canDragDocument(doc) && (selectedIds.has(doc.documentId) ?
-                                <FiCheckCircle aria-hidden="true" className="pointer-events-none mt-2 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" data-tooltip-id="general-mepa-ai-tooltip" data-tooltip-content="Selezionato" />
+                                <FiCheckCircle aria-hidden="true" className="pointer-events-none mt-2 h-4 w-4 shrink-0 nex-op-accent" data-tooltip-id="general-mepa-ai-tooltip" data-tooltip-content="Selezionato" />
                                 : <></>)
                             }
                             <DocumentRowActionsMenu
@@ -796,16 +796,16 @@ export const DocumentsTab = React.memo(function DocumentsTab(props: DocumentsTab
                         </div>
 
                     </div>
-                    <p className={`mt-2 break-words text-sm font-semibold [overflow-wrap:anywhere] ${pendingDelete ? "line-through text-red-600" : "text-slate-900 dark:text-neutral-100"}`} title={name}>{name}</p>
-                    <p className="mt-1 truncate text-xs text-slate-500 dark:text-neutral-400" title={doc.originalFileName ?? undefined}>{extension} · {doc.originalFileName ?? doc.documentId}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-1 text-[11px]"><span className={`rounded-full px-2 py-1 font-semibold ${documentStatusBadgeClass(status)}`}>{documentStatusLabel(status, processed)}</span><span className="text-slate-500">{formatFileSize(doc.sizeBytes)}</span></div>
-                    <p className="mt-2 text-xs font-medium text-slate-500 dark:text-neutral-400">{workspaceReference ? "Escluso dall’AI" : "Incluso nell’AI"}</p>
-                    {documentLane === "ALL_FILES" && workspaceReference && <p className="mt-1 truncate text-xs text-slate-500" title={folderPathLabel(folderViews, documentWorkspaceFolderId(doc))}>{folderPathLabel(folderViews, documentWorkspaceFolderId(doc)) || "Workspace"}</p>}
+                    <p className={`mt-2 break-words text-sm font-semibold [overflow-wrap:anywhere] ${pendingDelete ? "line-through nex-op-danger" : "nex-op-text"}`} title={name}>{name}</p>
+                    <p className="mt-1 truncate text-xs nex-op-muted" title={doc.originalFileName ?? undefined}>{extension} · {doc.originalFileName ?? doc.documentId}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-1 text-[11px]"><span className={`rounded-full px-2 py-1 font-semibold ${documentStatusBadgeClass(status)}`}>{documentStatusLabel(status, processed)}</span><span className="nex-op-muted">{formatFileSize(doc.sizeBytes)}</span></div>
+                    <p className="mt-2 text-xs font-medium nex-op-muted">{workspaceReference ? "Escluso dall’AI" : "Incluso nell’AI"}</p>
+                    {documentLane === "ALL_FILES" && workspaceReference && <p className="mt-1 truncate text-xs nex-op-muted" title={folderPathLabel(folderViews, documentWorkspaceFolderId(doc))}>{folderPathLabel(folderViews, documentWorkspaceFolderId(doc)) || "Workspace"}</p>}
                     <div className="mt-2 flex flex-wrap items-center gap-1">
                         {resolveDocumentTags(doc.workspaceMetadata?.tagIds, documentTags).map(tag => <span key={tag.tagId} className={`rounded-full border px-2 py-0.5 text-xs ${documentTagColorClass[tag.color]}`}>{tag.label}</span>)}
                         {!mutationLocked && <FDButton size="xs" radius="full" variant="outline" color="neutral" icon={<FiPlus />} title="Modifica tag" onClick={() => setTagDocument(doc)} />}
                     </div>
-                    {doc.extraction?.error && <p className="mt-2 break-words text-xs text-red-600">{doc.extraction.error}</p>}
+                    {doc.extraction?.error && <p className="mt-2 break-words text-xs nex-op-danger">{doc.extraction.error}</p>}
                     <ClientUploadProgress doc={doc} />
                 </article>;
             })}
@@ -813,8 +813,8 @@ export const DocumentsTab = React.memo(function DocumentsTab(props: DocumentsTab
     );
 
     const renderDocumentTable = (laneDocuments: MepaTenderDocument[]) => (
-        <div className="overflow-hidden rounded-2xl border border-slate-100 dark:border-neutral-800">
-            <div className="hidden bg-slate-50 px-4 py-3 text-xs font-bold uppercase tracking-[0.08em] text-slate-400 dark:bg-neutral-950 lg:grid lg:grid-cols-[minmax(0,1.55fr)_260px_140px_100px_140px_72px]">
+        <div className="overflow-hidden rounded-2xl border nex-op-border">
+            <div className="hidden nex-op-panel-subtle px-4 py-3 text-xs font-bold uppercase tracking-[0.08em] nex-op-muted lg:grid lg:grid-cols-[minmax(0,1.55fr)_260px_140px_100px_140px_72px]">
                 <span>Documento</span>
                 <span className="text-center">Tag</span>
                 <span className="text-center">Stato</span>
@@ -822,7 +822,7 @@ export const DocumentsTab = React.memo(function DocumentsTab(props: DocumentsTab
                 <span className="text-center">Upload</span>
                 <span className="text-center">Opzioni</span>
             </div>
-            <div className="divide-y divide-slate-100 dark:divide-neutral-800">
+            <div className="divide-y nex-op-document-divider">
                 {laneDocuments.map((doc) => {
                     const status = String(doc.processingStatus ?? "UPLOADED").toUpperCase();
                     const clientUploading = CLIENT_UPLOAD_STATUSES.has(status);
@@ -835,22 +835,22 @@ export const DocumentsTab = React.memo(function DocumentsTab(props: DocumentsTab
                             <div className="min-w-0">
                                 <div className="flex min-w-0 items-center gap-2">
                                     {clientUploading
-                                        ? <FiRefreshCw className="shrink-0 animate-spin text-blue-500" />
+                                        ? <FiRefreshCw className="shrink-0 animate-spin nex-op-info" />
                                         : workspaceReference || (processed && !pendingDelete)
-                                            ? <FiCheckCircle className="shrink-0 text-emerald-500" />
-                                            : <FiAlertTriangle className="shrink-0 text-amber-500" />}
-                                    {canDragDocument(doc) && (selectedIds.has(doc.documentId) ? <FiCheckCircle aria-hidden="true" className="pointer-events-none h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" title="Selezionato" /> : <FiMove aria-hidden="true" className="pointer-events-none h-4 w-4 shrink-0 text-slate-400" title="Trascina per spostare" />)}
-                                    <p className={`truncate font-bold ${pendingDelete ? "text-red-700 line-through dark:text-red-300" : "text-slate-900 dark:text-neutral-100"}`}>{doc.documentTitle ?? doc.originalFileName ?? doc.documentId}</p>
+                                            ? <FiCheckCircle className="shrink-0 nex-op-panel-success-text" />
+                                            : <FiAlertTriangle className="shrink-0 nex-op-warning" />}
+                                    {canDragDocument(doc) && (selectedIds.has(doc.documentId) ? <FiCheckCircle aria-hidden="true" className="pointer-events-none h-4 w-4 shrink-0 nex-op-accent" title="Selezionato" /> : <FiMove aria-hidden="true" className="pointer-events-none h-4 w-4 shrink-0 nex-op-muted" title="Trascina per spostare" />)}
+                                    <p className={`truncate font-bold ${pendingDelete ? "nex-op-danger line-through" : "nex-op-text"}`}>{doc.documentTitle ?? doc.originalFileName ?? doc.documentId}</p>
                                 </div>
-                                <p className="mt-1 truncate text-xs text-slate-500 dark:text-neutral-400">{doc.originalFileName ?? doc.storageKey ?? doc.documentId}</p>
+                                <p className="mt-1 truncate text-xs nex-op-muted">{doc.originalFileName ?? doc.storageKey ?? doc.documentId}</p>
                                 <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                                    <span className={`rounded-full px-2 py-1 ${workspaceReference ? "bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300" : "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-200"}`}>
+                                    <span className={`rounded-full px-2 py-1 ${workspaceReference ? "nex-op-panel-subtle nex-op-secondary" : "nex-op-panel-info-bg nex-op-info"}`}>
                                         {workspaceReference ? "Escluso dall'AI" : "Incluso nell'AI"}
                                     </span>
-                                    <span className="text-slate-400">{formatFileSize(doc.sizeBytes)} · v{doc.version ?? 1}</span>
+                                    <span className="nex-op-muted">{formatFileSize(doc.sizeBytes)} · v{doc.version ?? 1}</span>
                                 </div>
-                                {doc.extraction?.error && <p className="mt-2 text-xs text-red-600 dark:text-red-300">{doc.extraction.error}</p>}
-                                {documentLane === "ALL_FILES" && workspaceReference && <p className="mt-1 text-xs text-slate-500">{folderPathLabel(folderViews, documentWorkspaceFolderId(doc)) || "Workspace"}</p>}
+                                {doc.extraction?.error && <p className="mt-2 text-xs nex-op-danger">{doc.extraction.error}</p>}
+                                {documentLane === "ALL_FILES" && workspaceReference && <p className="mt-1 text-xs nex-op-muted">{folderPathLabel(folderViews, documentWorkspaceFolderId(doc)) || "Workspace"}</p>}
                                 <ClientUploadProgress doc={doc} />
                             </div>
                             <div className="flex flex-wrap items-center justify-center gap-1.5">
@@ -862,8 +862,8 @@ export const DocumentsTab = React.memo(function DocumentsTab(props: DocumentsTab
                             <div className="flex justify-center">
                                 <span className={`rounded-full px-2.5 py-1 text-center text-xs font-bold ring-1 ${documentStatusBadgeClass(status)}`}>{documentStatusLabel(status, processed)}</span>
                             </div>
-                            <div className="text-center text-sm font-bold text-slate-700 dark:text-neutral-200">{pendingDelete || clientUploading || workspaceReference ? "—" : chunks}</div>
-                            <div className="text-center text-xs text-slate-500 dark:text-neutral-400">{formatDate(doc.uploadedAt ?? doc.createdAt)}</div>
+                            <div className="text-center text-sm font-bold nex-op-secondary">{pendingDelete || clientUploading || workspaceReference ? "—" : chunks}</div>
+                            <div className="text-center text-xs nex-op-muted">{formatDate(doc.uploadedAt ?? doc.createdAt)}</div>
                             <div className="flex justify-end lg:justify-center">
                                 <DocumentRowActionsMenu
                                     document={doc}
@@ -944,7 +944,7 @@ export const DocumentsTab = React.memo(function DocumentsTab(props: DocumentsTab
                 onDownload={() => previewDocument && void handleDownloadDocument(previewDocument)}
             />
 
-            <Panel title="Documenti della gara" icon={<FiFileText className="text-blue-500" />}>
+            <Panel title="Documenti della gara" icon={<FiFileText className="nex-op-info" />}>
                 {mutationLocked && props.workspaceInteractionLock ? (
                     <div className="mb-4">
                         <WorkspaceProcessingLockNotice lock={props.workspaceInteractionLock} surface="documenti" />
@@ -952,11 +952,11 @@ export const DocumentsTab = React.memo(function DocumentsTab(props: DocumentsTab
                 ) : null}
                 <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <p className="max-w-4xl text-sm leading-6 text-slate-600 dark:text-neutral-300">
+                        <p className="max-w-4xl text-sm leading-6 nex-op-secondary">
                             Spazio documentale centralizzato della pratica. I documenti gara alimentano parsing, RAG e agenti AI; i documenti workspace restano ordinati e condivisi ma vengono esclusi esplicitamente dall&apos;analisi.
                         </p>
                         {documentSetDirty ? (
-                            <div className="mt-3 rounded-3xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100">
+                            <div className="mt-3 rounded-3xl border nex-op-panel-warning-border nex-op-panel-warning-bg p-4 text-sm nex-op-warning">
                                 <div className="flex flex-wrap items-start justify-between gap-3">
                                     <div className="max-w-3xl">
                                         <p className="font-bold">Documenti gara modificati: analisi AI da rigenerare</p>
@@ -975,7 +975,7 @@ export const DocumentsTab = React.memo(function DocumentsTab(props: DocumentsTab
                                 </div>
                             </div>
                         ) : summary.stale && (
-                            <p className="mt-2 rounded-2xl border border-amber-100 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200">
+                            <p className="mt-2 rounded-2xl border nex-op-panel-warning-border nex-op-panel-warning-bg px-3 py-2 text-xs font-semibold nex-op-warning">
                                 Il corpus AI contiene file non elaborati o in errore: il dossier potrebbe non essere pienamente aggiornato.
                             </p>
                         )}
@@ -1029,11 +1029,11 @@ export const DocumentsTab = React.memo(function DocumentsTab(props: DocumentsTab
                     readOnly={mutationLocked || uploading || Boolean(experienceBusy)}
                 />
                 {documentLane === "TENDER_CORPUS" && (
-                    <div data-testid="mepa-tender-corpus-info" className="flex items-start gap-3 rounded-2xl border border-blue-100 bg-blue-50/70 px-4 py-3 text-blue-900 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-100 mb-4">
-                        <FiInfo aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+                    <div data-testid="mepa-tender-corpus-info" className="flex items-start gap-3 rounded-2xl border nex-op-panel-info-border nex-op-panel-info-bg px-4 py-3 nex-op-info mb-4">
+                        <FiInfo aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 nex-op-info" />
                         <div className="min-w-0">
                             <p className="text-sm font-semibold">Documenti utilizzati dall&apos;intelligenza artificiale</p>
-                            <p className="mt-0.5 text-xs leading-5 text-blue-800 dark:text-blue-200">
+                            <p className="mt-0.5 text-xs leading-5 nex-op-info">
                                 I file presenti in questa cartella, una volta confermati ed elaborati, vengono utilizzati dall&apos;AI per le analisi della gara. Per archiviare file da escludere dalle elaborazioni AI, utilizza Documenti workspace.
                             </p>
                         </div>
@@ -1041,17 +1041,17 @@ export const DocumentsTab = React.memo(function DocumentsTab(props: DocumentsTab
                 )}
                 <div data-testid="mepa-documents-unified-view"
                     onDragEnter={handleDragEnter} onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}
-                    className={`relative min-h-[120px] space-y-4 rounded-2xl transition ${dragLane === documentLane ? "ring-2 ring-sky-500 ring-offset-4 dark:ring-offset-neutral-900 bg-sky-50/60 dark:bg-sky-950/20" : ""}`}>
+                    className={`relative min-h-[120px] space-y-4 rounded-2xl transition ${dragLane === documentLane ? "ring-2 nex-op-document-ring ring-offset-4 nex-op-document-ring-offset nex-op-interview-active-bg" : ""}`}>
                     {/* Keep the drop strip and the document grid in stable DOM positions.
                         The native drag source must not jump when the exit targets appear. */}
-                    <div data-testid="mepa-document-drop-strip" className="flex h-16 items-center gap-3 overflow-x-auto rounded-xl border border-dashed border-slate-200 px-2 dark:border-neutral-700">
+                    <div data-testid="mepa-document-drop-strip" className="flex h-16 items-center gap-3 overflow-x-auto rounded-xl border border-dashed nex-op-border px-2">
                         <aside data-testid="mepa-document-move-exit" hidden={!exitLanes.length} className={exitLanes.length ? "flex shrink-0 items-center gap-2" : "hidden"} aria-label="Destinazioni di spostamento">
                             {exitLanes.map(lane => {
                                 const root = lane === "WORKSPACE_REFERENCE";
                                 const target = moveSource && resolveGroupMove(moveSource, tenderId, documents, lane, folderViews)?.destination;
                                 if (!target) return null;
                                 const highlighted = dragLane === lane;
-                                return <div key={lane} data-document-drop-lane={lane} className={`flex h-12 min-w-[164px] shrink-0 items-center gap-2 rounded-lg border-2 border-dashed px-3 transition-colors ${highlighted ? "border-sky-500 bg-sky-100 text-sky-800 ring-2 ring-sky-300 dark:bg-sky-950/60 dark:text-sky-100" : "border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-700 dark:bg-sky-950/40 dark:text-sky-200"}`}>
+                                return <div key={lane} data-document-drop-lane={lane} className={`flex h-12 min-w-[164px] shrink-0 items-center gap-2 rounded-lg border-2 border-dashed px-3 transition-colors ${highlighted ? "nex-op-profile-accent-border nex-op-interview-active-bg nex-op-accent ring-2 nex-op-document-ring" : "nex-op-profile-accent-border nex-op-interview-active-bg nex-op-accent"}`}>
                                     {root ? <FiArrowUpLeft className="pointer-events-none h-5 w-5 shrink-0" aria-hidden /> : <FiFolder className="pointer-events-none h-5 w-5 shrink-0" aria-hidden />}
                                     <div className="pointer-events-none min-w-0">
                                         <span className="block whitespace-nowrap text-xs font-semibold">{root ? "Sposta in Workspace" : "Cartella superiore"}</span>
@@ -1060,10 +1060,10 @@ export const DocumentsTab = React.memo(function DocumentsTab(props: DocumentsTab
                                 </div>;
                             })}
                         </aside>
-                        {moveProgress && <span role="status" className="shrink-0 text-xs font-medium text-sky-700 dark:text-sky-300">Spostamento {moveProgress.done}/{moveProgress.total}…</span>}
-                        {!moveSource && !moveProgress && selectedCount > 0 && <div className="flex shrink-0 items-center gap-2 text-xs text-sky-700 dark:text-sky-300"><span role="status">{selectedCount} file selezionati</span><FDButton size="xs" color="neutral" variant="ghost" disabled={moveBlocked} onClick={() => setSelectedIds(new Set())}>Deseleziona</FDButton></div>}
-                        {(!uploadBlocked || moveSource) && <div className="pointer-events-none flex min-w-0 flex-1 items-center gap-2 text-xs text-slate-500 dark:text-neutral-400" role="status" aria-live="polite">
-                            {moveSource ? <FiMove aria-hidden className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" /> : <FiUploadCloud aria-hidden className={`h-4 w-4 shrink-0 ${dragLane ? "text-sky-600 dark:text-sky-400" : ""}`} />}
+                        {moveProgress && <span role="status" className="shrink-0 text-xs font-medium nex-op-accent">Spostamento {moveProgress.done}/{moveProgress.total}…</span>}
+                        {!moveSource && !moveProgress && selectedCount > 0 && <div className="flex shrink-0 items-center gap-2 text-xs nex-op-accent"><span role="status">{selectedCount} file selezionati</span><FDButton size="xs" color="neutral" variant="ghost" disabled={moveBlocked} onClick={() => setSelectedIds(new Set())}>Deseleziona</FDButton></div>}
+                        {(!uploadBlocked || moveSource) && <div className="pointer-events-none flex min-w-0 flex-1 items-center gap-2 text-xs nex-op-muted" role="status" aria-live="polite">
+                            {moveSource ? <FiMove aria-hidden className="h-4 w-4 shrink-0 nex-op-accent" /> : <FiUploadCloud aria-hidden className={`h-4 w-4 shrink-0 ${dragLane ? "nex-op-accent" : ""}`} />}
                             <span className="truncate">{moveSource ? (dragLane ? `Sposta ${moveSource.sources.length} file in ${resolveGroupMove(moveSource, tenderId, documents, dragLane, folderViews)?.destination.name ?? "Workspace"}` : `${moveSource.sources.length} file · Trascina su una cartella Workspace.`) : dragLane ? `Rilascia i file ${resolveDocumentDropDestination(dragLane, folderViews) ? `in ${resolveDocumentDropDestination(dragLane, folderViews)?.name}` : "per scegliere la destinazione"}` : "Trascina file per caricarli · Ctrl+click o rettangolo sullo spazio vuoto per selezionare più documenti."}</span>
                         </div>}
                     </div>
@@ -1085,11 +1085,11 @@ export const DocumentsTab = React.memo(function DocumentsTab(props: DocumentsTab
                                 </div>
                             )}
                             {activeDocuments.length > 0 ? (viewMode === "GRID" ? renderDocumentGrid(activeDocuments) : renderDocumentTable(activeDocuments)) : (!visibleFolders.length || documentLane === "TENDER_CORPUS" || documentLane === "ALL_FILES") && (
-                                <div className="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500 dark:border-neutral-800 dark:text-neutral-400">{documentLane === "TENDER_CORPUS" ? "Nessun documento nel corpus AI." : "Nessun file in questa posizione."}</div>
+                                <div className="rounded-2xl border border-dashed nex-op-border p-8 text-center text-sm nex-op-muted">{documentLane === "TENDER_CORPUS" ? "Nessun documento nel corpus AI." : "Nessun file in questa posizione."}</div>
                             )}
                         </>}
-                        {documentLane === "ALL" && <p className="text-xs text-slate-500 dark:text-neutral-400">{totalActiveDocuments} file nella pratica. Apri una cartella oppure seleziona Tutti i file.</p>}
-                        {marquee && <div aria-hidden="true" data-testid="mepa-document-selection-rectangle" className="pointer-events-none absolute z-10 !m-0 border border-sky-500 bg-sky-500/15" style={{ left: marquee.left, top: marquee.top, width: marquee.right - marquee.left, height: marquee.bottom - marquee.top }} />}
+                        {documentLane === "ALL" && <p className="text-xs nex-op-muted">{totalActiveDocuments} file nella pratica. Apri una cartella oppure seleziona Tutti i file.</p>}
+                        {marquee && <div aria-hidden="true" data-testid="mepa-document-selection-rectangle" className="pointer-events-none absolute z-10 !m-0 border nex-op-profile-accent-border nex-op-document-marquee" style={{ left: marquee.left, top: marquee.top, width: marquee.right - marquee.left, height: marquee.bottom - marquee.top }} />}
                     </div>
                 </div>
             </Panel>

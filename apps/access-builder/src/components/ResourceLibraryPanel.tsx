@@ -21,10 +21,10 @@ const typeOptions = [
 ] satisfies Array<{ value: ResourceFilter; label: string }>;
 
 const resourceTone: Record<string, string> = {
-    GROUP: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200",
-    PANEL: "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-200",
-    ACTION: "bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-200",
-    DATA_SCOPE: "bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-200",
+    GROUP: "nex-access-subtle nex-access-text",
+    PANEL: "nex-access-info-soft nex-access-info-text",
+    ACTION: "nex-access-warning-soft nex-access-warning-text",
+    DATA_SCOPE: "nex-access-evolution-soft nex-access-evolution-text",
 };
 
 function getGrantState(grants: PermissionGrant[], permission: string): GrantAssignmentState {
@@ -46,18 +46,18 @@ function stateLabel(state: GrantAssignmentState): string {
 }
 
 function stateTone(state: GrantAssignmentState): string {
-    if (state === "ALLOW") return "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200";
-    if (state === "DENY") return "bg-red-100 text-red-800 dark:bg-red-950/70 dark:text-red-200";
-    if (state === "CONFLICT") return "bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-200";
-    return "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200";
+    if (state === "ALLOW") return "nex-access-success-soft nex-access-success-text";
+    if (state === "DENY") return "nex-access-danger-soft nex-access-danger-text";
+    if (state === "CONFLICT") return "nex-access-warning-soft nex-access-warning-text";
+    return "nex-access-subtle nex-access-secondary";
 }
 
 function actionButtonClass(active: boolean, tone: "neutral" | "allow" | "deny") {
-    const base = "min-h-10 rounded-xl border px-3 py-2 text-xs font-black transition-colors";
-    if (active && tone === "allow") return `${base} border-emerald-500 bg-emerald-600 text-white shadow-sm`;
-    if (active && tone === "deny") return `${base} border-red-500 bg-red-600 text-white shadow-sm`;
-    if (active) return `${base} border-neutral-500 bg-neutral-900 text-white dark:bg-white dark:text-neutral-950`;
-    return `${base} border-neutral-200 bg-white/70 text-neutral-600 hover:border-neutral-400 hover:text-neutral-950 dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:text-white`;
+    const base = "min-h-10 rounded-xl border px-3 py-2 text-xs font-black transition-colors nex-access-focus";
+    if (active && tone === "allow") return `${base} nex-access-allow-action shadow-sm`;
+    if (active && tone === "deny") return `${base} nex-access-deny-action shadow-sm`;
+    if (active) return `${base} nex-access-none-action`;
+    return `${base} nex-access-border nex-access-surface nex-access-secondary nex-access-border-hover nex-access-text-hover`;
 }
 
 export function ResourceLibraryPanel({ resources, directGrants, selectedGroupName, onGrantChange }: Props) {
@@ -83,10 +83,10 @@ export function ResourceLibraryPanel({ resources, directGrants, selectedGroupNam
 
     return (
         <div className="flex h-full min-h-0 flex-col gap-4">
-            <FDBox variant="gradient-simple" radius="2xl" pad="sm" border className="text-xs font-semibold leading-5 text-neutral-600 dark:text-neutral-300">
+            <FDBox variant="gradient-simple" radius="2xl" pad="sm" border className="text-xs font-semibold leading-5 nex-access-secondary">
                 Gestione tri-state sul gruppo selezionato: ogni risorsa può essere non assegnata, ALLOW oppure DENY. ALLOW e DENY sono mutuamente esclusivi per evitare duplicati e stati ambigui.
             {selectedGroupName ? (
-                    <span className="mt-2 block text-[0.7rem] font-black uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">Gruppo: {selectedGroupName}</span>
+                    <span className="mt-2 block text-[0.7rem] font-black uppercase tracking-[0.14em] nex-access-muted">Gruppo: {selectedGroupName}</span>
                 ) : null}
             </FDBox>
 
@@ -113,7 +113,7 @@ export function ResourceLibraryPanel({ resources, directGrants, selectedGroupNam
             <div className="min-h-0 flex-1 overflow-auto pr-1">
                 <div className="grid gap-3">
                     {filtered.length === 0 ? (
-                        <FDBox variant="gradient-simple" radius="2xl" pad="md" border className="text-sm font-semibold text-neutral-500">
+                        <FDBox variant="gradient-simple" radius="2xl" pad="md" border className="text-sm font-semibold nex-access-muted">
                             Nessuna risorsa trovata.
                         </FDBox>
                     ) : filtered.map((resource) => {
@@ -127,22 +127,22 @@ export function ResourceLibraryPanel({ resources, directGrants, selectedGroupNam
                                 pad="sm"
                                 border
                                 key={resource._id}
-                                className={state === "CONFLICT" ? "border-amber-300 dark:border-amber-700" : undefined}
+                                className={state === "CONFLICT" ? "nex-access-warning-border" : undefined}
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <span className={`rounded-full px-2 py-1 text-[0.65rem] font-black uppercase tracking-[0.12em] ${resourceTone[resource.type] ?? "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"}`}>{resource.type}</span>
-                                            <span className="truncate text-xs font-bold text-neutral-500">{resource.appId}</span>
+                                            <span className={`rounded-full px-2 py-1 text-[0.65rem] font-black uppercase tracking-[0.12em] ${resourceTone[resource.type] ?? "nex-access-subtle nex-access-secondary"}`}>{resource.type}</span>
+                                            <span className="truncate text-xs font-bold nex-access-muted">{resource.appId}</span>
                                             <span className={`rounded-full px-2 py-1 text-[0.65rem] font-black uppercase tracking-[0.12em] ${stateTone(state)}`}>{stateLabel(state)}</span>
                                         </div>
                                         <strong className="mt-2 block truncate text-base font-black tracking-tight">{resource.name}</strong>
                                         {resource.permission ? (
-                                            <code className="mt-2 block truncate rounded-xl bg-neutral-100 px-3 py-2 text-xs font-bold text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">{resource.permission}</code>
+                                            <code className="mt-2 block truncate rounded-xl nex-access-subtle px-3 py-2 text-xs font-bold nex-access-secondary">{resource.permission}</code>
                                         ) : (
-                                            <small className="mt-2 block rounded-xl border border-dashed border-neutral-300 px-3 py-2 text-xs font-bold text-neutral-500 dark:border-neutral-700">Risorsa senza permission: non assegnabile come grant.</small>
+                                            <small className="mt-2 block rounded-xl border border-dashed nex-access-strong-border px-3 py-2 text-xs font-bold nex-access-muted">Risorsa senza permission: non assegnabile come grant.</small>
                                         )}
-                                        {resource.context?.route || resource.route ? <small className="mt-2 block truncate text-xs font-semibold text-neutral-500">{resource.context?.route ?? resource.route}</small> : null}
+                                        {resource.context?.route || resource.route ? <small className="mt-2 block truncate text-xs font-semibold nex-access-muted">{resource.context?.route ?? resource.route}</small> : null}
                                     </div>
                                 </div>
 

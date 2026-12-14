@@ -51,7 +51,7 @@ const ViewMenu: React.FC<Props> = ({
                     ),
                 onClick: () => onChangeView("grid"), //switch vista griglia
                 action: true,
-                className: view === "grid" ? "bg-[#2e2e2e]" : undefined, //evidenzia item attivo
+                className: view === "grid" ? "nex-fd-menu-selected" : undefined, //evidenzia item attivo
             },
             {
                 title: "Lista",
@@ -63,7 +63,7 @@ const ViewMenu: React.FC<Props> = ({
                     ),
                 onClick: () => onChangeView("list"), //switch vista lista
                 action: true,
-                className: view === "list" ? "bg-[#2e2e2e]" : undefined, //evidenzia item attivo
+                className: view === "list" ? "nex-fd-menu-selected" : undefined, //evidenzia item attivo
             },
         ],
         [view, onChangeView]

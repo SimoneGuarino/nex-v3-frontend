@@ -184,7 +184,7 @@ const DocumentsVirtualView: React.FC<Props> = ({
                         <FDBox
                             key={key}
                             variant={it.kind === "TEXT_REQUEST" ? "ghost" : "gradient"}
-                            className={`flex flex-col gap-2 ${highlighted ? "border-2 border-blue-300 dark:border-blue-300/40 !bg-blue-100 dark:!bg-blue-300/10" : ""}`}
+                            className={`flex flex-col gap-2 ${highlighted ? "border-2 nex-op-quote-row-highlight" : ""}`}
                         >
                             {renderRow(it, globalIndex)}
                         </FDBox>
@@ -194,7 +194,7 @@ const DocumentsVirtualView: React.FC<Props> = ({
                 {onEndReached && <div ref={endRef} style={{ height: 1 }} />}
 
                 {onEndReached && loadingMore && (
-                    <div className="w-full py-3 text-center text-xs text-neutral-500">
+                    <div className="w-full py-3 text-center text-xs nex-op-muted">
                         Carico altri documenti…
                     </div>
                 )}
@@ -219,7 +219,7 @@ const DocumentsVirtualView: React.FC<Props> = ({
                                 shadow="sm"
                                 pad="md"
                                 border
-                                className="w-full md:w-[calc((100%-16px)/2)] xl:w-[calc((100%-64px)/4)] h-full flex flex-col dark:bg-neutral-800"
+                                className="w-full md:w-[calc((100%-16px)/2)] xl:w-[calc((100%-64px)/4)] h-full flex flex-col nex-op-quote-product-grid"
                                 style={{ height: cardHeight }}
                                 role="option"
                                 onClick={() => { }}
@@ -234,7 +234,7 @@ const DocumentsVirtualView: React.FC<Props> = ({
                     <>
                         <div ref={endRef} style={{ height: 1 }} />
                         {loadingMore && (
-                            <div className="w-full py-3 text-center text-xs text-neutral-500">
+                            <div className="w-full py-3 text-center text-xs nex-op-muted">
                                 Carico altri documenti...
                             </div>
                         )}

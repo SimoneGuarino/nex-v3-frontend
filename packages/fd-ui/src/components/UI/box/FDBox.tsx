@@ -1,6 +1,7 @@
 //src\components\UI\box\FDBox.tsx
 import React, { forwardRef } from "react";
 import { motion, type HTMLMotionProps } from "framer-motion";
+import { fdTone, fdVariant, fdGradient } from "../../palette/semanticClasses";
 
 type FDVariant = "solid" | "soft" | "outline" | "ghost" | "gradient" | "gradient-simple";
 type FDColor =
@@ -25,22 +26,6 @@ export interface FDBoxProps extends Omit<HTMLMotionProps<"div">, "color"> {
     translate?: "no" | "yes"
 }
 
-/** mapping palette → tailwind */
-const palette = {
-    primary: { bg: "bg-blue-600", soft: "bg-blue-200", ring: "blue-500", textOnSolid: "text-white" },
-    secondary: { bg: "bg-violet-600", soft: "bg-violet-50", ring: "violet-500", textOnSolid: "text-white" },
-    info: { bg: "bg-sky-600", soft: "bg-sky-200", ring: "sky-500", textOnSolid: "text-white" },
-    success: { bg: "bg-emerald-600", soft: "bg-emerald-50", ring: "emerald-500", textOnSolid: "text-white" },
-    warning: { bg: "bg-amber-500", soft: "bg-amber-100", ring: "amber-500", textOnSolid: "text-black" },
-    error: { bg: "bg-rose-600", soft: "bg-rose-50", ring: "rose-500", textOnSolid: "text-white" },
-    light: { bg: "bg-white dark:bg-neutral-800", soft: "bg-white", ring: "neutral-300", textOnSolid: "text-black dark:text-gray-200" },
-    dark: { bg: "bg-neutral-900", soft: "bg-neutral-800", ring: "neutral-700", textOnSolid: "text-white/90" },
-    purple: { bg: "bg-purple-600", soft: "bg-purple-50", ring: "purple-500", textOnSolid: "text-white" },
-    lightPurple: { bg: "bg-fuchsia-400", soft: "bg-fuchsia-50", ring: "fuchsia-400", textOnSolid: "text-black" },
-    teal: { bg: "bg-teal-500/80", soft: "bg-teal-50 dark:bg-teal-500/60", ring: "teal-500", textOnSolid: "text-white" },
-    neutral: { bg: "bg-neutral-200 dark:bg-neutral-900", soft: "bg-neutral-200 dark:bg-neutral-800/60", ring: "neutral-300 dark:border-neutral-700", textOnSolid: "text-black dark:text-gray-200" },
-} as const;
-
 const radiusMap: Record<FDRadius, string> = {
     none: "rounded-none", sm: "rounded-sm", md: "rounded-md", lg: "rounded-lg",
     xl: "rounded-xl", "2xl": "rounded-2xl", full: "rounded-full",
@@ -59,54 +44,15 @@ export function clsx(...x: Array<string | undefined | false>) {
     return x.filter(Boolean).join(" ");
 }
 
-function variantClasses(variant: FDVariant, color: FDColor, gradientFrom?: string, gradientTo?: string, border?: boolean) {
-    const c = palette[color] ?? palette.neutral;
-
+function variantClasses(variant: FDVariant, gradientFrom?: string, gradientTo?: string, border?: boolean) {
+    const bordered = border ? "border nex-fd-bordered" : "";
     switch (variant) {
-        case "solid":
-            return clsx(
-                c.bg,
-                color === "light" ? "text-neutral-900 dark:text-gray-200" : c.textOnSolid,
-                border ? "border" : ""
-            );
-
-        case "soft":
-            return clsx(
-                `${c.soft} text-neutral-900 ${color === "neutral" ? "dark:text-white" : ""}`,
-                border ? `border border-${c.ring}` : ""
-            );
-
-        case "outline":
-            return clsx(
-                "bg-transparent",
-                `border border-${c.ring}`,
-                `text-neutral-900 dark:text-neutral-100`
-            );
-
-        case "ghost":
-            return clsx(
-                "bg-transparent",
-                border ? `border border-${c.ring}` : "",
-                c.textOnSolid);
-
-        case "gradient":
-            return clsx(
-                "bg-gradient-to-br",
-                gradientFrom ?? `from-${c.bg}`,
-                gradientTo ?? (color === "primary" ? "to-indigo-600" : `to-${c.bg}`),
-                color === "light" ? "text-neutral-900 dark:text-gray-200" : `text-${c.textOnSolid}`,
-                border ? "border border-black/5 dark:border-white/10" : "",
-                "backdrop-blur supports-[backdrop-filter]:backdrop-blur",
-            );
-
-        case "gradient-simple":
-            return clsx(
-                "bg-gradient-to-br",
-                gradientFrom ?? `from-${c.bg}`,
-                gradientTo ?? (color === "primary" ? "to-indigo-600" : `to-${c.bg}`),
-                color === "light" ? "text-neutral-900 dark:text-gray-200" : `text-${c.textOnSolid}`,
-                border ? "border border-black/5 dark:border-white/10" : "",
-            );
+        case "solid": return clsx(fdVariant("solid"), bordered);
+        case "soft": return clsx(fdVariant("soft"), bordered);
+        case "outline": return clsx("border", fdVariant("outline"));
+        case "ghost": return clsx(fdVariant("ghost"), bordered);
+        case "gradient": return clsx(fdGradient(gradientFrom, gradientTo), bordered, "backdrop-blur supports-[backdrop-filter]:backdrop-blur");
+        case "gradient-simple": return clsx(fdGradient(gradientFrom, gradientTo), bordered);
     }
 }
 
@@ -120,8 +66,8 @@ export const FDBox = forwardRef<HTMLDivElement, FDBoxProps>(function FDBox(
         className,
         fullWidth,
         asMotion,
-        gradientFrom = "from-white/90 dark:from-neutral-900/80",
-        gradientTo = "to-white/60 dark:to-neutral-900/60",
+        gradientFrom,
+        gradientTo,
         translate = "no",
         border = false,
         ...rest
@@ -129,13 +75,14 @@ export const FDBox = forwardRef<HTMLDivElement, FDBoxProps>(function FDBox(
     ref
 ) {
     const base = clsx(
-        "relative", // come MDBox
+        "nex-fd-box relative",
+        fdTone(color),
         "transition-all duration-200",
         radiusMap[radius],
         shadowMap[shadow],
         padMap[pad],
         fullWidth && "w-full",
-        variantClasses(variant, color, gradientFrom, gradientTo, border),
+        variantClasses(variant, gradientFrom, gradientTo, border),
         className
     );
 

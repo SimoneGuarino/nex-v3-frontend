@@ -149,13 +149,7 @@ export function ProductSubstitutionSearch<T>({
                         shadow="xl"
                         variant="gradient"
                         border
-                        className="
-                            relative flex h-full flex-col
-                            bg-white/90 dark:bg-neutral-900/95
-                            border border-neutral-200/70 dark:border-neutral-700/80
-                            shadow-[0_18px_40px_rgba(15,23,42,0.18)]
-                            backdrop-blur-xl
-                        "
+                        className="relative flex h-full flex-col nex-op-neg-translucent border nex-op-border nex-op-neg-search-shadow backdrop-blur-xl"
                     >
                         {lockInteractions && (
                             /**
@@ -170,16 +164,16 @@ export function ProductSubstitutionSearch<T>({
                             />
                         )}
                         {/* HEADER */}
-                        <div className="flex items-start justify-between gap-3 pb-3 border-b border-neutral-100/70 dark:border-neutral-800/70">
+                        <div className="flex items-start justify-between gap-3 pb-3 border-b nex-op-border">
                             <div className="min-w-0">
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
+                                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] nex-op-muted">
                                     {panelTitle}
                                 </p>
-                                <p className="mt-1 text-sm font-medium text-neutral-900 dark:text-neutral-50 line-clamp-2">
+                                <p className="mt-1 text-sm font-medium nex-op-text line-clamp-2">
                                     {baseProductTitle ?? panelDescription}
                                 </p>
                                 {baseProductMeta && (
-                                    <p className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                                    <p className="mt-0.5 text-[11px] nex-op-muted truncate">
                                         {baseProductMeta}
                                     </p>
                                 )}
@@ -198,19 +192,9 @@ export function ProductSubstitutionSearch<T>({
                                     onClose();
                                 }}
                                 disabled={closeDisabled}
-                                className="
-                                    inline-flex items-center gap-1
-                                    rounded-full px-3 py-1.5
-                                    text-[11px] font-medium
-                                    cursor-pointer
-                                    bg-neutral-100/90 hover:bg-neutral-200
-                                    dark:bg-neutral-800/80 dark:hover:bg-neutral-700
-                                    text-neutral-700 dark:text-neutral-100
-                                    border border-neutral-200/70 dark:border-neutral-700/70
-                                    transition
-                                "
+                                className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-medium cursor-pointer nex-op-panel-subtle nex-op-hover nex-op-secondary border nex-op-border transition"
                             >
-                                <span className="h-1.5 w-1.5 rounded-full bg-neutral-500 dark:bg-neutral-300" />
+                                <span className="h-1.5 w-1.5 rounded-full nex-op-neg-neutral-dot" />
                                 <span>Chiudi ricerca</span>
                             </button>
                         </div>
@@ -218,17 +202,10 @@ export function ProductSubstitutionSearch<T>({
                         {/* SEARCH INPUT */}
                         <div className="mt-3">
                             <div
-                                className="
-                                    flex items-center gap-2
-                                    rounded-xl border border-neutral-200/80 dark:border-neutral-700/80
-                                    bg-neutral-50/80 dark:bg-neutral-900/80
-                                    px-3 py-2
-                                    focus-within:ring-2 focus-within:ring-sky-400/70 dark:focus-within:ring-sky-500/70
-                                    transition
-                                "
+                                className="flex items-center gap-2 rounded-xl border nex-op-border nex-op-panel-subtle px-3 py-2 nex-op-neg-focus focus-within:ring-2 transition"
                             >
-                                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/80 text-neutral-400 shadow-sm">
-                                    <span className="block h-2.5 w-2.5 rounded-full border border-neutral-400 border-t-transparent" />
+                                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full nex-op-panel-translucent nex-op-muted shadow-sm">
+                                    <span className="block h-2.5 w-2.5 rounded-full border nex-op-panel-border-strong border-t-transparent" />
                                 </span>
                                 <input
                                     type="text"
@@ -239,14 +216,10 @@ export function ProductSubstitutionSearch<T>({
                                     value={query ?? ""}
                                     onChange={handleChange}
                                     placeholder="Cerca tra i prodotti disponibili…"
-                                    className="
-                                        flex-1 bg-transparent outline-none
-                                        text-[13px] text-neutral-800 placeholder:text-neutral-400
-                                        dark:text-neutral-100 dark:placeholder:text-neutral-500
-                                    "
+                                    className="flex-1 bg-transparent outline-none text-[13px] nex-op-text nex-op-neg-placeholder"
                                 />
                             </div>
-                            <div className="mt-1 flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
+                            <div className="mt-1 flex items-center justify-between text-[11px] nex-op-muted">
                                 <span>
                                     {loading.search_replace_products as boolean
                                         ? "Ricerca in corso…"
@@ -294,33 +267,23 @@ export function ProductSubstitutionSearch<T>({
                                                         !_loading && onSelectProduct(item);
                                                     }
                                                 }}
-                                                className={`
-                                                        group flex flex-col items-stretch
-                                                        rounded-2xl border border-neutral-200/80 dark:border-neutral-800
-                                                        cursor-pointer
-                                                        px-3 py-3
-                                                        hover:border-sky-300 hover:bg-sky-50/70
-                                                        dark:hover:border-sky-500/60 dark:hover:bg-sky-900/40
-                                                        transition-colors
-                                                        text-left
-                                                        relative
-                                                        ${isSelected
-                                                        ? "border-sky-500 bg-sky-100 dark:border-sky-400 dark:bg-sky-900/60"
-                                                        : "bg-white/80 dark:bg-neutral-900/80"}
+                                                className={` group flex flex-col items-stretch rounded-2xl border nex-op-border cursor-pointer px-3 py-3 nex-op-neg-result-hover transition-colors text-left relative ${isSelected
+                                                        ? "nex-op-neg-selected"
+                                                        : "nex-op-panel-translucent "}
                                                     `}
                                             >
                                                 {/* Overlay di loading per l'intera card quando si sta assegnando come alternativa (solo per commercial suggestion) */}
                                                 {_loading && (
-                                                    <div className="absolute inset-0 bg-white/70 dark:bg-neutral-900/70 flex items-center justify-center rounded-2xl">
-                                                        <span className={`inline-flex items-center justify-center animate-spin h-4 w-4 border-2 border-t-transparent border-gray-400 rounded-full`} />
+                                                    <div className="absolute inset-0 nex-op-panel-translucent flex items-center justify-center rounded-2xl">
+                                                        <span className={`inline-flex items-center justify-center animate-spin h-4 w-4 border-2 border-t-transparent nex-op-panel-border-strong rounded-full`} />
                                                     </div>
                                                 )}
 
                                                 {isSelected && (
-                                                    <MdDoneIcon className="absolute top-2 left-2 text-sky-500 dark:text-sky-400" />
+                                                    <MdDoneIcon className="absolute top-2 left-2 nex-op-neg-accent-text" />
                                                 )}
                                                 <div className="flex items-center gap-3">
-                                                    <div className="h-10 w-10 rounded-xl bg-white shadow-inner flex items-center justify-center overflow-hidden">
+                                                    <div className="h-10 w-10 rounded-xl nex-op-panel-surface shadow-inner flex items-center justify-center overflow-hidden">
                                                         {view.thumbnailUrl ? (
                                                             <img
                                                                 src={view.thumbnailUrl}
@@ -328,30 +291,30 @@ export function ProductSubstitutionSearch<T>({
                                                                 className="h-full w-full object-contain"
                                                             />
                                                         ) : (
-                                                            <span className="text-[11px] text-neutral-400">
+                                                            <span className="text-[11px] nex-op-muted">
                                                                 IMG
                                                             </span>
                                                         )}
                                                     </div>
                                                     <div className="min-w-0 flex-1">
                                                         <p data-tooltip-id="general-quotations-tooltip" data-tooltip-content={view.title}
-                                                            className="text-xs font-medium text-neutral-900 dark:text-neutral-50 line-clamp-2">
+                                                            className="text-xs font-medium nex-op-text line-clamp-2">
                                                             {view.title}
                                                         </p>
                                                         {view.subtitle && (
-                                                            <p className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                                                            <p className="mt-0.5 text-[11px] nex-op-muted truncate">
                                                                 {view.subtitle}
                                                             </p>
                                                         )}
                                                         {(view.code || view.badge) && (
                                                             <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                                                                 {view.code && (
-                                                                    <span className="rounded-full bg-neutral-100 text-[10px] text-neutral-600 px-2 py-0.5 dark:bg-neutral-800 dark:text-neutral-300">
+                                                                    <span className="rounded-full nex-op-panel-subtle text-[10px] nex-op-secondary px-2 py-0.5">
                                                                         {view.code}
                                                                     </span>
                                                                 )}
                                                                 {view.badge && (
-                                                                    <span className="rounded-full bg-amber-100 text-[10px] text-amber-800 px-2 py-0.5 dark:bg-amber-900/40 dark:text-amber-200">
+                                                                    <span className="rounded-full nex-op-panel-warning-bg text-[10px] nex-op-warning px-2 py-0.5">
                                                                         {view.badge}
                                                                     </span>
                                                                 )}
@@ -363,7 +326,7 @@ export function ProductSubstitutionSearch<T>({
                                                 {(view.priceLabel || canOpenDetails) && (
                                                     <div className="mt-2 flex items-center justify-between gap-2">
                                                         {view.priceLabel ? (
-                                                            <p className="text-xs font-semibold text-neutral-900 dark:text-neutral-50">
+                                                            <p className="text-xs font-semibold nex-op-text">
                                                                 {view.priceLabel}
                                                             </p>
                                                         ) : (
@@ -377,9 +340,7 @@ export function ProductSubstitutionSearch<T>({
                                                                     e.stopPropagation();
                                                                     onOpenProductDetails?.(item);
                                                                 }}
-                                                                className="inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-[10px]
-                                                                bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700
-                                                                text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
+                                                                className="inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-[10px] nex-op-panel-subtle border nex-op-border nex-op-secondary nex-op-hover transition"
                                                             >
                                                                 <span>Dettagli</span>
                                                                 <FiChevronRightIcon className="w-3 h-3" />
@@ -394,14 +355,14 @@ export function ProductSubstitutionSearch<T>({
                                         Array.from({ length: 9 }).map((_, index) => (
                                             <div
                                                 key={index}
-                                                className="animate-pulse flex flex-col items-stretch rounded-2xl border border-neutral-200/80 dark:border-neutral-800 px-3 py-3"
+                                                className="animate-pulse flex flex-col items-stretch rounded-2xl border nex-op-border px-3 py-3"
                                             >
                                                 <div className="flex items-center gap-3">
-                                                    <div className="h-10 w-10 rounded-xl bg-neutral-200 dark:bg-neutral-700 shadow-inner" />
+                                                    <div className="h-10 w-10 rounded-xl nex-op-skeleton shadow-inner" />
                                                     <div className="min-w-0 flex-1">
-                                                        <div className="h-4 w-3/4 rounded bg-neutral-200 dark:bg-neutral-700 mb-1.5" />
-                                                        <div className="h-3 w-1/2 rounded bg-neutral-200 dark:bg-neutral-700" />
-                                                        <div className="mt-2 h-3 w-1/4 rounded bg-neutral-200 dark:bg-neutral-700" />
+                                                        <div className="h-4 w-3/4 rounded nex-op-skeleton mb-1.5" />
+                                                        <div className="h-3 w-1/2 rounded nex-op-skeleton" />
+                                                        <div className="mt-2 h-3 w-1/4 rounded nex-op-skeleton" />
                                                     </div>
                                                 </div>
                                             </div>

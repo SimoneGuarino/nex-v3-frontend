@@ -35,8 +35,8 @@ const PatternButton: React.FC<{
     <button
         onClick={onClick}
         className={`group inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm transition ${active
-            ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300"
-            : "border-white/10 bg-neutral-900/60 text-neutral-300 hover:bg-neutral-800/60"
+            ? "nex-legacy-accent-border nex-workspace-accent-soft"
+            : "nex-workspace-border nex-workspace-nav"
             }`}
         title={p.description}
     >
@@ -83,7 +83,7 @@ const WidgetDrawer: React.FC<WidgetDrawerProps> = ({
                         passThrough={isDraggingFromDrawer} />
                     <motion.aside
                         className="fixed right-0 top-0 flex flex-col z-[61] h-full w-[320px] 
-                        max-w-[85vw] border-l border-white/10 bg-neutral-900/90 backdrop-blur-md space-y-2"
+                        max-w-[85vw] border-l nex-workspace-border nex-legacy-dashboard-overlay backdrop-blur-md space-y-2"
                         role="dialog"
                         aria-modal="true"
                         aria-label="Widget disponibili"
@@ -95,15 +95,15 @@ const WidgetDrawer: React.FC<WidgetDrawerProps> = ({
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Header */}
-                        <div className="flex items-center justify-between border-b border-white/10 p-3">
-                            <h3 className="text-sm font-semibold text-neutral-200">
+                        <div className="flex items-center justify-between border-b nex-workspace-border p-3">
+                            <h3 className="text-sm font-semibold nex-workspace-text">
                                 Impostazioni
                             </h3>
                             <button
                                 data-tour="widget-drawer-close"
                                 //onClick={onClose}
                                 onClick={(e) => onClose?.(e, "itemClick")}
-                                className="rounded-md p-2 text-neutral-300 hover:bg-white/5"
+                                className="rounded-md p-2 nex-workspace-nav"
                                 title="Chiudi"
                                 aria-label="Chiudi"
                             >
@@ -125,17 +125,17 @@ const WidgetDrawer: React.FC<WidgetDrawerProps> = ({
 
                         {/* Widget Disponibili */}
                         <div className="p-3 space-y-4" data-tour="dash-widget-available">
-                            <h3 className="text-sm font-semibold text-neutral-200">
+                            <h3 className="text-sm font-semibold nex-workspace-text">
                                 Widget disponibili
                             </h3>
                             {locked && (
-                                <div className="mb-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
+                                <div className="mb-3 rounded-lg border nex-workspace-warning-border nex-workspace-warning px-3 py-2 text-xs">
                                     Layout bloccato: sblocca per trascinare nuovi widget.
                                 </div>
                             )}
 
                             {palette.length === 0 ? (
-                                <div className="text-xs text-neutral-500">Nessun widget in palette.</div>
+                                <div className="text-xs nex-workspace-muted">Nessun widget in palette.</div>
                             ) : (
                                 <ul className="space-y-2">
                                     {palette.map((w) => {
@@ -153,10 +153,10 @@ const WidgetDrawer: React.FC<WidgetDrawerProps> = ({
                                                     onClick={canPick ? () => onPickForMobile?.(w.id) : undefined}
                                                     className={`rounded-lg border px-3 py-2 text-sm
                                                         ${locked
-                                                            ? "cursor-not-allowed border-white/10 bg-neutral-900/40 text-neutral-500"
+                                                            ? "cursor-not-allowed nex-legacy-disabled"
                                                             : canDrag
-                                                                ? "cursor-grab border-white/10 bg-neutral-800/70 text-neutral-200 hover:bg-neutral-800"
-                                                                : "cursor-pointer border-white/10 bg-neutral-800/70 text-neutral-200 hover:bg-neutral-800"}`}
+                                                                ? "cursor-grab nex-workspace-border nex-workspace-nav"
+                                                                : "cursor-pointer nex-workspace-border nex-workspace-nav"}`}
                                                     title={locked ? "Sblocca per aggiungere" : (canDrag ? "Trascina su uno slot" : "Tocca, poi tocca uno slot")}
                                                     aria-disabled={locked}
                                                 >
@@ -167,7 +167,7 @@ const WidgetDrawer: React.FC<WidgetDrawerProps> = ({
                                     })}
                                 </ul>
                             )}
-                            <p className="mt-4 text-[11px] leading-5 text-neutral-500">
+                            <p className="mt-4 text-[11px] leading-5 nex-workspace-muted">
                                 {hasFinePointer
                                     ? "Tocca un widget e poi tocca lo slot dove posizionarlo."
                                     : "Suggerimento: trascina un widget dalla barra laterale e rilascialo direttamente su uno slot libero (o occupato per fare swap)."}

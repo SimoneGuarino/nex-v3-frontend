@@ -131,8 +131,8 @@ const TableData: React.FC<{
     // Return table data
     return (
         <tr key={idx} id={`${idx}-${data.idGruppo}`} className="mailUp-table-row" onMouseEnter={() => setOnHover(true)} onMouseLeave={() => setOnHover(false)}>
-            <td style={{ width: "18rem", backgroundColor: darkMode ? "#333" : "#fff", color: darkMode ? "#fff" : "#000" }}>{data.idGruppo}</td>
-            <td style={{ width: "30rem", backgroundColor: darkMode ? "#333" : "#fff", color: darkMode ? "#fff" : "#000" }}>
+            <td style={{ width: "18rem", backgroundColor: "var(--nex-color-surface)", color: "var(--nex-color-text-primary)" }}>{data.idGruppo}</td>
+            <td style={{ width: "30rem", backgroundColor: "var(--nex-color-surface)", color: "var(--nex-color-text-primary)" }}>
                 {!editMode ?
                     data.nome ?? "n.d."
                     :
@@ -143,7 +143,7 @@ const TableData: React.FC<{
                     />
                 }
             </td>
-            <td style={{ width: "100%", backgroundColor: darkMode ? "#333" : "#fff", color: darkMode ? "#fff" : "#000" }}>
+            <td style={{ width: "100%", backgroundColor: "var(--nex-color-surface)", color: "var(--nex-color-text-primary)" }}>
                 <input type="checkbox" checked={rowData.bloccato} className="mailUp-table-check" disabled={
                     !editMode || !CheckAdminDev} onClick={(e: React.MouseEvent<HTMLInputElement>) => handleChanges({ target: { value: e.currentTarget.checked } }, "bloccato")} />
                 {onHover ?
@@ -502,12 +502,12 @@ export const GruppiMailUpClienti: React.FC<{}> = () => {
                             </div>
                             <MDButton variant="text" color="secondary" sx={{ padding: "0.5rem" }} onClick={() => resetAllFields()} aria-label="Button per ripristinare tutto da capo">{icon_update({ height: "1.4rem", width: "1.4rem" })}</MDButton>
                             <MDButton variant="contained" sx={{ borderRadius: "0.3rem", padding: "0.5rem 1rem 0.4rem 0.5rem", textTransform: "lowercase" }} color={darkMode ? "primary" : "secondary"} onClick={() => setShoweditGroup(showeditGroup ? false : true)} aria-label="Button per aprire la sezione della creazione di un nuovo gruppo">
-                                <span className="mailUp-create-span">{icon_add({ color: "#fff", height: "1.4rem", margin: "0 0.3rem 0 0", width: "1.4rem", transform: showeditGroup ? "rotate(45deg)" : "none", transition: "0.2s" })} crea gruppo</span>
+                                <span className="mailUp-create-span">{icon_add({ color: "currentColor", height: "1.4rem", margin: "0 0.3rem 0 0", width: "1.4rem", transform: showeditGroup ? "rotate(45deg)" : "none", transition: "0.2s" })} crea gruppo</span>
                             </MDButton>
                         </div>
 
                         {/* Create */}
-                        <span className="mailUp-create" style={{ backgroundColor: darkMode ? "#333" : "#fff", display: showeditGroup ? "inline-block" : "none" }}>
+                        <span className="mailUp-create" style={{ backgroundColor: "var(--nex-color-surface)", display: showeditGroup ? "inline-block" : "none" }}>
                             <MDTypography variant="h4" className="mailUp-create-title">Crea nuovo gruppo</MDTypography>
                             <MDTypography variant="body1" sx={{ fontSize: "0.8rem", marginTop: "0.3rem" }}>Tutti i campi sono obbligatori</MDTypography>
                             <div className="mailUp-create-form">
@@ -521,7 +521,7 @@ export const GruppiMailUpClienti: React.FC<{}> = () => {
                                 {CheckAdminDev ?
                                     <div className="mailUp-create-blocked">
                                         <Checkbox checked={newGroup.bloccato} sx={{ paddingLeft: "0" }} onClick={() => changeCreateValues({ key: "bloccato", value: !newGroup.bloccato })} disabled={CheckAdminDev ? false : true} />
-                                        <span style={{ color: darkMode ? "#fff" : "#000" }}>Non cancellabile?</span>
+                                        <span style={{ color: "var(--nex-color-text-primary)" }}>Non cancellabile?</span>
                                     </div>
                                     :
                                     null
@@ -533,7 +533,7 @@ export const GruppiMailUpClienti: React.FC<{}> = () => {
                                 null
                             }
                             <MDButton variant="contained" color={darkMode ? "primary" : "secondary"} sx={{ marginTop: "1rem", padding: "0.7rem 1.4rem 0.6rem 1.3rem", textTransform: "lowercase" }} onClick={() => createNewGroup()} aria-label="Button per inviare la creazione del gruppo">
-                                <span className="mailUp-send-span">{icon_send({ color: "#fff", height: "1rem", margin: "-0.1rem 0.5rem 0 0", width: "1rem" })} crea</span>
+                                <span className="mailUp-send-span">{icon_send({ color: "currentColor", height: "1rem", margin: "-0.1rem 0.5rem 0 0", width: "1rem" })} crea</span>
                             </MDButton>
                         </span>
 
@@ -541,12 +541,12 @@ export const GruppiMailUpClienti: React.FC<{}> = () => {
                         {groupsTable.length > 0 ? (
                             <>
                                 <div className="mailUp-table-con">
-                                    <table className="mailUp-table" style={{ backgroundColor: darkMode ? "#333" : "#fff" }}>
+                                    <table className="mailUp-table" style={{ backgroundColor: "var(--nex-color-surface)" }}>
                                         <thead>
                                             <tr>
-                                                <th style={{ borderTopLeftRadius: "1rem", width: "18rem", backgroundColor: darkMode ? "#333" : "#fff", color: darkMode ? "#fff" : "#000" }}>id</th>
-                                                <th style={{ width: "30rem", backgroundColor: darkMode ? "#333" : "#fff", color: darkMode ? "#fff" : "#000" }}>nome</th>
-                                                <th style={{ borderTopRightRadius: "1rem", width: "100%", backgroundColor: darkMode ? "#333" : "#fff", color: darkMode ? "#fff" : "#000" }}>bloccato</th>
+                                                <th style={{ borderTopLeftRadius: "1rem", width: "18rem", backgroundColor: "var(--nex-color-surface)", color: "var(--nex-color-text-primary)" }}>id</th>
+                                                <th style={{ width: "30rem", backgroundColor: "var(--nex-color-surface)", color: "var(--nex-color-text-primary)" }}>nome</th>
+                                                <th style={{ borderTopRightRadius: "1rem", width: "100%", backgroundColor: "var(--nex-color-surface)", color: "var(--nex-color-text-primary)" }}>bloccato</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -564,7 +564,7 @@ export const GruppiMailUpClienti: React.FC<{}> = () => {
                                         </tbody>
                                     </table>
                                 </div>
-                                <div className="table-end" style={{ backgroundColor: darkMode ? "#333" : "#fff", color: darkMode ? "#fff" : "#000" }}>{groupsTable.length} di <b>{totalGroupsTable}</b></div>
+                                <div className="table-end" style={{ backgroundColor: "var(--nex-color-surface)", color: "var(--nex-color-text-primary)" }}>{groupsTable.length} di <b>{totalGroupsTable}</b></div>
                             </>
                         ) : (
                             <p className="mailUp-no-group">Non ci sono gruppi che rispettano i filtri inseriti</p>

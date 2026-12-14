@@ -51,26 +51,26 @@ export function AnalyticsWorkspaceTabs({
             variant="gradient-simple"
             border
             radius="xl"
-            className="sticky top-0 z-30 mb-3 shrink-0 overflow-hidden border-neutral-200/90 bg-white/95 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.45)] backdrop-blur-xl dark:border-neutral-800 dark:bg-neutral-950/92"
+            className="sticky top-0 z-30 mb-3 shrink-0 overflow-hidden nex-op-border nex-op-panel-translucent nex-op-analytics-header-shadow backdrop-blur-xl nex-op-analytics-header"
         >
             {/* Intestazione Analytics */}
             <div className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                    <p className="text-[0.68rem] font-extrabold uppercase tracking-[0.18em] text-neutral-400 dark:text-neutral-500">
+                    <p className="text-[0.68rem] font-extrabold uppercase tracking-[0.18em] nex-op-muted">
                         Analytics
                     </p>
 
                     <div className="mt-1 flex items-center gap-2">
-                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl nex-op-analytics-accent-bg nex-op-accent">
                             <AnalyticsIcon size={20} />
                         </span>
 
                         <div className="min-w-0 py-2">
-                            <h1 className="truncate text-xl font-extrabold tracking-tight text-neutral-950 dark:text-neutral-50">
+                            <h1 className="truncate text-xl font-extrabold tracking-tight nex-op-text">
                                 Quotazioni
                             </h1>
 
-                            <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400 sm:text-sm">
+                            <p className="mt-0.5 text-xs nex-op-muted sm:text-sm">
                                 Analizza performance commerciali, tempi e valore economico delle quotazioni.
                             </p>
                         </div>
@@ -85,17 +85,17 @@ export function AnalyticsWorkspaceTabs({
   
           <span className="leading-none">{periodLabel}</span>
         </div> */}
-                <div className="flex shrink-0 self-stretch items-start gap-2 px-3 font-semibold text-neutral-800 dark:text-neutral-100">
+                <div className="flex shrink-0 self-stretch items-start gap-2 px-3 font-semibold nex-op-text">
                     <div className="flex flex-col items-start gap-1">
                         <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center justify-center rounded-md bg-emerald-50 p-2 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                            <span className="inline-flex items-center justify-center rounded-md nex-op-analytics-accent-bg p-2 nex-op-accent">
                                 <CalendarIcon size={20} />
                             </span>
                             <div>
-                                <p className="leading-none mb-1 text-xs text-neutral-500 dark:text-neutral-400">
+                                <p className="leading-none mb-1 text-xs nex-op-muted">
                                     Periodo interrogato
                                 </p>
-                                <p className="leading-none text-sm text-neutral-950 dark:text-neutral-50">
+                                <p className="leading-none text-sm nex-op-text">
                                     {periodLabel}
                                 </p>
                             </div>
@@ -105,7 +105,7 @@ export function AnalyticsWorkspaceTabs({
             </div>
 
             {/* Separatore e navigazione tab */}
-            <div className="border-t border-neutral-200/90 px-1.5 pb-1.5 dark:border-neutral-800">
+            <div className="border-t nex-op-border px-1.5 pb-1.5">
                 <div className="flex min-w-0 items-stretch">
                     <div
                         role="tablist"
@@ -121,7 +121,7 @@ export function AnalyticsWorkspaceTabs({
                                     {selected && (
                                         <motion.div
                                             layoutId="analytics-workspace-active-tab"
-                                            className="absolute inset-x-3 top-0 z-20 h-0.5 rounded-full bg-emerald-500"
+                                            className="absolute inset-x-3 top-0 z-20 h-0.5 rounded-full nex-op-progress-active"
                                             transition={
                                                 prefersReducedMotion
                                                     ? { duration: 0 }
@@ -145,14 +145,14 @@ export function AnalyticsWorkspaceTabs({
                                         aria-controls={`analytics-panel-${tab.key}`}
                                         onClick={() => onChange(tab.key)}
                                         className={`relative z-10 h-full w-full !justify-start !px-4 !pb-2.5 !pt-4  text-left transition-colors ${selected
-                                                ? "text-neutral-950 dark:text-white"
-                                                : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+                                                ? "nex-op-analytics-tab-active"
+                                                : "nex-op-analytics-tab-idle"
                                             }`}
                                     >
                                         <span
                                             className={`mr-3 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${selected
-                                                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
-                                                    : "bg-neutral-100 text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400"
+                                                    ? "nex-op-analytics-accent-bg nex-op-accent"
+                                                    : "nex-op-panel-subtle nex-op-muted"
                                                 }`}
                                         >
                                             <Icon size={17} />
@@ -165,8 +165,8 @@ export function AnalyticsWorkspaceTabs({
                                                 {typeof tab.count === "number" && tab.key !== "summary" && (
                                                     <span
                                                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${selected
-                                                                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
-                                                                : "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-300"
+                                                                ? "nex-op-analytics-accent-bg nex-op-accent"
+                                                                : "nex-op-panel-subtle nex-op-muted"
                                                             }`}
                                                     >
                                                         {tab.count}
@@ -174,7 +174,7 @@ export function AnalyticsWorkspaceTabs({
                                                 )}
                                             </span>
 
-                                            <span className="mt-0.5 block max-w-[175px] truncate text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
+                                            <span className="mt-0.5 block max-w-[175px] truncate text-[11px] font-medium nex-op-muted">
                                                 {tab.helper}
                                             </span>
                                         </span>

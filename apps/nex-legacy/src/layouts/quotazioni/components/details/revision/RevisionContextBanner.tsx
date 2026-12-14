@@ -77,24 +77,24 @@ export const RevisionContextBanner: React.FC<Props> = ({
             color="light"
             radius="xl"
             shadow="sm"
-            className="mt-2 border border-sky-200/80 bg-sky-50/70 p-4 dark:border-sky-900/60 dark:bg-sky-950/20"
+            className="mt-2 border p-4 nex-op-quote-revision"
         >
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                        <FiRotateCcwIcon className="text-sky-600 dark:text-sky-300" size={17} />
-                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
+                        <FiRotateCcwIcon className="nex-op-info" size={17} />
+                        <h3 className="text-sm font-semibold nex-op-text">{title}</h3>
                         {previousId && (
-                            <span className="rounded-full border border-sky-200 bg-white/70 px-2 py-0.5 text-[10px] font-semibold text-sky-700 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200">
+                            <span className="rounded-full border nex-op-panel-info-border nex-op-panel-translucent px-2 py-0.5 text-[10px] font-semibold nex-op-info">
                                 REV. {revisionNumber}
                             </span>
                         )}
                     </div>
-                    <p className="mt-1 max-w-4xl text-xs leading-5 text-slate-600 dark:text-slate-300">
+                    <p className="mt-1 max-w-4xl text-xs leading-5 nex-op-secondary">
                         {description}
                     </p>
                     {revision?.reopenReason && previousId ? (
-                        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="mt-1 text-[11px] nex-op-muted">
                             Motivo: <span className="font-medium">{String(revision.reopenReason)}</span>
                         </p>
                     ) : null}

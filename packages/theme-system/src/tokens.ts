@@ -1,111 +1,139 @@
 export type ThemeMode = "light" | "dark";
-export type ThemeAccent = "blue" | "violet" | "emerald";
+export type ThemeAccent = "core" | "blue" | "violet" | "emerald";
 
 export type ThemePreferences = {
     mode: ThemeMode;
     accent: ThemeAccent;
 };
 
-export type SemanticThemeTokens = {
-    "--nex-color-bg-app": string;
-    "--nex-color-surface": string;
-    "--nex-color-surface-elevated": string;
-    "--nex-color-surface-overlay": string;
-    "--nex-color-border": string;
-    "--nex-color-border-strong": string;
-    "--nex-color-text-primary": string;
-    "--nex-color-text-secondary": string;
-    "--nex-color-text-muted": string;
-    "--nex-color-accent": string;
-    "--nex-color-accent-soft": string;
-    "--nex-color-accent-contrast": string;
-    "--nex-color-danger": string;
-    "--nex-color-danger-soft": string;
-    "--nex-color-warning": string;
-    "--nex-color-warning-soft": string;
-    "--nex-color-success": string;
-    "--nex-color-success-soft": string;
-    "--nex-overlay-backdrop": string;
-    "--nex-panel-shadow": string;
-    "--nex-panel-shadow-drawer": string;
-};
-
 export const THEME_STORAGE_KEY = "nex.theme.preferences";
-export const defaultThemePreferences: ThemePreferences = { mode: "light", accent: "blue" };
+// Only missing/invalid preferences use this default. Stored accents are retained.
+export const defaultThemePreferences: ThemePreferences = { mode: "light", accent: "core" };
 
-const accentByKey: Record<ThemeAccent, { solid: string; soft: string; contrast: string }> = {
-    blue: {
-        solid: "#2563eb",
-        soft: "rgba(37, 99, 235, 0.12)",
-        contrast: "#ffffff",
+export function isThemeAccent(value: unknown): value is ThemeAccent {
+    return value === "core" || value === "blue" || value === "violet" || value === "emerald";
+}
+
+// Edit the semantic surfaces and brand here, not in application themes.
+const light = {
+    "--nex-color-bg-app": "#F4F4F9",
+    "--nex-color-surface": "#FFFFFF",
+    "--nex-color-surface-elevated": "#FFFFFF",
+    "--nex-color-surface-overlay": "#FFFFFF",
+    "--nex-color-surface-subtle": "#EDECF4",
+    "--nex-color-border": "#DEDBE8",
+    "--nex-color-border-strong": "#817B91",
+    "--nex-color-text-primary": "#252332",
+    "--nex-color-text-secondary": "#514D61",
+    "--nex-color-text-muted": "#696579",
+    "--nex-color-brand-core": "#18B8AE",
+    "--nex-color-brand-evolution": "#7963BC",
+    "--nex-color-evolution-ink": "#7059B1",
+    "--nex-color-evolution-contrast": "#FFFFFF",
+    "--nex-color-hover": "#E9E7F0",
+    "--nex-color-pressed": "#E2DFEB",
+    "--nex-color-disabled-bg": "#E8E6EF",
+    "--nex-color-disabled-text": "#858093",
+    "--nex-color-success": "#176C4D",
+    "--nex-color-success-soft": "#E3F4EA",
+    "--nex-color-success-contrast": "#FFFFFF",
+    "--nex-color-warning": "#815600",
+    "--nex-color-warning-soft": "#FBF0D8",
+    "--nex-color-warning-contrast": "#FFFFFF",
+    "--nex-color-danger": "#9B3447",
+    "--nex-color-danger-soft": "#FAE6E9",
+    "--nex-color-danger-contrast": "#FFFFFF",
+    "--nex-color-info": "#315DA0",
+    "--nex-color-info-soft": "#E6EFFD",
+    "--nex-color-info-contrast": "#FFFFFF",
+    "--nex-color-chart-economic": "#967000",
+    "--nex-overlay-backdrop": "rgba(37,35,50,.22)",
+    "--nex-panel-shadow": "0 16px 48px rgba(37,35,50,.14)",
+    "--nex-panel-shadow-drawer": "-12px 0 32px rgba(37,35,50,.14)",
+    "--nex-gradient-signature": "linear-gradient(120deg, #A49AEE, #F5A9D8, #91DBE7)",
+};
+type SurfaceTokens = Record<keyof typeof light, string>;
+const dark: SurfaceTokens = {
+    "--nex-color-bg-app": "#14131C",
+    "--nex-color-surface": "#1D1B27",
+    "--nex-color-surface-elevated": "#252330",
+    "--nex-color-surface-overlay": "#292635",
+    "--nex-color-surface-subtle": "#211F2B",
+    "--nex-color-border": "#353241",
+    "--nex-color-border-strong": "#817B91",
+    "--nex-color-text-primary": "#EFEDF6",
+    "--nex-color-text-secondary": "#C6C1D2",
+    "--nex-color-text-muted": "#A6A1B4",
+    "--nex-color-brand-core": "#57D6CD",
+    "--nex-color-brand-evolution": "#BAABFA",
+    "--nex-color-evolution-ink": "#BAABFA",
+    "--nex-color-evolution-contrast": "#14131C",
+    "--nex-color-hover": "#2B2936",
+    "--nex-color-pressed": "#343141",
+    "--nex-color-disabled-bg": "#302D3A",
+    "--nex-color-disabled-text": "#8D879B",
+    "--nex-color-success": "#78D9AC",
+    "--nex-color-success-soft": "#20382D",
+    "--nex-color-success-contrast": "#14131C",
+    "--nex-color-warning": "#F1CB77",
+    "--nex-color-warning-soft": "#3C3020",
+    "--nex-color-warning-contrast": "#14131C",
+    "--nex-color-danger": "#FFA4B1",
+    "--nex-color-danger-soft": "#422732",
+    "--nex-color-danger-contrast": "#14131C",
+    "--nex-color-info": "#A7C9FF",
+    "--nex-color-info-soft": "#26354B",
+    "--nex-color-info-contrast": "#14131C",
+    "--nex-color-chart-economic": "#FFE08A",
+    "--nex-overlay-backdrop": "rgba(0,0,0,.50)",
+    "--nex-panel-shadow": "0 16px 48px rgba(0,0,0,.40)",
+    "--nex-panel-shadow-drawer": "-12px 0 32px rgba(0,0,0,.40)",
+    "--nex-gradient-signature": "linear-gradient(120deg, #7566BC, #B366A8, #4A9EB0)",
+};
+
+type Accent = { solid: string; soft: string; ink: string; contrast: string; hover: string; pressed: string };
+const accents: Record<ThemeMode, Record<ThemeAccent, Accent>> = {
+    light: {
+        core: { solid: "#087C75", soft: "#DDF4F1", ink: "#086B65", contrast: "#FFFFFF", hover: "#076C66", pressed: "#065D58" },
+        blue: { solid: "#2454C4", soft: "#E5EDFF", ink: "#234BA5", contrast: "#FFFFFF", hover: "#1D46A8", pressed: "#173986" },
+        violet: { solid: "#7041BC", soft: "#EEE5FA", ink: "#6335A6", contrast: "#FFFFFF", hover: "#6135A6", pressed: "#512A8D" },
+        emerald: { solid: "#08754F", soft: "#E0F3E9", ink: "#076544", contrast: "#FFFFFF", hover: "#076444", pressed: "#06543A" },
     },
-    violet: {
-        solid: "#7c3aed",
-        soft: "rgba(124, 58, 237, 0.14)",
-        contrast: "#ffffff",
-    },
-    emerald: {
-        solid: "#059669",
-        soft: "rgba(5, 150, 105, 0.14)",
-        contrast: "#ffffff",
+    dark: {
+        core: { solid: "#57D6CD", soft: "#213E3E", ink: "#57D6CD", contrast: "#14131C", hover: "#79E1D8", pressed: "#43C4BC" },
+        blue: { solid: "#A1BEFF", soft: "#283653", ink: "#A1BEFF", contrast: "#14131C", hover: "#BACFFF", pressed: "#89ABF2" },
+        violet: { solid: "#C8B2FA", soft: "#392D4D", ink: "#C8B2FA", contrast: "#14131C", hover: "#DBC9FF", pressed: "#B69CEB" },
+        emerald: { solid: "#78D9AC", soft: "#20382D", ink: "#78D9AC", contrast: "#14131C", hover: "#97E6BE", pressed: "#60C89A" },
     },
 };
 
-/**
- * Returns the semantic CSS variables that all shell-owned panels can consume.
- * The contract intentionally uses semantic names instead of component-specific names
- * so future themes or user personalization can evolve without rewriting every panel.
- */
+type AccentTokens = Record<
+    "--nex-color-accent" | "--nex-color-accent-soft" | "--nex-color-accent-contrast" |
+    "--nex-color-accent-ink" | "--nex-color-accent-hover" | "--nex-color-accent-pressed" |
+    "--nex-color-focus-ring" | "--nex-color-core-action" | "--nex-color-core-soft" |
+    "--nex-color-core-ink" | "--nex-color-core-contrast" | "--nex-color-core-hover" |
+    "--nex-color-core-pressed", string
+>;
+export type SemanticThemeTokens = SurfaceTokens & AccentTokens;
+
+/** Shared semantic values for CSS, MUI and component adapters. */
 export function getSemanticThemeTokens(preferences: ThemePreferences): SemanticThemeTokens {
-    const accent = accentByKey[preferences.accent];
-
-    if (preferences.mode === "dark") {
-        return {
-            "--nex-color-bg-app": "#0b1120",
-            "--nex-color-surface": "#0f172a",
-            "--nex-color-surface-elevated": "#111c31",
-            "--nex-color-surface-overlay": "rgba(11, 18, 32, 0.98)",
-            "--nex-color-border": "rgba(148, 163, 184, 0.16)",
-            "--nex-color-border-strong": "rgba(148, 163, 184, 0.24)",
-            "--nex-color-text-primary": "#e5eefc",
-            "--nex-color-text-secondary": "#c7d2e4",
-            "--nex-color-text-muted": "#94a3b8",
-            "--nex-color-accent": accent.solid,
-            "--nex-color-accent-soft": accent.soft,
-            "--nex-color-accent-contrast": accent.contrast,
-            "--nex-color-danger": "#f43f5e",
-            "--nex-color-danger-soft": "rgba(244, 63, 94, 0.12)",
-            "--nex-color-warning": "#f59e0b",
-            "--nex-color-warning-soft": "rgba(245, 158, 11, 0.12)",
-            "--nex-color-success": "#10b981",
-            "--nex-color-success-soft": "rgba(16, 185, 129, 0.12)",
-            "--nex-overlay-backdrop": "rgba(2, 6, 23, 0.46)",
-            "--nex-panel-shadow": "0 26px 70px rgba(2, 6, 23, 0.48)",
-            "--nex-panel-shadow-drawer": "-14px 0 36px rgba(2, 6, 23, 0.45)",
-        };
-    }
-
+    const mode = preferences.mode === "dark" ? "dark" : "light";
+    const accent = accents[mode][isThemeAccent(preferences.accent) ? preferences.accent : defaultThemePreferences.accent];
     return {
-        "--nex-color-bg-app": "#f8fafc",
-        "--nex-color-surface": "#ffffff",
-        "--nex-color-surface-elevated": "#f8fafc",
-        "--nex-color-surface-overlay": "rgba(255, 255, 255, 0.98)",
-        "--nex-color-border": "rgba(148, 163, 184, 0.18)",
-        "--nex-color-border-strong": "rgba(148, 163, 184, 0.28)",
-        "--nex-color-text-primary": "#0f172a",
-        "--nex-color-text-secondary": "#334155",
-        "--nex-color-text-muted": "#64748b",
+        ...(mode === "dark" ? dark : light),
         "--nex-color-accent": accent.solid,
         "--nex-color-accent-soft": accent.soft,
         "--nex-color-accent-contrast": accent.contrast,
-        "--nex-color-danger": "#e11d48",
-        "--nex-color-danger-soft": "rgba(225, 29, 72, 0.10)",
-        "--nex-color-warning": "#d97706",
-        "--nex-color-warning-soft": "rgba(217, 119, 6, 0.10)",
-        "--nex-color-success": "#059669",
-        "--nex-color-success-soft": "rgba(5, 150, 105, 0.10)",
-        "--nex-overlay-backdrop": "rgba(15, 23, 42, 0.18)",
-        "--nex-panel-shadow": "0 24px 64px rgba(15, 23, 42, 0.18)",
-        "--nex-panel-shadow-drawer": "-12px 0 32px rgba(15, 23, 42, 0.18)",
+        "--nex-color-accent-ink": accent.ink,
+        "--nex-color-accent-hover": accent.hover,
+        "--nex-color-accent-pressed": accent.pressed,
+        "--nex-color-focus-ring": accent.solid,
+        "--nex-color-core-action": accents[mode].core.solid,
+        "--nex-color-core-soft": accents[mode].core.soft,
+        "--nex-color-core-ink": accents[mode].core.ink,
+        "--nex-color-core-contrast": accents[mode].core.contrast,
+        "--nex-color-core-hover": accents[mode].core.hover,
+        "--nex-color-core-pressed": accents[mode].core.pressed,
     };
 }

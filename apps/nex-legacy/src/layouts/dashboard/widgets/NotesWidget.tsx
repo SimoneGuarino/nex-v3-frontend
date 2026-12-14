@@ -309,18 +309,17 @@ export default function PaperNoteWidget() {
         <div className="relative h-full">
             {/* stack di fogli dietro (decorazione) */}
             <div className="pointer-events-none absolute inset-0 -z-10">
-                <div className="absolute left-2 right-2 top-2 h-[96%] rounded-xl bg-white/50 dark:bg-neutral-800/50" />
-                <div className="absolute left-4 right-4 top-4 h-[92%] rounded-xl bg-white/40 dark:bg-neutral-800/40" />
+                <div className="absolute left-2 right-2 top-2 h-[96%] rounded-xl nex-workspace-neutral" />
+                <div className="absolute left-4 right-4 top-4 h-[92%] rounded-xl nex-workspace-neutral" />
             </div>
 
             {/* foglio */}
             <div
                 className="flex flex-col 
-                dark:text-gray-200 text-neutral-900
-                dark:bg-neutral-900 h-full"
+                nex-workspace-surface h-full"
                 style={{
                     backgroundImage:
-                        "linear-gradient(to bottom, rgba(0,0,0,0.06) 1px, transparent 1px), linear-gradient(to right, rgba(0,0,0,0.06) 1px, transparent 1px)",
+                        "linear-gradient(to bottom, var(--nex-color-border) 1px, transparent 1px), linear-gradient(to right, var(--nex-color-border) 1px, transparent 1px)",
                     backgroundSize: "40px 40px, 40px 40px",
                 }}
             >
@@ -331,46 +330,44 @@ export default function PaperNoteWidget() {
                         <input
                             value={state.title}
                             onChange={(e) => setState((s) => ({ ...s, title: e.target.value, updatedAt: Date.now() }))}
-                            className="w-full max-w-[360px] bg-transparent text-base font-semibold outline-none"
+                            className="w-full max-w-[360px] bg-transparent text-base font-semibold nex-widget-focus"
                         />
-                        <div className="text-xs text-neutral-500">Modificato {editedLabel}</div>
+                        <div className="text-xs nex-workspace-muted">Modificato {editedLabel}</div>
                     </div>
 
                     {/* strumenti */}
                     <div className="flex flex-wrap items-center gap-2 pb-2">
                         {/* controlli penna */}
                         <div className="hidden sm:flex items-center gap-1 rounded-md border 
-                        border-neutral-200 bg-white/70 
-                        dark:border-neutral-800 dark:bg-neutral-800/70 px-2 py-1">
-                            <FiPenToolIcon className={` ${tool === "pen" ? "text-emerald-600" : "text-neutral-500"}`} />
-                            <label className="text-xs text-neutral-700">Penna</label>
+                        nex-workspace-border nex-workspace-surface px-2 py-1">
+                            <FiPenToolIcon className={` ${tool === "pen" ? "nex-widget-success-text" : "nex-workspace-muted"}`} />
+                            <label className="text-xs nex-workspace-secondary">Penna</label>
                             <input
                                 type="range" min={2} max={18} value={size}
                                 onChange={(e) => setSize(Number(e.target.value))}
-                                className="mx-2 h-1 w-24 accent-emerald-500"
+                                className="mx-2 h-1 w-24 nex-widget-range"
                                 title="Spessore"
                             />
                         </div>
                         {/* controlli gomma */}
                         <div className="flex items-center gap-1 rounded-md 
-                            border border-neutral-200 bg-white/70 
-                            dark:border-neutral-800 dark:bg-neutral-800/70 px-2 py-1"
+                            border nex-workspace-border nex-workspace-surface px-2 py-1"
                         >
                             <button
                                 onClick={() => setTool("pen")}
-                                className={`rounded p-1 ${tool === "pen" ? "bg-emerald-500/20 text-emerald-700" : "text-neutral-600 hover:bg-black/5"}`}
+                                className={`rounded p-1 ${tool === "pen" ? "nex-widget-success-action nex-widget-focus" : "nex-workspace-secondary nex-legacy-action-hover nex-widget-focus"}`}
                                 title="Penna"
                             ><FiPenToolIcon /></button>
                             <button
                                 onClick={() => setTool("eraser")}
-                                className={`rounded p-1 ${tool === "eraser" ? "bg-neutral-900/10 text-neutral-800" : "text-neutral-600 hover:bg-black/5"}`}
+                                className={`rounded p-1 ${tool === "eraser" ? "nex-workspace-accent-soft nex-widget-focus" : "nex-workspace-secondary nex-legacy-action-hover nex-widget-focus"}`}
                                 title="Gomma"
                             ><FiEraserIcon /></button>
                             <button
                                 onClick={() => setDrawMode(v => !v)}
                                 className={`rounded px-2 py-1 text-xs ml-2 ${drawMode
-                                    ? "bg-emerald-500/20 text-emerald-700 border border-emerald-400/40"
-                                    : "text-neutral-600 hover:bg-black/5 border border-neutral-200 bg-white/70 dark:border-neutral-700 dark:bg-neutral-800/70"
+                                    ? "nex-widget-success-action border nex-widget-focus"
+                                    : "nex-workspace-action border"
                                     }`}
                                 title={drawMode ? "Modalità disegno attiva" : "Attiva modalità disegno"}
                             >
@@ -380,15 +377,14 @@ export default function PaperNoteWidget() {
 
                         {/* controlli colore */}
                         <div className="hidden sm:flex items-center gap-1 rounded-md 
-                            border border-neutral-200 bg-white/70 
-                            dark:border-neutral-800 dark:bg-neutral-800/70 px-2 py-1"
+                            border nex-workspace-border nex-workspace-surface px-2 py-1"
                         >
                             {PALETTE.map((c) => (
                                 <button
                                     key={c}
                                     onClick={() => { setColor(c); setTool("pen"); }}
-                                    className="h-4 w-4 rounded-full"
-                                    style={{ backgroundColor: c, outline: color === c ? "2px solid rgba(0,0,0,0.2)" : "none" }}
+                                    className="h-4 w-4 rounded-full nex-widget-swatch"
+                                    style={{ backgroundColor: c, boxShadow: color === c ? "0 0 0 2px var(--nex-color-focus-ring)" : undefined }}
                                     title={c}
                                 />
                             ))}
@@ -396,17 +392,17 @@ export default function PaperNoteWidget() {
 
                         {/* controlli operazioni */}
                         <div>
-                            <button onClick={undo} className="rounded p-2 text-neutral-600 hover:bg-black/5"
+                            <button onClick={undo} className="rounded p-2 nex-workspace-secondary nex-legacy-action-hover nex-widget-focus"
                                 data-tooltip-id="general-dashboard-tooltip" data-tooltip-content="Annulla l'ultima azione"><FiRotateCcwIcon /></button>
 
-                            <button onClick={() => setAskClear(true)} className="rounded p-2 text-red-600/80 hover:bg-red-500/10"
+                            <button onClick={() => setAskClear(true)} className="rounded p-2 nex-legacy-remove-action"
                                 data-tooltip-id="general-dashboard-tooltip" data-tooltip-content="Pulisci completamente il foglio"><FiTrash2Icon /></button>
 
-                            <button onClick={exportRTF} className="rounded p-2 text-neutral-600 hover:bg-black/5"
+                            <button onClick={exportRTF} className="rounded p-2 nex-workspace-secondary nex-legacy-action-hover nex-widget-focus"
                                 data-tooltip-id="general-dashboard-tooltip" 
                                 data-tooltip-content="Esporta tutto"><FiDownloadIcon /></button>
 
-                            <button className="rounded p-2 text-neutral-600 opacity-40 hover:bg-black/5"
+                            <button className="rounded p-2 nex-workspace-secondary opacity-40 nex-legacy-action-hover nex-widget-focus"
                                 data-tooltip-id="general-dashboard-tooltip" 
                                 data-tooltip-content="[In Sviluppo] Condividi le note con gli altri utenti"><FiShareIcon /></button>
                         </div>
@@ -415,7 +411,7 @@ export default function PaperNoteWidget() {
 
                 {/* superficie unica: testo + canvas sopra */}
                 <div
-                    className=" px-4 pb-4 h-full relative bg-white/60 dark:border-neutral-800 dark:bg-neutral-900 h-full"
+                    className=" px-4 pb-4 h-full relative bg-transparent"
                     style={{ minHeight: 260 }}
                 >
                     {/* Layer TESTO (base) */}
@@ -432,7 +428,7 @@ export default function PaperNoteWidget() {
                             const text = e.clipboardData.getData("text/plain");
                             document.execCommand("insertText", false, text);
                         }}
-                        className={`absolute inset-0 overflow-auto p-3 text-sm outline-none ${drawMode ? "cursor-crosshair select-none" : "cursor-text"
+                        className={`absolute inset-0 overflow-auto p-3 text-sm nex-widget-focus ${drawMode ? "cursor-crosshair select-none" : "cursor-text"
                             }`}
                         // inizializza il contenuto quando monta o quando cambia il titolo
                         ref={el => {
@@ -460,8 +456,7 @@ export default function PaperNoteWidget() {
                     />
 
                     {/* Hint modalità */}
-                    <div className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-white/70 
-                        dark:bg-neutral-700 px-2 py-1 text-[10px] text-neutral-600 dark:text-neutral-300">
+                    <div className="pointer-events-none absolute bottom-2 right-2 rounded-md nex-workspace-neutral px-2 py-1 text-[10px] nex-workspace-secondary">
                         {drawMode ? "Disegno attivo — trascina per disegnare" : "Scrittura — clicca per inserire testo"}
                     </div>
                 </div>
@@ -469,8 +464,8 @@ export default function PaperNoteWidget() {
 
             {/* modale */}
             {askClear && (
-                <div className="fixed inset-0 z-1 grid place-items-center bg-black/40 rounded-2xl backdrop-blur-xs">
-                    <FDBox radius="xl" pad="md" /*className="rounded-xl bg-white dark:bg-neutral-800 p-4 shadow-xl"*/>
+                <div className="fixed inset-0 z-1 grid place-items-center nex-legacy-sidebar-backdrop rounded-2xl backdrop-blur-xs">
+                    <FDBox radius="xl" pad="md">
                         <p className="mb-3 text-sm">Vuoi davvero cancellare il disegno?</p>
                         <div className="flex gap-2 justify-end text-sm">
                             <FDButton

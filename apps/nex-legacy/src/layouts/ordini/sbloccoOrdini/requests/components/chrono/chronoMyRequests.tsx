@@ -155,10 +155,11 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
     // ——————————————————————————————————————————————————————————
     // RENDER
     // ——————————————————————————————————————————————————————————
+    const statusColors = StatusToColor((statusList as any)[elm.stato], darkMode);
     return <div className="w-full rounded-2xl overflow-x-auto overflow-y-hidden bg-neutral-100 dark:bg-transparent dark:border dark:border-white/10">
         <div className="flex flex-row w-full items-center px-6 py-4 text-slate-700 dark:text-neutral-100">
             <div className="flex flex-col items-center gap-1 min-w-[100px]">
-                <Tag text={statusList[elm.stato]} fontSize='0.7rem' sx={{ ...StatusToColor((statusList as any)[elm.stato], darkMode) }} />
+                <Tag text={statusList[elm.stato]} fontSize='0.7rem' color={statusColors.backgroundColor} textColor={statusColors.color} />
                 {(!elm.codiciFb || (elm.codiciFb && Array.isArray(elm.codiciFb) && elm.codiciFb.length == 0)) ?
                     <div className="flex flex-col items-center">
                         <p className="text-[0.7rem] font-light">Numero Fb:</p>

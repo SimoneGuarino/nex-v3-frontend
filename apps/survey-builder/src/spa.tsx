@@ -3,12 +3,15 @@ import ReactDOMClient from "react-dom/client";
 import singleSpaReact from "single-spa-react";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
+import { NexThemeProvider } from "@nex/theme-system";
 
 function Root() {
     return (
-        <BrowserRouter basename="/survey-builder">
-            <App />
-        </BrowserRouter>
+        <NexThemeProvider>
+            <BrowserRouter basename="/survey-builder">
+                <App />
+            </BrowserRouter>
+        </NexThemeProvider>
     );
 }
 

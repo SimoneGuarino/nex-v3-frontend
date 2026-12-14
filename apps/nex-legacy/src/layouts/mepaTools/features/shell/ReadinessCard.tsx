@@ -24,21 +24,21 @@ export function ReadinessCard({ readiness }: { readiness?: MepaTenderReadiness |
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4 dark:border-neutral-800 dark:bg-neutral-950/70">
+            <div className="rounded-2xl border nex-op-border nex-op-panel-subtle p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-400">Stato pre-quotazione</p>
-                        <p className="mt-1 text-lg font-semibold text-slate-900 dark:text-neutral-100">{readiness.label}</p>
+                        <p className="text-xs font-bold uppercase tracking-[0.14em] nex-op-muted">Stato pre-quotazione</p>
+                        <p className="mt-1 text-lg font-semibold nex-op-text">{readiness.label}</p>
                     </div>
                     <span className={`rounded-full px-3 py-1 text-xs font-bold ring-1 ${readinessBadgeClass(readiness.status)}`}>{readiness.status}</span>
                 </div>
                 <div className="mt-4">
-                    <div className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-500">
+                    <div className="mb-1 flex items-center justify-between text-xs font-semibold nex-op-muted">
                         <span>Score operativo</span>
                         <span>{readiness.score}%</span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-white dark:bg-neutral-800">
-                        <div className="h-full rounded-full bg-blue-600" style={{ width: `${Math.max(0, Math.min(100, readiness.score))}%` }} />
+                    <div className="h-2 overflow-hidden rounded-full nex-op-progress-track">
+                        <div className="h-full rounded-full nex-op-progress-active" style={{ width: `${Math.max(0, Math.min(100, readiness.score))}%` }} />
                     </div>
                 </div>
             </div>
@@ -51,7 +51,7 @@ export function ReadinessCard({ readiness }: { readiness?: MepaTenderReadiness |
                                 <p className="text-sm font-semibold">{item.label}</p>
                                 <p className="mt-1 text-xs leading-5 opacity-80">{item.description}</p>
                             </div>
-                            <span className="shrink-0 rounded-full bg-white/70 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] dark:bg-neutral-900/70">{readinessChecklistLabel(item.status)}</span>
+                            <span className="shrink-0 rounded-full nex-op-panel-surface px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em]">{readinessChecklistLabel(item.status)}</span>
                         </div>
                     </div>
                 ))}
@@ -59,8 +59,8 @@ export function ReadinessCard({ readiness }: { readiness?: MepaTenderReadiness |
 
             {primaryActions.length > 0 && (
                 <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-400">Prossime azioni</p>
-                    <ul className="space-y-2 text-sm text-slate-600 dark:text-neutral-300">
+                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] nex-op-muted">Prossime azioni</p>
+                    <ul className="space-y-2 text-sm nex-op-secondary">
                         {primaryActions.map((action, index) => <li key={`${action}-${index}`}>• {action}</li>)}
                     </ul>
                 </div>

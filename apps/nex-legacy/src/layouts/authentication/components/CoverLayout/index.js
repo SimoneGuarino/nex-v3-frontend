@@ -23,12 +23,7 @@ function CoverLayout({ coverHeight, image, children }) {
         pt={6}
         pb={28}
         sx={{
-          backgroundImage: ({ functions: { linearGradient, rgba }, palette: { gradients } }) =>
-            image &&
-            `${linearGradient(
-              rgba(gradients.dark.main, 0.4),
-              rgba(gradients.dark.state, 0.4)
-            )}, url(${image})`,
+          backgroundImage: image ? `linear-gradient(var(--nex-overlay-backdrop), var(--nex-overlay-backdrop)), url(${image})` : undefined,
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",

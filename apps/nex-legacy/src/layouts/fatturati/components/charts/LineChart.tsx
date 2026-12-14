@@ -893,7 +893,7 @@ export const LineChart: React.FC<LineChartProps> = ({
             </div>
         </FDBox>
 
-        <ContextMenu
+        <ContextMenu panelPresentation="adaptive"
             data-tour="fatturati-charts-lineChart-3"
             // openFor={!!ctxOpenFor}
             openFor={ctxOpenFor}
@@ -919,7 +919,7 @@ export const LineChart: React.FC<LineChartProps> = ({
                         />
                     )}
                     <h2 className="text-sm">Anni</h2>
-                    <p className="text-xs mb-2 text-gray-500">Anni presi in considerazione e mostrati sul grafico</p>
+                    <p className="text-xs mb-2 nex-op-muted">Anni presi in considerazione e mostrati sul grafico</p>
                     <div className="flex items-center justify-start w-full gap-1">
                         {preparedSeries.map((s) => {
                             const k = safeKey(s.label);
@@ -930,7 +930,7 @@ export const LineChart: React.FC<LineChartProps> = ({
                                     onClick={() => preparedSeries.length > 1 && setVisible((v) => ({ ...v, [k]: !v[k] }))}
                                     variant="solid"
                                     color="primary"
-                                    className={!active ? "!bg-gray-800 !text-gray-500" : ""}
+                                    className={!active ? "nex-fd-toggle-inactive" : ""}
                                     size="small"
                                     radius="xl"
                                 >
@@ -943,11 +943,11 @@ export const LineChart: React.FC<LineChartProps> = ({
 
                 <div>
                     <h2 className="text-sm">Asse Temporale</h2>
-                    <p className="text-xs mb-2 text-gray-500">Lasso temporale usato e mostrato su ogni punto del grafico (asse temporale)</p>
+                    <p className="text-xs mb-2 nex-op-muted">Lasso temporale usato e mostrato su ogni punto del grafico (asse temporale)</p>
                     <div className="space-x-1">
                         <FDButton
                             color="primary"
-                            className={granularity !== "day" ? "!bg-gray-800 !text-gray-500" : ""}
+                            className={granularity !== "day" ? "nex-fd-toggle-inactive" : ""}
                             size="small"
                             radius="xl"
                             onClick={() => handleToggleGranularity("day")}
@@ -956,7 +956,7 @@ export const LineChart: React.FC<LineChartProps> = ({
                         </FDButton>
 
                         <FDButton
-                            className={granularity !== "month" ? "!bg-gray-800 !text-gray-500" : ""}
+                            className={granularity !== "month" ? "nex-fd-toggle-inactive" : ""}
                             color="primary"
                             size="small"
                             radius="xl"
@@ -971,7 +971,7 @@ export const LineChart: React.FC<LineChartProps> = ({
                 {/* Settings periodo Temporale Selezionato */}
                 <div className="flex flex-col my-3">
                     <h2 className="text-sm">Periodo</h2>
-                    <p className="text-xs mb-2 text-gray-500">Arco temporale attualmente in visualizzazione</p>
+                    <p className="text-xs mb-2 nex-op-muted">Arco temporale attualmente in visualizzazione</p>
                     <div className="flex gap-1">
                         {focusRow && (
                             <FDIconButton
@@ -989,7 +989,7 @@ export const LineChart: React.FC<LineChartProps> = ({
                                 onClick={() => setWinIdx(i)}
                                 variant="solid"
                                 color={"primary"}
-                                className={i !== winIdx ? "!bg-gray-800 !text-gray-500" : ""}
+                                className={i !== winIdx ? "nex-fd-toggle-inactive" : ""}
                                 size="small"
                                 radius="xl"
                                 dataTooltipContent={granularity === "day" ? "Giorni" : "Mesi"}
@@ -1001,7 +1001,7 @@ export const LineChart: React.FC<LineChartProps> = ({
                     </div>
 
                     {windowRangeLabel && (
-                        <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        <div className="text-xs nex-op-muted mt-1">
                             Intervallo: {windowRangeLabel}
                         </div>
                     )}

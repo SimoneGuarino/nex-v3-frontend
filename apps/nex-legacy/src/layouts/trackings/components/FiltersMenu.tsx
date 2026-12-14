@@ -95,14 +95,14 @@ export default function FiltersMenu({ filters }: FiltersMenuProps) {
                     </span>
                     <div>
                         <span
-                            className={`inline-block mr-2 w-2 h-2 rounded-full ${selected ? "bg-yellow-500/80" : ""}`}
+                            className={`inline-block mr-2 w-2 h-2 rounded-full ${selected ? "nex-op-filter-marker" : ""}`}
                         />
-                        <span className="text-[10px] px-2 py-[2px] rounded-full bg-blue-500/20 text-blue-200">
+                        <span className="text-[10px] px-2 py-[2px] rounded-full nex-op-filter-info">
                             {customer.codiceCliente}
                         </span>
                     </div>
                 </div>
-                <div className="flex flex-wrap gap-2 text-[10px] text-gray-500 dark:text-gray-400">
+                <div className="flex flex-wrap gap-2 text-[10px] nex-op-muted">
                     {customer.partitaIVA && <span>P.IVA {customer.partitaIVA}</span>}
                     {customer.codiceFiscale && <span>CF {customer.codiceFiscale}</span>}
                     {customer.fido && (
@@ -132,7 +132,7 @@ export default function FiltersMenu({ filters }: FiltersMenuProps) {
                 Filtri
             </FDButton>
 
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 openFor={isOpen}
                 onClose={closeMenu}
                 pos={anchorRef}

@@ -90,10 +90,10 @@ export function AnalyticsChartTooltip({ title, subtitle, rows }: AnalyticsChartT
     if (!rows.length) return null;
 
     return (
-        <div className="min-w-[180px] rounded-[18px] border border-white/10 bg-neutral-950/95 px-3 py-2 text-[11px] leading-[1.15] text-neutral-200 shadow-2xl backdrop-blur-sm">
-            <div className="border-b border-white/10 pb-1">
-                <p className="font-semibold text-white">{title}</p>
-                {subtitle && <p className="mt-0.5 text-[10px] text-neutral-400">{subtitle}</p>}
+        <div className="min-w-[180px] rounded-[18px] border nex-op-border nex-op-analytics-tooltip px-3 py-2 text-[11px] leading-[1.15] nex-op-secondary shadow-2xl backdrop-blur-sm nex-op-analytics-tooltip-shadow">
+            <div className="border-b nex-op-border pb-1">
+                <p className="font-semibold nex-op-text">{title}</p>
+                {subtitle && <p className="mt-0.5 text-[10px] nex-op-muted">{subtitle}</p>}
             </div>
             <div className="mt-1.5 space-y-1">
                 {rows.map((row) => (
@@ -102,8 +102,8 @@ export function AnalyticsChartTooltip({ title, subtitle, rows }: AnalyticsChartT
                             className="h-2 w-2 shrink-0 rounded-full"
                             style={{ backgroundColor: row.color || analyticsChartColors.neutral }}
                         />
-                        <span className="min-w-0 flex-1 truncate text-neutral-300">{row.label}</span>
-                        <span className="shrink-0 font-semibold text-white">{row.value}</span>
+                        <span className="min-w-0 flex-1 truncate nex-op-secondary">{row.label}</span>
+                        <span className="shrink-0 font-semibold nex-op-text">{row.value}</span>
                     </div>
                 ))}
             </div>
@@ -114,7 +114,7 @@ export function AnalyticsChartTooltip({ title, subtitle, rows }: AnalyticsChartT
 /** Mostra in legenda colore e spessore delle serie con lo stesso tratto continuo usato nel grafico. */
 function AnalyticsTrendLegend({ items }: { items: TrendSeriesConfig[] }) {
     return (
-        <div className="flex flex-wrap items-center gap-3 text-[10px] text-neutral-500 dark:text-neutral-400">
+        <div className="flex flex-wrap items-center gap-3 text-[10px] nex-op-muted">
             {items.map((item) => (
                 <span key={item.dataKey} className="inline-flex items-center gap-1.5">
                     {item.kind === "bar" ? (
@@ -171,7 +171,7 @@ export function AnalyticsTrendChart({
 
     return (
         <div className="flex min-w-0 w-full flex-col gap-3">
-            <div style={{ height }} className="w-full" role="img" aria-label={mode === "volume" ? "Andamento della composizione delle quotazioni create" : "Confronto dei valori economici delle quotazioni"}>
+            <div style={{ height }} className="w-full nex-op-analytics-chart" role="img" aria-label={mode === "volume" ? "Andamento della composizione delle quotazioni create" : "Confronto dei valori economici delle quotazioni"}>
                 <ResponsiveContainer width="100%" height="100%">
                     <ComposedChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
                         <CartesianGrid strokeDasharray="3 5" strokeOpacity={0.12} vertical={false} />

@@ -18,7 +18,6 @@ import { UserContext } from "context/UserContext";
 import { Collapse, Fade, Skeleton, Stack } from '@mui/material';
 import DashboardLayout from 'examples/LayoutContainers/DashboardLayout';
 
-import theme from 'assets/theme';
 import { Tooltip } from 'react-tooltip';
 
 import ErrorIMG from 'assets/images/5203299_trasparent.webp';
@@ -47,8 +46,6 @@ const SkeletonLoad: React.FC<{ height?: number }> = ({ height }) => {
 
 interface TargetCommercialiProps { }
 export const TargetCommerciali: React.FC<TargetCommercialiProps> = () => {
-    const { palette } = theme;
-    const { background } = palette;
 
     const [userContext, setUserContext] = React.useContext<any>(UserContext);
     const abortController = React.useRef<AbortController | null>(null);    

@@ -1001,18 +1001,18 @@ const AILayout: React.FC<AILayoutProps> = ({
                                     type="text"
                                     placeholder="Messaggio Fissato"
                                     value={pinnedSelected?.title || ''}
-                                    className="border border-gray-700 rounded text-sm text-white p-2"
+                                    className="border nex-fd-field rounded text-sm p-2"
                                     onChange={(e) => changePinnedTitle(pinnedSelected?._id, e.target.value)}
                                 />
                                 <FDIconButton
-                                    icon={<DeleteIcon className="text-red-700" />}
+                                    icon={<DeleteIcon className="nex-op-danger" />}
                                     variant="text"
                                     onClick={() => changePinnedTitle(pinnedSelected?._id, "")}
-                                    className="hover:bg-neutral-700"
+                                    className="nex-op-hover"
                                 />
                             </div>
                             {(pinnedSelected?.title && pinnedSelected?.title.length > 20) && (
-                                <span className="text-gray-500 text-sm text-yellow-500">Il testo non puo essere piu lungo di 20 caratteri.</span>
+                                <span className="text-sm nex-op-warning">Il testo non puo essere piu lungo di 20 caratteri.</span>
                             )}
                         </div>
 
@@ -1045,18 +1045,18 @@ const AILayout: React.FC<AILayoutProps> = ({
                                             type="text"
                                             placeholder="Messaggio Fissato"
                                             value={conversation__?.title || ''}
-                                            className="border border-gray-700 rounded text-sm text-white p-2"
+                                            className="border nex-fd-field rounded text-sm p-2"
                                             onChange={(e) => changeConversationTitle(conversation__?.id, e.target.value)}
                                         />
                                         <FDIconButton
-                                            icon={<DeleteIcon className="text-red-700" />}
+                                            icon={<DeleteIcon className="nex-op-danger" />}
                                             variant="text"
                                             onClick={() => changeConversationTitle(conversation__?.id, "")}
-                                            className="hover:bg-neutral-700"
+                                            className="nex-op-hover"
                                         />
                                     </div>
                                     {(conversation__?.title && conversation__?.title.length > 20) && (
-                                        <span className="text-gray-500 text-sm text-yellow-500">Il testo non puo essere piu lungo di 20 caratteri.</span>
+                                        <span className="text-sm nex-op-warning">Il testo non puo essere piu lungo di 20 caratteri.</span>
                                     )}
                                 </div>
 
@@ -1218,7 +1218,7 @@ const AILayout: React.FC<AILayoutProps> = ({
                 </div>
             </AiRuntimeProvider>
         )}
-            <ContextMenu
+            <ContextMenu submenuPresentation="adaptive"
                 key="ai-context-menu"
                 openFor={!!id_selected || openModelSelect}
                 pos={menuRef}

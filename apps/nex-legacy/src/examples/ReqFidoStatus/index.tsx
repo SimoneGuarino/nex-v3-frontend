@@ -26,7 +26,6 @@ import {
     useMaterialUIController,
     setOpenReqFidoStatus,
 } from "context/index";
-import { useNexTheme } from "@nex/theme-system";
 
 /* =========================
  * tipi locali (dedotti)
@@ -80,8 +79,6 @@ function ReqFidoStatus(): JSX.Element {
         React.Dispatch<any>
     ];
     const { openReqFidoStatus, quoteUserTarget } = controller;
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
 
     // ✅ qui destrutturi: userContext è l'OGGETTO stato, non la tupla
     const [userContext, setUserContext] = useContext(UserContext) as unknown as UserContextTuple;
@@ -247,17 +244,14 @@ function ReqFidoStatus(): JSX.Element {
                 </MDBox>
 
                 <Icon
-                    sx={({
-                        typography: { size },
-                        palette: { dark, white },
-                    }) => ({
-                        fontSize: `${(size as any).lg} !important`,
-                        color: darkMode ? (white as any).main : (dark as any).main,
+                    sx={{
+                        fontSize: "1.125rem !important",
+                        color: "var(--nex-color-text-primary)",
                         stroke: "currentColor",
                         strokeWidth: "2px",
                         cursor: "pointer",
                         transform: "translateY(5px)",
-                    })}
+                    }}
                     onClick={handleCloseQuoteCart}
                 >
                     close
@@ -281,9 +275,9 @@ function ReqFidoStatus(): JSX.Element {
                     position: "absolute",
                     bottom: 20,
                     right: 20,
-                    backgroundColor: "#7F55DA",
+                    backgroundColor: "var(--nex-color-accent)",
                     borderRadius: "5px !important",
-                    color: "#fff",
+                    color: "var(--nex-color-accent-contrast)",
                 }}
                 aria-label="addQuoteCart"
                 size="large"

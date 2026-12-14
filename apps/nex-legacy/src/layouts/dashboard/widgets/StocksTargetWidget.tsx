@@ -74,9 +74,9 @@ const TinyBars: React.FC<{ values: number[]; activeIndex?: number }> = ({ values
         return (
           <g key={i} transform={`translate(${x},0)`}>
             <rect x={0} y={y} width={barW} height={h} rx={8}
-              className={active ? "fill-violet-400/60" : "fill-white/15"} />
+              className={active ? "nex-widget-chart-active" : "nex-widget-chart-inactive"} />
             <rect x={0} y={y} width={barW} height={h} rx={8}
-              className={active ? "stroke-violet-300/70" : "stroke-white/10"} fill="none" />
+              className={active ? "nex-widget-chart-active-stroke" : "nex-widget-chart-inactive-stroke"} fill="none" />
           </g>
         );
       })}
@@ -89,7 +89,7 @@ const SegButton: React.FC<{ active: boolean; onClick: () => void; children: Reac
   <button
     onClick={onClick}
     className={`rounded-md px-2.5 py-1 text-xs transition-colors ${
-      active ? "bg-white/10 text-neutral-100" : "text-neutral-300 hover:bg-white/5"
+      active ? "nex-workspace-accent-soft nex-widget-focus" : "nex-workspace-secondary nex-legacy-action-hover nex-widget-focus"
     }`}
   >
     {children}
@@ -97,15 +97,15 @@ const SegButton: React.FC<{ active: boolean; onClick: () => void; children: Reac
 );
 
 const SkeletonBlock: React.FC = () => (
-  <div className="rounded-2xl border border-white/10 bg-neutral-900/60 p-3">
-    <div className="h-4 w-28 animate-pulse rounded bg-white/10" />
-    <div className="mt-3 h-10 w-28 animate-pulse rounded bg-white/10" />
-    <div className="mt-4 h-12 w-full animate-pulse rounded bg-white/10" />
+  <div className="rounded-2xl border nex-workspace-border nex-workspace-surface p-3">
+    <div className="h-4 w-28 animate-pulse rounded nex-legacy-skeleton" />
+    <div className="mt-3 h-10 w-28 animate-pulse rounded nex-legacy-skeleton" />
+    <div className="mt-4 h-12 w-full animate-pulse rounded nex-legacy-skeleton" />
   </div>
 );
 
 const ErrorCard: React.FC<{ msg: string; onRetry: () => void }> = ({ msg, onRetry }) => (
-  <div className="rounded-2xl border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200">
+  <div className="rounded-2xl border nex-legacy-danger-border nex-legacy-danger-soft p-3 text-sm">
     <div className="flex items-center gap-2">
       <FiAlertTriangleIcon />
       <div className="flex-1">
@@ -114,7 +114,7 @@ const ErrorCard: React.FC<{ msg: string; onRetry: () => void }> = ({ msg, onRetr
       </div>
       <button
         onClick={onRetry}
-        className="inline-flex items-center gap-1 rounded-md border border-red-400/40 bg-red-400/10 px-2 py-1 text-xs text-red-100 hover:bg-red-400/20"
+        className="inline-flex items-center gap-1 rounded-md border nex-legacy-danger-border nex-legacy-danger-soft px-2 py-1 text-xs nex-legacy-action-hover nex-widget-focus"
       >
         <FiRefreshCcwIcon /> Riprova
       </button>
@@ -161,14 +161,14 @@ const BuyersPulseWidget: React.FC = () => {
   }), [top4, metric]);
 
   return (
-    <div className="rounded-3xl border border-white/10 bg-neutral-900/70 p-4 shadow-xl backdrop-blur">
+    <div className="rounded-3xl border nex-workspace-border nex-workspace-surface p-4 shadow-xl backdrop-blur">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
         <div>
-          <div className="text-sm font-semibold text-neutral-100">Andamento Buyers</div>
-          <div className="text-xs text-neutral-400">Snapshot sintetico</div>
+          <div className="text-sm font-semibold nex-workspace-text">Andamento Buyers</div>
+          <div className="text-xs nex-workspace-muted">Snapshot sintetico</div>
         </div>
-        <div className="flex items-center gap-1 rounded-full bg-white/5 p-0.5">
+        <div className="flex items-center gap-1 rounded-full nex-workspace-neutral p-0.5">
           <SegButton active={metric==="growth"} onClick={()=>setMetric("growth")}>Crescita</SegButton>
           <SegButton active={metric==="backorder"} onClick={()=>setMetric("backorder")}>Backorder</SegButton>
           <SegButton active={metric==="ocfb"} onClick={()=>setMetric("ocfb")}>OC/FB</SegButton>
@@ -186,19 +186,19 @@ const BuyersPulseWidget: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {/* KPI principale */}
-          <motion.div whileHover={{ y:-2 }} className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-white/0 p-4 ring-1 ring-inset ring-white/10">
-            <div className="text-xs text-neutral-400">Fatturato Trimestre</div>
-            <div className="mt-1 text-4xl font-semibold text-neutral-50">{eur0.format(totalNow)}</div>
+          <motion.div whileHover={{ y:-2 }} className="rounded-2xl border nex-workspace-border nex-workspace-surface p-4">
+            <div className="text-xs nex-workspace-muted">Fatturato Trimestre</div>
+            <div className="mt-1 text-4xl font-semibold nex-workspace-text">{eur0.format(totalNow)}</div>
             <div className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs
-              ${deltaPct>=0 ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}>
+              ${deltaPct>=0 ? "nex-workspace-success" : "nex-workspace-warning"}`}>
               {deltaPct>=0 ? <FiTrendingUpIcon/> : <FiTrendingDownIcon/>}
               {deltaPct.toFixed(1)}%
-              <span className="text-neutral-400">vs prec.</span>
+              <span>vs prec.</span>
             </div>
 
             <div className="mt-4">
               <TinyBars values={bars} activeIndex={0}/>
-              <div className="mt-2 grid grid-cols-4 gap-2 text-[11px] text-neutral-400">
+              <div className="mt-2 grid grid-cols-4 gap-2 text-[11px] nex-workspace-muted">
                 {top4.map((r,i)=>(
                   <div key={r.buyer} className="truncate">{r.buyer}</div>
                 ))}
@@ -210,27 +210,27 @@ const BuyersPulseWidget: React.FC = () => {
           <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
             {top4.map((r,i)=>(
               <motion.div key={r.buyer} whileHover={{ y:-2 }}
-                className="rounded-2xl border border-white/10 bg-neutral-900/60 p-3 ring-1 ring-inset ring-white/10">
+                className="rounded-2xl border nex-workspace-border nex-workspace-surface p-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="grid h-7 w-7 place-items-center rounded-xl bg-white/10 text-[11px] text-neutral-300">{r.buyer.slice(0,2)}</div>
-                    <div className="truncate text-sm text-neutral-100">{r.buyer}</div>
+                    <div className="grid h-7 w-7 place-items-center rounded-xl nex-workspace-neutral text-[11px] nex-workspace-secondary">{r.buyer.slice(0,2)}</div>
+                    <div className="truncate text-sm nex-workspace-text">{r.buyer}</div>
                   </div>
-                  <div className="text-sm text-neutral-200">
-                    {metric==="growth" && <span className={ (r.growth??0)>=0 ? "text-emerald-300" : "text-amber-300"}>{(r.growth??0).toFixed(1)}%</span>}
+                  <div className="text-sm nex-workspace-text">
+                    {metric==="growth" && <span className={ (r.growth??0)>=0 ? "nex-widget-success-text" : "nex-widget-warning-text"}>{(r.growth??0).toFixed(1)}%</span>}
                     {metric==="backorder" && nfi.format(r.backorder||0)}
                     {metric==="ocfb" && nfi.format(r.ocfb||0)}
                   </div>
                 </div>
                 <div className="mt-2">
                   {/* mini barra rapporto Attuale/Prec */}
-                  <div className="h-2 w-full overflow-hidden rounded bg-white/10">
-                    <div className="h-2 bg-sky-400/60" style={{
+                  <div className="h-2 w-full overflow-hidden rounded nex-workspace-neutral">
+                    <div className="h-2 nex-widget-event-info" style={{
                       width: `${Math.min(100, Math.round(
                         (r.fatturatoTrimestreAttuale / Math.max(1, r.fatturatoTrimestreAttuale + r.fatturatoTrimestrePrecedente))*100))}%`
                     }} />
                   </div>
-                  <div className="mt-1 flex justify-between text-[10px] text-neutral-400">
+                  <div className="mt-1 flex justify-between text-[10px] nex-workspace-muted">
                     <span>Att: {nfi.format(r.fatturatoTrimestreAttuale)}</span>
                     <span>Prec: {nfi.format(r.fatturatoTrimestrePrecedente)}</span>
                   </div>

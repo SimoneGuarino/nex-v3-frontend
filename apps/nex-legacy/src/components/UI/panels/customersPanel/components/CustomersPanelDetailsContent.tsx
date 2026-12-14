@@ -47,11 +47,11 @@ export type CustomersPanelDetailsContentProps = {
 
 // Fallback uniforme per section abilitate ma senza dati utili.
 const SectionUnavailableCard: React.FC = () => (
-    <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/70 dark:bg-neutral-900/50 px-4 py-3">
-        <p className="text-[12px] font-semibold text-neutral-800 dark:text-neutral-200">
+    <div className="rounded-2xl border nex-op-border nex-op-panel-subtle px-4 py-3">
+        <p className="text-[12px] font-semibold nex-op-text">
             Sezione non disponibile
         </p>
-        <p className="mt-1 text-[11px] text-neutral-600 dark:text-neutral-400">
+        <p className="mt-1 text-[11px] nex-op-secondary">
             Non hai accesso a questa sezione o non ci sono dati disponibili.
         </p>
     </div>

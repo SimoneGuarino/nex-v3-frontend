@@ -9,12 +9,9 @@ import { icon_reorder } from 'config/icons';
 import { FDIconButton } from "@nex/fd-ui";
 import { icon_fileDownload } from 'config/icons';
 import { icon_filter } from 'config/icons';
-import theme from 'assets/theme';
 import { icon_multiFunction } from 'config/icons';
 import MDTypography from 'components/MDTypography';
 import { icon_quantity } from 'config/icons';
-import { MainTheme } from 'assets/settingsTheme';
-import { useMaterialUIController } from 'context/index';
 
 
 
@@ -24,11 +21,6 @@ export function ParamBar({ paramState, setParamState, distList__, visibleColumns
 setVisibleColumns, toggleColumnVisibility,
 grindView, setGrindView, ChangeBOIMPPanleVisibility,
 ChangeStatusFilters, ChangeRibassoType, FilterByQuantity }) {
-    const [controller, dispatch] = useMaterialUIController();
-    const { darkMode } = controller;
-    const palette = MainTheme().palette;
-
-    const { primary, trasparent } = palette;
 
     const HandleChange = (e, key) => {
         const filterValue = e.trim();
@@ -43,25 +35,23 @@ ChangeStatusFilters, ChangeRibassoType, FilterByQuantity }) {
 
     const SwtichView = React.memo(() => {
         const styleTableBtn = {
-            backgroundColor: !grindView ? palette.primary.main : darkMode ? palette.grey[800] : '#fff',
+            backgroundColor: !grindView ? "var(--nex-color-accent)" : "var(--nex-color-surface)",
             borderTopLeftRadius: 4, borderBottomLeftRadius: 4,
-            '&:hover': { color: '#000', backgroundColor: !grindView ? palette.primary.dark 
-                : darkMode ? palette.grey[700] : palette.grey[300] }
+            '&:hover': { backgroundColor: !grindView ? "var(--nex-color-accent-hover)" : "var(--nex-color-hover)" }
         };
         const styleGrindBtn = {
-            backgroundColor: grindView ? palette.primary.main : darkMode ? palette.grey[800] : '#fff',
+            backgroundColor: grindView ? "var(--nex-color-accent)" : "var(--nex-color-surface)",
             borderRadius: 2,
             borderTopRightRadius: 3, borderBottomRightRadius: 3,
-            '&:hover': { color: '#000', backgroundColor: grindView ? palette.primary.dark 
-                : darkMode ? palette.grey[700] : palette.grey[300] }
+            '&:hover': { backgroundColor: grindView ? "var(--nex-color-accent-hover)" : "var(--nex-color-hover)" }
         };
 
         return <Stack direction='row' overflow='hidden'
-            sx={{ border: `1px solid ${darkMode ? palette.grey[800] : palette.grey[300]}`, height: 50, borderRadius: 3 }}>
+            sx={{ border: "1px solid var(--nex-color-border)", height: 50, borderRadius: 3 }}>
             <Button sx={{ ...styleGrindBtn }} onClick={() => setGrindView(true)}>
-                {icon_gridView({ width: 20, height: 20 })}</Button>
+                {icon_gridView({ width: 20, height: 20, color: grindView ? "var(--nex-color-accent-contrast)" : "var(--nex-color-text-secondary)" })}</Button>
             <Button sx={{ ...styleTableBtn }} onClick={() => setGrindView(false)}>
-                {icon_reorder({ width: 20, height: 20 })}</Button>
+                {icon_reorder({ width: 20, height: 20, color: !grindView ? "var(--nex-color-accent-contrast)" : "var(--nex-color-text-secondary)" })}</Button>
         </Stack>
     });
 
@@ -122,15 +112,15 @@ ChangeStatusFilters, ChangeRibassoType, FilterByQuantity }) {
                     startAdornment: <Stack direction='row' sx={{ borderRight: '1px solid #ccc' }}>
                         <InputAdornment onClick={() => ChangeRibassoType()} className='transition-all-css'
                             sx={{ cursor: 'pointer', width: '100%', height: '100%',
-                                backgroundColor: `${!paramState.ribasso_type ? primary.light : trasparent}`, p: 0.5, borderRadius: 1 }}
+                                backgroundColor: !paramState.ribasso_type ? "var(--nex-color-accent)" : "transparent", p: 0.5, borderRadius: 1 }}
                             position="start">{icon_percent({ width: 15, height: 15,
-                                color: `${!paramState.ribasso_type ? palette.white.main : theme.palette.text.main}`
+                                color: !paramState.ribasso_type ? "var(--nex-color-accent-contrast)" : "var(--nex-color-text-secondary)"
                             })}</InputAdornment>
                         <InputAdornment onClick={() => ChangeRibassoType()} className='transition-all-css'
                             sx={{ cursor: 'pointer', width: '100%', height: '100%',
-                                backgroundColor: `${paramState.ribasso_type ? primary.light : trasparent}`, p: 0.5, borderRadius: 1 }}
+                                backgroundColor: paramState.ribasso_type ? "var(--nex-color-accent)" : "transparent", p: 0.5, borderRadius: 1 }}
                             position="start">{icon_eurSymbol({ width: 15, height: 15,
-                                color: `${paramState.ribasso_type ? palette.white.main : theme.palette.text.main}`
+                                color: paramState.ribasso_type ? "var(--nex-color-accent-contrast)" : "var(--nex-color-text-secondary)"
                             })}</InputAdornment>
                     </Stack>,
                 }}

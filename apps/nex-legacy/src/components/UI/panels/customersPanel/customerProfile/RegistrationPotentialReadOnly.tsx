@@ -51,52 +51,52 @@ export function RegistrationPotentialReadOnly({
 
     return (
         <section
-            className="min-w-0 overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900"
+            className="min-w-0 overflow-hidden rounded-lg border nex-op-border nex-op-panel-surface"
             role="region"
             aria-label="Potenziale di registrazione salvato"
             data-testid="registration-potential-readonly"
         >
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3.5 py-3">
                 <div className="min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                    <p className="text-[10px] font-semibold uppercase tracking-wide nex-op-muted">
                         Potenziale registrazione
                     </p>
                     <div className="mt-1 flex flex-wrap items-center gap-2">
-                        <span className={`text-base font-semibold ${savedLevel ? "text-neutral-900 dark:text-white" : "text-neutral-400 dark:text-neutral-500"}`} data-testid="registration-potential-saved-level">
+                        <span className={`text-base font-semibold ${savedLevel ? "nex-op-text" : "nex-op-muted"}`} data-testid="registration-potential-saved-level">
                             {levelLabel(savedLevel)}
                         </span>
                         {recordedFromNex ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-1 text-[11px] font-medium text-sky-800 dark:bg-sky-950 dark:text-sky-200" data-testid="registration-potential-auto-origin">
+                            <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-info-bg px-2 py-1 text-[11px] font-medium nex-op-info" data-testid="registration-potential-auto-origin">
                                 <TbRobot size={14} aria-hidden="true" /> Da proposta NEX
                             </span>
                         ) : savedLevel ? (
-                            <span className="text-[11px] text-neutral-500 dark:text-neutral-400">Valore registrato</span>
+                            <span className="text-[11px] nex-op-muted">Valore registrato</span>
                         ) : null}
                         {recordedFromNex && (
-                            <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-300">
+                            <span className="inline-flex items-center gap-1 text-[11px] nex-op-panel-success-text">
                                 <FiCheckCircle size={13} aria-hidden="true" /> Confermato da un utente
                             </span>
                         )}
                     </div>
                 </div>
                 {canShowCurrentProposal && (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-300" data-testid="registration-potential-pending-suggestion">
+                    <span className="inline-flex items-center gap-1.5 text-xs nex-op-warning" data-testid="registration-potential-pending-suggestion">
                         <TbRobot size={15} aria-hidden="true" /> NEX propone {levelLabel(proposedLevel)} · da confermare
                     </span>
                 )}
             </div>
             {recordedFromNex && proposalDiffers && (
-                <div className="border-t border-amber-100 px-3.5 py-2 text-xs text-amber-800 dark:border-amber-900 dark:text-amber-300">
+                <div className="border-t nex-op-panel-warning-border px-3.5 py-2 text-xs nex-op-warning">
                     Il dato CreditSafe o le regole di calcolo sono cambiati dopo la conferma. La valutazione registrata resta invariata finché non viene aggiornata.
                 </div>
             )}
             {showDetails && (
-                <details className="group border-t border-neutral-100 dark:border-neutral-800">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-medium text-neutral-600 hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sky-600 dark:text-neutral-300 dark:hover:bg-neutral-800 [&::-webkit-details-marker]:hidden">
+                <details className="group border-t nex-op-border">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-medium nex-op-secondary nex-op-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] nex-op-profile-outline [&::-webkit-details-marker]:hidden">
                         <span className="inline-flex items-center gap-2"><FiInfo size={14} aria-hidden="true" /> Come è stato calcolato</span>
                         <FiChevronDown className="transition-transform group-open:rotate-180" size={15} aria-hidden="true" />
                     </summary>
-                    <div className="space-y-2 border-t border-neutral-100 px-3.5 py-3 text-xs text-neutral-600 dark:border-neutral-800 dark:text-neutral-300" data-testid="registration-potential-historical-details">
+                    <div className="space-y-2 border-t nex-op-border px-3.5 py-3 text-xs nex-op-secondary" data-testid="registration-potential-historical-details">
                         {recordedFromNex ? (
                             <p className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
                                 <FiClock aria-hidden="true" /> Confermato {confirmedAt ?? "in precedenza"}

@@ -225,8 +225,8 @@ export function EffectiveAccessPreviewPanel({
             <FDBox variant="gradient-simple" radius="2xl" pad="md" border>
                 <div className="flex items-start justify-between gap-3">
                     <div>
-                        <h3 className="text-sm font-black uppercase tracking-[0.18em] text-neutral-500">Nuovo utente</h3>
-                        <p className="mt-1 text-xs font-semibold text-neutral-500">Crea l'utente e poi assegnalo ai team direttamente dal canvas.</p>
+                        <h3 className="text-sm font-black uppercase tracking-[0.18em] nex-access-muted">Nuovo utente</h3>
+                        <p className="mt-1 text-xs font-semibold nex-access-muted">Crea l'utente e poi assegnalo ai team direttamente dal canvas.</p>
                     </div>
                     <FDButton size="small" radius="xl" color="light" variant="outline" icon={<MdAdd />} onClick={() => setIsCreatingUser((value) => !value)}>
                         {isCreatingUser ? "Chiudi" : "Crea"}
@@ -278,7 +278,7 @@ export function EffectiveAccessPreviewPanel({
             </div>
 
             {localError ? (
-                <FDBox radius="xl" pad="sm" border className="bg-red-50 text-sm font-bold text-red-700 dark:bg-red-950/40 dark:text-red-200">
+                <FDBox radius="xl" pad="sm" border className="nex-access-danger-soft text-sm font-bold nex-access-danger-text">
                     {localError}
                 </FDBox>
             ) : null}
@@ -286,8 +286,8 @@ export function EffectiveAccessPreviewPanel({
             <FDBox variant="gradient-simple" radius="2xl" pad="md" border>
                 <div className="mb-4 flex items-start justify-between gap-3">
                     <div>
-                        <h3 className="text-sm font-black uppercase tracking-[0.18em] text-neutral-500">Dettagli utente</h3>
-                        <p className="mt-1 text-xs font-semibold text-neutral-500">Modifica dati identity + profilo esteso.</p>
+                        <h3 className="text-sm font-black uppercase tracking-[0.18em] nex-access-muted">Dettagli utente</h3>
+                        <p className="mt-1 text-xs font-semibold nex-access-muted">Modifica dati identity + profilo esteso.</p>
                     </div>
                     <FDButton size="small" radius="xl" color="primary" variant="solid" icon={<MdSave />} loading={isUserProfileSaving} disabled={!canSave || isUserProfileLoading} onClick={handleSave}>
                         Salva
@@ -329,11 +329,11 @@ export function EffectiveAccessPreviewPanel({
                     </PreviewBucket>
 
                     <PreviewBucket title="DENY applicati" count={preview.denied.length}>
-                        {preview.denied.length === 0 ? <p className="text-sm font-semibold text-neutral-500">Nessun deny applicato.</p> : preview.denied.map((deny) => <CodeItem danger key={deny.permission}>{deny.permission}</CodeItem>)}
+                        {preview.denied.length === 0 ? <p className="text-sm font-semibold nex-access-muted">Nessun deny applicato.</p> : preview.denied.map((deny) => <CodeItem danger key={deny.permission}>{deny.permission}</CodeItem>)}
                     </PreviewBucket>
                 </div>
             ) : (
-                <FDBox variant="gradient-simple" radius="2xl" pad="md" border className="text-sm font-semibold text-neutral-500">
+                <FDBox variant="gradient-simple" radius="2xl" pad="md" border className="text-sm font-semibold nex-access-muted">
                     Seleziona un utente per calcolare la preview.
                 </FDBox>
             )}
@@ -348,18 +348,18 @@ function UserHero({ profile, title, loading, selectedGroupName, onAddToSelectedG
 
     return (
         <FDBox variant="gradient-simple" radius="2xl" shadow="xl" border className="overflow-hidden">
-            <div className="relative h-32 bg-gradient-to-br from-blue-600 via-indigo-600 to-neutral-950">
+            <div className="relative h-32 nex-fd-avatar-cover">
                 {cover ? <img src={cover} alt="Cover utente" className="h-full w-full object-cover" /> : null}
-                <button type="button" onClick={onRefresh} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-black/30 text-white backdrop-blur transition hover:bg-black/50" aria-label="Ricarica profilo utente">
+                <button type="button" onClick={onRefresh} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full border nex-access-surface nex-access-border nex-access-text backdrop-blur transition nex-access-hover nex-access-focus" aria-label="Ricarica profilo utente">
                     <MdRefresh />
                 </button>
-                <div className="absolute left-1/2 top-full grid h-24 w-24 -translate-x-1/2 -translate-y-1/2 place-items-center overflow-hidden rounded-full border-4 border-white bg-white text-2xl font-black text-blue-700 shadow-xl dark:border-neutral-950 dark:bg-neutral-900 dark:text-blue-200">
+                <div className="absolute left-1/2 top-full grid h-24 w-24 -translate-x-1/2 -translate-y-1/2 place-items-center overflow-hidden rounded-full border-4 nex-access-avatar-border nex-access-surface text-2xl font-black nex-access-info-text shadow-xl">
                     {avatar ? <img src={avatar} alt={title} className="h-full w-full object-cover" /> : initials}
                 </div>
             </div>
             <div className="px-4 pb-4 pt-14 text-center">
                 <h2 className="text-xl font-black tracking-tight">{loading ? "Caricamento…" : title}</h2>
-                <p className="mt-1 truncate text-xs font-bold text-neutral-500">{profile?.username ?? "Seleziona un utente"}</p>
+                <p className="mt-1 truncate text-xs font-bold nex-access-muted">{profile?.username ?? "Seleziona un utente"}</p>
                 <div className="mt-3 flex flex-wrap justify-center gap-2">
                     <StatusBadge danger={Boolean(profile?.disabilitato)}>{profile?.disabilitato ? "Disabilitato" : "Attivo"}</StatusBadge>
                     <StatusBadge>{String(profile?.stato?.codice ?? "Offline")}</StatusBadge>
@@ -434,22 +434,6 @@ function UserProfileForm({ form, roles, onChange, includePassword }: { form: Use
     );
 }
 
-{/*<button
-            type="button"
-            onClick={() => onChange(!checked)}
-            className={`rounded-2xl border p-3 text-left transition ${checked ? "border-blue-500 bg-blue-50 text-blue-900 dark:bg-blue-950/40 dark:text-blue-100" : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"}`}
-            aria-pressed={checked}
-        >
-            <div className="flex items-start justify-between gap-3">
-                <div>
-                    <div className="text-sm font-black">{label}</div>
-                    <p className="mt-1 text-xs font-semibold opacity-70">{description}</p>
-                </div>
-                <span className={`mt-0.5 h-5 w-9 rounded-full p-0.5 transition ${checked ? "bg-blue-600" : "bg-neutral-300 dark:bg-neutral-700"}`}>
-                    <span className={`block h-4 w-4 rounded-full bg-white transition ${checked ? "translate-x-4" : "translate-x-0"}`} />
-                </span>
-            </div>
-        </button>*/}
 function ToggleCard({ checked, label, description, onChange }: { checked: boolean; label: string; description: string; onChange: (checked: boolean) => void }) {
     return (
         <FDBox pad="sm" radius="xl">
@@ -472,8 +456,8 @@ function PreviewBucket({ title, count, children }: { title: string; count: numbe
     return (
         <FDBox variant="gradient-simple" radius="2xl" pad="sm" border>
             <div className="mb-3 flex items-center justify-between gap-3">
-                <h3 className="text-xs font-black uppercase tracking-[0.18em] text-neutral-500">{title}</h3>
-                <span className="rounded-full bg-neutral-100 px-2 py-1 text-xs font-black text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">{count}</span>
+                <h3 className="text-xs font-black uppercase tracking-[0.18em] nex-access-muted">{title}</h3>
+                <span className="rounded-full nex-access-subtle px-2 py-1 text-xs font-black nex-access-secondary">{count}</span>
             </div>
             <div className="max-h-44 overflow-auto">{children}</div>
         </FDBox>
@@ -482,7 +466,7 @@ function PreviewBucket({ title, count, children }: { title: string; count: numbe
 
 function Chip({ children, tone }: { children: ReactNode; tone: "blue" | "green" }) {
     return (
-        <span className={`mb-2 mr-2 inline-flex rounded-full px-3 py-1.5 text-xs font-black ${tone === "blue" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-200" : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200"}`}>
+        <span className={`mb-2 mr-2 inline-flex rounded-full px-3 py-1.5 text-xs font-black ${tone === "blue" ? "nex-access-info-soft nex-access-info-text" : "nex-access-success-soft nex-access-success-text"}`}>
             {children}
         </span>
     );
@@ -490,7 +474,7 @@ function Chip({ children, tone }: { children: ReactNode; tone: "blue" | "green" 
 
 function StatusBadge({ children, danger }: { children: ReactNode; danger?: boolean }) {
     return (
-        <span className={`rounded-full px-3 py-1 text-xs font-black ${danger ? "bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-200" : "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"}`}>
+        <span className={`rounded-full px-3 py-1 text-xs font-black ${danger ? "nex-access-danger-soft nex-access-danger-text" : "nex-access-subtle nex-access-secondary"}`}>
             {children}
         </span>
     );
@@ -498,6 +482,6 @@ function StatusBadge({ children, danger }: { children: ReactNode; danger?: boole
 
 function CodeItem({ children, danger }: { children: ReactNode; danger?: boolean }) {
     return (
-        <code className={`mb-2 block truncate rounded-xl px-3 py-2 text-xs font-bold ${danger ? "bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-200" : "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"}`}>{children}</code>
+        <code className={`mb-2 block truncate rounded-xl px-3 py-2 text-xs font-bold ${danger ? "nex-access-danger-soft nex-access-danger-text" : "nex-access-subtle nex-access-secondary"}`}>{children}</code>
     );
 }

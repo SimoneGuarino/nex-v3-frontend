@@ -28,16 +28,16 @@ export default function QuoteProgressCard({
 
     // Etichetta e colori SOLO a scopo visivo, basati sulla percentuale aggregata
     let gaugeLabel = "In attesa";
-    let gaugeStrokeClass = "stroke-amber-500";
+    let gaugeStrokeClass = "nex-op-quote-gauge-warning";
 
     if (clamped > 0 && clamped < 100) {
         gaugeLabel = "In corso";
-        gaugeStrokeClass = "stroke-sky-500";
+        gaugeStrokeClass = "nex-op-quote-gauge-info";
     }
 
     if (clamped >= 100) {
         gaugeLabel = "Completata";
-        gaugeStrokeClass = "stroke-emerald-500";
+        gaugeStrokeClass = "nex-op-quote-gauge-success";
     }
 
     const showLink = typeof onLinkClick === "function";
@@ -58,25 +58,25 @@ export default function QuoteProgressCard({
                 shadow="sm"
                 pad="lg"
                 className={[
-                    "bg-white/90 dark:bg-neutral-900/80",
-                    "border border-black/5 dark:border-white/10",
+                    "nex-op-quote-detail-card",
+                    "border nex-op-border ",
                     "backdrop-blur supports-[backdrop-filter]:backdrop-blur",
-                    "transition-colors duration-200 hover:border-black/10 dark:hover:border-white/20 hover:shadow-md",
+                    "transition-colors duration-200 nex-op-quote-detail-hover hover:shadow-md",
                     className,
                 ]
                     .filter(Boolean)
                     .join(" ")}
             >
                 <div className="flex items-center gap-2">
-                    <HiOutlineDocumentTextIcon className="w-4 h-4 text-neutral-500 dark:text-neutral-300" />
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
+                    <HiOutlineDocumentTextIcon className="w-4 h-4 nex-op-muted" />
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.16em] nex-op-muted">
                         {title}
                     </span>
                 </div>
                 <div className="flex items-center justify-between gap-6">
                     {/* Colonna sinistra: titolo, nota, chip stato, link opzionale */}
                     <div className="min-w-0 flex-1 flex flex-col gap-2">
-                        <p className="text-[13px] text-neutral-500 dark:text-neutral-400 leading-snug">
+                        <p className="text-[13px] nex-op-muted leading-snug">
                             {note}
                         </p>
 
@@ -84,7 +84,7 @@ export default function QuoteProgressCard({
                             <motion.button
                                 type="button"
                                 onClick={onLinkClick}
-                                className="mt-1 inline-flex items-center gap-1 text-[13px] text-sky-700 hover:underline dark:text-sky-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60 rounded-md px-0.5"
+                                className="mt-1 inline-flex items-center gap-1 text-[13px] nex-op-info hover:underline focus:outline-none focus-visible:ring-2 nex-op-interview-focus-ring rounded-md px-0.5"
                                 aria-label={linkText}
                                 initial={{ opacity: 0, y: 4 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -160,8 +160,8 @@ function CircularProgress({
                     cy={size / 2}
                     r={r}
                     fill="none"
-                    stroke="rgba(2,6,23,0.06)" // neutral-900/5 in light
-                    className="dark:stroke-white/10"
+                    stroke="var(--nex-color-border)" // neutral-900/5 in light
+                    className="nex-op-quote-gauge-track"
                     strokeWidth={stroke}
                 />
 
@@ -177,7 +177,7 @@ function CircularProgress({
                     initial={{ strokeDashoffset: c }}
                     animate={{ strokeDashoffset: filled }}
                     transition={{ type: "spring", stiffness: 120, damping: 20 }}
-                    className={colorClass ?? "stroke-sky-500"}
+                    className={colorClass ?? "nex-op-quote-gauge-info"}
                     style={{ transform: "rotate(-90deg)", transformOrigin: "50% 50%" }}
                 />
             </svg>
@@ -185,10 +185,10 @@ function CircularProgress({
             {/* Percentuale + label */}
             <div className="absolute inset-0 grid place-items-center">
                 <div className="leading-none text-center">
-                    <motion.div className="text-[18px] font-semibold text-neutral-900 dark:text-neutral-100">
+                    <motion.div className="text-[18px] font-semibold nex-op-text">
                         {percentText}
                     </motion.div>
-                    <div className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                    <div className="mt-1 text-[11px] nex-op-muted">
                         {label}
                     </div>
                 </div>

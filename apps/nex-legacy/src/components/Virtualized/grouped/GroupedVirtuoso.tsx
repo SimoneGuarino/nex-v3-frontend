@@ -10,8 +10,6 @@ import { Stack } from '@mui/material';
 
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
-import { useMaterialUIController } from 'context/index';
-import { MainTheme } from 'assets/settingsTheme';
 
 /** tipi di supporto **/
 
@@ -133,15 +131,6 @@ export function GroupedVI<T>({
     closeRequestPanel,
     isGroupedItems,
 }: GroupedVIProps<T>): JSX.Element {
-    // tipizziamo vagamente il controller per non rompere dipendenze interne del tuo progetto
-    const [controller] = useMaterialUIController() as unknown as [
-        { darkMode?: boolean },
-        unknown
-    ];
-    const darkMode = controller?.darkMode;
-    const palette = MainTheme().palette;
-    void darkMode;
-    void palette;
 
     const [userContext] = React.useContext(UserContext) as unknown as [
         unknown,
@@ -329,8 +318,7 @@ export function GroupedVI<T>({
                             px-2 pt-2 pb-0
                             rounded-br-2xl
                             backdrop-blur-sm
-                            text-slate-700
-                            dark:text-neutral-100
+                            nex-table-group-label
                             "
                         >
                             {groups[index]}

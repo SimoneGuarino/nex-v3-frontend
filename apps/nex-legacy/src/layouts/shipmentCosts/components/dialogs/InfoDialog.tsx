@@ -23,7 +23,7 @@ export function InfoDialog({ open, onClose, title, descrizione }: InfoDialoProp)
             size="lg"
             children={
                 <span>
-                    {descrizione}  Se noti delle anomalie puoi contattare il supporto tecnico a <a href="mailto:helpdesk@focelda.it" className="text-blue-500 hover:underline">
+                    {descrizione}  Se noti delle anomalie puoi contattare il supporto tecnico a <a href="mailto:helpdesk@focelda.it" className="nex-op-info hover:underline">
                         helpdesk@focelda.it
                     </a>
                 </span>

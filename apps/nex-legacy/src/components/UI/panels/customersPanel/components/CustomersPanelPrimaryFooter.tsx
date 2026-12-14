@@ -55,13 +55,13 @@ export const CustomersPanelPrimaryFooter: React.FC<CustomersPanelPrimaryFooterPr
 
     return (
         <>
-        <div className="border-t border-neutral-200/60 dark:border-neutral-800/80 px-5 py-4 w-full flex flex-col gap-1">
+        <div className="border-t nex-op-border px-5 py-4 w-full flex flex-col gap-1">
             <div className="flex items-center justify-between gap-3">
-                <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                <div className="text-[11px] nex-op-muted">
                     {updatedAt ? (
                         <>
                             Aggiornato:{" "}
-                            <span className="font-medium text-neutral-800 dark:text-neutral-200">
+                            <span className="font-medium nex-op-text">
                                 {new Date(updatedAt).toLocaleString("it-IT")}
                             </span>
                         </>
@@ -71,11 +71,11 @@ export const CustomersPanelPrimaryFooter: React.FC<CustomersPanelPrimaryFooterPr
                 </div>
 
                 {/* {warningsCount > 0 ? (
-                    <span className="inline-flex items-center rounded-full border px-2.5 py-[3px] text-[10px] font-medium bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200">
+                    <span className="inline-flex items-center rounded-full border px-2.5 py-[3px] text-[10px] font-medium nex-op-pill-warn">
                         {warningsCount} avviso/i
                     </span>
                 ) : (
-                    <span className="text-[11px] text-neutral-400 dark:text-neutral-500"> </span>
+                    <span className="text-[11px] nex-op-muted"> </span>
                 )} */}
             </div>
 

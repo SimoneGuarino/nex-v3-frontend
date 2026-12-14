@@ -234,7 +234,7 @@ export default function Workplane() {
                             onClick={() => setRevision((value) => value + 1)}
                             icon={<FiRefreshCw size={19} />}
                         />
-                        <ContextMenu openFor={filtersOpen} pos={filtersAnchor} onClose={() => setFiltersOpen(false)} placement="bottom-end"
+                        <ContextMenu panelPresentation="adaptive" openFor={filtersOpen} pos={filtersAnchor} onClose={() => setFiltersOpen(false)} placement="bottom-end"
                             panel={options ? <FiltersPanel draft={draftFilters} onChange={setDraftFilters} onApply={applyFilters}
                                 onReset={resetFilters} options={options} projects={projects} /> : <p role="status">Caricamento filtri...</p>} />
                     </div>

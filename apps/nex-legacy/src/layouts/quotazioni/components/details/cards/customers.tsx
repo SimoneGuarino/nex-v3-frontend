@@ -60,10 +60,10 @@ export default function CustomersCard({
         ? HiOutlineXCircleIcon
         : (customer.attivo ? HiOutlineCheckCircleIcon : HiOutlineXCircleIcon);
     const statusClasses = isPlaceholderCustomer
-        ? "bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-200 border-amber-100 dark:border-amber-700"
+        ? "nex-op-panel-warning-bg nex-op-warning nex-op-panel-warning-border "
         : customer.attivo
-            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200 border-emerald-100 dark:border-emerald-700"
-            : "bg-rose-50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-200 border-rose-100 dark:border-rose-700";
+            ? "nex-op-panel-success-bg nex-op-panel-success-text nex-op-panel-success-border "
+            : "nex-op-panel-danger-bg nex-op-danger nex-op-panel-danger-border ";
 
     const ragioneSociale = customer.RagioneSociale || "Cliente senza ragione sociale";
 
@@ -147,18 +147,18 @@ export default function CustomersCard({
                 shadow="sm"
                 pad="lg"
                 className={[
-                    "bg-white/90 dark:bg-neutral-900/80",
-                    "border border-black/5 dark:border-white/10",
+                    "nex-op-quote-detail-card",
+                    "border nex-op-border ",
                     "backdrop-blur supports-[backdrop-filter]:backdrop-blur",
                     "transition-colors duration-200",
-                    "hover:border-black/10 dark:hover:border-white/20 hover:shadow-md",
+                    "nex-op-quote-detail-hover hover:shadow-md",
                 ].join(" ")}
             >
                 {/* HEADER */}
                 <div className="flex flex-col items-start justify-between gap-3">
                     <div className="flex w-full items-center gap-2">
-                        <FaRegBuildingIcon className="w-4 h-4 text-neutral-500 dark:text-neutral-300" />
-                        <span className="text-[11px] uppercase tracking-[0.16em] text-neutral-400">
+                        <FaRegBuildingIcon className="w-4 h-4 nex-op-muted" />
+                        <span className="text-[11px] uppercase tracking-[0.16em] nex-op-muted">
                             Cliente selezionato
                         </span>
                         <FDIconButton
@@ -192,11 +192,11 @@ export default function CustomersCard({
                             <div className="mt-0.5 hidden sm:flex">
                                 <UserAvatar
                                     name={ragioneSociale}
-                                    className="rounded-2xl shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+                                    className="rounded-2xl shadow-sm ring-1 nex-op-status-ring-neutral"
                                 />
                             </div>
                             <h3
-                                className="text-[15px] w-full font-semibold text-neutral-900 dark:text-neutral-50 tracking-[-0.01em] truncate"
+                                className="text-[15px] w-full font-semibold nex-op-text tracking-[-0.01em] truncate"
                                 data-tooltip-content={ragioneSociale}
                                 data-tooltip-id="general-quotations-tooltip"
                             >
@@ -218,15 +218,15 @@ export default function CustomersCard({
                     </div>
 
                     {/* TAGs + Button */}
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-neutral-500 dark:text-neutral-400">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 dark:bg-neutral-800/80 px-2 py-[2px]">
-                            <span className="font-medium text-neutral-700 dark:text-neutral-200">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] nex-op-muted">
+                        <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-subtle px-2 py-[2px]">
+                            <span className="font-medium nex-op-secondary">
                                 Cod. {statusLabel}
                             </span>
                         </span>
 
                         {canaleVendita !== "N/A" && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-200 px-2 py-[2px]">
+                            <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-info-bg nex-op-info px-2 py-[2px]">
                                 <span className="text-[9px] font-semibold tracking-[0.18em] uppercase opacity-70">
                                     Canale
                                 </span>
@@ -251,7 +251,7 @@ export default function CustomersCard({
                             // per evitare il taglio del menu dentro il contenitore collassabile.
                             className={replaceMode ? "overflow-visible" : "overflow-hidden"}
                         >
-                            <div className="pt-2 space-y-3 text-sm text-neutral-600 dark:text-neutral-300">
+                            <div className="pt-2 space-y-3 text-sm nex-op-secondary">
                                 {/* RIGA DOCUMENTALE */}
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
                                     <DetailItem
@@ -273,11 +273,11 @@ export default function CustomersCard({
                                 </div>
 
                                 {/* DIVIDER */}
-                                <div className="border-t border-neutral-200 dark:border-neutral-700 pt-2" />
+                                <div className="border-t nex-op-border pt-2" />
 
                                 {/* CONTATTI */}
                                 <div className="flex flex-col gap-2">
-                                    <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
+                                    <span className="text-[11px] font-semibold uppercase tracking-[0.16em] nex-op-muted">
                                         Contatti
                                     </span>
 
@@ -297,7 +297,7 @@ export default function CustomersCard({
                                 </div>
 
                                 {/* DIVIDER */}
-                                <div className="border-t border-neutral-200 dark:border-neutral-700 pt-2" />
+                                <div className="border-t nex-op-border pt-2" />
 
                                 <div className="flex flex-wrap items-center gap-2 pb-2">
                                     <FDButton
@@ -336,8 +336,8 @@ export default function CustomersCard({
                                     riutilizziamo la stessa UX di selezione cliente usata in creazione quotazione.
                                     Dopo il salvataggio il parent ricarica i dettagli e la card passa al cliente reale. */}
                                 {isPlaceholderCustomer && canReplacePlaceholderCustomer && replaceMode && (
-                                    <div className="mt-3 rounded-xl border border-blue-200/60 dark:border-blue-700/40 p-3">
-                                        <div className="text-xs text-neutral-500 dark:text-neutral-300 mb-2">
+                                    <div className="mt-3 rounded-xl border nex-op-panel-info-border p-3">
+                                        <div className="text-xs nex-op-muted mb-2">
                                             Cerca e seleziona un cliente reale da associare alla quotazione.
                                         </div>
 
@@ -405,10 +405,10 @@ function DetailItem(props: { label: string; value: string }) {
 
     return (
         <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[11px] uppercase tracking-[0.16em] text-neutral-400">
+            <span className="text-[11px] uppercase tracking-[0.16em] nex-op-muted">
                 {props.label}
             </span>
-            <span className="text-[13px] font-medium text-neutral-800 dark:text-neutral-100 truncate">
+            <span className="text-[13px] font-medium nex-op-text truncate">
                 {valueOrNA}
             </span>
         </div>

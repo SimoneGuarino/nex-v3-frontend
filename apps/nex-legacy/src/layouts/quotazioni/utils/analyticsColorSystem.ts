@@ -13,55 +13,55 @@ type AnalyticsToneClasses = {
     value: string;
 };
 
-// Le classi sono dichiarate per esteso affinché Tailwind possa includerle nella build di produzione.
+// Le classi semantiche sono definite da @nex/theme-system; le chiavi delle tonalità restano compatibili.
 export const analyticsToneClasses: Record<AnalyticsTone, AnalyticsToneClasses> = {
     neutral: {
-        pill: "border-neutral-200 bg-white/90 text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900/80 dark:text-neutral-200",
-        card: "border-neutral-200/80 bg-white/90 dark:border-neutral-700 dark:bg-neutral-950/70",
-        accent: "from-white via-slate-50 to-neutral-50/90 dark:from-neutral-950 dark:via-neutral-950 dark:to-neutral-900/80",
-        value: "text-neutral-950 dark:text-neutral-50",
+        pill: "nex-op-status-neutral",
+        card: "nex-op-border nex-op-panel-translucent",
+        accent: "nex-op-analytics-emphasis-neutral",
+        value: "nex-op-text",
     },
     success: {
-        pill: "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300",
-        card: "border-emerald-200/80 bg-emerald-50/80 dark:border-emerald-500/25 dark:bg-emerald-950/20",
-        accent: "from-white via-emerald-50 to-emerald-100/60 dark:from-neutral-950 dark:via-emerald-950/20 dark:to-neutral-900/80",
-        value: "text-emerald-800 dark:text-emerald-300",
+        pill: "nex-op-status-success",
+        card: "nex-op-panel-success-border nex-op-panel-success-bg",
+        accent: "nex-op-analytics-emphasis-success",
+        value: "nex-op-panel-success-text",
     },
     warning: {
-        pill: "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300",
-        card: "border-amber-200/80 bg-amber-50/80 dark:border-amber-500/25 dark:bg-amber-950/20",
-        accent: "from-white via-amber-50 to-amber-100/60 dark:from-neutral-950 dark:via-amber-950/20 dark:to-neutral-900/80",
-        value: "text-amber-800 dark:text-amber-300",
+        pill: "nex-op-status-warning",
+        card: "nex-op-panel-warning-border nex-op-panel-warning-bg",
+        accent: "nex-op-analytics-emphasis-warning",
+        value: "nex-op-warning",
     },
     info: {
-        pill: "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300",
-        card: "border-sky-200/80 bg-sky-50/80 dark:border-sky-500/25 dark:bg-sky-950/20",
-        accent: "from-white via-sky-50 to-sky-100/60 dark:from-neutral-950 dark:via-sky-950/20 dark:to-neutral-900/80",
-        value: "text-sky-800 dark:text-sky-300",
+        pill: "nex-op-status-info",
+        card: "nex-op-panel-info-border nex-op-panel-info-bg",
+        accent: "nex-op-analytics-emphasis-info",
+        value: "nex-op-info",
     },
     danger: {
-        pill: "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300",
-        card: "border-rose-200/80 bg-rose-50/80 dark:border-rose-500/25 dark:bg-rose-950/20",
-        accent: "from-white via-rose-50 to-rose-100/60 dark:from-neutral-950 dark:via-rose-950/20 dark:to-neutral-900/80",
-        value: "text-rose-800 dark:text-rose-300",
+        pill: "nex-op-status-danger",
+        card: "nex-op-panel-danger-border nex-op-panel-danger-bg",
+        accent: "nex-op-analytics-emphasis-danger",
+        value: "nex-op-danger",
     },
     dark: {
-        pill: "border-neutral-700 bg-neutral-800 text-neutral-200",
-        card: "border-neutral-700 bg-neutral-800",
-        accent: "from-neutral-800 via-neutral-850 to-neutral-900",
-        value: "text-neutral-200",
+        pill: "nex-op-analytics-dark-pill",
+        card: "nex-op-panel-border-strong nex-op-analytics-elevated",
+        accent: "nex-op-analytics-emphasis-dark",
+        value: "nex-op-secondary",
     },
 };
 
-// I valori esadecimali corrispondono alle famiglie Tailwind scelte per i grafici Analytics.
+// Le serie usano token NEX adattivi e indipendenti dall’accento personale.
 export const analyticsChartColors = {
-    info: "#0ea5e9",
-    success: "#059669",
-    warning: "#f59e0b",
-    danger: "#f43f5e",
-    economic: "#ffdf5d",
-    comparison: "#c084fc",
-    neutral: "#a3a3a3",
+    info: "var(--nex-color-info)",
+    success: "var(--nex-color-success)",
+    warning: "var(--nex-color-warning)",
+    danger: "var(--nex-color-danger)",
+    economic: "var(--nex-color-chart-economic)",
+    comparison: "var(--nex-color-evolution-ink)",
+    neutral: "var(--nex-color-text-muted)",
 } as const;
 
 export type AnalyticsChartSeriesPresentation = {
@@ -118,9 +118,9 @@ export function getAnalyticsDrilldownSeriesPresentation(
 }
 
 const analyticsPipelineStateBarClasses: Record<Extract<Stato, "VALIDAZIONE" | "APERTA" | "DA_CHIUDERE">, string> = {
-    VALIDAZIONE: "bg-amber-500",
-    APERTA: "bg-sky-500",
-    DA_CHIUDERE: "bg-amber-500",
+    VALIDAZIONE: "nex-op-status-bar-warning",
+    APERTA: "nex-op-status-bar-info",
+    DA_CHIUDERE: "nex-op-status-bar-warning",
 };
 
 /** Restituisce una sfumatura Analytics appartenente alla stessa famiglia semantica dello stato Quotazioni. */

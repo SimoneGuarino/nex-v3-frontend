@@ -11,49 +11,49 @@ export default function NotificationComposerSummary({
 }) {
   return (
     <div className="space-y-5">
-      <FDBox variant="soft" color="neutral" radius="2xl" pad="md" className="border border-neutral-200 dark:border-neutral-800">
-        <h4 className="text-sm font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">Riepilogo invio</h4>
+      <FDBox variant="soft" color="neutral" radius="2xl" pad="md" className="border nex-workspace-border">
+        <h4 className="text-sm font-semibold uppercase tracking-wide nex-workspace-muted">Riepilogo invio</h4>
         <dl className="mt-4 space-y-3 text-sm">
           <div className="flex items-start justify-between gap-4">
-            <dt className="text-neutral-500 dark:text-neutral-400">Mittente</dt>
-            <dd className="text-right font-medium text-neutral-900 dark:text-neutral-100">{selectedSender.label}</dd>
+            <dt className="nex-workspace-muted">Mittente</dt>
+            <dd className="text-right font-medium nex-workspace-text">{selectedSender.label}</dd>
           </div>
           <div className="flex items-start justify-between gap-4">
-            <dt className="text-neutral-500 dark:text-neutral-400">Tipologia</dt>
-            <dd className="text-right font-medium text-neutral-900 dark:text-neutral-100">{draft.type}</dd>
+            <dt className="nex-workspace-muted">Tipologia</dt>
+            <dd className="text-right font-medium nex-workspace-text">{draft.type}</dd>
           </div>
           <div className="flex items-start justify-between gap-4">
-            <dt className="text-neutral-500 dark:text-neutral-400">Modalità</dt>
-            <dd className="text-right font-medium text-neutral-900 dark:text-neutral-100">{draft.modality}</dd>
+            <dt className="nex-workspace-muted">Modalità</dt>
+            <dd className="text-right font-medium nex-workspace-text">{draft.modality}</dd>
           </div>
           <div className="flex items-start justify-between gap-4">
-            <dt className="text-neutral-500 dark:text-neutral-400">Stato utenti</dt>
-            <dd className="text-right font-medium text-neutral-900 dark:text-neutral-100">{draft.usersTargetStatus}</dd>
+            <dt className="nex-workspace-muted">Stato utenti</dt>
+            <dd className="text-right font-medium nex-workspace-text">{draft.usersTargetStatus}</dd>
           </div>
           {draft.modality === "Singola" ? (
             <div className="flex items-start justify-between gap-4">
-              <dt className="text-neutral-500 dark:text-neutral-400">Destinatari</dt>
-              <dd className="text-right font-medium text-neutral-900 dark:text-neutral-100">{draft.user_target.length}</dd>
+              <dt className="nex-workspace-muted">Destinatari</dt>
+              <dd className="text-right font-medium nex-workspace-text">{draft.user_target.length}</dd>
             </div>
           ) : null}
           {draft.modality === "Ruolo" ? (
             <div className="flex items-start justify-between gap-4">
-              <dt className="text-neutral-500 dark:text-neutral-400">Ruolo</dt>
-              <dd className="text-right font-medium text-neutral-900 dark:text-neutral-100">{draft.targetRole || "—"}</dd>
+              <dt className="nex-workspace-muted">Ruolo</dt>
+              <dd className="text-right font-medium nex-workspace-text">{draft.targetRole || "—"}</dd>
             </div>
           ) : null}
           {draft.timerMode ? (
             <div className="flex items-start justify-between gap-4">
-              <dt className="text-neutral-500 dark:text-neutral-400">Timer</dt>
-              <dd className="text-right font-medium text-neutral-900 dark:text-neutral-100">{draft.timer || "—"}</dd>
+              <dt className="nex-workspace-muted">Timer</dt>
+              <dd className="text-right font-medium nex-workspace-text">{draft.timer || "—"}</dd>
             </div>
           ) : null}
         </dl>
       </FDBox>
 
-      <FDBox variant="soft" color="neutral" radius="2xl" pad="md" className="border border-neutral-200 dark:border-neutral-800">
-        <h4 className="text-sm font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">Validazioni</h4>
-        <ul className="mt-4 space-y-3 text-sm leading-6 text-neutral-700 dark:text-neutral-300">
+      <FDBox variant="soft" color="neutral" radius="2xl" pad="md" className="border nex-workspace-border">
+        <h4 className="text-sm font-semibold uppercase tracking-wide nex-workspace-muted">Validazioni</h4>
+        <ul className="mt-4 space-y-3 text-sm leading-6 nex-workspace-secondary">
           <li>Il messaggio è obbligatorio.</li>
           <li>In modalità <strong>Singola</strong> serve almeno una email target.</li>
           <li>In modalità <strong>Ruolo</strong> serve un ruolo selezionato.</li>

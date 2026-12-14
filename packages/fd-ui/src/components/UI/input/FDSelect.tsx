@@ -21,6 +21,7 @@ import React, {
     useEffect, useMemo, useRef, useState, useId, memo, useContext,
     useLayoutEffect
 } from "react";
+import { fdFieldClasses } from "../../palette/semanticClasses";
 import { motion, Variants } from "framer-motion";
 import { MdCheck, MdClose, MdExpandMore, MdSearch } from "react-icons/md";
 //import { TourCtx } from "tour/TourProvider";
@@ -55,64 +56,6 @@ const sizeClasses: Record<FDInputSize, { control: string; label: string; padX: s
 const radiusMap: Record<FDRadius, string> = {
     none: "rounded-none", sm: "rounded-sm", md: "rounded-md", lg: "rounded-lg",
     xl: "rounded-xl", "2xl": "rounded-2xl", full: "rounded-full",
-};
-
-const palette: Record<FDColor, { bg: string; soft: string; ring: string; text: string }> = {
-    primary: { bg: "bg-blue-600", soft: "bg-blue-50", ring: "blue-500", text: "text-white" },
-    secondary: { bg: "bg-violet-600", soft: "bg-violet-50", ring: "violet-500", text: "text-white" },
-    info: { bg: "bg-sky-600", soft: "bg-sky-200", ring: "sky-500", text: "text-white" },
-    success: { bg: "bg-emerald-600", soft: "bg-emerald-50", ring: "emerald-500", text: "text-white" },
-    warning: { bg: "bg-amber-500", soft: "bg-amber-50", ring: "amber-500", text: "text-black" },
-    error: { bg: "bg-rose-600", soft: "bg-rose-50", ring: "rose-500", text: "text-white" },
-    light: { bg: "bg-white dark:bg-neutral-800", soft: "bg-white", ring: "border-neutral-300", text: "text-black dark:text-gray-200" },
-    dark: { bg: "bg-neutral-900", soft: "bg-neutral-800", ring: "border-neutral-700", text: "text-white/90" },
-    purple: { bg: "bg-purple-600", soft: "bg-purple-50", ring: "purple-500", text: "text-white" },
-    lightPurple: { bg: "bg-fuchsia-400", soft: "bg-fuchsia-50", ring: "fuchsia-400", text: "text-black" },
-    teal: { bg: "bg-teal-500/80", soft: "bg-teal-50 dark:bg-teal-500/60", ring: "teal-500", text: "text-white" },
-    neutral: {
-        bg: "bg-neutral-200 dark:bg-neutral-900", soft: "bg-neutral-100 dark:bg-neutral-800", ring: "neutral-300",
-        text: "text-black dark:text-gray-200"
-    },
-    transparent: { bg: "bg-transparent", soft: "bg-transparent", ring: "transparent", text: "text-black dark:text-gray-200" },
-} as const;
-/**
- * Variant tokens -> classi base/focus/error.
- * In 'underline' aggiungiamo un bordo inferiore separato (underlineExtra).
- */
-function variantClasses(variant: FDInputVariant, color: FDColor) {
-    const c = palette[color] ?? palette.neutral;
-
-    switch (variant) {
-        case "filled":
-            return {
-                base: `border ${c.bg} ${color === "light" ? "text-neutral-900 dark:text-gray-200" : c.text} 
-                    border-neutral-300 dark:border-neutral-700 focus:outline-none`,
-                focus: "focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500",
-                error: "border-red-500 focus:ring-red-500/50 focus:border-red-500",
-                underlineExtra: "border-b border-neutral-300 dark:border-neutral-700",
-                label: `pointer-events-none select-none ${c.text}`,
-            }
-
-        case "underline":
-            return {
-                base: `border-b ${color === "light" ? "text-neutral-900 dark:text-gray-200" : c.text} 
-                    border-neutral-300 dark:border-neutral-700 focus:outline-none`,
-                focus: "focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500",
-                error: "border-red-500 focus:ring-red-500/50 focus:border-red-500",
-                underlineExtra: "border-b border-neutral-300 dark:border-neutral-700",
-                label: `pointer-events-none select-none ${c.text}`,
-            }
-
-        case "outline":
-            return {
-                base: `border ${c.ring} ${c.text} focus:outline-none  
-                    border-neutral-300 dark:border-neutral-700 focus:outline-none`,
-                focus: "focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500",
-                error: "border-red-500 focus:ring-red-500/50 focus:border-red-500",
-                underlineExtra: "border-b border-neutral-300 dark:border-neutral-700",
-                label: `pointer-events-none select-none ${c.text}`,
-            }
-    }
 };
 
 /** Varianti di animazione per apertura/chiusura menu (framer-motion) */
@@ -297,7 +240,7 @@ export const FDSelect = memo(function FDSelect<T = string>({
 
     /** Token UI derivati da props (ammortizziamo calcolo classi) */
     const sizeCfg = sizeClasses[size];
-    const vCfg = variantClasses(variant, color); //variantClasses[variant];
+    const vCfg = fdFieldClasses(variant, color);
 
     /** Altezza della riga (usata nel windowing) */
     const rowH = itemHeight ?? sizeCfg.itemH;
@@ -633,7 +576,7 @@ export const FDSelect = memo(function FDSelect<T = string>({
             role="listbox"
             id={`${id}-listbox`}
             aria-activedescendant={`${id}-opt-${activeIdx}`}
-            className="z-50 overflow-hidden rounded-md border border-neutral-600 bg-neutral-900 shadow-lg text-white"
+            className="z-50 overflow-hidden rounded-md border nex-fd-select-menu"
             initial="hidden"
             animate="show"
             exit="exit"
@@ -654,8 +597,8 @@ export const FDSelect = memo(function FDSelect<T = string>({
         >
             {/** Barra di ricerca + stato di caricamento */}
             {(searchable || loading) && (
-                <div className="flex items-center gap-2 px-2 py-2 border-b border-neutral-700">
-                    <MdSearchIcon className="text-neutral-500" />
+                <div className="flex items-center gap-2 px-2 py-2 border-b nex-fd-select-search">
+                    <MdSearchIcon className="nex-fd-field-muted" />
                     <input
                         /* NOTA: non disabilitiamo più l'input durante il loading
                            così la search funziona anche alla prima apertura */
@@ -665,7 +608,7 @@ export const FDSelect = memo(function FDSelect<T = string>({
                             onSearchChange?.(e.target.value);
                         }}
                         placeholder={loading ? "Caricamento…" : "Cerca…"}
-                        className={`flex-1 bg-transparent outline-none text-sm text-white/80`}
+                        className={`flex-1 bg-transparent outline-none text-sm nex-fd-select-search-input`}
                         autoFocus
                     />
                 </div>
@@ -734,14 +677,13 @@ export const FDSelect = memo(function FDSelect<T = string>({
                             key={key + (opt.disabled ? "__disabled" : "__enabled")}
                             role="option"
                             aria-selected={sel}
+                            data-active={active}
                             disabled={opt.disabled}
                             className={[
                                 "w-full text-left text-sm box-border",
                                 baseRowCls,
-                                sel ? "bg-blue-400/10" : "", // pre-condition => active
-                                opt.disabled ? "opacity-50 cursor-not-allowed" : "hover:bg-neutral-800/70",
-                                palette[color].text ?? palette.neutral.text,
-                                "text-white/80"
+                                "nex-fd-select-option",
+                                opt.disabled ? "cursor-not-allowed" : ""
                             ].join(" ")}
                             style={enableWindowing ? { height: rowH } : undefined}               // altezza fissa coerente col windowing
                             onMouseEnter={() => setActiveIdx(realIdx)}
@@ -757,10 +699,10 @@ export const FDSelect = memo(function FDSelect<T = string>({
 
                 {/** Empty/Loading states */}
                 {filtered.length === 0 && !loading && (
-                    <div className="px-3 py-3 text-sm text-neutral-500">Nessun risultato</div>
+                    <div className="px-3 py-3 text-sm nex-fd-field-muted">Nessun risultato</div>
                 )}
                 {loading && (
-                    <div className="px-3 py-3 text-sm text-neutral-500">Caricamento…</div>
+                    <div className="px-3 py-3 text-sm nex-fd-field-muted">Caricamento…</div>
                 )}
             </div>
         </motion.div>
@@ -783,12 +725,14 @@ export const FDSelect = memo(function FDSelect<T = string>({
                     data-tour={dataTour}
                     aria-haspopup="listbox"
                     aria-expanded={open}
+                    aria-invalid={!!error}
                     aria-controls={`${id}-listbox`}
                     className={[
                         "peer w-full text-left transition-all duration-150",
                         sizeCfg.control, sizeCfg.padX, radiusMap[radius],
-                        `${vCfg.base} ${variant === "underline" ? vCfg.underlineExtra ?? "" : ""}`,
-                        disabled ? "opacity-60 cursor-not-allowed" : "cursor-pointer",
+                        vCfg.base,
+                        disabled ? "cursor-not-allowed" : "cursor-pointer",
+                        error ? vCfg.error : "",
                         className
                     ].join(" ")}
                     onClick={() => {
@@ -798,10 +742,10 @@ export const FDSelect = memo(function FDSelect<T = string>({
                     }}
                 >
                     <div className="flex items-center justify-between gap-2">
-                        <div className={`truncate ${!hasValue ? "text-neutral-500 dark:text-neutral-400" : ""}`}>
+                        <div className={`truncate ${!hasValue ? "nex-fd-field-muted" : ""}`}>
                             {hasValue ? selectedText : placeholder}
                         </div>
-                        <div className="flex items-center gap-1 text-neutral-500 dark:text-neutral-400">
+                        <div className="flex items-center gap-1 nex-fd-field-muted">
                             {clearable && hasValue && !disabled && (
                                 <span
                                     role="button"
@@ -815,7 +759,7 @@ export const FDSelect = memo(function FDSelect<T = string>({
                                         e.stopPropagation();
                                         clear();
                                     }}
-                                    className="inline-flex hover:text-neutral-700 dark:hover:text-neutral-200"
+                                    className="inline-flex nex-fd-field-adornment"
                                     aria-label="Pulisci"
                                 >
                                     <MdCloseIcon />
@@ -831,16 +775,13 @@ export const FDSelect = memo(function FDSelect<T = string>({
                     <motion.label
                         htmlFor={`${id}-trigger`}
                         className={`absolute left-3 ${size === "lg" ? "top-2.5" : "top-3"} origin-left pointer-events-none select-none
-                        bg-white dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 ${sizeCfg.label}`}
+                        ${vCfg.floating} ${sizeCfg.label}`}
                         animate={open || hasValue ? { y: -21, scale: 0.85 } : { y: 0, scale: 1 }}
                         transition={{ duration: 0.16 }}
                     >
                         {label}
                     </motion.label>
                 )}
-
-                {/** Focus/Errore ring (puramente visuale, non interattivo) */}
-                <span className={`pointer-events-none absolute inset-0 ${!error ? vCfg.focus : vCfg.error} rounded-[inherit]`} aria-hidden />
 
                 {/** MENU: appare sopra il trigger con portamento a listbox */}
                 {open && !menuPortal && (
@@ -855,7 +796,7 @@ export const FDSelect = memo(function FDSelect<T = string>({
 
             {/** Helper/error text sotto il controllo */}
             {(helperText || error) && (
-                <div className={`mt-1 text-xs ${error ? "text-red-600 dark:text-red-400" : "text-neutral-500 dark:text-neutral-400"}`}>
+                <div className={`mt-1 text-xs ${error ? "nex-fd-field-message-error" : "nex-fd-field-muted"}`}>
                     {typeof error === "string" ? error : helperText}
                 </div>
             )}

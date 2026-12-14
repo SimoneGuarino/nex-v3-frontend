@@ -93,8 +93,8 @@ export default function CartPanel({
             className={[
                 "relative",
                 "flex flex-col",
-                "bg-white/90 dark:bg-neutral-900/80",
-                "border border-black/5 dark:border-white/10",
+                "nex-op-quote-detail-card",
+                "border nex-op-border ",
                 "backdrop-blur supports-[backdrop-filter]:backdrop-blur",
                 "transition-colors duration-200",
             ].join(" ")}
@@ -105,17 +105,16 @@ export default function CartPanel({
                 onClick={() => setIsOpen((v) => !v)}
             >
                 <div className="flex items-center gap-2">
-                    <BSCart3 className="opacity-80 dark:text-neutral-200" size={18} />
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
+                    <BSCart3 className="opacity-80 nex-op-secondary" size={18} />
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.16em] nex-op-muted">
                         Carrello Prodotti
                     </span>
-                    <span className="text-xs text-neutral-500">
+                    <span className="text-xs nex-op-muted">
                         ({hasOpenableRows ? `${totalRows} articoli` : "vuoto"})
                     </span>
                     {textRequestCount > 0 && (
                         <span
-                            className="ml-2 rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-600
-                                       dark:bg-sky-900/40 dark:text-sky-200"
+                            className="ml-2 rounded-full nex-op-panel-info-bg px-2 py-0.5 text-[10px] font-semibold nex-op-info"
                             data-tooltip-id="general-quotations-tooltip"
                             data-tooltip-content="Questa quotazione contiene richieste descrittive separate."
                         >
@@ -159,7 +158,7 @@ export default function CartPanel({
                         {!hasOpenableRows ? (
                             <div className="flex flex-col items-center justify-center opacity-50 grayscale py-3">
                                 <img src={cartEmpty} alt="Carrello vuoto" className="max-h-28 object-contain avoid-drag" />
-                                <span className="text-xs text-center mt-1 dark:text-white">
+                                <span className="text-xs text-center mt-1 nex-op-text">
                                     il carrello è vuoto
                                 </span>
                             </div>
@@ -184,7 +183,7 @@ export default function CartPanel({
                                                 dataTooltipId="general-quotations-tooltip"
                                                 dataTooltipContent="Rimuovi"
                                                 variant="text"
-                                                icon={<MdCloseIcon size={14} className="text-red-400" />}
+                                                icon={<MdCloseIcon size={14} className="nex-op-danger" />}
                                                 onClick={() => removeFromCart(item.product_id)}
                                             />
 
@@ -192,7 +191,7 @@ export default function CartPanel({
                                             <div
                                                 className={clsx(
                                                     "flex items-center justify-center w-11 h-11 rounded-xl",
-                                                    "bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700",
+                                                    "nex-op-panel-subtle border nex-op-border ",
                                                     "overflow-hidden shrink-0"
                                                 )}
                                             >
@@ -200,7 +199,7 @@ export default function CartPanel({
                                                     <img
                                                         src={src}
                                                         alt={src ?? "Prodotto"}
-                                                        className="w-full h-full object-contain bg-white dark:bg-neutral-900"
+                                                        className="w-full h-full object-contain nex-op-panel-surface"
                                                         onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
                                                             if (e.currentTarget.src !== placeholder) {
                                                                 e.currentTarget.onerror = null;
@@ -209,7 +208,7 @@ export default function CartPanel({
                                                         }}
                                                     />
                                                 ) : (
-                                                    <span className="text-[9px] text-neutral-400 dark:text-neutral-500 text-center px-2">
+                                                    <span className="text-[9px] nex-op-muted text-center px-2">
                                                         Nessuna immagine
                                                     </span>
                                                 )}
@@ -223,7 +222,7 @@ export default function CartPanel({
                                                 >
                                                     {TruncateText(item.dettagli_prodotto.descrizione, 25)}
                                                 </span>
-                                                <span className="truncate text-xs text-gray-400">
+                                                <span className="truncate text-xs nex-op-muted">
                                                     {item.dettagli_prodotto.marca}
                                                 </span>
                                                 <div className="flex space-x-2 items-center mt-2">
@@ -239,7 +238,7 @@ export default function CartPanel({
                                                                 Number(e.target.value)
                                                             )
                                                         }
-                                                        className="w-20 px-2 py-1 text-sm dark:text-inherit rounded-md border border-gray-200 dark:border-neutral-700 focus:outline-none"
+                                                        className="w-20 px-2 py-1 text-sm rounded-md border nex-op-quote-qty focus:outline-none"
                                                     />
                                                 </div>
                                             </div>
@@ -248,14 +247,14 @@ export default function CartPanel({
                                 })}
                             </div>
                         ) : (
-                            <div className="py-3 text-xs text-neutral-500 dark:text-neutral-300">
+                            <div className="py-3 text-xs nex-op-muted">
                                 Sono presenti richieste descrittive senza prodotti a catalogo.
                             </div>
                         )}
 
                         {/* Footer */}
                         {hasOpenableRows && (
-                            <div className="flex items-center gap-2 border-t border-gray-200 dark:border-neutral-700 pt-3 mt-3">
+                            <div className="flex items-center gap-2 border-t nex-op-border pt-3 mt-3">
                                 <FDButton
                                     disabled={!hasOpenableRows}
                                     variant="outline"

@@ -8,10 +8,8 @@ import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 
 import PDFIcon from 'assets/icons/PDF.webp';
-import { MainTheme } from 'assets/settingsTheme';
 import { icon_close, icon_file } from 'config/icons';
 import { RichTextEditor } from '@nex/fd-ui';
-import { useNexTheme } from '@nex/theme-system';
 
 type AttachmentKey = string | number;
 
@@ -51,9 +49,6 @@ export function SendEmail({
     closeMailPanel,
     settings = { smallIcon: false },
 }: SendEmailProps): JSX.Element {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
     const handleToEmail = (
         e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -83,12 +78,12 @@ export function SendEmail({
                         direction="row"
                         sx={{
                             width: smallIcon ? 'fit-content' : 280,
-                            border: `1px solid ${darkMode ? palette.grey[700] : palette.grey[400]}`,
+                            border: "1px solid var(--nex-color-border)",
                             borderRadius: 2,
                         }}
                     >
                         {(!settings || smallIcon) ? (
-                            icon_file({ color: palette.grey[600], width: 30, height: 30 })
+                            icon_file({ color: "var(--nex-color-text-muted)", width: 30, height: 30 })
                         ) : (
                             <Stack
                                 sx={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
@@ -121,20 +116,20 @@ export function SendEmail({
                 ))}
             </Stack>
         )
-    ), [darkMode]);
+    ), [attachments, dataAttachments, settings, smallIcon]);
 
     const headerMemo = React.useMemo(() => (
         <Fragment>
             <Stack direction="row" alignItems="center" sx={{ padding: '1rem' }} gap={2}>
-                <EmailOutlinedIcon sx={{ width: 30, height: 30, color: '#adadad' }} />
+                <EmailOutlinedIcon sx={{ width: 30, height: 30, color: "var(--nex-color-text-muted)" }} />
                 <MDTypography component="h2" style={{ fontSize: '1.5rem', fontWeight: '500' }}>
                     Invia una e-mail
                 </MDTypography>
                 <IconButton
                     onClick={() => closeMailPanel()}
-                    sx={{ marginLeft: 'auto', backgroundColor: palette.error.light, '&:hover': { backgroundColor: palette.error.dark } }}
+                    sx={{ marginLeft: 'auto', backgroundColor: "var(--nex-color-danger)", '&:hover': { backgroundColor: "var(--nex-color-danger)", filter: "brightness(.9)" } }}
                 >
-                    {icon_close({ color: '#fff' })}
+                    {icon_close({ color: "var(--nex-color-danger-contrast)" })}
                 </IconButton>
             </Stack>
 
@@ -144,7 +139,7 @@ export function SendEmail({
                     style={{
                         fontSize: '1.0rem',
                         fontWeight: '500',
-                        border: `1px solid ${darkMode ? palette.grey[700] : palette.grey[400]}`,
+                        border: "1px solid var(--nex-color-border)",
                         padding: '0 20px',
                         borderRadius: 3,
                     }}
@@ -164,10 +159,10 @@ export function SendEmail({
             </Stack>
             {elabAttachments()}
         </Fragment>
-    ), [toEmail]);
+    ), [toEmail, setToEmail, closeMailPanel, elabAttachments]);
 
     return (
-        <Backdrop open={true} sx={{ color: '#fff', zIndex: (theme: any) => theme.zIndex.drawer + 1 }}>
+        <Backdrop open={true} sx={{ color: "var(--nex-color-text-primary)", zIndex: (theme: any) => theme.zIndex.drawer + 1 }}>
             <Card sx={{ height: '80%', width: '80%', borderRadius: 5, transition: 'all 200ms ease-in' }}>
                 <Stack gap={2} sx={{ width: '100%', height: '100%' }}>
                     {headerMemo}
@@ -187,14 +182,14 @@ export function SendEmail({
                             onClick={() => sendMail__()}
                             size="small"
                             loading={sendingEmailStatus}
-                            sx={{ color: '#fff', minWidth: 100 }}
+                            sx={{ minWidth: 100 }}
                             loadingPosition="end"
                             variant="contained"
                         >
                             <span>Invia E-Mail</span>
                         </LoadingButton>
                         <IconButton onClick={() => setBodyEmail('')} sx={{ marginLeft: 'auto' }}>
-                            <DeleteOutlineOutlinedIcon sx={{ color: palette.error.dark }} />
+                            <DeleteOutlineOutlinedIcon sx={{ color: "var(--nex-color-danger)" }} />
                         </IconButton>
                     </Stack>
                 </Stack>

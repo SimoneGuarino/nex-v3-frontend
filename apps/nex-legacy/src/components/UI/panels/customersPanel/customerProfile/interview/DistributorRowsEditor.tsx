@@ -62,7 +62,7 @@ export const DistributorRowsEditor: React.FC<{
         onChange(rows.map((row, i) => i === index ? { ...row, [field]: value } : row));
     return <div className="space-y-3" aria-label="Altri distributori">
         {paymentError && (
-            <div role="alert" className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
+            <div role="alert" className="flex flex-wrap items-center gap-2 rounded-lg border nex-op-panel-warning-border nex-op-panel-warning-bg p-2 text-xs nex-op-warning">
                 <span>Catalogo metodi di pagamento non disponibile. I valori esistenti sono conservati; puoi usare Altro per inserire il metodo manualmente.</span>
                 <button type="button" className="font-semibold underline" onClick={() => { setPaymentError(false); setPaymentLoading(true); setPaymentRetry((value) => value + 1); }}>Riprova</button>
             </div>
@@ -70,13 +70,13 @@ export const DistributorRowsEditor: React.FC<{
         {rows.map((row, index) => {
             const payment = distributorPaymentSelection(paymentOptions, row.paymentTerms,
                 manualPaymentRows.has(index), !paymentLoading && !paymentError);
-            return <div key={index} className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50/50 p-3 dark:border-neutral-700 dark:bg-neutral-800/20">
+            return <div key={index} className="space-y-3 rounded-xl border nex-op-border nex-op-panel-subtle p-3">
                 <div className="flex items-center justify-between">
-                    <strong className="text-xs text-neutral-700 dark:text-neutral-200">Distributore {index + 1}</strong>
+                    <strong className="text-xs nex-op-secondary">Distributore {index + 1}</strong>
                     <button type="button" aria-label={`Rimuovi distributore ${index + 1}`} disabled={disabled} onClick={() => {
                         setManualPaymentRows((previous) => removeManualPaymentRow(previous, index));
                         onChange(rows.filter((_, i) => i !== index));
-                    }} className="rounded-lg p-2 text-neutral-500 hover:text-red-600 disabled:opacity-50"><FiTrash2 /></button>
+                    }} className="rounded-lg p-2 nex-op-muted nex-op-profile-danger-hover disabled:opacity-50"><FiTrash2 /></button>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                     <FDInput label="Nome distributore" size="sm" fullWidth value={row.supplierName} disabled={disabled} onChange={(e) => edit(index, "supplierName", e.target.value)} />
@@ -121,7 +121,7 @@ export const DistributorRowsEditor: React.FC<{
                 </div>
             </div>;
         })}
-        <button type="button" disabled={disabled || rows.length >= 30} onClick={() => onChange([...rows, { supplierName: "", estimatedAnnualVolume: null, creditLimit: null, paymentTerms: null }])} className="inline-flex items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-100 disabled:opacity-50 dark:border-sky-900 dark:bg-sky-950/20 dark:text-sky-300"><FiPlus /> Aggiungi distributore</button>
-        <p className="text-[11px] text-neutral-500">Inserisci almeno il nome del distributore; giro, fido e modalità di pagamento possono essere completati successivamente. Se il metodo di pagamento non è in elenco, seleziona Altro. Importi in EUR.</p>
+        <button type="button" disabled={disabled || rows.length >= 30} onClick={() => onChange([...rows, { supplierName: "", estimatedAnnualVolume: null, creditLimit: null, paymentTerms: null }])} className="inline-flex items-center gap-2 rounded-lg border nex-op-panel-info-border nex-op-panel-info-bg px-3 py-2 text-xs font-semibold nex-op-info nex-op-hover disabled:opacity-50"><FiPlus /> Aggiungi distributore</button>
+        <p className="text-[11px] nex-op-muted">Inserisci almeno il nome del distributore; giro, fido e modalità di pagamento possono essere completati successivamente. Se il metodo di pagamento non è in elenco, seleziona Altro. Importi in EUR.</p>
     </div>;
 };

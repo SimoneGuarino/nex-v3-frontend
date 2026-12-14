@@ -123,12 +123,12 @@ export const CustomerNotesDiscussionDialog: React.FC<CustomerNotesDiscussionDial
                     >
                         <div className={` h-full min-h-0 min-w-0 overflow-hidden grid ${!expand ? " gap-2 lg:grid-cols-[240px_minmax(0,1fr)]" : ""}`}>
                             {!expand && (
-                                <aside className="min-w-0 space-y-3 overflow-x-hidden rounded-2xl border border-neutral-200 bg-gradient-to-b from-white to-neutral-50 p-4 dark:border-neutral-700 dark:from-neutral-900 dark:to-neutral-800">
+                                <aside className="min-w-0 space-y-3 overflow-x-hidden rounded-2xl border nex-op-border nex-op-panel-subtle p-4">
                                     <div className="space-y-1">
-                                        <p className="text-xs uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                                        <p className="text-xs uppercase tracking-wide nex-op-muted">
                                             Cliente
                                         </p>
-                                        <p className="text-sm font-semibold break-all text-neutral-900 dark:text-neutral-100">
+                                        <p className="text-sm font-semibold break-all nex-op-text">
                                             {discussion.customerCode}
                                             {discussion.customerLabel ? ` - ${discussion.customerLabel}` : ""}
                                         </p>
@@ -137,19 +137,19 @@ export const CustomerNotesDiscussionDialog: React.FC<CustomerNotesDiscussionDial
                                     <div className="flex flex-wrap items-center gap-2">
                                         <span
                                             className={`rounded-full px-2 py-1 text-[11px] font-semibold ${isAdministrativeTypeCode(discussion.noteTypeCode)
-                                                ? "bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
-                                                : "bg-sky-100 text-sky-800 dark:bg-sky-950/40 dark:text-sky-200"
+                                                ? "nex-op-panel-danger-bg nex-op-danger"
+                                                : "nex-op-panel-info-bg nex-op-info"
                                                 }`}
                                         >
                                             {noteTypeDisplay}
                                         </span>
-                                        <span className="rounded-full bg-neutral-200 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200">
+                                        <span className="rounded-full nex-op-panel-subtle px-2 py-1 text-[11px] font-semibold uppercase tracking-wide nex-op-secondary">
                                             {discussion.history.length} messaggi
                                         </span>
                                     </div>
 
-                                    <div className="rounded-lg border border-neutral-200 bg-white p-3 text-xs text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
-                                        <p className="font-semibold text-neutral-800 dark:text-neutral-100">
+                                    <div className="rounded-lg border nex-op-border nex-op-panel-surface p-3 text-xs nex-op-secondary">
+                                        <p className="font-semibold nex-op-text">
                                             Nota originale
                                         </p>
                                         <p className="mt-1 whitespace-pre-wrap break-all">
@@ -157,9 +157,9 @@ export const CustomerNotesDiscussionDialog: React.FC<CustomerNotesDiscussionDial
                                         </p>
                                     </div>
 
-                                    <div className="rounded-lg border border-neutral-200 bg-white p-3 text-xs text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+                                    <div className="rounded-lg border nex-op-border nex-op-panel-surface p-3 text-xs nex-op-secondary">
                                         <p>
-                                            <span className="font-semibold text-neutral-800 dark:text-neutral-100">
+                                            <span className="font-semibold nex-op-text">
                                                 Autore:
                                             </span>{" "}
                                             {discussion.ownerLabel || "-"}
@@ -199,9 +199,9 @@ export const CustomerNotesDiscussionDialog: React.FC<CustomerNotesDiscussionDial
 
                             )}
 
-                            <section className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900">
-                                <div className="flex min-w-0 items-center justify-between border-b border-neutral-200 px-4 py-3 dark:border-neutral-700">
-                                    <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                            <section className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border nex-op-border nex-op-panel-surface">
+                                <div className="flex min-w-0 items-center justify-between border-b nex-op-border px-4 py-3">
+                                    <div className="flex min-w-0 items-center gap-2 text-sm font-semibold nex-op-text">
                                         {IoChatbubbleEllipsesOutline({})}
                                         <span className="min-w-0 truncate">Timeline aggiornamenti</span>
                                         {/* {isAdministrativeTypeCode(discussion.noteTypeCode) && (
@@ -224,9 +224,9 @@ export const CustomerNotesDiscussionDialog: React.FC<CustomerNotesDiscussionDial
                                     </FDButton>
                                 </div>
 
-                                <div className="min-w-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto bg-gradient-to-b from-neutral-50 via-white to-sky-50/30 p-4 dark:from-neutral-900 dark:via-neutral-900 dark:to-neutral-800">
-                                    <div className="min-w-0 max-w-[85%] rounded-2xl rounded-tl-sm border border-neutral-200 bg-white p-3 text-sm text-neutral-700 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
-                                        <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                                <div className="min-w-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto nex-op-panel-subtle p-4">
+                                    <div className="min-w-0 max-w-[85%] rounded-2xl rounded-tl-sm border nex-op-border nex-op-panel-surface p-3 text-sm nex-op-secondary shadow-sm">
+                                        <p className="text-xs font-semibold uppercase tracking-wide nex-op-muted">
                                             Nota originale
                                         </p>
                                         <p className="mt-1 whitespace-pre-wrap break-all">
@@ -253,8 +253,8 @@ export const CustomerNotesDiscussionDialog: React.FC<CustomerNotesDiscussionDial
                                             >
                                                 <div
                                                     className={`min-w-0 max-w-[85%] rounded-2xl p-3 shadow-sm ${isMine
-                                                        ? "rounded-tr-sm border border-sky-200 bg-sky-50 text-sky-900 dark:border-sky-700/50 dark:bg-sky-950/30 dark:text-sky-100"
-                                                        : "rounded-tl-sm border border-neutral-200 bg-white text-neutral-800 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+                                                        ? "rounded-tr-sm border nex-op-panel-info-border nex-op-panel-info-bg nex-op-info"
+                                                        : "rounded-tl-sm border nex-op-border nex-op-panel-surface nex-op-text"
                                                         }`}
                                                 >
                                                     <div className="mb-1 flex min-w-0 items-center justify-between gap-2 text-[11px]">
@@ -289,19 +289,19 @@ export const CustomerNotesDiscussionDialog: React.FC<CustomerNotesDiscussionDial
                                     })}
 
                                     {!discussion.history.length && !discussionLoading && (
-                                        <p className="text-sm text-neutral-600 dark:text-neutral-300">
+                                        <p className="text-sm nex-op-secondary">
                                             Nessun aggiornamento disponibile. Aggiungi la prima risposta.
                                         </p>
                                     )}
 
                                     {discussionLoading && (
-                                        <p className="text-sm text-neutral-600 dark:text-neutral-300">
+                                        <p className="text-sm nex-op-secondary">
                                             Caricamento discussione...
                                         </p>
                                     )}
                                 </div>
 
-                                <div className="border-t border-neutral-200 p-3 dark:border-neutral-700">
+                                <div className="border-t nex-op-border p-3">
                                     {canEditDiscussion ? (
                                         <div className="space-y-2">
                                             <FDTextArea
@@ -333,7 +333,7 @@ export const CustomerNotesDiscussionDialog: React.FC<CustomerNotesDiscussionDial
                                             </div>
                                         </div>
                                     ) : (
-                                        <div className="rounded-lg border border-dashed border-neutral-300 bg-neutral-50 px-3 py-2 text-sm text-neutral-600 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                                        <div className="rounded-lg border border-dashed nex-op-panel-border-strong nex-op-panel-subtle px-3 py-2 text-sm nex-op-secondary">
                                             Questa nota è amministrativa: puoi visualizzare la discussione ma non aggiornarla.
                                         </div>
                                     )}

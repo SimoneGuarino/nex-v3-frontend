@@ -10,15 +10,11 @@ interface ReqFidoStatusOwnerState {
 const ReqFidoStatusRoot = styled(Drawer, {
   shouldForwardProp: (prop) => prop !== "ownerState",
 })<{ ownerState: ReqFidoStatusOwnerState }>(({ theme, ownerState }) => {
-  // il tuo tema estende quello MUI (functions, boxShadows, ecc.)
-  // senza augmentation, cast a any per restare fedele e compilabile
-  const t = theme as any;
-  const { boxShadows, functions, transitions } = t;
+  const { transitions } = theme;
   const { openReqFidoStatus } = ownerState;
 
   const QuoteCartWidth = 500;
-  const { lg } = boxShadows;
-  const { pxToRem } = functions;
+  const pxToRem = (value: number) => `${value / 16}rem`;
 
   const drawerOpenStyles = () => ({
     width: QuoteCartWidth,
@@ -45,7 +41,7 @@ const ReqFidoStatusRoot = styled(Drawer, {
       margin: "0",
       padding: `0 ${pxToRem(10)}`,
       borderRadius: 0,
-      boxShadow: lg,
+      boxShadow: "var(--nex-panel-shadow-drawer)",
       overflowY: "auto",
       ...(openReqFidoStatus ? drawerOpenStyles() : drawerCloseStyles()),
     },

@@ -49,7 +49,7 @@ export default function SidebarGroup({
                 endAdornment={
                     <ChevronRightIcon 
                     size={15}
-                    className={open ? "text-gray-600 dark:text-gray-400" : "text-gray-400/70 dark:text-neutral-700"} 
+                    className="nex-legacy-nav-icon"
                     style={{transition: "transform 150ms ease-in", transform: open ? "rotate(90deg)" : "rotate(0)" }} />
                 }
             />

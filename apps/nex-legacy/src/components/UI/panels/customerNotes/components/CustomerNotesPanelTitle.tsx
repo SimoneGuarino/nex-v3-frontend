@@ -25,8 +25,8 @@ export const CustomerNotesPanelTitle: React.FC<CustomerNotesPanelTitleProps> = (
             <span className="truncate">{resolvedTitle}</span>
             <span
                 className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium ${hasCustomerCode
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
-                    : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+                    ? "nex-op-panel-success-border nex-op-panel-success-bg nex-op-panel-success-text"
+                    : "nex-op-panel-warning-border nex-op-panel-warning-bg nex-op-warning"
                     }`}
             >
                 {hasCustomerCode ? "Cliente valido" : "Codice non valido"}

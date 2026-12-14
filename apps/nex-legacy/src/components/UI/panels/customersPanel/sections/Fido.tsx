@@ -90,14 +90,14 @@ export const Fido: React.FC<{
 
                         <div className="grid grid-cols-2 gap-2">
                             <SectionBlock>
-                                <p className="text-[10px] text-neutral-500 dark:text-neutral-400">saldo focelda</p>
-                                <p className="mt-1 text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">
+                                <p className="text-[10px] nex-op-muted">saldo focelda</p>
+                                <p className="mt-1 text-[13px] font-semibold nex-op-text">
                                     {formatCurrencyIt(focSaldo)}
                                 </p>
                             </SectionBlock>
                             <SectionBlock>
-                                <p className="text-[10px] text-neutral-500 dark:text-neutral-400">residuo focelda</p>
-                                <p className="mt-1 text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">
+                                <p className="text-[10px] nex-op-muted">residuo focelda</p>
+                                <p className="mt-1 text-[13px] font-semibold nex-op-text">
                                     {formatCurrencyIt(focResiduo)}
                                 </p>
                             </SectionBlock>
@@ -120,9 +120,9 @@ export const Fido: React.FC<{
                         </div>
 
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                            <div className="rounded-2xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/70 dark:bg-neutral-900/40 p-4">
+                            <div className="rounded-2xl border nex-op-border nex-op-panel-translucent p-4">
                                 <div className="flex items-center justify-between gap-2 mb-3">
-                                    <h4 className="text-[12px] font-semibold text-neutral-900 dark:text-neutral-100">focelda</h4>
+                                    <h4 className="text-[12px] font-semibold nex-op-text">focelda</h4>
                                     <SectionPill>
                                         totale: <span className="ml-1 font-semibold">{formatCurrencyIt(foc?.fidoTotale)}</span>
                                     </SectionPill>
@@ -132,14 +132,14 @@ export const Fido: React.FC<{
                                     <div className="space-y-2">
                                         <div className="grid grid-cols-2 gap-2">
                                             <SectionBlock>
-                                                <p className="text-[10px] text-neutral-500 dark:text-neutral-400">saldo</p>
-                                                <p className="mt-1 text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">
+                                                <p className="text-[10px] nex-op-muted">saldo</p>
+                                                <p className="mt-1 text-[13px] font-semibold nex-op-text">
                                                     {formatCurrencyIt(foc.saldo)}
                                                 </p>
                                             </SectionBlock>
                                             <SectionBlock>
-                                                <p className="text-[10px] text-neutral-500 dark:text-neutral-400">residuo</p>
-                                                <p className="mt-1 text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">
+                                                <p className="text-[10px] nex-op-muted">residuo</p>
+                                                <p className="mt-1 text-[13px] font-semibold nex-op-text">
                                                     {formatCurrencyIt(foc.fidoResiduo)}
                                                 </p>
                                             </SectionBlock>
@@ -163,13 +163,13 @@ export const Fido: React.FC<{
                                         </div>
                                     </div>
                                 ) : (
-                                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Dati non disponibili.</p>
+                                    <p className="text-[11px] nex-op-muted">Dati non disponibili.</p>
                                 )}
                             </div>
 
-                            <div className="rounded-2xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/70 dark:bg-neutral-900/40 p-4">
+                            <div className="rounded-2xl border nex-op-border nex-op-panel-translucent p-4">
                                 <div className="flex items-center justify-between gap-2 mb-3">
-                                    <h4 className="text-[12px] font-semibold text-neutral-900 dark:text-neutral-100">iot</h4>
+                                    <h4 className="text-[12px] font-semibold nex-op-text">iot</h4>
                                     <SectionPill>
                                         totale: <span className="ml-1 font-semibold">{formatCurrencyIt(iot?.fidoTotale)}</span>
                                     </SectionPill>
@@ -179,14 +179,14 @@ export const Fido: React.FC<{
                                     <div className="space-y-2">
                                         <div className="grid grid-cols-2 gap-2">
                                             <SectionBlock>
-                                                <p className="text-[10px] text-neutral-500 dark:text-neutral-400">saldo</p>
-                                                <p className="mt-1 text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">
+                                                <p className="text-[10px] nex-op-muted">saldo</p>
+                                                <p className="mt-1 text-[13px] font-semibold nex-op-text">
                                                     {formatCurrencyIt(iot.saldo)}
                                                 </p>
                                             </SectionBlock>
                                             <SectionBlock>
-                                                <p className="text-[10px] text-neutral-500 dark:text-neutral-400">residuo</p>
-                                                <p className="mt-1 text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">
+                                                <p className="text-[10px] nex-op-muted">residuo</p>
+                                                <p className="mt-1 text-[13px] font-semibold nex-op-text">
                                                     {formatCurrencyIt(iot.fidoResiduo)}
                                                 </p>
                                             </SectionBlock>
@@ -204,7 +204,7 @@ export const Fido: React.FC<{
                                         </div>
                                     </div>
                                 ) : (
-                                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Dati non disponibili.</p>
+                                    <p className="text-[11px] nex-op-muted">Dati non disponibili.</p>
                                 )}
                             </div>
                         </div>

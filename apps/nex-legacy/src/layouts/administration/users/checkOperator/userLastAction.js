@@ -8,42 +8,36 @@ import MDTypography from "components/MDTypography";
 import MDAvatar from "components/MDAvatar";
 
 import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
-import { MainTheme } from 'assets/settingsTheme';
-import { useNexTheme } from '@nex/theme-system';
 
 
 const tableOfColor = [
     {
         name: 'default',
         sx: {
-            background: '#1a73e81f',
-            mainColor: '#5580b9 !important',
-            secondaryColor: '#8daad1 !important',
+            background: "var(--nex-color-info-soft)",
+            mainColor: "var(--nex-color-info) !important",
+            secondaryColor: "var(--nex-color-text-secondary) !important",
         },
     },
     {
         name: 'log-out',
         sx: {
-            background: '#e81a1a1f',
-            mainColor: '#e5630e !important',
-            secondaryColor: '#e0884f !important',
+            background: "var(--nex-color-danger-soft)",
+            mainColor: "var(--nex-color-danger) !important",
+            secondaryColor: "var(--nex-color-text-secondary) !important",
         },
     },
     {
         name: 'log-in',
         sx: {
-            background: '#a4ca091f',
-            mainColor: '#7e9911 !important',
-            secondaryColor: '#a1b15f !important',
+            background: "var(--nex-color-success-soft)",
+            mainColor: "var(--nex-color-success) !important",
+            secondaryColor: "var(--nex-color-text-secondary) !important",
         },
     }
 ];
 
 function UserLastAction(props) {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
-
     const { data } = props;
     const style = tableOfColor.find(elm => elm.name === data.Route?.toLowerCase()) ||
         tableOfColor.find(elm => elm.name === data.Event?.toLowerCase()) ||
@@ -67,16 +61,16 @@ function UserLastAction(props) {
                         src={<AccessTimeOutlinedIcon />}
                         alt={data.route?.toUpperCase()}
                         size="lg"
-                        sx={({ borders: { borderWidth }, palette: { white } }) => ({
+                        sx={{
                             cursor: "pointer",
                             position: "relative",
-                            background: `${darkMode ? palette.grey[800] : palette.white.main}`,
-                            color: `${!darkMode ? palette.grey[400] : palette.white.main}`,
+                            background: "var(--nex-color-surface-subtle)",
+                            color: "var(--nex-color-text-secondary)",
                             fontSize: '100%',
                             "&:hover, &:focus": {
                                 zIndex: "10",
                             },
-                        })}
+                        }}
                     />
                     <Stack sx={{ color: style.sx.text }}>
                         <MDTypography variant="h5" sx={{ color: style.sx.mainColor }} fontWeight="medium">

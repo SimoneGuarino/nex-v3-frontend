@@ -132,7 +132,7 @@ const HeaderBar: React.FC<FiltersProps> = ({
                     dataTooltipContent="Ricerca mirata globale prodotti"
                     dataTooltipId="general-quotations-tooltip"
                     size="small"
-                    className="border border-neutral-200 dark:border-neutral-800"
+                    className="border nex-op-status-action-border"
                     onClick={() =>
                         setOpenSearch(
                             scope === "prodotti"
@@ -169,7 +169,7 @@ const HeaderBar: React.FC<FiltersProps> = ({
                             <span
                                 data-tooltip-id="general-quotations-tooltip"
                                 data-tooltip-content={`${chips.length} filtr${chips.length > 1 ? "i" : "o"} attiv${chips.length > 1 ? "i" : "o"} - ${chips.map((c) => c.label).join(", ")}`}
-                                className="ml-1 text-xs font-bold text-sky-500"
+                                className="ml-1 text-xs font-bold nex-op-info"
                             >
                                 ({chips.length})
                             </span>

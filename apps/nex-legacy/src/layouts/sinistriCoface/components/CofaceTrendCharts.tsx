@@ -762,7 +762,7 @@ export function CofaceTrendCharts({
                 )}
             </section>
 
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 // Il tour e il componente condividono lo stesso stato di apertura del menu.
                 openFor={metricsMenuOpen}
                 pos={metricMenuAnchorRef}
@@ -775,8 +775,8 @@ export function CofaceTrendCharts({
                 panel={
                     <div className="w-[280px] max-w-[80vw] space-y-3">
                         <div>
-                            <div className="text-sm font-semibold text-white">Metriche trend</div>
-                            <p className="mt-1 text-xs text-neutral-400">
+                            <div className="text-sm font-semibold nex-op-text">Metriche trend</div>
+                            <p className="mt-1 text-xs nex-op-muted">
                                 Attiva una sola metrica alla volta per aggiornare il line chart del trend.
                             </p>
                         </div>
@@ -785,9 +785,9 @@ export function CofaceTrendCharts({
                             {TREND_METRIC_OPTIONS.map((metric) => (
                                 <div
                                     key={metric.key}
-                                    className="flex items-center justify-between gap-3 rounded-lg border border-white/10 px-3 py-2"
+                                    className="flex items-center justify-between gap-3 rounded-lg border nex-op-border px-3 py-2"
                                 >
-                                    <span className="inline-flex items-center gap-2 text-sm text-white">
+                                    <span className="inline-flex items-center gap-2 text-sm nex-op-text">
                                         <span
                                             className="h-2.5 w-2.5 rounded-full"
                                             style={{ backgroundColor: metric.color }}

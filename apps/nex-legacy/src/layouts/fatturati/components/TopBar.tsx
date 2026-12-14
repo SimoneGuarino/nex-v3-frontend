@@ -523,7 +523,7 @@ const TopBar: React.FC<TopBarProps> = ({
                 </div>
             </FDBox>
 
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 openFor={calendarMenuOpen}
                 pos={calendarBtnRef}
                 //onClose={() => setCalendarMenuOpen(false)}
@@ -548,7 +548,7 @@ const TopBar: React.FC<TopBarProps> = ({
                 }
             />
 
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 openFor={filtersOpen}
                 pos={filterBtnRef}
                 //onClose={() => setFiltersOpen(false)}

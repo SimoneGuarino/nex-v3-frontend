@@ -147,7 +147,7 @@ export function TopBar({
                                     // L'icona distingue l'azione da una semplice navigazione.
                                     icon={MdDownload({})}
                                     // La larghezza piena rende cliccabile tutta la riga e facilita l'uso touch.
-                                    className="w-full justify-start !px-3 !py-2 hover:!bg-[#2e2e2e] focus:!bg-[#2e2e2e] focus:!outline-none"
+                                    className="w-full justify-start !px-3 !py-2 nex-fd-overlay-item"
                                     // FDButton mostra la rotella e impedisce un secondo invio durante il download.
                                     loading={downloadingInternalUnmatchedTable}
                                     // Il click chiude il menu e avvia il download con i filtri già applicati.
@@ -174,7 +174,7 @@ export function TopBar({
                                         // La stessa icona chiarisce che anche questa scelta produce un file.
                                         icon={MdDownload({})}
                                         // La riga intera resta raggiungibile con mouse, tastiera e touch.
-                                        className="w-full justify-start !px-3 !py-2 hover:!bg-[#2e2e2e] focus:!bg-[#2e2e2e] focus:!outline-none"
+                                        className="w-full justify-start !px-3 !py-2 nex-fd-overlay-item"
                                         // FDButton mostra la rotella e resta inattivo finché la richiesta non termina.
                                         loading={downloadingOrphanUnmatchedTable}
                                         // Il click chiude il menu e demanda l'autorizzazione finale anche al backend.
@@ -344,7 +344,7 @@ export function TopBar({
                 </div >
             </FDBox >
 
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 openFor={openDownload || openFilter || openLayout}
                 // onClose={closeContextMenus}
                 onClose={(_e?: any, reason?: CloseReason) => {

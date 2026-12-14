@@ -17,11 +17,11 @@ export const CustomerNotesPanelFooter: React.FC<CustomerNotesPanelFooterProps> =
      * Nota: il footer espone solo contesto visuale cliente.
      * `onClose` resta in props per mantenere allineamento con altri footer panel.
      */
-    <div className="w-full border-t border-neutral-200/60 px-5 py-4 dark:border-neutral-800/80">
+    <div className="w-full border-t nex-op-border px-5 py-4">
         <div className="flex items-center justify-between gap-3">
-            <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
+            <div className="text-[11px] nex-op-muted">
                 Cliente:{" "}
-                <span className="font-medium text-neutral-700 dark:text-neutral-200">
+                <span className="font-medium nex-op-secondary">
                     {customerCode || "-"}
                 </span>
             </div>

@@ -2,8 +2,6 @@ import { Divider } from '@mui/material';
 import { icon_chrono, icon_delete, icon_expandMore, icon_verified } from '../../../config/icons';
 import React from 'react';
 import MinLoader from '../../../minLoader';
-import { useMaterialUIController } from 'context/index';
-import theme from 'assets/theme';
 import { FDIconButton } from '@nex/fd-ui';
 import { FDBox } from '@nex/fd-ui';
 import { useTour } from "tour/TourProvider";
@@ -49,22 +47,17 @@ const FindMeasureIndex = (name: string) => {
 }
 
 const ChronoBlock: React.FC<ChronoBlockFuncProps> = ({ DeleteRow, item, key_prop, ci }) => {
-    const [controller, dispatch] = useMaterialUIController();
-    const {
-        darkMode,
-    } = controller;
 
 
     return (
         <div
             key={key_prop}
             id={`fido-status-card-${key_prop}`}
-            className="p-2 flex flex-col min-w-[200px] gap-2 h-fit items-start max-w-[250px] rounded-xl border border-solid border-neutral-200 dark:border-neutral-800"
+            className="p-2 flex flex-col min-w-[200px] gap-2 h-fit items-start max-w-[250px] rounded-xl border border-solid"
             style={{
-                backgroundColor: darkMode ? theme.palette.grey[900] : theme.palette.grey[100],
-                color: theme.palette.getContrastText(
-                    darkMode ? theme.palette.grey[900] : theme.palette.grey[100]
-                )
+                backgroundColor: "var(--nex-color-surface-subtle)",
+                borderColor: "var(--nex-color-border)",
+                color: "var(--nex-color-text-primary)"
             }
             }
         >
@@ -74,14 +67,14 @@ const ChronoBlock: React.FC<ChronoBlockFuncProps> = ({ DeleteRow, item, key_prop
                     <span className='text-sm font-semibold'>{ci}</span>
                 </div>
                 <FDIconButton
-                    icon={icon_delete({ color: theme.palette.error.dark, width: 20, height: 20 })}
+                    icon={icon_delete({ color: "var(--nex-color-danger)", width: 20, height: 20 })}
                     onClick={() => DeleteRow(item)}
                 />
             </div>
             <span className='text-xs'>
                 {new Date(item.aggiornato).toLocaleString('it')}
             </span>
-            <Divider sx={{ backgroundColor: '#ccc', width: '100%' }} className="!m-1" />
+            <Divider sx={{ backgroundColor: "var(--nex-color-border)", width: '100%' }} className="!m-1" />
             {
                 prop.map((data: string, index: number) => (
                     <div className=' w-full flex justify-between items-center' key={index}>
@@ -90,7 +83,7 @@ const ChronoBlock: React.FC<ChronoBlockFuncProps> = ({ DeleteRow, item, key_prop
                     </div>
                 ))
             }
-            <Divider sx={{ backgroundColor: '#ccc', width: '100%' }} className="!m-1" />
+            <Divider sx={{ backgroundColor: "var(--nex-color-border)", width: '100%' }} className="!m-1" />
 
             <div className=' w-full flex justify-between items-center'>
                 <span className='text-sm'>volume:</span>
@@ -217,7 +210,7 @@ export const Chrono: React.FC<ChronoProps> = ({
                     </div>
                 </div>
 
-                <Divider sx={{ backgroundColor: '#ccc', width: '100%' }} className="!my-1 !mx-2" />
+                <Divider sx={{ backgroundColor: "var(--nex-color-border)", width: '100%' }} className="!my-1 !mx-2" />
                 <ChronoList
                     data={chronoData}
                     //expanded={expand}

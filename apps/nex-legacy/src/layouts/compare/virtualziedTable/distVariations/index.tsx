@@ -6,7 +6,6 @@ import {
 } from '@mui/material';
 import { icon_close } from 'config/icons';
 import MDTypography from 'components/MDTypography';
-import { MainTheme } from 'assets/settingsTheme';
 import { GeneralChart } from './Chart';
 import { PriceVariationCard } from './components/PriceVariation';
 import { StockVariation } from './components/StockVariation';
@@ -51,7 +50,7 @@ export const DistVariations: React.FC<DistVariationsProps> = ({ status, onClose,
             abortController.current.abort();
         }
     };
-    const palette = MainTheme().palette;
+
 
     const [distributorActived, setDistributorActived] = React.useState<string>(distList[0] || '');
 
@@ -133,10 +132,10 @@ export const DistVariations: React.FC<DistVariationsProps> = ({ status, onClose,
                 </Stack>
 
                 <IconButton data-tour="modal-close" sx={{
-                    ml: 'auto', height: 'min-content', backgroundColor: palette.error.light,
-                    "&:hover": { backgroundColor: palette.error.dark }
+                    ml: 'auto', height: 'min-content', backgroundColor: "var(--nex-color-danger)",
+                    "&:hover": { backgroundColor: "var(--nex-color-danger)", filter: "brightness(.9)" }
                 }} onClick={onClose}>
-                    {icon_close({ color: '#fff' })}
+                    {icon_close({ color: "var(--nex-color-danger-contrast)" })}
                 </IconButton>
             </Stack>
 

@@ -1,5 +1,4 @@
 import React from "react";
-import { MainTheme } from "assets/settingsTheme";
 import { useGeneralDataContext } from "context/GeneralDataContext";
 import { Avatar, Card, Fade, IconButton, Stack } from "@mui/material";
 import { StringAvatar } from "utils/stringToColor";
@@ -20,7 +19,6 @@ import { CiFileOn } from "react-icons/ci";
 import { ImFilesEmpty } from "react-icons/im";
 //components
 import { FDBox } from "@nex/fd-ui";
-import { useNexTheme } from "@nex/theme-system";
 
 const IoCloudDownloadOutlineIcon = IoCloudDownloadOutline as React.FC<{ size?: number }>;
 const CiFileOnIcon = CiFileOn as React.FC<{ size?: number }>;
@@ -62,9 +60,6 @@ interface MessageProps {
 export const Message: React.FC<MessageProps> = ({ message, i, fromMe }) => {
     const { overviewMessage } = useGeneralDataContext();
 
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
     const areDatesDifferent = (date1: Date, date2: Date) => {
         const d1 = new Date(date1);
@@ -97,10 +92,10 @@ export const Message: React.FC<MessageProps> = ({ message, i, fromMe }) => {
     };
     const css_btn_style = {
         justifyContent: 'flex-start',
-        color: darkMode ? palette.grey[500] : palette.grey[700],
+        color: "var(--nex-color-text-secondary)",
         "&:hover": {
-            color: darkMode ? palette.grey[500] : palette.grey[700],
-            backgroundColor: darkMode ? palette.grey[800] : palette.grey[200]
+            color: "var(--nex-color-text-secondary)",
+            backgroundColor: "var(--nex-color-hover)"
         }
     };
     const ChatMenu = React.useMemo(() => (
@@ -190,9 +185,9 @@ export const Message: React.FC<MessageProps> = ({ message, i, fromMe }) => {
                             justifyContent='space-between'
                             alignItems='center'
                             sx={{
-                                border: `1px solid ${darkMode ? palette.grey[800] : palette.grey[300]}`,
+                                border: "1px solid var(--nex-color-border)",
                                 borderRadius: `${!fromMe ? "0px 16px 16px 16px" : "8px"}`,
-                                backgroundColor: `${darkMode ? '' : '#fbfbfb'}`,
+                                backgroundColor: "var(--nex-color-surface-subtle)",
                                 width: 'fit-content'
                             }}
                         >
@@ -237,7 +232,7 @@ export const Message: React.FC<MessageProps> = ({ message, i, fromMe }) => {
                                             )
                                         ) : (
                                             <div className="p-10">
-                                                <ImFilesEmptyIcon size={30} className="text-gray-400 dark:text-gray-700" />
+                                                <ImFilesEmptyIcon size={30} className="nex-op-muted" />
                                             </div>
                                         )}
 

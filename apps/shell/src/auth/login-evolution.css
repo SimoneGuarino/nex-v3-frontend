@@ -96,12 +96,62 @@
     animation: nel-film 21s ease-in-out infinite alternate;
 }
 .nex-evolution-login[data-theme="dark"] .nel-optical-film { opacity: .48; }
+/* Flowing ribbons, not moving rectangular gradient bands. They are part of
+   the existing refracted background plane and have no input hit targets. */
+.nex-evolution-login .nel-trails {
+    --nel-trail-blue: #7484e7;
+    --nel-trail-pink: #f5a9d8;
+    --nel-trail-lilac: #a49aee;
+    --nel-trail-cyan: #91dbe7;
+    --nel-trail-pearl: #fff3dc;
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    overflow: hidden; pointer-events: none; opacity: .82;
+}
+.nex-evolution-login[data-theme="dark"] .nel-trails {
+    --nel-trail-blue: #4957ad;
+    --nel-trail-pink: #b366a8;
+    --nel-trail-lilac: #7566bc;
+    --nel-trail-cyan: #4a9eb0;
+    --nel-trail-pearl: #e7c6db;
+    opacity: .64;
+}
+.nex-evolution-login .nel-trail { transform-origin: 50% 50%; }
+.nex-evolution-login .nel-trail--a { animation: nel-trail-a 17s ease-in-out infinite; }
+.nex-evolution-login .nel-trail--b { animation: nel-trail-b 23s ease-in-out infinite; }
+.nex-evolution-login .nel-trail--c { animation: nel-trail-c 29s ease-in-out infinite; opacity: .68; }
+@keyframes nel-trail-a {
+    0%, 100% { transform: translate(-75px, -50px) rotate(-8deg) scale(1.05); }
+    33% { transform: translate(120px, 85px) rotate(13deg) scale(1.12, .92); }
+    66% { transform: translate(-35px, 155px) rotate(-12deg) scale(.96, 1.10); }
+}
+@keyframes nel-trail-b {
+    0%, 100% { transform: translate(45px, 65px) rotate(7deg); }
+    33% { transform: translate(-130px, -105px) rotate(-13deg) scale(1.12, .94); }
+    66% { transform: translate(85px, -55px) rotate(9deg) scale(.97, 1.11); }
+}
+@keyframes nel-trail-c {
+    0%, 100% { transform: translate(20px, -60px) rotate(8deg); }
+    33% { transform: translate(-150px, 45px) rotate(-19deg) scale(1.12); }
+    66% { transform: translate(-45px, 100px) rotate(14deg) scale(.98); }
+}
+@media (max-width: 720px) {
+    .nex-evolution-login .nel-trails { opacity: .65; }
+    .nex-evolution-login[data-theme="dark"] .nel-trails { opacity: .52; }
+    .nex-evolution-login .nel-trail--a { animation-duration: 25s; }
+    .nex-evolution-login .nel-trail--b { animation-duration: 31s; }
+    .nex-evolution-login .nel-trail--c { display: none; }
+}
+
 .nex-evolution-login .nel-liquid-lens {
     position: absolute; z-index: 2; pointer-events: none;
     top: var(--nel-lens-y, 50%); left: var(--nel-lens-x, 50%);
     width: var(--nel-lens-size, 260px); aspect-ratio: 1;
     transform: translate(-50%, -50%);
     opacity: var(--nel-lens-opacity, 0);
+    /* The lighting overlay must also fade out inside its own box. */
+    border-radius: 50%;
+    -webkit-mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
+    mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
     background:
         radial-gradient(ellipse at 32% 28%, #fff8, transparent 39%),
         radial-gradient(circle at center, transparent 33%, #ffffff0f 45%, #ffffff24 53%, #b4c9ff1a 61%, transparent 72%);

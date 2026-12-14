@@ -363,7 +363,7 @@ export function Topbar({ onSearchComplete, onSearchStart, onSearchError }: Topba
                     </FDButton>
                 </div>
             </FDBox>
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 pos={filterBtnRef}
                 openFor={openFilters}
                 onClose={() => setOpenFilters(false)}

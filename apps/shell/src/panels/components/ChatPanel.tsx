@@ -77,36 +77,36 @@ export default function ChatPanel() {
 
   return (
     <div style={{ display: "grid", gridTemplateColumns: "260px 1fr", minHeight: 520, maxHeight: 620 }}>
-      <aside style={{ borderRight: "1px solid rgba(148,163,184,.18)", padding: 12, display: "grid", gap: 12, alignContent: "start" }}>
+      <aside className="border-r nex-workspace-border" style={{ padding: 12, display: "grid", gap: 12, alignContent: "start" }}>
         <div>
           <div style={{ fontSize: 18, fontWeight: 700 }}>Chat</div>
-          <div style={{ fontSize: 12, opacity: .7 }}>Utenti online: {usersOnline.length}</div>
+          <div className="nex-workspace-muted" style={{ fontSize: 12 }}>Utenti online: {usersOnline.length}</div>
         </div>
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cerca utente..." />
+        <input className="nex-workspace-field" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cerca utente..." />
         <div style={{ display: "grid", gap: 8, overflow: "auto" }}>
           {searchResults.map((user, index) => (
-            <button key={String(user._id ?? index)} type="button" onClick={() => openConversation(user)} style={{ textAlign: "left", border: "1px solid rgba(148,163,184,.16)", background: "rgba(148,163,184,.06)", borderRadius: 12, padding: 12 }}>
+            <button key={String(user._id ?? index)} type="button" onClick={() => openConversation(user)} className="nex-workspace-action border" style={{ textAlign: "left", borderRadius: 12, padding: 12 }}>
               <div style={{ fontWeight: 600 }}>{String(user.nome ?? "")} {String(user.cognome ?? "")}</div>
-              <div style={{ fontSize: 12, opacity: .7 }}>{String(user._id ?? "")}</div>
+              <div className="nex-workspace-muted" style={{ fontSize: 12 }}>{String(user._id ?? "")}</div>
             </button>
           ))}
-          {!searchResults.length ? <div style={{ fontSize: 13, opacity: .65 }}>Cerca un utente per avviare o aprire una conversazione privata.</div> : null}
+          {!searchResults.length ? <div className="nex-workspace-muted" style={{ fontSize: 13 }}>Cerca un utente per avviare o aprire una conversazione privata.</div> : null}
         </div>
       </aside>
       <section style={{ display: "grid", gridTemplateRows: "auto 1fr auto", minWidth: 0 }}>
-        <div style={{ padding: 16, borderBottom: "1px solid rgba(148,163,184,.18)", fontWeight: 700 }}>{activeBlock?.titleBlock ?? "Seleziona una conversazione"}</div>
+        <div className="border-b nex-workspace-border" style={{ padding: 16, fontWeight: 700 }}>{activeBlock?.titleBlock ?? "Seleziona una conversazione"}</div>
         <div style={{ padding: 16, overflow: "auto", display: "grid", gap: 10, alignContent: "start" }}>
           {displayedMessages.map((m) => (
-            <div key={String(m._id ?? Math.random())} style={{ borderRadius: 12, padding: 12, background: "rgba(148,163,184,.08)" }}>
-              <div style={{ fontSize: 12, opacity: .7 }}>{String(m.user?.nome ?? "")} {String(m.user?.cognome ?? "")}</div>
+            <div key={String(m._id ?? Math.random())} className="nex-workspace-neutral" style={{ borderRadius: 12, padding: 12 }}>
+              <div className="nex-workspace-muted" style={{ fontSize: 12 }}>{String(m.user?.nome ?? "")} {String(m.user?.cognome ?? "")}</div>
               <div style={{ marginTop: 6 }}>{m.msg}</div>
             </div>
           ))}
-          {!displayedMessages.length ? <div style={{ opacity: .7 }}>Nessun messaggio.</div> : null}
+          {!displayedMessages.length ? <div className="nex-workspace-muted">Nessun messaggio.</div> : null}
         </div>
-        <div style={{ padding: 12, borderTop: "1px solid rgba(148,163,184,.18)", display: "flex", gap: 8 }}>
-          <input value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Scrivi un messaggio..." style={{ flex: 1 }} />
-          <button type="button" onClick={handleSend} disabled={busy || !activeBlock}>Invia</button>
+        <div className="border-t nex-workspace-border" style={{ padding: 12, display: "flex", gap: 8 }}>
+          <input className="nex-workspace-field" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Scrivi un messaggio..." style={{ flex: 1 }} />
+          <button type="button" className="nex-workspace-action nex-workspace-action-active" onClick={handleSend} disabled={busy || !activeBlock}>Invia</button>
         </div>
       </section>
     </div>

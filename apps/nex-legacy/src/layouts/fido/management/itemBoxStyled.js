@@ -34,7 +34,6 @@ export function ItemBoxStyled({ index, elmDetails, elm, rowSelected,
     const darkMode = preferences.mode === "dark";
     const palette = MainTheme().palette;
     if (elmDetails == undefined) { console.error('Sembra che elmDetails in rowStyled sia undefined.'); return; }
-    const { dark } = palette;
 
 
     return (
@@ -48,7 +47,7 @@ export function ItemBoxStyled({ index, elmDetails, elm, rowSelected,
                     <Stack gap={2} alignItems='flex-start' flex={40}>
                         <Stack direction='row' gap={2} alignItems='center' width='100%'>
                             <Stack gap={1} alignItems='center' data-tour="crono-change-status">
-                                <FDIconButton icon={icon_chrono({ color: palette.white, width: 25, height: 25 })} disabled={lockCrono} onClick={() => ChangeItemChrono(elm)}
+                                <FDIconButton icon={icon_chrono({ color: "var(--nex-color-text-secondary)", width: 25, height: 25 })} disabled={lockCrono} onClick={() => ChangeItemChrono(elm)}
                                     sx={{ width: 'fit-content' }}
                                     data-tooltip-id='general-fido-tooltip'
                                     data-tooltip-content='Cronologia cambiamento di stati' />
@@ -56,8 +55,8 @@ export function ItemBoxStyled({ index, elmDetails, elm, rowSelected,
                                 {([2, 3].includes(elm.Stato) && elm.messageExist) && 
                                     <FDIconButton
                                         icon={<>
-                                            {icon_forum({ color: palette.white, width: 20, height: 20 })}
-                                            {icon_chrono({ color: palette.white, width: 20, height: 20 })}
+                                            {icon_forum({ color: "var(--nex-color-text-secondary)", width: 20, height: 20 })}
+                                            {icon_chrono({ color: "var(--nex-color-text-secondary)", width: 20, height: 20 })}
                                         </>}
                                         disabled={lockChatCard} 
                                         onClick={() => CreateChat({ item: elm })}
@@ -69,14 +68,13 @@ export function ItemBoxStyled({ index, elmDetails, elm, rowSelected,
                                 <MDTypography component="h3" sx={rowSelected != index ? {
                                     color: `${darkMode ? palette.grey[500] : "#6977ac"}`
                                 }
-                                    : { color: dark.main }
+                                    : { color: "var(--nex-color-warning)" }
                                 }
                                     style={{ fontWeight: 600, fontSize: 'min(calc(0.5rem + 0.5vw), 45px)', textAlign: "left", }}>
                                     {elmDetails.Azienda.Nome}
                                 </MDTypography>
                                 <MDTypography component="h3" sx={{
-                                    backgroundColor: genColorForRequestStatus(listOfRequestStatus[elm.Stato]),
-                                    color: genColorForRequestStatus(listOfRequestStatus[elm.Stato]),
+                                    ...genColorForRequestStatus(listOfRequestStatus[elm.Stato]),
                                     fontSize: 'min(calc(0.5vw + 0.5vh), 13px)', padding: 0.5, pl: 1, pr: 1,
                                     fontWeight: 600, borderRadius: 3
                                 }}>

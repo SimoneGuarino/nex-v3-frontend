@@ -90,11 +90,11 @@ function SeriesDefinition({ target, meta }: { target: SummaryDrilldownTarget; me
     const comparisonLabels = [meta.secondaryLabel, meta.tertiaryLabel].filter(Boolean).join(" e ");
 
     return (
-        <aside className="rounded-2xl border border-sky-200/70 bg-sky-50/60 px-4 py-3 dark:border-sky-500/20 dark:bg-sky-950/15" aria-label="Definizione dei dati mostrati">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-sky-800 dark:text-sky-300">Come leggere il dato</p>
-            <p className="mt-1 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">{primaryDefinition}</p>
+        <aside className="rounded-2xl border nex-op-panel-info-border nex-op-panel-info-bg px-4 py-3" aria-label="Definizione dei dati mostrati">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] nex-op-info">Come leggere il dato</p>
+            <p className="mt-1 text-sm leading-relaxed nex-op-secondary">{primaryDefinition}</p>
             {comparisonLabels && (
-                <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                <p className="mt-1 text-xs nex-op-muted">
                     Il grafico include anche {comparisonLabels} come serie di confronto nello stesso periodo.
                 </p>
             )}
@@ -127,27 +127,27 @@ function ActiveSeriesPeriods({
     if (activeItems.length === 0) return null;
 
     return (
-        <section className="rounded-2xl border border-neutral-200/80 bg-white/85 p-4 dark:border-neutral-800 dark:bg-neutral-900/50" aria-labelledby={titleId}>
+        <section className="rounded-2xl border nex-op-border nex-op-panel-translucent p-4" aria-labelledby={titleId}>
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                    <h4 id={titleId} className="text-sm font-semibold text-neutral-950 dark:text-neutral-50">{periodName} con attività</h4>
-                    <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Sono esclusi i periodi in cui tutte le metriche valgono zero.</p>
+                    <h4 id={titleId} className="text-sm font-semibold nex-op-text">{periodName} con attività</h4>
+                    <p className="mt-1 text-xs nex-op-muted">Sono esclusi i periodi in cui tutte le metriche valgono zero.</p>
                 </div>
                 <AnalyticsPill tone="neutral">{activeItems.length} totali</AnalyticsPill>
             </div>
-            <dl className="mt-3 divide-y divide-neutral-200/80 overflow-hidden rounded-xl border border-neutral-200/80 dark:divide-neutral-800 dark:border-neutral-800">
+            <dl className="mt-3 divide-y nex-op-analytics-divider overflow-hidden rounded-xl border nex-op-border">
                 {visibleItems.map((item) => (
-                    <div key={item.bucket} className="grid grid-cols-[minmax(90px,0.8fr)_minmax(0,1.2fr)] items-center gap-3 bg-neutral-50/70 px-3 py-2.5 dark:bg-neutral-950/45">
-                        <dt className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">{item.label}</dt>
+                    <div key={item.bucket} className="grid grid-cols-[minmax(90px,0.8fr)_minmax(0,1.2fr)] items-center gap-3 nex-op-panel-subtle px-3 py-2.5">
+                        <dt className="text-xs font-semibold nex-op-secondary">{item.label}</dt>
                         <dd className="flex min-w-0 flex-wrap justify-end gap-x-3 gap-y-1 text-xs">
-                            <span className="font-bold text-neutral-950 dark:text-neutral-50">{meta.primaryLabel}: {formatAnalyticsDrilldownValue(item.value, meta.primaryFormat)}</span>
-                            {meta.secondaryLabel && <span className="text-neutral-600 dark:text-neutral-300">{meta.secondaryLabel}: {formatAnalyticsDrilldownValue(item.secondaryValue, meta.secondaryFormat)}</span>}
-                            {meta.tertiaryLabel && <span className="text-neutral-600 dark:text-neutral-300">{meta.tertiaryLabel}: {formatAnalyticsDrilldownValue(item.tertiaryValue, meta.tertiaryFormat)}</span>}
+                            <span className="font-bold nex-op-text">{meta.primaryLabel}: {formatAnalyticsDrilldownValue(item.value, meta.primaryFormat)}</span>
+                            {meta.secondaryLabel && <span className="nex-op-secondary">{meta.secondaryLabel}: {formatAnalyticsDrilldownValue(item.secondaryValue, meta.secondaryFormat)}</span>}
+                            {meta.tertiaryLabel && <span className="nex-op-secondary">{meta.tertiaryLabel}: {formatAnalyticsDrilldownValue(item.tertiaryValue, meta.tertiaryFormat)}</span>}
                         </dd>
                     </div>
                 ))}
             </dl>
-            <p className="mt-3 text-xs text-neutral-500 dark:text-neutral-400" aria-live="polite">Visualizzati {visibleItems.length} di {activeItems.length} periodi con attività.</p>
+            <p className="mt-3 text-xs nex-op-muted" aria-live="polite">Visualizzati {visibleItems.length} di {activeItems.length} periodi con attività.</p>
             <div className="mt-3 flex flex-wrap gap-2">
                 {remainingCount > 0 && (
                     <FDButton size="small" radius="md" color="primary" variant="outline" onClick={() => setVisibleCount((current) => getNextProgressiveListCount(current, activeItems.length))}>
@@ -174,7 +174,7 @@ function SeriesInsights({ items, meta }: { items: LabeledSeriesItem[]; meta: Sum
     const showLatest = insights.latest.bucket !== insights.peak.bucket;
     return (
         <section aria-labelledby={titleId}>
-            <h4 id={titleId} className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400">Indicatori di lettura</h4>
+            <h4 id={titleId} className="mb-2 text-xs font-bold uppercase tracking-[0.12em] nex-op-muted">Indicatori di lettura</h4>
             <div className={`grid grid-cols-1 gap-3 ${showLatest ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
                 <AnalyticsMetricCard label="Periodi attivi" value={`${analyticsFormatters.integer(insights.activePeriods)} / ${analyticsFormatters.integer(insights.totalPeriods)}`} helper="Periodi con dati rispetto al totale; gli intervalli vuoti restano nel grafico" tone="neutral" wrapContent />
                 <AnalyticsMetricCard label="Picco" value={formatAnalyticsDrilldownValue(insights.peak.value, meta.primaryFormat)} helper={`Valore massimo registrato · ${insights.peak.label}`} tone="info" wrapContent />
@@ -209,7 +209,7 @@ function SeriesChart({ items, meta }: { items: LabeledSeriesItem[]; meta: Summar
     };
 
     return (
-        <div className="h-[240px] w-full" role="img" aria-label={`Grafico temporale: ${meta.primaryLabel}`}>
+        <div className="h-[240px] w-full nex-op-analytics-chart" role="img" aria-label={`Grafico temporale: ${meta.primaryLabel}`}>
             <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={items} margin={{ top: 12, right: 12, left: 0, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.15} />
@@ -246,7 +246,7 @@ export function AnalyticsDrilldownTimeseries({
     return (
         <div className="flex min-w-0 flex-col gap-4">
             <SeriesDefinition target={target} meta={meta} />
-            <section className="min-w-0 rounded-2xl border border-neutral-200/80 bg-white/85 p-4 dark:border-neutral-800 dark:bg-neutral-900/50" aria-label="Andamento nel tempo">
+            <section className="min-w-0 rounded-2xl border nex-op-border nex-op-panel-translucent p-4" aria-label="Andamento nel tempo">
                 <SeriesChart items={rows} meta={meta} />
             </section>
             <SeriesInsights items={rows} meta={meta} />

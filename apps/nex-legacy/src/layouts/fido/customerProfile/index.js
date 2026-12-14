@@ -693,16 +693,16 @@ function FidoCliente() {
                     <MDTypography onClick={() => setFidoActived(1)} component="h3"
                         style={{ fontWeight: 500, cursor: 'pointer', fontSize: "0.86rem", padding: 10, minWidth: '6rem', textAlign: 'center', transition: 'color 300ms ease-in, background-color 150ms ease-in' }}
                         sx={FidoActived == 1 ? {
-                            color: '#fff', backgroundColor: `${darkMode ? palette.primary.main : palette.primary.dark}`,
+                            color: "var(--nex-color-accent-contrast)", backgroundColor: "var(--nex-color-accent)",
                             borderRadius: "8px 8px 0 0"
-                        } : { color: '#fff', backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[400]}`, borderRadius: "8px 8px 0 0" }}
+                        } : { color: "var(--nex-color-text-secondary)", backgroundColor: "var(--nex-color-surface-subtle)", borderRadius: "8px 8px 0 0" }}
                     >
                         Focelda
                     </MDTypography>
                     <MDTypography onClick={() => setFidoActived(0)} component="h3"
                         style={{ fontWeight: 500, cursor: 'pointer', fontSize: "0.86rem", padding: 10, minWidth: '6rem', textAlign: 'center', transition: 'color 300ms ease-in, background-color 150ms ease-in' }}
-                        sx={FidoActived == 0 ? { color: '#fff', backgroundColor: `${darkMode ? palette.primary.main : palette.primary.dark}`, borderRadius: "8px 8px 0 0" } :
-                            { color: '#fff', backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[400]}`, borderRadius: "8px 8px 0 0" }}
+                        sx={FidoActived == 0 ? { color: "var(--nex-color-accent-contrast)", backgroundColor: "var(--nex-color-accent)", borderRadius: "8px 8px 0 0" } :
+                            { color: "var(--nex-color-text-secondary)", backgroundColor: "var(--nex-color-surface-subtle)", borderRadius: "8px 8px 0 0" }}
                     >
                         IOT
                     </MDTypography>

@@ -57,7 +57,7 @@ export default function NotificationsPanel() {
     }, [data.length, session?.token]);
 
     return (
-        <FDBox variant="gradient" pad="none" radius="none" className="flex h-full min-h-0 w-full flex-col overflow-hidden">
+        <FDBox variant="solid" color="light" pad="none" radius="none" className="flex h-full min-h-0 w-full flex-col overflow-hidden">
             <NotificationPanelHeader
                 unreadCount={counters.unread}
                 canSend={canSend}
@@ -66,7 +66,7 @@ export default function NotificationsPanel() {
                 onDeleteAll={deleteAll}
             />
             
-            <div className="flex flex-col gap-4 border-b border-neutral-200 px-4 py-4 dark:border-neutral-800">
+            <div className="flex flex-col gap-4 border-b nex-workspace-border px-4 py-4">
                 <NotificationFilters activeFilter={activeFilter} definitions={FILTER_DEFINITIONS} counters={counters} onChange={setActiveFilter} />
             </div>
 

@@ -138,9 +138,9 @@ export const UploadPanel: React.FC<UploadProps> = ({ panelStatus, folderSelected
                     sx={{
                         height: 'fit-content',
                         ml: 'auto',
-                        backgroundColor: `${loadStatus ? palette.grey[400] : palette.error.light}!important`, "&:hover": { backgroundColor: palette.error.dark }
+                        backgroundColor: loadStatus ? "var(--nex-color-disabled-bg) !important" : "var(--nex-color-danger) !important", "&:hover": { backgroundColor: "var(--nex-color-danger)", filter: "brightness(.9)" }
                     }} onClick={ChangeUploadPanelStatus}>
-                    {icon_close({ color: palette.white.main })}
+                    {icon_close({ color: loadStatus ? "var(--nex-color-disabled-text)" : "var(--nex-color-danger-contrast)" })}
                 </IconButton>
             </Stack>
 

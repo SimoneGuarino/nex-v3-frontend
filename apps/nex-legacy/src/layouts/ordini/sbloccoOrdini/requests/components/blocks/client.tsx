@@ -122,8 +122,8 @@ export const ClientDetails: React.FC<ClientDetailsProps> = ({ data, companyActiv
                         {companyList.map((data, index) => (
                             <ToggleButton key={index} value={index} className='transition-all-css'
                                 sx={companyActived == index ? {
-                                    backgroundColor: `${palette.primary.main} !important`,
-                                    color: `${darkMode ? palette.white.main : palette.black.main} !important`
+                                    backgroundColor: "var(--nex-color-accent-soft) !important",
+                                    color: "var(--nex-color-accent-ink) !important"
                                 }
                                     : {
                                         color: `${palette.grey[500]}`

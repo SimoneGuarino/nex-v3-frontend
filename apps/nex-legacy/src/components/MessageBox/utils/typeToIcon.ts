@@ -1,37 +1,15 @@
-import { useNexTheme } from "@nex/theme-system";
-import { MainTheme } from "assets/settingsTheme";
 import { icon_allertContained, icon_infoContained, icon_sucessContained, icon_warningContained } from "config/icons";
 
-export function TypeToIcon({ type } : {type: string}){
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
-
-    let icon;
-    const style_ = {
-        width: 50, height: 50, p: 1.5, borderRadius: "50%"
-    }
+export function TypeToIcon({ type }: { type: string }) {
+    const style = { width: 50, height: 50, p: 1.5, borderRadius: "50%" };
     switch (type) {
         case 'warning':
-            icon = icon_warningContained({...style_, color: '#f2a13a',
-                backgroundColor: darkMode ? '#897e6336' : '#fffaef'});
-        break;
+            return icon_warningContained({ ...style, color: "var(--nex-color-warning)", backgroundColor: "var(--nex-color-warning-soft)" });
         case 'success':
-            icon = icon_sucessContained({...style_, color: darkMode ? '#5b76e9' : '#5cbb69',
-                backgroundColor: darkMode ? '#6d896336' : '#f3ffef'});
-        break;
+            return icon_sucessContained({ ...style, color: "var(--nex-color-success)", backgroundColor: "var(--nex-color-success-soft)" });
         case 'error':
-            icon = icon_allertContained({...style_, color: '#e35c55',
-                backgroundColor: darkMode ? '#f8837b21' : '#fff0ef'});
-        break;
-        case 'info':
-                icon = icon_infoContained({...style_, color: '#3455e3',
-                    backgroundColor: darkMode ? '#24446557' : palette.grey[200]});
-            break;
+            return icon_allertContained({ ...style, color: "var(--nex-color-danger)", backgroundColor: "var(--nex-color-danger-soft)" });
         default:
-                icon = icon_infoContained({...style_, color: '#3455e3',
-                    backgroundColor: darkMode ? '#24446557' : palette.grey[200]});
-            break;
+            return icon_infoContained({ ...style, color: "var(--nex-color-info)", backgroundColor: "var(--nex-color-info-soft)" });
     }
-    return icon;
-} 
+}

@@ -8,7 +8,8 @@ import React, {
     HTMLInputTypeAttribute,
 } from "react";
 import { HTMLMotionProps, motion, Variants } from "framer-motion";
-import { FDColor, palette } from "../../palette/palette";
+import type { FDColor } from "../../palette/palette";
+import { fdFieldClasses } from "../../palette/semanticClasses";
 
 type FDInputVariant = "outline" | "filled" | "underline" | "ghost" | "text";
 type FDInputSize = "xs" | "sm" | "md" | "lg";
@@ -69,84 +70,6 @@ const radiusMap: Record<FDRadius, string> = {
     "2xl": "rounded-2xl",
     full: "rounded-full",
 };
-
-/*const variantClasses: Record<
-    FDInputVariant,
-    { base: string; focus: string; error: string; underlineExtra?: string }
-> = {
-    outline: {
-        base:
-            "border bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100 " +
-            "border-neutral-300 dark:border-neutral-700 focus:outline-none",
-        focus: "focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500",
-        error: "border-red-500 focus:ring-red-500/50 focus:border-red-500",
-    },
-    filled: {
-        base:
-            "border border-transparent bg-neutral-100 text-neutral-900 " +
-            "dark:bg-neutral-800 dark:text-neutral-100 focus:outline-none",
-        focus: "focus:ring-2 focus:ring-blue-500/40 bg-white dark:bg-neutral-800",
-        error: "ring-2 ring-red-500/40",
-    },
-    underline: {
-        base:
-            "border-0 border-b rounded-none bg-transparent text-neutral-900 " +
-            "dark:text-neutral-100 focus:outline-none",
-        focus: "focus:border-b-2 focus:border-blue-500",
-        error: "border-b-red-500 focus:border-b-red-500",
-        underlineExtra: "border-b border-neutral-300 dark:border-neutral-700",
-    },
-};*/
-
-
-function variantClasses(variant: FDInputVariant, color: FDColor) {
-    const c = palette[color] ?? palette.neutral;
-
-    switch (variant) {
-        case "filled":
-            return {
-                base: `border ${c.bg} ${color === "light" ? "text-neutral-900 dark:text-gray-200" : c.text} 
-                    border-neutral-300 dark:border-neutral-700 focus:outline-none`,
-                focus: "focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500",
-                error: "border-red-500 focus:ring-red-500/50 focus:border-red-500",
-                underlineExtra: "border-b border-neutral-300 dark:border-neutral-700",
-            }
-
-        case "underline":
-            return {
-                base: `border-0 border-b ${color === "light" ? "text-neutral-900 dark:text-gray-200" : c.text} 
-                    border-neutral-300 dark:border-neutral-700 focus:outline-none`,
-                focus: "focus:border-b-2 focus:border-blue-500",
-                error: "border-b-red-500 focus:border-b-red-500",
-                underlineExtra: "border-b border-neutral-300 dark:border-neutral-700",
-            }
-
-        case "outline":
-            return {
-                base: `border ${c.ring} ${c.text} focus:outline-none  
-                    border-neutral-300 dark:border-neutral-700 focus:outline-none`,
-                focus: "focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500",
-                error: "border-red-500 focus:ring-red-500/50 focus:border-red-500",
-                underlineExtra: "border-b border-neutral-300 dark:border-neutral-700",
-            }
-
-        case "ghost":
-            return {
-                base: `bg-transparent ${c.text} focus:outline-none`,
-                focus: "focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500",
-                error: "border-red-500 focus:ring-red-500/50 focus:border-red-500",
-                underlineExtra: "border-b border-neutral-300 dark:border-neutral-700",
-            }
-            
-        case "text":
-            return {
-                base: `bg-transparent ${c.text} focus:outline-none`,
-                focus: "focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500",
-                error: "border-red-500 focus:ring-red-500/50 focus:border-red-500",
-                underlineExtra: "border-b border-neutral-300 dark:border-neutral-700",
-            }
-    }
-}
 
 /** Spinner minimal */
 const Spinner = () => (
@@ -251,7 +174,7 @@ export const FDInput = memo(
             (Array.isArray(effectiveValue) && effectiveValue.length > 0);
 
         const sizeCfg = sizeClasses[size];
-        const vCfg = variantClasses(variant, color);
+        const vCfg = fdFieldClasses(variant, color);
 
         const leftPad = leftIcon ? "pl-10" : "";
         const rightAdornmentCount =
@@ -294,28 +217,24 @@ export const FDInput = memo(
                 `${radiusMap[radius]} ` +
                 "peer w-full transition-all duration-150  " +
                 `${sizeCfg.input} ${sizeCfg.padX} ${leftPad} ${rightPad} ` +
-                `${disabled ? "opacity-60 cursor-not-allowed" : ""} `;
+                `${disabled ? "cursor-not-allowed" : ""} `;
             const vBase =
-                variant === "underline"
-                    ? `${vCfg.base} ${vCfg.underlineExtra ?? ""}`
-                    : vCfg.base;
+                vCfg.base;
             return `${common} ${vBase} ${className}`;
-        }, [variant, sizeCfg, leftPad, rightPad, vCfg.base, vCfg.underlineExtra, disabled, className, radius]);
-
-        const focusRing = error ? vCfg.error : vCfg.focus;
+        }, [variant, sizeCfg, leftPad, rightPad, vCfg.base, disabled, className, radius]);
 
         return (
             <div className={`${fullWidth ? "w-full" : "w-auto"} ${containerClassName}`}>
                 <div className="relative">
                     {leftIcon && (
-                        <div className="absolute inset-y-0 left-0 flex items-center pl-3 text-neutral-500 dark:text-neutral-400 pointer-events-none">
+                        <div className="absolute inset-y-0 left-0 flex items-center pl-3 nex-fd-field-muted pointer-events-none">
                             {leftIcon}
                         </div>
                     )}
 
                     {(label && !animatedLabel) && <label
                         htmlFor={inputId}
-                        className={`pointer-events-none select-none text-neutral-500 dark:text-neutral-400 ${sizeCfg.label}`}
+                        className={`pointer-events-none select-none nex-fd-field-muted ${sizeCfg.label}`}
                     >
                         {label}
                     </label>}
@@ -331,7 +250,7 @@ export const FDInput = memo(
                         }}
                         id={inputId}
                         type={computedType}
-                        className={`${baseClasses} ${!error ? focusRing : vCfg.error}`}
+                        className={`${baseClasses} ${error ? vCfg.error : ""}`}
                         aria-invalid={!!error}
                         aria-describedby={helperText ? `${inputId}-help` : undefined}
                         disabled={disabled}
@@ -362,8 +281,7 @@ export const FDInput = memo(
                         <motion.label
                             htmlFor={inputId}
                             className={`absolute left-3 ${size === "lg" ? "top-2.5" : "top-3"} 
-                                origin-left pointer-events-none select-none ${color !== "dark" ? " bg-white dark:bg-neutral-800" : "bg-neutral-900"}
-                                text-neutral-500 dark:text-neutral-400 ${sizeCfg.label}`}
+                                origin-left pointer-events-none select-none ${vCfg.floating} ${sizeCfg.label}`}
                             variants={labelVariants}
                             animate={focused || hasText ? "float" : "rest"}
                         >
@@ -374,13 +292,13 @@ export const FDInput = memo(
                     {/* Right adornments */}
                     <div className="absolute inset-y-0 right-0 flex items-center pr-3 gap-2">
                         {loading && <Spinner />}
-                        {rightIcon && !isPassword && <div className="text-neutral-500 dark:text-neutral-400">{rightIcon}</div>}
+                        {rightIcon && !isPassword && <div className="nex-fd-field-muted">{rightIcon}</div>}
                         {clearable && hasText && !disabled && (
                             <button
                                 type="button"
                                 tabIndex={-1}
                                 onClick={clearInput}
-                                className="text-neutral-500/80 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 transition"
+                                className="nex-fd-field-adornment transition"
                                 aria-label="Svuota input"
                             >
                                 <ClearIcon />
@@ -391,7 +309,7 @@ export const FDInput = memo(
                                 type="button"
                                 tabIndex={-1}
                                 onClick={() => setShowPwd((s) => !s)}
-                                className="text-neutral-500/80 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 transition"
+                                className="nex-fd-field-adornment transition"
                                 aria-label={showPwd ? "Nascondi password" : "Mostra password"}
                             >
                                 <EyeIcon off={showPwd} />
@@ -404,7 +322,7 @@ export const FDInput = memo(
                 {(helperText || error) && (
                     <div
                         id={`${inputId}-help`}
-                        className={`mt-1 text-xs ${error ? "text-red-600 dark:text-red-400" : "text-neutral-500 dark:text-neutral-400"
+                        className={`mt-1 text-xs ${error ? "nex-fd-field-message-error" : "nex-fd-field-muted"
                             }`}
                     >
                         {typeof error === "string" ? error : helperText}
@@ -416,4 +334,3 @@ export const FDInput = memo(
 );
 
 export default FDInput;
-

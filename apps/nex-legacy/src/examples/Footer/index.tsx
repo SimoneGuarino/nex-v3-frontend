@@ -9,8 +9,6 @@ import type { Theme } from "@mui/material/styles";
 import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 
-// base styles
-import typography from "assets/theme/base/typography";
 
 type Company = {
     href: string;
@@ -37,7 +35,6 @@ export default function Footer({
     ],
 }: FooterProps) {
     const { href, name } = company;
-    const { size } = (typography as any) || {};
 
     const renderLinks = () =>
         links.map((link) => (
@@ -67,7 +64,7 @@ export default function Footer({
                 alignItems="center"
                 flexWrap="wrap"
                 color="text"
-                fontSize={size?.sm}
+                fontSize="0.875rem"
                 px={1.5}
             >
                 <MDTypography variant="body2" sx={{ mr: 2 }} fontWeight="regular" fontSize="0.8rem">

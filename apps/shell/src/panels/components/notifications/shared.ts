@@ -130,14 +130,14 @@ export function typePillClass(type?: string) {
     const key = (type || "").toLowerCase();
     switch (key) {
         case "allert":
-            return "bg-orange-100 text-orange-800 dark:bg-orange-400/20 dark:text-orange-300";
+            return "nex-workspace-warning";
         case "manutenzione":
-            return "bg-rose-100 text-rose-800 dark:bg-rose-400/20 dark:text-rose-300";
+            return "nex-workspace-notification-danger";
         case "info":
-            return "bg-amber-100 text-amber-800 dark:bg-amber-400/20 dark:text-amber-300";
+            return "nex-workspace-notification-info";
         case "pagamenti":
-            return "bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-400/20 dark:text-fuchsia-300";
+            return "nex-workspace-notification-evolution";
         default:
-            return "bg-slate-100 text-slate-700 dark:bg-slate-700/60 dark:text-slate-200";
+            return "nex-workspace-neutral";
     }
 }

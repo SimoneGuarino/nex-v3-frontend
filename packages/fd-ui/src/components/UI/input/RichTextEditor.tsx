@@ -489,9 +489,9 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     // ---------------------------------------------------------------------------
     return (
         <div className={`flex flex-col h-full
-        rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm ${className || ""}`}>
+        rounded-xl border nex-fd-editor-frame ${className || ""}`}>
             {/* Toolbar */}
-            <div className="flex flex-wrap items-center gap-1 p-2 border-b border-neutral-200 dark:border-neutral-800">
+            <div className="flex flex-wrap items-center gap-1 p-2 border-b nex-fd-editor-toolbar">
                 <ToolbarButton
                     label="Grassetto (Ctrl/Cmd+B)"
                     pressed={!!active.bold}
@@ -574,14 +574,14 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
             <div className="relative h-full">
                 {/* Placeholder overlay */}
                 {isEmpty && (
-                    <div className="pointer-events-none absolute left-3 top-3 text-sm text-gray-400">
+                    <div className="pointer-events-none absolute left-3 top-3 text-sm nex-fd-editor-muted">
                         {placeholder}
                     </div>
                 )}
 
                 <div
                     ref={editableRef}
-                    className="prose-sm max-w-none focus:outline-none px-3 py-3 text-gray-900 dark:text-gray-100 text-sm
+                    className="prose-sm max-w-none focus:outline-none px-3 py-3 nex-fd-editor-content text-sm
                         absolute h-full max-h-full w-full min-h-[140px] overflow-auto
                         [&_img[data-rte-img='1']]:max-w-full [&_img[data-rte-img='1']]:h-auto [&_img[data-rte-img='1']]:align-middle"
                     //style={{ maxHeight }}
@@ -607,18 +607,18 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute inset-0 z-10 grid place-items-center bg-black/30"
+                        className="absolute inset-0 z-10 grid place-items-center nex-fd-overlay-backdrop"
                     >
                         <motion.div
                             initial={{ y: 12, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
                             exit={{ y: 12, opacity: 0 }}
-                            className="w-[min(520px,92vw)] rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-4 shadow-xl"
+                            className="w-[min(520px,92vw)] rounded-xl border nex-fd-overlay-divider nex-fd-overlay-surface p-4 nex-fd-overlay-shadow"
                         >
                             <div className="flex items-center justify-between mb-3">
-                                <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Inserisci link</h4>
+                                <h4 className="text-sm font-semibold nex-fd-overlay-text">Inserisci link</h4>
                                 <button
-                                    className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800"
+                                    className="p-1 rounded nex-fd-editor-tool"
                                     onClick={() => setLinkUI({ open: false, url: "" })}
                                     aria-label="Chiudi"
                                 >
@@ -629,8 +629,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
                                 autoFocus
                                 type="url"
                                 placeholder="https://…"
-                                className="w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm 
-                                text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full rounded-md border nex-fd-field nex-fd-field-outline nex-fd-tone-light px-3 py-2 text-sm"
                                 value={linkUI.url}
                                 onChange={(e) => setLinkUI((s) => ({ ...s, url: e.target.value }))}
                                 onKeyDown={(e) => {
@@ -639,13 +638,13 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
                             />
                             <div className="mt-3 flex justify-end gap-2">
                                 <button
-                                    className="px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800"
+                                    className="px-3 py-1.5 text-sm rounded-md border nex-fd-button nex-fd-tone-neutral nex-fd-variant-outline"
                                     onClick={() => setLinkUI({ open: false, url: "" })}
                                 >
                                     Annulla
                                 </button>
                                 <button
-                                    className="px-3 py-1.5 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-700"
+                                    className="px-3 py-1.5 text-sm rounded-md nex-fd-button nex-fd-tone-primary nex-fd-variant-solid"
                                     onClick={applyLink}
                                 >
                                     Applica
@@ -682,11 +681,7 @@ const ToolbarButton = memo(function ToolbarButton({
             aria-pressed={pressed}
             title={label}
             onClick={onClick}
-            className={`inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-sm transition-colors
-                ${pressed
-                    ? "bg-blue-100 text-blue-800 ring-1 ring-blue-300 dark:bg-blue-900/40 dark:text-blue-200 dark:ring-blue-700"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
-                }`}
+            className="inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-sm transition-colors nex-fd-editor-tool"
         >
             {icon}
         </button>
@@ -694,7 +689,7 @@ const ToolbarButton = memo(function ToolbarButton({
 });
 
 const Divider = () => (
-    <div className="mx-1 h-5 w-px bg-gray-200 dark:bg-gray-800" aria-hidden />
+    <div className="mx-1 h-5 w-px nex-fd-editor-divider" aria-hidden />
 );
 
 // -----------------------------------------------------------------------------

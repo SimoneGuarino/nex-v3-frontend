@@ -18,15 +18,15 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
     icon,
     rightContent,
     pinnedDarkMode = false,
-    dotClassName = "bg-sky-500",
+    dotClassName = "nex-op-info-dot",
     showDot = true,
     className,
 }) => (
     <div
         className={cn(
             pinnedDarkMode
-                ? "px-4 py-3 border-b border-neutral-700 flex items-start justify-between gap-3"
-                : "px-4 py-3 border-b border-neutral-200/60 dark:border-neutral-800/70 flex items-start justify-between gap-3",
+                ? "px-4 py-3 border-b nex-op-border nex-op-pinned-dark flex items-start justify-between gap-3"
+                : "px-4 py-3 border-b nex-op-border flex items-start justify-between gap-3",
             className
         )}
     >
@@ -34,11 +34,11 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
             <div className="flex items-center gap-2">
                 {showDot && <span className={cn("inline-flex h-2 w-2 rounded-full", dotClassName)} />}
                 {icon && <div className="flex-shrink-0">{icon}</div>}
-                <h3 className={cn("text-[13px] font-semibold truncate", pinnedDarkMode ? "text-neutral-100" : "text-neutral-900 dark:text-neutral-50 ")}>{title}</h3>
+                <h3 className={cn("text-[13px] font-semibold truncate", "nex-op-text")}>{title}</h3>
             </div>
 
             {description && (
-                <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-2">
+                <p className="mt-1 text-[11px] nex-op-muted line-clamp-2">
                     {description}
                 </p>
             )}

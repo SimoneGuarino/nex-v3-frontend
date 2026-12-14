@@ -71,39 +71,39 @@ const percentFormatter = new Intl.NumberFormat("it-IT", {
 
 const toneClasses: Record<Tone, { pill: string; icon: string; bar: string; value: string; card: string }> = {
     neutral: {
-        pill: "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200",
-        icon: "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200",
-        bar: "bg-neutral-400",
-        value: "text-neutral-950 dark:text-neutral-50",
-        card: "border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900/70",
+        pill: "nex-op-panel-subtle nex-op-secondary",
+        icon: "nex-op-panel-subtle nex-op-secondary",
+        bar: "nex-op-status-bar-neutral",
+        value: "nex-op-text",
+        card: "nex-op-border nex-op-panel-surface",
     },
     blue: {
-        pill: "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
-        icon: "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
-        bar: "bg-blue-500",
-        value: "text-blue-800 dark:text-blue-200",
-        card: "border-blue-100 bg-blue-50/70 dark:border-blue-500/20 dark:bg-blue-500/10",
+        pill: "nex-op-product-info-bg nex-op-product-info-text",
+        icon: "nex-op-product-info-bg nex-op-product-info-text",
+        bar: "nex-op-status-bar-info",
+        value: "nex-op-product-info-text",
+        card: "nex-op-product-info-border nex-op-product-info-bg",
     },
     emerald: {
-        pill: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
-        icon: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
-        bar: "bg-emerald-500",
-        value: "text-emerald-800 dark:text-emerald-200",
-        card: "border-emerald-100 bg-emerald-50/70 dark:border-emerald-500/20 dark:bg-emerald-500/10",
+        pill: "nex-op-product-success-bg nex-op-product-success-text",
+        icon: "nex-op-product-success-bg nex-op-product-success-text",
+        bar: "nex-op-status-bar-success",
+        value: "nex-op-product-success-text",
+        card: "nex-op-product-success-border nex-op-product-success-bg",
     },
     rose: {
-        pill: "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
-        icon: "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
-        bar: "bg-rose-500",
-        value: "text-rose-800 dark:text-rose-200",
-        card: "border-rose-100 bg-rose-50/70 dark:border-rose-500/20 dark:bg-rose-500/10",
+        pill: "nex-op-product-danger-bg nex-op-product-danger-text",
+        icon: "nex-op-product-danger-bg nex-op-product-danger-text",
+        bar: "nex-op-status-bar-danger",
+        value: "nex-op-product-danger-text",
+        card: "nex-op-product-danger-border nex-op-product-danger-bg",
     },
     amber: {
-        pill: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
-        icon: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
-        bar: "bg-amber-500",
-        value: "text-amber-800 dark:text-amber-200",
-        card: "border-amber-100 bg-amber-50/70 dark:border-amber-500/20 dark:bg-amber-500/10",
+        pill: "nex-op-product-warning-bg nex-op-product-warning-text",
+        icon: "nex-op-product-warning-bg nex-op-product-warning-text",
+        bar: "nex-op-status-bar-warning",
+        value: "nex-op-product-warning-text",
+        card: "nex-op-product-warning-border nex-op-product-warning-bg",
     },
 };
 
@@ -266,7 +266,7 @@ function SummaryTile({
         >
             <div className="flex min-w-0 items-start justify-between gap-2">
                 <div className="min-w-0">
-                    <p className="truncate text-[0.65rem] font-bold uppercase tracking-[0.18em] text-neutral-500 dark:text-neutral-400">
+                    <p className="truncate text-[0.65rem] font-bold uppercase tracking-[0.18em] nex-op-muted">
                         {label}
                     </p>
                     <p className={`mt-1 truncate text-base font-extrabold leading-none ${classes.value}`}>
@@ -277,7 +277,7 @@ function SummaryTile({
                     {icon}
                 </span>
             </div>
-            <p className="mt-2 truncate text-[0.72rem] font-medium text-neutral-500 dark:text-neutral-400">
+            <p className="mt-2 truncate text-[0.72rem] font-medium nex-op-muted">
                 {helper}
             </p>
         </article>
@@ -298,8 +298,8 @@ function SortButton({
             type="button"
             onClick={onClick}
             className={`rounded-xl px-3 py-2 text-[0.72rem] font-bold transition-colors ${active
-                ? "bg-neutral-950 text-white shadow-sm dark:bg-white dark:text-neutral-950"
-                : "text-neutral-500 hover:bg-white hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+                ? "nex-op-neg-submit shadow-sm"
+                : "nex-op-muted nex-op-hover nex-op-hover-text"
                 }`}
         >
             {children}
@@ -328,7 +328,7 @@ function MetricValue({
             data-tooltip-id={tooltip ? "shipment-costs-tooltip" : undefined}
             data-tooltip-content={tooltip}
         >
-            <p className="truncate text-[0.62rem] font-bold uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
+            <p className="truncate text-[0.62rem] font-bold uppercase tracking-[0.16em] nex-op-muted">
                 {label}
             </p>
             <p className={`mt-1 truncate font-extrabold leading-none ${compact ? "text-sm" : "text-[0.94rem]"} ${classes.value}`}>
@@ -340,14 +340,14 @@ function MetricValue({
 
 function EmptyState() {
     return (
-        <div className="flex h-[320px] flex-col items-center justify-center rounded-3xl border border-dashed border-neutral-300 bg-neutral-50/80 px-5 text-center dark:border-neutral-700 dark:bg-neutral-900/60">
-            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-300">
+        <div className="flex h-[320px] flex-col items-center justify-center rounded-3xl border border-dashed nex-op-panel-border-strong nex-op-panel-subtle px-5 text-center">
+            <div className="grid h-12 w-12 place-items-center rounded-2xl nex-op-panel-subtle nex-op-muted">
                 <AgentIcon size={24} />
             </div>
-            <p className="mt-3 text-sm font-extrabold text-neutral-900 dark:text-neutral-100">
+            <p className="mt-3 text-sm font-extrabold nex-op-text">
                 Nessun commerciale trovato
             </p>
-            <p className="mt-1 max-w-[360px] text-xs font-medium text-neutral-500 dark:text-neutral-400">
+            <p className="mt-1 max-w-[360px] text-xs font-medium nex-op-muted">
                 Modifica la ricerca o allarga i filtri del pannello per visualizzare altri risultati.
             </p>
         </div>
@@ -372,7 +372,7 @@ function CommercialRow({
     const trendIcon = agent.totaleDifferenza >= 0 ? <ArrowUpIcon size={15} /> : <ArrowDownIcon size={15} />;
 
     return (
-        <article className="h-full rounded-2xl border border-neutral-200/80 bg-white/90 p-3 shadow-sm transition-colors hover:bg-white dark:border-neutral-800 dark:bg-neutral-900/80 dark:hover:bg-neutral-900">
+        <article className="h-full rounded-2xl border nex-op-border nex-op-panel-surface p-3 shadow-sm transition-colors nex-op-hover">
             <div className={`grid h-full min-w-0 items-center gap-3 ${compact ? "grid-cols-[minmax(0,1fr)]" : "grid-cols-[minmax(180px,1.25fr)_repeat(4,minmax(96px,1fr))]"}`}>
                 <div className="min-w-0">
                     <div className="flex min-w-0 items-center gap-3">
@@ -380,15 +380,15 @@ function CommercialRow({
                             {getInitials(displayName)}
                         </div>
                         <div className="min-w-0">
-                            <p className="truncate text-sm font-extrabold text-neutral-950 dark:text-neutral-50">
+                            <p className="truncate text-sm font-extrabold nex-op-text">
                                 {displayName}
                             </p>
-                            <p className="text-[0.7rem] font-semibold text-neutral-500 dark:text-neutral-400">
+                            <p className="text-[0.7rem] font-semibold nex-op-muted">
                                 Cod. {agent.codAgente || "N.D."}
                             </p>
                         </div>
                     </div>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full nex-op-panel-subtle">
                         <div
                             className={`h-full rounded-full ${differenceClasses.bar}`}
                             style={{ width: `${barWidth}%` }}
@@ -443,15 +443,15 @@ function DialogHeader({ visibleRows, totalRows, onClose }: { visibleRows: number
         <div className="flex w-full min-w-0 items-center justify-between gap-3">
             <div className="min-w-0">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-2 text-base font-extrabold text-neutral-950 dark:text-neutral-50">
-                        <AgentIcon className="text-blue-500" size={18} />
+                    <span className="inline-flex items-center gap-2 text-base font-extrabold nex-op-text">
+                        <AgentIcon className="nex-op-product-info-text" size={18} />
                         Commerciali
                     </span>
-                    <span className="rounded-full border border-blue-100 bg-blue-50 px-2.5 py-1 text-[0.66rem] font-extrabold uppercase tracking-[0.12em] text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-300">
+                    <span className="rounded-full border nex-op-product-info-border nex-op-product-info-bg px-2.5 py-1 text-[0.66rem] font-extrabold uppercase tracking-[0.12em] nex-op-product-info-text">
                         {visibleRows} / {totalRows}
                     </span>
                 </div>
-                <p className="mt-0.5 truncate text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                <p className="mt-0.5 truncate text-xs font-medium nex-op-muted">
                     Vista aggregata per commerciale con differenza logistica, fatturato, utile e margine.
                 </p>
             </div>
@@ -459,7 +459,7 @@ function DialogHeader({ visibleRows, totalRows, onClose }: { visibleRows: number
             <button
                 type="button"
                 onClick={onClose}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-neutral-100 text-neutral-600 transition hover:bg-rose-500 hover:text-white dark:bg-neutral-800 dark:text-neutral-300"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full nex-op-panel-subtle nex-op-secondary transition nex-op-ship-close-hover"
                 aria-label="Chiudi vista commerciali"
                 data-tour="shipment-reportAgente-close"
             >
@@ -522,7 +522,7 @@ export function AgentCommercialsDialog({
                 title={<DialogHeader visibleRows={visibleRows.length} totalRows={rows.length} onClose={onClose} />}
             >
                 <div className="flex max-h-[calc(90vh-88px)] min-h-0 flex-col gap-4 overflow-hidden">
-                    <section className="rounded-3xl border border-neutral-200 bg-gradient-to-br from-white via-slate-50 to-blue-50/70 p-4 shadow-sm dark:border-neutral-700 dark:from-neutral-900 dark:via-neutral-900 dark:to-blue-950/20">
+                    <section className="rounded-3xl border nex-op-border nex-op-ship-preview-gradient-info p-4 shadow-sm">
                         <div className="grid grid-cols-2 gap-2 lg:grid-cols-4" data-tour="shipment-reportAgente-overview">
                             <SummaryTile
                                 label="Differenza totale"
@@ -556,10 +556,10 @@ export function AgentCommercialsDialog({
                         </div>
                     </section>
 
-                    <section data-tour="shipment-reportAgente-lista" className="flex min-w-0 flex-col gap-3 rounded-3xl border border-neutral-200 bg-neutral-50/80 p-3 dark:border-neutral-700 dark:bg-neutral-950/50">
+                    <section data-tour="shipment-reportAgente-lista" className="flex min-w-0 flex-col gap-3 rounded-3xl border nex-op-border nex-op-panel-subtle p-3">
                         <div className="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
                             <label className="relative min-w-0 flex-1">
-                                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">
+                                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 nex-op-muted">
                                     <SearchIcon size={17} />
                                 </span>
                                 <input
@@ -567,11 +567,11 @@ export function AgentCommercialsDialog({
                                     value={search}
                                     onChange={(event) => setSearch(event.target.value)}
                                     placeholder="Cerca commerciale o codice agente..."
-                                    className="h-10 w-full rounded-2xl border border-neutral-200 bg-white pl-10 pr-3 text-sm font-semibold text-neutral-900 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                                    className="h-10 w-full rounded-2xl border nex-op-border nex-op-panel-surface pl-10 pr-3 text-sm font-semibold nex-op-text outline-none transition nex-op-neg-field-focus focus:ring-4"
                                 />
                             </label>
 
-                            <div className="flex shrink-0 flex-wrap gap-1 rounded-2xl bg-white p-1 shadow-sm dark:bg-neutral-900">
+                            <div className="flex shrink-0 flex-wrap gap-1 rounded-2xl nex-op-panel-surface p-1 shadow-sm">
                                 <SortButton active={sortKey === "DIFFERENZA"} onClick={() => setSortKey("DIFFERENZA")}>
                                     Differenza
                                 </SortButton>
@@ -588,7 +588,7 @@ export function AgentCommercialsDialog({
                         </div>
 
                         {!compact && visibleRows.length > 0 && (
-                            <div className="grid grid-cols-[minmax(180px,1.25fr)_repeat(4,minmax(96px,1fr))] gap-3 px-3 text-[0.62rem] font-extrabold uppercase tracking-[0.16em] text-neutral-400 dark:text-neutral-500">
+                            <div className="grid grid-cols-[minmax(180px,1.25fr)_repeat(4,minmax(96px,1fr))] gap-3 px-3 text-[0.62rem] font-extrabold uppercase tracking-[0.16em] nex-op-muted">
                                 <span>Commerciale</span>
                                 <span>Differenza</span>
                                 <span>Fatturato</span>

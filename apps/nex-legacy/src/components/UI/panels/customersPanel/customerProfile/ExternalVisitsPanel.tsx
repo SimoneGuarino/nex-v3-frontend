@@ -106,14 +106,14 @@ const VisitForm: React.FC<{
     };
 
     return (
-        <div className="rounded-2xl border border-sky-200 bg-sky-50/40 p-4 dark:border-sky-900/50 dark:bg-sky-950/10">
-            <p className="mb-3 text-xs text-neutral-600 dark:text-neutral-300">
-                <span className="font-semibold text-red-600 dark:text-red-400">*</span> Campi obbligatori. Tutti gli altri campi sono facoltativi.
+        <div className="rounded-2xl border nex-op-panel-info-border nex-op-panel-info-bg p-4">
+            <p className="mb-3 text-xs nex-op-secondary">
+                <span className="font-semibold nex-op-danger">*</span> Campi obbligatori. Tutti gli altri campi sono facoltativi.
             </p>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <FDInput
                     type="datetime-local"
-                    label={<>Data visita <span className="font-semibold text-red-600 dark:text-red-400">*</span></>}
+                    label={<>Data visita <span className="font-semibold nex-op-danger">*</span></>}
                     required
                     helperText={CUSTOMER_PROFILE_FIELD_HELP.externalVisitedAt}
                     size="sm"
@@ -124,7 +124,7 @@ const VisitForm: React.FC<{
                     onChange={(event) => setDraft((prev) => ({ ...prev, visitedAt: fromDateTimeLocalValue(event.target.value) }))}
                 />
                 <FDSelect
-                    label={<>Classificazione visita <span className="font-semibold text-red-600 dark:text-red-400">*</span></>}
+                    label={<>Classificazione visita <span className="font-semibold nex-op-danger">*</span></>}
                     helperText={CUSTOMER_PROFILE_FIELD_HELP.externalClassification}
                     size="sm"
                     radius="md"
@@ -138,7 +138,7 @@ const VisitForm: React.FC<{
                 />
                 <div className="md:col-span-2">
                     <FDSelect
-                        label={<>Esito visita <span className="font-semibold text-red-600 dark:text-red-400">*</span></>}
+                        label={<>Esito visita <span className="font-semibold nex-op-danger">*</span></>}
                         helperText={CUSTOMER_PROFILE_FIELD_HELP.externalOutcome}
                         size="sm"
                         radius="md"
@@ -216,7 +216,7 @@ const VisitForm: React.FC<{
                 </div>
             </div>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div role="status" className="text-xs text-neutral-600 dark:text-neutral-300">
+                <div role="status" className="text-xs nex-op-secondary">
                     {!valid && (
                         <span>Campi obbligatori mancanti: <span className="font-semibold">{missingRequiredFields.join(", ")}</span>.</span>
                     )}
@@ -237,27 +237,27 @@ const VisitCard: React.FC<{
     onToggle: () => void;
     onEdit: () => void;
 }> = ({ visit, canEdit, expanded, onToggle, onEdit }) => (
-    <div className="rounded-2xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950/40">
+    <div className="rounded-2xl border nex-op-border nex-op-panel-surface">
         <button type="button" className="flex w-full items-start justify-between gap-4 p-4 text-left" onClick={onToggle}>
             <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                    <FiCalendar className="text-sky-600" />
-                    <span className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">{formatProfileDateTime(visit.visitedAt) ?? "Data non disponibile"}</span>
-                    {visit.classification && <span className="rounded-full bg-sky-50 px-2 py-1 text-[10px] font-semibold text-sky-700 dark:bg-sky-950/40 dark:text-sky-300">{visit.classification}</span>}
-                    {visit.outcome && <span className="rounded-full bg-neutral-100 px-2 py-1 text-[10px] font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">{visit.outcome}</span>}
+                    <FiCalendar className="nex-op-info" />
+                    <span className="text-xs font-semibold nex-op-text">{formatProfileDateTime(visit.visitedAt) ?? "Data non disponibile"}</span>
+                    {visit.classification && <span className="rounded-full nex-op-panel-info-bg px-2 py-1 text-[10px] font-semibold nex-op-info">{visit.classification}</span>}
+                    {visit.outcome && <span className="rounded-full nex-op-panel-subtle px-2 py-1 text-[10px] font-medium nex-op-secondary">{visit.outcome}</span>}
                 </div>
-                <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                <p className="mt-1 text-[11px] nex-op-muted">
                     {visit.contactName ? `${visit.contactName}${visit.contactRole ? ` · ${visit.contactRole}` : ""}` : "Referente non indicato"}
                 </p>
             </div>
             {expanded ? <FiChevronUp /> : <FiChevronDown />}
         </button>
         {expanded && (
-            <div className="border-t border-neutral-100 px-4 py-3 text-[11px] dark:border-neutral-800">
+            <div className="border-t nex-op-border px-4 py-3 text-[11px]">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    <div><span className="font-semibold">Prossima azione</span><div className="mt-1 text-neutral-600 dark:text-neutral-300">{visit.nextAction ?? "Non valorizzato"}</div></div>
-                    <div><span className="font-semibold">Data prossima azione</span><div className="mt-1 text-neutral-600 dark:text-neutral-300">{formatProfileDateTime(visit.nextActionAt) ?? "Non valorizzato"}</div></div>
-                    <div className="md:col-span-2"><span className="font-semibold">Nota visita</span><div className="mt-1 whitespace-pre-wrap text-neutral-600 dark:text-neutral-300">{visit.note ?? "Non valorizzato"}</div></div>
+                    <div><span className="font-semibold">Prossima azione</span><div className="mt-1 nex-op-secondary">{visit.nextAction ?? "Non valorizzato"}</div></div>
+                    <div><span className="font-semibold">Data prossima azione</span><div className="mt-1 nex-op-secondary">{formatProfileDateTime(visit.nextActionAt) ?? "Non valorizzato"}</div></div>
+                    <div className="md:col-span-2"><span className="font-semibold">Nota visita</span><div className="mt-1 whitespace-pre-wrap nex-op-secondary">{visit.note ?? "Non valorizzato"}</div></div>
                 </div>
                 {canEdit && (
                     <div className="mt-3 flex justify-end">
@@ -364,7 +364,7 @@ export const ExternalVisitsPanel: React.FC<{
         >
             <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-[11px] leading-5 text-neutral-500 dark:text-neutral-400">
+                    <p className="text-[11px] leading-5 nex-op-muted">
                         Ogni incontro viene registrato come evento indipendente, con esito, classificazione, referente e follow-up propri.
                     </p>
                     <div className="flex gap-2">
@@ -383,11 +383,11 @@ export const ExternalVisitsPanel: React.FC<{
                 )}
 
                 {loading && !items.length ? (
-                    <div className="rounded-xl border border-dashed border-neutral-200 px-4 py-8 text-center text-xs text-neutral-500 dark:border-neutral-800">Caricamento visite...</div>
+                    <div className="rounded-xl border border-dashed nex-op-border px-4 py-8 text-center text-xs nex-op-muted">Caricamento visite...</div>
                 ) : !items.length ? (
-                    <div className="rounded-xl border border-dashed border-neutral-200 px-4 py-8 text-center dark:border-neutral-800">
-                        <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">Nessuna visita registrata</p>
-                        <p className="mt-1 text-[11px] text-neutral-500">La profilazione esterna inizierà quando verrà registrata la prima visita commerciale.</p>
+                    <div className="rounded-xl border border-dashed nex-op-border px-4 py-8 text-center">
+                        <p className="text-xs font-semibold nex-op-secondary">Nessuna visita registrata</p>
+                        <p className="mt-1 text-[11px] nex-op-muted">La profilazione esterna inizierà quando verrà registrata la prima visita commerciale.</p>
                     </div>
                 ) : (
                     items.map((visit) => (

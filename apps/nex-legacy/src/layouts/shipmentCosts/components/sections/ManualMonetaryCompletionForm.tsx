@@ -214,7 +214,7 @@ export function ManualMonetaryCompletionForm({
             data-tour="shipment-monetary-form"
         >
             {/* La prima card permette di controllare l'identità della riconciliazione. */}
-            <FDBox pad="md" radius="xl" fullWidth className="border border-neutral-200 dark:border-neutral-800">
+            <FDBox pad="md" radius="xl" fullWidth className="border nex-op-ship-reconcile-border">
                 {/* I dati identificativi si impilano su mobile e si affiancano da tablet. */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     {/* L'ordine non è modificabile perché appartiene al documento sorgente. */}
@@ -227,11 +227,11 @@ export function ManualMonetaryCompletionForm({
             </FDBox>
 
             {/* La seconda card separa NOLO in sola lettura dai due importi modificabili. */}
-            <FDBox pad="md" radius="xl" fullWidth className="border border-neutral-200 dark:border-neutral-800">
+            <FDBox pad="md" radius="xl" fullWidth className="border nex-op-ship-reconcile-border">
                 {/* Il titolo identifica il gruppo dei valori usati nella chiusura. */}
-                <h3 className="text-sm font-black text-neutral-950 dark:text-white">Valori monetari</h3>
+                <h3 className="text-sm font-black nex-op-text">Valori monetari</h3>
                 {/* Il testo chiarisce quali dati possono essere corretti dall'operatore. */}
-                <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                <p className="mt-1 text-xs nex-op-muted">
                     NOLO resta in sola lettura; verifica o modifica TTRAS e inserisci il costo REAL.
                 </p>
                 {/* La griglia usa una colonna su mobile e tre da tablet. */}
@@ -288,7 +288,7 @@ export function ManualMonetaryCompletionForm({
             </FDBox>
 
             {/* La motivazione facoltativa è separata perché, quando presente, verrà mostrata nell'audit Matched. */}
-            <FDBox pad="md" radius="xl" fullWidth className="border border-neutral-200 dark:border-neutral-800">
+            <FDBox pad="md" radius="xl" fullWidth className="border nex-op-ship-reconcile-border">
                 {/* Il textarea permette di aggiungere contesto senza bloccare la conferma quando resta vuoto. */}
                 <FDTextArea
                     // La label segnala esplicitamente che il campo può essere lasciato vuoto.
@@ -313,11 +313,11 @@ export function ManualMonetaryCompletionForm({
             </FDBox>
 
             {/* La preview mostra lo scostamento atteso senza sostituire il backend. */}
-            <div className="rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-violet-950 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-100">
+            <div className="rounded-2xl border nex-op-product-evolution-border nex-op-product-evolution-bg px-4 py-3 nex-op-product-evolution-text">
                 {/* Icona e testo restano affiancati e leggibili. */}
                 <div className="flex items-start gap-3">
                     {/* L'icona identifica il contenuto come calcolo. */}
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl nex-op-product-evolution-fill">
                         {/* La chiamata funzione segue la convenzione icone compatibile con il progetto. */}
                         {IoCalculatorOutline({ size: 19, "aria-hidden": true })}
                     </span>
@@ -326,7 +326,7 @@ export function ManualMonetaryCompletionForm({
                         {/* Il risultato compare solo quando REAL è valido. */}
                         <p className="text-sm font-black">Scostamento previsto: {formatMoney(previewDiff)}</p>
                         {/* L'avviso impedisce di confondere la preview con il valore persistito. */}
-                        <p className="mt-1 text-xs leading-relaxed opacity-80">
+                        <p className="mt-1 text-xs leading-relaxed nex-op-text">
                             Anteprima calcolata come TTRAS − REAL. Arrotondamento e valore definitivo saranno calcolati dal server.
                         </p>
                     </div>
@@ -334,12 +334,12 @@ export function ManualMonetaryCompletionForm({
             </div>
 
             {/* Le azioni restano raggiungibili anche nella disposizione mobile. */}
-            <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 border-t border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/95 sm:-mx-5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 border-t nex-op-border nex-op-ship-reconcile-footer px-4 py-3 backdrop-blur sm:-mx-5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 {/* Il riepilogo ricorda che l'azione cambia lo stato a MATCHED. */}
-                <div className="flex min-w-0 items-start gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+                <div className="flex min-w-0 items-start gap-2 text-xs nex-op-muted">
                     {/* Lo scudo segnala la protezione transazionale e idempotente. */}
                     {/* La chiamata funzione evita incompatibilità JSX delle tipizzazioni react-icons installate. */}
-                    {IoShieldCheckmarkOutline({ size: 18, className: "mt-0.5 shrink-0 text-emerald-500", "aria-hidden": true })}
+                    {IoShieldCheckmarkOutline({ size: 18, className: "mt-0.5 shrink-0 nex-op-product-success-text", "aria-hidden": true })}
                     {/* Il testo esplicita l'effetto osservabile dopo la conferma. */}
                     <span>
                         {isEditing
@@ -367,11 +367,11 @@ export function ManualMonetaryCompletionForm({
 function ReadOnlyValue({ label, value }: { label: string; value: string }) {
     // Il contenitore usa contrasto compatibile con tema chiaro e scuro.
     return (
-        <div className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 dark:border-neutral-800 dark:bg-neutral-900/60">
+        <div className="rounded-xl border nex-op-border nex-op-panel-subtle px-3 py-2">
             {/* La label distingue il significato del valore. */}
-            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-neutral-400">{label}</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.16em] nex-op-muted">{label}</p>
             {/* Il valore usa cifre tabulari per facilitare il confronto monetario. */}
-            <p className="mt-1 truncate text-sm font-bold tabular-nums text-neutral-900 dark:text-neutral-100">{value}</p>
+            <p className="mt-1 truncate text-sm font-bold tabular-nums nex-op-text">{value}</p>
         </div>
     );
 }

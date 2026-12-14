@@ -165,8 +165,8 @@ export const Backorders: React.FC<{
                     </SectionBlock>
 
                     {totalRows === 0 && (
-                        <SectionBlock className="bg-white/70 dark:bg-neutral-900/40">
-                            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                        <SectionBlock className="nex-op-panel-translucent">
+                            <p className="text-[11px] nex-op-muted">
                                 Nessuna riga backorder rilevata per il cliente.
                             </p>
                         </SectionBlock>
@@ -215,27 +215,27 @@ export const Backorders: React.FC<{
             </div>
 
             {hasErr && (
-                <div className="rounded-2xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/30 px-4 py-3">
-                    <p className="text-[12px] font-semibold text-rose-800 dark:text-rose-200">Errore nel caricamento backorders</p>
-                    <p className="mt-1 text-[11px] text-rose-700/80 dark:text-rose-200/80">
+                <div className="rounded-2xl border nex-op-panel-danger-border nex-op-panel-danger-bg px-4 py-3">
+                    <p className="text-[12px] font-semibold nex-op-danger">Errore nel caricamento backorders</p>
+                    <p className="mt-1 text-[11px] nex-op-danger">
                         Controlla la console per dettagli.
                     </p>
                 </div>
             )}
 
             {loading && items.length === 0 && (
-                <div className="rounded-2xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/60 dark:bg-neutral-900/40 p-4">
-                    <div className="h-3 w-40 rounded bg-neutral-200/70 dark:bg-neutral-800/70 animate-pulse" />
+                <div className="rounded-2xl border nex-op-border nex-op-panel-translucent p-4">
+                    <div className="h-3 w-40 rounded nex-op-skeleton animate-pulse" />
                     <div className="mt-4 space-y-2">
-                        <div className="h-2 w-full rounded bg-neutral-200/60 dark:bg-neutral-800/60 animate-pulse" />
-                        <div className="h-2 w-5/6 rounded bg-neutral-200/60 dark:bg-neutral-800/60 animate-pulse" />
+                        <div className="h-2 w-full rounded nex-op-skeleton animate-pulse" />
+                        <div className="h-2 w-5/6 rounded nex-op-skeleton animate-pulse" />
                     </div>
                 </div>
             )}
 
             {!loading && items.length === 0 && !hasErr && (
-                <div className="rounded-2xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/70 dark:bg-neutral-900/40 p-4">
-                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Nessun backorder trovato.</p>
+                <div className="rounded-2xl border nex-op-border nex-op-panel-translucent p-4">
+                    <p className="text-[11px] nex-op-muted">Nessun backorder trovato.</p>
                 </div>
             )}
 
@@ -251,12 +251,12 @@ export const Backorders: React.FC<{
                                 setView("item");
                             }}
                         >
-                            <div className="px-4 py-3 border-b border-neutral-200/60 dark:border-neutral-800/70 flex items-start justify-between gap-3">
+                            <div className="px-4 py-3 border-b nex-op-border flex items-start justify-between gap-3">
                                 <div className="min-w-0">
-                                    <p className="text-[12px] font-semibold text-neutral-900 dark:text-neutral-100 line-clamp-2">
+                                    <p className="text-[12px] font-semibold nex-op-text line-clamp-2">
                                         {toDisplayText(g.descrizione)}
                                     </p>
-                                    <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                                    <p className="mt-1 text-[11px] nex-op-muted truncate">
                                         {[
                                             g.tipo && `tipo: ${g.tipo}`,
                                             g.codiceProduttore !== "-" && `cod. prod.: ${g.codiceProduttore}`,
@@ -311,11 +311,11 @@ export const Backorders: React.FC<{
             {view === "item" && selectedGroup && (
                 <div className="space-y-3">
                     <SectionContainer>
-                        <div className="px-4 py-3 border-b border-neutral-200/60 dark:border-neutral-800/70">
-                            <p className="text-[12px] font-semibold text-neutral-900 dark:text-neutral-100">
+                        <div className="px-4 py-3 border-b nex-op-border">
+                            <p className="text-[12px] font-semibold nex-op-text">
                                 {toDisplayText(selectedGroup.descrizione)}
                             </p>
-                            <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                            <p className="mt-1 text-[11px] nex-op-muted">
                                 {[
                                     selectedGroup.tipo && `tipo: ${selectedGroup.tipo}`,
                                     selectedGroup.codiceProduttore !== "-" && `cod. prod.: ${selectedGroup.codiceProduttore}`,
@@ -347,7 +347,7 @@ export const Backorders: React.FC<{
                         {selectedGroup.rows.map((r, idx) => (
                             <div
                                 key={`${r.TIPO ?? ""}-${r.NUMERO_ORDINE ?? ""}-${r.NUMERO_RIGA ?? ""}-${idx}`}
-                                className="rounded-2xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/70 dark:bg-neutral-900/40 p-4"
+                                className="rounded-2xl border nex-op-border nex-op-panel-translucent p-4"
                             >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <div className="flex flex-wrap items-center gap-2">

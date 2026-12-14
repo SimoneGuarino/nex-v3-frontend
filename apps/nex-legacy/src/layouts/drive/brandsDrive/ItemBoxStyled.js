@@ -83,7 +83,7 @@ function ItemBoxStyled({ index, elm, selectedFile, SingleSelectionFile, folder, 
 
     const Body = React.memo(() => (
         <Stack translate="no"
-            sx={selectedFile.includes(index) ? { backgroundColor: `${darkMode ? palette.primary.dark : palette.primary.main}` }
+            sx={selectedFile.includes(index) ? { backgroundColor: "var(--nex-color-accent-soft)" }
                 : {
                     backgroundColor: `${elm.evidance ?
                         '#f1ce2059'

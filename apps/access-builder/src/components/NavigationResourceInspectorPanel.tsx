@@ -212,8 +212,8 @@ export function NavigationResourceInspectorPanel({
             <FDBox variant="gradient-simple" radius="2xl" border pad="md">
                 <div className="flex min-w-0 flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
                     <div className="min-w-0">
-                        <div className="text-xs font-black uppercase tracking-[0.18em] text-neutral-500">Navigation Engine</div>
-                        <div className="mt-1 text-sm font-bold text-neutral-600 dark:text-neutral-300">
+                        <div className="text-xs font-black uppercase tracking-[0.18em] nex-access-muted">Navigation Engine</div>
+                        <div className="mt-1 text-sm font-bold nex-access-secondary">
                             Crea gruppi contenitore, pannelli, azioni e sotto-gerarchie da MongoDB.
                         </div>
                     </div>
@@ -275,7 +275,7 @@ export function NavigationResourceInspectorPanel({
                         value={query}
                         onChange={(event) => setQuery(event.target.value)}
                         placeholder="Cerca group, panel, key, permission..."
-                        className="mb-3 w-full min-w-0 rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-900"
+                        className="mb-3 w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold"
                     />
                     <div className="flex max-h-[34dvh] min-w-0 flex-col gap-2 overflow-auto pr-1 xl:max-h-none">
                         {filteredResources.map((resource) => (
@@ -284,14 +284,14 @@ export function NavigationResourceInspectorPanel({
                                 type="button"
                                 onClick={() => onSelectResource(resource._id)}
                                 className={cx(
-                                    "min-w-0 rounded-2xl border px-3 py-2 text-left transition",
+                                    "min-w-0 rounded-2xl border px-3 py-2 text-left transition nex-access-focus",
                                     selectedResource?._id === resource._id
-                                        ? "border-blue-500 bg-blue-50 text-blue-950 dark:bg-blue-950/40 dark:text-blue-50"
-                                        : "border-neutral-200 bg-white hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800",
+                                        ? "nex-access-active"
+                                        : "nex-access-border nex-access-surface nex-access-hover",
                                 )}
                             >
                                 <div className="truncate text-sm font-black">{resource.name}</div>
-                                <div className="mt-1 truncate text-[0.65rem] font-black uppercase tracking-[0.13em] text-neutral-500">{resource.appId} · {typeLabel(resource.type)} · {resource.key}</div>
+                                <div className="mt-1 truncate text-[0.65rem] font-black uppercase tracking-[0.13em] nex-access-muted">{resource.appId} · {typeLabel(resource.type)} · {resource.key}</div>
                             </button>
                         ))}
                     </div>
@@ -301,9 +301,9 @@ export function NavigationResourceInspectorPanel({
                     {selectedResource ? (
                         <>
                             <div className="mb-4 min-w-0">
-                                <div className="text-xs font-black uppercase tracking-[0.18em] text-neutral-500">Inspector resource</div>
+                                <div className="text-xs font-black uppercase tracking-[0.18em] nex-access-muted">Inspector resource</div>
                                 <div className="mt-1 break-words text-xl font-black">{selectedResource.name}</div>
-                                <div className="mt-1 break-all text-xs font-bold text-neutral-500">{selectedResource.appId} · {selectedResource.key}</div>
+                                <div className="mt-1 break-all text-xs font-bold nex-access-muted">{selectedResource.appId} · {selectedResource.key}</div>
                             </div>
                             <ResourceForm value={draft} parentOptions={parentOptions} onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))} />
                             <div className="mt-4 flex flex-wrap justify-end gap-2">
@@ -328,7 +328,7 @@ export function NavigationResourceInspectorPanel({
                             </div>
                         </>
                     ) : (
-                        <div className="grid h-full min-h-[220px] place-items-center text-center text-sm font-semibold text-neutral-500">
+                        <div className="grid h-full min-h-[220px] place-items-center text-center text-sm font-semibold nex-access-muted">
                             Seleziona un nodo route dal canvas o dalla lista.
                         </div>
                     )}
@@ -342,48 +342,48 @@ function ResourceForm({ value, parentOptions, onChange }: { value: NavigationRes
     return (
         <div className="mt-3 grid min-w-0 gap-3 sm:grid-cols-2">
             <Field label="Tipo">
-                <select className="w-full min-w-0 rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-900" value={value.type ?? "PANEL"} onChange={(event) => onChange({ type: event.target.value as ResourceType })}>
+                <select className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold" value={value.type ?? "PANEL"} onChange={(event) => onChange({ type: event.target.value as ResourceType })}>
                     {resourceTypes.map((type) => <option key={type} value={type}>{typeLabel(type)}</option>)}
                 </select>
             </Field>
             <Field label="App">
-                <input className="w-full min-w-0 rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-900" value={value.appId ?? "legacy"} onChange={(event) => onChange({ appId: event.target.value })} />
+                <input className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold" value={value.appId ?? "legacy"} onChange={(event) => onChange({ appId: event.target.value })} />
             </Field>
             <Field label="Nome">
-                <input className="w-full min-w-0 rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-900" value={value.name ?? ""} onChange={(event) => onChange({ name: event.target.value })} />
+                <input className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold" value={value.name ?? ""} onChange={(event) => onChange({ name: event.target.value })} />
             </Field>
             <Field label="Key">
-                <input className="w-full min-w-0 rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-900" value={value.key ?? ""} onChange={(event) => onChange({ key: event.target.value })} />
+                <input className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold" value={value.key ?? ""} onChange={(event) => onChange({ key: event.target.value })} />
             </Field>
             <Field label="Runtime route">
                 <input
-                    className="w-full min-w-0 rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-900"
+                    className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold"
                     value={value.context?.route ?? ""}
                     onChange={(event) => onChange({ context: mergeContext(value.context, { route: event.target.value }) })}
                     placeholder={value.type === "GROUP" ? "Vuoto per gruppi contenitore" : "/legacy/..."}
                 />
             </Field>
             <Field label="Permission">
-                <input className="w-full min-w-0 rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-900" value={value.permission ?? ""} onChange={(event) => onChange({ permission: event.target.value })} />
+                <input className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold" value={value.permission ?? ""} onChange={(event) => onChange({ permission: event.target.value })} />
             </Field>
             <Field label="Parent">
-                <select className="w-full min-w-0 rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-900" value={value.parentKey ?? ""} onChange={(event) => onChange({ parentKey: event.target.value || null })}>
+                <select className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold" value={value.parentKey ?? ""} onChange={(event) => onChange({ parentKey: event.target.value || null })}>
                     <option value="">Nessun parent</option>
                     {parentOptions.map((resource) => <option key={resource._id} value={resource.key}>{typeLabel(resource.type)} · {resource.name} · {resource.key}</option>)}
                 </select>
             </Field>
             <Field label="Ordine">
-                <input type="number" className="w-full min-w-0 rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-900" value={value.order ?? 0} onChange={(event) => onChange({ order: Number(event.target.value) })} />
+                <input type="number" className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold" value={value.order ?? 0} onChange={(event) => onChange({ order: Number(event.target.value) })} />
             </Field>
             <Field label="Stato">
-                <select className="w-full min-w-0 rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-900" value={value.status ?? "ACTIVE"} onChange={(event) => onChange({ status: event.target.value as "ACTIVE" | "DISABLED" })}>
+                <select className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold" value={value.status ?? "ACTIVE"} onChange={(event) => onChange({ status: event.target.value as "ACTIVE" | "DISABLED" })}>
                     <option value="ACTIVE">ACTIVE</option>
                     <option value="DISABLED">DISABLED</option>
                 </select>
             </Field>
             <Field label="Component key">
                 <input
-                    className="w-full min-w-0 rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-900"
+                    className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold"
                     value={value.context?.legacy?.componentKey ?? ""}
                     onChange={(event) => onChange({ context: mergeContext(value.context, { legacy: { componentKey: event.target.value } }) })}
                     placeholder="Es. quotazioni"
@@ -391,13 +391,13 @@ function ResourceForm({ value, parentOptions, onChange }: { value: NavigationRes
             </Field>
             <Field label="Redirect">
                 <input
-                    className="w-full min-w-0 rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-900"
+                    className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold"
                     value={value.context?.redirect ?? ""}
                     onChange={(event) => onChange({ context: mergeContext(value.context, { redirect: event.target.value }) })}
                     placeholder="https://... oppure vuoto"
                 />
             </Field>
-            <div className="sm:col-span-2 grid gap-2 rounded-2xl border border-neutral-200 bg-white/60 p-3 dark:border-neutral-800 dark:bg-neutral-950/30 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="sm:col-span-2 grid gap-2 rounded-2xl border nex-access-border nex-access-surface p-3   sm:grid-cols-2 xl:grid-cols-4">
                 <BooleanOption label="Nascosto dalla side-nav" checked={value.context?.hidden === true} onChange={(checked) => onChange({ context: mergeContext(value.context, { hidden: checked }) })} />
                 <BooleanOption label="Badge Nuovo" checked={value.context?.isNew === true} onChange={(checked) => onChange({ context: mergeContext(value.context, { isNew: checked }) })} />
                 <BooleanOption label="Route di sistema" checked={value.context?.system === true} onChange={(checked) => onChange({ context: mergeContext(value.context, { system: checked }) })} />
@@ -429,16 +429,16 @@ function IconPicker({ value, onChange }: { value: unknown; onChange: (icon: Navi
     }, [normalizedQuery]);
 
     return (
-        <div className="min-w-0 rounded-2xl border border-neutral-200 bg-white/70 p-3 dark:border-neutral-800 dark:bg-neutral-950/40">
+        <div className="min-w-0 rounded-2xl border nex-access-border nex-access-surface p-3">
             <div className="mb-2 flex min-w-0 items-center justify-between gap-2">
                 <div className="min-w-0">
-                    <div className="text-[0.65rem] font-black uppercase tracking-[0.14em] text-neutral-500">Icona navigation</div>
-                    <div className="mt-0.5 truncate text-xs font-semibold text-neutral-500">Salvata in navigation_resources.context.presentation.icon</div>
+                    <div className="text-[0.65rem] font-black uppercase tracking-[0.14em] nex-access-muted">Icona navigation</div>
+                    <div className="mt-0.5 truncate text-xs font-semibold nex-access-muted">Salvata in navigation_resources.context.presentation.icon</div>
                 </div>
                 {selected ? (
                     <button
                         type="button"
-                        className="rounded-xl px-2 py-1 text-xs font-black text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                        className="rounded-xl px-2 py-1 text-xs font-black nex-access-danger-text nex-access-danger-hover nex-access-focus"
                         onClick={() => onChange(null)}
                     >
                         Rimuovi
@@ -449,7 +449,7 @@ function IconPicker({ value, onChange }: { value: unknown; onChange: (icon: Navi
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Cerca icona react-icons..."
-                className="mb-3 w-full min-w-0 rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 dark:border-neutral-800 dark:bg-neutral-900"
+                className="mb-3 w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold"
             />
             <div className="grid max-h-[260px] grid-cols-2 gap-2 overflow-auto pr-1 sm:grid-cols-3 xl:grid-cols-4">
                 {options.map((icon) => {
@@ -461,18 +461,18 @@ function IconPicker({ value, onChange }: { value: unknown; onChange: (icon: Navi
                             type="button"
                             onClick={() => onChange({ pack: icon.pack, name: icon.name })}
                             className={cx(
-                                "flex min-w-0 items-center gap-2 rounded-2xl border px-3 py-2 text-left text-xs font-bold transition",
+                                "flex min-w-0 items-center gap-2 rounded-2xl border px-3 py-2 text-left text-xs font-bold transition nex-access-focus",
                                 active
-                                    ? "border-blue-500 bg-blue-50 text-blue-900 dark:bg-blue-950/40 dark:text-blue-100"
-                                    : "border-neutral-200 bg-white hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800",
+                                    ? "nex-access-active"
+                                    : "nex-access-border nex-access-surface nex-access-hover",
                             )}
                         >
-                            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-neutral-100 text-lg dark:bg-neutral-800">
+                            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl nex-access-subtle text-lg">
                                 {renderNavigationIcon({ pack: icon.pack, name: icon.name })}
                             </span>
                             <span className="min-w-0">
                                 <span className="block truncate">{icon.label}</span>
-                                <span className="block truncate text-[0.63rem] uppercase tracking-[0.12em] text-neutral-500">{key}</span>
+                                <span className="block truncate text-[0.63rem] uppercase tracking-[0.12em] nex-access-muted">{key}</span>
                             </span>
                         </button>
                     );
@@ -484,12 +484,12 @@ function IconPicker({ value, onChange }: { value: unknown; onChange: (icon: Navi
 
 function BooleanOption({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
     return (
-        <label className="flex items-center gap-2 rounded-xl px-2 py-1 text-xs font-bold text-neutral-700 dark:text-neutral-200">
+        <label className="flex items-center gap-2 rounded-xl px-2 py-1 text-xs font-bold nex-access-secondary">
             <input
                 type="checkbox"
                 checked={checked}
                 onChange={(event) => onChange(event.target.checked)}
-                className="h-4 w-4 rounded border-neutral-300 text-blue-600 focus:ring-blue-500"
+                className="h-4 w-4 rounded nex-access-checkbox"
             />
             <span>{label}</span>
         </label>
@@ -499,7 +499,7 @@ function BooleanOption({ label, checked, onChange }: { label: string; checked: b
 function Field({ label, children }: { label: string; children: ReactNode }) {
     return (
         <label className="block min-w-0">
-            <span className="mb-1 block text-[0.65rem] font-black uppercase tracking-[0.14em] text-neutral-500">{label}</span>
+            <span className="mb-1 block text-[0.65rem] font-black uppercase tracking-[0.14em] nex-access-muted">{label}</span>
             {children}
         </label>
     );

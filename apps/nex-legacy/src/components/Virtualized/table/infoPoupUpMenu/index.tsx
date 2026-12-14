@@ -21,9 +21,7 @@ function InfoMenu(props: InfoMenuProps): JSX.Element {
                 elevation: 0,
                 sx: {
                     overflow: 'visible',
-                    // filter: 'drop-shadow(0px 2px 8px rgba(0,0,0,0.32))',
-                    boxShadow:
-                        '0rem 0.625rem 0.9375rem -0.1875rem rgb(0 0 0 / 2%), 0rem 0.25rem 0rem 0rem rgb(0 0 0 / 1%)',
+                    boxShadow: 'var(--nex-panel-shadow)',
                     mt: 1.5,
                     '& .MuiAvatar-root': {
                         width: 32,

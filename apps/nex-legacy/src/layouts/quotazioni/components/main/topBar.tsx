@@ -365,8 +365,8 @@ const TopBar: React.FC<TopBarProps> = ({
                                             <span
                                                 className={
                                                     filtersDirty
-                                                        ? "mb-0.5 text-amber-700 dark:text-amber-300"
-                                                        : "mb-0.5 text-sky-600 dark:text-sky-300"
+                                                        ? "mb-0.5 nex-op-warning"
+                                                        : "mb-0.5 nex-op-info"
                                                 }
                                             >
                                                 ({chips.length})
@@ -448,8 +448,8 @@ const TopBar: React.FC<TopBarProps> = ({
                                                 <span
                                                     className={
                                                         analyticsControls?.filtersDirty
-                                                            ? "mb-0.5 text-amber-700 dark:text-amber-300"
-                                                            : "mb-0.5 text-sky-600 dark:text-sky-300"
+                                                            ? "mb-0.5 nex-op-warning"
+                                                            : "mb-0.5 nex-op-info"
                                                     }
                                                 >
                                                     ({analyticsControls?.filtersActiveCount})
@@ -466,7 +466,7 @@ const TopBar: React.FC<TopBarProps> = ({
                                                 size="small"
                                                 rounded="md"
                                                 variant="text"
-                                                className="border border-neutral-200 dark:border-neutral-800"
+                                                className="border nex-op-status-action-border"
                                                 icon={<FiDownloadIcon size={17} />}
                                                 disabled={Boolean(analyticsControls?.exporting)}
                                                 onClick={() => setAnalyticsExportMenuOpen((current) => !current)}

@@ -1,5 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 
+const FILTER_PADDING = 96;
+
 // A neutral displacement texture is 50% red/green. Encode the radial
 // normal of a soft liquid lens, with a counter-wave at its outer edge.
 export function liquidNormal(x: number, y: number): [number, number] {
@@ -21,7 +23,12 @@ function normalTexture(): string | null {
             const [r, g] = liquidNormal(2 * x / (size - 1) - 1, 2 * y / (size - 1) - 1);
             const i = (y * size + x) * 4;
             image.data[i] = r; image.data[i + 1] = g;
-            image.data[i + 2] = 128; image.data[i + 3] = 255;
+            image.data[i + 2] = 128;
+            // Fade to the neutral plane before the texture's rectangular edge.
+            // Transparent texels outside the circle must not displace pixels.
+            const radius = Math.hypot(2 * x / (size - 1) - 1, 2 * y / (size - 1) - 1);
+            const edge = Math.max(0, Math.min(1, (1 - radius) / .16));
+            image.data[i + 3] = Math.round(255 * edge * edge * (3 - 2 * edge));
         }
     }
     ctx.putImageData(image, 0, 0);
@@ -48,6 +55,8 @@ export default function LiquidOptics({ id, reduced, surface, field, stage }: Pro
         const layers = [background, sculpture].map((node, i) => ({
             node,
             filter: svg.querySelector<SVGFilterElement>(`[data-plane="${i}"]`),
+            neutral: svg.querySelector<SVGFEFloodElement>(`[data-neutral="${i}"]`),
+            normal: svg.querySelector<SVGFECompositeElement>(`[data-composite="${i}"]`),
             image: svg.querySelector<SVGFEImageElement>(`[data-normal="${i}"]`),
             displacement: svg.querySelector<SVGFEDisplacementMapElement>(`[data-displace="${i}"]`),
             filterId: `${id}-liquid-${i}`,
@@ -59,7 +68,7 @@ export default function LiquidOptics({ id, reduced, surface, field, stage }: Pro
         let pointerX = 0, pointerY = 0, x = 0, y = 0;
         let strength = 0, target = 0, touchUntil = 0, touchStarted = 0, touch = false;
         let enabled = false;
-        const padding = 44;
+        const padding = FILTER_PADDING;
 
         function disable() {
             for (const layer of layers) layer.node.style.removeProperty("filter");
@@ -102,8 +111,14 @@ export default function LiquidOptics({ id, reduced, surface, field, stage }: Pro
                         layer.node.style.removeProperty("filter");
                         continue;
                     }
-                    layer.filter?.setAttribute("width", String(Math.ceil(rect.width + 2 * padding)));
-                    layer.filter?.setAttribute("height", String(Math.ceil(rect.height + 2 * padding)));
+                    const width = String(Math.ceil(rect.width + 2 * padding));
+                    const height = String(Math.ceil(rect.height + 2 * padding));
+                    // Keep the entire neutral map and output in the same coordinate
+                    // space; do not inherit the moving feImage's smaller region.
+                    for (const primitive of [layer.filter, layer.neutral, layer.normal, layer.displacement]) {
+                        if (primitive?.getAttribute("width") !== width) primitive?.setAttribute("width", width);
+                        if (primitive?.getAttribute("height") !== height) primitive?.setAttribute("height", height);
+                    }
                     layer.image?.setAttribute("x", String(lx - radius));
                     layer.image?.setAttribute("y", String(ly - radius));
                     layer.image?.setAttribute("width", String(size));
@@ -156,11 +171,11 @@ export default function LiquidOptics({ id, reduced, surface, field, stage }: Pro
             <defs>
                 {[0, 1].map((plane) => (
                     <filter key={plane} id={`${id}-liquid-${plane}`} data-plane={plane}
-                        filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="-44" y="-44" width="1" height="1" colorInterpolationFilters="sRGB">
-                        <feFlood floodColor="#808080" result="neutral" />
-                        <feImage data-normal={plane} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="lens" />
-                        <feMerge result="normal"><feMergeNode in="neutral" /><feMergeNode in="lens" /></feMerge>
-                        <feDisplacementMap data-displace={plane} in="SourceGraphic" in2="normal" scale="0" xChannelSelector="R" yChannelSelector="G" />
+                        filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x={-FILTER_PADDING} y={-FILTER_PADDING} width="1" height="1" colorInterpolationFilters="sRGB">
+                        <feFlood data-neutral={plane} x={-FILTER_PADDING} y={-FILTER_PADDING} width="1" height="1" floodColor="#808080" floodOpacity="1" colorInterpolationFilters="sRGB" result="neutral" />
+                        <feImage data-normal={plane} x="0" y="0" width="1" height="1" preserveAspectRatio="none" colorInterpolationFilters="sRGB" result="lens" />
+                        <feComposite data-composite={plane} x={-FILTER_PADDING} y={-FILTER_PADDING} width="1" height="1" in="lens" in2="neutral" operator="over" colorInterpolationFilters="sRGB" result="normal" />
+                        <feDisplacementMap data-displace={plane} x={-FILTER_PADDING} y={-FILTER_PADDING} width="1" height="1" in="SourceGraphic" in2="normal" scale="0" xChannelSelector="R" yChannelSelector="G" colorInterpolationFilters="sRGB" />
                     </filter>
                 ))}
             </defs>

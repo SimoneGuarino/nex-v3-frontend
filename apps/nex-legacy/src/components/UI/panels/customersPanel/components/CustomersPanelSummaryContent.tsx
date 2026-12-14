@@ -239,22 +239,22 @@ export const CustomersPanelSummaryContent: React.FC<CustomersPanelSummaryContent
             )}
 
             {!loading && !hasErr && !hasSectionsLoading && visibleSectionsCount === 0 && (
-                <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/70 dark:bg-neutral-900/50 px-4 py-3">
-                    <p className="text-[12px] font-semibold text-neutral-800 dark:text-neutral-200">
+                <div className="rounded-2xl border nex-op-border nex-op-panel-subtle px-4 py-3">
+                    <p className="text-[12px] font-semibold nex-op-text">
                         Nessuna sezione disponibile
                     </p>
-                    <p className="mt-1 text-[11px] text-neutral-600 dark:text-neutral-400">
+                    <p className="mt-1 text-[11px] nex-op-secondary">
                         I dati non sono accessibili o non presenti per questo cliente.
                     </p>
                 </div>
             )}
 
             {!loading && hasErr && (
-                <div className="rounded-2xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/30 px-4 py-3">
-                    <p className="text-[12px] font-semibold text-rose-800 dark:text-rose-200">
+                <div className="rounded-2xl border nex-op-panel-danger-border nex-op-panel-danger-bg px-4 py-3">
+                    <p className="text-[12px] font-semibold nex-op-danger">
                         Si e verificato un problema nel caricamento
                     </p>
-                    <p className="mt-1 text-[11px] text-rose-700/80 dark:text-rose-200/80">
+                    <p className="mt-1 text-[11px] nex-op-danger">
                         Controlla la console e/o i messaggi di sistema per i dettagli.
                     </p>
                 </div>

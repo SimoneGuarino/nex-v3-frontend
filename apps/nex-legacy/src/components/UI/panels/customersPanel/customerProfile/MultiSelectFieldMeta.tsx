@@ -60,19 +60,19 @@ export function MultiSelectFieldMeta({
     return (
         <div className={`space-y-1.5 ${className}`}>
             <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-violet-700 dark:border-violet-800/70 dark:bg-violet-950/40 dark:text-violet-300">
+                <span className="inline-flex items-center gap-1 rounded-full border nex-op-profile-evolution-border nex-op-profile-evolution-bg px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] nex-op-profile-evolution-text">
                     <MultiSelectIcon size={12} aria-hidden={true} />
                     Multi-selezione
                 </span>
 
                 {typeof maxSelections === "number" && maxSelections > 0 && (
-                    <span className="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[10px] font-medium text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+                    <span className="inline-flex items-center rounded-full border nex-op-border nex-op-panel-subtle px-2 py-0.5 text-[10px] font-medium nex-op-secondary">
                         max {maxSelections}
                     </span>
                 )}
 
                 {priority && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/35 dark:text-amber-300">
+                    <span className="inline-flex items-center gap-1 rounded-full border nex-op-panel-warning-border nex-op-panel-warning-bg px-2 py-0.5 text-[10px] font-semibold nex-op-warning">
                         <PriorityIcon size={12} aria-hidden={true} />
                         {priorityLabel}
                     </span>
@@ -84,7 +84,7 @@ export function MultiSelectFieldMeta({
                     {priorityItems.map((item) => (
                         <span
                             key={`${item.value}-${item.priority}`}
-                            className="inline-flex min-w-0 items-center gap-1 rounded-md border border-amber-200/80 bg-amber-50/70 px-1.5 py-0.5 text-[10px] text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/25 dark:text-amber-200"
+                            className="inline-flex min-w-0 items-center gap-1 rounded-md border nex-op-panel-warning-border nex-op-panel-warning-bg px-1.5 py-0.5 text-[10px] nex-op-warning"
                             title={`Priorità ${item.priority}: ${item.label}`}
                         >
                             <span className="font-bold tabular-nums">{item.priority}.</span>

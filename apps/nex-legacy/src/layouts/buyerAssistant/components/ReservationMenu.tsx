@@ -131,14 +131,14 @@ const FieldShell = React.memo(function FieldShell({
     <div className="flex flex-col w-full gap-1">
       <div className="flex items-center justify-between">
         <span className="text-xs pl-1.5">
-          {label} {required ? <span className="text-red-500">*</span> : null}
+          {label} {required ? <span className="nex-op-danger">*</span> : null}
         </span>
         {rightLabel ? <span className="text-xs pr-1.5">{rightLabel}</span> : null}
       </div>
 
       {children}
 
-      {errorText ? <div className="text-xs text-red-500 pl-1.5">{errorText}</div> : null}
+      {errorText ? <div className="text-xs nex-op-danger pl-1.5">{errorText}</div> : null}
     </div>
   );
 });
@@ -177,7 +177,7 @@ const SelectField = React.memo(function SelectField<T>({
   return (
     <FieldShell label={label} required={required}>
       {loading ? (
-        <div className="h-8 w-full bg-neutral-700 rounded animate-pulse" />
+        <div className="h-8 w-full nex-op-skeleton rounded animate-pulse" />
       ) : (
         <FDSelect
           options={options}
@@ -666,7 +666,7 @@ export function ReservationMenu({
   return (
     <div className="flex w-full max-w-[460px] flex-col gap-3 overflow-y-auto overscroll-contain max-h-[70dvh] p-3 sm:w-[420px]">
       {/* Descrizione del funzionamento */}
-      <div className=" p-4 mb-2 text-xs rounded-md bg-blue-800/10 text-blue-400 border border-blue-500 border-dashed">
+      <div className=" p-4 mb-2 text-xs rounded-md nex-op-pill-info border border-dashed">
         {isBrandMode ? (
           <>
             Seleziona uno o più brand. Per ogni brand scegli almeno un prefisso e, facoltativamente,
@@ -705,7 +705,7 @@ export function ReservationMenu({
               />
               {/* Pannello con accordion dei brand selezionati */}
               {selectedBrands.length === 0 ? (
-                <div className="px-3 py-2 rounded-md text-xs text-yellow-600 bg-yellow-500/10 border border-yellow-500/30">
+                <div className="px-3 py-2 rounded-md text-xs nex-op-pill-warn border">
                   Per effettuare una prenotazione devi aggiungere almeno un brand.
                 </div>
               ) : (
@@ -790,14 +790,14 @@ export function ReservationMenu({
                     return (
                       <div
                         key={brand.id}
-                        className=" overflow-hidden rounded-lg border border-[#353535] bg-[#1d1d1d] text-white"
+                        className=" overflow-hidden rounded-lg border nex-op-border nex-op-menu-surface"
                       >
                         {/* Intestazione dell'accordion */}
-                        <div className=" flex items-center gap-1 bg-[#1d1d1d] transition-colors hover:bg-[#252525] px-3">
+                        <div className=" flex items-center gap-1 nex-op-menu-surface transition-colors nex-op-hover px-3">
                           {/* Pulsante che apre o chiude l'accordion */}
                           <button
                             type="button"
-                            className=" flex flex-1 min-w-0 items-center gap-2 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500/50"
+                            className=" flex flex-1 min-w-0 items-center gap-2 py-2.5 text-left nex-op-focus"
                             onClick={() => handleToggleBrandAccordion(brand.id)}
                             aria-expanded={isExpanded}
                             aria-controls={`brand-${brand.id}-content`}
@@ -805,7 +805,7 @@ export function ReservationMenu({
                             {/* Freccia a sinistra: chiusa punta a destra, aperta punta in basso */}
                             <ChevronIcon
                               size={18}
-                              className={` flex-shrink-0 text-neutral-400 transition-transform duration-200 ${isExpanded ? "rotate-0" : "-rotate-90"}`}
+                              className={` flex-shrink-0 nex-op-muted transition-transform duration-200 ${isExpanded ? "rotate-0" : "-rotate-90"}`}
                             />
 
                             {/* Nome del brand */}
@@ -823,8 +823,8 @@ export function ReservationMenu({
                                 "px-2 py-0.5",
                                 "text-[0.68rem] font-medium",
                                 isComplete
-                                  ? "border-green-500/30 bg-green-500/10 text-green-400"
-                                  : "border-yellow-500/30 bg-yellow-500/10 text-yellow-400",
+                                  ? "nex-op-pill-ok"
+                                  : "nex-op-pill-warn",
                               ].join(" ")}
                               title={prefixChipTitle}
                             >
@@ -835,7 +835,7 @@ export function ReservationMenu({
                           {/* Pulsante separato per non aprire/chiudere accidentalmente l'accordion */}
                           <button
                             type="button"
-                            className="flex-shrink-0 rounded-md p-1.5 text-neutral-400 transition-colors hover:bg-red-500/10 hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50 disabled:opacity-50"
+                            className="flex-shrink-0 rounded-md p-1.5 nex-op-muted transition-colors nex-op-menu-danger-action nex-op-focus disabled:opacity-50"
                             onClick={() => handleRemoveBrand(brand.id)}
                             disabled={loading}
                             aria-label={`Rimuovi il brand ${brand.brand}`}
@@ -858,7 +858,7 @@ export function ReservationMenu({
                               transition={{ duration: 0.2, ease: "easeInOut" }}
                               className="overflow-hidden"
                             >
-                              <div className=" flex flex-col gap-2 p-3 border-t border-[#353535] bg-[#191919]">
+                              <div className=" flex flex-col gap-2 p-3 border-t nex-op-border nex-op-menu-group">
                                 <SelectField<string>
                                   label="Prefissi"
                                   placeholder="Seleziona uno o più prefissi..."
@@ -974,7 +974,7 @@ export function ReservationMenu({
               menuMaxHeight={100}
             />
 
-            <span className="px-1.5 text-[0.68rem] text-neutral-400">
+            <span className="px-1.5 text-[0.68rem] nex-op-muted">
               Seleziona “Tutti i buyer” oppure un codice buyer specifico.
             </span>
           </div>

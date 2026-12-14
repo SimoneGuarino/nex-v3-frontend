@@ -175,7 +175,7 @@ export default function FDDialog({
                 >
                     {/* Backdrop */}
                     <motion.div
-                        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+                        className="absolute inset-0 nex-fd-overlay-backdrop backdrop-blur-sm"
                         variants={backdropVariants}
                     />
 
@@ -184,9 +184,9 @@ export default function FDDialog({
                         ref={dialogRef}
                         className={`
                             relative w-full ${sizeMap[size]}
-                            bg-white dark:bg-neutral-900
-                            border border-neutral-200 dark:border-neutral-700
-                            rounded-2xl shadow-xl
+                            nex-fd-overlay-surface
+                            border nex-fd-overlay-divider
+                            rounded-2xl nex-fd-overlay-shadow
                             flex flex-col max-h-[90vh]
                             ${className}
                         `}
@@ -196,22 +196,22 @@ export default function FDDialog({
                     >
                         {/* Header */}
                         {title && (
-                            <div className="flex items-center gap-2 px-5 py-4 border-b border-neutral-200 dark:border-neutral-700 w-full">
+                            <div className="flex items-center gap-2 px-5 py-4 border-b nex-fd-overlay-divider w-full">
                                 {titleIcon}
-                                <h2 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 w-full">
+                                <h2 className="text-lg font-semibold nex-fd-overlay-text w-full">
                                     {title}
                                 </h2>
                             </div>
                         )}
 
                         {/* Content */}
-                        <div className={`flex-1 ${overflow ? "overflow-y-auto" : "overflow-y-hidden"} px-5 py-4 text-neutral-700 dark:text-neutral-300`}>
+                        <div className={`flex-1 ${overflow ? "overflow-y-auto" : "overflow-y-hidden"} px-5 py-4 nex-fd-overlay-secondary`}>
                             {children}
                         </div>
 
                         {/* Actions */}
                         {!hideActions && (
-                            <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-neutral-200 dark:border-neutral-700">
+                            <div className="flex items-center justify-end gap-2 px-5 py-4 border-t nex-fd-overlay-divider">
                                 {customActions ?? (
                                     <>
                                         {!hideCancel && (

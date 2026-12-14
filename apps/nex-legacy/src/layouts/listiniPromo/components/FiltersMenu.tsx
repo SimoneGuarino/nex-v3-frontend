@@ -162,7 +162,7 @@ const FiltersMenu: React.FC<Props> = ({
     );
 
     return (
-        <ContextMenu
+        <ContextMenu panelPresentation="adaptive"
             openFor={open}
             pos={anchorRef}
             onClose={(_e?: any, reason?: CloseReason) => {
@@ -220,7 +220,7 @@ const FiltersMenu: React.FC<Props> = ({
                                     }
                                 />
                                 <span
-                                    className={`text-sm font-medium ${onlyAvailable ? "text-white" : "text-neutral-500 dark:text-neutral-400"
+                                    className={`text-sm font-medium ${onlyAvailable ? "nex-op-text" : "nex-op-muted"
                                         }`}
                                 >
                                     Solo prodotti disponibili
@@ -231,7 +231,7 @@ const FiltersMenu: React.FC<Props> = ({
                                     <p className="text-xs">Listini</p>
                                     {showPresetListinoBadge && (
                                         <span
-                                            className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-sky-600 px-1 text-[10px] font-semibold text-white"
+                                            className="inline-flex h-4 min-w-4 items-center justify-center rounded-full nex-op-filter-count px-1 text-[10px] font-semibold"
                                             data-tooltip-id="ListiniPromo-tooltip"
                                             data-tooltip-content="Listino preimpostato automaticamente"
                                         >
@@ -287,7 +287,7 @@ const FiltersMenu: React.FC<Props> = ({
                                     }
                                 />
                                 <span
-                                    className={`text-sm font-medium ${onlyAvailable ? "text-white" : "text-neutral-500 dark:text-neutral-400"
+                                    className={`text-sm font-medium ${onlyAvailable ? "nex-op-text" : "nex-op-muted"
                                         }`}
                                 >
                                     Solo prodotti disponibili
@@ -314,8 +314,8 @@ const FiltersMenu: React.FC<Props> = ({
 
                                 <span
                                     className={`text-sm font-medium ${warehouseFiltersValue?.onlyOnPromo
-                                            ? "text-white"
-                                            : "text-neutral-500 dark:text-neutral-400"
+                                            ? "nex-op-text"
+                                            : "nex-op-muted"
                                         }`}
                                 >
                                     Solo prodotti in promo
@@ -470,7 +470,7 @@ const FiltersMenu: React.FC<Props> = ({
                                         <span className="text-xs opacity-80">Listino</span>
                                         {showPresetListinoBadge && (
                                             <span
-                                                className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-sky-600 px-1 text-[10px] font-semibold text-white"
+                                                className="inline-flex h-4 min-w-4 items-center justify-center rounded-full nex-op-filter-count px-1 text-[10px] font-semibold"
                                                 data-tooltip-id="ListiniPromo-tooltip"
                                                 data-tooltip-content="Listino preimpostato automaticamente"
                                             >

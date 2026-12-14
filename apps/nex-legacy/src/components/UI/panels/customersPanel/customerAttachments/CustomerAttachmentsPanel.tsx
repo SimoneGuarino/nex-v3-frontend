@@ -92,14 +92,14 @@ const readableSize = (size: number) => size >= 1024 * 1024
 // Icone e palette scelte per riconoscere i documenti senza leggere l’estensione.
 
 const fileVisuals: Record<CustomerAttachmentFileKind, { icon: IconType; label: string; tone: string }> = {
-    pdf: { icon: FaRegFilePdf, label: "PDF", tone: "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" },
-    word: { icon: FaRegFileWord, label: "Word", tone: "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300" },
-    spreadsheet: { icon: FaRegFileExcel, label: "Excel/CSV", tone: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" },
-    image: { icon: FaRegFileImage, label: "Immagine", tone: "bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300" },
-    text: { icon: FaRegFileAlt, label: "Testo", tone: "bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300" },
-    presentation: { icon: FaRegFilePowerpoint, label: "Presentazione", tone: "bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300" },
-    archive: { icon: FaRegFileArchive, label: "Archivio", tone: "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" },
-    other: { icon: FiFile, label: "File", tone: "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-300" },
+    pdf: { icon: FaRegFilePdf, label: "PDF", tone: "nex-op-panel-danger-bg nex-op-danger" },
+    word: { icon: FaRegFileWord, label: "Word", tone: "nex-op-panel-info-bg nex-op-info" },
+    spreadsheet: { icon: FaRegFileExcel, label: "Excel/CSV", tone: "nex-op-panel-success-bg nex-op-panel-success-text" },
+    image: { icon: FaRegFileImage, label: "Immagine", tone: "nex-op-profile-evolution-bg nex-op-profile-evolution-text" },
+    text: { icon: FaRegFileAlt, label: "Testo", tone: "nex-op-panel-subtle nex-op-secondary" },
+    presentation: { icon: FaRegFilePowerpoint, label: "Presentazione", tone: "nex-op-panel-warning-bg nex-op-warning" },
+    archive: { icon: FaRegFileArchive, label: "Archivio", tone: "nex-op-panel-warning-bg nex-op-warning" },
+    other: { icon: FiFile, label: "File", tone: "nex-op-panel-subtle nex-op-muted" },
 };
 
 
@@ -142,16 +142,16 @@ type PendingFile = {
  */
 const AttachmentRowSkeleton: React.FC<{ item: PendingFile }> = ({ item }) => (
     <li role="status" aria-live="polite" aria-label={`Caricamento allegato ${item.name}`}
-        className="flex items-center gap-3 rounded-xl border border-sky-200 bg-sky-50/50 px-3 py-3 dark:border-sky-900/60 dark:bg-sky-950/20">
-        <span aria-hidden="true" className="h-9 w-9 shrink-0 animate-pulse rounded-lg bg-sky-100 dark:bg-sky-900/50" />
+        className="flex items-center gap-3 rounded-xl border nex-op-panel-info-border nex-op-panel-info-bg px-3 py-3">
+        <span aria-hidden="true" className="h-9 w-9 shrink-0 animate-pulse rounded-lg nex-op-panel-info-bg" />
         <div className="min-w-0 flex-1 space-y-2">
-            <p className="truncate text-xs font-medium text-neutral-700 dark:text-neutral-200">{item.name}</p>
-            <div aria-hidden="true" className="h-2 w-32 max-w-full animate-pulse rounded-full bg-sky-100 dark:bg-sky-900/50" />
-            <p className="text-[11px] text-sky-700 dark:text-sky-300">
+            <p className="truncate text-xs font-medium nex-op-secondary">{item.name}</p>
+            <div aria-hidden="true" className="h-2 w-32 max-w-full animate-pulse rounded-full nex-op-panel-info-bg" />
+            <p className="text-[11px] nex-op-info">
                 {item.status === "uploading" ? "Caricamento in corso…" : "Aggiornamento dell'archivio…"}
             </p>
         </div>
-        <span aria-hidden="true" className="h-5 w-5 animate-pulse rounded-md bg-sky-100 dark:bg-sky-900/50" />
+        <span aria-hidden="true" className="h-5 w-5 animate-pulse rounded-md nex-op-panel-info-bg" />
     </li>
 );
 
@@ -611,56 +611,56 @@ const CustomerAttachmentsPanelContent: React.FC<{
 // Macroaree visuali: header, upload, feedback, ricerca/filtri, lista/griglia, pager e viewer.
 
     return (
-        <div className="w-full space-y-4 pb-5 text-neutral-900 dark:text-neutral-100">
+        <div className="w-full space-y-4 pb-5 nex-op-text">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-base font-semibold">Allegati cliente</h2>
                         {!loading && data && (
-                            <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-[11px] font-semibold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                            <span className="rounded-full nex-op-panel-subtle px-2.5 py-1 text-[11px] font-semibold nex-op-secondary">
                                 {data.total} {isFiltered ? (data.total === 1 ? "risultato" : "risultati") : "file"}
                             </span>
                         )}
                         {!loading && data && canUpload && (
-                            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-medium text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300">
+                            <span className="rounded-full border nex-op-panel-success-border nex-op-panel-success-bg px-2.5 py-1 text-[10px] font-medium nex-op-panel-success-text">
                                 Gestione documenti abilitata
                             </span>
                         )}
                     </div>
-                    <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                    <p className="mt-1 text-xs nex-op-muted">
                         Archivio documentale riservato · Cliente {customerCode}
                     </p>
                 </div>
                 <button type="button" disabled={loading || busy} onClick={() => { setError(""); setRefresh(v => v + 1); }}
                     aria-label="Aggiorna allegati" title="Aggiorna elenco"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-neutral-200 text-neutral-600 transition hover:bg-neutral-50 disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800">
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border nex-op-border nex-op-secondary transition nex-op-hover disabled:opacity-50">
                     <FiRefreshCw size={14} aria-hidden="true" />
                 </button>
             </div>
 
             {/* AUTHORIZATION HYDRATION: nessuna azione finché Drive non restituisce i permessi. */}
             {loading && !knownPermissions && (
-                <div role="status" className="rounded-xl border border-neutral-200 bg-white/70 p-5 text-xs text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900/50">
+                <div role="status" className="rounded-xl border nex-op-border nex-op-panel-translucent p-5 text-xs nex-op-muted">
                     Caricamento documenti e verifica dei permessi…
                 </div>
             )}
 
             {/* FILE UPLOAD: dropzone disponibile soltanto per chi può gestire il cliente. */}
             {knownPermissions && canUpload && (
-                <div className="rounded-xl border border-sky-200 bg-sky-50/50 p-2.5 dark:border-sky-900/70 dark:bg-sky-950/20">
+                <div className="rounded-xl border nex-op-panel-info-border nex-op-panel-info-bg p-2.5">
                     <div
                         className={`rounded-xl border-2 border-dashed px-4 py-5 text-center transition-colors ${dragging
-                            ? "border-sky-500 bg-sky-100 dark:bg-sky-950/50"
-                            : "border-sky-200 bg-white/70 dark:border-sky-800 dark:bg-neutral-900/50"}`}
+                            ? "nex-op-profile-accent-border nex-op-panel-info-bg"
+                            : "nex-op-panel-info-border nex-op-panel-translucent"}`}
                         onDragOver={ev => { ev.preventDefault(); if (!busy) setDragging(true); }}
                         onDragLeave={ev => { if (!ev.currentTarget.contains(ev.relatedTarget as Node)) setDragging(false); }}
                         onDrop={ev => { ev.preventDefault(); setDragging(false); if (!busy) void uploadFiles(ev.dataTransfer.files); }}
                     >
-                        <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-900/40 dark:text-sky-300">
+                        <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl nex-op-panel-info-bg nex-op-info">
                             <FiUploadCloud size={20} aria-hidden="true" />
                         </span>
                         <p className="mt-2 text-sm font-semibold">Aggiungi documenti a questo cliente</p>
-                        <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-neutral-500 dark:text-neutral-400">
+                        <p className="mx-auto mt-1 max-w-md text-xs leading-5 nex-op-muted">
                             Trascina qui i file oppure selezionali dal dispositivo. Puoi caricare più documenti insieme.
                         </p>
                         <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
@@ -690,23 +690,23 @@ const CustomerAttachmentsPanelContent: React.FC<{
                                 {busy ? "Caricamento…" : synchronizing ? "Aggiornamento…" : "Seleziona file"}
                             </FDButton>
                         </div>
-                        <p className="mt-3 text-[11px] text-neutral-400">PDF, Word, Excel, immagini, CSV e TXT · massimo 15 MB per file</p>
+                        <p className="mt-3 text-[11px] nex-op-muted">PDF, Word, Excel, immagini, CSV e TXT · massimo 15 MB per file</p>
                     </div>
                 </div>
             )}
 
             {/* OPERATION FEEDBACK: progresso a file, senza dichiarare disponibilità prematura. */}
             {uploadProgress && (
-                <div role="status" aria-live="polite" className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs text-sky-800 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-200">
+                <div role="status" aria-live="polite" className="rounded-xl border nex-op-panel-info-border nex-op-panel-info-bg p-3 text-xs nex-op-info">
                     <div className="mb-2 flex justify-between"><span>Caricamento documenti</span><span>{uploadProgress.current}/{uploadProgress.total}</span></div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-sky-100 dark:bg-sky-900">
-                        <div className="h-full rounded-full bg-sky-600 transition-all" style={{ width: `${(uploadProgress.current / uploadProgress.total) * 100}%` }} />
+                    <div className="h-1.5 overflow-hidden rounded-full nex-op-panel-info-bg">
+                        <div className="h-full rounded-full nex-op-progress-active transition-all" style={{ width: `${(uploadProgress.current / uploadProgress.total) * 100}%` }} />
                     </div>
                 </div>
             )}
 
-            {error && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200"><FiInfo className="mr-2 inline" aria-hidden="true" />{error}</div>}
-            {notice && <div role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200"><FiCheckCircle aria-hidden="true" />{notice}</div>}
+            {error && <div role="alert" className="rounded-xl border nex-op-panel-danger-border nex-op-panel-danger-bg px-4 py-3 text-xs nex-op-danger"><FiInfo className="mr-2 inline" aria-hidden="true" />{error}</div>}
+            {notice && <div role="status" className="flex items-center gap-2 rounded-xl border nex-op-panel-success-border nex-op-panel-success-bg px-4 py-3 text-xs nex-op-panel-success-text"><FiCheckCircle aria-hidden="true" />{notice}</div>}
 
             {/* DOCUMENT LIBRARY: toolbar sempre montata durante i refetch e risultati server-side. */}
             {knownPermissions && (
@@ -714,17 +714,17 @@ const CustomerAttachmentsPanelContent: React.FC<{
                     <div className="flex flex-wrap items-center justify-between gap-2.5">
                         <div>
                             <h3 className="text-sm font-semibold">Documenti archiviati</h3>
-                            <p className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
+                            <p className="mt-0.5 text-[11px] nex-op-muted">
                                 {loading && !data ? "Ricerca in corso…" : `${data?.total ?? 0} ${isFiltered ? (data?.total === 1 ? "risultato" : "risultati") : (data?.total === 1 ? "allegato disponibile" : "allegati disponibili")}`}
-                                {displayedPending.length > 0 && <span className="ml-1 text-sky-700 dark:text-sky-300">· {displayedPending.length} in elaborazione</span>}
+                                {displayedPending.length > 0 && <span className="ml-1 nex-op-info">· {displayedPending.length} in elaborazione</span>}
                             </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-1.5">
                             <label className="relative block w-40 sm:w-56">
-                                <FiSearch size={13} aria-hidden="true" className="absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+                                <FiSearch size={13} aria-hidden="true" className="absolute left-2.5 top-1/2 -translate-y-1/2 nex-op-muted" />
                                 <input type="search" autoComplete="off" aria-label="Cerca allegati per nome" placeholder="Cerca per nome…"
                                     value={searchInput} onChange={event => { setSearchInput(event.target.value); setPage(1); }}
-                                    className="h-8 w-full rounded-md border border-neutral-200 bg-white pl-8 pr-2 text-xs outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400/30 dark:border-neutral-700 dark:bg-neutral-900" />
+                                    className="h-8 w-full rounded-md border nex-op-border nex-op-panel-surface pl-8 pr-2 text-xs outline-none nex-op-profile-field-focus focus:ring-1 nex-op-profile-ring-color" />
                             </label>
 
                             <FDButton
@@ -743,8 +743,8 @@ const CustomerAttachmentsPanelContent: React.FC<{
                                         <span
                                             className={
                                                 filterCount
-                                                    ? "mb-0.5 text-amber-700 dark:text-amber-300"
-                                                    : "mb-0.5 text-sky-600 dark:text-sky-300"
+                                                    ? "mb-0.5 nex-op-warning"
+                                                    : "mb-0.5 nex-op-info"
                                             }
                                         >
                                             ({filterCount})
@@ -767,34 +767,34 @@ const CustomerAttachmentsPanelContent: React.FC<{
                                 />
                             </div>
 
-                            <ContextMenu openFor={filtersOpen} pos={filtersRef} placement="bottom-end" offset={5}
+                            <ContextMenu panelPresentation="adaptive" openFor={filtersOpen} pos={filtersRef} placement="bottom-end" offset={5}
                                 onClose={() => setFiltersOpen(false)} panel={
                                     <CustomerAttachmentFiltersMenu value={draftFilters} onChange={setDraftFilters} onApply={applyFilters} />
                                 } />
                         </div>
                     </div>
-                    {isFiltered && <div className="flex flex-wrap items-center gap-2 text-[11px] text-neutral-500 dark:text-neutral-400">
+                    {isFiltered && <div className="flex flex-wrap items-center gap-2 text-[11px] nex-op-muted">
                         <span>Ricerca e filtri applicati all'intero archivio del cliente</span>
-                        <button type="button" onClick={resetSearchAndFilters} className="text-sky-700 underline-offset-2 hover:underline dark:text-sky-300">Azzera filtri</button>
+                        <button type="button" onClick={resetSearchAndFilters} className="nex-op-info underline-offset-2 hover:underline">Azzera filtri</button>
                     </div>}
                     {!data && (
                         <div role="status" aria-live="polite" className="space-y-2" aria-label="Aggiornamento risultati documenti">
-                            <p className="text-xs text-neutral-500">Aggiornamento risultati…</p>
-                            {[1, 2, 3].map(n => <div key={n} className="flex animate-pulse items-center gap-3 rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
-                                <div className="h-9 w-9 rounded-lg bg-neutral-200 dark:bg-neutral-800" />
-                                <div className="flex-1 space-y-2"><div className="h-2.5 w-1/3 rounded bg-neutral-200 dark:bg-neutral-800" />
-                                    <div className="h-2 w-1/5 rounded bg-neutral-100 dark:bg-neutral-800" /></div>
+                            <p className="text-xs nex-op-muted">Aggiornamento risultati…</p>
+                            {[1, 2, 3].map(n => <div key={n} className="flex animate-pulse items-center gap-3 rounded-xl border nex-op-border p-3">
+                                <div className="h-9 w-9 rounded-lg nex-op-skeleton" />
+                                <div className="flex-1 space-y-2"><div className="h-2.5 w-1/3 rounded nex-op-skeleton" />
+                                    <div className="h-2 w-1/5 rounded nex-op-panel-subtle" /></div>
                             </div>)}
                         </div>
                     )}
                     {data && (data.items.length === 0 && displayedPending.length === 0 ? (
-                        <div className="rounded-2xl border border-neutral-200 bg-neutral-50/50 px-5 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900/30">
-                            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-neutral-400 dark:bg-neutral-800"><FiFile size={23} aria-hidden="true" /></span>
+                        <div className="rounded-2xl border nex-op-border nex-op-panel-subtle px-5 py-10 text-center">
+                            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl nex-op-panel-surface nex-op-muted"><FiFile size={23} aria-hidden="true" /></span>
                             <p className="mt-3 text-sm font-semibold">{isFiltered ? "Nessun documento trovato" : "Nessun allegato presente"}</p>
-                            <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-neutral-500 dark:text-neutral-400">
+                            <p className="mx-auto mt-1 max-w-sm text-xs leading-5 nex-op-muted">
                                 {isFiltered ? "Modifica la ricerca o i filtri per visualizzare altri allegati." : canUpload ? "Inizia caricando il primo documento dalla sezione qui sopra." : "Non sono stati ancora caricati documenti per questo cliente."}
                             </p>
-                            {isFiltered && <button type="button" onClick={resetSearchAndFilters} className="mt-3 text-xs font-medium text-sky-700 hover:underline dark:text-sky-300">Mostra tutti i file</button>}
+                            {isFiltered && <button type="button" onClick={resetSearchAndFilters} className="mt-3 text-xs font-medium nex-op-info hover:underline">Mostra tutti i file</button>}
                         </div>
                     ) : (
                         <ul className={viewMode === "grid" ? "grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3" : "space-y-2"}>
@@ -804,17 +804,17 @@ const CustomerAttachmentsPanelContent: React.FC<{
                                 const FileIcon = visual.icon;
                                 const isEditing = editing?.id === item.id;
                                 return (
-                                    <li key={item.id} className={`flex gap-2.5 rounded-xl border border-neutral-200 bg-white/80 px-3 py-2.5 transition hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900/60 dark:hover:border-neutral-700 ${viewMode === "grid" ? "min-w-0 flex-col items-start" : "flex-wrap items-center"}`}>
+                                    <li key={item.id} className={`flex gap-2.5 rounded-xl border nex-op-border nex-op-panel-translucent px-3 py-2.5 transition nex-op-profile-border-hover ${viewMode === "grid" ? "min-w-0 flex-col items-start" : "flex-wrap items-center"}`}>
                                         <span role="img" aria-label={`Tipo file: ${visual.label}`}
                                             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${visual.tone}`}>
                                             <FileIcon size={18} aria-hidden="true" />
                                         </span>
                                         <div className={viewMode === "grid" ? "min-w-0 w-full flex-1" : "min-w-0 flex-1 basis-40"}>
                                             <button type="button" title={`Apri ${item.originalName}`} onClick={() => setPreviewItem(item)}
-                                                className="block max-w-full break-all text-left text-xs font-semibold hover:text-sky-700 hover:underline dark:hover:text-sky-300">
+                                                className="block max-w-full break-all text-left text-xs font-semibold nex-op-profile-link-hover hover:underline">
                                                 {item.originalName}
                                             </button>
-                                            <p className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
+                                            <p className="mt-0.5 text-[11px] nex-op-muted">
                                                 {readableSize(item.sizeBytes)} · {new Date(item.createdAt).toLocaleString("it-IT")}
                                             </p>
                                             {isEditing ? (
@@ -841,7 +841,7 @@ const CustomerAttachmentsPanelContent: React.FC<{
                                                 <span tabIndex={0} data-tooltip-id={tooltipId}
                                                     data-tooltip-content={`Categoria di classificazione del file: ${categoryLabels[item.category] ?? item.category}`}
                                                     aria-label={`Categoria di classificazione del file: ${categoryLabels[item.category] ?? item.category}`}
-                                                    className="mt-1.5 inline-flex max-w-full cursor-help rounded-md bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600 outline-offset-2 dark:bg-neutral-800 dark:text-neutral-300">
+                                                    className="mt-1.5 inline-flex max-w-full cursor-help rounded-md nex-op-panel-subtle px-2 py-0.5 text-[10px] font-medium nex-op-secondary outline-offset-2">
                                                     {categoryLabels[item.category] ?? item.category}
                                                 </span>
                                             )}
@@ -894,10 +894,10 @@ const CustomerAttachmentsPanelContent: React.FC<{
                     {data && data.total > data.limit && (
                         <nav aria-label="Paginazione allegati" className="flex items-center justify-between gap-3 text-xs">
                             <button type="button" disabled={busy || loading || page <= 1} onClick={() => setPage(v => Math.max(1, v - 1))}
-                                className="inline-flex items-center gap-1 rounded-md border border-neutral-200 px-2.5 py-1.5 disabled:opacity-40 dark:border-neutral-700"><FiChevronLeft aria-hidden="true" /> Precedenti</button>
+                                className="inline-flex items-center gap-1 rounded-md border nex-op-border px-2.5 py-1.5 disabled:opacity-40"><FiChevronLeft aria-hidden="true" /> Precedenti</button>
                             <span>Pagina {page} di {Math.ceil(data.total / data.limit)}</span>
                             <button type="button" disabled={busy || loading || page * data.limit >= data.total} onClick={() => setPage(v => v + 1)}
-                                className="inline-flex items-center gap-1 rounded-md border border-neutral-200 px-2.5 py-1.5 disabled:opacity-40 dark:border-neutral-700">Successivi <FiChevronRight aria-hidden="true" /></button>
+                                className="inline-flex items-center gap-1 rounded-md border nex-op-border px-2.5 py-1.5 disabled:opacity-40">Successivi <FiChevronRight aria-hidden="true" /></button>
                         </nav>
                     )}
                 </section>

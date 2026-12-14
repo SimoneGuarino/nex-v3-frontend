@@ -9,7 +9,8 @@ import React, {
     useState,
 } from "react";
 import { HTMLMotionProps, motion, Variants } from "framer-motion";
-import { FDColor } from "../../palette/palette";
+import type { FDColor } from "../../palette/palette";
+import { fdTone } from "../../palette/semanticClasses";
 
 type FDCodeEditorVariant = "outline" | "filled" | "underline" | "ghost" | "text";
 type FDRadius = "none" | "sm" | "md" | "lg" | "xl" | "2xl" | "full";
@@ -100,27 +101,11 @@ const radiusMap: Record<FDRadius, string> = {
 };
 
 const variantMap: Record<FDCodeEditorVariant, string> = {
-    outline: "border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900",
-    filled: "border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/80",
-    underline: "border-b border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900",
-    ghost: "border border-transparent bg-neutral-100/70 dark:bg-neutral-800/60",
-    text: "border border-transparent bg-transparent",
-};
-
-const focusRingByColor: Record<FDColor, string> = {
-    primary: "focus-within:ring-2 focus-within:ring-blue-500/35 focus-within:border-blue-500",
-    secondary: "focus-within:ring-2 focus-within:ring-violet-500/35 focus-within:border-violet-500",
-    info: "focus-within:ring-2 focus-within:ring-sky-500/35 focus-within:border-sky-500",
-    success: "focus-within:ring-2 focus-within:ring-emerald-500/35 focus-within:border-emerald-500",
-    warning: "focus-within:ring-2 focus-within:ring-amber-500/35 focus-within:border-amber-500",
-    error: "focus-within:ring-2 focus-within:ring-rose-500/35 focus-within:border-rose-500",
-    light: "focus-within:ring-2 focus-within:ring-neutral-300/70 focus-within:border-neutral-400",
-    dark: "focus-within:ring-2 focus-within:ring-neutral-500/35 focus-within:border-neutral-500",
-    purple: "focus-within:ring-2 focus-within:ring-purple-500/35 focus-within:border-purple-500",
-    lightPurple: "focus-within:ring-2 focus-within:ring-fuchsia-400/35 focus-within:border-fuchsia-400",
-    teal: "focus-within:ring-2 focus-within:ring-teal-500/35 focus-within:border-teal-500",
-    neutral: "focus-within:ring-2 focus-within:ring-blue-500/35 focus-within:border-blue-500",
-    transparent: "focus-within:ring-2 focus-within:ring-blue-500/35 focus-within:border-blue-500",
+    outline: "border",
+    filled: "border nex-fd-code-filled",
+    underline: "border-b",
+    ghost: "border nex-fd-code-ghost",
+    text: "border nex-fd-code-text",
 };
 
 function normalizeValue(value: unknown): string {
@@ -344,18 +329,17 @@ export const FDCodeEditor = memo(
         );
 
         const wrapperClasses = useMemo(() => {
-            const focusClasses = error
-                ? "border-red-500 dark:border-red-500 focus-within:ring-2 focus-within:ring-red-500/35"
-                : focusRingByColor[color];
+            const focusClasses = error ? "nex-fd-code-error" : "";
 
             const radiusClass = variant === "underline" ? "rounded-none" : radiusMap[radius];
 
             return [
-                "relative overflow-hidden transition-all duration-150",
+                "relative overflow-hidden transition-all duration-150 nex-fd-code",
+                fdTone(color),
                 variantMap[variant],
                 radiusClass,
                 focusClasses,
-                disabled ? "opacity-60 cursor-not-allowed" : "",
+                disabled ? "nex-fd-code-disabled cursor-not-allowed" : "",
                 editorClassName,
             ]
                 .join(" ")
@@ -365,9 +349,8 @@ export const FDCodeEditor = memo(
         const gutterClasses = useMemo(
             () =>
                 [
-                    "shrink-0 border-r border-neutral-200/80 bg-neutral-100/70 px-3 py-3",
-                    "font-mono text-xs leading-6 text-right text-neutral-500 select-none",
-                    "dark:border-neutral-700/80 dark:bg-neutral-900/70 dark:text-neutral-400",
+                    "shrink-0 border-r px-3 py-3 nex-fd-code-gutter",
+                    "font-mono text-xs leading-6 text-right select-none",
                     "relative overflow-hidden self-stretch",
                     gutterClassName,
                 ]
@@ -380,7 +363,7 @@ export const FDCodeEditor = memo(
             () =>
                 [
                     "w-full resize-none bg-transparent px-3 py-3 font-mono text-sm leading-6 outline-none",
-                    "text-neutral-900 placeholder:text-neutral-400 dark:text-neutral-100 dark:placeholder:text-neutral-500",
+                    "nex-fd-editor-content",
                     "whitespace-pre overflow-auto",
                     language ? "pr-16" : "",
                     className,
@@ -396,7 +379,7 @@ export const FDCodeEditor = memo(
                 {label && (
                     <label
                         htmlFor={inputId}
-                        className="mb-1 block text-sm text-neutral-600 dark:text-neutral-300"
+                        className="mb-1 block text-sm nex-fd-editor-muted"
                     >
                         {label}
                     </label>
@@ -404,14 +387,14 @@ export const FDCodeEditor = memo(
 
                 <div className={wrapperClasses}>
                     {language && (
-                        <span className="pointer-events-none absolute right-3 top-2 z-10 text-[11px] uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                        <span className="pointer-events-none absolute right-3 top-2 z-10 text-[11px] uppercase tracking-[0.08em] nex-fd-editor-muted">
                             {language}
                         </span>
                     )}
 
                     {loading && (
                         <span
-                            className="absolute bottom-2 right-3 z-10 inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent text-neutral-500 dark:text-neutral-300"
+                            className="absolute bottom-2 right-3 z-10 inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent nex-fd-editor-muted"
                             aria-hidden
                         />
                     )}
@@ -471,8 +454,8 @@ export const FDCodeEditor = memo(
                     <div
                         id={`${inputId}-help`}
                         className={`mt-1 text-xs ${error
-                                ? "text-red-600 dark:text-red-400"
-                                : "text-neutral-500 dark:text-neutral-400"
+                                ? "nex-fd-field-message-error"
+                                : "nex-fd-editor-muted"
                             }`}
                     >
                         {typeof error === "string" ? error : helperText}

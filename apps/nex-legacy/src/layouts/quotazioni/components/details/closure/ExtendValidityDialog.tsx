@@ -106,7 +106,7 @@ const handleSubmit = async () => {
             open={open}
             onClose={onClose}
             title="Proroga validità quotazione"
-            titleIcon={<FiClockIcon className="h-4 w-4 text-sky-500" />}
+            titleIcon={<FiClockIcon className="h-4 w-4 nex-op-info" />}
             size="2xl"
             disableBackdropClose
             customActions={
@@ -126,7 +126,7 @@ const handleSubmit = async () => {
             }
         >
             <div className="flex flex-col gap-4">
-                <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-3 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                <div className="rounded-xl border nex-op-panel-warning-border nex-op-panel-warning-bg px-3 py-3 text-xs nex-op-warning">
                     <p className="font-semibold">La proroga modifica solo la validità generale della quotazione.</p>
                     <p className="mt-1">
                         Eventuali condizioni economiche dei singoli prodotti già scadute non vengono riattivate automaticamente:
@@ -135,13 +135,13 @@ const handleSubmit = async () => {
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-700">
-                        <p className="text-[11px] uppercase tracking-wide text-neutral-500">Scadenza attuale</p>
-                        <p className="mt-1 text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                    <div className="rounded-xl border nex-op-border p-3">
+                        <p className="text-[11px] uppercase tracking-wide nex-op-muted">Scadenza attuale</p>
+                        <p className="mt-1 text-sm font-semibold nex-op-text">
                             {formatDateTime(currentEnd)}
                         </p>
                     </div>
-                    <div className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-700">
+                    <div className="rounded-xl border nex-op-border p-3">
                         <FDDate
                             type="datetime-local"
                             size="sm"
@@ -160,9 +160,9 @@ const handleSubmit = async () => {
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-700">
-                    <label className="mb-2 block text-xs font-semibold text-neutral-600 dark:text-neutral-300">
-                        Motivo della proroga <span className="font-normal text-neutral-400">(opzionale)</span>
+                <div className="rounded-xl border nex-op-border p-3">
+                    <label className="mb-2 block text-xs font-semibold nex-op-secondary">
+                        Motivo della proroga <span className="font-normal nex-op-muted">(opzionale)</span>
                     </label>
                     <FDTextArea
                         value={reason}
@@ -173,11 +173,11 @@ const handleSubmit = async () => {
                         placeholder="Es. il cliente necessita di alcuni giorni aggiuntivi per confermare..."
                         disabled={loading}
                     />
-                    <div className="mt-1 text-right text-[11px] text-neutral-400">{reason.length}/500</div>
+                    <div className="mt-1 text-right text-[11px] nex-op-muted">{reason.length}/500</div>
                 </div>
 
                 {!newEnd && (
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    <p className="text-xs nex-op-muted">
                         Seleziona una nuova data per abilitare la conferma.
                     </p>
                 )}

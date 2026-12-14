@@ -1,20 +1,9 @@
-import theme from "./theme";
-import themeDark from "./theme-dark";
-import colors from "assets/theme/base/colors";
-import colorsDark from "assets/theme-dark/base/colors";
+import { getLegacyConsumerPalette, useNexTheme } from "@nex/theme-system";
 
-import { useNexTheme } from "@nex/theme-system";
-
+// Deprecated consumer compatibility only. The Legacy MUI provider is still
+// mounted for MD styled components until its structural contracts are migrated.
+// All current MainTheme consumers read .palette; do not extend this facade.
 export const MainTheme: any = () => {
     const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-
-    return darkMode ? themeDark : theme;
-}
-
-export const MainColors: any = () => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-
-    return darkMode ? colorsDark : colors;
-}
+    return { palette: getLegacyConsumerPalette(preferences) };
+};

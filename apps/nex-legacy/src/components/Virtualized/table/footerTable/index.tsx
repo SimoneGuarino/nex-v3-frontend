@@ -7,8 +7,6 @@ import MDTypography from 'components/MDTypography';
 import SettingsTable from './settingsTable';
 import MinLoader from '../../../../minLoader';
 import { Skeleton } from '@mui/material';
-import theme from 'assets/theme';
-import { useMaterialUIController } from 'context/index';
 import { icon_warehouse } from 'config/icons';
 
 /** tipi */
@@ -75,11 +73,6 @@ export interface FooterTableProps {
 
 function FooterTable(props: FooterTableProps): JSX.Element {
     const [colSettingsOpen, setColSettingsOpen] = useState(false);
-    const [controller] = useMaterialUIController() as unknown as [
-        { darkMode?: boolean },
-        unknown
-    ];
-    const { darkMode } = controller ?? {};
 
     const {
         data,
@@ -140,7 +133,7 @@ function FooterTable(props: FooterTableProps): JSX.Element {
             p={1}
             alignItems="center"
             mt="auto"
-            borderTop={`1px solid ${darkMode ? theme.palette.grey[800] : '#ccc'}`}
+            borderTop="1px solid var(--nex-color-border)"
         >
             {showWarehouse ? (
                 !loadStatus ? (

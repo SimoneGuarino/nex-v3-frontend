@@ -27,16 +27,16 @@ export const UserMultiRoles: React.FC<UserTeamContextProps> = ({ menuRef }) => {
         <div
             ref={menuRef}
             translate="no"
-            className="mx-4 flex items-center gap-2 overflow-hidden rounded-md bg-gray-100 p-2 dark:bg-neutral-800"
+            className="mx-4 flex items-center gap-2 overflow-hidden rounded-md nex-workspace-neutral p-2"
             data-tooltip-id="general-sidenav-tooltip"
             data-tooltip-content="Team operativo attivo"
         >
-            <div className="rounded-md bg-teal-500 p-2">
-                <DiamondIcon size={20} className="text-white" />
+            <div className="rounded-md nex-workspace-accent-fill p-2">
+                <DiamondIcon size={20} />
             </div>
             {!miniSidenav && (
                 <div className="min-w-0">
-                    <p className="text-xs uppercase text-neutral-500">Team</p>
+                    <p className="text-xs uppercase nex-workspace-muted">Team</p>
                     <p className="truncate text-sm">{label}</p>
                 </div>
             )}

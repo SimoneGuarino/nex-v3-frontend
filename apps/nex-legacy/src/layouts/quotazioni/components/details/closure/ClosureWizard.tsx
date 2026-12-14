@@ -249,15 +249,15 @@ export const ClosureWizard: React.FC<Props> = ({
 
     const overlayCls = useMemo(
         () =>
-            "absolute inset-0 bg-black/45 dark:bg-black/55 " +
+            "absolute inset-0 nex-op-portfolio-backdrop " +
             "backdrop-blur-sm supports-[backdrop-filter]:backdrop-blur-sm",
         [],
     );
 
     const chipBase =
         "inline-flex items-center gap-2 rounded-full px-2.5 py-1 border text-[11px] shadow-sm";
-    const chipActive = "border-sky-300 text-sky-700 bg-white/80 dark:bg-neutral-900/70 dark:border-sky-500/40 dark:text-sky-200";
-    const chipIdle = "border-neutral-200 text-neutral-600 bg-white/60 dark:bg-neutral-900/40 dark:border-neutral-700 dark:text-neutral-300";
+    const chipActive = "nex-op-quote-step-active";
+    const chipIdle = "nex-op-quote-step-idle";
 
     /**
      * Lock tour del wizard:
@@ -298,19 +298,16 @@ export const ClosureWizard: React.FC<Props> = ({
                             shadow="2xl"
                             pad="none"
                             className={`
-                            overflow-hidden
-                            border border-black/5 dark:border-white/10
-                            bg-white/85 dark:bg-neutral-900/85
-                            backdrop-blur supports-[backdrop-filter]:backdrop-blur
+                            overflow-hidden border backdrop-blur supports-[backdrop-filter]:backdrop-blur nex-op-quote-sheet
                         `}
                         >
                             {/* Header (stile SidePanelShell / productsDetails) */}
-                            <header className="flex items-center justify-between px-5 py-4 border-b border-white/10 dark:border-neutral-800/80">
+                            <header className="flex items-center justify-between px-5 py-4 border-b nex-op-border">
                                 <div className="min-w-0">
-                                    <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                                    <div className="text-[11px] nex-op-muted">
                                         Chiusura quotazione
                                     </div>
-                                    <div className="text-sm md:text-base font-semibold tracking-tight text-neutral-900 dark:text-neutral-50 truncate">
+                                    <div className="text-sm md:text-base font-semibold tracking-tight nex-op-text truncate">
                                         {qts?.titolo ?? "—"}
                                     </div>
                                 </div>
@@ -335,9 +332,9 @@ export const ClosureWizard: React.FC<Props> = ({
                                         color="error"
                                         radius="2xl"
                                         pad="sm"
-                                        className="mb-4 border border-rose-200/70 dark:border-rose-500/20 bg-rose-50/70 dark:bg-rose-500/10"
+                                        className="mb-4 border nex-op-panel-danger-border nex-op-panel-danger-bg"
                                     >
-                                        <div className="text-sm text-rose-800 dark:text-rose-200">{error}</div>
+                                        <div className="text-sm nex-op-danger">{error}</div>
                                     </FDBox>
                                 )}
 
@@ -378,13 +375,13 @@ export const ClosureWizard: React.FC<Props> = ({
                                             border
                                             variant="solid"
                                             color="light"
-                                            className="border-neutral-200/70 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/50"
+                                            className="nex-op-quote-card"
                                         >
-                                            <div className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+                                            <div className="text-sm font-semibold nex-op-text">
                                                 {stepEsitoTitle}
                                             </div>
 
-                                            <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
+                                            <p className="mt-1 text-sm nex-op-secondary">
                                                 {isMepa
                                                     ? "Indica se la gara è stata vinta (OK) o persa (KO). Se persa, seleziona una motivazione."
                                                     : "Indica l’esito finale della quotazione. Se OK, dovrai associare OC e/o FB ai prodotti."}
@@ -395,7 +392,7 @@ export const ClosureWizard: React.FC<Props> = ({
                                                 <>
                                                     <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
                                                         <div>
-                                                            <div className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 mb-1">
+                                                            <div className="text-[11px] font-semibold nex-op-secondary mb-1">
                                                                 Esito gara
                                                             </div>
                                                             <FDSelect
@@ -418,7 +415,7 @@ export const ClosureWizard: React.FC<Props> = ({
 
                                                         {draft.finalOutcome === "KO" && (
                                                             <div>
-                                                                <div className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 mb-1">
+                                                                <div className="text-[11px] font-semibold nex-op-secondary mb-1">
                                                                     Motivazione KO
                                                                 </div>
                                                                 <FDSelect
@@ -444,7 +441,7 @@ export const ClosureWizard: React.FC<Props> = ({
                                                     </div>
 
                                                     <div className="mt-3">
-                                                        <div className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 mb-1">
+                                                        <div className="text-[11px] font-semibold nex-op-secondary mb-1">
                                                             Note (opzionale)
                                                         </div>
                                                         <FDInput
@@ -468,7 +465,7 @@ export const ClosureWizard: React.FC<Props> = ({
                                                 <>
                                                     <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
                                                         <div>
-                                                            <div className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 mb-1">
+                                                            <div className="text-[11px] font-semibold nex-op-secondary mb-1">
                                                                 Esito finale
                                                             </div>
                                                             <FDSelect
@@ -498,7 +495,7 @@ export const ClosureWizard: React.FC<Props> = ({
                                                         </div>
 
                                                         <div>
-                                                            <div className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 mb-1">
+                                                            <div className="text-[11px] font-semibold nex-op-secondary mb-1">
                                                                 {isFinalNoteRequired ? "Note (obbligatoria per KO)" : "Note (opzionale)"}
                                                             </div>
                                                             <FDInput
@@ -524,13 +521,13 @@ export const ClosureWizard: React.FC<Props> = ({
                                                             border
                                                             variant="solid"
                                                             color="light"
-                                                            className="mt-4 border-neutral-200/70 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40"
+                                                            className="mt-4 nex-op-quote-card-subtle"
                                                         >
-                                                            <div className="flex items-center gap-2 font-semibold text-neutral-800 dark:text-neutral-100">
+                                                            <div className="flex items-center gap-2 font-semibold nex-op-text">
                                                                 <FiXCircleIcon />
                                                                 Chiusura KO
                                                             </div>
-                                                            <div className="mt-1 text-xs text-neutral-600 dark:text-neutral-300">
+                                                            <div className="mt-1 text-xs nex-op-secondary">
                                                                 In KO non è richiesto associare OC/FB.
                                                             </div>
                                                         </FDBox>
@@ -556,25 +553,25 @@ export const ClosureWizard: React.FC<Props> = ({
                                             border
                                             variant="solid"
                                             color="light"
-                                            className="border-neutral-200/70 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/50 relative"
+                                            className="relative nex-op-quote-card"
                                         >
-                                            <div className="flex items-center gap-2 text-sm font-semibold text-neutral-900 dark:text-neutral-50">
-                                                <FiCheckCircleIcon /><FiLink2Icon size={20} className="text-sky-700 dark:text-sky-200" />
+                                            <div className="flex items-center gap-2 text-sm font-semibold nex-op-text">
+                                                <FiCheckCircleIcon /><FiLink2Icon size={20} className="nex-op-info" />
                                                 Associazione OC / FB (obbligatoria)
                                             </div>
 
-                                            <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
+                                            <p className="mt-1 text-sm nex-op-secondary">
                                                 Per procedere devi associare almeno un valore tra OC o FB per ogni riga positiva della quotazione.
                                             </p>
 
                                             {missingOkLinks.length > 0 && (
-                                                <div className="mt-2 text-xs text-rose-700 dark:text-rose-200">
+                                                <div className="mt-2 text-xs nex-op-danger">
                                                     Mancano OC/FB per: {missingOkLinks.join(", ")}
                                                 </div>
                                             )}
 
                                             {blockedTextRequestIds.length > 0 && (
-                                                <div className="mt-2 text-xs text-rose-700 dark:text-rose-200">
+                                                <div className="mt-2 text-xs nex-op-danger">
                                                     Alcune richieste descrittive non sono ancora risolte: assegna OC/FB solo dopo averle completate con almeno una controproposta accettata.
                                                 </div>
                                             )}
@@ -584,8 +581,8 @@ export const ClosureWizard: React.FC<Props> = ({
                                                     className={[
                                                         "inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] shadow-sm",
                                                         missingOkLinks.length === 0
-                                                            ? "border-emerald-200 text-emerald-700 bg-emerald-50/70 dark:border-emerald-500/20 dark:text-emerald-200 dark:bg-emerald-500/10"
-                                                            : "border-amber-200 text-amber-800 bg-amber-50/70 dark:border-amber-500/20 dark:text-amber-200 dark:bg-amber-500/10",
+                                                            ? "nex-op-panel-success-border nex-op-panel-success-text nex-op-panel-success-bg "
+                                                            : "nex-op-panel-warning-border nex-op-warning nex-op-panel-warning-bg ",
                                                     ].join(" ")}
                                                 >
                                                     {missingOkLinks.length === 0 ? "Completo" : `Mancano ${missingOkLinks.length}`}
@@ -607,8 +604,8 @@ export const ClosureWizard: React.FC<Props> = ({
                             </div>
 
                             {/* Footer */}
-                            <footer className="flex items-center justify-between px-5 py-4 border-t border-white/10 dark:border-neutral-800/80 bg-white/50 dark:bg-neutral-900/40">
-                                <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                            <footer className="flex items-center justify-between px-5 py-4 border-t nex-op-border nex-op-panel-translucent">
+                                <div className="text-[11px] nex-op-muted">
                                     {step === STEP_ESITO
                                         ? "Se l’esito è positivo passerai all’associazione OC/FB."
                                         : "Completa l’associazione OC/FB per chiudere definitivamente."}

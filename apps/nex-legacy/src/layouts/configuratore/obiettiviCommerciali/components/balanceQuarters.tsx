@@ -63,25 +63,25 @@ export const Titles: React.FC<TitlesProps> = ({ subject, subjectBalance, disable
 
         <Stack direction='row' gap={1} sx={{mt: 'auto', ml: 'auto'}}>
             {!disableSave && <IconButton onClick={() => Reset()} disabled={disableSave}
-            sx={{ backgroundColor: `${darkMode ? palette.primary.dark : palette.secondary.main}`,
-                "&:hover": {backgroundColor: `${darkMode ? palette.primary.main : palette.secondary.light}`},
+            sx={{ backgroundColor: "var(--nex-color-accent)",
+                "&:hover": {backgroundColor: "var(--nex-color-accent-hover)"},
                 "&.Mui-disabled": {backgroundColor: `${disableSave ? darkMode ? palette.grey[900] : palette.grey[200] : ''}`
             }}}
             data-tooltip-id='general-confg-obiettivi-commerciali-tooltip'
             data-tooltip-content='Salva il bilanciamento modificato.'>
                 {icon_reset({color: disableSave ? 
-                    `${darkMode ? palette.grey[700] : palette.grey[400]}` : "#fff"})}
+                    `${darkMode ? palette.grey[700] : palette.grey[400]}` : "var(--nex-color-accent-contrast)"})}
             </IconButton>}
 
             <IconButton onClick={() => Save()} disabled={disableSave}
-            sx={{ backgroundColor: `${darkMode ? palette.primary.dark : palette.secondary.main}`,
-                "&:hover": {backgroundColor: `${darkMode ? palette.primary.main : palette.secondary.light}`},
+            sx={{ backgroundColor: "var(--nex-color-accent)",
+                "&:hover": {backgroundColor: "var(--nex-color-accent-hover)"},
                 "&.Mui-disabled": {backgroundColor: `${disableSave ? darkMode ? palette.grey[900] : palette.grey[200] : ''}`
             }}}
             data-tooltip-id='general-confg-obiettivi-commerciali-tooltip'
             data-tooltip-content='Salva il bilanciamento modificato.'>
                 {icon_save({color: disableSave ? 
-                    `${darkMode ? palette.grey[700] : palette.grey[400]}` : "#fff"})}
+                    `${darkMode ? palette.grey[700] : palette.grey[400]}` : "var(--nex-color-accent-contrast)"})}
             </IconButton>
         </Stack>
 

@@ -51,16 +51,16 @@ export function TimelineAppearancePanel({
     };
 
     return (
-        <div className="w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-xl bg-transparent text-white">
-            <div className={`bg-gradient-to-r ${appearance.gradient} px-4 py-4 text-white`}>
+        <div className="w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-xl nex-op-menu-surface">
+            <div className="nex-op-menu-group border-b nex-op-border px-4 py-4">
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex min-w-0 items-center gap-3">
-                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-white/25 bg-white/15 text-xl shadow-lg backdrop-blur">
+                        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-xl shadow-lg ${appearance.node}`}>
                             <TimelineEventGlyph appearance={appearance} className="h-5 w-5" />
                         </span>
                         <div className="min-w-0">
                             <p className="truncate text-sm font-bold">{event.title}</p>
-                            <p className="mt-0.5 truncate text-xs text-white/75">
+                            <p className="mt-0.5 truncate text-xs nex-op-muted">
                                 {timelineCategoryLabel(appearance.category)} · {semanticKey}
                             </p>
                         </div>
@@ -70,7 +70,7 @@ export function TimelineAppearancePanel({
                             type="button"
                             onClick={onClose}
                             aria-label="Chiudi personalizzazione"
-                            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            className="grid h-8 w-8 shrink-0 place-items-center rounded-full nex-op-menu-action nex-op-focus transition"
                         >
                             <FiXIcon />
                         </button>
@@ -78,12 +78,12 @@ export function TimelineAppearancePanel({
                 </div>
             </div>
 
-            <div className="max-h-[min(620px,calc(100vh-48px))] space-y-5 overflow-y-auto bg-transparent p-4 scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent">
+            <div className="max-h-[min(620px,calc(100vh-48px))] space-y-5 overflow-y-auto bg-transparent p-4 scrollbar-thin nex-op-timeline-scroll">
                 <section>
                     <div className="flex items-center justify-between gap-3">
                         <div>
-                            <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-neutral-300">Colore indicatore</h4>
-                            <p className="mt-1 text-xs text-neutral-400">Dai il colore che preferisci all’evento della gara.</p>
+                            <h4 className="text-xs font-bold uppercase tracking-[0.12em] nex-op-secondary">Colore indicatore</h4>
+                            <p className="mt-1 text-xs nex-op-muted">Dai il colore che preferisci all’evento della gara.</p>
                         </div>
                     </div>
                     <div className="mt-3 grid grid-cols-5 gap-2">
@@ -97,9 +97,9 @@ export function TimelineAppearancePanel({
                                     aria-label={`Usa colore ${theme.label}`}
                                     aria-pressed={selected}
                                     title={theme.label}
-                                    className={`relative grid h-10 place-items-center rounded-xl border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#161616] ${theme.node} ${theme.nodeHover} ${selected ? "scale-[1.04] border-white/80 ring-2 ring-white/25" : "border-transparent opacity-80 hover:opacity-100"}`}
+                                    className={`relative grid h-10 place-items-center rounded-xl border transition nex-op-timeline-swatch nex-op-focus ${theme.node} ${theme.nodeHover} ${selected ? "scale-[1.04]" : "opacity-80 hover:opacity-100"}`}
                                 >
-                                    {selected ? <FiCheckIcon className="h-4 w-4" /> : <span className="h-2.5 w-2.5 rounded-full bg-white/70" />}
+                                    {selected ? <FiCheckIcon className="h-4 w-4" /> : <span className="h-2.5 w-2.5 rounded-full bg-current" />}
                                 </button>
                             );
                         })}
@@ -107,13 +107,13 @@ export function TimelineAppearancePanel({
                 </section>
 
                 <section>
-                    <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-neutral-300">Icone</h4>
+                    <h4 className="text-xs font-bold uppercase tracking-[0.12em] nex-op-secondary">Icone</h4>
                     <div className="mt-3 grid grid-cols-4 gap-2">
                         <button
                             type="button"
                             onClick={() => selectIcon("AUTO")}
                             aria-pressed={!preference.iconKey && !preference.emoji}
-                            className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${!preference.iconKey && !preference.emoji ? "border-sky-400/70 bg-sky-500/15 text-sky-200 ring-1 ring-sky-400/20" : "border-white/10 bg-white/[0.03] text-neutral-300 hover:border-white/20 hover:bg-white/[0.08] hover:text-white"}`}
+                            className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center transition nex-op-timeline-option nex-op-focus"
                         >
                             <TimelineEventGlyph appearance={{ ...appearance, emoji: null }} className="h-5 w-5" />
                             <span className="text-[10px] font-semibold">Automatico</span>
@@ -128,7 +128,7 @@ export function TimelineAppearancePanel({
                                     onClick={() => selectIcon(option.key)}
                                     aria-label={`Usa icona ${option.label}`}
                                     aria-pressed={selected}
-                                    className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${selected ? "border-white/25 bg-white/10 text-white ring-1 ring-white/10" : "border-white/10 bg-white/[0.03] text-neutral-300 hover:border-white/20 hover:bg-white/[0.08] hover:text-white"}`}
+                                    className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center transition nex-op-timeline-option nex-op-focus"
                                 >
                                     <TimelineEventGlyph appearance={optionAppearance} className="h-5 w-5" />
                                     <span className="line-clamp-1 text-[10px] font-semibold">{option.label}</span>
@@ -141,8 +141,8 @@ export function TimelineAppearancePanel({
                 <section>
                     <div className="flex items-center justify-between gap-3">
                         <div>
-                            <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-neutral-300">Emoji</h4>
-                            <p className="mt-1 text-xs text-neutral-400">Sostituisce l’icona mantenendo colore e significato dell’evento.</p>
+                            <h4 className="text-xs font-bold uppercase tracking-[0.12em] nex-op-secondary">Emoji</h4>
+                            <p className="mt-1 text-xs nex-op-muted">Sostituisce l’icona mantenendo colore e significato dell’evento.</p>
                         </div>
                         <FDButton
                             variant="outline"
@@ -151,7 +151,6 @@ export function TimelineAppearancePanel({
                             radius="xl"
                             onClick={() => setShowEmojiPicker((value) => !value)}
                             icon={<FiSmileIcon />}
-                            className="border-white/15 bg-white/[0.04] text-neutral-200 hover:bg-white/[0.1]"
                         >
                             {showEmojiPicker ? "Riduci" : "Tutte"}
                         </FDButton>
@@ -166,7 +165,7 @@ export function TimelineAppearancePanel({
                                     onClick={() => onUpdate(event, { emoji, iconKey: "AUTO" })}
                                     aria-label={`Usa emoji ${emoji}`}
                                     aria-pressed={selected}
-                                    className={`grid h-9 place-items-center rounded-lg border text-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${selected ? "border-white/25 bg-white/10 ring-1 ring-white/10" : "border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.08]"}`}
+                                    className="grid h-9 place-items-center rounded-lg border text-lg transition nex-op-timeline-option nex-op-focus"
                                 >
                                     {emoji}
                                 </button>
@@ -174,9 +173,9 @@ export function TimelineAppearancePanel({
                         })}
                     </div>
                     {showEmojiPicker ? (
-                        <div className="mt-3 overflow-hidden rounded-xl border border-white/10 bg-[#111111]">
+                        <div className="mt-3 overflow-hidden rounded-xl border nex-op-border nex-op-menu-surface">
                             <SimpleEmojiPicker
-                                appearance="dark"
+                                appearance="system"
                                 onEmojiClick={({ emoji }: { emoji: string }) => {
                                     onUpdate(event, { emoji, iconKey: "AUTO" });
                                     setShowEmojiPicker(false);
@@ -186,8 +185,8 @@ export function TimelineAppearancePanel({
                     ) : null}
                 </section>
 
-                <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-4">
-                    <p className="max-w-[210px] text-[11px] leading-4 text-neutral-500">
+                <div className="flex items-center justify-between gap-3 border-t nex-op-border pt-4">
+                    <p className="max-w-[210px] text-[11px] leading-4 nex-op-muted">
                         La preferenza è locale, versionata e applicata agli eventi con la stessa chiave semantica.
                     </p>
                     <FDButton
@@ -197,7 +196,6 @@ export function TimelineAppearancePanel({
                         radius="xl"
                         onClick={() => onReset(event)}
                         icon={<FiRefreshCwIcon />}
-                        className="text-neutral-300 hover:bg-white/[0.08] hover:text-white"
                     >
                         Ripristina
                     </FDButton>

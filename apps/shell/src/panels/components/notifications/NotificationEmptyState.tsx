@@ -21,9 +21,9 @@ export default function NotificationEmptyState({ filter }: { filter: FilterKey }
 
   return (
     <FDBox variant="soft" color="neutral" radius="2xl" pad="lg" className="mx-4 my-6 flex min-h-[260px] flex-col items-center justify-center text-center">
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-sky-50 text-2xl dark:bg-sky-900/30">🔔</div>
-      <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">{content.title}</h4>
-      <p className="mt-2 max-w-[320px] text-sm leading-6 text-neutral-600 dark:text-neutral-400">{content.description}</p>
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full nex-workspace-notification-info text-2xl">🔔</div>
+      <h4 className="text-base font-semibold nex-workspace-text">{content.title}</h4>
+      <p className="mt-2 max-w-[320px] text-sm leading-6 nex-workspace-secondary">{content.description}</p>
     </FDBox>
   );
 }

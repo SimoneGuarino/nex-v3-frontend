@@ -158,7 +158,7 @@ function sortOptionsAsc(opts: FDSelectOption<string>[]): FDSelectOption<string>[
 
 // Skeleton: non serve useMemo (e non è una funzione pesante)
 const LoadRender = (
-    <div className="h-8 w-full bg-neutral-700 rounded animate-pulse" />
+    <div className="h-8 w-full nex-op-skeleton rounded animate-pulse" />
 );
 
 // Props comuni per coerenza UI (eviti 10 ripetizioni)
@@ -537,7 +537,7 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                         <div className="flex items-center gap-2">
                             <span className="text-sm">Solo clienti attuali</span>
                             <InfoIcon
-                                className="text-blue-400"
+                                className="nex-op-info"
                                 size={22}
                                 data-tooltip-id="fatturati-tooltip"
                                 data-tooltip-content={
@@ -596,13 +596,13 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                                             {c.ragioneSociale}
                                         </span>
                                         <div>
-                                            <span className={`inline-block mr-2 w-2 h-2 rounded-full ${selected ? "bg-yellow-500/80" : ""}`} />
-                                            <span className="text-[10px] px-2 py-[2px] rounded-full bg-blue-500/20 text-blue-200">
+                                            <span className={`inline-block mr-2 w-2 h-2 rounded-full ${selected ? "nex-op-filter-marker" : ""}`} />
+                                            <span className="text-[10px] px-2 py-[2px] rounded-full nex-op-filter-info">
                                                 {c.codiceCliente}
                                             </span>
                                         </div>
                                     </div>
-                                    <div className="flex flex-wrap gap-2 text-[10px] text-gray-500 dark:text-gray-400">
+                                    <div className="flex flex-wrap gap-2 text-[10px] nex-op-muted">
                                         {c.partitaIVA && <span>P.IVA {c.partitaIVA}</span>}
                                         {c.codiceFiscale && <span>CF {c.codiceFiscale}</span>}
                                         {c.fido && (
@@ -680,7 +680,7 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                         <div className="flex items-center gap-2">
                             <span className="text-sm ">Dividi per agente</span>
                             <InfoIcon
-                                className="text-blue-400"
+                                className="nex-op-info"
                                 size={22}
                                 data-tooltip-id="fatturati-tooltip"
                                 data-tooltip-content="Abilitando questa opzione, i clienti che hanno del fatturato per più agenti, verranno separati nei vari agenti."

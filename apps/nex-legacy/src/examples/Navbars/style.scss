@@ -1,11 +1,3 @@
-:root {
-    --shadow-bg-color: #3a3a3a28;
-    --text-color: black;
-  }
-.dark-theme {
-    --shadow-bg-color: #3f3f3f;
-  }
-
 @mixin rings($duration, $delay) {
     opacity: 0;
     display: flex;
@@ -22,7 +14,7 @@
     left: 5px;
     max-width: 30px;
     max-height: 30px;
-    border: 8px solid var(--shadow-bg-color);
+    border: 8px solid var(--nex-color-border-strong);
     border-radius: 100%;
     animation-name: ripple;
     animation-duration: $duration;
@@ -41,8 +33,8 @@
   height: 150px;
   width: 150px;
   border-radius: 100%;
-  background: #FFFFFF;
-  box-shadow: 0 0 20px 0 var(--shadow-bg-color);
+  background: var(--nex-color-surface);
+  box-shadow: 0 0 20px 0 var(--nex-overlay-backdrop);
   
   span {
     position: relative;

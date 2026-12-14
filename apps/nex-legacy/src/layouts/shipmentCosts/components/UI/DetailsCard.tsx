@@ -43,9 +43,9 @@ function isValidRowValue(value: string | ReactNode): boolean {
  * @returns 
  */
 export function toneClass(tone: DetailTone) {
-    if (tone === "success") return "text-emerald-500";
-    if (tone === "danger") return "text-rose-400";
-    return "text-neutral-800 dark:text-neutral-100";
+    if (tone === "success") return "nex-op-panel-success-text";
+    if (tone === "danger") return "nex-op-danger";
+    return "nex-op-text";
 }
 
 
@@ -57,12 +57,12 @@ export function DetailsCard({ icon, title, subtitle, rows }: DetailsCardProps) {
     if (validRows.length === 0) return null;
 
     return (
-        <section className="rounded-xl border border-neutral-300/70 dark:border-neutral-700/70 px-3 py-3 bg-white/40 dark:bg-neutral-900/35">
+        <section className="rounded-xl border nex-op-border px-3 py-3 nex-op-panel-translucent">
             <header className="flex items-center gap-2 mb-2">
-                <span className="shrink-0 text-[1.05rem] text-sky-600 dark:text-sky-400">{icon}</span>
+                <span className="shrink-0 text-[1.05rem] nex-op-info">{icon}</span>
                 <div>
                     <p className="font-semibold leading-tight">{title}</p>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400">{subtitle}</p>
+                    <p className="text-xs nex-op-muted">{subtitle}</p>
                 </div>
             </header>
 
@@ -73,9 +73,9 @@ export function DetailsCard({ icon, title, subtitle, rows }: DetailsCardProps) {
                         className={`${row.layout === "stacked"
                             ? "block"
                             : "grid grid-cols-[minmax(0,1fr)_auto] gap-2"
-                            } border-b border-neutral-200 py-1.5 last:border-b-0 last:pb-0 dark:border-neutral-800`}
+                            } border-b nex-op-border py-1.5 last:border-b-0 last:pb-0 `}
                     >
-                        <span className="text-[0.74rem] uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                        <span className="text-[0.74rem] uppercase tracking-wide nex-op-muted">
                             {row.label}
                         </span>
                         {row.layout === "stacked" ? (

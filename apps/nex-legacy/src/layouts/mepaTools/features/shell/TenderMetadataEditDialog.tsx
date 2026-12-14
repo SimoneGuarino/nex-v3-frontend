@@ -75,12 +75,12 @@ export function TenderMetadataEditDialog({ tender, saving, onClose, onSave }: Pr
         }
     }
 
-    const inputStyle = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white";
+    const inputStyle = "w-full rounded-xl border nex-op-border nex-op-panel-surface px-3 py-2.5 text-sm nex-op-text outline-none nex-op-profile-field-focus focus:ring-2 nex-op-profile-ring-color";
     return (
-        <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-slate-950/55 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) onClose(); }}>
-            <section role="dialog" aria-modal="true" aria-labelledby="tender-metadata-edit-title" className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-2xl dark:bg-neutral-900">
-                <h2 id="tender-metadata-edit-title" className="text-xl font-bold text-slate-950 dark:text-white">Modifica informazioni gara</h2>
-                <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">Le modifiche saranno registrate nello storico della gara. La scadenza corretta manualmente prevale su quella estratta dai documenti.</p>
+        <div className="fixed inset-0 z-[1100] flex items-center justify-center nex-op-portfolio-backdrop p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) onClose(); }}>
+            <section role="dialog" aria-modal="true" aria-labelledby="tender-metadata-edit-title" className="w-full max-w-xl rounded-3xl nex-op-panel-surface p-6 nex-op-portfolio-dialog-shadow">
+                <h2 id="tender-metadata-edit-title" className="text-xl font-bold nex-op-text">Modifica informazioni gara</h2>
+                <p className="mt-1 text-sm nex-op-muted">Le modifiche saranno registrate nello storico della gara. La scadenza corretta manualmente prevale su quella estratta dai documenti.</p>
                 <form onSubmit={submit} className="mt-5 space-y-4">
                     <label className="block text-sm font-medium">Titolo *<input autoFocus required maxLength={700} className={`${inputStyle} mt-1`} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -89,10 +89,10 @@ export function TenderMetadataEditDialog({ tender, saving, onClose, onSave }: Pr
                     </div>
                     <label className="block text-sm font-medium">Stazione appaltante<input maxLength={240} className={`${inputStyle} mt-1`} value={ente} onChange={(e) => setEnte(e.target.value)} /></label>
                     <label className="block text-sm font-medium">Scadenza gara (ora italiana)<input type="datetime-local" className={`${inputStyle} mt-1`} value={deadline} onChange={(e) => setDeadline(e.target.value)} /></label>
-                    {validationError && <p role="alert" className="text-sm font-medium text-red-600">{validationError}</p>}
+                    {validationError && <p role="alert" className="text-sm font-medium nex-op-danger">{validationError}</p>}
                     <div className="flex justify-end gap-2 pt-3">
-                        <button type="button" disabled={saving} onClick={onClose} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold dark:border-neutral-700">Annulla</button>
-                        <button type="submit" disabled={saving} className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{saving ? "Salvataggio..." : "Salva modifiche"}</button>
+                        <button type="button" disabled={saving} onClick={onClose} className="rounded-xl border nex-op-border px-4 py-2.5 text-sm font-semibold">Annulla</button>
+                        <button type="submit" disabled={saving} className="rounded-xl nex-op-portfolio-action px-4 py-2.5 text-sm font-semibold nex-op-portfolio-action-text disabled:opacity-60">{saving ? "Salvataggio..." : "Salva modifiche"}</button>
                     </div>
                 </form>
             </section>

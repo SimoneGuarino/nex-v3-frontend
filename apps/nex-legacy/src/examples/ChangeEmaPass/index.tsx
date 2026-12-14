@@ -366,7 +366,7 @@ export default function ChangeEmaPass(props: ChangeEmaPassProps) {
         padding: "15px",
         boxShadow: `0rem 0rem 0.8rem 0.5rem rgb(255 255 255 / 44%), 0rem 0rem 0rem 0.7rem rgb(${darkMode ? "193 100 100" : "100 189 193"
             } / 10%) !important`,
-        color: darkMode ? (palette as any).white.main : (palette as any).dark.main,
+        color: "var(--nex-color-accent-contrast)",
         marginBottom: "25px",
     };
 

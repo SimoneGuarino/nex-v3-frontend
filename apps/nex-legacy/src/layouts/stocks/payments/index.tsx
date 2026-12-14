@@ -510,7 +510,7 @@ function Payments() {
             </div>
 
             {/* Context menu filtri */}
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 openFor={filterStatus}
                 pos={filterBtnRef}
                 onClose={(_e?: any, reason?: CloseReason) => {

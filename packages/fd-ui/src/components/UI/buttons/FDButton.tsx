@@ -1,6 +1,7 @@
 import React, { forwardRef, memo } from "react";
 import { motion, type HTMLMotionProps, type Variants } from "framer-motion";
 import { FDButtonVariant as FDVariant, type FDColor } from "../../palette/palette";
+import { fdTone, fdVariant, fdGradient } from "../../palette/semanticClasses";
 
 // ——————————————————————————————————————————————————————————
 // TYPES
@@ -76,125 +77,6 @@ function clsx(...parts: Array<string | false | null | undefined>) {
     return parts.filter(Boolean).join(" ");
 };
 
-/*const palette = {
-    primary: { bg: "bg-blue-500", soft: "bg-blue-50 dark:bg-blue-800", ring: "blue-500", textOnSolid: "text-white", textOnOutline: "text-blue-600" },
-    secondary: { bg: "bg-violet-600", soft: "bg-violet-50 dark:bg-violet-800", ring: "violet-500", textOnSolid: "text-white", textOnOutline: "text-violet-600" },
-    info: { bg: "bg-sky-600", soft: "bg-sky-50 dark:bg-sky-800", ring: "sky-500", textOnSolid: "text-white", textOnOutline: "text-sky-600" },
-    success: { bg: "bg-emerald-600", soft: "bg-emerald-50 dark:bg-emerald-800", ring: "emerald-500", textOnSolid: "text-white", textOnOutline: "text-emerald-600" },
-    warning: { bg: "bg-amber-500", soft: "bg-amber-50 dark:bg-amber-800", ring: "amber-500", textOnSolid: "text-black", textOnOutline: "text-amber-600" },
-    error: { bg: "bg-rose-600", soft: "bg-rose-50 dark:bg-rose-800", ring: "rose-500", textOnSolid: "text-white", textOnOutline: "text-rose-600" },
-    light: { bg: "bg-white dark:bg-neutral-800", soft: "bg-white", ring: "neutral-300", textOnSolid: "text-black", textOnOutline: "text-neutral-800" },
-    dark: { bg: "bg-neutral-900", soft: "bg-neutral-800", ring: "border-neutral-500", textOnSolid: "text-white/90", textOnOutline: "text-white" },
-    purple: { bg: "bg-purple-600", soft: "bg-purple-50", ring: "purple-500", textOnSolid: "text-white", textOnOutline: "text-purple-600" },
-    lightPurple: { bg: "bg-fuchsia-400", soft: "bg-fuchsia-50", ring: "fuchsia-400", textOnSolid: "text-black", textOnOutline: "text-fuchsia-600" },
-    neutral: { bg: "bg-neutral-200 dark:bg-neutral-800", soft: "bg-neutral-100 dark:bg-neutral-800", ring: "border-neutral-300 dark:border-neutral-600", textOnSolid: "text-black dark:text-white", textOnOutline: "text-neutral-600 dark:text-neutral-300" },
-    none: { bg: "", soft: "", ring: "", textOnSolid: "", textOnOutline: "" },
-} as const;*/
-
-const palette = {
-    primary: {
-        bg: "bg-sky-600",
-        soft: "bg-blue-50 dark:bg-blue-800/30",
-        ring: "border-sky-500/40",
-        textOnSolid: "text-white",
-        textOnOutline: "text-sky-600 dark:text-blue-300",
-        onHover: "hover:bg-blue-500/10",
-    },
-    secondary: {
-        bg: "bg-violet-600",
-        soft: "bg-violet-50 dark:bg-violet-900/30",
-        ring: "border-violet-500/40",
-        textOnSolid: "text-white",
-        textOnOutline: "text-violet-600 dark:text-violet-300",
-        onHover: "hover:bg-violet-600/10",
-    },
-    info: {
-        bg: "bg-sky-600",
-        soft: "bg-sky-50 dark:bg-sky-900/30",
-        ring: "border-sky-500/40",
-        textOnSolid: "text-white",
-        textOnOutline: "text-sky-600 dark:text-sky-300",
-            onHover: "hover:bg-sky-600/10",
-    },
-    success: {
-        bg: "bg-emerald-500",
-        soft: "bg-emerald-50 dark:bg-emerald-900/30",
-        ring: "border-emerald-500/40",
-        textOnSolid: "text-white",
-        textOnOutline: "text-emerald-600 dark:text-emerald-300",
-        onHover: "hover:bg-emerald-500/10",
-    },
-    warning: {
-        bg: "bg-amber-500",
-        soft: "bg-amber-50 dark:bg-amber-900/30",
-        ring: "border-amber-500/40",
-        textOnSolid: "text-black",
-        textOnOutline: "text-amber-700 dark:text-amber-300",
-        onHover: "hover:bg-amber-500/10",
-    },
-    error: {
-        bg: "bg-rose-600",
-        soft: "bg-rose-50 dark:bg-rose-900/30",
-        ring: "border-rose-500/40",
-        textOnSolid: "text-white",
-        textOnOutline: "text-rose-600 dark:text-rose-300",
-        onHover: "hover:bg-rose-600/10",
-    },
-    light: {
-        bg: "bg-white dark:bg-neutral-800",
-        soft: "bg-white dark:bg-neutral-800",
-        ring: "border-neutral-300 dark:border-neutral-600",
-        textOnSolid: "text-neutral-900 dark:text-neutral-100",
-        textOnOutline: "text-neutral-900 dark:text-neutral-100",
-        onHover: "hover:bg-neutral-200/30 dark:hover:bg-neutral-800/30",
-    },
-    dark: {
-        bg: "bg-neutral-900",
-        soft: "bg-neutral-800",
-        ring: "border-neutral-600/60",
-        textOnSolid: "text-white/90",
-        textOnOutline: "text-white/90",
-        onHover: "hover:bg-neutral-100/10 dark:hover:bg-neutral-100/10",
-    },
-    purple: {
-        bg: "bg-purple-600",
-        soft: "bg-purple-50 dark:bg-purple-900/30",
-        ring: "border-purple-500/40",
-        textOnSolid: "text-white",
-        textOnOutline: "text-purple-600 dark:text-purple-300",
-        onHover: "hover:bg-purple-600/10",
-    },
-    lightPurple: {
-        bg: "bg-fuchsia-400",
-        soft: "bg-fuchsia-50 dark:bg-fuchsia-900/20",
-        ring: "border-fuchsia-400/40",
-        textOnSolid: "text-black",
-        textOnOutline: "text-fuchsia-700 dark:text-fuchsia-300",
-        onHover: "hover:bg-fuchsia-400/10",
-    },
-    neutral: {
-        bg: "bg-neutral-200 dark:bg-neutral-800",
-        soft: "bg-neutral-100 dark:bg-neutral-800",
-        ring: "border-neutral-300 dark:border-neutral-600",
-        textOnSolid: "text-neutral-900 dark:text-neutral-100",
-        textOnOutline: "text-neutral-700 dark:text-neutral-300",
-        onHover: "hover:bg-neutral-300/10 dark:hover:bg-neutral-700/10",
-    },
-    transparent: {
-        bg: "bg-transparent",
-        soft: "bg-transparent",
-        ring: "border-transparent",
-    },
-    none: {
-        bg: "",
-        soft: "",
-        ring: "",
-        textOnSolid: "",
-        textOnOutline: "",
-        onHover: "",
-    },
-} as const;
-
 const radiusMap: Record<FDRadius, string> = {
     none: "rounded-none",
     xs: "rounded-xs",
@@ -218,62 +100,20 @@ const sizeMap: Record<FDSize, string> = {
     "2xl": "px-8 py-4",
 };
 
-function getVariantClasses(
-    variant: FDVariant,
-    color: FDColor,
-    gradientFrom?: string,
-    gradientTo?: string,
-    asMotion?: boolean,
-) {
-    const c = palette[color] ?? palette.neutral;
-
+function getVariantClasses(variant: FDVariant, gradientFrom?: string, gradientTo?: string) {
     switch (variant) {
         case "contained":
-            return clsx(
-                c.bg,
-                color === "light" ? "text-neutral-900 dark:text-gray-200" : c.textOnSolid,
-            );
-        case "solid":
-            return clsx(c.bg, c.textOnSolid);
-
-        case "soft":
-            return clsx(c.soft, "text-neutral-900 dark:text-neutral-100");
-
+        case "solid": return fdVariant("solid");
+        case "soft": return fdVariant("soft");
         case "outline":
-        case "outlined":
-            return clsx(
-                "bg-transparent",
-                `border ${c.ring}`,
-                c.textOnOutline,
-                !asMotion ? c?.onHover : "whileHover:bg-opacity-10"
-            );
-
+        case "outlined": return clsx("border", fdVariant("outline"));
         case "ghost":
-        case "text":
-            return clsx("bg-transparent text-inherit", color === "error" ? c.textOnOutline : c.textOnSolid);
-        case "textHover":
-            return clsx(
-                "bg-transparent text-inherit",
-                color === "error" ? c.textOnOutline : c.textOnSolid,
-                !asMotion ? c?.onHover : "whileHover:bg-opacity-10"
-            );
-        case "gradient":
-            // NB: gradientFrom/To devono essere classi tailwind valide (es. "from-blue-500")
-            return clsx(
-                "bg-gradient-to-br",
-                gradientFrom ?? "from-blue-600",
-                gradientTo ?? "to-indigo-600",
-                color === "light" ? "text-neutral-900" : "text-white"
-            );
-
-        case "underline":
-            return clsx(
-                "bg-transparent border-b-2",
-                `${c.ring}`,
-                c.textOnOutline,
-            );
+        case "text": return fdVariant("ghost");
+        case "textHover": return fdVariant("textHover");
+        case "gradient": return fdGradient(gradientFrom, gradientTo);
+        case "underline": return clsx("border-b-2", fdVariant("underline"));
     }
-};
+}
 
 const motionVariants: Variants = {
     initial: { scale: 0.98, opacity: 0 },
@@ -339,19 +179,19 @@ const FDButtonInner = forwardRef<HTMLButtonElement, FDButtonProps>(
         const isDisabled = Boolean(disabled || loading);
 
         const baseClass = clsx(
-            "inline-flex items-center justify-center gap-2",
+            "nex-fd-button inline-flex items-center justify-center gap-2",
+            fdTone(color),
             "select-none",
             "transition-colors duration-150",
-            "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent",
             radiusMap[radius],
             sizeMap[size],
             `text-${textSize}`,
             shadow && `shadow-${shadow}`,
-            border && `border ${palette[color]?.ring || palette.neutral.ring}`,
-            getVariantClasses(variant, color, gradientFrom, gradientTo, asMotion),
+            border && "border nex-fd-bordered",
+            getVariantClasses(variant, gradientFrom, gradientTo),
             fullWidth && "w-full",
-            isDisabled && "!opacity-50 cursor-not-allowed",
-            errors && "ring-2 ring-red-500 bg-red-50/10 dark:bg-red-950/20 rounded-sm animate-shake",
+            isDisabled && "cursor-not-allowed",
+            errors && "nex-fd-error rounded-sm animate-shake",
             !isDisabled && "cursor-pointer",
             className
         );
@@ -371,7 +211,7 @@ const FDButtonInner = forwardRef<HTMLButtonElement, FDButtonProps>(
             <>
                 {/* Loading overlay minimale */}
                 {loading ? (
-                    <span className={`mr-2 animate-spin h-4 w-4 border-2 border-t-transparent ${color !== "primary" ? "border-gray-400" : "border-white"} rounded-full`} />
+                    <span className="mr-2 animate-spin h-4 w-4 border-2 border-current border-t-transparent rounded-full" />
                 ) : null}
                 {icon ? <span className="inline-flex shrink-0">{icon}</span> : null}
                 {children ? <span className="inline-flex">{children}</span> : null}

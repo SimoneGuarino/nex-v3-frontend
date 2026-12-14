@@ -16,7 +16,6 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { it } from 'date-fns/locale';
 import { format } from 'date-fns';
 
-import theme from 'assets/theme';
 import { icon_download, icon_request, icon_search } from 'config/icons';
 import { statusList } from '../../../statusToColor';
 import { GetDate, NumberToEuro } from 'utils/index';
@@ -314,7 +313,7 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
 
                     <LoadingButton loading={onLoad}
                         sx={{
-                            backgroundColor: `${darkMode ? theme.palette.grey[800] : theme.palette.grey[200]}`,
+                            backgroundColor: "var(--nex-color-surface-subtle)",
                             borderRadius: 10, minWidth: 40, padding: 0
                         }} onClick={() => Search()}>
                         {icon_search({ width: 25, height: 25 })}

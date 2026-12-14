@@ -7,16 +7,13 @@ import { useGeneralDataContext } from "context/GeneralDataContext";
 import AppShell from "./shell/AppShell";
 import AppRuntimeEffects from "./runtime/AppRuntimeEffects";
 import useAppBootstrap from "bootstrap/useAppBootstrap";
-import useRootThemeClass from "bootstrap/useRootThemeClass";
 import useExternalScriptBootstrap from "bootstrap/useExternalScriptBootstrap";
 import ShellRouteHost from "shell/ShellRouteHost";
 import LegacyRealtimeAdapter from "./runtime/LegacyRealtimeAdapter";
-import { useNexTheme } from "@nex/theme-system";
 import { useLegacyNavigationRoutes } from "runtime/navigation/useLegacyNavigationRoutes";
 import legacyRouteRegistry from "runtime/navigation/legacyRouteRegistry";
 
 export default function App() {
-    const { preferences } = useNexTheme();
     const [userContext, setUserContext] = useContext<any>(UserContext);
 
     const { GSettingsMode, setGSettingsMode, canAccess } = useGSettingsContext();
@@ -29,13 +26,11 @@ export default function App() {
         sidenavColor,
         transparentSidenav,
     } = controller;
-    const darkMode = preferences.mode === "dark";
 
     const abortController = useRef(null);
     const [messageSound] = useState(null);
 
     useAppBootstrap({ setUserContext });
-    useRootThemeClass(darkMode);
     useExternalScriptBootstrap();
 
     const navigationRuntime = useLegacyNavigationRoutes({
@@ -87,7 +82,6 @@ export default function App() {
                 layout={layout}
                 sidenavColor={sidenavColor}
                 transparentSidenav={transparentSidenav}
-                darkMode={darkMode}
                 routes={effectiveRoutes}
                 navigationRuntimeManaged={navigationRuntimeManaged}
                 navigationLoading={navigationRuntime.loading}

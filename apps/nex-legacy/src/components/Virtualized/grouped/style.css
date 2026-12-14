@@ -12,7 +12,7 @@
   transition: opacity 300ms ease-in-out;
 }
 .arrow{
-  color: #ccc;
+  color: var(--nex-color-text-muted);
   width: 30px !important;
   height: 30px !important;
 }
@@ -34,7 +34,7 @@
 }
 
 .outlined-adornment-amount fieldset:focus {
-  border-color: #d2d6da !important;
+  border-color: var(--nex-color-focus-ring) !important;
 }
 
 [data-testid='virtuoso-top-item-list'] div{

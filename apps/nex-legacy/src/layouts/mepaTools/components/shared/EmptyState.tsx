@@ -17,5 +17,5 @@ type EmptyStateProps = {
  * context.
  */
 export function EmptyState({ text }: EmptyStateProps) {
-    return <p className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-500 dark:bg-neutral-950 dark:text-neutral-400">{text}</p>;
+    return <p className="rounded-2xl nex-op-panel-subtle p-4 text-sm nex-op-muted">{text}</p>;
 }

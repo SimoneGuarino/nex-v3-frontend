@@ -8,28 +8,25 @@ const CoverWithAvatar: React.FC<{ coverSrc?: string | null; defaultAvatarSrc?: s
     ({ coverSrc, defaultAvatarSrc, src, nome, cognome, bio, args }) => {
         return <div className="w-full h-40 flex flex-col relative mb-4">
             <FDBox
-                className="relative h-full w-62 absolute -left-1 -top-1 rounded-2xl"
+                className="relative h-full w-62 absolute -left-1 -top-1 rounded-2xl nex-fd-avatar-cover"
                 style={{
                     background: coverSrc
                         ? `url(${`${args.API_USERS}${coverSrc}`}) center/cover no-repeat`
-                        : "radial-gradient(1000px 400px at -10% -20%, rgba(169, 85, 247, 0.52), transparent 60%), radial-gradient(1000px 450px at 110% -15%, rgba(59, 131, 246, 0.59), transparent 60%), #0d0e124d",
+                        : undefined,
                 }}
             >
                 <FDBox
-                    className='absolute inset-0 w-full h-full'
-                    style={{
-                        background: "linear-gradient(to bottom, rgba(0,0,0,.25), rgba(0,0,0,.35))",
-                    }}
+                    className='absolute inset-0 w-full h-full nex-fd-avatar-cover-overlay'
                 />
                 <div className="w-full self-end justify-items-center absolute -bottom-5">
                     <div className="rounded-full w-14 h-14 overflow-hidden">
-                        {args.API_USERS ? <img src={`${args.API_USERS}${src}`} /> : defaultAvatarSrc ? <img src={defaultAvatarSrc} /> : <div className="w-full h-full bg-gradient-to-br from-indigo-500 to-blue-500" />}
+                        {args.API_USERS ? <img src={`${args.API_USERS}${src}`} /> : defaultAvatarSrc ? <img src={defaultAvatarSrc} /> : <div className="w-full h-full nex-fd-avatar-fallback" />}
                     </div>
                 </div>
             </FDBox>
             <div className='mt-8'>
-                <p className="text-white font-semibold text-center">{nome} {cognome}</p>
-                <p className='text-gray-500 text-center text-xs'>{bio || "Nessuna Biografia"}</p>
+                <p className="nex-fd-overlay-text font-semibold text-center">{nome} {cognome}</p>
+                <p className='nex-fd-overlay-muted text-center text-xs'>{bio || "Nessuna Biografia"}</p>
             </div>
         </div>
     }
@@ -70,7 +67,7 @@ export const UserAvatar: React.FC<{
                 <img
                     src={`${args.API_USERS}${src}`}
                     alt={name ?? "avatar"}
-                    className={`h-${size} w-${size} rounded-2xl object-cover ring-2 ring-white/70 dark:ring-neutral-700`}
+                    className={`h-${size} w-${size} rounded-2xl object-cover nex-fd-avatar-ring`}
                     data-tooltip-id='btn-sidenav-icon-tooltip'
                     data-tooltip-content={!!!(cover?.active) ? (name + " " + (cognome ?? "") || "Utente senza nome") : ""}
                 /></div>
@@ -81,8 +78,8 @@ export const UserAvatar: React.FC<{
                     ref={userMenuRef}
                     onMouseEnter={() => cover?.active && setUserMenu(true)} onMouseLeave={() => cover?.active && setUserMenu(false)}
                     className={`h-${size} w-${size} rounded-2xl text-${textSize} ${className}
-                    bg-gradient-to-br from-indigo-500 to-blue-500 text-white flex 
-                    items-center justify-center font-semibold ring-2 ring-white/70 dark:ring-neutral-700`}>
+                    nex-fd-avatar-fallback flex
+                    items-center justify-center font-semibold nex-fd-avatar-ring`}>
                     {initials || "?"}
                 </div>
             )}

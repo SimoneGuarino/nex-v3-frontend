@@ -5,7 +5,7 @@
     "private": true,
     "scripts": {
         "dev": "vite --host 0.0.0.0 --port 3002 --strictPort",
-        "prebuild": "npm run build -w @nex/shared-platform && npm run build -w @nex/ui-feedback && npm run build -w @nex/fd-ui",
+        "prebuild": "npm run build -w @nex/theme-system && npm run build -w @nex/shared-platform && npm run build -w @nex/ui-feedback && npm run build -w @nex/fd-ui",
         "build": "vite build",
         "preview": "vite preview --host 0.0.0.0 --port 3002 --strictPort"
     },

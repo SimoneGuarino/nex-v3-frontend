@@ -16,7 +16,6 @@ import { DataAPI } from './fetchData/data';
 import { SaveDataAPI } from './fetchData/saveData';
 
 import { SubHeader } from './components/subHeader';
-import theme from 'assets/theme';
 
 import noDataWEBP from 'assets/images/noCategoryAssignedBg.webp';
 import { TableVirtualized } from 'components/Virtualized/table';
@@ -345,7 +344,6 @@ export default React.memo(function PesiVolumi(): JSX.Element {
                 />
 
                 <SubHeader
-                    theme={theme}
                     loadingTable={loadingTable}
 
                     tabList={buttonList as unknown as string[]}
@@ -370,7 +368,7 @@ export default React.memo(function PesiVolumi(): JSX.Element {
                 />
             </div>
 
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 openFor={openDownloadMenu || openFiltersMenu}
                 pos={contextMenuRef}
                 onClose={() => { setOpenDownloadMenu(false); setOpenFiltersPanel(false); }}

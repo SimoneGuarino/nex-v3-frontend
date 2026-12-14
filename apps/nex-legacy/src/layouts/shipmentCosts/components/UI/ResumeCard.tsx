@@ -21,9 +21,9 @@ export function ResumeCard({ title, details, highlightInternal, highlightReport 
     const hasReport = (details?.normalizedRows?.length ?? 0) > 0;
 
     return (
-        <div className="rounded-xl border border-neutral-300/70 dark:border-neutral-700/70 px-3 py-2 bg-white/40 dark:bg-neutral-900/35">
+        <div className="rounded-xl border nex-op-border px-3 py-2 nex-op-panel-translucent">
             <p className="text-sm font-semibold">{title}</p>
-            <div className="mt-2 space-y-1.5 text-xs text-neutral-600 dark:text-neutral-300">
+            <div className="mt-2 space-y-1.5 text-xs nex-op-secondary">
                 <div className="flex items-center justify-between gap-2">
                     <span>Ordine</span>
                     <span className="font-medium">{toText(details?.orderNumber)}</span>
@@ -38,13 +38,13 @@ export function ResumeCard({ title, details, highlightInternal, highlightReport 
                 </div>
                 <div className="flex items-center justify-between gap-2">
                     <span>Ordine Interno</span>
-                    <span className={`font-semibold ${highlightInternal ? "text-emerald-500" : ""}`}>
+                    <span className={`font-semibold ${highlightInternal ? "nex-op-panel-success-text" : ""}`}>
                         {hasInternal ? (highlightInternal ? "Usato" : "Disponibile") : "Assente"}
                     </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                     <span>Report Corriere</span>
-                    <span className={`font-semibold ${highlightReport ? "text-emerald-500" : ""}`}>
+                    <span className={`font-semibold ${highlightReport ? "nex-op-panel-success-text" : ""}`}>
                         {hasReport ? (highlightReport ? "Usato" : "Disponibile") : "Assente"}
                     </span>
                 </div>

@@ -7,7 +7,6 @@ import { forwardRef, useEffect, useMemo, useState } from "react";
 import VirtualizedList from "./virtualizedCategory";
 import { NumericFormat } from "react-number-format";
 import { motion } from "framer-motion";
-import { MainTheme } from "assets/settingsTheme";
 import { FDButton } from "@nex/fd-ui";
 
 const NumericFormatCustom = forwardRef(function NumericFormatCustom(
@@ -116,7 +115,6 @@ const fadeInDown = {
 };
 
 const ObjectiveDialog = ({ open, onClose, onSubmit, loadStatus, categoryData, ChangeLoadStatus, defaultValues, setDefaultObjectiveValues }: ObjectiveDialogProps) => {
-    const palette = MainTheme().palette;
 
     //statehook per i dati inseriti dall'utente.
     const [dataToInsert, setDataToInsert] = useState<FormValues>({
@@ -363,10 +361,11 @@ const ObjectiveDialog = ({ open, onClose, onSubmit, loadStatus, categoryData, Ch
                                     whileInView={{ opacity: 1, y: 0 }}
                                     viewport={{ once: true }}
                                     transition={{ duration: 0.3, delay: index * 0.1 }}
-                                    className={`flex items-center justify-center px-4 py-2 rounded-lg cursor-pointer transition 
-                                    ${dataToInsert.quarter === index
-                                            ? `bg-blue-500 dark:bg-[${palette.primary.main}] text-white shadow-lg`
-                                            : 'bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-neutral-700'}`}
+                                    className={`flex items-center justify-center px-4 py-2 rounded-lg cursor-pointer transition ${dataToInsert.quarter === index ? 'shadow-lg' : ''}`}
+                                    style={{
+                                        backgroundColor: dataToInsert.quarter === index ? "var(--nex-color-accent)" : "var(--nex-color-surface-subtle)",
+                                        color: dataToInsert.quarter === index ? "var(--nex-color-accent-contrast)" : "var(--nex-color-text-primary)",
+                                    }}
                                 >
                                     <input
                                         type="checkbox"

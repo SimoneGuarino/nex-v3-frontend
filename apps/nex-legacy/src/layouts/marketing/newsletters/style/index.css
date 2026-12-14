@@ -1,55 +1,8 @@
-/* ====== theme (css variables) ====== */
-
-:root {
-  --bg-surface: #fff;
-  --bg-surface-alt: #f6f6f6;
-  --bg-elevated: #fff;
-  --text-primary: #000;
-  --text-secondary: #888;
-  --border: #ccc;
-  --shadow-1: 0rem 0.25rem 0.375rem -0.0625rem rgba(0, 0, 0, 0.1), 0rem 0.125rem 0.25rem -0.0625rem rgba(0, 0, 0, 0.06);
-
-  --row-focelda-bg: #fff;
-  --row-mailup-bg: #f6f6f6;
-
-  --state-active-row: #f3fff8;
-  --state-disabled-row: #ffe5d5;
-  --state-unknown-row: #eee;
-
-  --state-active-group: #e2ece6;
-  --state-disabled-group: #ecd9cd;
-  --state-unknown-group: #d7d7d7;
-
-  --overlay-scrim: rgba(255, 255, 255, 0.5);
-}
-
-.theme-dark {
-  --bg-surface: #333;
-  --bg-surface-alt: #2b2b2b;
-  --bg-elevated: #333;
-  --text-primary: #fff;
-  --text-secondary: #bbb;
-  --border: #555;
-
-  --row-focelda-bg: #333;
-  --row-mailup-bg: #2b2b2b;
-
-  --state-active-row: #173d2a;
-  --state-disabled-row: #4e2d20;
-  --state-unknown-row: #3a3a3a;
-
-  --state-active-group: #1d3f34;
-  --state-disabled-group: #4a3329;
-  --state-unknown-group: #3a3a3a;
-
-  --overlay-scrim: rgba(0, 0, 0, 0.5);
-}
-
 /* ====== utility ====== */
 
 .theme-light,
 .theme-dark {
-  color: var(--text-primary);
+  color: var(--nex-color-text-primary);
 }
 
 .add-to-group-wrap {
@@ -74,7 +27,7 @@
 /* ====== legend & dots ====== */
 
 .legend {
-  color: var(--text-secondary);
+  color: var(--nex-color-text-muted);
   font-size: 0.8rem;
 }
 
@@ -83,7 +36,7 @@
 .disabled-dot-f,
 .disabled-dot-m {
   border-radius: 100%;
-  border: 2px solid var(--text-secondary);
+  border: 2px solid var(--nex-color-text-muted);
   display: inline-block;
   height: 11px;
   margin-right: 0.2rem;
@@ -101,13 +54,13 @@
 
 .users-table {
   border-collapse: collapse;
-  box-shadow: var(--shadow-1);
+  box-shadow: var(--nex-panel-shadow);
   width: 100%;
-  background-color: var(--bg-elevated);
+  background-color: var(--nex-color-surface-elevated);
 }
 
 .users-table thead {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--nex-color-border);
   border-top-left-radius: 1rem;
   border-top-right-radius: 1rem;
   font-size: 0.85rem;
@@ -119,8 +72,8 @@
 }
 
 .users-table thead th {
-  background-color: var(--bg-elevated);
-  color: var(--text-primary);
+  background-color: var(--nex-color-surface-elevated);
+  color: var(--nex-color-text-primary);
   padding: 0.7rem 1rem 0.5rem 1rem;
 }
 
@@ -154,16 +107,16 @@
   padding: 0.5rem 1rem;
   text-align: left;
   white-space: nowrap;
-  color: var(--text-primary);
+  color: var(--nex-color-text-primary);
 }
 
 .users-focelda-row {
-  background-color: var(--row-focelda-bg);
+  background-color: var(--nex-color-surface);
 }
 
 .users-mailup-row {
-  background-color: var(--row-mailup-bg);
-  border-bottom: 1px solid var(--border);
+  background-color: var(--nex-color-surface-subtle);
+  border-bottom: 1px solid var(--nex-color-border);
 }
 
 /* primo td del secondo tr verticale in alto */
@@ -174,7 +127,7 @@
 /* secondo TD del secondo TR (lista gruppi) */
 .mailup-groups-cell {
   padding: 0;
-  background-color: var(--row-mailup-bg);
+  background-color: var(--nex-color-surface-subtle);
 }
 
 /* righe stato - celle email e gruppi */
@@ -187,36 +140,36 @@
   margin: 0;
   padding: 0.4rem 1rem;
   width: 100%;
-  color: var(--text-primary);
+  color: var(--nex-color-text-primary);
 }
 
 /* light/dark backgrounds per stati */
 .news-disabled-row,
 .disabled-dot-f {
-  background-color: var(--state-disabled-row);
+  background-color: var(--nex-color-warning-soft);
 }
 
 .news-disabled-group,
 .disabled-dot-m {
-  background-color: var(--state-disabled-group);
+  background-color: color-mix(in srgb, var(--nex-color-warning-soft) 88%, var(--nex-color-warning));
 }
 
 .news-active-row,
 .active-dot-f {
-  background-color: var(--state-active-row);
+  background-color: var(--nex-color-success-soft);
 }
 
 .news-active-group,
 .active-dot-m {
-  background-color: var(--state-active-group);
+  background-color: color-mix(in srgb, var(--nex-color-success-soft) 88%, var(--nex-color-success));
 }
 
 .news-unknown-row {
-  background-color: var(--state-unknown-row);
+  background-color: var(--nex-color-surface-subtle);
 }
 
 .news-unknown-group {
-  background-color: var(--state-unknown-group);
+  background-color: var(--nex-color-pressed);
 }
 
 /* no data */
@@ -224,28 +177,28 @@
   font-size: 0.9rem;
   margin-top: 2rem;
   text-align: center;
-  color: var(--text-primary);
+  color: var(--nex-color-text-primary);
 }
 
 /* footer stats */
 .users-table-stats {
-  background-color: var(--bg-elevated);
+  background-color: var(--nex-color-surface-elevated);
   border-bottom-left-radius: 1rem;
   border-bottom-right-radius: 1rem;
-  border-top: 1px solid var(--border);
-  box-shadow: var(--shadow-1);
+  border-top: 1px solid var(--nex-color-border);
+  box-shadow: var(--nex-panel-shadow);
   font-size: 0.9rem;
   margin: 0 0.25rem 0 0;
   padding: 0.8rem 1rem;
   text-align: right;
-  color: var(--text-primary);
+  color: var(--nex-color-text-primary);
 }
 
 /* ====== overlay add-to-group ====== */
 
 .users-group-section {
   align-items: center;
-  background-color: var(--overlay-scrim);
+  background-color: var(--nex-overlay-backdrop);
   display: flex;
   height: 100vh;
   justify-content: center;
@@ -259,10 +212,10 @@
 }
 
 .users-group-container {
-  background-color: var(--bg-elevated);
-  color: var(--text-primary);
+  background-color: var(--nex-color-surface-elevated);
+  color: var(--nex-color-text-primary);
   border-radius: 1rem;
-  box-shadow: var(--shadow-1);
+  box-shadow: var(--nex-panel-shadow);
   max-width: 30rem;
   padding: 1.4rem 2rem;
   width: 100%;
@@ -279,7 +232,7 @@
 }
 
 .groups-list {
-  border: 1px solid var(--border);
+  border: 1px solid var(--nex-color-border);
   max-height: 20rem;
   overflow-y: auto;
   margin: 1.5rem 0;

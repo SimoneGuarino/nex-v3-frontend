@@ -13,7 +13,7 @@ export const ProfileReadOnlyField: React.FC<{
 
     return (
         <div className={`min-w-0 ${className}`}>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-neutral-500 dark:text-neutral-400">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.06em] nex-op-muted">
                 {label}
             </p>
             {normalizedValues.length > 0 ? (
@@ -21,7 +21,7 @@ export const ProfileReadOnlyField: React.FC<{
                     {normalizedValues.map((entry, index) => (
                         <span
                             key={`${entry}-${index}`}
-                            className="inline-flex max-w-full items-center rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-2 py-1 text-[11px] font-medium text-neutral-800 dark:text-neutral-100 break-words"
+                            className="inline-flex max-w-full items-center rounded-lg border nex-op-border nex-op-panel-surface px-2 py-1 text-[11px] font-medium nex-op-text break-words"
                         >
                             {entry}
                         </span>
@@ -31,8 +31,8 @@ export const ProfileReadOnlyField: React.FC<{
                 <p
                     className={`mt-1.5 text-[12px] leading-5 ${
                         empty
-                            ? "italic text-neutral-400 dark:text-neutral-500"
-                            : "font-medium text-neutral-900 dark:text-neutral-100"
+                            ? "italic nex-op-muted"
+                            : "font-medium nex-op-text"
                     } ${multiline ? "whitespace-pre-wrap break-words" : "break-words"}`}
                 >
                     {empty ? "Non valorizzato" : value}

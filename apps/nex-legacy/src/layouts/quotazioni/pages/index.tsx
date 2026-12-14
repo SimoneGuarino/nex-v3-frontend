@@ -1416,7 +1416,7 @@ function QuotazioniWorkspace() {
             />
 
             {/* Lo stesso menu contestuale ospita filtri generali, impostazioni riga e filtri analytics. */}
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 data-tour={openFilters ? "quotazioni-filter-2" : undefined}
                 openFor={openFilters || Boolean(openTableRowSettings) || analyticsFiltersPanelOpen}
                 pos={contextMenuRef}

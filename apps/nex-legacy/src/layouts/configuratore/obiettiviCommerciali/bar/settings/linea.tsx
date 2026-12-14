@@ -296,13 +296,13 @@ QuartersDifference, setDataOnInspect, setBrandIndexOnInspect, SaveData, RemoveFu
             <Stack width='100%'>
                 <Stack direction='row' alignItems='center' gap={2} p={2}>
                     <IconButton sx={{
-                        backgroundColor: `${darkMode ? '#c9a057' : palette.info.main}`,
-                        "&:hover": { backgroundColor: `${darkMode ? palette.info.light : '#ffdda0'}` },
+                        backgroundColor: "var(--nex-color-info-soft)",
+                        "&:hover": { backgroundColor: "var(--nex-color-hover)" },
                     }}
                         onClick={() => ChangeInsertQuartersSettingsState()}
                         data-tooltip-id='general-confg-obiettivi-commerciali-tooltip'
                         data-tooltip-content='Modifica i valori generali dei trimestri per la linea.'>
-                        {icon_settings({ color: `${darkMode ? palette.grey[800] : ''}` })}
+                        {icon_settings({ color: "var(--nex-color-info)" })}
                     </IconButton>
 
                     <Stack direction='row' alignItems='center'>

@@ -248,15 +248,15 @@ function formatDate(value: string | Date | null | undefined): string {
 }
 
 function statusClasses(status: CustomerProfileInterview["status"]): string {
-    if (status === "COMPLETED") return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/20 dark:text-emerald-300";
-    if (status === "CANCELLED") return "border-neutral-300 bg-neutral-100 text-neutral-600 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300";
-    return "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900/60 dark:bg-sky-950/20 dark:text-sky-300";
+    if (status === "COMPLETED") return "nex-op-panel-success-border nex-op-panel-success-bg nex-op-panel-success-text";
+    if (status === "CANCELLED") return "nex-op-field-border nex-op-panel-subtle nex-op-secondary";
+    return "nex-op-panel-info-border nex-op-panel-info-bg nex-op-info";
 }
 
 function sourceBadge(source: CustomerProfileInterviewSourceContext["fields"][string] | undefined) {
     if (!source || source.availability === "MISSING") return null;
     return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[10px] font-medium text-neutral-600 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+        <span className="inline-flex items-center gap-1 rounded-full border nex-op-border nex-op-panel-subtle px-2 py-0.5 text-[10px] font-medium nex-op-secondary">
             <FiDatabase className="text-[10px]" /> {INTERVIEW_SOURCE_LABELS[source.valueSource]}
         </span>
     );
@@ -292,11 +292,11 @@ const ContactEditor: React.FC<{
     return (
         <div className="space-y-3 md:col-span-2">
             {contacts.map((contact, index) => (
-                <div key={index} className="rounded-xl border border-neutral-200 bg-neutral-50/50 p-3 dark:border-neutral-700 dark:bg-neutral-800/30">
+                <div key={index} className="rounded-xl border nex-op-border nex-op-panel-subtle p-3">
                     <div className="mb-3 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">Referente {index + 1}</span>
+                        <span className="text-xs font-semibold nex-op-secondary">Referente {index + 1}</span>
                         <button type="button" disabled={disabled} aria-label={`Rimuovi referente ${index + 1}`} onClick={() => onChange(contacts.filter((_, i) => i !== index))}
-                            className="rounded-lg p-2 text-neutral-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:hover:bg-red-950/30"><FiTrash2 /></button>
+                            className="rounded-lg p-2 nex-op-muted nex-op-interview-danger-hover nex-op-profile-danger-hover disabled:opacity-50"><FiTrash2 /></button>
                     </div>
                     <div className="grid gap-3 sm:grid-cols-3">
                         {([['firstName','Nome'],['lastName','Cognome'],['email','Email']] as const).map(([key,label]) => (
@@ -308,10 +308,10 @@ const ContactEditor: React.FC<{
             ))}
             <button type="button" disabled={disabled || contacts.length >= 30}
                 onClick={() => onChange([...contacts, { firstName: "", lastName: "", email: "" }])}
-                className="inline-flex items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-100 disabled:opacity-50 dark:border-sky-900/60 dark:bg-sky-950/20 dark:text-sky-300">
+                className="inline-flex items-center gap-2 rounded-lg border nex-op-panel-info-border nex-op-panel-info-bg px-3 py-2 text-xs font-semibold nex-op-info nex-op-interview-info-hover disabled:opacity-50">
                 <FiPlus /> Aggiungi referente
             </button>
-            <p className="text-[11px] text-neutral-500">Per salvare un referente è sufficiente compilare un solo campo. Potrai integrarlo o modificarlo in seguito.</p>
+            <p className="text-[11px] nex-op-muted">Per salvare un referente è sufficiente compilare un solo campo. Potrai integrarlo o modificarlo in seguito.</p>
         </div>
     );
 };
@@ -367,8 +367,8 @@ function fallbackOptions(fieldKey: string): FDSelectOption<string>[] {
 }
 
 const ProgressBar: React.FC<{ percentage: number }> = ({ percentage }) => (
-    <div className="h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800" aria-label={`Avanzamento intervista ${percentage}%`}>
-        <div className="h-full rounded-full bg-sky-500 transition-all duration-300" style={{ width: `${Math.max(0, Math.min(100, percentage))}%` }} />
+    <div className="h-2 overflow-hidden rounded-full nex-op-skeleton" aria-label={`Avanzamento intervista ${percentage}%`}>
+        <div className="h-full rounded-full nex-op-progress-active transition-all duration-300" style={{ width: `${Math.max(0, Math.min(100, percentage))}%` }} />
     </div>
 );
 
@@ -378,18 +378,18 @@ const ProgressBar: React.FC<{ percentage: number }> = ({ percentage }) => (
  * avoid randomness during React render. All decorations are non-interactive.
  */
 const COMPLETION_SPARKS = [
-    { x: -112, y: -23, size: 4, tint: "#10b981", delay: 0.08, star: false },
-    { x: -94, y: -77, size: 11, tint: "#0ea5e9", delay: 0.18, star: true },
-    { x: -40, y: -106, size: 3, tint: "#34d399", delay: 0.04, star: false },
-    { x: 28, y: -104, size: 5, tint: "#14b8a6", delay: 0.14, star: false },
-    { x: 94, y: -71, size: 10, tint: "#f5b84c", delay: 0.10, star: true },
-    { x: 121, y: -10, size: 4, tint: "#0ea5e9", delay: 0.21, star: false },
-    { x: 105, y: 56, size: 4, tint: "#34d399", delay: 0.11, star: false },
-    { x: 70, y: 91, size: 9, tint: "#10b981", delay: 0.23, star: true },
-    { x: 14, y: 116, size: 3, tint: "#f5b84c", delay: 0.05, star: false },
-    { x: -57, y: 88, size: 4, tint: "#0ea5e9", delay: 0.17, star: false },
-    { x: -100, y: 50, size: 9, tint: "#34d399", delay: 0.12, star: true },
-    { x: -64, y: -21, size: 3, tint: "#f5b84c", delay: 0.20, star: false },
+    { x: -112, y: -23, size: 4, tint: "var(--nex-color-success)", delay: 0.08, star: false },
+    { x: -94, y: -77, size: 11, tint: "var(--nex-color-info)", delay: 0.18, star: true },
+    { x: -40, y: -106, size: 3, tint: "var(--nex-color-brand-core)", delay: 0.04, star: false },
+    { x: 28, y: -104, size: 5, tint: "var(--nex-color-core-action)", delay: 0.14, star: false },
+    { x: 94, y: -71, size: 10, tint: "var(--nex-color-warning)", delay: 0.10, star: true },
+    { x: 121, y: -10, size: 4, tint: "var(--nex-color-info)", delay: 0.21, star: false },
+    { x: 105, y: 56, size: 4, tint: "var(--nex-color-brand-core)", delay: 0.11, star: false },
+    { x: 70, y: 91, size: 9, tint: "var(--nex-color-success)", delay: 0.23, star: true },
+    { x: 14, y: 116, size: 3, tint: "var(--nex-color-warning)", delay: 0.05, star: false },
+    { x: -57, y: 88, size: 4, tint: "var(--nex-color-info)", delay: 0.17, star: false },
+    { x: -100, y: 50, size: 9, tint: "var(--nex-color-brand-core)", delay: 0.12, star: true },
+    { x: -64, y: -21, size: 3, tint: "var(--nex-color-warning)", delay: 0.20, star: false },
 ] as const;
 
 /** Shared animated view: quick read-only summary or confirmed lifecycle completion. */
@@ -416,7 +416,7 @@ function InterviewCompletionCelebration({
     return (
         <MotionConfig reducedMotion="user">
             <div
-                className="relative flex min-h-0 flex-1 flex-col items-center overflow-x-hidden overflow-y-auto bg-gradient-to-br from-emerald-50/70 via-white to-sky-50/65 px-6 py-12 text-center dark:from-emerald-950/20 dark:via-neutral-900 dark:to-sky-950/15"
+                className="relative flex min-h-0 flex-1 flex-col items-center overflow-x-hidden overflow-y-auto nex-op-interview-celebration px-6 py-12 text-center"
                 role="status"
                 aria-live="polite"
             >
@@ -430,14 +430,14 @@ function InterviewCompletionCelebration({
                     <div className="relative mx-auto grid h-24 w-24 place-items-center">
                         {/* A quiet halo and one expanding outline replace the old confetti rain. */}
                         <motion.span
-                            className="pointer-events-none absolute inset-0 rounded-full bg-emerald-200/35 blur-xl dark:bg-emerald-400/10 motion-reduce:hidden"
+                            className="pointer-events-none absolute inset-0 rounded-full nex-op-interview-success-halo blur-xl motion-reduce:hidden"
                             initial={{ opacity: 0.15, scale: 0.55 }}
                             animate={{ opacity: [0.15, 0.65, 0.12], scale: [0.55, 1.3, 1.65] }}
                             transition={{ duration: 1.5, ease: "easeOut" }}
                             aria-hidden="true"
                         />
                         <motion.span
-                            className="pointer-events-none absolute inset-2 rounded-full border border-emerald-400/45 dark:border-emerald-400/30 motion-reduce:hidden"
+                            className="pointer-events-none absolute inset-2 rounded-full border nex-op-interview-success-halo-border motion-reduce:hidden"
                             initial={{ opacity: 0.65, scale: 0.65 }}
                             animate={{ opacity: [0.65, 0.45, 0], scale: [0.65, 1.45, 1.85] }}
                             transition={{ duration: 1.25, delay: 0.10, ease: [0.22, 1, 0.36, 1] }}
@@ -465,13 +465,13 @@ function InterviewCompletionCelebration({
                             ))}
                         </div>
                         <motion.div
-                            className="relative z-10 grid h-[74px] w-[74px] place-items-center rounded-[24px] border border-emerald-200/70 bg-white text-emerald-600 shadow-[0_18px_40px_-18px_rgba(5,150,105,0.55)] dark:border-emerald-700/50 dark:bg-emerald-950 dark:text-emerald-300"
+                            className="relative z-10 grid h-[74px] w-[74px] place-items-center rounded-[24px] border nex-op-panel-success-border nex-op-panel-surface nex-op-panel-success-text nex-op-interview-success-shadow"
                             initial={{ opacity: 0, y: 8, scale: 0.75 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             transition={{ type: "spring", stiffness: 260, damping: 19, delay: 0.05 }}
                         >
                             {!confirmed ? (
-                                <span className="text-xl font-bold tabular-nums text-sky-700 dark:text-sky-300" aria-hidden="true">{percentage}%</span>
+                                <span className="text-xl font-bold tabular-nums nex-op-info" aria-hidden="true">{percentage}%</span>
                             ) : <svg width="43" height="43" viewBox="0 0 44 44" fill="none" aria-hidden="true">
                                 <motion.circle
                                     cx="22" cy="22" r="17.5"
@@ -490,30 +490,30 @@ function InterviewCompletionCelebration({
                             </svg>}
                         </motion.div>
                     </div>
-                    <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-300">
+                    <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.18em] nex-op-panel-success-text">
                         {!confirmed ? "Stato di avanzamento" : fullyAnswered ? "Completamento confermato" : "Intervista terminata"}
                     </p>
-                    <h3 className="mt-2 text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
+                    <h3 className="mt-2 text-xl font-bold tracking-tight nex-op-text">
                         {!confirmed ? "Riepilogo intervista" : fullyAnswered ? "Intervista completata!" : "Intervista terminata"}
                     </h3>
-                    <p className="mt-3 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
+                    <p className="mt-3 text-sm leading-6 nex-op-secondary">
                         {answeredCount} di {applicableQuestionCount} domande compilate · {percentage}%.
                     </p>
                     <div className="mt-4"><ProgressBar percentage={percentage} /></div>
                     <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3" aria-label="Stato delle domande">
                         {[
                             {
-                                label: "Compilate", count: answeredCount, color: "text-emerald-700 dark:text-emerald-300",
+                                label: "Compilate", count: answeredCount, color: "nex-op-panel-success-text",
                                 description: "Risposte salvate",
                                 tooltip: "Domande con una risposta registrata. Contribuiscono alla percentuale di completamento.",
                             },
                             {
-                                label: "Saltate", count: skipped, color: "text-neutral-600 dark:text-neutral-300",
+                                label: "Saltate", count: skipped, color: "nex-op-secondary",
                                 description: "Saltate esplicitamente dall’operatore",
                                 tooltip: "Domande per cui è stato premuto Salta domanda. Restano non compilate e non aumentano la percentuale di completamento.",
                             },
                             {
-                                label: "Da gestire", count: pendingCount, color: "text-amber-700 dark:text-amber-300",
+                                label: "Da gestire", count: pendingCount, color: "nex-op-warning",
                                 description: "Ancora da affrontare o riconfermare",
                                 tooltip: "Domande senza una risposta o uno skip validi, ancora da affrontare o da riconfermare. Non contribuiscono alla percentuale di completamento.",
                             },
@@ -524,21 +524,21 @@ function InterviewCompletionCelebration({
                                 data-tooltip-id="general-customers-side-panel-tooltip"
                                 data-tooltip-content={tooltip}
                                 data-tooltip-place="top"
-                                className="min-w-0 rounded-xl border border-neutral-200 bg-white/70 px-2 py-3 outline-none focus-visible:ring-2 focus-visible:ring-sky-400 dark:border-neutral-800 dark:bg-neutral-900/70"
+                                className="min-w-0 rounded-xl border nex-op-border nex-op-panel-translucent px-2 py-3 outline-none focus-visible:ring-2 nex-op-interview-focus-ring"
                             >
                                 <p className={`text-lg font-semibold tabular-nums ${color}`}>{count}</p>
-                                <p className="text-xs font-medium text-neutral-600 dark:text-neutral-300">{label}</p>
-                                <p className="mt-1 text-[10px] leading-4 text-neutral-500 dark:text-neutral-400">{description}</p>
+                                <p className="text-xs font-medium nex-op-secondary">{label}</p>
+                                <p className="mt-1 text-[10px] leading-4 nex-op-muted">{description}</p>
                             </div>
                         ))}
                     </div>
-                    <p className="mt-3 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
+                    <p className="mt-3 text-xs leading-5 nex-op-muted">
                         {confirmed
                             ? "La chiusura formale della Profilazione interna resta un passaggio separato."
                             : "Il riepilogo mostra solo le risposte registrate. L'intervista non viene chiusa e le domande mancanti restano da compilare."}
                     </p>
                     {quickPreview && hasUnsavedChanges && (
-                        <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">Le modifiche non salvate non sono incluse nel riepilogo. Torna alla domanda per salvarle.</p>
+                        <p className="mt-2 text-xs nex-op-warning">Le modifiche non salvate non sono incluse nel riepilogo. Torna alla domanda per salvarle.</p>
                     )}
                     <div className="mt-7 flex items-center justify-center">
                         <FDButton size="small" variant="outline" color="primary" onClick={onReview}>
@@ -554,12 +554,12 @@ function InterviewCompletionCelebration({
                         size="medium"
                         rounded="full"
                         asMotion={false}
-                        className="h-11 w-11 shadow-lg ring-4 ring-sky-100 transition-transform hover:scale-105 focus-visible:ring-sky-300 dark:ring-sky-900/40"
+                        className="h-11 w-11 shadow-lg ring-4 nex-op-interview-replay-ring transition-transform hover:scale-105 nex-op-interview-focus-ring"
                         onClick={() => setAnimationCycle((cycle) => cycle + 1)}
                     />
                     <span
                         role="tooltip"
-                        className="pointer-events-none absolute bottom-full right-0 mb-2 w-max max-w-[230px] rounded-lg bg-neutral-900 px-3 py-2 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-neutral-800"
+                        className="pointer-events-none absolute bottom-full right-0 mb-2 w-max max-w-[230px] rounded-lg nex-op-profile-tooltip px-3 py-2 text-[11px] font-medium nex-op-profile-tooltip-text opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
                     >
                         Rivedi l'animazione di completamento
                     </span>
@@ -629,7 +629,7 @@ function InterviewRestartDialog({
             disableBackdropClose={busy}
             hideActions
             size="lg"
-            className="!rounded-[28px] border-neutral-200/80 shadow-[0_28px_90px_-24px_rgba(15,23,42,0.35)] dark:border-neutral-700/80"
+            className="!rounded-[28px] nex-op-border nex-op-interview-dialog-shadow"
         >
             <MotionConfig reducedMotion="user">
                 <div
@@ -643,20 +643,20 @@ function InterviewRestartDialog({
                     className="relative"
                 >
                     <div className="pointer-events-none absolute -left-5 -right-5 -top-4 h-40 overflow-hidden rounded-t-[28px]" aria-hidden="true">
-                        <div className="absolute -right-12 -top-28 h-64 w-64 rounded-full bg-amber-100/80 blur-3xl dark:bg-amber-500/10" />
-                        <div className="absolute left-1/4 -top-24 h-48 w-48 rounded-full bg-sky-100/80 blur-3xl dark:bg-sky-500/10" />
+                        <div className="absolute -right-12 -top-28 h-64 w-64 rounded-full nex-op-interview-warning-halo blur-3xl" />
+                        <div className="absolute left-1/4 -top-24 h-48 w-48 rounded-full nex-op-interview-info-halo blur-3xl" />
                     </div>
                     <div className="relative flex flex-col items-center pb-2 pt-3 text-center">
                         <div className="relative mb-5 grid h-[82px] w-[82px] place-items-center">
                             <motion.span
                                 aria-hidden="true"
-                                className="absolute inset-0 rounded-[26px] border border-amber-200/75 dark:border-amber-800/50"
+                                className="absolute inset-0 rounded-[26px] border nex-op-panel-warning-border"
                                 initial={{ scale: 0.75, opacity: 0 }}
                                 animate={{ scale: 1.18, opacity: [0, 0.7, 0.28] }}
                                 transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
                             />
                             <motion.div
-                                className="relative grid h-[70px] w-[70px] place-items-center rounded-[22px] border border-amber-200 bg-gradient-to-br from-amber-50 to-white text-amber-600 shadow-[0_18px_34px_-20px_rgba(217,119,6,0.6)] dark:border-amber-800/60 dark:from-amber-950/65 dark:to-neutral-900 dark:text-amber-400"
+                                className="relative grid h-[70px] w-[70px] place-items-center rounded-[22px] border nex-op-panel-warning-border nex-op-interview-restart-gradient nex-op-warning nex-op-interview-warning-shadow"
                                 initial={{ opacity: 0, y: 12, scale: 0.82 }}
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 transition={{ type: "spring", stiffness: 260, damping: 21 }}
@@ -672,16 +672,16 @@ function InterviewRestartDialog({
                             </motion.div>
                         </div>
                         <motion.p
-                            className="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-700 dark:text-amber-400"
+                            className="text-[10px] font-semibold uppercase tracking-[0.18em] nex-op-warning"
                             initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.35, delay: 0.10 }}
                         >
                             Conferma richiesta
                         </motion.p>
-                        <h3 id="interview-restart-title" className="mt-2 text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50">
+                        <h3 id="interview-restart-title" className="mt-2 text-xl font-bold tracking-tight nex-op-text">
                             Ricominciare l'intervista?
                         </h3>
-                        <p id="interview-restart-description" className="mt-2 max-w-sm text-sm leading-6 text-neutral-500 dark:text-neutral-400">
+                        <p id="interview-restart-description" className="mt-2 max-w-sm text-sm leading-6 nex-op-muted">
                             Questa operazione <strong>azzererà sia l'intervista sia tutti i campi della Profilazione interna NEX</strong>.
                             Conferma solo se vuoi ripartire con una compilazione completamente nuova.
                         </p>
@@ -691,26 +691,26 @@ function InterviewRestartDialog({
                         <motion.div
                             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.4, delay: 0.12, ease: "easeOut" }}
-                            className="rounded-2xl border border-amber-200/80 bg-amber-50/65 p-4 dark:border-amber-900/60 dark:bg-amber-950/20"
+                            className="rounded-2xl border nex-op-panel-warning-border nex-op-panel-warning-bg p-4"
                         >
-                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-xl nex-op-panel-warning-bg nex-op-warning">
                                 <FiRotateCcw size={18} aria-hidden="true" />
                             </div>
-                            <p className="mt-3 text-xs font-bold text-neutral-900 dark:text-neutral-100">Intervista azzerata</p>
-                            <p className="mt-1.5 text-[11px] leading-[1.65] text-neutral-600 dark:text-neutral-400">
+                            <p className="mt-3 text-xs font-bold nex-op-text">Intervista azzerata</p>
+                            <p className="mt-1.5 text-[11px] leading-[1.65] nex-op-secondary">
                                 Tutte le risposte verranno svuotate e ripartirai dalla prima domanda.
                             </p>
                         </motion.div>
                         <motion.div
                             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.4, delay: 0.20, ease: "easeOut" }}
-                            className="rounded-2xl border border-rose-200/80 bg-rose-50/65 p-4 dark:border-rose-900/60 dark:bg-rose-950/20"
+                            className="rounded-2xl border nex-op-panel-danger-border nex-op-panel-danger-bg p-4"
                         >
-                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-xl nex-op-panel-danger-bg nex-op-danger">
                                 <FiTrash2 size={18} aria-hidden="true" />
                             </div>
-                            <p className="mt-3 text-xs font-bold text-neutral-900 dark:text-neutral-100">Profilazione interna azzerata</p>
-                            <p className="mt-1.5 text-[11px] leading-[1.65] text-neutral-600 dark:text-neutral-400">
+                            <p className="mt-3 text-xs font-bold nex-op-text">Profilazione interna azzerata</p>
+                            <p className="mt-1.5 text-[11px] leading-[1.65] nex-op-secondary">
                                 Tutti i campi commerciali tornano vuoti, inclusi brand, mercati, Business Unit e valutazioni.
                             </p>
                         </motion.div>
@@ -718,22 +718,22 @@ function InterviewRestartDialog({
 
                     <motion.div
                         initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.24 }}
-                        className="mt-4 flex items-start gap-2 rounded-xl border border-neutral-200/80 bg-neutral-50/70 px-3 py-3 text-[11px] leading-5 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-800/40 dark:text-neutral-300"
+                        className="mt-4 flex items-start gap-2 rounded-xl border nex-op-border nex-op-panel-subtle px-3 py-3 text-[11px] leading-5 nex-op-secondary"
                     >
-                        <FiArchive size={15} className="mt-0.5 shrink-0 text-neutral-500" aria-hidden="true" />
+                        <FiArchive size={15} className="mt-0.5 shrink-0 nex-op-muted" aria-hidden="true" />
                         <span>Le revisioni precedenti rimangono nello storico per tracciabilità. I dati anagrafici e AS400 non vengono modificati.</span>
                     </motion.div>
                     {hasUnsavedChanges && (
-                        <div role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
+                        <div role="status" className="mt-3 rounded-xl border nex-op-panel-warning-border nex-op-panel-warning-bg px-3 py-2.5 text-xs nex-op-warning">
                             Attenzione: le modifiche alla domanda corrente non ancora salvate verranno perse.
                         </div>
                     )}
                     {error && (
-                        <div role="alert" className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-300">
+                        <div role="alert" className="mt-3 rounded-xl border nex-op-panel-danger-border nex-op-panel-danger-bg px-3 py-2.5 text-xs nex-op-danger">
                             {error}
                         </div>
                     )}
-                    <div className="mt-6 flex flex-col-reverse gap-2 border-t border-neutral-100 pt-4 dark:border-neutral-800 sm:flex-row sm:justify-end">
+                    <div className="mt-6 flex flex-col-reverse gap-2 border-t nex-op-border pt-4 sm:flex-row sm:justify-end">
                         <FDButton
                             ref={cancelRef}
                             type="button"
@@ -765,9 +765,9 @@ function InterviewRestartDialog({
 }
 
 const LoadingCard: React.FC = () => (
-    <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-        <div className="h-4 w-44 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
-        <div className="mt-4 h-20 animate-pulse rounded-xl bg-neutral-100 dark:bg-neutral-800/70" />
+    <div className="rounded-2xl border nex-op-border nex-op-panel-surface p-5">
+        <div className="h-4 w-44 animate-pulse rounded nex-op-skeleton" />
+        <div className="mt-4 h-20 animate-pulse rounded-xl nex-op-panel-subtle" />
     </div>
 );
 
@@ -1497,9 +1497,9 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
 
     if (!templateResponse) {
         return (
-            <div className="rounded-2xl border border-red-200 bg-red-50 p-5 dark:border-red-900/60 dark:bg-red-950/20">
-                <p className="text-sm font-semibold text-red-700 dark:text-red-300">Intervista non disponibile</p>
-                <p className="mt-1 text-xs text-red-600 dark:text-red-400">{error ?? "Il Registry non ha restituito il template dell'intervista."}</p>
+            <div className="rounded-2xl border nex-op-panel-danger-border nex-op-panel-danger-bg p-5">
+                <p className="text-sm font-semibold nex-op-danger">Intervista non disponibile</p>
+                <p className="mt-1 text-xs nex-op-danger">{error ?? "Il Registry non ha restituito il template dell'intervista."}</p>
                 <div className="mt-4"><FDButton size="small" variant="outline" color="neutral" icon={<FiRefreshCw />} onClick={() => void load()}>Riprova</FDButton></div>
             </div>
         );
@@ -1537,39 +1537,39 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
     // calling it preserves the existing DOM tree, state and event handlers.
     const renderInterviewView = (): React.ReactElement => (
         <div className="flex h-full min-h-[520px] flex-col gap-4">
-            <div className="shrink-0 rounded-2xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+            <div className="shrink-0 rounded-2xl border nex-op-border nex-op-panel-surface p-4">
                 <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
                     <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Intervista cliente</span>
-                            <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${interview.status === "COMPLETED" && progress.answeredCount < progress.applicableQuestionCount ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-300" : statusClasses(interview.status)}`}>
+                            <span className="text-sm font-semibold nex-op-text">Intervista cliente</span>
+                            <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${interview.status === "COMPLETED" && progress.answeredCount < progress.applicableQuestionCount ? "nex-op-panel-warning-border nex-op-panel-warning-bg nex-op-warning" : statusClasses(interview.status)}`}>
                                 {isLocalDraft ? "Non ancora salvata" : interview.status === "PAUSED" ? "In compilazione" : interview.status === "COMPLETED" && progress.answeredCount < progress.applicableQuestionCount ? "Terminata" : INTERVIEW_STATUS_LABELS[interview.status]}
                             </span>
                         </div>
                         {Boolean(reviewRequiredIds.length) && (
-                            <p className="mt-1 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                            <p className="mt-1 text-[11px] font-medium nex-op-warning">
                                 {reviewRequiredIds.length} risposte da riconfermare perché le rispettive domande sono cambiate.
                                 Le risposte precedenti sono conservate nello storico.
                             </p>
                         )}
                         {templateOutdated && (
-                            <p className="mt-1 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                            <p className="mt-1 text-[11px] font-medium nex-op-warning">
                                 Versione del questionario precedente: {canWrite ? "ricarica per aggiornare la revisione" : "richiedi a un operatore abilitato di aggiornarla"}.
                             </p>
                         )}
                         {interview.supersedesInterviewId && (
-                            <p className="mt-1 text-[11px] text-neutral-500">Revisione di un'intervista già completata. Le risposte compatibili sono state recuperate.</p>
+                            <p className="mt-1 text-[11px] nex-op-muted">Revisione di un'intervista già completata. Le risposte compatibili sono state recuperate.</p>
                         )}
                         {profileClosed ? (
-                            <p className="mt-1 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                            <p className="mt-1 text-[11px] font-medium nex-op-warning">
                                 Profilazione interna chiusa (Profilato): le risposte sono consultabili ma non modificabili.
                             </p>
                         ) : interview.status === "COMPLETED" && canWrite ? (
-                            <p className="mt-1 text-[11px] text-emerald-700 dark:text-emerald-300">
+                            <p className="mt-1 text-[11px] nex-op-panel-success-text">
                                 L'intervista è terminata, ma puoi ancora correggere le risposte finché la Profilazione interna non viene chiusa.
                             </p>
                         ) : null}
-                        <p className="mt-1 text-[11px] text-neutral-500">
+                        <p className="mt-1 text-[11px] nex-op-muted">
                             {progress.answeredCount}/{progress.applicableQuestionCount} domande compilate · {isLocalDraft ? "Le risposte si salvano con Salva e continua" : `Ultima attività ${formatDate(interview.lastActivityAt)}`}
                         </p>
                     </div>
@@ -1620,12 +1620,12 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                 </div>
                 <div className="mt-3 grid grid-cols-[1fr_auto] items-center gap-3">
                     <ProgressBar percentage={completionPercentage} />
-                    <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">{completionPercentage}%</span>
+                    <span className="text-xs font-semibold nex-op-secondary">{completionPercentage}%</span>
                 </div>
             </div>
 
             {error && (
-                <div role="alert" className="flex shrink-0 items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/20 dark:text-red-300">
+                <div role="alert" className="flex shrink-0 items-center gap-2 rounded-xl border nex-op-panel-danger-border nex-op-panel-danger-bg px-4 py-3 text-xs nex-op-danger">
                     <FiAlertCircle className="shrink-0" />
                     <span className="min-w-0 flex-1">{error}</span>
                     {(profileVersionConflict || interviewVersionConflict) && (
@@ -1646,14 +1646,14 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                             onClick={() => void (profileVersionConflict
                                 ? refreshAfterProfileConflict()
                                 : refreshAfterInterviewConflict())}
-                            className="shrink-0 border-red-200 bg-white text-red-700 hover:bg-red-100 dark:border-red-900/60 dark:bg-neutral-900 dark:text-red-300"
+                            className="shrink-0 nex-op-interview-retry"
                         />
                     )}
                 </div>
             )}
 
             <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[250px_minmax(0,1fr)]">
-                <aside className="relative max-h-[42dvh] min-h-0 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2 dark:border-neutral-800 dark:bg-neutral-900 lg:h-full lg:max-h-none">
+                <aside className="relative max-h-[42dvh] min-h-0 overflow-hidden rounded-2xl border nex-op-border nex-op-panel-surface p-2 lg:h-full lg:max-h-none">
                     <div ref={questionListRef}
                         aria-hidden={finalAssessmentActive || undefined}
                         className={`max-h-[calc(42dvh-1rem)] min-h-0 space-y-1 pr-1 transition-opacity lg:h-full lg:max-h-none ${finalAssessmentActive ? "pointer-events-none select-none overflow-hidden opacity-30" : "overflow-y-auto"}`}>
@@ -1663,13 +1663,13 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                             const recorded = phaseQuestions.filter((item) => answerMap.get(item.entry.id)?.status === "ANSWERED" && !reviewRequiredIds.includes(item.entry.id)).length;
                             const active = !finalAssessmentActive && selectedRef?.phase.id === phase.id;
                             return (
-                                <div key={phase.id} className={`rounded-xl border ${active ? "border-sky-200 bg-sky-50/70 dark:border-sky-900/60 dark:bg-sky-950/20" : "border-transparent"}`}>
+                                <div key={phase.id} className={`rounded-xl border ${active ? "nex-op-profile-accent-border nex-op-interview-active-bg" : "border-transparent"}`}>
                                     <div className="px-3 pb-1 pt-2.5">
                                         <div className="flex items-center justify-between gap-2">
-                                            <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">Fase {phase.index}</p>
-                                            <span className="text-[10px] text-neutral-400">{recorded}/{phaseQuestions.length}</span>
+                                            <p className="text-[10px] font-semibold uppercase tracking-wide nex-op-muted">Fase {phase.index}</p>
+                                            <span className="text-[10px] nex-op-muted">{recorded}/{phaseQuestions.length}</span>
                                         </div>
-                                        <p className="mt-0.5 text-[11px] font-semibold text-neutral-800 dark:text-neutral-200">{phase.title}</p>
+                                        <p className="mt-0.5 text-[11px] font-semibold nex-op-text">{phase.title}</p>
                                     </div>
                                     <div className="space-y-0.5 px-1.5 pb-2">
                                         {phaseQuestions.map((item) => {
@@ -1685,9 +1685,9 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                                     aria-current={selected ? "step" : undefined}
                                                     disabled={finalAssessmentActive || busy || (openingResolutionRequired && !selected)}
                                                     onClick={() => { if (!finalAssessmentActive) changeQuestion(item.entry.id); }}
-                                                    className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[10px] transition ${selected ? "bg-white text-sky-700 shadow-sm dark:bg-neutral-900 dark:text-sky-300" : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"}`}
+                                                    className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[10px] transition ${selected ? "nex-op-panel-selected shadow-sm" : "nex-op-secondary nex-op-hover"}`}
                                                 >
-                                                    <span className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border ${isAnswered && !needsReview ? "border-emerald-300 bg-emerald-50 text-emerald-600 dark:border-emerald-800 dark:bg-emerald-950/30" : needsReview ? "border-amber-400 bg-amber-50 text-amber-700" : selected ? "border-sky-400" : "border-neutral-300 dark:border-neutral-700"}`}>
+                                                    <span className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border ${isAnswered && !needsReview ? "nex-op-panel-success-border nex-op-panel-success-bg nex-op-panel-success-text" : needsReview ? "nex-op-panel-warning-border nex-op-panel-warning-bg nex-op-warning" : selected ? "nex-op-profile-accent-border" : "nex-op-field-border"}`}>
                                                         {isAnswered && !needsReview ? <FiCheck className="text-[9px]" /> : needsReview ? <FiAlertCircle className="text-[9px]" /> : item.entry.order}
                                                     </span>
                                                     <span className="line-clamp-2">{item.entry.prompt}</span>
@@ -1700,17 +1700,17 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                         })}
                     </div>
                     {finalAssessmentActive && (
-                        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-white/50 p-4 dark:bg-neutral-900/50" data-testid="interview-questions-locked">
-                            <div className="flex w-full max-w-[200px] flex-col items-center gap-2 rounded-xl border border-neutral-200 bg-white/95 p-4 text-center shadow-sm dark:border-neutral-700 dark:bg-neutral-900/95">
-                                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-300"><FiLock size={17} aria-hidden="true" /></span>
-                                <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-100">Domande in pausa</p>
-                                <p className="text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">Per riprendere la compilazione, usa Torna alle domande.</p>
+                        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-2xl nex-op-interview-lock-scrim p-4" data-testid="interview-questions-locked">
+                            <div className="flex w-full max-w-[200px] flex-col items-center gap-2 rounded-xl border nex-op-border nex-op-panel-surface p-4 text-center shadow-sm">
+                                <span className="flex h-9 w-9 items-center justify-center rounded-full nex-op-panel-subtle nex-op-muted"><FiLock size={17} aria-hidden="true" /></span>
+                                <p className="text-xs font-semibold nex-op-text">Domande in pausa</p>
+                                <p className="text-[11px] leading-relaxed nex-op-muted">Per riprendere la compilazione, usa Torna alle domande.</p>
                             </div>
                         </div>
                     )}
                 </aside>
 
-                <main className="flex min-h-[320px] min-w-0 flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 lg:h-full lg:min-h-0">
+                <main className="flex min-h-[320px] min-w-0 flex-col overflow-hidden rounded-2xl border nex-op-border nex-op-panel-surface lg:h-full lg:min-h-0">
                     {assessmentAllowed && !assessed ? (
                         <InterviewRegistrationPotential
                             key={`${customerCode}:${interview.id || "draft"}`}
@@ -1737,7 +1737,7 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                         />
                     ) : showSummary ? (
                         <>
-                        {assessmentAllowed && assessed && <div className="shrink-0 border-b border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300">
+                        {assessmentAllowed && assessed && <div className="shrink-0 border-b nex-op-panel-success-border nex-op-panel-success-bg px-4 py-3 text-xs font-medium nex-op-panel-success-text">
                             <FiCheckCircle className="mr-1.5 inline" /> Potenziale di registrazione salvato: {registrationAssessment?.level.replace(/_/g, " ")}
                         </div>}
                         <InterviewCompletionCelebration
@@ -1755,21 +1755,21 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                     ) : selectedRef && selectedEntry ? (
                         <>
                             <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-5">
-                            <div className="border-b border-neutral-200 pb-4 dark:border-neutral-800">
+                            <div className="border-b nex-op-border pb-4">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <div>
-                                        <p className="text-[10px] font-semibold uppercase tracking-wide text-sky-600 dark:text-sky-400">
+                                        <p className="text-[10px] font-semibold uppercase tracking-wide nex-op-info">
                                             Fase {selectedRef.phase.index} · {selectedRef.phase.title}
                                         </p>
-                                        <p className="mt-1 text-[10px] font-medium text-neutral-500">{selectedRef.phase.ownerHint}</p>
+                                        <p className="mt-1 text-[10px] font-medium nex-op-muted">{selectedRef.phase.ownerHint}</p>
                                     </div>
-                                    <span className="rounded-full bg-neutral-100 px-2 py-1 text-[10px] font-medium text-neutral-500 dark:bg-neutral-800">
+                                    <span className="rounded-full nex-op-panel-subtle px-2 py-1 text-[10px] font-medium nex-op-muted">
                                         Domanda {selectedIndex + 1} di {questions.length}
                                     </span>
                                 </div>
-                                <h3 className="mt-4 max-w-4xl text-base font-semibold leading-6 text-neutral-900 dark:text-neutral-100">{selectedEntry.prompt}</h3>
+                                <h3 className="mt-4 max-w-4xl text-base font-semibold leading-6 nex-op-text">{selectedEntry.prompt}</h3>
                                 {(selectedEntry.id === "COMMERCIAL_RELATIONSHIP_MODE" || selectedEntry.guidance) && (
-                                    <p className="mt-2 max-w-4xl text-[11px] leading-5 text-neutral-500">
+                                    <p className="mt-2 max-w-4xl text-[11px] leading-5 nex-op-muted">
                                         {selectedEntry.id === "COMMERCIAL_RELATIONSHIP_MODE"
                                             ? "Al Cash and Carry imposta WZ - CASH AND CARRY; Con spedizione imposta SC - SUPPORTO COMM/AGENTE nella Profilazione interna NEX. L'anagrafica AS400 non viene modificata."
                                             : selectedEntry.guidance}
@@ -1779,7 +1779,7 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
 
                             <div className="mt-5 space-y-5">
                                 {openingResolutionRequired && (
-                                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                                    <p className="text-xs nex-op-muted">
                                         Seleziona la disponibilità del cliente e salva, oppure usa Salta domanda per proseguire senza risposta.
                                     </p>
                                 )}
@@ -1796,10 +1796,10 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                     />
                                 )}
                                 {shouldLoadAddresses && addressLoadState === "loading" && (
-                                    <p className="text-[10px] text-neutral-500">Caricamento sedi cliente…</p>
+                                    <p className="text-[10px] nex-op-muted">Caricamento sedi cliente…</p>
                                 )}
                                 {shouldLoadAddresses && addressLoadState === "error" && (
-                                    <div className="flex items-center gap-2 text-[10px] text-amber-700 dark:text-amber-300">
+                                    <div className="flex items-center gap-2 text-[10px] nex-op-warning">
                                         <span>{addressError}</span>
                                         <button type="button" className="underline" onClick={reloadAddresses}>Riprova</button>
                                     </div>
@@ -1807,7 +1807,7 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
 
                                 {selectedEntry.id === "OTHER_DISTRIBUTORS_VOLUME" && interview.templateVersion >= 8 ? (
                                     <div className="space-y-4">
-                                        <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">Lavorate con altri distributori?</p>
+                                        <p className="text-xs font-semibold nex-op-secondary">Lavorate con altri distributori?</p>
                                         <div className="flex gap-2" role="group" aria-label="Altri distributori">
                                             {(["YES", "NO"] as const).map((choice) => <button
                                                 key={choice} type="button" aria-pressed={capturedValues.HAS_OTHER_DISTRIBUTORS === choice}
@@ -1819,8 +1819,8 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                                     }));
                                                 }}
                                                 className={`rounded-lg border px-5 py-2 text-sm font-medium disabled:opacity-50 ${capturedValues.HAS_OTHER_DISTRIBUTORS === choice
-                                                    ? "border-sky-500 bg-sky-50 text-sky-700 dark:bg-sky-950/30 dark:text-sky-300"
-                                                    : "border-neutral-200 text-neutral-700 dark:border-neutral-700 dark:text-neutral-200"}`}
+                                                    ? "nex-op-profile-accent-border nex-op-panel-selected"
+                                                    : "nex-op-border nex-op-secondary"}`}
                                             >{choice === "YES" ? "Sì" : "No"}</button>)}
                                         </div>
                                         {capturedValues.HAS_OTHER_DISTRIBUTORS === "YES" && (
@@ -1856,8 +1856,8 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                                         }));
                                                     }}
                                                     className={`rounded-xl border px-4 py-3 text-left text-xs font-medium transition disabled:opacity-50 ${capturedValues.HAS_STRONGEST_MARKET === choice.value
-                                                        ? "border-sky-500 bg-sky-50 text-sky-700 dark:bg-sky-950/30 dark:text-sky-300"
-                                                        : "border-neutral-200 text-neutral-600 dark:border-neutral-700 dark:text-neutral-300"}`}>
+                                                        ? "nex-op-profile-accent-border nex-op-panel-selected"
+                                                        : "nex-op-border nex-op-secondary"}`}>
                                                     {choice.label}
                                                 </button>
                                             ))}
@@ -1876,12 +1876,12 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                             />
                                         )}
                                         {capturedValues.HAS_STRONGEST_MARKET === "NO" && (
-                                            <p className="text-xs text-neutral-500">NEX registrerà «ALTRO / DA VERIFICARE» come settore prevalente. La risposta alla domanda 20 rimane indipendente.</p>
+                                            <p className="text-xs nex-op-muted">NEX registrerà «ALTRO / DA VERIFICARE» come settore prevalente. La risposta alla domanda 20 rimane indipendente.</p>
                                         )}
                                     </div>
                                 ) : selectedEntry.responseKind === "CUSTOMER_LINK" && interview.templateVersion >= 2 ? (
                                     <div className="space-y-3">
-                                        <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">Seleziona la risposta</p>
+                                        <p className="text-xs font-semibold nex-op-secondary">Seleziona la risposta</p>
                                         <div className="flex gap-2">
                                             {(["YES", "NO"] as const).map((choice) => {
                                                 const key = selectedEntry.id === "CUSTOMER_LINKS" ? "HAS_CUSTOMER_LINK"
@@ -1898,7 +1898,7 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                                             CLIENTE_COLLEGATO: choice === "YES" ? previous.CLIENTE_COLLEGATO ?? [] : [],
                                                         }));
                                                     }}
-                                                    className={`rounded-lg border px-5 py-2 text-sm font-medium transition disabled:opacity-50 ${capturedValues[key] === choice ? "border-sky-500 bg-sky-50 text-sky-700 dark:bg-sky-950/30 dark:text-sky-300" : "border-neutral-200 text-neutral-600 dark:border-neutral-700 dark:text-neutral-300"}`}>
+                                                    className={`rounded-lg border px-5 py-2 text-sm font-medium transition disabled:opacity-50 ${capturedValues[key] === choice ? "nex-op-profile-accent-border nex-op-panel-selected" : "nex-op-border nex-op-secondary"}`}>
                                                     {choice === "YES" ? "Sì" : "No"}
                                                 </button>;
                                             })}
@@ -1965,9 +1965,9 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                             const noneSelected = isExplicitNone(field.fieldKey, value);
                                             const noneCheckbox = supportsExplicitNone(field.fieldKey) ? (
                                                 <label className={`flex w-fit items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium ${noneSelected
-                                                    ? "border-sky-400 bg-sky-50 text-sky-700 dark:border-sky-700 dark:bg-sky-950/40 dark:text-sky-300"
-                                                    : "border-neutral-200 text-neutral-700 dark:border-neutral-700 dark:text-neutral-200"} ${editable ? "cursor-pointer" : "opacity-60"}`}>
-                                                    <input type="checkbox" className="h-4 w-4 accent-sky-600" checked={noneSelected}
+                                                    ? "nex-op-profile-accent-border nex-op-panel-selected"
+                                                    : "nex-op-border nex-op-secondary"} ${editable ? "cursor-pointer" : "opacity-60"}`}>
+                                                    <input type="checkbox" className="h-4 w-4 nex-op-interview-checkbox" checked={noneSelected}
                                                         disabled={!editable}
                                                         onChange={(event) => setFieldValue(field.fieldKey, explicitNoneValue(field.fieldKey, event.target.checked))} />
                                                     Nessuna
@@ -2013,7 +2013,7 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                                 && !options.length) {
                                                 return <div key={field.fieldKey} className="space-y-2 text-xs" role="status">
                                                     {cashDivisionsLoading ? "Caricamento sedi Cash da AS400…"
-                                                        : <span className="text-amber-700">{cashDivisionsError ?? "Nessuna sede Cash disponibile su AS400. Non è possibile selezionare un codice non verificato."}</span>}
+                                                        : <span className="nex-op-warning">{cashDivisionsError ?? "Nessuna sede Cash disponibile su AS400. Non è possibile selezionare un codice non verificato."}</span>}
                                                 </div>;
                                             }
                                             // Domande a risposta binaria: bottoni diretti invece di FDSelect.
@@ -2022,7 +2022,7 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                                 return (
                                                     <div key={field.fieldKey} className="space-y-2">
                                                         <div role="group" aria-label={`Seleziona la risposta: ${selectedEntry.prompt}`} className="space-y-2">
-                                                            <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">Seleziona la risposta</p>
+                                                            <p className="text-xs font-semibold nex-op-secondary">Seleziona la risposta</p>
                                                             <div className="flex flex-wrap items-center gap-2">
                                                                 {(["YES", "NO"] as const).map((choice) => {
                                                                     const active = value === choice;
@@ -2033,9 +2033,9 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                                                             aria-pressed={active}
                                                                             disabled={!editable}
                                                                             onClick={() => setFieldValue(field.fieldKey, choice)}
-                                                                            className={`inline-flex min-h-10 min-w-[64px] items-center justify-center rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${active
-                                                                                ? "border-sky-500 bg-sky-50 text-sky-700 dark:border-sky-500 dark:bg-sky-950/40 dark:text-sky-300"
-                                                                                : "border-neutral-200 bg-white text-neutral-700 hover:border-sky-300 hover:bg-sky-50/50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-sky-700 dark:hover:bg-sky-950/20"}`}
+                                                                            className={`inline-flex min-h-10 min-w-[64px] items-center justify-center rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 nex-op-interview-focus-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${active
+                                                                                ? "nex-op-profile-accent-border nex-op-panel-selected"
+                                                                                : "nex-op-border nex-op-panel-surface nex-op-secondary nex-op-profile-accent-border-hover nex-op-hover"}`}
                                                                         >
                                                                             {choice === "YES" ? "Sì" : "No"}
                                                                         </button>
@@ -2058,7 +2058,7 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                                         <div className="flex flex-wrap items-center gap-2 px-1">
                                                             {sourceBadge(source)}
                                                             {source?.availability === "AVAILABLE" && (
-                                                                <span className="text-[10px] text-neutral-500">Attuale: {source.displayValue ?? formatInterviewValue(source.currentValue)}</span>
+                                                                <span className="text-[10px] nex-op-muted">Attuale: {source.displayValue ?? formatInterviewValue(source.currentValue)}</span>
                                                             )}
                                                         </div>
                                                     </div>
@@ -2112,7 +2112,7 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                                         <div className="flex flex-wrap items-center gap-2 px-1">
                                                             {sourceBadge(source)}
                                                             {source?.availability === "AVAILABLE" && (
-                                                                <span className="text-[10px] text-neutral-500">Attuale: {source.displayValue ?? formatInterviewValue(source.currentValue)}</span>
+                                                                <span className="text-[10px] nex-op-muted">Attuale: {source.displayValue ?? formatInterviewValue(source.currentValue)}</span>
                                                             )}
                                                         </div>
                                                     </div>
@@ -2139,7 +2139,7 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                                         {noneCheckbox}
                                                         <div className="flex flex-wrap items-center gap-2 px-1">
                                                             {sourceBadge(source)}
-                                                            {source?.availability === "AVAILABLE" && <span className="text-[10px] text-neutral-500">Attuale: {source.displayValue ?? formatInterviewValue(source.currentValue)}</span>}
+                                                            {source?.availability === "AVAILABLE" && <span className="text-[10px] nex-op-muted">Attuale: {source.displayValue ?? formatInterviewValue(source.currentValue)}</span>}
                                                         </div>
                                                     </div>
                                                 );
@@ -2174,7 +2174,7 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                                     {noneCheckbox}
                                                     <div className="flex flex-wrap items-center gap-2 px-1">
                                                         {sourceBadge(source)}
-                                                        {source?.availability === "AVAILABLE" && <span className="text-[10px] text-neutral-500">Attuale: {source.displayValue ?? formatInterviewValue(source.currentValue)}</span>}
+                                                        {source?.availability === "AVAILABLE" && <span className="text-[10px] nex-op-muted">Attuale: {source.displayValue ?? formatInterviewValue(source.currentValue)}</span>}
                                                     </div>
                                                 </div>
                                             );
@@ -2183,21 +2183,21 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                 )}
 
                                 {currentSpecializationSummary && (
-                                    <div className="mt-3 space-y-2 rounded-xl border border-sky-200 bg-sky-50/50 px-3 py-3 dark:border-sky-900/60 dark:bg-sky-950/20" aria-live="polite">
-                                        <div className="flex items-center gap-2 text-xs font-semibold text-sky-800 dark:text-sky-300">
+                                    <div className="mt-3 space-y-2 rounded-xl border nex-op-panel-info-border nex-op-panel-info-bg px-3 py-3" aria-live="polite">
+                                        <div className="flex items-center gap-2 text-xs font-semibold nex-op-info">
                                             <FiCheckCircle /> Specializzazioni effettive registrate nell'intervista
                                         </div>
                                         {currentSpecializationSummary.entries.length ? (
                                             <div className="flex flex-wrap gap-1.5">
                                                 {currentSpecializationSummary.entries.map((entry) => {
                                                     const automatic = entry.sources.some((source) => source !== "SPECIALIZATION_AREAS");
-                                                    return <span key={entry.value} className="rounded-lg border border-sky-200 bg-white px-2.5 py-1 text-[11px] font-medium text-sky-800 dark:border-sky-900 dark:bg-neutral-900 dark:text-sky-200">
+                                                    return <span key={entry.value} className="rounded-lg border nex-op-panel-info-border nex-op-panel-surface px-2.5 py-1 text-[11px] font-medium nex-op-info">
                                                         {entry.value}{automatic ? " · Aggiunta automatica" : ""}
                                                     </span>;
                                                 })}
                                             </div>
-                                        ) : <p className="text-[11px] text-neutral-500">Nessuna specializzazione ancora salvata.</p>}
-                                        <p className="text-[10px] text-neutral-500">
+                                        ) : <p className="text-[11px] nex-op-muted">Nessuna specializzazione ancora salvata.</p>}
+                                        <p className="text-[10px] nex-op-muted">
                                             {currentSpecializationSummary.values.length}/6 specializzazioni distinte: massimo 3 aree principali, 1 MEPA / GARE e 2 attività di assistenza/assemblaggio/noleggio. Le aggiunte compaiono dopo il salvataggio e vengono sincronizzate con la Profilazione interna.
                                         </p>
                                     </div>
@@ -2219,12 +2219,12 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                 )}
 
                                 {selectedEntry && reviewRequiredIds.includes(selectedEntry.id) && (
-                                    <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-700 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-300">
+                                    <div role="status" className="rounded-xl border nex-op-panel-warning-border nex-op-panel-warning-bg px-3 py-2 text-[11px] font-medium nex-op-warning">
                                         Domanda aggiornata: verifica e salva nuovamente la risposta per confermarla.
                                     </div>
                                 )}
                                 {selectedAnswer?.status === "ANSWERED" && (
-                                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-[10px] text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/20 dark:text-emerald-300">
+                                    <div className="rounded-xl border nex-op-panel-success-border nex-op-panel-success-bg px-3 py-2 text-[10px] nex-op-panel-success-text">
                                         Risposta già registrata · Risposta acquisita · ultimo aggiornamento {formatDate(selectedAnswer.updatedAt)}
                                     </div>
                                 )}
@@ -2290,7 +2290,7 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                                             <FDButton
                                                 size="small"
                                                 color={saveDisabled && !busy ? "neutral" : "primary"}
-                                                className={saveDisabled && !busy ? "border border-neutral-300 dark:border-neutral-600" : undefined}
+                                                className={saveDisabled && !busy ? "border nex-op-field-border" : undefined}
                                                 rightIcon={selectedIsLastOutstanding ? <FiCheckCircle /> : <FiChevronRight />}
                                                 loading={busy}
                                                 disabled={saveDisabled}
@@ -2305,9 +2305,9 @@ export const CustomerProfileInterviewWorkspace: React.FC<{
                     ) : (
                         <div className="grid min-h-[300px] flex-1 place-items-center p-4 text-center md:p-5">
                             <div>
-                                <FiCheckCircle className="mx-auto text-3xl text-emerald-500" />
-                                <p className="mt-3 text-sm font-semibold text-neutral-800 dark:text-neutral-200">Nessuna domanda da mostrare</p>
-                                <p className="mt-1 text-xs text-neutral-500">Controlla l'applicabilità del template o ricarica l'intervista.</p>
+                                <FiCheckCircle className="mx-auto text-3xl nex-op-panel-success-text" />
+                                <p className="mt-3 text-sm font-semibold nex-op-text">Nessuna domanda da mostrare</p>
+                                <p className="mt-1 text-xs nex-op-muted">Controlla l'applicabilità del template o ricarica l'intervista.</p>
                             </div>
                         </div>
                     )}

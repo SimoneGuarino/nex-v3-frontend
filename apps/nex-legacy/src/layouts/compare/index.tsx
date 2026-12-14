@@ -828,7 +828,7 @@ function Tables() {
             />
 
             {/* Context Menu per i filtri */}
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 openFor={!!filterPanelStatus}
                 pos={contextFiltersMenuRef}
                 onClose={ChangeFilterPanelStatus}

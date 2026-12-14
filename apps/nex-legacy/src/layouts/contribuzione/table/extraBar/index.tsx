@@ -3,13 +3,9 @@ import { Card, Divider, Fade, FormControlLabel, FormGroup,
 import { icon_Shuffle, icon_TrendingDown, icon_TrendingUp, icon_megaphone, 
     icon_quantity, icon_reportProblem } from '../../../../config/icons';
 import React from 'react';
-// themes
-import theme from "../../../../assets/theme";
 import { TagWarehouses } from './tag';
 import { ContributionOnBar } from './components/contribution_comp';
-import { MainTheme } from 'assets/settingsTheme';
 import { Tag } from 'components/Tag/Tag';
-import { useMaterialUIController } from 'context/index';
 
 
 
@@ -55,11 +51,6 @@ const promoIndexToText = ['Misti (in Promo e Non)', 'in Promo', 'non in Promo']
 export const ExtraBar: React.FC<ExtraBarProps> = ({ totalOfData, ChangeAllCheckedState, selecteAllFilter,
 ChangeStatusTagP, warehouses_selected, sortFiltersIndex, sortFilterList, SwapSortData, promoFilterIndex, 
 PromoFilter, ChangeStatusContributionP, contribution_selected, contribution_company_selected, contributionsList}) => {
-    const [controller, dispatch] = useMaterialUIController();
-    const { darkMode } = controller;
-
-    const palette = MainTheme().palette;
-    const { info } = palette;
 
 
 
@@ -92,16 +83,16 @@ PromoFilter, ChangeStatusContributionP, contribution_selected, contribution_comp
             </Stack>
 
             <Divider orientation='vertical' sx={{ backgroundColor: '#ccc', height: 25 }} />
-            <TagWarehouses ChangeStatusTagP={ChangeStatusTagP} warehouses_selected={warehouses_selected} theme={theme}/>
+            <TagWarehouses ChangeStatusTagP={ChangeStatusTagP} warehouses_selected={warehouses_selected}/>
 
             <Divider orientation='vertical' sx={{ backgroundColor: '#ccc', height: 25 }} />
             {(contributionsList && contributionsList.length > 0) ? <ContributionOnBar ChangeStatusPanel={ChangeStatusContributionP} contribution_selected={contribution_selected} 
-            contribution_company_selected={contribution_company_selected} theme={theme} /> : 
+            contribution_company_selected={contribution_company_selected} /> :
             <Tag text="L'utente non ha contribuzioni"
-            icon={icon_reportProblem({ width: 20, height: 20, color:`${darkMode ? palette.info.main : 'black'}`})}/>}
+            icon={icon_reportProblem({ width: 20, height: 20, color: "var(--nex-color-info)"})}/>}
 
-            <Stack direction='row' sx={{ backgroundColor: info.main, p: 1, borderRadius: 2 }} alignItems='center' gap={0.5} ml='auto'>
-                {icon_quantity()}
+            <Stack direction='row' sx={{ backgroundColor: "var(--nex-color-info-soft)", color: "var(--nex-color-info)", p: 1, borderRadius: 2 }} alignItems='center' gap={0.5} ml='auto'>
+                {icon_quantity({ color: "var(--nex-color-info)" })}
                 <Typography sx={{ fontSize: '0.76rem', fontWeight: 'bold'}}
                     data-tooltip-id='general-compare-tooltip' data-tooltip-content='Totale degli elementi'>
                     {totalOfData}</Typography>

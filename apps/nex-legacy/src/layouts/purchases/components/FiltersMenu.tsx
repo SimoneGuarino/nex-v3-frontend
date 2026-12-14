@@ -310,7 +310,7 @@ export default function FiltersMenu(props: FiltersMenuProps) {
     // RENDER
     // ——————————————————————————————————————————————————————————
     return (
-        <ContextMenu
+        <ContextMenu panelPresentation="adaptive"
             openFor={open}
             pos={anchorRef}
             onClose={onClose}

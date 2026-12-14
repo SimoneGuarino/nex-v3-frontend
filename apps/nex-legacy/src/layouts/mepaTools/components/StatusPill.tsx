@@ -1,11 +1,11 @@
 const STYLES: Record<string, string> = {
-    DRAFT: "bg-neutral-100 text-neutral-700 border-neutral-200",
-    DOCUMENTS_UPLOADED: "bg-sky-50 text-sky-700 border-sky-100",
-    ANALYSIS_RUNNING: "bg-indigo-50 text-indigo-700 border-indigo-100",
-    READY_FOR_REVIEW: "bg-violet-50 text-violet-700 border-violet-100",
-    READY_FOR_QUOTATION: "bg-emerald-50 text-emerald-700 border-emerald-100",
-    QUOTATION_CREATED: "bg-blue-50 text-blue-700 border-blue-100",
-    CLOSED: "bg-slate-100 text-slate-700 border-slate-200",
+    DRAFT: "nex-op-status-neutral",
+    DOCUMENTS_UPLOADED: "nex-op-status-info",
+    ANALYSIS_RUNNING: "nex-op-status-evolution",
+    READY_FOR_REVIEW: "nex-op-status-warning",
+    READY_FOR_QUOTATION: "nex-op-status-success",
+    QUOTATION_CREATED: "nex-op-status-accent",
+    CLOSED: "nex-op-status-neutral",
 };
 
 /**

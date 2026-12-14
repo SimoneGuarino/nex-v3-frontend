@@ -168,7 +168,7 @@ userChoose, setUserChoose, CheckAdminDev, categorySelected, setCategorySelected,
                         setFilterStatus(false);
                         DataRetrive(userChoose);
                     }} sx={{ marginTop: 'auto', backgroundColor: palette.primary.main, mb: 1 }}>
-                        {icon_search({ color: `${darkMode ? palette.white.main : ''}`})}
+                        {icon_search({ color: "var(--nex-color-accent-contrast)"})}
                     </LoadingButton>
                 </Stack>
                 </Card>

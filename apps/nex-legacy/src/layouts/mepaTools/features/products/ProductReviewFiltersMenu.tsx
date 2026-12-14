@@ -76,13 +76,13 @@ export function ProductReviewFiltersMenu({
             >
                 <span>Filtri</span>
                 {activeFilterCount > 0 ? (
-                    <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 py-0.5 text-[10px] font-black leading-none text-white dark:bg-blue-400 dark:text-blue-950">
+                    <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full nex-op-filter-count px-1.5 py-0.5 text-[10px] font-black leading-none">
                         {activeFilterCount}
                     </span>
                 ) : null}
             </FDButton>
 
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 openFor={open ? "mepa-product-review-filters" : null}
                 pos={triggerRef as any}
                 placement="auto"
@@ -92,14 +92,14 @@ export function ProductReviewFiltersMenu({
                         <div className="flex items-start justify-between gap-3">
                             <div>
                                 <p className="text-sm">Filtri</p>
-                                <p className="mt-1 text-[11px] leading-4 text-neutral-400">
+                                <p className="mt-1 text-[11px] leading-4 nex-op-muted">
                                     {activeFilterCount > 0
                                         ? `${resultCount} di ${totalCount} righe visualizzate`
                                         : `${totalCount} righe nel perimetro corrente`}
                                 </p>
                             </div>
                             {activeFilterCount > 0 ? (
-                                <span className="rounded-full px-2 py-1 text-[10px] font-black bg-blue-800/40 text-blue-300">
+                                <span className="rounded-full px-2 py-1 text-[10px] font-black nex-op-filter-info">
                                     {activeFilterCount} attivi
                                 </span>
                             ) : null}

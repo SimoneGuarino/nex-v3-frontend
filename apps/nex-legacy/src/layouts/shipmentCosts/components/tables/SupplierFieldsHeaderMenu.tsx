@@ -47,8 +47,8 @@ function SelectionMark({ checked, indeterminate = false }: SelectionMarkProps) {
             aria-hidden="true"
             className={`grid h-4 w-4 shrink-0 place-items-center rounded border transition-colors ${
                 active
-                    ? "border-purple-500 bg-purple-600 text-white"
-                    : "border-neutral-500 bg-transparent text-transparent"
+                    ? "nex-op-check-active"
+                    : "nex-op-check-inactive"
             }`}
         >
             {indeterminate ? <MdRemoveIcon size={13} aria-hidden="true" /> : <MdCheckIcon size={13} aria-hidden="true" />}
@@ -140,23 +140,23 @@ export function SupplierFieldsHeaderMenu({ catalog, selectedSuppliers, loading, 
                 aria-checked={allSelected ? true : partiallySelected ? "mixed" : false}
                 disabled={loading || suppliers.length === 0}
                 onClick={runGlobalAction}
-                className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-[#2e2e2e] focus:bg-[#2e2e2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/70 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors nex-op-menu-action disabled:cursor-not-allowed disabled:opacity-50"
             >
                 <SelectionMark checked={allSelected} indeterminate={partiallySelected} />
                 <span className="font-medium">{allSelected ? "Nascondi tutti i corrieri" : "Mostra tutti i corrieri"}</span>
             </button>
 
-            <div className="my-2 border-t border-[#353535]" />
+            <div className="my-2 border-t nex-op-border" />
 
             {loading ? (
-                <div className="flex items-center gap-3 px-3 py-2 text-sm text-neutral-300" role="status">
-                    <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-neutral-500 border-t-purple-400" />
+                <div className="flex items-center gap-3 px-3 py-2 text-sm nex-op-secondary" role="status">
+                    <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 nex-op-menu-spinner" />
                     <span>Caricamento corrieri…</span>
                 </div>
             ) : null}
 
             {!loading && suppliers.length === 0 ? (
-                <p className="px-3 py-2 text-sm text-neutral-400">Nessun campo fattura disponibile</p>
+                <p className="px-3 py-2 text-sm nex-op-muted">Nessun campo fattura disponibile</p>
             ) : null}
 
             <div className="max-h-72 overflow-y-auto overscroll-contain">
@@ -171,12 +171,12 @@ export function SupplierFieldsHeaderMenu({ catalog, selectedSuppliers, loading, 
                             role="menuitemcheckbox"
                             aria-checked={isSelected}
                             onClick={() => onToggle(supplier)}
-                            className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition-colors hover:bg-[#2e2e2e] focus:bg-[#2e2e2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/70"
+                            className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition-colors nex-op-menu-action"
                         >
                             <SelectionMark checked={isSelected} />
                             <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-medium text-white">{supplier}</span>
-                                <span className="block text-xs text-neutral-400">{fieldCount} colonne</span>
+                                <span className="block truncate text-sm font-medium nex-op-text">{supplier}</span>
+                                <span className="block text-xs nex-op-muted">{fieldCount} colonne</span>
                             </span>
                         </button>
                     );
@@ -205,7 +205,7 @@ export function SupplierFieldsHeaderMenu({ catalog, selectedSuppliers, loading, 
                 Campi fattura{selected.size > 0 ? ` (${selected.size})` : ""}
             </FDButton>
 
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 openFor={open}
                 pos={triggerRef}
                 panel={panel}

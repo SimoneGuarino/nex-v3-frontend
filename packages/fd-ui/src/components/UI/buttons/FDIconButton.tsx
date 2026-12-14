@@ -1,5 +1,6 @@
 import React, { forwardRef, memo } from "react";
 import { motion, type HTMLMotionProps, type Variants } from "framer-motion";
+import { fdTone, fdVariant } from "../../palette/semanticClasses";
 
 type FDIconButtonVariant =
     | "primary"
@@ -88,34 +89,14 @@ function clsx(...parts: Array<string | false | null | undefined>) {
 }
 
 const variantClasses: Record<FDIconButtonVariant, string> = {
-    general:
-        "bg-gray-200 dark:bg-neutral-800 hover:bg-gray-300 dark:hover:bg-neutral-700",
-    primary:
-        "bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500/60 dark:hover:bg-blue-600",
-    secondary:
-        "bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600",
-    danger:
-        "bg-red-600/70 text-white hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600",
-    success:
-        "bg-green-600 text-white hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-600",
-    text:
-        "bg-transparent text-gray-800 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700",
-    dark:
-        "bg-neutral-800 hover:bg-neutral-700 text-white",
-    outline:
-        "border border-neutral-200 dark:border-neutral-600 bg-transparent",
-};
-
-const variantTextClass: Record<FDIconButtonVariant, string> = {
-    general:
-        "text-gray-900 dark:text-gray-300 disabled:text-gray-400 disabled:dark:text-gray-600",
-    primary: "text-white",
-    secondary: "text-gray-800 dark:text-gray-300",
-    danger: "text-white",
-    success: "text-white",
-    text: "text-gray-800 dark:text-gray-200",
-    dark: "text-white",
-    outline: "text-gray-900 dark:text-gray-300",
+    general: `${fdTone("neutral")} ${fdVariant("solid")}`,
+    primary: `${fdTone("primary")} ${fdVariant("solid")}`,
+    secondary: `${fdTone("neutral")} ${fdVariant("solid")}`,
+    danger: `${fdTone("error")} ${fdVariant("solid")}`,
+    success: `${fdTone("success")} ${fdVariant("solid")}`,
+    text: `${fdTone("neutral")} ${fdVariant("textHover")}`,
+    dark: `${fdTone("dark")} ${fdVariant("solid")}`,
+    outline: `border ${fdTone("neutral")} ${fdVariant("outline")}`,
 };
 
 const sizeClasses: Record<FDIconButtonSize, string> = {
@@ -180,14 +161,12 @@ const FDIconButtonInner = forwardRef<HTMLButtonElement, FDIconButtonProps>(
         const isDisabled = disabled || loading;
 
         const baseClass = clsx(
-            "fd-icon-button inline-flex items-center justify-center",
+            "fd-icon-button nex-fd-button inline-flex items-center justify-center",
             "transition-colors duration-150",
-            "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent",
             sizeClasses[size],
             roundedClasses[rounded],
-            variantTextClass[variant],
             variantClasses[variant],
-            isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer",
+            isDisabled ? "cursor-not-allowed" : "cursor-pointer",
             className,
             badge ? "relative" : ""
         );
@@ -206,7 +185,7 @@ const FDIconButtonInner = forwardRef<HTMLButtonElement, FDIconButtonProps>(
         } as const;
 
         const content = loading ? (
-            <span className="w-5 h-5 border-2 border-gray-300 border-t-gray-700 dark:border-gray-500 dark:border-t-white rounded-full animate-spin" />
+            <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
         ) : (
             icon
         );
@@ -215,14 +194,9 @@ const FDIconButtonInner = forwardRef<HTMLButtonElement, FDIconButtonProps>(
             <span
                 className={clsx(
                     "absolute -top-1 -right-1 px-1.5 text-xs font-bold rounded-full",
-                    badge.color === "default" ? "bg-gray-300 text-gray-800" :
-                        badge.color === "primary" ? "bg-blue-600 text-white" :
-                            badge.color === "secondary" ? "bg-gray-600 text-white" :
-                                badge.color === "error" ? "bg-red-600 text-white" :
-                                    badge.color === "info" ? "bg-cyan-600 text-white" :
-                                        badge.color === "success" ? "bg-green-600 text-white" :
-                                            badge.color === "warning" ? "bg-yellow-500 text-white" :
-                                                "bg-gray-300 text-gray-800"
+                    "nex-fd-badge",
+                    fdVariant("solid"),
+                    fdTone(!badge.color || badge.color === "default" || badge.color === "secondary" ? "neutral" : badge.color)
                 )}
             >
                 {badge.count && (badge.max || 999) && typeof badge.count === "number" && badge.count > (badge.max || 999)

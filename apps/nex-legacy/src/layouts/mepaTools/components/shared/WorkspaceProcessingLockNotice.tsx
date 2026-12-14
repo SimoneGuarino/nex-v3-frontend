@@ -19,9 +19,9 @@ export function WorkspaceProcessingLockNotice({
             : "La Chat AI sarà disponibile appena la pipeline avrà completato e pubblicato uno snapshot stabile del workspace.";
 
     return (
-        <div className={`rounded-2xl border border-blue-200 bg-blue-50/90 text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/25 dark:text-blue-100 ${compact ? "px-3 py-2.5" : "px-4 py-3.5"}`}>
+        <div className={`rounded-2xl border nex-op-status-evolution ${compact ? "px-3 py-2.5" : "px-4 py-3.5"}`}>
             <div className="flex items-start gap-3">
-                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-200">
+                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl nex-op-status-evolution">
                     <FiLock />
                 </span>
                 <div className="min-w-0 flex-1">

@@ -53,11 +53,11 @@ export const CustomerNotesGroups: React.FC<CustomerNotesGroupsProps> = ({
     /** Empty state quando i filtri correnti non restituiscono alcuna nota visibile. */
     if (!loadingInitial && groupedNotes.length === 0) {
         return (
-            <div className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 px-4 py-10 text-center dark:border-neutral-700 dark:bg-neutral-900/60">
-                <p className="text-base font-semibold text-neutral-800 dark:text-neutral-100">
+            <div className="rounded-2xl border border-dashed nex-op-panel-border-strong nex-op-panel-subtle px-4 py-10 text-center">
+                <p className="text-base font-semibold nex-op-text">
                     Nessuna nota trovata con i filtri correnti
                 </p>
-                <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
+                <p className="mt-1 text-sm nex-op-secondary">
                     Prova a cambiare ricerca/scope o crea una nuova nota.
                 </p>
             </div>
@@ -72,7 +72,7 @@ export const CustomerNotesGroups: React.FC<CustomerNotesGroupsProps> = ({
         >
             {groupedNotes.map((group) => (
                 <section key={group.customerCode} className="space-y-3">
-                    <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900">
+                    <div className="overflow-hidden rounded-xl border nex-op-border nex-op-panel-surface">
                         {group.notes.map((row: any, index: number) => {
                             /** Id mongo: abilita discussione e operazioni CRUD complete. */
                             const noteId = extractNoteId(row);
@@ -95,26 +95,26 @@ export const CustomerNotesGroups: React.FC<CustomerNotesGroupsProps> = ({
                             return (
                                 <article
                                     key={noteId || `${group.customerCode}-${index}`}
-                                    className="border-b border-neutral-200 p-4 last:border-b-0 dark:border-neutral-700"
+                                    className="border-b nex-op-border p-4 last:border-b-0"
                                 >
                                     <div className="flex flex-wrap items-start justify-between gap-3">
                                         <div className="min-w-0 flex-1 space-y-2">
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <span
                                                     className={`rounded-full px-2 py-1 text-[11px] font-semibold ${isAdminNote
-                                                        ? "bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
-                                                        : "bg-sky-100 text-sky-800 dark:bg-sky-950/40 dark:text-sky-200"
+                                                        ? "nex-op-panel-danger-bg nex-op-danger"
+                                                        : "nex-op-panel-info-bg nex-op-info"
                                                         }`}
                                                 >
                                                     {noteTypeDisplay}
                                                 </span>
                                             </div>
 
-                                            <p className="text-sm text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap break-all">
+                                            <p className="text-sm nex-op-text whitespace-pre-wrap break-all">
                                                 {truncateText(extractNoteText(row) || "-", 200)}
                                             </p>
 
-                                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-600 dark:text-neutral-400">
+                                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs nex-op-secondary">
                                                 <span>Utente: {noteOwnerLabel || "-"}</span>
                                                 <span>Data: {noteDate}</span>
                                                 <span>Ultima mod: {lastUpdate}</span>

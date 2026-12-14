@@ -153,11 +153,11 @@ function StepCard({ step }: { step: AssociationStep }) {
             className={cx(
                 "min-w-0 rounded-2xl border px-3 py-2 transition-all",
                 step.state === "done" &&
-                "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-100",
+                "nex-op-product-success-border nex-op-product-success-bg nex-op-product-success-text",
                 step.state === "active" &&
-                "border-sky-200 bg-sky-50 text-sky-950 shadow-sm dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-100",
+                "nex-op-product-info-border nex-op-product-info-bg nex-op-product-info-text shadow-sm",
                 step.state === "locked" &&
-                "border-neutral-200 bg-white/70 text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950/40 dark:text-neutral-400",
+                "nex-op-border nex-op-panel-surface nex-op-muted",
             )}
             data-tour="shipment-association-steps-completed"
         >
@@ -165,21 +165,21 @@ function StepCard({ step }: { step: AssociationStep }) {
                 <span
                     className={cx(
                         "mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xl",
-                        step.state === "done" && "bg-emerald-500 text-white",
-                        step.state === "active" && "bg-sky-600 text-white",
-                        step.state === "locked" && "bg-neutral-200 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400",
+                        step.state === "done" && "nex-op-product-success-fill",
+                        step.state === "active" && "nex-op-product-info-fill",
+                        step.state === "locked" && "nex-op-panel-subtle nex-op-muted",
                     )}
                 >
                     <Icon size={15} />
                 </span>
                 <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-black uppercase tracking-[0.18em] opacity-60">
+                        <span className="text-[10px] font-black uppercase tracking-[0.18em] nex-op-muted">
                             Step {step.id}
                         </span>
                     </div>
                     <p className="truncate text-xs font-bold">{step.title}</p>
-                    <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug opacity-70">{step.description}</p>
+                    <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug nex-op-muted">{step.description}</p>
                 </div>
             </div>
         </div>
@@ -204,24 +204,24 @@ function NoticeCard({
             className={cx(
                 "rounded-2xl border px-4 py-3",
                 tone === "info" &&
-                "border-sky-200 bg-sky-50/80 text-sky-950 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-100",
+                "nex-op-product-info-border nex-op-product-info-bg nex-op-product-info-text",
                 tone === "warning" &&
-                "border-amber-200 bg-amber-50/90 text-amber-950 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-100",
+                "nex-op-product-warning-border nex-op-product-warning-bg nex-op-product-warning-text",
             )}
         >
             <div className="flex gap-3">
                 <span
                     className={cx(
                         "mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl",
-                        tone === "info" && "bg-sky-600 text-white",
-                        tone === "warning" && "bg-amber-500 text-white",
+                        tone === "info" && "nex-op-product-info-fill",
+                        tone === "warning" && "nex-op-product-warning-fill",
                     )}
                 >
                     {icon}
                 </span>
                 <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold">{title}</p>
-                    <p className="mt-1 text-xs leading-relaxed opacity-75">{description}</p>
+                    <p className="mt-1 text-xs leading-relaxed nex-op-muted">{description}</p>
                     {children && <div className="mt-3">{children}</div>}
                 </div>
             </div>
@@ -564,7 +564,7 @@ export function TableOptionsMenu({
                 {openAssociationPanel && (
                     <>
                         <motion.div
-                            className="fixed inset-0 z-[1600] bg-slate-950/45 backdrop-blur-[2px] dark:bg-black/65"
+                            className="fixed inset-0 z-[1600] nex-op-portfolio-backdrop backdrop-blur-[2px]"
                             variants={panelVariants}
                             initial="hidden"
                             animate="visible"
@@ -584,33 +584,33 @@ export function TableOptionsMenu({
                                     <SidePanelShell
                                         title={
                                             <div className="flex min-w-0 flex-col gap-1">
-                                                <span className="truncate text-sm font-black text-neutral-950 dark:text-white">
+                                                <span className="truncate text-sm font-black nex-op-text">
                                                     {associationContext.title}
                                                 </span>
-                                                <span className="truncate text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                                                <span className="truncate text-[11px] font-medium nex-op-muted">
                                                     Ordine sorgente {orderNumber || "N.D."}
                                                     {carrier ? ` · ${String(carrier).toUpperCase()}` : ""}
                                                 </span>
                                             </div>
                                         }
                                         headerActions={
-                                            <span className="hidden rounded-full border border-neutral-200 bg-white px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400 sm:inline-flex">
+                                            <span className="hidden rounded-full border nex-op-border nex-op-panel-surface px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] nex-op-muted sm:inline-flex">
                                                 {matched ? "Correzione Matched" : "Manual match"}
                                             </span>
                                         }
                                         onClose={closeAssociation}
-                                        bodyClassName="!px-0 !py-0 bg-slate-50/80 dark:bg-neutral-950"
+                                        bodyClassName="!px-0 !py-0 nex-op-panel-subtle"
                                         footer={
                                             // Il form monetario possiede un footer sticky dedicato; quello storico resta invariato.
                                             associationMode === "MONETARY_COMPLETION" ? undefined : (
                                             <FDBox
                                                 pad="sm"
-                                                className="w-full border-t border-neutral-200/80 bg-white/95 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/95"
+                                                className="w-full border-t nex-op-ship-dialog-footer backdrop-blur"
                                                 radius="none"
                                             >
                                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                                    <div className="flex min-w-0 items-start gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-                                                        <IoShieldCheckmarkOutline size={18} className="mt-0.5 shrink-0 text-emerald-500" />
+                                                    <div className="flex min-w-0 items-start gap-2 text-xs nex-op-muted">
+                                                        <IoShieldCheckmarkOutline size={18} className="mt-0.5 shrink-0 nex-op-product-success-text" />
                                                         <span>
                                                             Prima di confermare devi visualizzare l'anteprima. Dopo il salvataggio, l'associazione non sarà reversibile da NEX.
                                                         </span>
@@ -642,18 +642,18 @@ export function TableOptionsMenu({
                                         }
                                     >
                                         <div className="flex h-full min-h-0 flex-col">
-                                            <section data-tour="shipment-association-steps" className="border-b border-neutral-200 bg-white px-5 py-4 dark:border-neutral-800 dark:bg-neutral-950">
+                                            <section data-tour="shipment-association-steps" className="border-b nex-op-border nex-op-panel-surface px-5 py-4">
                                                 <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                                                     <div className="min-w-0">
                                                         <div className="flex items-center gap-2">
-                                                            <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-950">
+                                                            <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl nex-op-quote-delegation-step shadow-sm">
                                                                 <IoGitCompareOutline size={18} />
                                                             </span>
                                                             <div>
-                                                                <h3 className="text-base font-black tracking-tight text-neutral-950 dark:text-white">
+                                                                <h3 className="text-base font-black tracking-tight nex-op-text">
                                                                     Riconciliazione manuale ordine
                                                                 </h3>
-                                                                <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                                                                <p className="mt-0.5 text-xs nex-op-muted">
                                                                     {associationContext.description}
                                                                 </p>
                                                             </div>
@@ -661,13 +661,13 @@ export function TableOptionsMenu({
                                                     </div>
 
                                                     <div className="grid grid-cols-2 gap-2 text-xs">
-                                                        <div className="rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-2 dark:border-neutral-800 dark:bg-neutral-900/60">
-                                                            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-neutral-400">Sorgente</p>
-                                                            <p className="mt-1 font-bold text-neutral-900 dark:text-neutral-100">{orderNumber || "N.D."}</p>
+                                                        <div className="rounded-2xl border nex-op-border nex-op-panel-subtle px-3 py-2">
+                                                            <p className="text-[10px] font-black uppercase tracking-[0.16em] nex-op-muted">Sorgente</p>
+                                                            <p className="mt-1 font-bold nex-op-text">{orderNumber || "N.D."}</p>
                                                         </div>
-                                                        <div className="rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-2 dark:border-neutral-800 dark:bg-neutral-900/60">
-                                                            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-neutral-400">Corriere</p>
-                                                            <p className="mt-1 font-bold text-neutral-900 dark:text-neutral-100">{carrier || "N.D."}</p>
+                                                        <div className="rounded-2xl border nex-op-border nex-op-panel-subtle px-3 py-2">
+                                                            <p className="text-[10px] font-black uppercase tracking-[0.16em] nex-op-muted">Corriere</p>
+                                                            <p className="mt-1 font-bold nex-op-text">{carrier || "N.D."}</p>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -682,22 +682,22 @@ export function TableOptionsMenu({
                                                             onClick={() => setAssociationMode("ROW_ASSOCIATION")}
                                                             aria-pressed={associationMode === "ROW_ASSOCIATION"}
                                                             className={cx(
-                                                                "rounded-2xl border p-4 text-left transition focus:outline-none focus:ring-2 focus:ring-sky-500/50",
+                                                                "rounded-2xl border p-4 text-left transition focus:outline-none focus:ring-2 nex-op-neg-field-focus",
                                                                 associationMode === "ROW_ASSOCIATION"
-                                                                    ? "border-sky-400 bg-sky-50 dark:border-sky-500 dark:bg-sky-500/10"
-                                                                    : "border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950",
+                                                                    ? "nex-op-product-info-border nex-op-product-info-bg"
+                                                                    : "nex-op-border nex-op-panel-surface",
                                                                 !modeAvailability.rowAssociation && "cursor-not-allowed opacity-55",
                                                             )}
                                                         >
                                                             {/* Icona e testo rendono la modalità comprensibile anche senza colore. */}
                                                             <span className="flex items-start gap-3">
-                                                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white">
+                                                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl nex-op-product-info-fill">
                                                                     {/* La chiamata funzione segue la convenzione react-icons del repository. */}
                                                                     {TbPlugConnected({ size: 18, "aria-hidden": true })}
                                                                 </span>
                                                                 <span className="min-w-0">
-                                                                    <span className="block text-sm font-black text-neutral-950 dark:text-white">Associa riga fornitore</span>
-                                                                    <span className="mt-1 block text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+                                                                    <span className="block text-sm font-black nex-op-text">Associa riga fornitore</span>
+                                                                    <span className="mt-1 block text-xs leading-relaxed nex-op-muted">
                                                                         {associationDisabled
                                                                             ? "Non disponibile: il vettore non è configurato e non possiede righe corriere associabili."
                                                                             : "Collega l'ordine a una riga reale del report del corriere."}
@@ -713,22 +713,22 @@ export function TableOptionsMenu({
                                                             aria-pressed={associationMode === "MONETARY_COMPLETION"}
                                                             data-tour="shipment-monetary-mode"
                                                             className={cx(
-                                                                "rounded-2xl border p-4 text-left transition focus:outline-none focus:ring-2 focus:ring-violet-500/50",
+                                                                "rounded-2xl border p-4 text-left transition focus:outline-none focus:ring-2 nex-op-neg-field-focus",
                                                                 associationMode === "MONETARY_COMPLETION"
-                                                                    ? "border-violet-400 bg-violet-50 dark:border-violet-500 dark:bg-violet-500/10"
-                                                                    : "border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950",
+                                                                    ? "nex-op-product-evolution-border nex-op-product-evolution-bg"
+                                                                    : "nex-op-border nex-op-panel-surface",
                                                                 !modeAvailability.monetaryCompletion && "cursor-not-allowed opacity-55",
                                                             )}
                                                         >
                                                             {/* L'icona documento distingue la compilazione dalla ricerca di una riga. */}
                                                             <span className="flex items-start gap-3">
-                                                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white">
+                                                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl nex-op-product-evolution-fill">
                                                                     {/* La chiamata funzione mantiene compatibilità con le tipizzazioni icona correnti. */}
                                                                     {IoDocumentTextOutline({ size: 18, "aria-hidden": true })}
                                                                 </span>
                                                                 <span className="min-w-0">
-                                                                    <span className="block text-sm font-black text-neutral-950 dark:text-white">Compila valori monetari</span>
-                                                                    <span className="mt-1 block text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+                                                                    <span className="block text-sm font-black nex-op-text">Compila valori monetari</span>
+                                                                    <span className="mt-1 block text-xs leading-relaxed nex-op-muted">
                                                                         Verifica o modifica TTRAS, inserisci REAL e aggiungi una motivazione se necessario.
                                                                     </span>
                                                                 </span>
@@ -797,9 +797,9 @@ export function TableOptionsMenu({
                                                         tone="warning"
                                                     >
                                                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                                                            <span className="text-[11px] leading-relaxed opacity-80">
+                                                            <span className="text-[11px] leading-relaxed nex-op-muted">
                                                                 In caso di necessità, contatta{" "}
-                                                                <a href="mailto:helpdesk@focelda.it" className="font-bold text-rose-600 hover:underline dark:text-rose-300">
+                                                                <a href="mailto:helpdesk@focelda.it" className="font-bold nex-op-product-danger-text hover:underline">
                                                                     helpdesk@focelda.it
                                                                 </a>
                                                             </span>
@@ -824,10 +824,10 @@ export function TableOptionsMenu({
                                             ) : (
                                                 // Lo stato iniziale chiede di scegliere senza avviare implicitamente una modalità.
                                                 <div className="flex min-h-0 flex-1 items-center justify-center px-5 py-8 text-center">
-                                                    <div className="max-w-md rounded-2xl border border-dashed border-neutral-300 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-950">
-                                                        <IoGitCompareOutline size={28} className="mx-auto text-neutral-400" aria-hidden="true" />
-                                                        <p className="mt-3 text-sm font-black text-neutral-950 dark:text-white">Scegli come completare l'ordine</p>
-                                                        <p className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+                                                    <div className="max-w-md rounded-2xl border border-dashed nex-op-panel-border-strong nex-op-panel-surface p-6">
+                                                        <IoGitCompareOutline size={28} className="mx-auto nex-op-muted" aria-hidden="true" />
+                                                        <p className="mt-3 text-sm font-black nex-op-text">Scegli come completare l'ordine</p>
+                                                        <p className="mt-1 text-xs leading-relaxed nex-op-muted">
                                                             Seleziona una delle modalità disponibili nella parte superiore del pannello.
                                                         </p>
                                                     </div>

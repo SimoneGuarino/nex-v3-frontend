@@ -1,6 +1,6 @@
 .css-6ad41-MuiButtonBase-root-MuiToggleButton-root.Mui-selected{
-    color: #2077af !important;
-    background-color: rgb(0 0 0 / 8%) !important;
+    color: var(--nex-color-accent-ink) !important;
+    background-color: var(--nex-color-accent-soft) !important;
     font-size: 1.2rem;
 }
 

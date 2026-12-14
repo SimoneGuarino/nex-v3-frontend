@@ -29,18 +29,18 @@ type SortKey = "ranking" | "entity" | `metric-${number}`;
 type SortState = { key: SortKey; direction: SortDirection };
 
 const entityMetricToneClasses: Record<AnalyticsEntityTone, string> = {
-    neutral: "text-neutral-700 dark:text-neutral-200",
-    success: "text-emerald-800 dark:text-emerald-300",
-    warning: "text-amber-800 dark:text-amber-300",
-    info: "text-sky-800 dark:text-sky-300",
+    neutral: "nex-op-secondary",
+    success: "nex-op-panel-success-text",
+    warning: "nex-op-warning",
+    info: "nex-op-info",
 };
 
 const avatarClasses = [
-    "bg-sky-100 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300",
-    "bg-violet-100 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300",
-    "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300",
-    "bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300",
-    "bg-rose-100 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300",
+    "nex-op-panel-info-bg nex-op-info",
+    "nex-op-profile-evolution-bg nex-op-profile-evolution-text",
+    "nex-op-panel-success-bg nex-op-panel-success-text",
+    "nex-op-panel-warning-bg nex-op-warning",
+    "nex-op-panel-danger-bg nex-op-danger",
 ] as const;
 
 export type AnalyticsEntityListMetric = {
@@ -263,17 +263,17 @@ export function AnalyticsEntityCollection({
                 border
                 radius="xl"
                 shadow="sm"
-                className="overflow-hidden border-neutral-200/80 bg-white/90 dark:border-neutral-800 dark:bg-neutral-950/65"
+                className="overflow-hidden nex-op-border nex-op-panel-translucent nex-op-analytics-card"
             >
-                <div className="flex flex-col gap-3 border-b border-neutral-200/70 px-4 py-4 dark:border-neutral-800 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex flex-col gap-3 border-b nex-op-border px-4 py-4 lg:flex-row lg:items-center lg:justify-between">
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-sm font-extrabold text-neutral-950 dark:text-neutral-50">{detailTitle}</h3>
-                            <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-bold text-neutral-500 dark:bg-neutral-800 dark:text-neutral-300">
+                            <h3 className="text-sm font-extrabold nex-op-text">{detailTitle}</h3>
+                            <span className="rounded-full nex-op-panel-subtle px-2 py-0.5 text-[10px] font-bold nex-op-muted">
                                 {deferredSearchQuery ? `${filteredItems.length} di ${rankingItems.length}` : `${rankingItems.length}`} risultati
                             </span>
                         </div>
-                        <p className="mt-1 max-w-3xl text-xs text-neutral-500 dark:text-neutral-400">{detailDescription}</p>
+                        <p className="mt-1 max-w-3xl text-xs nex-op-muted">{detailDescription}</p>
                     </div>
                     <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
                         {sort.key !== "ranking" && (
@@ -314,7 +314,7 @@ export function AnalyticsEntityCollection({
                     </div>
                 ) : (
                     <>
-                        <div className="hidden grid-cols-[52px_minmax(220px,1.35fr)_repeat(3,minmax(130px,0.75fr))_52px] items-center gap-3 border-b border-neutral-200/70 bg-neutral-50/80 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] text-neutral-400 dark:border-neutral-800 dark:bg-neutral-900/65 dark:text-neutral-500 xl:grid">
+                        <div className="hidden grid-cols-[52px_minmax(220px,1.35fr)_repeat(3,minmax(130px,0.75fr))_52px] items-center gap-3 border-b nex-op-border nex-op-panel-subtle px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] nex-op-muted xl:grid">
                             <span>#</span>
                             <FDButton
                                 asMotion={false}
@@ -324,7 +324,7 @@ export function AnalyticsEntityCollection({
                                 radius="sm"
                                 rightIcon={sortIcon("entity")}
                                 onClick={() => toggleSort("entity")}
-                                className="!justify-start !px-0 !py-0 text-[10px] font-extrabold uppercase tracking-[0.08em] text-neutral-400 hover:text-neutral-700 dark:text-neutral-500 dark:hover:text-neutral-200"
+                                className="!justify-start !px-0 !py-0 text-[10px] font-extrabold uppercase tracking-[0.08em] nex-op-muted nex-op-analytics-sort-hover nex-op-analytics-sort"
                             >
                                 {entityColumnLabel}
                             </FDButton>
@@ -340,7 +340,7 @@ export function AnalyticsEntityCollection({
                                         radius="sm"
                                         rightIcon={sortIcon(key)}
                                         onClick={() => toggleSort(key)}
-                                        className="!justify-start !px-0 !py-0 text-[10px] font-extrabold uppercase tracking-[0.08em] text-neutral-400 hover:text-neutral-700 dark:text-neutral-500 dark:hover:text-neutral-200"
+                                        className="!justify-start !px-0 !py-0 text-[10px] font-extrabold uppercase tracking-[0.08em] nex-op-muted nex-op-analytics-sort-hover nex-op-analytics-sort"
                                     >
                                         {metric.label}
                                     </FDButton>
@@ -349,7 +349,7 @@ export function AnalyticsEntityCollection({
                             <span className="text-right">Azioni</span>
                         </div>
 
-                        <div className="divide-y divide-neutral-200/70 dark:divide-neutral-800" role="list" aria-label={detailTitle}>
+                        <div className="divide-y nex-op-analytics-divider" role="list" aria-label={detailTitle}>
                             {visibleItems.map((item, index) => {
                                 const isFeaturedItem = featured?.item.key === item.key;
                                 const isSelected = selectedKey === item.key;
@@ -362,13 +362,13 @@ export function AnalyticsEntityCollection({
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ duration: prefersReducedMotion ? 0 : 0.14, delay: prefersReducedMotion ? 0 : Math.min(index * 0.02, 0.08) }}
                                         className={`group grid min-h-[66px] grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 gap-y-3 px-4 py-3 transition-[background-color,box-shadow] duration-150 xl:grid-cols-[52px_minmax(220px,1.35fr)_repeat(3,minmax(130px,0.75fr))_52px] xl:items-center xl:gap-3 ${isFeaturedItem
-                                            ? "bg-emerald-50/70 hover:bg-emerald-50 dark:bg-emerald-950/15 dark:hover:bg-emerald-950/25"
+                                            ? "nex-op-panel-success-bg nex-op-analytics-success-hover"
                                             : isSelected
-                                                ? "bg-sky-50/80 hover:bg-sky-50 dark:bg-sky-950/20 dark:hover:bg-sky-950/30"
-                                                : "bg-white/70 hover:bg-sky-50/45 hover:shadow-[inset_3px_0_0_0_rgb(14_165_233/0.35)] dark:bg-neutral-950/20 dark:hover:bg-sky-950/10"}`}
+                                                ? "nex-op-panel-info-bg nex-op-analytics-info-hover"
+                                                : "nex-op-panel-translucent nex-op-analytics-info-hover nex-op-analytics-row-hover-shadow nex-op-analytics-list-row"}`}
                                     >
                                         <div className="flex items-start pt-1 xl:block xl:pt-0">
-                                            <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold ${rank <= 3 ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300" : "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-300"}`}>
+                                            <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold ${rank <= 3 ? "nex-op-panel-warning-bg nex-op-warning" : "nex-op-panel-subtle nex-op-muted"}`}>
                                                 {rank}
                                             </span>
                                         </div>
@@ -379,19 +379,19 @@ export function AnalyticsEntityCollection({
                                             </span>
                                             <div className="min-w-0">
                                                 <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                                    <p className="truncate text-sm font-bold text-neutral-950 dark:text-neutral-50">{item.label}</p>
+                                                    <p className="truncate text-sm font-bold nex-op-text">{item.label}</p>
                                                     {isFeaturedItem && (
-                                                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.08em] text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">{featured?.title}</span>
+                                                        <span className="rounded-full nex-op-panel-success-bg px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.08em] nex-op-panel-success-text">{featured?.title}</span>
                                                     )}
                                                 </div>
                                                 {(isFeaturedItem ? featured?.helper : item.helper) && (
-                                                    <p className="mt-0.5 text-xs leading-snug text-neutral-500 dark:text-neutral-400 xl:truncate">{isFeaturedItem ? featured?.helper : item.helper}</p>
+                                                    <p className="mt-0.5 text-xs leading-snug nex-op-muted xl:truncate">{isFeaturedItem ? featured?.helper : item.helper}</p>
                                                 )}
                                             </div>
                                         </div>
 
                                         <div
-                                            className="col-span-3 grid grid-cols-2 gap-2 rounded-xl bg-neutral-50/75 p-3 ring-1 ring-inset ring-neutral-200/55 dark:bg-neutral-900/45 dark:ring-neutral-800/70 sm:grid-cols-3 xl:contents"
+                                            className="col-span-3 grid grid-cols-2 gap-2 rounded-xl nex-op-panel-subtle p-3 ring-1 ring-inset nex-op-status-ring-neutral sm:grid-cols-3 xl:contents"
                                             role="group"
                                             aria-label={`Metriche di ${item.label}`}
                                         >
@@ -402,12 +402,12 @@ export function AnalyticsEntityCollection({
                                                         key={metric.label}
                                                         className={`min-w-0 ${metricIndex === 2 ? "col-span-2 sm:col-span-1" : ""}`}
                                                     >
-                                                        <p className="text-[9px] font-bold uppercase tracking-[0.08em] text-neutral-400 xl:hidden">{metric.label}</p>
+                                                        <p className="text-[9px] font-bold uppercase tracking-[0.08em] nex-op-muted xl:hidden">{metric.label}</p>
                                                         <p className={`truncate text-sm font-bold ${entityMetricToneClasses[metric.tone ?? "neutral"]}`}>{metric.value}</p>
                                                         {percentValue !== null && (
-                                                            <div className="mt-1.5 h-1.5 w-full max-w-[140px] overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800 xl:max-w-[120px]">
+                                                            <div className="mt-1.5 h-1.5 w-full max-w-[140px] overflow-hidden rounded-full nex-op-panel-subtle xl:max-w-[120px]">
                                                                 <motion.div
-                                                                    className="h-full rounded-full bg-emerald-500"
+                                                                    className="h-full rounded-full nex-op-status-bar-success"
                                                                     initial={prefersReducedMotion ? false : { width: 0 }}
                                                                     animate={{ width: `${percentValue}%` }}
                                                                     transition={{ duration: prefersReducedMotion ? 0 : 0.25, ease: "easeOut" }}
@@ -439,7 +439,7 @@ export function AnalyticsEntityCollection({
                         <p className="sr-only" aria-live="polite">Visualizzati {renderedCount} di {totalCount} risultati.</p>
 
                         {(remainingCount > 0 || visibleCount > initialVisibleCount) && (
-                            <div className="flex flex-wrap items-center gap-2 border-t border-neutral-200/70 px-4 py-3 dark:border-neutral-800">
+                            <div className="flex flex-wrap items-center gap-2 border-t nex-op-border px-4 py-3">
                                 {remainingCount > 0 && (
                                     <FDButton
                                         size="small"

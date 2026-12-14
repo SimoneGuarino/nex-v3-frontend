@@ -228,7 +228,7 @@ export function FiltersPanel({
                 <div className="flex flex-row items-center gap-2">
                     <input
                         type="checkbox"
-                        className="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="h-5 w-5 rounded nex-fd-checkbox-input"
                         checked={Boolean(userChoose.dateRange)}
                         onChange={(e) => {
                             const enabled = e.target.checked;
@@ -241,7 +241,7 @@ export function FiltersPanel({
                             }));
                         }}
                     />
-                    <span className="text-xs font-medium text-[#979797]">Attiva filtro date range</span>
+                    <span className="text-xs font-medium nex-op-muted">Attiva filtro date range</span>
                 </div>
 
                 {userChoose.dateRange && (

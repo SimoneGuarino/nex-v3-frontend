@@ -99,14 +99,12 @@ export const OCFBMappingTable: React.FC<Props> = ({ rows, value, onChange, disab
             variant="solid"
             color="light"
             className="
-              overflow-hidden
-              border-neutral-200/70 dark:border-neutral-800
-              bg-white/70 dark:bg-neutral-900/50
+              overflow-hidden nex-op-quote-card
             "
         >
             {/* Desktop table */}
             <div className="hidden md:block">
-                <div className="grid grid-cols-12 gap-0 px-4 py-2 text-[11px] font-semibold text-neutral-600 dark:text-neutral-300">
+                <div className="grid grid-cols-12 gap-0 px-4 py-2 text-[11px] font-semibold nex-op-secondary">
                     <div className="col-span-6">Riga quotazione</div>
                     <div className="col-span-3">OC</div>
                     <div className="col-span-3">FB</div>
@@ -182,23 +180,23 @@ const RowDesktop = React.memo(function RowDesktop({
         <div
             className={[
                 "grid grid-cols-12 gap-3 px-4 py-3 items-center",
-                isMissing ? "bg-amber-50/40 dark:bg-amber-500/5" : "",
-                isHighlighted ? "ring-1 ring-rose-400/70 bg-rose-50/60 dark:bg-rose-950/20" : "",
+                isMissing ? "nex-op-quote-mapping-missing" : "",
+                isHighlighted ? "ring-1 nex-op-quote-mapping-error" : "",
             ].join(" ")}
         >
             <div className="col-span-6 min-w-0">
                 {row.kind === "TEXT_REQUEST" && (
                     <div className="mb-1">
-                        <span className="inline-flex items-center rounded-full border border-sky-200 px-2 py-[2px] text-[10px] text-sky-700 dark:border-sky-800 dark:text-sky-200">
+                        <span className="inline-flex items-center rounded-full border nex-op-panel-info-border px-2 py-[2px] text-[10px] nex-op-info">
                             Richiesta descrittiva
                         </span>
                     </div>
                 )}
                 <div data-tooltip-id="general-quotations-tooltip"
                 data-tooltip-content={row.label} 
-                className="text-sm text-neutral-900 dark:text-neutral-50 truncate">{row.label}</div>
+                className="text-sm nex-op-text truncate">{row.label}</div>
                 {isMissing && (
-                    <div className="mt-0.5 text-[11px] text-amber-700 dark:text-amber-200">
+                    <div className="mt-0.5 text-[11px] nex-op-warning">
                         Richiesto OC o FB
                     </div>
                 )}
@@ -237,19 +235,19 @@ const RowMobile = React.memo(function RowMobile({
     onChange,
 }: RowCommonProps) {
     return (
-        <div className={["px-4 py-3", isMissing ? "bg-amber-50/40 dark:bg-amber-500/5" : "", isHighlighted ? "ring-1 ring-rose-400/70 bg-rose-50/60 dark:bg-rose-950/20" : ""].join(" ")}>
+        <div className={["px-4 py-3", isMissing ? "nex-op-quote-mapping-missing" : "", isHighlighted ? "ring-1 nex-op-quote-mapping-error" : ""].join(" ")}>
             <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                     {row.kind === "TEXT_REQUEST" && (
                         <div className="mb-1">
-                            <span className="inline-flex items-center rounded-full border border-sky-200 px-2 py-[2px] text-[10px] text-sky-700 dark:border-sky-800 dark:text-sky-200">
+                            <span className="inline-flex items-center rounded-full border nex-op-panel-info-border px-2 py-[2px] text-[10px] nex-op-info">
                                 Richiesta descrittiva
                             </span>
                         </div>
                     )}
-                    <div className="text-sm text-neutral-900 dark:text-neutral-50 truncate">{row.label}</div>
+                    <div className="text-sm nex-op-text truncate">{row.label}</div>
                     {isMissing && (
-                        <div className="mt-0.5 text-[11px] text-amber-700 dark:text-amber-200">
+                        <div className="mt-0.5 text-[11px] nex-op-warning">
                             Richiesto OC o FB
                         </div>
                     )}
@@ -258,7 +256,7 @@ const RowMobile = React.memo(function RowMobile({
 
             <div className="mt-3 grid grid-cols-2 gap-2">
                 <div>
-                    <div className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 mb-1">OC</div>
+                    <div className="text-[11px] font-semibold nex-op-secondary mb-1">OC</div>
                     <FDInput
                         size="sm"
                         value={oc}
@@ -269,7 +267,7 @@ const RowMobile = React.memo(function RowMobile({
                 </div>
 
                 <div>
-                    <div className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 mb-1">FB</div>
+                    <div className="text-[11px] font-semibold nex-op-secondary mb-1">FB</div>
                     <FDInput
                         size="sm"
                         value={fb}

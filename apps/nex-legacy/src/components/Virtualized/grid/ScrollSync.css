@@ -25,7 +25,7 @@
 }
 
 .oddRow {
-  background-color: rgba(0, 0, 0, .1);
+  background-color: var(--nex-color-surface-subtle);
 }
 
 .cell,

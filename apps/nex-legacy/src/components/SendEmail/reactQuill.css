@@ -5,24 +5,24 @@
 
 .darkMode .ql-toolbar .ql-stroke {
     fill: none;
-    stroke: #ccc;
+    stroke: var(--nex-color-text-secondary);
 }
 
 .darkMode .ql-toolbar .ql-fill {
-    fill: #ccc;
+    fill: var(--nex-color-text-secondary);
     stroke: none;
 }
 
 .darkMode .ql-toolbar .ql-picker {
-    color: #fff;
+    color: var(--nex-color-text-primary);
 }
 
 .darkMode .ql-toolbar .ql-formats .ql-picker .ql-picker-options{
-    background-color: #1a1a1a;
+    background-color: var(--nex-color-surface-overlay);
     border-radius: 5px;
-    border-color: #242424;
+    border-color: var(--nex-color-border-strong);
 }
 
 .darkMode .ql-container .ql-editor {
-    color: #fff;
+    color: var(--nex-color-text-primary);
 }

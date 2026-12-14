@@ -23,7 +23,7 @@ interface Props {
 // UTILS
 // ——————————————————————————————————————————————————————————
 const Tag = ({ title, value }: { title: string; value: any }) => (
-    <span className='inline-block bg-gray-200 dark:bg-neutral-800 rounded-md text-[10px] px-3 w-fit'
+    <span className='inline-block nex-op-panel-subtle rounded-md text-[10px] px-3 w-fit'
         data-tooltip-id='general-quotations-tooltip' data-tooltip-content={title}>
         {TruncateText(value, 15)}
     </span>
@@ -53,7 +53,7 @@ const DocumentCard: React.FC<Props> = ({ item, addToCart, loadingAddingToCart })
                 onError={handleError}
                 className={
                     `w-32 h-32 object-contain self-center rounded-md ` +
-                    (!isPlaceholder ? "bg-white" : "")
+                    (!isPlaceholder ? "nex-op-quote-row-thumb" : "")
                 }
             />
             <div>
@@ -73,12 +73,12 @@ const DocumentCard: React.FC<Props> = ({ item, addToCart, loadingAddingToCart })
                     />
                 </div>
 
-                <p className='text-sm mt-2 text-gray-400 dark:text-neutral-400 w-full truncate' data-tooltip-content={item.descrizione}
+                <p className='text-sm mt-2 nex-op-muted w-full truncate' data-tooltip-content={item.descrizione}
                     data-tooltip-id='general-quotations-tooltip'>{item.descrizione ?? "N/A"}</p>
             </div>
 
             {/* Divider */}
-            <span className="h-1 w-full my-2 border-b border-gray-200 dark:border-gray-700" />
+            <span className="h-1 w-full my-2 border-b nex-op-border" />
 
             <div className='space-x-2 w-full flex flex-wrap mt-2 gap-2'>
                 <Tag title={`Marca: ${item.marca ?? "N/A"}`} value={item.marca ?? "N/A"} />

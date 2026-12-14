@@ -58,30 +58,30 @@ export default function ReleaseNotesWidget() {
     return (
         <>
             <div className="h-full flex flex-col gap-3
-                rounded-2xl border border-black/10 dark:border-white/10 overflow-hidden bg-white/70 dark:bg-neutral-900/40">
+                rounded-2xl border nex-workspace-border overflow-hidden nex-workspace-surface">
                 <ReleaseNotesHero release={release} loading={loading} />
 
                 <div className="p-3 flex flex-col">
-                    <h4 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 line-clamp-2">
+                    <h4 className="text-sm font-semibold nex-workspace-text line-clamp-2">
                         {title}
                     </h4>
 
                     {error ? (
-                        <div className="mt-2 text-xs text-red-600/90 dark:text-red-300">{error}</div>
+                        <div className="mt-2 text-xs nex-workspace-danger-text">{error}</div>
                     ) : (
-                        <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-300 line-clamp-3">
+                        <p className="mt-2 text-xs nex-workspace-secondary line-clamp-3">
                             {shortDesc || (!loading ? "Apri per leggere i dettagli della release." : "")}
                         </p>
                     )}
 
                     <FDButton
                         type="button"
-                        color="transparent"
+                        color="primary"
                         onClick={() => canOpen && setOpenLatestNotes(true)}
                         disabled={!canOpen}
                         variant="solid"
                         className={[
-                            "w-fit mt-3 text-xs text-left font-semibold bg-teal-600 text-white",
+                            "w-fit mt-3 text-xs text-left font-semibold",
                             "focus:outline-none",
                             "disabled:cursor-not-allowed disabled:opacity-70",
                         ].join(" ")}

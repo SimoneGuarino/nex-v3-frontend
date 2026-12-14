@@ -37,12 +37,11 @@ function NavItem({ to, label }: { to: string; label: string }) {
     return (
         <Link
             to={to}
+            className={active ? "nex-workspace-nav nex-workspace-nav-active" : "nex-workspace-nav"}
             style={{
                 padding: "10px 12px",
                 borderRadius: 10,
                 textDecoration: "none",
-                color: active ? "#0f172a" : "#e2e8f0",
-                background: active ? "#f8fafc" : "transparent",
                 fontWeight: 600,
             }}
         >
@@ -54,11 +53,10 @@ function NavItem({ to, label }: { to: string; label: string }) {
 function StatusPill({ online, label }: { online: boolean; label: string }) {
     return (
         <span
+            className={online ? "nex-workspace-success" : "nex-workspace-neutral"}
             style={{
                 padding: "6px 10px",
                 borderRadius: 999,
-                background: online ? "rgba(16,185,129,0.16)" : "rgba(148,163,184,0.16)",
-                color: online ? "#6ee7b7" : "#cbd5e1",
                 fontSize: 12,
                 fontWeight: 700,
             }}
@@ -83,31 +81,7 @@ function HeaderAction({ label, count, icon, onClick }: { label: string; count?: 
             onClick={onClick} // prima usava handleOpenMenu
             className="h-fit"
         />
-    )
-    /*(
-        <button
-            type="button"
-            onClick={onClick}
-            style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                padding: "8px 12px",
-                borderRadius: 999,
-                border: "1px solid rgba(148,163,184,0.18)",
-                background: "rgba(15,23,42,0.8)",
-                color: "#e2e8f0",
-                cursor: "pointer",
-            }}
-        >
-            <span>{label}</span>
-            {typeof count === "number" ? (
-                <span style={{ padding: "2px 8px", borderRadius: 999, background: "rgba(59,130,246,0.22)", fontSize: 12, fontWeight: 700 }}>
-                    {count}
-                </span>
-            ) : null}
-        </button>
-    )*/;
+    );
 }
 
 function ShellHeader({ chromeMode }: { chromeMode: ShellChromeMode }) {
@@ -127,8 +101,7 @@ function ShellHeader({ chromeMode }: { chromeMode: ShellChromeMode }) {
     return (<>
         <header className="sticky w-full top-0 py-2 z-1 flex justify-between items-center pl-4
             border-b overflow-hidden min-h-[4rem] 
-            border-gray-200
-            dark:border-stone-800 dark:bg-stone-900"
+            nex-workspace-surface nex-workspace-border"
         >
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <img src={darkMode ? nexLogoWhite : nexLogo} alt="Nex Logo" className={` w-full max-w-[100px] select-none`} />
@@ -137,7 +110,7 @@ function ShellHeader({ chromeMode }: { chromeMode: ShellChromeMode }) {
                 <StatusPill online={connection.chat} label="Chat socket" />
                 <StatusPill online={connection.admin} label="Admin socket" />
                 {maintenanceMode ? (
-                    <span style={{ padding: "6px 10px", borderRadius: 999, background: "rgba(245,158,11,0.16)", color: "#fcd34d", fontSize: 12, fontWeight: 700 }}>
+                    <span className="nex-workspace-warning" style={{ padding: "6px 10px", borderRadius: 999, fontSize: 12, fontWeight: 700 }}>
                         Maintenance mode
                     </span>
                 ) : null}
@@ -153,7 +126,7 @@ function ShellHeader({ chromeMode }: { chromeMode: ShellChromeMode }) {
                         offset: 10,
                         modal: false,
                     }) /*() => toggleGlobalPanel("notifications", { source: "shell-header" })*/} />
-                    <span className="h-8 mx-4 bg-gray-300 dark:bg-neutral-700 block w-[1px] rounded-md" />
+                    <span className="h-8 mx-4 nex-workspace-divider block w-[1px] rounded-md" />
                 <UserInfo menuRef={userMenuRef} open={() => setUserMenu(true)} status={userMenu} />
                 {/*<HeaderAction label={`Utente${session?.details?.nome ? ` · ${session.details.nome}` : ""}`} onClick={() => toggleGlobalPanel("profile", { source: "shell-header" })} />*/}
             </div>
@@ -171,7 +144,7 @@ export default function ShellLayout({ children }: Props) {
 
     if (chromeMode === "hidden") {
         return (
-            <main style={{ position: "relative", width: "100%", height: "100%", background: "#020617" }}>
+            <main className="nex-workspace-canvas" style={{ position: "relative", width: "100%", height: "100%" }}>
                 {children}
             </main>
         );
@@ -180,7 +153,7 @@ export default function ShellLayout({ children }: Props) {
     return (
         <div style={{ width: "100%", height: "100%" }}>
             {showSidebar ? (
-                <aside style={{ background: "#111827", borderRight: "1px solid rgba(148,163,184,0.15)", padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+                <aside className="nex-workspace-surface nex-workspace-border border-r" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
                     <div style={{ fontSize: 22, fontWeight: 800, marginBottom: 12 }}>NEX Shell</div>
                     {Object.values(MICROFRONTENDS).map((mfe) => (
                         <NavItem key={mfe.name} to={mfe.route} label={mfe.label} />
@@ -189,16 +162,10 @@ export default function ShellLayout({ children }: Props) {
             ) : null}
 
             <ShellHeader chromeMode={chromeMode} />
-            <main style={{ minWidth: 0, minHeight: 0, background: "#020617" }}>
+            <main className="nex-workspace-canvas" style={{ minWidth: 0, minHeight: 0 }}>
                 {children}
             </main>
 
-            {/*<section style={{ display: "grid", gridTemplateRows: showHeader ? "64px 1fr" : "1fr", minWidth: 0 }}>
-                <ShellHeader chromeMode={chromeMode} />
-                <main style={{ position: "relative", minWidth: 0, minHeight: 0, background: "#020617" }}>
-                    {children}
-                </main>
-            </section>*/}
         </div>
     );
 }

@@ -30,8 +30,6 @@ import { ResourceLibraryPanel } from "./components/ResourceLibraryPanel";
 import { NavigationResourcesCanvas } from "./components/NavigationResourcesCanvas";
 import { NavigationResourceInspectorPanel } from "./components/NavigationResourceInspectorPanel";
 import { useAccessBuilderState } from "./hooks/useAccessBuilderState";
-import useRootThemeClass from "./bootstrap/useRootThemeClass";
-import { useNexTheme } from "@nex/theme-system";
 
 type WorkspaceMode = "access" | "navigation" | "settings";
 type PanelKey = "groups" | "inspector" | "resources" | "preview" | "navigation" | "draft";
@@ -84,7 +82,6 @@ function clampZoom(value: number) {
 }
 
 function App() {
-    const { preferences } = useNexTheme();
     const state = useAccessBuilderState();
     const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("access");
     const [activePanel, setActivePanel] = useState<PanelKey | null>(null);
@@ -92,8 +89,6 @@ function App() {
     const [showUsersOnCanvas, setShowUsersOnCanvas] = useState(false);
     const [canvasZoom, setCanvasZoom] = useState(1);
     const [viewportResetSignal, setViewportResetSignal] = useState(0);
-
-    useRootThemeClass(preferences.mode === "dark");
 
     useEffect(() => {
         window.dispatchEvent(
@@ -128,7 +123,7 @@ function App() {
 
     if (state.isLoading) {
         return (
-            <div className="grid min-h-screen place-items-center bg-neutral-100 p-6 text-neutral-700 dark:bg-neutral-950 dark:text-neutral-200">
+            <div className="grid min-h-screen place-items-center nex-workspace-canvas p-6">
                 <FDBox
                     radius="2xl"
                     shadow="xl"
@@ -136,14 +131,14 @@ function App() {
                     border
                     className="w-full max-w-md text-center"
                 >
-                    <div className="text-xs font-black uppercase tracking-[0.24em] text-neutral-500">
+                    <div className="text-xs font-black uppercase tracking-[0.24em] nex-workspace-muted">
                         NEX v3
                     </div>
                     <div className="mt-2 text-2xl font-black tracking-tight">
                         Caricamento Access Builder…
                     </div>
-                    <div className="mt-5 h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
-                        <div className="h-full w-1/2 animate-pulse rounded-full bg-blue-600" />
+                    <div className="mt-5 h-2 overflow-hidden rounded-full nex-workspace-divider">
+                        <div className="h-full w-1/2 animate-pulse rounded-full nex-workspace-accent-fill" />
                     </div>
                 </FDBox>
             </div>
@@ -152,22 +147,22 @@ function App() {
 
     if (state.error || !state.snapshot) {
         return (
-            <div className="grid min-h-screen place-items-center bg-neutral-100 p-6 text-neutral-800 dark:bg-neutral-950 dark:text-neutral-100">
+            <div className="grid min-h-screen place-items-center nex-workspace-canvas p-6">
                 <FDBox
-                    variant="gradient-simple"
+                    variant="solid"
                     radius="2xl"
                     shadow="xl"
                     pad="lg"
                     border
                     className="w-full max-w-xl"
                 >
-                    <div className="text-xs font-black uppercase tracking-[0.24em] text-red-600">
+                    <div className="text-xs font-black uppercase tracking-[0.24em] nex-workspace-danger-text">
                         Errore
                     </div>
-                    <h1 className="mt-2 text-2xl font-black tracking-tight text-neutral-600 dark:text-neutral-300">
+                    <h1 className="mt-2 text-2xl font-black tracking-tight nex-workspace-secondary">
                         Access Builder non disponibile
                     </h1>
-                    <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">
+                    <p className="mt-3 text-sm nex-workspace-secondary">
                         {state.error ?? "Snapshot non disponibile"}
                     </p>
                 </FDBox>
@@ -178,9 +173,9 @@ function App() {
     const activeMeta = activePanel ? panelMeta[activePanel] : null;
 
     return (
-        <div className="relative h-dvh w-screen overflow-hidden bg-neutral-100 text-neutral-950 dark:bg-neutral-950 dark:text-neutral-100">
+        <div className="relative h-dvh w-screen overflow-hidden nex-workspace-canvas">
             {state.publishConflict ? (
-                <div className="fixed left-1/2 top-4 z-[80] w-[min(560px,calc(100vw-24px))] -translate-x-1/2 rounded-2xl border border-amber-300 bg-amber-50/95 px-4 py-3 text-sm font-semibold text-amber-950 shadow-2xl backdrop-blur dark:border-amber-700 dark:bg-amber-950/95 dark:text-amber-50">
+                <div className="fixed left-1/2 top-4 z-[80] w-[min(560px,calc(100vw-24px))] -translate-x-1/2 rounded-2xl border nex-workspace-warning nex-workspace-warning-border px-4 py-3 text-sm font-semibold shadow-2xl backdrop-blur">
                     Snapshot Access Builder non aggiornato: un altro utente ha pubblicato modifiche. Aggiorna o scarta il draft prima di ripubblicare.
                 </div>
             ) : null}
@@ -221,11 +216,11 @@ function App() {
                     onLayoutPositionsChange={state.recordNavigationLayoutPositions}
                 />
             ) : (
-                <div className="absolute inset-0 grid place-items-center bg-neutral-100 text-neutral-700 dark:bg-neutral-950 dark:text-neutral-200">
+                <div className="absolute inset-0 grid place-items-center nex-workspace-canvas">
                     <FDBox radius="2xl" border shadow="xl" pad="lg" className="w-[min(560px,calc(100vw-2rem))] text-center">
-                        <div className="text-xs font-black uppercase tracking-[0.22em] text-neutral-500">NEX v3</div>
+                        <div className="text-xs font-black uppercase tracking-[0.22em] nex-workspace-muted">NEX v3</div>
                         <div className="mt-2 text-2xl font-black">Impostazioni applicative</div>
-                        <p className="mt-3 text-sm font-semibold text-neutral-500">Sezione predisposta per blocchi configurativi generali. Verrà collegata a generals_configs nella fase dedicata.</p>
+                        <p className="mt-3 text-sm font-semibold nex-workspace-muted">Sezione predisposta per blocchi configurativi generali. Verrà collegata a generals_configs nella fase dedicata.</p>
                     </FDBox>
                 </div>
             )}
@@ -235,11 +230,11 @@ function App() {
                 shadow="xl"
                 pad="sm"
                 border
-                variant="gradient"
+                variant="solid"
                 className="pointer-events-auto !fixed left-3 right-3 top-20 z-5 flex flex-col gap-3 lg:left-1/2 lg:right-auto lg:w-[min(1040px,calc(100vw-2rem))] lg:-translate-x-1/2 lg:flex-row lg:items-center lg:justify-between"
             >
                 <div className="min-w-0">
-                    <div className="text-[0.65rem] font-black uppercase tracking-[0.22em] text-neutral-500">
+                    <div className="text-[0.65rem] font-black uppercase tracking-[0.22em] nex-workspace-muted">
                         NEX v3 · Access Control
                     </div>
                     <div className="truncate text-lg font-black tracking-tight">
@@ -251,7 +246,7 @@ function App() {
                     <WorkspaceButton active={workspaceMode === "access"} icon={<MdAccountTree />} label="Accessi" onClick={() => { setWorkspaceMode("access"); setActivePanel(null); }} />
                     <WorkspaceButton active={workspaceMode === "navigation"} icon={<MdAltRoute />} label="Route" onClick={() => { setWorkspaceMode("navigation"); setActivePanel("navigation"); }} />
                     <WorkspaceButton active={workspaceMode === "settings"} icon={<MdTune />} label="Config" onClick={() => { setWorkspaceMode("settings"); setActivePanel(null); }} />
-                    <span className="mx-1 hidden h-8 w-px bg-neutral-200 dark:bg-neutral-800 lg:block" />
+                    <span className="mx-1 hidden h-8 w-px nex-workspace-divider lg:block" />
                     {workspaceMode === "access" ? (<>
                     <ToolbarButton
                         active={activePanel === "groups"}
@@ -468,11 +463,11 @@ function CanvasActionToolbar({
             shadow="xl"
             pad="xs"
             border
-            variant="gradient"
+            variant="solid"
             className="!fixed bottom-4 right-3 z-5 flex max-h-[calc(100dvh-7rem)] flex-col items-center gap-2 overflow-y-auto lg:bottom-auto lg:right-5 lg:top-1/2 lg:-translate-y-1/2 lg:overflow-visible"
             aria-label="Azioni canvas"
         >
-            <div className="px-2 pb-1 pt-1 text-center text-[0.56rem] font-black uppercase tracking-[0.2em] text-neutral-500">
+            <div className="px-2 pb-1 pt-1 text-center text-[0.56rem] font-black uppercase tracking-[0.2em] nex-workspace-muted">
                 Canvas
             </div>
             {items.map((item) => (
@@ -486,7 +481,7 @@ function CanvasActionToolbar({
                 />
             ))}
 
-            <div className="mx-0 h-px w-8 shrink-0 bg-neutral-200 dark:bg-neutral-800" />
+            <div className="mx-0 h-px w-8 shrink-0 nex-workspace-divider" />
 
             {workspaceMode === "access" ? (
                 <IconButton
@@ -518,11 +513,11 @@ function CanvasZoomToolbar({
             shadow="xl"
             pad="xs"
             border
-            variant="gradient"
+            variant="solid"
             className="pointer-events-auto !fixed bottom-4 left-4 z-5 flex max-w-[calc(100vw-6.5rem)] items-center gap-2 overflow-x-auto"
             aria-label="Controlli zoom canvas"
         >
-            <div className="hidden px-2 text-[0.56rem] font-black uppercase tracking-[0.2em] text-neutral-500 sm:block">
+            <div className="hidden px-2 text-[0.56rem] font-black uppercase tracking-[0.2em] nex-workspace-muted sm:block">
                 Zoom
             </div>
             <IconButton
@@ -535,7 +530,7 @@ function CanvasZoomToolbar({
                 type="button"
                 onClick={onZoomReset}
                 title="Reset zoom e camera"
-                className="grid h-11 min-w-16 shrink-0 place-items-center rounded-2xl border border-neutral-200 bg-white px-3 text-xs font-black text-neutral-700 transition hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                className="grid h-11 min-w-16 shrink-0 place-items-center rounded-2xl border nex-workspace-action px-3 text-xs font-black transition"
                 aria-label="Reset zoom e camera"
             >
                 {Math.round(zoom * 100)}%
@@ -564,8 +559,8 @@ function WorkspaceButton({ active, icon, label, onClick }: { active: boolean; ic
             className={cx(
                 "inline-flex h-10 items-center gap-2 rounded-2xl border px-3 text-xs font-black uppercase tracking-[0.12em] transition",
                 active
-                    ? "border-blue-500 bg-blue-600 text-white shadow-lg shadow-blue-950/20"
-                    : "border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800",
+                    ? "nex-workspace-action nex-workspace-action-active shadow-lg"
+                    : "nex-workspace-action",
             )}
         >
             <span className="text-base">{icon}</span>
@@ -621,8 +616,8 @@ function IconButton({
             className={cx(
                 "grid h-11 w-11 shrink-0 place-items-center rounded-2xl border text-lg transition",
                 active
-                    ? "border-blue-500 bg-blue-600 text-white shadow-lg shadow-blue-600/20"
-                    : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800",
+                    ? "nex-workspace-action nex-workspace-action-active shadow-lg"
+                    : "nex-workspace-action",
             )}
             aria-label={label}
             aria-pressed={active}
@@ -652,7 +647,7 @@ function WorkspacePanel({
             radius="2xl"
             shadow="2xl"
             border
-            variant="gradient"
+            variant="solid"
             className={cx(
                 "!fixed inset-x-3 bottom-20 top-auto z-10 flex max-h-[70dvh] min-w-0 flex-col overflow-hidden lg:inset-x-auto lg:bottom-5 lg:left-5 lg:top-24 lg:h-auto lg:max-h-none",
                 size === "wide"
@@ -661,13 +656,13 @@ function WorkspacePanel({
             )}
             role="complementary"
         >
-            <div className="flex items-start justify-between gap-3 border-b border-neutral-200 p-4 dark:border-neutral-800">
+            <div className="flex items-start justify-between gap-3 border-b nex-workspace-border p-4">
                 <div className="flex min-w-0 items-start gap-3">
-                    <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-blue-50 text-xl text-blue-700 dark:bg-blue-950/60 dark:text-blue-200">
+                    <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-2xl nex-workspace-accent-soft text-xl">
                         {icon}
                     </span>
                     <div className="min-w-0">
-                        <div className="text-[0.65rem] font-black uppercase tracking-[0.22em] text-neutral-500">
+                        <div className="text-[0.65rem] font-black uppercase tracking-[0.22em] nex-workspace-muted">
                             {subtitle}
                         </div>
                         <h2 className="mt-1 truncate text-lg font-black tracking-tight">
@@ -678,7 +673,7 @@ function WorkspacePanel({
                 <button
                     type="button"
                     onClick={onClose}
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-neutral-200 bg-white text-neutral-700 shadow-sm transition hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border nex-workspace-action shadow-sm transition"
                     aria-label={`Chiudi ${title}`}
                 >
                     <MdClose />

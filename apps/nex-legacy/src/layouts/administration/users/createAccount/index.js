@@ -129,8 +129,8 @@ export function CreateAccount({ setCAStatus, abortController, setSuccess, openEr
                     </LoadingButton>
                 </Stack>
                 <IconButton onClick={() => setCAStatus(false)}
-                    sx={{ position: 'absolute', backgroundColor: palette.error.light, top: 10, right: 10, "&:hover": { backgroundColor: palette.error.dark }}}>
-                    {icon_close({ color: '#fff' })}
+                    sx={{ position: 'absolute', backgroundColor: "var(--nex-color-danger)", top: 10, right: 10, "&:hover": { backgroundColor: "var(--nex-color-danger)", filter: "brightness(.9)" }}}>
+                    {icon_close({ color: "var(--nex-color-danger-contrast)" })}
                 </IconButton>
             </Stack>
         </Card>

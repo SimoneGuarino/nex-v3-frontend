@@ -21,8 +21,8 @@ export const OnlineUsers: React.FC<{ miniSidenav: boolean, canViewOnlineUsers: b
                 <UserAvatar key={index} src={user.immagini?.avatar} name={user.nome}
                     cognome={user.cognome} size={10} cover={{ src: user.immagini?.cover, active: true }} bio={user.bio} />
             ))}
-            {((usersOnline || []).length > 4 || usersOnline.length == 0) && <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-300 
-            text-xs font-medium text-gray-600 border-2 border-white dark:border-gray-800 dark:bg-gray-700 dark:text-gray-200">
+            {((usersOnline || []).length > 4 || usersOnline.length == 0) && <div className="w-10 h-10 flex items-center justify-center rounded-full nex-workspace-neutral
+            text-xs font-medium border-2 nex-legacy-avatar-border">
                 {(usersOnline || []).length > 4 ? `+${(usersOnline || []).length - 4}` : 0}
             </div>}
         </div>

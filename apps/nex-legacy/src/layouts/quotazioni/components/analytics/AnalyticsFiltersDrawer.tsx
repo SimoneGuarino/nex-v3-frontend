@@ -12,7 +12,6 @@ import type {
     AnalyticsGranularity,
 } from "../../types/analytics";
 import { getDefaultAnalyticsPeriodRange } from "../../utils/analytics";
-import { AnalyticsPill } from "./shared";
 import { SectionContainer, SectionHeader } from "components/UI/panels/customersPanel/components/sectionUi";
 
 // La stessa icona indica apertura e chiusura senza introdurre asset specifici del menu Analytics.
@@ -60,13 +59,13 @@ function renderCustomerOption(opt: FDSelectOption<AnalyticsCustomerSelection>, s
             <div className="flex items-center justify-between gap-3">
                 <span className="text-sm font-medium">{customer.ragioneSociale || customer.codiceCliente}</span>
                 <div className="flex items-center gap-2">
-                    <span className={`inline-block h-2 w-2 rounded-full ${selected ? "bg-sky-500" : "bg-transparent"}`} />
-                    <span className="rounded-full bg-sky-500/15 px-2 py-[2px] text-[10px] text-sky-800 dark:text-sky-200">
+                    <span className={`inline-block h-2 w-2 rounded-full ${selected ? "nex-op-info-dot" : "bg-transparent"}`} />
+                    <span className="rounded-full nex-op-filter-info px-2 py-[2px] text-[10px]">
                         {customer.codiceCliente}
                     </span>
                 </div>
             </div>
-            <div className="text-[10px] text-neutral-400">
+            <div className="text-[10px] nex-op-muted">
                 {customer.ragioneSociale && customer.codiceCliente
                     ? `${customer.ragioneSociale} (${customer.codiceCliente})`
                     : customer.codiceCliente}
@@ -81,9 +80,9 @@ function HeaderSectionRightContent({
     count: number;
 }) {
     return (
-        <AnalyticsPill tone={count > 0 ? "info" : "dark"}>
+        <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${count > 0 ? "nex-op-pill-info" : "nex-op-pill-neutral"}`}>
             {count} attivi
-        </AnalyticsPill>
+        </span>
     );
 }
 
@@ -115,14 +114,13 @@ export function AnalyticsFilterAccordion({
     const contentId = `${id}-content`;
 
     return (
-        <SectionContainer clickable={false} pinnedDarkMode={true}>
+        <SectionContainer clickable={false} pinnedDarkMode={false}>
             <h3>
                 <button
                     id={triggerId}
                     type="button"
                     className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left 
-                    transition-colors hover:bg-neutral-700/25 focus-visible:outline-none focus-visible:ring-2 
-                    focus-visible:ring-inset focus-visible:ring-sky-500/50 cursor-pointer"
+                    transition-colors nex-op-menu-action cursor-pointer"
                     aria-expanded={expanded}
                     aria-controls={contentId}
                     onClick={() => {
@@ -131,13 +129,13 @@ export function AnalyticsFilterAccordion({
                     }}
                 >
                     <span className="min-w-0">
-                        <span className="block truncate text-[13px] font-semibold text-neutral-100">{title}</span>
-                        <span className="mt-1 block text-[11px] font-normal text-neutral-400">{description}</span>
+                        <span className="block truncate text-[13px] font-semibold nex-op-text">{title}</span>
+                        <span className="mt-1 block text-[11px] font-normal nex-op-muted">{description}</span>
                     </span>
                     <span className="inline-flex shrink-0 items-center gap-2">
                         {count && <HeaderSectionRightContent count={count} />}
                         {accordionIcon ? accordionIcon : 
-                        <ChevronIcon size={17} className={`text-neutral-300 transition-transform duration-200 ${expanded ? "rotate-180" : "rotate-0"}`} />}
+                        <ChevronIcon size={17} className={`nex-op-secondary transition-transform duration-200 ${expanded ? "rotate-180" : "rotate-0"}`} />}
                     </span>
                 </button>
             </h3>
@@ -147,7 +145,7 @@ export function AnalyticsFilterAccordion({
                 role="region"
                 aria-labelledby={triggerId}
                 hidden={!expanded}
-                className="border-t border-neutral-700 p-4"
+                className="border-t nex-op-border p-4"
             >
                 {children}
             </div>}
@@ -217,17 +215,17 @@ export function AnalyticsFiltersDrawer({
 
             {/* Disclaimer: se l'utente seleziona un filtro, i prodotti ricercati saranno tra quelli che attualmente Focelda possiede nel proprio Database, 
             e non farà riferimento ai prodotti registrati nel database degli altri fornitori */}
-            <div className="text-xs text-sky-500 border border-dashed border-sky-700 p-2 rounded">
+            <div className="text-xs nex-op-filter-info nex-op-border border border-dashed p-2 rounded">
                 Le statistiche mostrate nel report si basano su dati attualmente presenti nel database NEX, per applicare
                 i filtri selezionati è necessario cliccare su <strong>Applica</strong>.
             </div>
 
-            <SectionContainer clickable={false} pinnedDarkMode={true}>
+            <SectionContainer clickable={false} pinnedDarkMode={false}>
                 <SectionHeader
                     title="Comuni"
                     description="Periodo, raggruppamento e tipologie usate in tutto il report."
                     showDot={false}
-                    pinnedDarkMode={true}
+                    pinnedDarkMode={false}
                     rightContent={
                         <HeaderSectionRightContent count={sharedCount} />
                     }
@@ -235,7 +233,7 @@ export function AnalyticsFiltersDrawer({
 
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2 px-4 pb-4">
                     <div className="space-y-1 md:col-span-2">
-                        <span className="text-xs text-neutral-200">Periodo</span>
+                        <span className="text-xs nex-op-text">Periodo</span>
                         <FDDate
                             range
                             value={{ from: draftFilters.from || undefined, to: draftFilters.to || undefined }}
@@ -253,7 +251,7 @@ export function AnalyticsFiltersDrawer({
                     </div>
 
                     <div className="space-y-1">
-                        <span className="text-xs text-neutral-200">Raggruppamento</span>
+                        <span className="text-xs nex-op-text">Raggruppamento</span>
                         <FDSelect
                             options={granularityOptions}
                             value={draftFilters.granularity}
@@ -271,7 +269,7 @@ export function AnalyticsFiltersDrawer({
                     </div>
 
                     <div className="space-y-1">
-                        <span className="text-xs text-neutral-200">Tipologia</span>
+                        <span className="text-xs nex-op-text">Tipologia</span>
                         <FDSelect
                             options={tipologiaOptions}
                             value={draftFilters.tipologie}
@@ -303,7 +301,7 @@ export function AnalyticsFiltersDrawer({
                     <div className="space-y-3">
                         {filterSupport.canFilterAgentIds && (
                             <div className="space-y-1">
-                                <span className="text-xs text-neutral-200">Agenti</span>
+                                <span className="text-xs nex-op-text">Agenti</span>
                                 <FDSelect
                                     options={agentOptions}
                                     value={draftFilters.agentIds}
@@ -326,7 +324,7 @@ export function AnalyticsFiltersDrawer({
 
                         {filterSupport.canFilterCustomerCodes && (
                             <div className="space-y-1">
-                                <span className="text-xs text-neutral-200">Clienti</span>
+                                <span className="text-xs nex-op-text">Clienti</span>
                                 <FDSelect
                                     options={customerOptions.map((customer) => ({
                                         value: customer,
@@ -371,7 +369,7 @@ export function AnalyticsFiltersDrawer({
                     count={buyersCount}
                 >
                     <div className="space-y-1">
-                        <span className="text-xs text-neutral-200">Buyer</span>
+                        <span className="text-xs nex-op-text">Buyer</span>
                         <FDSelect
                             options={buyerOptions}
                             value={draftFilters.buyerCodes}
@@ -404,7 +402,7 @@ export function AnalyticsFiltersDrawer({
                 >
                     <div className="space-y-3">
                         <div className="space-y-1">
-                            <span className="text-xs text-neutral-200">Brand</span>
+                            <span className="text-xs nex-op-text">Brand</span>
                             <FDSelect
                                 options={brandOptions}
                                 value={draftFilters.brands}
@@ -428,7 +426,7 @@ export function AnalyticsFiltersDrawer({
 
                         {filterSupport.canFilterMinRequestedRows && (
                             <div className="space-y-1">
-                                <span className="text-xs text-neutral-200">Minimo righe richieste</span>
+                                <span className="text-xs nex-op-text">Minimo righe richieste</span>
                                 <FDInput
                                     type="number"
                                     size="sm"
@@ -450,7 +448,7 @@ export function AnalyticsFiltersDrawer({
             )}
 
             {validationMessage && (
-                <div className="rounded-3xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                <div className="rounded-3xl border nex-op-pill-warn px-4 py-3 text-sm">
                     {validationMessage}
                 </div>
             )}

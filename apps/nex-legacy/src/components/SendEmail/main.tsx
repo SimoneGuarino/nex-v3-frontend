@@ -5,7 +5,6 @@ import LoadingButton from '@mui/lab/LoadingButton';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import MDTypography from "components/MDTypography";
 
-import { MainTheme } from 'assets/settingsTheme';
 import { icon_close, icon_email, icon_info } from 'config/icons';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { PopupInfo } from 'components/PopupInfo';
@@ -13,7 +12,6 @@ import { SendMailAPI } from './fetch/send';
 import { useUserContext } from 'context/UserContext';
 import { Success } from 'components/Success';
 import { RichTextEditor } from '@nex/fd-ui';
-import { useNexTheme } from '@nex/theme-system';
 
 
 interface SendMailProps {
@@ -53,9 +51,6 @@ export const SendMail: React.FC<SendMailProps> = ({
     const [toEmail, setToEmail] = React.useState('');
     const [bodyEmail, setBodyEmail] = React.useState('');
 
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
     const handleToEmail = (e: any) => setToEmail(e.target.value);
     const handleBodyEmail = (e: any) => setBodyEmail(e);
@@ -66,20 +61,20 @@ export const SendMail: React.FC<SendMailProps> = ({
     const headerMemo = React.useMemo(() => (
         <Fragment>
             <Stack direction='row' alignItems='center' sx={{ padding: "1rem" }} gap={2}>
-                {icon_email({ width: 30, height: 30, color: '#adadad' })}
+                {icon_email({ width: 30, height: 30, color: "var(--nex-color-text-muted)" })}
                 <MDTypography component="h2" sx={{ fontSize: "1.5rem", fontWeight: "500" }}>
                     Invia una e-mail
                 </MDTypography>
                 <IconButton data-tour="sit-fidi-mail-close" onClick={() => { if (interactionsLocked && !allowClose) return; closeMailPanel(); }}
                     disabled={interactionsLocked && !allowClose} sx={{
-                        marginLeft: 'auto', backgroundColor: palette.error.light,
-                        "&:hover": { backgroundColor: palette.error.dark }, "&.Mui-disabled": {
-                            backgroundColor: palette.error.light,
+                        marginLeft: 'auto', backgroundColor: "var(--nex-color-danger)",
+                        "&:hover": { backgroundColor: "var(--nex-color-danger)", filter: "brightness(.9)" }, "&.Mui-disabled": {
+                            backgroundColor: "var(--nex-color-danger)",
                             opacity: 1,
                             cursor: 'not-allowed',
                         },
                     }}>
-                    {icon_close({ color: '#fff' })}
+                    {icon_close({ color: "var(--nex-color-danger-contrast)" })}
                 </IconButton>
             </Stack>
 
@@ -88,7 +83,7 @@ export const SendMail: React.FC<SendMailProps> = ({
             <Stack direction='row' gap={3} alignItems='center' sx={{ padding: '0px 0px 0px 13px' }}>
                 <MDTypography component="span" sx={{
                     fontSize: "1.0rem", fontWeight: "500",
-                    border: `1px solid ${darkMode ? palette.grey[700] : palette.grey[400]}`, padding: '0 20px', borderRadius: 3
+                    border: "1px solid var(--nex-color-border)", padding: '0 20px', borderRadius: 3
                 }}>A</MDTypography>
 
                 <TextField value={toEmail} onChange={e => handleToEmail(e)} id="outlined-basic"
@@ -121,7 +116,7 @@ export const SendMail: React.FC<SendMailProps> = ({
     }
 
     return (<React.Fragment>
-        <Backdrop open={panelStatus} sx={{ color: '#fff', zIndex: (theme: Theme) => theme.zIndex.drawer + 1 }}>
+        <Backdrop open={panelStatus} sx={{ color: "var(--nex-color-text-primary)", zIndex: (theme: Theme) => theme.zIndex.drawer + 1 }}>
             <Card sx={{ height: '80%', width: '80%', borderRadius: 5, transition: 'all 200ms ease-in' }} data-tour="sit-fidi-mail-2">
                 <Stack gap={2} sx={{ width: '100%', height: '100%' }}>
                     {headerMemo}
@@ -142,12 +137,12 @@ export const SendMail: React.FC<SendMailProps> = ({
                             size="small"
                             loading={loading}
                             disabled={interactionsLocked || loading}
-                            sx={{ color: '#fff', minWidth: 100 }}
+                            sx={{ minWidth: 100 }}
                             loadingPosition="end"
                             variant="contained"
                         ><span>Invia E-Mail</span></LoadingButton>
                         <IconButton onClick={() => setBodyEmail("")} sx={{ marginLeft: 'auto' }} >
-                            <DeleteOutlineOutlinedIcon sx={{ color: palette.error.dark }} />
+                            <DeleteOutlineOutlinedIcon sx={{ color: "var(--nex-color-danger)" }} />
                         </IconButton>
                     </Stack>
                 </Stack>

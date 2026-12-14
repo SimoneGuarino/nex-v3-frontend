@@ -177,7 +177,7 @@ export function FiltersMenu({
                     radius="md"
                     minLength={4}
                     maxLength={20}
-                    label={<span className="text-white/90">Numero Movimento</span>}
+                    label={<span className="nex-op-text">Numero Movimento</span>}
                     animatedLabel={false}
                     placeholder="Cerca un movimento specifico..."
                     value={numeroMovimento ?? ""}
@@ -188,7 +188,7 @@ export function FiltersMenu({
                     size="sm"
                     radius="md"
                     color="dark"
-                    label={<span>Causale 1 {!isNumeroMovimentoSearch && <span className="text-red-500">*</span>}</span>}
+                    label={<span>Causale 1 {!isNumeroMovimentoSearch && <span className="nex-op-danger">*</span>}</span>}
                     animatedLabel={false}
                     searchable
                     options={causaliOptions}
@@ -213,7 +213,7 @@ export function FiltersMenu({
 
             <div className="w-full flex flex-col">
                 <span className="text-xs ml-1.5">
-                    Range di date {!isNumeroMovimentoSearch && <span className="text-red-500">*</span>}
+                    Range di date {!isNumeroMovimentoSearch && <span className="nex-op-danger">*</span>}
                 </span>
                 <FDDate
                     range
@@ -237,8 +237,8 @@ export function FiltersMenu({
 
             {/* Information */}
             {(errors && Object.keys(errors).length > 0) && <div className="p-4 flex flex-col space-y-2
-                bg-red-800/10 text-red-400
-                border border-red-500 border-dashed 
+                nex-op-filter-danger
+                border border-dashed
                 text-xs rounded-md"
             >
                 <span><LuTriangleAlertIcon size={22} className="inline-block" /> Inserisci un Numero Movimento oppure compila i campi obbligatori (*).</span>

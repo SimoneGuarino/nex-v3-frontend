@@ -287,7 +287,7 @@ const DocumentsPage: React.FC = () => {
             icon: active ? <MdCheckIcon size={16} /> : <span className="w-[16px]" />,
             onClick,
             action: true,
-            className: active ? "bg-[#2e2e2e]" : undefined,
+            className: active ? "nex-fd-menu-selected" : undefined,
         });
         const by = [
             mkItem('Data', sortBy === 'date', () => setSortBy('date')),
@@ -301,7 +301,7 @@ const DocumentsPage: React.FC = () => {
                 icon: <MdArrowUpwardIcon size={16} />,
                 onClick: () => setSortDir('asc'),
                 action: true,
-                className: sortDir === 'asc' ? "bg-[#2e2e2e]" : undefined,
+                className: sortDir === 'asc' ? "nex-fd-menu-selected" : undefined,
                 separator: true,
             },
             {
@@ -309,7 +309,7 @@ const DocumentsPage: React.FC = () => {
                 icon: <MdArrowDownwardIcon size={16} />,
                 onClick: () => setSortDir('desc'),
                 action: true,
-                className: sortDir === 'desc' ? "bg-[#2e2e2e]" : undefined,
+                className: sortDir === 'desc' ? "nex-fd-menu-selected" : undefined,
             },
         ];
         return [...by, ...dir];
@@ -322,7 +322,7 @@ const DocumentsPage: React.FC = () => {
             icon: groupBy === val ? <MdCheckIcon size={16} /> : <span className="w-[16px]" />,
             onClick: () => setGroupBy(val),
             action: true,
-            className: groupBy === val ? "bg-[#2e2e2e]" : undefined,
+            className: groupBy === val ? "nex-fd-menu-selected" : undefined,
         });
         return [
             mkItem('Nessuno', 'none'),
@@ -340,14 +340,14 @@ const DocumentsPage: React.FC = () => {
                 icon: view === 'grid' ? <MdCheckIcon size={16} /> : <MdGridViewIcon size={16} />,
                 onClick: () => setView('grid'),
                 action: true,
-                className: view === 'grid' ? "bg-[#2e2e2e]" : undefined,
+                className: view === 'grid' ? "nex-fd-menu-selected" : undefined,
             },
             {
                 title: 'List',
                 icon: view === 'list' ? <MdCheckIcon size={16} /> : <MdViewListIcon size={16} />,
                 onClick: () => setView('list'),
                 action: true,
-                className: view === 'list' ? "bg-[#2e2e2e]" : undefined,
+                className: view === 'list' ? "nex-fd-menu-selected" : undefined,
                 separator: true,
             },
             {
@@ -355,14 +355,14 @@ const DocumentsPage: React.FC = () => {
                 icon: density === 'comfortable' ? <MdCheckIcon size={16} /> : <MdViewComfyIcon size={16} />,
                 onClick: () => setDensity('comfortable'),
                 action: true,
-                className: density === 'comfortable' ? "bg-[#2e2e2e]" : undefined,
+                className: density === 'comfortable' ? "nex-fd-menu-selected" : undefined,
             },
             {
                 title: 'Compact',
                 icon: density === 'compact' ? <MdCheckIcon size={16} /> : <MdViewCompactIcon size={16} />,
                 onClick: () => setDensity('compact'),
                 action: true,
-                className: density === 'compact' ? "bg-[#2e2e2e]" : undefined,
+                className: density === 'compact' ? "nex-fd-menu-selected" : undefined,
             },
         ];
     }, [view, setView, density]);
@@ -1024,7 +1024,7 @@ const DocumentsPage: React.FC = () => {
                     ) : <LoadingState />}
                 </main>
                 {/* Context Menu per che viene utilizzato da diversi buttons/stati */}
-                <ContextMenu
+                <ContextMenu panelPresentation="adaptive" submenuPresentation="adaptive"
                     openFor={openFiltersPanel || openGroup || openSort || openView || settingsDocumentCard}
                     pos={contextMenuRef}
                     onClose={(_e?: any, reason?: CloseReason) => {

@@ -17,7 +17,7 @@ import { FaPlus } from "react-icons/fa";
 const PREVIEW_LIMIT = 5;
 
 const TableCell: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
-    <td className={cn("px-3 py-2 text-[12px] text-neutral-700 dark:text-neutral-300", className)}>
+    <td className={cn("px-3 py-2 text-[12px] nex-op-secondary", className)}>
         {children}
     </td>
 );
@@ -25,7 +25,7 @@ const TableCell: React.FC<{ children: React.ReactNode; className?: string }> = (
 const TableHeader: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
     <th
         className={cn(
-            "px-3 py-2 text-left text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-900/50",
+            "px-3 py-2 text-left text-[11px] font-semibold nex-op-secondary nex-op-panel-subtle",
             className
         )}
     >
@@ -178,7 +178,7 @@ export const Trackings: React.FC<{
                     <div className="overflow-x-auto">
                         <table className="w-full text-[12px]">
                             <thead>
-                                <tr className="border-b border-neutral-200 dark:border-neutral-800">
+                                <tr className="border-b nex-op-border">
                                     <TableHeader>Data</TableHeader>
                                     <TableHeader>Corriere</TableHeader>
                                     <TableHeader>Num FB</TableHeader>
@@ -206,7 +206,7 @@ export const Trackings: React.FC<{
                                     return (
                                         <tr
                                             key={rowId}
-                                            className="border-b border-neutral-100 dark:border-neutral-800/50 hover:bg-neutral-50 dark:hover:bg-neutral-900/40 transition"
+                                            className="border-b nex-op-border nex-op-hover transition"
                                         >
                                             <TableCell>{formatDateMaybe(dateValue)}</TableCell>
                                             <TableCell>{toDisplayText(courierValue)}</TableCell>
@@ -218,12 +218,12 @@ export const Trackings: React.FC<{
                                                         onClick={(event) =>
                                                             openTrackingMenu(event, rowId, trackingUrl)
                                                         }
-                                                        className="font-medium text-sky-700 hover:text-sky-800 hover:underline dark:text-sky-300 dark:hover:text-sky-200 cursor-pointer"
+                                                        className="font-medium nex-op-info nex-op-profile-link-hover hover:underline cursor-pointer"
                                                     >
                                                         Tracking
                                                     </button>
                                                 ) : (
-                                                    <span className="text-neutral-400 dark:text-neutral-500">-</span>
+                                                    <span className="nex-op-muted">-</span>
                                                 )}
                                             </TableCell>
                                         </tr>
@@ -235,7 +235,7 @@ export const Trackings: React.FC<{
                 </div>
             ) : (
                 <div className="p-6 text-center">
-                    <p className="text-[12px] text-neutral-500 dark:text-neutral-400">
+                    <p className="text-[12px] nex-op-muted">
                         Nessun tracking disponibile
                     </p>
                 </div>

@@ -97,7 +97,7 @@ function RetriveElement(props: HeaderFiledProps): JSX.Element {
             /* 👇 impedisce che contenuti (es. triangolino) “sbordino” da colonne width=0 */
             style={{ ...props.style, width: props.cellWidth, left: props.left, overflow: 'hidden', whiteSpace: 'nowrap' }}
         >
-            <span className='text-xs text-neutral-500' style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <span className='text-xs nex-table-label' style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                 {label}
                 {/* addon vicino all’etichetta (es. warning triangolo) */}
                 {props.labelAddon ?? null}
@@ -116,9 +116,9 @@ function RetriveElement(props: HeaderFiledProps): JSX.Element {
                                 <IoArrowUpCircleOutlineIcon size={20} className={
                                     statusAvaible[sortStatus] !== 'disabled'
                                         ? statusAvaible[sortStatus] !== 'up'
-                                            ? "text-sky-400 rotate-180"
-                                            : "text-sky-400"
-                                        : "text-neutral-400"
+                                            ? "nex-table-sort-active rotate-180"
+                                            : "nex-table-sort-active"
+                                        : "nex-table-label"
                                 } />
                             }
                         />
@@ -139,7 +139,7 @@ function RetriveElement(props: HeaderFiledProps): JSX.Element {
                                 );
                             }}
                             initial={false}
-                            icon={<MdOutlineSortIcon size={20} className={checkStatus !== 0 ? "text-sky-400" : ""} />}
+                            icon={<MdOutlineSortIcon size={20} className={checkStatus !== 0 ? "nex-table-sort-active" : ""} />}
                         />
                     )}
                 </Stack>

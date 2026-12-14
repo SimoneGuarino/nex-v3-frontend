@@ -44,8 +44,8 @@ export function AnalyticsEconomicSummary({
         <section aria-label="Riepilogo valori economici">
             <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
                 <div>
-                    <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400">Composizione economica</h4>
-                    <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Seleziona una metrica per aggiornare grafico e periodi.</p>
+                    <h4 className="text-xs font-bold uppercase tracking-[0.12em] nex-op-muted">Composizione economica</h4>
+                    <p className="mt-1 text-xs nex-op-muted">Seleziona una metrica per aggiornare grafico e periodi.</p>
                 </div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

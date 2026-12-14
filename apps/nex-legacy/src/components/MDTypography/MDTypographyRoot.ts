@@ -2,6 +2,7 @@
 import Typography, { TypographyProps } from "@mui/material/Typography";
 import { styled } from "@mui/material/styles";
 import { CSSObject } from "@mui/system";
+import { resolveLegacyMdColor } from "@nex/theme-system";
 
 type Color =
   | "inherit"
@@ -34,8 +35,7 @@ interface StyledTypographyProps extends TypographyProps {
 
 export default styled(Typography, {
   shouldForwardProp: (prop) => prop !== "ownerState",
-})<StyledTypographyProps>(({ theme, ownerState }): CSSObject => {
-  const { palette, typography, functions } = theme;
+})<StyledTypographyProps>(({ ownerState }): CSSObject => {
   const {
     color,
     textTransform,
@@ -43,68 +43,15 @@ export default styled(Typography, {
     fontWeight,
     opacity,
     textGradient,
-    darkMode,
   } = ownerState;
 
-  const { gradients, transparent, white } = palette;
-  const { fontWeightLight, fontWeightRegular, fontWeightMedium, fontWeightBold } = typography;
-  const { linearGradient } = functions;
-
-  const fontWeights: Record<FontWeight, number> = {
-    light: fontWeightLight,
-    regular: fontWeightRegular,
-    medium: fontWeightMedium,
-    bold: fontWeightBold,
-  };
-
-  const isGradientKey = (key: unknown): key is keyof typeof gradients =>
-    typeof key === "string" && Object.prototype.hasOwnProperty.call(gradients, key);
-  const isPaletteColorKey = (key: unknown): key is keyof typeof palette =>
-    typeof key === "string" && Object.prototype.hasOwnProperty.call(palette, key);
-
-  const gradientStyles = (): CSSObject => {
-    const gradientColor =
-      color &&
-        color !== "inherit" &&
-        color !== "text" &&
-        color !== "white" &&
-        isGradientKey(color)
-        ? gradients[color]
-        : gradients.dark;
-
-    return {
-      backgroundImage: linearGradient(gradientColor.main, gradientColor.state),
-      display: "inline-block",
-      WebkitBackgroundClip: "text",
-      WebkitTextFillColor: transparent.main,
-      position: "relative",
-      zIndex: 1,
-    };
-  };
-
-  let colorValue: string = "inherit";
-
-  if (color && color !== "inherit" && isPaletteColorKey(color)) {
-    const paletteEntry = palette[color];
-    if (paletteEntry && typeof paletteEntry === "object" && "main" in paletteEntry) {
-      colorValue = (paletteEntry as { main: string }).main;
-    }
-
-  }
-
-  if (darkMode && (color === "inherit" || !isPaletteColorKey(color))) {
-    colorValue = "inherit";
-  } else if (darkMode && color === "dark") {
-    colorValue = white.main;
-  }
-
+  const fontWeights: Record<FontWeight, number> = { light: 300, regular: 400, medium: 600, bold: 700 };
+  const colorValue = resolveLegacyMdColor(color, "foreground") ?? "inherit";
+  // The legacy flag remains accepted; inherit has no concrete gradient color.
+  const gradient = textGradient && colorValue !== "inherit" && colorValue !== "transparent";
   return {
-    opacity,
-    textTransform,
-    verticalAlign,
-    textDecoration: "none",
-    color: colorValue,
+    opacity, textTransform, verticalAlign, textDecoration: "none", color: colorValue,
     fontWeight: fontWeight ? fontWeights[fontWeight] : undefined,
-    ...(textGradient ? gradientStyles() : {}),
+    ...(gradient ? { backgroundImage: `linear-gradient(195deg, ${colorValue}, ${colorValue})`, display: "inline-block", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", position: "relative", zIndex: 1 } : {}),
   };
 });

@@ -13,13 +13,12 @@ import MainTab from './tabs/mainTab';
 import MDTypography from "components/MDTypography";
 import { icon_close, icon_info, icon_update } from 'config/icons';
 import { Card } from '@mui/material';
-import { MainTheme } from 'assets/settingsTheme';
 import { GeneralError } from 'components/NoData/generalError';
 import { CheckOperatorAPI } from '../fetch/CheckOperator';
 
 
 function CheckOperator(props) {
-    const palette = MainTheme().palette;
+
 
     const { setStatus, target_username } = props;
     const [data, setData] = useState([]);
@@ -121,13 +120,13 @@ function CheckOperator(props) {
                                 {icon_update()}
                             </IconButton>
                             <IconButton sx={{
-                                maxWidth: 40, maxHeight: 40, backgroundColor: palette.error.light,
-                                "&:hover": { backgroundColor: palette.error.dark }
+                                maxWidth: 40, maxHeight: 40, backgroundColor: "var(--nex-color-danger)",
+                                "&:hover": { backgroundColor: "var(--nex-color-danger)", filter: "brightness(.9)" }
                             }}
                                 data-tooltip-id="main-user-management-tooltip"
                                 data-tooltip-content='Chiudi'
                                 onClick={() => setStatus(false)} aria-label="delete" size="medium">
-                                {icon_close({ color: '#fff' })}
+                                {icon_close({ color: "var(--nex-color-danger-contrast)" })}
                             </IconButton>
                         </Stack>
                     </Stack>

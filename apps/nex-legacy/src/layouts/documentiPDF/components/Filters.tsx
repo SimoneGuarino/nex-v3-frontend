@@ -344,7 +344,7 @@ const FiltersPanelInMenu: React.FC<{
                     <div className="flex items-center justify-between text-xs mb-1">
                         <span className="opacity-80">Select Date</span>
                         <button
-                            className="text-xs text-blue-400 hover:underline"
+                            className="text-xs nex-op-info hover:underline"
                             onClick={() => {
                                 setDateFrom("");
                                 setDateTo("");
@@ -412,7 +412,7 @@ const FiltersPanelInMenu: React.FC<{
                 <div className="flex items-center justify-between pt-1" >
                     <button
                         data-tour="docs-filters-reset"
-                        className="px-3 py-2 text-sm rounded-md border border-[#2a2a2a] hover:bg-[#2a2a2a]"
+                        className="px-3 py-2 text-sm rounded-md border nex-op-field-border nex-op-menu-action"
                         onClick={() => {
                             setDateFrom("");
                             setDateTo("");

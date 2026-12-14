@@ -196,7 +196,7 @@ const CustomLayoutBuilder: React.FC<CustomLayoutBuilderProps> = ({
 
     return (
         <div className="absolute flex flex-col top-0 mx-auto w-full h-full max-w-[1400px] 
-        rounded-2xl border border-white/10 bg-neutral-900/60 px-4 pt-6 backdrop-blur-xs">
+        rounded-2xl border nex-workspace-border nex-workspace-surface px-4 pt-6 backdrop-blur-xs">
             {/* Toolbar */}
             <div className="mb-6 flex items-center gap-3">
                 {/* Impostazione delle Colonne */}
@@ -204,8 +204,8 @@ const CustomLayoutBuilder: React.FC<CustomLayoutBuilderProps> = ({
                     disabled={locked}
                     onClick={() => onAddSlot({ colStart: 1, colSpan: 3, rowStart: 1, rowSpan: 3 })}
                     className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm ${locked
-                        ? "cursor-not-allowed border border-white/10 bg-neutral-900/40 text-neutral-500"
-                        : "border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/15"
+                        ? "cursor-not-allowed border nex-legacy-disabled"
+                        : "border nex-legacy-success-border nex-workspace-success nex-legacy-action-hover"
                         }`}
                     title="Aggiungi slot 3x2"
                 >
@@ -217,8 +217,8 @@ const CustomLayoutBuilder: React.FC<CustomLayoutBuilderProps> = ({
                         disabled={locked}
                         onClick={() => onRemoveSlot(selected)}
                         className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm ${locked
-                            ? "cursor-not-allowed border border-white/10 bg-neutral-900/40 text-neutral-500"
-                            : "border border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20"
+                            ? "cursor-not-allowed border nex-legacy-disabled"
+                            : "border nex-legacy-danger-border nex-legacy-danger-soft nex-legacy-action-hover"
                             }`}
                         title="Rimuovi slot selezionato"
                     >
@@ -247,7 +247,7 @@ const CustomLayoutBuilder: React.FC<CustomLayoutBuilderProps> = ({
                     >
                         {/* griglia di sfondo (righe/colonne) */}
                         <div className="pointer-events-none absolute inset-0">
-                            <div className="h-full w-full bg-[linear-gradient(to_right,rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:calc((100%)/var(--cols))_100%,100%_40px]"
+                            <div className="h-full w-full nex-legacy-layout-grid bg-[size:calc((100%)/var(--cols))_100%,100%_40px]"
                                 style={{ ['--cols' as any]: cols }} />
                         </div>
 
@@ -262,8 +262,8 @@ const CustomLayoutBuilder: React.FC<CustomLayoutBuilderProps> = ({
                                 <div
                                     key={s.id}
                                     style={style}
-                                    className={`relative rounded-xl border ${isSelected ? "border-emerald-400/60" : "border-white/10"
-                                        } bg-neutral-800/70 px-3 py-2 text-xs text-neutral-300`}
+                                    className={`relative rounded-xl border ${isSelected ? "nex-legacy-accent-border" : "nex-workspace-border"
+                                        } nex-workspace-neutral px-3 py-2 text-xs`}
                                     onMouseDown={(e) => {
                                         setSelected(s.id);
                                         onMouseDownMove(e, s);
@@ -275,7 +275,7 @@ const CustomLayoutBuilder: React.FC<CustomLayoutBuilderProps> = ({
                                     {/* handle resize */}
                                     <div
                                         onMouseDown={(e) => onMouseDownResize(e, s)}
-                                        className="absolute bottom-1 right-1 h-3 w-3 cursor-se-resize rounded-sm bg-emerald-400"
+                                        className="absolute bottom-1 right-1 h-3 w-3 cursor-se-resize rounded-sm nex-legacy-resize-handle"
                                         style={{ width: HANDLE_SIZE, height: HANDLE_SIZE }}
                                         title="Ridimensiona"
                                     />

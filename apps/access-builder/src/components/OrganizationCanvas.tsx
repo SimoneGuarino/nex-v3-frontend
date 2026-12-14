@@ -137,10 +137,10 @@ const kindLabel: Record<string, string> = {
 };
 
 const kindTone: Record<string, string> = {
-    ORG_UNIT: "bg-blue-500",
-    TEAM: "bg-emerald-500",
-    ROLE_GROUP: "bg-violet-500",
-    CAPABILITY_GROUP: "bg-orange-500",
+    ORG_UNIT: "nex-access-info-fill",
+    TEAM: "nex-access-success-fill",
+    ROLE_GROUP: "nex-access-evolution-fill",
+    CAPABILITY_GROUP: "nex-access-warning-fill",
 };
 
 function getUserDisplayName(user: UserSummary) {
@@ -483,7 +483,7 @@ export function OrganizationCanvas({
         element.style.transition = "none";
         element.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0)`;
         element.style.zIndex = "80";
-        element.style.boxShadow = "0 24px 70px rgba(15, 23, 42, 0.25)";
+        element.style.boxShadow = "var(--nex-panel-shadow)";
         element.style.willChange = "transform";
     }, []);
 
@@ -1044,8 +1044,7 @@ export function OrganizationCanvas({
             ref={viewportRef}
             className={cx(
                 "absolute inset-0 overflow-hidden touch-none [background-size:24px_24px]",
-                "bg-neutral-100 bg-[radial-gradient(circle_at_1px_1px,rgba(15,23,42,0.16)_1px,transparent_0)]",
-                "dark:bg-neutral-950 dark:bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.09)_1px,transparent_0)]",
+                "nex-access-canvas",
                 mode === "move" ? "cursor-grab active:cursor-grabbing" : "cursor-default",
             )}
             onPointerDown={startCanvasGesture}
@@ -1065,7 +1064,7 @@ export function OrganizationCanvas({
                 <svg className={cx("absolute inset-0 z-0", mode === "delete-link" ? "pointer-events-auto" : "pointer-events-none")} width={canvasSize.width} height={canvasSize.height} aria-hidden="true">
                     <defs>
                         <marker id="ab-arrow" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
-                            <path d="M1,1 L1,11 L11,6 z" className="fill-neutral-400 dark:fill-neutral-600" />
+                            <path d="M1,1 L1,11 L11,6 z" className={mode === "delete-link" ? "nex-access-arrow-danger" : "nex-access-arrow-neutral"} />
                         </marker>
                     </defs>
                     {edges.map((edge) => {
@@ -1090,7 +1089,7 @@ export function OrganizationCanvas({
                                     d={connection.path}
                                     className={cx(
                                         "fill-none stroke-2",
-                                        removable ? "stroke-red-400 dark:stroke-red-500" : "stroke-neutral-400 dark:stroke-neutral-700",
+                                        removable ? "nex-access-edge-danger" : "nex-access-edge-neutral",
                                     )}
                                     markerEnd="url(#ab-arrow)"
                                 />
@@ -1100,7 +1099,7 @@ export function OrganizationCanvas({
                                     r={4}
                                     className={cx(
                                         "stroke-2",
-                                        removable ? "fill-red-400 stroke-red-950 dark:fill-red-500" : "fill-neutral-300 stroke-neutral-700 dark:fill-neutral-600 dark:stroke-neutral-950",
+                                        removable ? "nex-access-arrow-danger nex-access-edge-danger" : "nex-access-arrow-neutral nex-access-edge-neutral",
                                     )}
                                 />
                             </g>
@@ -1108,10 +1107,10 @@ export function OrganizationCanvas({
                     })}
                 </svg>
 
-                <div className="pointer-events-none absolute left-6 top-6 z-10 max-w-sm rounded-2xl border border-neutral-200 bg-white/80 p-4 opacity-50 shadow-xl backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/80">
-                    <div className="text-[0.65rem] font-black uppercase tracking-[0.22em] text-neutral-500 flex items-center gap-1"><MdOutlinePushPin size={20} /> Builder canvas</div>
+                <div className="pointer-events-none absolute left-6 top-6 z-10 max-w-sm rounded-2xl border nex-access-border nex-access-surface p-4 shadow-xl backdrop-blur">
+                    <div className="text-[0.65rem] font-black uppercase tracking-[0.22em] nex-access-muted flex items-center gap-1"><MdOutlinePushPin size={20} /> Builder canvas</div>
                     <h1 className="mt-1 text-xl font-black tracking-tight">Organigramma permessi</h1>
-                    <p className="mt-2 text-sm font-medium text-neutral-600 dark:text-neutral-300">{modeCopy}</p>
+                    <p className="mt-2 text-sm font-medium nex-access-secondary">{modeCopy}</p>
                 </div>
 
                 {groups.map((group) => {
@@ -1185,7 +1184,7 @@ const GroupNode = memo(function GroupNode({ refCallback, group, point, members, 
             style={{ transform: `translate3d(${point.x}px, ${point.y}px, 0)` }}
         >
             {multiSelected ? (
-                <span className="pointer-events-none absolute -right-2 -top-2 z-30 rounded-full bg-violet-600 px-2.5 py-1 text-[0.62rem] font-black uppercase tracking-[0.14em] text-white shadow-lg shadow-violet-950/20">
+                <span className="pointer-events-none absolute -right-2 -top-2 z-30 rounded-full nex-access-evolution-fill px-2.5 py-1 text-[0.62rem] font-black uppercase tracking-[0.14em] shadow-lg">
                     Selezionato
                 </span>
             ) : null}
@@ -1194,28 +1193,28 @@ const GroupNode = memo(function GroupNode({ refCallback, group, point, members, 
                 shadow={selected || connectSource || multiSelected ? "2xl" : "lg"}
                 border
                 className={cx(
-                    "relative z-20 bg-white/95 backdrop-blur transition-shadow dark:bg-neutral-900/95",
-                    selected && "ring-2 ring-blue-500/70",
-                    connectSource && "ring-2 ring-emerald-500/80",
-                    multiSelected && "ring-2 ring-violet-500/80",
-                    userDropTarget && "ring-4 ring-emerald-400/90 shadow-emerald-500/30",
+                    "relative z-20 nex-access-surface backdrop-blur transition-shadow",
+                    selected && "nex-access-selected",
+                    connectSource && "nex-access-connect",
+                    multiSelected && "nex-access-multi",
+                    userDropTarget && "nex-access-drop",
                 )}
             >
                 <button
                     type="button"
                     onPointerDown={(event) => onPointerDown(event, group)}
                     onClick={() => onClick(group._id)}
-                    className={cx("flex w-full items-start gap-3 p-4 text-left", cursorClass)}
+                    className={cx("flex w-full items-start gap-3 p-4 text-left nex-access-focus", cursorClass)}
                 >
-                    <span className={`mt-1 h-3 w-3 shrink-0 rounded-full ${kindTone[group.kind] ?? "bg-neutral-500"}`} />
+                    <span className={`mt-1 h-3 w-3 shrink-0 rounded-full ${kindTone[group.kind] ?? "nex-access-neutral-fill"}`} />
                     <span className="min-w-0 flex-1">
-                        <span className="block truncate text-base font-black tracking-tight dark:text-neutral-200">{group.name}</span>
-                        <span className="mt-0.5 block truncate text-xs font-bold uppercase tracking-[0.12em] text-neutral-500">{group.key}</span>
-                        <span className="mt-1 block truncate text-[0.68rem] font-black uppercase tracking-[0.18em] text-neutral-500">{kindLabel[group.kind] ?? group.kind}</span>
-                        <span className="mt-3 grid grid-cols-3 gap-2 text-center text-[0.68rem] font-black text-neutral-500">
-                            <span className="rounded-xl bg-neutral-100 px-2 py-1 dark:bg-neutral-800"><b className="block text-sm text-neutral-900 dark:text-neutral-100">{group.membersCount ?? members.length}</b>Membri</span>
-                            <span className="rounded-xl bg-neutral-100 px-2 py-1 dark:bg-neutral-800"><b className="block text-sm text-neutral-900 dark:text-neutral-100">{group.grantsCount ?? 0}</b>Grant</span>
-                            <span className="rounded-xl bg-neutral-100 px-2 py-1 dark:bg-neutral-800"><b className="block text-sm text-neutral-900 dark:text-neutral-100">{group.inheritedGrantsCount ?? 0}</b>Ered.</span>
+                        <span className="block truncate text-base font-black tracking-tight nex-access-text">{group.name}</span>
+                        <span className="mt-0.5 block truncate text-xs font-bold uppercase tracking-[0.12em] nex-access-muted">{group.key}</span>
+                        <span className="mt-1 block truncate text-[0.68rem] font-black uppercase tracking-[0.18em] nex-access-muted">{kindLabel[group.kind] ?? group.kind}</span>
+                        <span className="mt-3 grid grid-cols-3 gap-2 text-center text-[0.68rem] font-black nex-access-muted">
+                            <span className="rounded-xl nex-access-subtle px-2 py-1"><b className="block text-sm nex-access-text">{group.membersCount ?? members.length}</b>Membri</span>
+                            <span className="rounded-xl nex-access-subtle px-2 py-1"><b className="block text-sm nex-access-text">{group.grantsCount ?? 0}</b>Grant</span>
+                            <span className="rounded-xl nex-access-subtle px-2 py-1"><b className="block text-sm nex-access-text">{group.inheritedGrantsCount ?? 0}</b>Ered.</span>
                         </span>
                     </span>
                 </button>
@@ -1273,7 +1272,7 @@ const MemberBranch = memo(function MemberBranch({ groupId, members, mode, select
             >
                 <defs>
                     <marker id={markerId} viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
-                        <path d="M1,1 L1,11 L11,6 z" className="fill-blue-400 dark:fill-blue-500" />
+                        <path d="M1,1 L1,11 L11,6 z" className={mode === "delete-link" ? "nex-access-arrow-danger" : "nex-access-arrow-info"} />
                     </marker>
                 </defs>
                 {Array.from({ length: renderedNodeCount }).map((_, index) => {
@@ -1294,7 +1293,7 @@ const MemberBranch = memo(function MemberBranch({ groupId, members, mode, select
                                 d={`M ${startX} ${startY} C ${controlA} ${startY}, ${controlB} ${centerY}, ${endX - 4} ${centerY}`}
                                 className={cx(
                                     "fill-none stroke-[1.8] [stroke-dasharray:5_5]",
-                                    mode === "delete-link" ? "stroke-red-300 dark:stroke-red-700" : "stroke-blue-300 dark:stroke-blue-700",
+                                    mode === "delete-link" ? "nex-access-edge-danger" : "nex-access-edge-info",
                                 )}
                                 markerEnd={`url(#${markerId})`}
                             />
@@ -1366,13 +1365,13 @@ const UserMemberNode = memo(function UserMemberNode({ member, mode, selected, li
                 }
             }}
             className={cx(
-                "pointer-events-auto group/user relative flex h-[68px] w-[224px] touch-none select-none items-center gap-3 rounded-2xl border bg-white/95 px-3 pr-12 shadow-md backdrop-blur transition-colors duration-150 will-change-transform dark:bg-neutral-900/95",
+                "pointer-events-auto group/user relative flex h-[68px] w-[224px] touch-none select-none items-center gap-3 rounded-2xl border nex-access-surface px-3 pr-12 shadow-md backdrop-blur transition-colors duration-150 will-change-transform",
                 dragEnabled ? "cursor-grab active:cursor-grabbing" : mode === "connect" ? "cursor-crosshair" : mode === "delete-link" ? "cursor-pointer" : "cursor-default",
                 user.disabilitato
-                    ? "border-red-200 dark:border-red-900/70"
-                    : "border-blue-200 dark:border-blue-900/70",
-                selected && "ring-2 ring-blue-500/80",
-                linkSource && "ring-2 ring-emerald-500/90",
+                    ? "nex-access-danger-border"
+                    : "nex-access-info-border",
+                selected && "nex-access-selected",
+                linkSource && "nex-access-connect",
             )}
             title={mode === "move" ? "Trascina su un altro gruppo per spostare l’utente" : mode === "connect" ? "Seleziona questo utente, poi il gruppo destinazione" : mode === "delete-link" ? "Rimuovi l’utente da questo gruppo" : displayName}
         >
@@ -1380,32 +1379,32 @@ const UserMemberNode = memo(function UserMemberNode({ member, mode, selected, li
                 className={cx(
                     "grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-xs font-black",
                     user.disabilitato
-                        ? "bg-red-50 text-red-700 dark:bg-red-950/70 dark:text-red-200"
-                        : "bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-200",
+                        ? "nex-access-danger-soft nex-access-danger-text"
+                        : "nex-access-info-soft nex-access-info-text",
                 )}
             >
                 {initials}
             </span>
             <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-black text-neutral-900 dark:text-neutral-100">
+                <span className="block truncate text-sm font-black nex-access-text">
                     {displayName}
                 </span>
-                <span className="mt-0.5 block truncate text-[0.68rem] font-bold uppercase tracking-[0.12em] text-neutral-500">
+                <span className="mt-0.5 block truncate text-[0.68rem] font-bold uppercase tracking-[0.12em] nex-access-muted">
                     {getUserRoleLabel(user)}
                 </span>
                 {linkSource ? (
-                    <span className="mt-1 inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[0.56rem] font-black uppercase tracking-[0.14em] text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-200">
+                    <span className="mt-1 inline-flex rounded-full nex-access-success-soft px-2 py-0.5 text-[0.56rem] font-black uppercase tracking-[0.14em] nex-access-success-text">
                         Sorgente
                     </span>
                 ) : user.disabilitato ? (
-                    <span className="mt-1 inline-flex rounded-full bg-red-50 px-2 py-0.5 text-[0.58rem] font-black uppercase tracking-[0.14em] text-red-700 dark:bg-red-950/60 dark:text-red-200">
+                    <span className="mt-1 inline-flex rounded-full nex-access-danger-soft px-2 py-0.5 text-[0.58rem] font-black uppercase tracking-[0.14em] nex-access-danger-text">
                         Disabilitato
                     </span>
                 ) : null}
             </span>
 
             <span className="absolute right-2 top-2 flex flex-col gap-1 opacity-100 sm:opacity-0 sm:transition sm:group-hover/user:opacity-100 sm:group-focus-within/user:opacity-100">
-                <span className="grid h-7 w-7 place-items-center rounded-xl bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-300" aria-hidden="true">
+                <span className="grid h-7 w-7 place-items-center rounded-xl nex-access-subtle nex-access-muted" aria-hidden="true">
                     {dragEnabled ? <MdDragIndicator /> : mode === "connect" ? <MdSwapHoriz /> : <MdLinkOff />}
                 </span>
                 <button
@@ -1413,7 +1412,7 @@ const UserMemberNode = memo(function UserMemberNode({ member, mode, selected, li
                     data-canvas-interactive="true"
                     onPointerDown={(event) => event.stopPropagation()}
                     onClick={(event) => onRemoveMembership(event, member.membership._id)}
-                    className="grid h-7 w-7 place-items-center rounded-xl bg-red-50 text-red-600 transition hover:bg-red-100 dark:bg-red-950/60 dark:text-red-200 dark:hover:bg-red-900/70"
+                    className="grid h-7 w-7 place-items-center rounded-xl nex-access-danger-soft nex-access-danger-text transition nex-access-danger-hover nex-access-focus"
                     aria-label={`Rimuovi ${displayName} da questo gruppo`}
                     title="Rimuovi dal gruppo"
                 >
@@ -1426,10 +1425,10 @@ const UserMemberNode = memo(function UserMemberNode({ member, mode, selected, li
 
 const UserOverflowNode = memo(function UserOverflowNode({ count }: { count: number }) {
     return (
-        <div className="grid h-[68px] w-[224px] place-items-center rounded-2xl border border-dashed border-neutral-300 bg-white/75 px-3 text-center shadow-sm backdrop-blur dark:border-neutral-700 dark:bg-neutral-900/75">
+        <div className="grid h-[68px] w-[224px] place-items-center rounded-2xl border border-dashed nex-access-strong-border nex-access-surface px-3 text-center shadow-sm backdrop-blur">
             <span>
-                <span className="block text-sm font-black text-neutral-900 dark:text-neutral-100">+{count} utenti</span>
-                <span className="mt-1 block text-[0.62rem] font-black uppercase tracking-[0.18em] text-neutral-500">altri membri diretti</span>
+                <span className="block text-sm font-black nex-access-text">+{count} utenti</span>
+                <span className="mt-1 block text-[0.62rem] font-black uppercase tracking-[0.18em] nex-access-muted">altri membri diretti</span>
             </span>
         </div>
     );

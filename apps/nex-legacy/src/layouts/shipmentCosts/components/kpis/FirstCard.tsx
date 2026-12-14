@@ -68,39 +68,39 @@ const toneClasses: Record<Tone, {
     value: string;
 }> = {
     neutral: {
-        icon: "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200",
-        pill: "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200",
-        border: "border-neutral-200 dark:border-neutral-800",
-        soft: "from-neutral-50 to-white dark:from-neutral-900/80 dark:to-neutral-900/40",
-        value: "text-neutral-950 dark:text-neutral-50",
+        icon: "nex-op-panel-subtle nex-op-secondary",
+        pill: "nex-op-panel-subtle nex-op-secondary",
+        border: "nex-op-border",
+        soft: "nex-op-ship-gradient-neutral",
+        value: "nex-op-text",
     },
     blue: {
-        icon: "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
-        pill: "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
-        border: "border-blue-100 dark:border-blue-500/20",
-        soft: "from-blue-50/90 to-white dark:from-blue-500/10 dark:to-neutral-900/40",
-        value: "text-blue-800 dark:text-blue-200",
+        icon: "nex-op-panel-info-bg nex-op-info",
+        pill: "nex-op-panel-info-bg nex-op-info",
+        border: "nex-op-panel-info-border",
+        soft: "nex-op-ship-gradient-info",
+        value: "nex-op-info",
     },
     emerald: {
-        icon: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
-        pill: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
-        border: "border-emerald-100 dark:border-emerald-500/20",
-        soft: "from-emerald-50/90 to-white dark:from-emerald-500/10 dark:to-neutral-900/40",
-        value: "text-emerald-800 dark:text-emerald-200",
+        icon: "nex-op-panel-success-bg nex-op-panel-success-text",
+        pill: "nex-op-panel-success-bg nex-op-panel-success-text",
+        border: "nex-op-panel-success-border",
+        soft: "nex-op-ship-gradient-success",
+        value: "nex-op-panel-success-text",
     },
     amber: {
-        icon: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
-        pill: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
-        border: "border-amber-100 dark:border-amber-500/20",
-        soft: "from-amber-50/90 to-white dark:from-amber-500/10 dark:to-neutral-900/40",
-        value: "text-amber-800 dark:text-amber-200",
+        icon: "nex-op-panel-warning-bg nex-op-warning",
+        pill: "nex-op-panel-warning-bg nex-op-warning",
+        border: "nex-op-panel-warning-border",
+        soft: "nex-op-ship-gradient-warning",
+        value: "nex-op-warning",
     },
     rose: {
-        icon: "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
-        pill: "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
-        border: "border-rose-100 dark:border-rose-500/20",
-        soft: "from-rose-50/90 to-white dark:from-rose-500/10 dark:to-neutral-900/40",
-        value: "text-rose-800 dark:text-rose-200",
+        icon: "nex-op-panel-danger-bg nex-op-danger",
+        pill: "nex-op-panel-danger-bg nex-op-danger",
+        border: "nex-op-panel-danger-border",
+        soft: "nex-op-ship-gradient-danger",
+        value: "nex-op-danger",
     },
 };
 
@@ -219,15 +219,15 @@ const MetricTile = memo(function MetricTile({
 
     return (
         <div
-            className={`group relative overflow-hidden rounded-2xl border bg-gradient-to-br p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${classes.border} ${classes.soft}`}
+            className={`group relative overflow-hidden rounded-2xl border p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 nex-op-ship-focus ${classes.border} ${classes.soft}`}
             tabIndex={explanation ? 0 : undefined}
             aria-label={explanation ? `${title}: ${value}. ${explanation}` : undefined}
         >
-            <div className="pointer-events-none absolute -right-6 -top-8 h-20 w-20 rounded-full bg-white/60 blur-2xl dark:bg-white/5" />
+            <div className="pointer-events-none absolute -right-6 -top-8 h-20 w-20 rounded-full nex-op-ship-glow-surface blur-2xl" />
             <div className={`relative transition-all duration-200 ${explanation ? "group-hover:-translate-y-2 group-hover:opacity-0 group-focus:-translate-y-2 group-focus:opacity-0" : ""}`}>
                 <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                        <p className="truncate text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                        <p className="truncate text-[11px] font-semibold uppercase tracking-[0.08em] nex-op-muted">
                             {title}
                         </p>
                         <p className={`mt-1 truncate font-semibold leading-tight ${compact ? "text-lg" : "text-xl"} ${classes.value}`}>
@@ -238,14 +238,14 @@ const MetricTile = memo(function MetricTile({
                         {icon}
                     </div>
                 </div>
-                <p className="relative mt-2 truncate text-[11px] text-neutral-500 dark:text-neutral-400">{helper}</p>
+                <p className="relative mt-2 truncate text-[11px] nex-op-muted">{helper}</p>
             </div>
             {explanation && (
                 <div className="pointer-events-none absolute inset-0 flex translate-y-2 flex-col justify-center p-3 opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus:translate-y-0 group-focus:opacity-100">
                     <p className={`text-[11px] font-semibold uppercase tracking-[0.08em] ${classes.value}`}>
                         {title}
                     </p>
-                    <p className="mt-1 text-[11px] leading-relaxed text-neutral-700 dark:text-neutral-200">
+                    <p className="mt-1 text-[11px] leading-relaxed nex-op-secondary">
                         {explanation}
                     </p>
                 </div>
@@ -328,28 +328,28 @@ export function FirstCard({ extended, filters, refreshRevision, hasCap, commerci
                 border
                 shadow="sm"
                 data-tour="shipment-reportAgente"
-                className={`overflow-clip col-span-1 border-neutral-200/80 bg-gradient-to-br from-white via-white to-neutral-50/80
-                    dark:border-neutral-800 dark:from-neutral-950 dark:via-neutral-950 dark:to-neutral-900/70 ${extended ? "min-h-[360px]" : "min-h-[150px]"}`}
+                className={`overflow-clip col-span-1 nex-op-ship-summary
+ ${extended ? "min-h-[360px]" : "min-h-[150px]"}`}
             >
-                <div className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full bg-blue-500/20 blur-3xl" />
-                <div className="pointer-events-none absolute -bottom-20 left-10 h-40 w-40 rounded-full bg-emerald-500/20 blur-3xl" />
+                <div className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full nex-op-ship-glow-info blur-3xl" />
+                <div className="pointer-events-none absolute -bottom-20 left-10 h-40 w-40 rounded-full nex-op-ship-glow-success blur-3xl" />
 
                 <div className="relative flex h-full min-h-0 flex-col gap-3">
                     <header className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-3">
-                            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-700 shadow-sm ring-1 ring-blue-100 dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-500/20">
+                            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl nex-op-panel-info-bg nex-op-info shadow-sm ring-1 nex-op-ship-info-ring">
                                 <AgentIcon size={21} />
                             </div>
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2">
-                                    <h3 className="truncate text-base font-semibold text-neutral-950 dark:text-neutral-50">
+                                    <h3 className="truncate text-base font-semibold nex-op-text">
                                         Costi per agente
                                     </h3>
-                                    <span className="hidden rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300 sm:inline-flex">
+                                    <span className="hidden rounded-full nex-op-panel-subtle px-2 py-0.5 text-[11px] font-semibold nex-op-secondary sm:inline-flex">
                                         {agentRows.length} commerciali
                                     </span>
                                 </div>
-                                <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">
+                                <p className="truncate text-xs nex-op-muted">
                                     Sintesi REAL, stimato, fatturato e scostamento logistico
                                 </p>
                             </div>
@@ -359,7 +359,7 @@ export function FirstCard({ extended, filters, refreshRevision, hasCap, commerci
                             <FDBox
                                 color="neutral"
                                 radius="2xl"
-                                className="grid shrink-0 grid-cols-2 gap-1 bg-neutral-100/80 p-1 dark:bg-neutral-900/80"
+                                className="grid shrink-0 grid-cols-2 gap-1 nex-op-ship-toggle p-1"
                             >
                                 <FDButton
                                     size="small"

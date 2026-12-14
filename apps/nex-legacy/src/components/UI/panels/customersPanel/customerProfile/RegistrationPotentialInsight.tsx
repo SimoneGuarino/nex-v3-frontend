@@ -41,7 +41,7 @@ export function RegistrationPotentialInsight({
     // Anche in assenza di un report, il campo deve restare modificabile.
     if (!evaluation) {
         return selectionControl ? (
-            <div className="rounded-xl border border-neutral-200 bg-white p-3.5 dark:border-neutral-700 dark:bg-neutral-900 sm:p-4" data-testid="registration-potential-insight">
+            <div className="rounded-xl border nex-op-border nex-op-panel-surface p-3.5 sm:p-4" data-testid="registration-potential-insight">
                 {selectionControl}
             </div>
         ) : null;
@@ -69,9 +69,9 @@ export function RegistrationPotentialInsight({
                 "overflow-hidden rounded-xl border text-sm shadow-sm",
                 calculated
                     ? confirmed
-                        ? "border-emerald-200 bg-white dark:border-emerald-900 dark:bg-neutral-900"
-                        : "border-sky-200 bg-white dark:border-sky-900 dark:bg-neutral-900"
-                    : "border-amber-200 bg-white dark:border-amber-900 dark:bg-neutral-900",
+                        ? "nex-op-panel-success-border nex-op-panel-surface"
+                        : "nex-op-panel-info-border nex-op-panel-surface"
+                    : "nex-op-panel-warning-border nex-op-panel-surface",
             ].join(" ")}
             role="region"
             aria-label="Valutazione automatica del potenziale di registrazione"
@@ -85,17 +85,17 @@ export function RegistrationPotentialInsight({
                             className={[
                                 "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
                                 calculated
-                                    ? "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300"
-                                    : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
+                                    ? "nex-op-panel-info-bg nex-op-info"
+                                    : "nex-op-panel-warning-bg nex-op-warning",
                             ].join(" ")}
                         >
                             <TbRobot size={21} />
                         </span>
                         <div className="min-w-0">
-                            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-sky-700 dark:text-sky-300">
+                            <p className="text-[11px] font-bold uppercase tracking-[0.08em] nex-op-info">
                                 Calcolato automaticamente da NEX
                             </p>
-                            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                            <p className="text-xs nex-op-muted">
                                 Potenziale di registrazione · dati CreditSafe
                             </p>
                         </div>
@@ -104,12 +104,12 @@ export function RegistrationPotentialInsight({
                         className={[
                             "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",
                             confirmed
-                                ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                                ? "nex-op-panel-success-bg nex-op-panel-success-text"
                                 : acceptancePrepared
-                                    ? "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200"
+                                    ? "nex-op-panel-info-bg nex-op-info"
                                     : calculated
-                                        ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                                        : "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200",
+                                        ? "nex-op-panel-warning-bg nex-op-warning"
+                                        : "nex-op-panel-subtle nex-op-secondary",
                         ].join(" ")}
                     >
                         {confirmed ? <FiCheckCircle size={13} aria-hidden="true" />
@@ -122,13 +122,13 @@ export function RegistrationPotentialInsight({
                 {calculated ? (
                     <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
                         <div className="min-w-0">
-                            <p className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">Livello proposto da NEX</p>
-                            <p className="mt-0.5 text-2xl font-bold tracking-tight text-neutral-900 dark:text-white" data-testid="registration-potential-level">
+                            <p className="text-[11px] font-medium nex-op-muted">Livello proposto da NEX</p>
+                            <p className="mt-0.5 text-2xl font-bold tracking-tight nex-op-text" data-testid="registration-potential-level">
                                 {levelLabel}
                             </p>
                         </div>
                         {needsVerification && (
-                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold nex-op-warning">
                                 <FiAlertCircle size={14} aria-hidden="true" />
                                 Dati da verificare
                             </span>
@@ -136,36 +136,36 @@ export function RegistrationPotentialInsight({
                     </div>
                 ) : (
                     <div>
-                        <p className="text-base font-semibold text-neutral-900 dark:text-white">
+                        <p className="text-base font-semibold nex-op-text">
                             Non è possibile generare una proposta
                         </p>
-                        <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+                        <p className="mt-1 text-xs leading-relaxed nex-op-secondary">
                             Non sono disponibili dati CreditSafe utilizzabili. Puoi assegnare manualmente il livello nella scheda.
                         </p>
                     </div>
                 )}
 
                 {selectionControl && (
-                    <div className="w-full rounded-lg border border-neutral-200 bg-neutral-50/60 p-3 dark:border-neutral-700 dark:bg-neutral-800/50" data-testid="registration-potential-edit-field">
+                    <div className="w-full rounded-lg border nex-op-border nex-op-panel-subtle p-3" data-testid="registration-potential-edit-field">
                         {selectionControl}
                     </div>
                 )}
 
                 {firstReason && (
-                    <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+                    <p className="text-xs leading-relaxed nex-op-secondary">
                         {firstReason}
                     </p>
                 )}
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] nex-op-muted">
                     <span className="inline-flex items-center gap-1"><FiDatabase size={12} aria-hidden="true" /> CreditSafe</span>
                     {formattedDate && <span className="inline-flex items-center gap-1"><FiClock size={12} aria-hidden="true" /> Aggiornato il {formattedDate}</span>}
                     {calculated && <span>Regole v{evaluation.rulesVersion}</span>}
                 </div>
 
                 {calculated && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sky-50 px-3 py-2.5 dark:bg-sky-950/40">
-                        <span className="inline-flex items-start gap-2 text-xs leading-relaxed text-sky-900 dark:text-sky-200">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg nex-op-panel-info-bg px-3 py-2.5">
+                        <span className="inline-flex items-start gap-2 text-xs leading-relaxed nex-op-info">
                             {confirmed ? <FiCheckCircle className="mt-0.5 shrink-0" size={15} aria-hidden="true" />
                                 : <FiInfo className="mt-0.5 shrink-0" size={15} aria-hidden="true" />}
                             {confirmed
@@ -179,7 +179,7 @@ export function RegistrationPotentialInsight({
                                 type="button"
                                 onClick={onAccept}
                                 disabled={acceptanceDisabled || acceptancePrepared}
-                                className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-sky-700 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:cursor-default disabled:bg-sky-200 disabled:text-sky-800 dark:disabled:bg-sky-900 dark:disabled:text-sky-300"
+                                className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg nex-op-progress-active px-3 py-2 text-xs font-semibold nex-op-profile-action-text transition-colors nex-op-profile-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 nex-op-profile-outline disabled:cursor-default nex-op-profile-action-disabled-bg nex-op-profile-action-disabled-text"
                             >
                                 {acceptancePrepared ? <FiCheck size={15} aria-hidden="true" /> : <FiArrowRight size={15} aria-hidden="true" />}
                                 {acceptancePrepared ? "Proposta selezionata" : "Conferma proposta"}
@@ -189,22 +189,22 @@ export function RegistrationPotentialInsight({
                 )}
 
                 {calculated && showEditHint && !confirmed && (
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    <p className="text-xs nex-op-muted">
                         Per confermare o cambiare il livello, seleziona <strong>Modifica</strong> nella scheda.
                     </p>
                 )}
             </div>
 
             {(otherReasons.length > 0 || missingData.length > 0 || firstReason) && (
-                <details open={defaultDetailsOpen || undefined} className="group border-t border-neutral-100 dark:border-neutral-800">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold text-neutral-600 hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sky-600 dark:text-neutral-300 dark:hover:bg-neutral-800 sm:px-4 [&::-webkit-details-marker]:hidden">
+                <details open={defaultDetailsOpen || undefined} className="group border-t nex-op-border">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold nex-op-secondary nex-op-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] nex-op-profile-outline sm:px-4 [&::-webkit-details-marker]:hidden">
                         <span className="inline-flex items-center gap-2">
                             <FiInfo size={14} aria-hidden="true" />
                             Dettagli e criteri del calcolo
                         </span>
                         <FiChevronDown size={15} className="transition-transform group-open:rotate-180" aria-hidden="true" />
                     </summary>
-                    <div className="space-y-2 border-t border-neutral-100 px-3.5 py-3 text-xs leading-relaxed text-neutral-600 dark:border-neutral-800 dark:text-neutral-300 sm:px-4">
+                    <div className="space-y-2 border-t nex-op-border px-3.5 py-3 text-xs leading-relaxed nex-op-secondary sm:px-4">
                         <ul className="list-disc space-y-1.5 pl-4">
                             {reasons.map((reason, index) => <li key={`${index}-${reason}`}>{reason}</li>)}
                         </ul>

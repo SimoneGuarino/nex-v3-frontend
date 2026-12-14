@@ -8,7 +8,6 @@ import DashboardLayout from 'examples/LayoutContainers/DashboardLayout';
 import { FiltersBar } from './extraPanel/filtersBar';
 import { PopupInfo } from 'components/PopupInfo';
 
-import theme from 'assets/theme';
 import { EditPanel } from './extraPanel/editPanel';
 import { Tooltip } from 'react-tooltip';
 import { icon_delete, icon_settings } from 'config/icons';
@@ -101,8 +100,6 @@ const MakeEmptyProps = ({ setData }: MakeEmptyProps_) => {
 }
 
 export const StocksTargetConfigurator: React.FC<ConfiguratoreFornitoriProps> = () => {
-    const { palette } = theme;
-    const { background } = palette;
 
     const [userContext, setUserContext] = React.useContext<any>(UserContext);
     //Errore Fetch iniziale (Emoji Error)

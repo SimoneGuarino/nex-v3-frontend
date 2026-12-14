@@ -162,14 +162,14 @@ export const ChronologyPanel: React.FC<ChronoPanelProps> = ({
                         <IconButton
                             sx={{
                                 ml: "auto",
-                                backgroundColor: palette.error.light,
-                                "&:hover": { backgroundColor: palette.error.dark },
+                                backgroundColor: "var(--nex-color-danger)",
+                                "&:hover": { backgroundColor: "var(--nex-color-danger)", filter: "brightness(.9)" },
                             }}
                             onClick={disabled ? undefined : () => ChangeVisibility()}
                             tabIndex={disabled ? -1 : 0}
                             aria-disabled={disabled}
                         >
-                            {icon_close({ color: "#fff" })}
+                            {icon_close({ color: "var(--nex-color-danger-contrast)" })}
                         </IconButton>
                     </Stack>
                     <MDTypography sx={{ pl: 1.5 }} variant="body2">

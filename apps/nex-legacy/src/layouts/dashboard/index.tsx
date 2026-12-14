@@ -103,22 +103,22 @@ const CardShell: React.FC<{
     locked?: boolean; // 🔒
 }> = ({ title, children, dragHandleProps, onRemove, locked }) => (
     <div className="flex flex-col 
-    h-full rounded-2xl dark:border dark:border-white/10 bg-white dark:bg-neutral-900/60 dark:shadow-xl backdrop-blur-sm">
+    h-full rounded-2xl border nex-workspace-border nex-workspace-surface backdrop-blur-sm">
         <div
-            className="flex items-center justify-between gap-2 border-b border-white/10 p-4"
+            className="flex items-center justify-between gap-2 border-b nex-workspace-border p-4"
             {...(!locked ? dragHandleProps : {})} // niente drag handle in lock
         >
-            <div className="flex items-center gap-2 text-sm font-medium dark:text-neutral-50 text-neutral-800">
+            <div className="flex items-center gap-2 text-sm font-medium nex-workspace-text">
                 {!locked && <FiMoveIcon className="opacity-50" aria-hidden />}  {/* no handle quando bloccato */}
                 <span>{title}</span>
             </div>
 
             <div className="flex items-center gap-2">
-                {!locked && <div className="text-xs text-neutral-400">drag me</div>}
+                {!locked && <div className="text-xs nex-workspace-muted">drag me</div>}
                 {onRemove && !locked && (
                     <button
                         onClick={onRemove}
-                        className="rounded-md px-2 py-1 text-xs text-neutral-300 hover:bg-red-500/10 hover:text-red-300"
+                        className="rounded-md px-2 py-1 text-xs nex-legacy-remove-action"
                         title="Rimuovi widget"
                     >
                         ×
@@ -597,10 +597,10 @@ export default function SmartDashboard() {
                 {/* Header */}
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3 px-4">
                     <div className="flex items-center gap-3">
-                        <h1 className="text-lg font-semibold text-neutral-500">
+                        <h1 className="text-lg font-semibold nex-workspace-muted">
                             Dashboard Smart
                         </h1>
-                        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-300">
+                        <span className="rounded-full border nex-legacy-success-border nex-workspace-success px-2 py-0.5 text-xs">
                             beta
                         </span>
                     </div>
@@ -619,8 +619,6 @@ export default function SmartDashboard() {
                                 variant={locked ? "danger" : "general"}
                                 icon={locked ? <FiLockIcon className="opacity-80" /> : <FiUnlockIcon className="opacity-80" />}
                                 onClick={() => { setLocked((v) => !v); setEditing(false); }}
-                                className={`
-                            ${locked && "text-red-800"}`}
                                 dataTooltipId="general-dashboard-tooltip"
                                 dataTooltipContent={locked ? "Sblocca layout" : "Blocca layout"}
 
@@ -676,7 +674,7 @@ export default function SmartDashboard() {
 
                                 return (
                                     <div
-                                        key={`${slot.id}::${i} ${highlightAsTarget ? "ring-2 ring-teal-400/70 ring-offset-2 ring-offset-transparent animate-pulse" : ""}`}
+                                        key={`${slot.id}::${i} ${highlightAsTarget ? "target" : ""}`}
                                         className={`relative ${slot.className}`}
                                         style={style}
                                         onDragOver={!locked && isLgUp ? (e) => onDragOverSlot(e, slot.id) : undefined}
@@ -689,8 +687,8 @@ export default function SmartDashboard() {
                                     >
                                         <div
                                             className={`min-h-[140px] h-full rounded-2xl transition-colors
-                                            ${isSelectedToMove ? "ring-2 ring-teal-400/70 ring-offset-2 ring-offset-transparent" : ""}
-                                            ${!locked && (isHovered ? "border border-teal-400/60" : "border border-black/10 dark:border-white/10")}`}
+                                            ${isSelectedToMove ? "nex-legacy-slot-selected" : ""}
+                                            ${!locked && (isHovered ? "border nex-legacy-accent-border" : "border nex-workspace-border")}`}
                                             onClick={
                                                 !isLgUp && !locked && widgetId
                                                     ? (e) => {
@@ -710,7 +708,7 @@ export default function SmartDashboard() {
                                         {/* niente hint quando bloccato */}
                                         {(!locked && !widgetId) && (
                                             <div className="pointer-events-none absolute inset-0 grid place-items-center">
-                                                <div className="rounded-lg bg-neutral-700/60 px-3 py-1 text-xs text-neutral-300">
+                                                <div className="rounded-lg nex-workspace-neutral px-3 py-1 text-xs">
                                                     {(!isLgUp || selectedToPlace) ? "Tocca uno slot per posizionare" : "Trascina un widget qui"}
                                                 </div>
                                             </div>
@@ -753,7 +751,7 @@ export default function SmartDashboard() {
             </div>
 
             {/* Footer helper */}
-            <p className="mt-6 text-xs text-neutral-500 text-center">
+            <p className="mt-6 text-xs nex-workspace-muted text-center">
                 Suggerimento: trascina il titolo del widget per spostarlo. Cambia pattern
                 in qualsiasi momento, la disposizione viene mantenuta. Puoi adattare
                 liberamente PATTERNS e il registro WIDGETS per integrare i tuoi
@@ -762,13 +760,13 @@ export default function SmartDashboard() {
 
             {/* Helper mobile: “tocca uno slot” */}
             {!isLgUp && !locked && (selectedToPlace || selectedToMove) && (
-                <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full border border-white/10 bg-neutral-900/90 px-3 py-2 text-xs text-neutral-200 shadow-lg backdrop-blur text-center">
+                <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full border nex-workspace-border nex-legacy-dashboard-overlay px-3 py-2 text-xs backdrop-blur text-center">
                     {selectedToMove
                         ? <>Tocca uno <b>slot vuoto</b> per spostare: <span className="font-medium">"{selectedToMove.wid}"</span></>
                         : <>Tocca uno <b>slot vuoto</b> per posizionare: <span className="font-medium">"{selectedToPlace}"</span></>}
                     <button
                         onClick={() => { setSelectedToPlace(null); setSelectedToMove(null); }}
-                        className="ml-2 rounded bg-white/10 px-2 py-0.5 mt-2"
+                        className="ml-2 rounded nex-workspace-neutral px-2 py-0.5 mt-2"
                     >
                         Annulla
                     </button>

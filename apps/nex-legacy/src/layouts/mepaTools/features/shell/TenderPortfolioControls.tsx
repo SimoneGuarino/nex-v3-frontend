@@ -12,14 +12,14 @@ import { normalizePortfolioFilters, portfolioFilterCount, validatePortfolioFilte
 
 export function TenderPortfolioIndicators({ dashboard, filters, loading, onChange }: { dashboard: PortfolioDashboard | null; filters: PortfolioFilters; loading: boolean; onChange: (f: PortfolioFilters) => void }) {
     const cards = [
-        { key: 'ALL', label: 'Gare nel perimetro', value: dashboard?.total, desc: 'Tutti gli stati', Icon: FiFolder, tone: 'bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300' },
-        { key: 'PROCESSING', label: 'In analisi AI', value: dashboard?.states.PROCESSING, desc: 'Elaborazione in corso', Icon: FiCpu, tone: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300' },
-        { key: 'READY', label: 'Workspace pronti', value: dashboard?.states.READY, desc: 'Elaborazione terminata', Icon: FiCheckCircle, tone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' },
-        { key: 'FAILED', label: 'Elaborazioni fallite', value: dashboard?.states.FAILED, desc: 'Da verificare', Icon: FiAlertCircle, tone: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' },
-        { key: 'CONVERTED', label: 'Convertite', value: dashboard?.converted, desc: 'Quotazioni collegate', Icon: FiLink, tone: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300' },
+        { key: 'ALL', label: 'Gare nel perimetro', value: dashboard?.total, desc: 'Tutti gli stati', Icon: FiFolder, tone: 'nex-op-status-neutral' },
+        { key: 'PROCESSING', label: 'In analisi AI', value: dashboard?.states.PROCESSING, desc: 'Elaborazione in corso', Icon: FiCpu, tone: 'nex-op-status-evolution' },
+        { key: 'READY', label: 'Workspace pronti', value: dashboard?.states.READY, desc: 'Elaborazione terminata', Icon: FiCheckCircle, tone: 'nex-op-status-success' },
+        { key: 'FAILED', label: 'Elaborazioni fallite', value: dashboard?.states.FAILED, desc: 'Da verificare', Icon: FiAlertCircle, tone: 'nex-op-status-danger' },
+        { key: 'CONVERTED', label: 'Convertite', value: dashboard?.converted, desc: 'Quotazioni collegate', Icon: FiLink, tone: 'nex-op-status-accent' },
     ];
     return <section aria-label="Indicatori portfolio" className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1"><div className="flex items-center gap-2 text-sm font-semibold"><FiActivity className="text-blue-600" /> Riepilogo operativo</div><span className="text-xs text-slate-500">Intero perimetro · filtri applicati esclusi stato e conversione</span></div>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1"><div className="flex items-center gap-2 text-sm font-semibold"><FiActivity className="nex-op-info" /> Riepilogo operativo</div><span className="text-xs nex-op-muted">Intero perimetro · filtri applicati esclusi stato e conversione</span></div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
             {cards.map(({ key, label, value, desc, Icon, tone }) => {
                 const selected = key === 'CONVERTED' ? filters.converted === 'YES' : key === 'ALL' ? !filters.execution && !filters.converted : filters.execution === key;
@@ -27,13 +27,13 @@ export function TenderPortfolioIndicators({ dashboard, filters, loading, onChang
                     if (key === 'CONVERTED') onChange({ ...filters, converted: filters.converted === 'YES' ? undefined : 'YES' });
                     else if (key === 'ALL') onChange({ ...filters, execution: undefined, converted: undefined });
                     else onChange({ ...filters, execution: filters.execution === key ? undefined : key as PortfolioExecutionStatus });
-                }} className={`group relative flex min-w-0 flex-col items-start gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 disabled:cursor-default disabled:opacity-70 disabled:hover:translate-y-0 dark:bg-neutral-900 ${selected ? 'border-blue-400 ring-1 ring-blue-400/30' : 'border-slate-200 dark:border-neutral-800'}`}>
-                    <div className="flex w-full items-center justify-between gap-1"><span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tone}`}><Icon size={18} aria-hidden="true" /></span>{selected && <FiCheckCircle size={14} className="text-blue-600" aria-hidden="true" />}</div>
-                    <div><p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p><p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{loading ? '—' : value ?? '—'}</p></div><p className="text-xs text-slate-500">{desc}</p>
+                }} className={`group relative flex min-w-0 flex-col items-start gap-3 rounded-2xl border nex-op-panel-surface p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 nex-op-portfolio-outline disabled:cursor-default disabled:opacity-70 disabled:hover:translate-y-0 ${selected ? 'nex-op-portfolio-selected ring-1' : 'nex-op-border'}`}>
+                    <div className="flex w-full items-center justify-between gap-1"><span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tone}`}><Icon size={18} aria-hidden="true" /></span>{selected && <FiCheckCircle size={14} className="nex-op-accent" aria-hidden="true" />}</div>
+                    <div><p className="text-xs font-medium nex-op-muted">{label}</p><p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{loading ? '—' : value ?? '—'}</p></div><p className="text-xs nex-op-muted">{desc}</p>
                 </button>;
             })}</div>
-        {!dashboard && !loading && <p className="px-1 text-xs text-slate-500">Riepilogo non disponibile. Restringi la ricerca testuale per calcolare gli indicatori sull’intero perimetro.</p>}
-        {dashboard && !loading && <p className="px-1 text-xs text-slate-500">Altri stati: {dashboard.states.NOT_STARTED} da elaborare · {dashboard.states.UPDATE_REQUIRED} da aggiornare · {dashboard.states.UNKNOWN} non disponibili. Le convertite sono un sottoinsieme delle gare.</p>}
+        {!dashboard && !loading && <p className="px-1 text-xs nex-op-muted">Riepilogo non disponibile. Restringi la ricerca testuale per calcolare gli indicatori sull’intero perimetro.</p>}
+        {dashboard && !loading && <p className="px-1 text-xs nex-op-muted">Altri stati: {dashboard.states.NOT_STARTED} da elaborare · {dashboard.states.UPDATE_REQUIRED} da aggiornare · {dashboard.states.UNKNOWN} non disponibili. Le convertite sono un sottoinsieme delle gare.</p>}
     </section>;
 }
 
@@ -81,19 +81,19 @@ export function TenderPortfolioFiltersMenu({ dashboard, filters, onChange, loadi
         >
             <span className="flex items-center gap-2">
                 <span>Filtri</span>
-                {count > 0 && <span className={dirty ? "mb-0.5 text-amber-700 dark:text-amber-300" : "mb-0.5 text-sky-600 dark:text-sky-300"}>({count})</span>}
+                {count > 0 && <span className={dirty ? "mb-0.5 nex-op-warning" : "mb-0.5 nex-op-info"}>({count})</span>}
             </span>
         </FDButton>
-        <ContextMenu
+        <ContextMenu panelPresentation="adaptive"
             openFor={open ? 'mepa-portfolio-filters' : null}
             pos={triggerRef}
             placement="auto"
             repositionOnScroll
             onClose={closeMenu}
             panel={
-                <div className="dark relative flex min-h-0 min-w-0 flex-col gap-2" style={{ width: 'min(380px, calc(100vw - 40px))', maxHeight: 'calc(100vh - 80px)' }}>
+                <div className="relative flex min-h-0 min-w-0 flex-col gap-2" style={{ width: 'min(380px, calc(100vw - 40px))', maxHeight: 'calc(100vh - 80px)' }}>
                     <div className="shrink-0 text-sm font-medium">Filtri gare</div>
-                    <div className="shrink-0 rounded border border-dashed border-sky-700 p-2 text-xs text-sky-500">
+                    <div className="shrink-0 rounded border border-dashed nex-op-border p-2 text-xs nex-op-filter-info">
                         I filtri agiscono su tutte le gare del perimetro autorizzato. Per confermare le modifiche clicca su <strong>Applica filtri</strong>.
                     </div>
                     <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overflow-x-hidden overscroll-contain">
@@ -104,19 +104,19 @@ export function TenderPortfolioFiltersMenu({ dashboard, filters, onChange, loadi
                                     {field('Da (€)', 'minValue', draft.valuePresence === 'UNKNOWN')}
                                     {field('A (€)', 'maxValue', draft.valuePresence === 'UNKNOWN')}
                                 </div>
-                                <p className="text-[11px] leading-4 text-neutral-400">Valore stimato governato, altrimenti base d’asta. Gli importi non confermati sono esclusi dal range.</p>
+                                <p className="text-[11px] leading-4 nex-op-muted">Valore stimato governato, altrimenti base d’asta. Gli importi non confermati sono esclusi dal range.</p>
                             </div>
                         </AnalyticsFilterAccordion>
                         <AnalyticsFilterAccordion id={`${groupId}-deadline`} title="Scadenza" description="Disponibilità e periodo della scadenza." count={groupCount('deadlinePresence', 'deadlineFrom', 'deadlineTo')}>
                             <div className="space-y-3">
                                 {select('Disponibilità scadenza', 'deadlinePresence', presence, v => setDraft(old => ({ ...old, deadlinePresence: v as PortfolioFilters['deadlinePresence'], ...(v === 'UNKNOWN' ? { deadlineFrom: undefined, deadlineTo: undefined } : {}) })))}
                                 <div className="space-y-1">
-                                    <span className="text-xs text-neutral-200">Periodo</span>
+                                    <span className="text-xs nex-op-text">Periodo</span>
                                     <FDDate range value={{ from: draft.deadlineFrom || undefined, to: draft.deadlineTo || undefined }}
                                         onChange={value => setDraft(old => ({ ...old, deadlineFrom: value.from, deadlineTo: value.to }))}
                                         fromLabel="Dal" toLabel="Al (incluso)" size="sm" variant="outline" color="dark" radius="md" fullWidth disabled={draft.deadlinePresence === 'UNKNOWN'} />
                                 </div>
-                                <p className="text-[11px] leading-4 text-neutral-400">Data del portfolio, fuso Europe/Rome; verifica l’attestazione nel dettaglio.</p>
+                                <p className="text-[11px] leading-4 nex-op-muted">Data del portfolio, fuso Europe/Rome; verifica l’attestazione nel dettaglio.</p>
                             </div>
                         </AnalyticsFilterAccordion>
                         <AnalyticsFilterAccordion id={`${groupId}-team`} title="Team della gara" description="Responsabile, presenza e selezione dei partecipanti." count={groupCount('responsibleId', 'participants', 'participantId')}>
@@ -133,7 +133,7 @@ export function TenderPortfolioFiltersMenu({ dashboard, filters, onChange, loadi
                             </div>
                         </AnalyticsFilterAccordion>
                     </div>
-                    {error && <p role="alert" className="shrink-0 text-xs text-rose-300">{error}</p>}
+                    {error && <p role="alert" className="shrink-0 text-xs nex-op-danger">{error}</p>}
                     <div className="flex shrink-0 items-center justify-between pt-1">
                         <FDButton type="button" size="small" radius="md" color="dark" variant="outline" asMotion={false} disabled={loading} onClick={() => setDraft({})}>Reset</FDButton>
                         <FDButton type="button" size="small" radius="md" color="primary" asMotion={false} disabled={Boolean(error) || loading} onClick={() => { onChange(normalizePortfolioFilters(draft)); closeMenu(); }}>Applica filtri</FDButton>

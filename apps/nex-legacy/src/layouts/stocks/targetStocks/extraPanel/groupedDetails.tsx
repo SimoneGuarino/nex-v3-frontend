@@ -135,8 +135,8 @@ const GeneralDetails: React.FC<{ item: DataProps }> = ({ item }) => {
             {detailsToShow.map((element: string, index: number) => (
                 <React.Fragment key={index}>
                     <Stack alignItems='center'>
-                        <Tag text={element} color={palette.info.main} 
-                        textColor={`${darkMode ? palette.black.main :''}`}/>
+                        <Tag text={element} color="var(--nex-color-info-soft)"
+                        textColor="var(--nex-color-info)"/>
                         <MDTypography variant='title2' fontSize='0.8rem'>{((item as any)[element] || "Non Presente")}</MDTypography>
                     </Stack>
                     {detailsToShow.length !== (index + 1) &&
@@ -186,10 +186,10 @@ export const GroupedDetails: React.FC<EditPanelProps> = ({ statusMode, ChangeSta
                         Dettagli Gruppo
                     </MDTypography>
                     <IconButton sx={{
-                        ml: 'auto', backgroundColor: palette.error.light,
-                        "&:hover": { backgroundColor: palette.error.dark }
+                        ml: 'auto', backgroundColor: "var(--nex-color-danger)",
+                        "&:hover": { backgroundColor: "var(--nex-color-danger)", filter: "brightness(.9)" }
                     }} onClick={() => ChangeStatus()}>
-                        {icon_close({ color: '#fff' })}
+                        {icon_close({ color: "var(--nex-color-danger-contrast)" })}
                     </IconButton>
                 </Stack>
 

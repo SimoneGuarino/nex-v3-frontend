@@ -118,7 +118,7 @@ function makeSimpleOptions(values: string[] | undefined): FDSelectOption<string>
 // SUB COMPONENTS
 // ——————————————————————————————————————————————————————————
 const LoadingSkeleton = React.memo(function LoadingSkeleton() {
-    return <div className="h-8 w-full bg-neutral-700 rounded animate-pulse" />;
+    return <div className="h-8 w-full nex-op-skeleton rounded animate-pulse" />;
 });
 
 const FieldShell = React.memo(function FieldShell({ label, children }: FieldShellProps) {
@@ -491,7 +491,7 @@ export function FiltersMenu({
                 {onClose ? (
                     <button
                         type="button"
-                        className="text-xs text-neutral-300 hover:text-neutral-100"
+                        className="text-xs nex-op-secondary nex-op-hover-text"
                         onClick={onClose}
                     >
                         Chiudi

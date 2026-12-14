@@ -1,32 +1,14 @@
-import { MainTheme } from "assets/settingsTheme";
-import { useMaterialUIController } from "context/index";
-
 export const listOfRequestStatus = ["in attesa", "in lavorazione", "approvata", "rifiutata"];
 
-export function GenStatusColor (type){
-    const [ controller ] = useMaterialUIController();
-    const { darkMode } = controller;
-    const palette = MainTheme().palette;
-
-    let style = {};
-
+export function GenStatusColor(type) {
     switch (type) {
         case 'in lavorazione':
-            style.color = '#b9981f';
-            style.backgroundColor = darkMode ? '#fdd85140' : '#fdd851' ;
-            break;
+            return { color: "var(--nex-color-warning)", backgroundColor: "var(--nex-color-warning-soft)" };
         case 'approvata':
-            style.color = '#689503';
-            style.backgroundColor = darkMode ? '#9eff001c' : '#8de30045' ;
-            break;
+            return { color: "var(--nex-color-success)", backgroundColor: "var(--nex-color-success-soft)" };
         case 'rifiutata':
-            style.color = '#b94d1f';
-            style.backgroundColor = darkMode ? '#ff280026' : '#ffbfb3' ;
-            break;
+            return { color: "var(--nex-color-danger)", backgroundColor: "var(--nex-color-danger-soft)" };
         default:
-            style.color = '#9a9a9a';
-            style.backgroundColor = darkMode ? '#cccccc26' : '#ccc' ;
-            break;
+            return { color: "var(--nex-color-text-muted)", backgroundColor: "var(--nex-color-surface-subtle)" };
     }
-    return style;
-};
+}

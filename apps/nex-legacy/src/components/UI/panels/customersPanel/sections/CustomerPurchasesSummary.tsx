@@ -8,13 +8,13 @@ import { FaPlus } from "react-icons/fa";
 const PREVIEW_LIMIT = 10;
 
 const TableCell: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
-    <td className={cn("px-3 py-2 text-[12px] text-neutral-700 dark:text-neutral-300", className)}>{children}</td>
+    <td className={cn("px-3 py-2 text-[12px] nex-op-secondary", className)}>{children}</td>
 );
 
 const TableHeader: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
     <th
         className={cn(
-            "px-3 py-2 text-left text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-900/50",
+            "px-3 py-2 text-left text-[11px] font-semibold nex-op-secondary nex-op-panel-subtle",
             className
         )}
     >
@@ -68,7 +68,7 @@ export const CustomerPurchasesSummary: React.FC<{
                     <div className="overflow-x-auto">
                         <table className="w-full text-[12px]">
                             <thead>
-                                <tr className="border-b border-neutral-200 dark:border-neutral-800">
+                                <tr className="border-b nex-op-border">
                                     <TableHeader>Data</TableHeader>
                                     <TableHeader>Documento</TableHeader>
                                     <TableHeader>Articolo</TableHeader>
@@ -88,7 +88,7 @@ export const CustomerPurchasesSummary: React.FC<{
                                     return (
                                         <tr
                                             key={rowKey}
-                                            className="border-b border-neutral-100 dark:border-neutral-800/50 hover:bg-neutral-50 dark:hover:bg-neutral-900/40 transition"
+                                            className="border-b nex-op-border nex-op-hover transition"
                                         >
                                             <TableCell>{formatYyyymmddToItalian(row?.documentDate)}</TableCell>
                                             <TableCell>{toDisplayText(row?.documentNumber)}</TableCell>
@@ -104,7 +104,7 @@ export const CustomerPurchasesSummary: React.FC<{
                 </div>
             ) : (
                 <div className="p-6 text-center">
-                    <p className="text-[12px] text-neutral-500 dark:text-neutral-400">Nessun acquisto disponibile</p>
+                    <p className="text-[12px] nex-op-muted">Nessun acquisto disponibile</p>
                 </div>
             )}
         </SectionContainer>

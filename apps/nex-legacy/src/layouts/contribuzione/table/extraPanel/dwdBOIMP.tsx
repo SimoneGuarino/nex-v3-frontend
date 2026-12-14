@@ -4,7 +4,6 @@ import React from 'react';
 import { PopupInfo } from '../../../../components/PopupInfo';
 import MinLoader from '../../../../minLoader';
 import MDTypography from 'components/MDTypography';
-import { MainTheme } from 'assets/settingsTheme';
 import MDButton from 'components/MDButton';
 import { useMaterialUIController } from 'context/index';
 
@@ -27,7 +26,7 @@ export const DwdBOIMP: React.FC<DwdBOIMPProps> = ({ ReqDwdBOIMP, BOIMPPanelVisib
 onDownload, contribution_selected }) => {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
+
 
     const [promo, setPromo] = React.useState<String>("");
     const handlePromo = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | null): void => {
@@ -58,9 +57,9 @@ onDownload, contribution_selected }) => {
                     </Stack>
                     <IconButton sx={{
                         ml: 'auto', mb: 1,
-                        backgroundColor: palette.error.light, "&:hover": { backgroundColor: palette.error.dark }
+                        backgroundColor: "var(--nex-color-danger)", "&:hover": { backgroundColor: "var(--nex-color-danger)", filter: "brightness(.9)" }
                     }} onClick={() => ChangeBOIMPPanleVisibility()}>
-                        {icon_close({ color: palette.white.main })}
+                        {icon_close({ color: "var(--nex-color-danger-contrast)" })}
                     </IconButton>
                 </Stack>
 

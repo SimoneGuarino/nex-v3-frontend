@@ -123,7 +123,7 @@ export const InternalProfileReadOnlyView: React.FC<{
             {selectedBusinessUnitLabels(profile.businessUnits).length > 0 && (
                 <div className="flex flex-wrap gap-2">
                     {selectedBusinessUnitLabels(profile.businessUnits).map((label) => (
-                        <span key={label} className="rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-medium text-sky-800 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-200">
+                        <span key={label} className="rounded-lg border nex-op-panel-info-border nex-op-panel-info-bg px-2.5 py-1 text-xs font-medium nex-op-info">
                             {label}
                         </span>
                     ))}

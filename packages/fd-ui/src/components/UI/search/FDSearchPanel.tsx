@@ -111,7 +111,7 @@ function highlightText(text: string, query: string) {
         const parts = text.split(new RegExp(`(${escapeRegExp(query)})`, "ig"));
         return parts.map((p, i) =>
             p.toLowerCase() === query.toLowerCase() ? (
-                <mark key={i} className="rounded px-0.5 bg-amber-200/60 dark:bg-yellow-400/30">
+                <mark key={i} className="rounded px-0.5 nex-fd-overlay-highlight">
                     {p}
                 </mark>
             ) : (
@@ -158,7 +158,7 @@ function useSimpleVirtual(len: number) {
 
 // --------- Styles
 const footer_key =
-    "shadow-sm px-2 py-1 rounded-md bg-white dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-700";
+    "px-2 py-1 rounded-md nex-fd-overlay-surface border nex-fd-overlay-divider";
 
 // --------- Component
 const FDSearchPanel = <T,>({
@@ -333,10 +333,10 @@ const FDSearchPanel = <T,>({
                             <FDBox
                                 radius="2xl"
                                 shadow="2xl"
-                                className="bg-white dark:bg-neutral-900/95 flex flex-col border border-neutral-200 dark:border-neutral-800 max-h-[90vh] max-w-screen"
+                                className="nex-fd-overlay-surface nex-fd-overlay-shadow flex flex-col border nex-fd-overlay-divider max-h-[90vh] max-w-screen"
                             >
                                 {/* Header: searchbar */}
-                                <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800">
+                                <div className="px-4 py-3 border-b nex-fd-overlay-divider">
                                     <div className="flex items-center gap-2">
                                         <FDInput
                                             data-tour={dt.panel}
@@ -366,14 +366,14 @@ const FDSearchPanel = <T,>({
                                     {/* Chips filtri applicati */}
                                     {appliedFilters.length > 0 && (
                                         <div className="mt-4 space-y-1" data-tour={dt.active}>
-                                            <p className="text-xs text-neutral-500">Sto cercando per...</p>
+                                            <p className="text-xs nex-fd-overlay-muted">Sto cercando per...</p>
                                             <div className="flex items-center gap-2 flex-wrap">
                                                 {appliedFilters.map((f) => (
                                                     <span
                                                         key={f.key}
                                                         data-tooltip-id={id_tooltip}
                                                         data-tooltip-content={`Rimuovi filtro: ${f.label ?? f.value}`}
-                                                        className="inline-flex items-center gap-2 text-xs px-2 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800"
+                                                        className="inline-flex items-center gap-2 text-xs px-2 py-1 rounded-full nex-fd-overlay-subtle"
                                                     >
                                                         {f.value}
                                                         {f.onRemove && (
@@ -393,7 +393,7 @@ const FDSearchPanel = <T,>({
 
                                     {renderFilters && (
                                         <div className="mt-3">
-                                            <h4 className="text-xs font-medium text-neutral-500 p-2">Filtri</h4>
+                                            <h4 className="text-xs font-medium nex-fd-overlay-muted p-2">Filtri</h4>
                                             {renderFilters}
                                         </div>
                                     )}
@@ -401,11 +401,11 @@ const FDSearchPanel = <T,>({
 
                                 {/* LISTA RECENT */}
                                 {recentCfg.enabled && recentItems.length > 0 && (
-                                    <div className="px-4 border-b border-neutral-200 dark:border-neutral-800 mb-2">
+                                    <div className="px-4 border-b nex-fd-overlay-divider mb-2">
                                         <div className="p-2 flex items-center justify-between">
-                                            <span className="text-xs font-medium text-neutral-500">Recent</span>
+                                            <span className="text-xs font-medium nex-fd-overlay-muted">Recent</span>
                                             <button
-                                                className="text-[11px] px-2 py-1 rounded-md hover:bg-neutral-100 cursor-pointer dark:hover:bg-neutral-800 text-neutral-500"
+                                                className="text-[11px] px-2 py-1 rounded-md nex-fd-overlay-item cursor-pointer nex-fd-overlay-muted"
                                                 onClick={() => {
                                                     if (setCustomRecent) setCustomRecent([]);
                                                     setRecent([]);
@@ -423,19 +423,19 @@ const FDSearchPanel = <T,>({
                                                     <button
                                                         key={it.id}
                                                         className={`group w-full h-14 px-3 rounded-lg flex items-center gap-3 text-left transition-colors cursor-pointer ${isActive
-                                                            ? "bg-blue-50 dark:bg-neutral-800/80 ring-1 ring-blue-400/40"
-                                                            : "hover:bg-neutral-100/80 dark:hover:bg-neutral-800/60"
+                                                            ? "nex-fd-overlay-item nex-fd-overlay-selected"
+                                                            : "nex-fd-overlay-item"
                                                             }`}
                                                         onMouseEnter={() => setActive(idx)}
                                                         onClick={() => handleSelect(it)}
                                                         aria-selected={isActive}
                                                     >
-                                                        <div className="w-8 h-8 flex items-center justify-center shrink-0 rounded-full bg-neutral-100 dark:bg-neutral-800">
+                                                        <div className="w-8 h-8 flex items-center justify-center shrink-0 rounded-full nex-fd-overlay-subtle">
                                                             {it.iconLeft}
                                                         </div>
                                                         <div className="flex-1 min-w-0">
                                                             <div className="text-[15px] truncate">{it.title}</div>
-                                                            {it.subtitle && <div className="text-xs text-neutral-500 dark:text-neutral-400 truncate">{it.subtitle}</div>}
+                                                            {it.subtitle && <div className="text-xs nex-fd-overlay-muted truncate">{it.subtitle}</div>}
                                                         </div>
                                                     </button>
                                                 );
@@ -450,16 +450,16 @@ const FDSearchPanel = <T,>({
                                         <div className="flex flex-col gap-1">
                                             {new Array(5).fill(0).map((_, i) => (
                                                 <div key={i} className="animate-pulse flex items-center gap-3 py-1 px-3">
-                                                    <div className="w-8 h-8 rounded-full bg-neutral-200 dark:bg-neutral-700" />
+                                                    <div className="w-8 h-8 rounded-full nex-fd-overlay-skeleton" />
                                                     <div className="flex-1 space-y-2 py-1">
-                                                        <div className="h-6 bg-neutral-200 dark:bg-neutral-700 rounded w-3/4" />
-                                                        <div className="h-4 bg-neutral-200 dark:bg-neutral-700 rounded w-1/2" />
+                                                        <div className="h-6 nex-fd-overlay-skeleton rounded w-3/4" />
+                                                        <div className="h-4 nex-fd-overlay-skeleton rounded w-1/2" />
                                                     </div>
                                                 </div>
                                             ))}
                                         </div>
                                     ) : filtered.length === 0 ? (
-                                        <div className="p-6 text-sm text-neutral-500">{innerQ ? emptyNoResultsLabel : emptyLabel}</div>
+                                        <div className="p-6 text-sm nex-fd-overlay-muted">{innerQ ? emptyNoResultsLabel : emptyLabel}</div>
                                     ) : (
                                         <div className="flex flex-col gap-1">
                                             {filtered.slice(virt.start, virt.end).map((it, i) => {
@@ -472,26 +472,26 @@ const FDSearchPanel = <T,>({
                                                     tabIndex={0}
                                                     className={clsx(
                                                         "group w-full h-14 px-3 rounded-lg flex items-center gap-3 text-left transition-colors cursor-pointer",
-                                                        isActive ? "bg-blue-50 dark:bg-neutral-800/80 ring-1 ring-blue-400/40" : "hover:bg-neutral-100/80 dark:hover:bg-neutral-800/60"
+                                                        isActive ? "nex-fd-overlay-item nex-fd-overlay-selected" : "nex-fd-overlay-item"
                                                     )}
                                                     onMouseEnter={() => setActive(globalIdx)}
                                                     onClick={() => handleSelect(it)}
                                                     aria-selected={isActive}
                                                 >
-                                                    <div className="w-8 h-8 flex items-center justify-center shrink-0 rounded-full bg-neutral-100 dark:bg-neutral-800">
+                                                    <div className="w-8 h-8 flex items-center justify-center shrink-0 rounded-full nex-fd-overlay-subtle">
                                                         {it.iconLeft}
                                                     </div>
 
                                                     <div className="flex-1 min-w-0">
                                                         <div className="text-[15px] truncate">{highlight ? highlightText(it.title, deferredQ) : it.title}</div>
                                                         {it.subtitle && (
-                                                            <div className="text-xs text-neutral-500 dark:text-neutral-400 truncate">
+                                                            <div className="text-xs nex-fd-overlay-muted truncate">
                                                                 {highlight ? highlightText(it.subtitle, deferredQ) : it.subtitle}
                                                             </div>
                                                         )}
                                                     </div>
 
-                                                    {it.metaRight && <div className="ml-2 text-xs text-neutral-500 dark:text-neutral-400">{it.metaRight}</div>}
+                                                    {it.metaRight && <div className="ml-2 text-xs nex-fd-overlay-muted">{it.metaRight}</div>}
 
                                                     {it.actions && it.actions.length > 0 && (
                                                         <div className="ml-2 relative">
@@ -503,7 +503,7 @@ const FDSearchPanel = <T,>({
                                                                     setCtxOpenFor(it);
                                                                     (menuRef as React.MutableRefObject<HTMLElement | null>).current = e.currentTarget;
                                                                 }}
-                                                                icon={<IoEllipsisVerticalIcon className="text-neutral-500 dark:text-neutral-400" />}
+                                                                icon={<IoEllipsisVerticalIcon className="nex-fd-overlay-muted" />}
                                                                 initial={false}
                                                             />
                                                         </div>
@@ -515,7 +515,7 @@ const FDSearchPanel = <T,>({
                                 </div>
 
                                 {/* ribbon comandi tastiera */}
-                                <div className="p-4 mt-3 text-[11px] text-neutral-500 flex items-center space-x-8 bg-neutral-100 dark:bg-neutral-800/40 rounded-b-2xl">
+                                <div className="p-4 mt-3 text-[11px] nex-fd-overlay-muted flex items-center space-x-8 nex-fd-overlay-subtle rounded-b-2xl">
                                     <span className="inline-flex items-center gap-1">
                                         <span className={`inline-flex items-center ${footer_key}`}>
                                             <MdKeyboardArrowDownIcon size={16} />

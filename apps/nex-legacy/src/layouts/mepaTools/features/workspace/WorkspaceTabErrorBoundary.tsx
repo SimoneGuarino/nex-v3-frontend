@@ -74,20 +74,20 @@ export class WorkspaceTabErrorBoundary extends React.Component<WorkspaceTabError
         return (
             <div
                 role="alert"
-                className="rounded-[28px] border border-red-200 bg-red-50 p-4 text-red-900 shadow-sm dark:border-red-500/30 dark:bg-red-950/20 dark:text-red-100 sm:p-6"
+                className="rounded-[28px] border nex-op-panel-danger-border nex-op-panel-danger-bg p-4 nex-op-danger shadow-sm sm:p-6"
             >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex min-w-0 gap-3">
-                        <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-200">
+                        <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl nex-op-panel-danger-bg nex-op-danger">
                             <FiAlertTriangle />
                         </span>
                         <div className="min-w-0">
                             <p className="text-sm font-bold">La sezione MEPA non e' stata renderizzata correttamente.</p>
-                            <p className="mt-1 text-sm leading-6 text-red-800/80 dark:text-red-100/75">
+                            <p className="mt-1 text-sm leading-6 nex-op-danger">
                                 Il workspace resta disponibile: cambia tab oppure riprova il render della sezione corrente. Questo boundary evita che un errore locale blocchi l'intera gara.
                             </p>
                             {this.state.message ? (
-                                <p className="mt-3 break-words rounded-2xl bg-white/70 px-3 py-2 font-mono text-xs text-red-700 dark:bg-red-950/30 dark:text-red-100">
+                                <p className="mt-3 break-words rounded-2xl nex-op-panel-translucent px-3 py-2 font-mono text-xs nex-op-danger">
                                     {this.state.message}
                                 </p>
                             ) : null}
@@ -96,7 +96,7 @@ export class WorkspaceTabErrorBoundary extends React.Component<WorkspaceTabError
                     <button
                         type="button"
                         onClick={this.handleRetry}
-                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 shadow-sm transition hover:bg-red-50 dark:border-red-500/30 dark:bg-red-950/30 dark:text-red-100 dark:hover:bg-red-950/50"
+                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl border nex-op-panel-danger-border nex-op-panel-surface px-4 py-2.5 text-sm font-semibold nex-op-danger shadow-sm transition nex-op-portfolio-danger-hover"
                     >
                         <FiRefreshCw />
                         Riprova

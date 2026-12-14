@@ -16,7 +16,6 @@ import { icon_extraPanel } from 'config/icons';
 import MDTypography from "components/MDTypography";
 import { icon_search } from 'config/icons';
 import { useMaterialUIController } from 'context/index';
-import { MainTheme } from 'assets/settingsTheme';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { Box } from '@mui/material';
 
@@ -136,7 +135,7 @@ export default function SearchCustomers(props) {
     const { reqCustomersDataStatus, setReqCustomersDataStatus, setFidoStatusPanel } = props;
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
-    const palette = MainTheme().palette;
+
     const { setCustomersSelected: setCustomersSelectedParent } = props;
     const { tour } = props;
 
@@ -208,11 +207,11 @@ export default function SearchCustomers(props) {
                                 data-tooltip-content='Status dei Fidi richiesti' variant='contained'
                                 sx={{
                                     marginLeft: 'auto', p: 0, minHeight: 40, height: 40,
-                                    backgroundColor: `${darkMode ? palette.primary.main : palette.secondary.main} !important`,
-                                    '&:focus': { backgroundColor: `${darkMode ? palette.primary.light : palette.secondary.light}` },
-                                    '&:hover': { backgroundColor: `${darkMode ? palette.primary.light : palette.secondary.light}` }
+                                    backgroundColor: "var(--nex-color-accent) !important",
+                                    '&:focus': { backgroundColor: "var(--nex-color-accent-hover)" },
+                                    '&:hover': { backgroundColor: "var(--nex-color-accent-hover)" }
                                 }}>
-                                {icon_extraPanel({ color: '#fff', width: 25, height: 25 })}
+                                {icon_extraPanel({ color: "var(--nex-color-accent-contrast)", width: 25, height: 25 })}
                             </Button>
                         </Stack>
                     </Stack>
@@ -270,22 +269,22 @@ export default function SearchCustomers(props) {
                                 disabled={searchDisabled}
                                 sx={{
                                     transition: 'background-color 200ms ease-in', border: "none", padding: 0, minWidth: 64, minHeight: 54,
-                                    backgroundColor: `${darkMode ? palette.primary.main : palette.secondary.main}`,
+                                    backgroundColor: "var(--nex-color-accent)",
                                     '&:hover': {
-                                        color: "#fff", border: 'none',
-                                        backgroundColor: `${darkMode ? palette.primary.light : palette.secondary.light}`
+                                        color: "var(--nex-color-accent-contrast)", border: 'none',
+                                        backgroundColor: "var(--nex-color-accent-hover)"
                                     },
                                     '&.Mui-disabled': {
                                         opacity: 1,
-                                        backgroundColor: `${darkMode ? palette.primary.main : palette.secondary.main}`,
-                                        color: '#fff',
+                                        backgroundColor: "var(--nex-color-accent)",
+                                        color: "var(--nex-color-accent-contrast)",
                                         cursor: 'not-allowed',
                                     },
                                 }}
                                 onClick={() => SendReq()}
                                 data-tour="fido-card-clienti-search"
                             >
-                                <span>{icon_search({ width: "2em", height: "2em", color: '#fff' })}</span>
+                                <span>{icon_search({ width: "2em", height: "2em", color: "var(--nex-color-accent-contrast)" })}</span>
                             </LoadingButton>
                         </Box>
                     </Stack>

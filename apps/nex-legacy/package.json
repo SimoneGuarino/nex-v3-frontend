@@ -25,6 +25,7 @@
         "@nex/realtime-core": "*",
         "@nex/realtime-store": "*",
         "@nex/shared-platform": "*",
+        "@nex/theme-system": "*",
         "@nex/ui-feedback": "*",
         "@react-three/drei": "^9.56.6",
         "@react-three/fiber": "^8.13.3",

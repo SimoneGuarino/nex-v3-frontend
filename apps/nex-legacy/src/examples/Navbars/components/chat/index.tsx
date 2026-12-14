@@ -2,7 +2,6 @@ import {
     Badge, Collapse, Divider, Fade, IconButton,
     InputBase, Stack
 } from "@mui/material"
-import { MainTheme } from "assets/settingsTheme"
 import MDTypography from "components/MDTypography"
 import {
     icon_back, icon_check,
@@ -33,7 +32,6 @@ import { Message } from "./components/message"
 import { FDBox } from "@nex/fd-ui";
 import { UserAvatar } from "../userInfo"
 import { useTour } from "tour/TourProvider";
-import { useNexTheme } from "@nex/theme-system"
 
 
 interface UserContextProps {
@@ -85,9 +83,6 @@ interface WriteProp {
     SendMessage: ({ message }: { message: string }) => void;
 };
 const Write: React.FC<WriteProp> = ({ selectedFile, setSelectedFile, SendMessage }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
     const [inputValue, setInputValue] = React.useState('');
     const [open, setOpen] = React.useState(false);
@@ -147,7 +142,7 @@ const Write: React.FC<WriteProp> = ({ selectedFile, setSelectedFile, SendMessage
     }
 
     return (
-        <Stack ref={containerRef} sx={{ m: 2, border: `1px solid ${darkMode ? palette.grey[800] : '#e7e7e7'}`, borderRadius: 3 }}>
+        <Stack ref={containerRef} sx={{ m: 2, border: "1px solid var(--nex-color-border)", borderRadius: 3 }}>
             {<TransitionGroup style={{ maxHeight: 250, overflow: 'auto' }}>
                 {selectedFile.length > 0 && <Collapse>
                     <Stack>
@@ -166,7 +161,7 @@ const Write: React.FC<WriteProp> = ({ selectedFile, setSelectedFile, SendMessage
                             ))
                             }
                         </TransitionGroup>
-                        <Divider sx={{ backgroundColor: '#000' }} />
+                        <Divider sx={{ backgroundColor: "var(--nex-color-border)" }} />
                     </Stack>
                 </Collapse>}
             </TransitionGroup>}
@@ -177,7 +172,7 @@ const Write: React.FC<WriteProp> = ({ selectedFile, setSelectedFile, SendMessage
                 <InputBase
                     sx={{
                         whiteSpace: 'pre-wrap', wordBreak: 'break-word',
-                        fontSize: '1rem', p: 1, mt: 'auto', color: `${darkMode ? '#fff' : '#000'}`,
+                        fontSize: '1rem', p: 1, mt: 'auto', color: "var(--nex-color-text-primary)",
                         "& .MuiInputBase-input": { maxHeight: 100, alignSelf: 'flex-start' }
                     }}
                     onKeyDown={handleKeyDown}
@@ -200,7 +195,7 @@ const Write: React.FC<WriteProp> = ({ selectedFile, setSelectedFile, SendMessage
                             Elimina
                         </MDButton>
                         {inputValue.length != 0 && inputValue.trim() !== "" &&
-                            <MDButton sx={{ backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[800]}` }} disabled={inputValue.length == 0 && inputValue.trim() === ""}
+                            <MDButton color="primary" disabled={inputValue.length == 0 && inputValue.trim() === ""}
                                 variant="contained" onClick={SendBridge}>
                                 Invia
                             </MDButton>}
@@ -225,9 +220,6 @@ const InspectMessage: React.FC<InspectMessageProps> = ({ overviewMessage, select
     const [userContext, setUserContext] = React.useContext<null | any | UserContextProps>(UserContext);
     const abortController = React.useRef(null);
 
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
     const loadOneTime = React.useRef<boolean>(false);
     const containerRef = React.useRef<HTMLDivElement | null>(null);
@@ -407,7 +399,7 @@ const InspectMessage: React.FC<InspectMessageProps> = ({ overviewMessage, select
                     onClickCapture={(e) => e.stopPropagation()} // evita bubbling verso il parent
                 />
             )}
-            <Stack direction='row' p={1} sx={{ borderBottom: `1px solid ${darkMode ? palette.grey[800] : '#e7e7e7'}` }}>
+            <Stack direction='row' p={1} sx={{ borderBottom: "1px solid var(--nex-color-border)" }}>
                 <FDBox variant="ghost" className="p-2 flex w-full space-x-2">
                     <div className="flex -space-x-3">
                         {uniqueUsers().map((user: { nome: string, cognome: string; bio: string; immagini: { avatar: string; cover: string } }, index: number) => (
@@ -435,7 +427,7 @@ const InspectMessage: React.FC<InspectMessageProps> = ({ overviewMessage, select
             >
                 {/* Drag& Drop Allegati */}
                 <Fade in={isDragging} timeout={450}>
-                    <div className="h-full w-full absolute top-0 rounded-md backdrop-blur-md z-1 bg-white/20 dark:bg-black/20 flex items-center justify-center">
+                    <div className="h-full w-full absolute top-0 rounded-md backdrop-blur-md z-1 nex-op-chat-drop flex items-center justify-center">
                         <div className="w-[90%] h-[90%] p-2 flex flex-col items-center justify-center outline-dashed">
                             {icon_file({ width: 60, height: 60 })}
                             <span className="text-lg">Rilascia i tuoi file qui</span>
@@ -542,7 +534,7 @@ const Block: React.FC<BlockProp> = ({ data, i, Interact }) => {
     return (
         <FDBox key={i} onClick={() => Interact(data)}
             className="p-4 w-full justify-start flex h-25 cursor-pointer space-x-2 items-center
-        hover:bg-gray-100 dark:hover:bg-neutral-700 transition-colors duration-200"
+        nex-op-chat-preview transition-colors duration-200"
             asMotion={true}
         >
             <div className="flex -space-x-3">
@@ -556,14 +548,14 @@ const Block: React.FC<BlockProp> = ({ data, i, Interact }) => {
                     <p>{uniqueUsers().map(user => `${user.nome} ${user.cognome}`).join(", ")}</p>
                     <p>{lastMessageTime}</p>
                 </div>
-                <p className="text-sm text-gray-500">{data.titleBlock}</p>
+                <p className="text-sm nex-op-muted">{data.titleBlock}</p>
 
                 <Stack direction='row' className='css-width-100' gap={1} justifyContent='space-between' alignItems='center'>
                     {lastMessage}
                     {newUnviewedCount > 0 && (
                         <MDTypography variant="body2" sx={{
                             ml: 'auto',
-                            backgroundColor: '#4f63f317', p: "3px 8px", borderRadius: 2,
+                            backgroundColor: "var(--nex-color-accent-soft)", color: "var(--nex-color-accent-ink)", p: "3px 8px", borderRadius: 2,
                             fontWeight: 600, fontSize: '0.9rem'
                         }}>
                             {newUnviewedCount}
@@ -586,9 +578,6 @@ interface MessagesHomeProp {
 };
 const MessagesHome: React.FC<MessagesHomeProp> = ({ chatOnView, messagesData, privateMessagesData, ChangeChatView, HandleOverview, ViewdMessages }) => {
     const [userContext, setUserContext] = React.useContext<null | any | UserContextProps>(UserContext);
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
     const abortController = React.useRef<AbortController | null>(null);
     const cancelRequest = () => abortController.current && abortController.current.abort();
@@ -685,7 +674,7 @@ const MessagesHome: React.FC<MessagesHomeProp> = ({ chatOnView, messagesData, pr
 
     return <Fade in={true} timeout={1000}>
         <FDBox color='light' className="h-full flex flex-col">
-            <FDBox variant="ghost" className="flex flex-col gap-2 p-4 border-b dark:border-neutral-800 border-gray-200">
+            <FDBox variant="ghost" className="flex flex-col gap-2 p-4 border-b nex-op-border">
                 <p className="text-xl">Messaggi</p>
 
                 {chatOnView == 1 && <Fade in={true} timeout={800}><Stack direction='row' width='100%' gap={1}>
@@ -693,7 +682,7 @@ const MessagesHome: React.FC<MessagesHomeProp> = ({ chatOnView, messagesData, pr
                         {icon_back()}
                     </IconButton>}
                     <Stack direction='row' alignItems='center' width='100%'
-                        sx={{ backgroundColor: darkMode ? palette.grey[900] : palette.grey[200], borderRadius: 4 }}>
+                        sx={{ backgroundColor: "var(--nex-color-surface-subtle)", borderRadius: 4 }}>
                         <IconButton sx={{ p: '10px' }} aria-label="menu">
                             {icon_search()}
                         </IconButton>
@@ -702,27 +691,27 @@ const MessagesHome: React.FC<MessagesHomeProp> = ({ chatOnView, messagesData, pr
                             onChange={(e: any) => setSearchText(e.target.value)}
                             onFocus={() => setSearchBoxFocus(true)}
                             onBlur={() => setSearchBoxFocus(false)}
-                            sx={{ ml: 1, flex: 1, fontSize: '1rem', color: darkMode ? palette.white.main : palette.black.main }}
+                            sx={{ ml: 1, flex: 1, fontSize: '1rem', color: "var(--nex-color-text-primary)" }}
                             placeholder="Cerca su Messenger"
                             inputProps={{ 'aria-label': 'cerca su messenger' }}
                         />
                         <MDTypography sx={{ mr: 1, height: 27 }}
                             data-tooltip-id="btn-sidenav-icon-tooltip"
                             data-tooltip-content="Potrai ricercare, utenti, gruppi, chat private, chat argomentate e tanto altro!, in modo da avere tutto facilmente raggiungibile!">
-                            {icon_info({ width: 20, height: 20, color: palette.grey[500] })}
+                            {icon_info({ width: 20, height: 20, color: "var(--nex-color-text-muted)" })}
                         </MDTypography>
                     </Stack>
                 </Stack></Fade>}
 
                 <Stack direction='row' gap={1}>
                     <Badge color="error" badgeContent={calculateUnseenMessages({ data: privateMessagesData })}>
-                        <MDButton color={darkMode ? "dark" : "light"} onClick={() => ChangeChatView(1)}>
+                        <MDButton color="light" onClick={() => ChangeChatView(1)}>
                             Privati
                         </MDButton>
                     </Badge>
 
                     <Badge color="error" badgeContent={calculateUnseenMessages({ data: messagesData })}>
-                        <MDButton color={darkMode ? "dark" : "light"} onClick={() => ChangeChatView(2)}>
+                        <MDButton color="light" onClick={() => ChangeChatView(2)}>
                             Pubblici
                         </MDButton>
                     </Badge>

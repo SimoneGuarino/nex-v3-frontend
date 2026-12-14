@@ -136,7 +136,7 @@ const CardRoute: React.FC<CardsRoutesProps> = ({ e, index, baseData, ChangeUserD
             <Stack direction='row' gap={2}>
                 <MDTypography  sx={cardActived ? {} : { opacity: 0.3 }}>{e.name}</MDTypography>
                 <Stack direction='row' gap={0.3}>
-                    {cardActived && <Tag text='Attivo' color={palette.primary.main} textColor={`${darkMode ? "#fff" : ""}`} sx={{ mr: 2 }} />}
+                    {cardActived && <Tag text='Attivo' color="var(--nex-color-accent-soft)" textColor="var(--nex-color-accent-ink)" sx={{ mr: 2 }} />}
                     {baseData[e.key].Focelda.status && <Tag text='Focelda' color={`${darkMode ? "" : palette.grey[300]}`} />}
                     {baseData[e.key].IOT.status && <Tag text='IOT' color={`${darkMode ? "" : palette.grey[300]}`} />}
                 </Stack>
@@ -261,9 +261,9 @@ export const PermissionsPanel: React.FC<PermissionsPanelProps> = ({ ChangePermis
                             <IconButton onClick={() => SaveData(userTargetData, userChanges)}>
                                 {icon_save()}
                             </IconButton>
-                            <IconButton sx={{ backgroundColor: palette.error.light, "&:hover": { backgroundColor: palette.error.dark} }}
+                            <IconButton sx={{ backgroundColor: "var(--nex-color-danger)", "&:hover": { backgroundColor: "var(--nex-color-danger)", filter: "brightness(.9)"} }}
                             onClick={() => ChangePermissionsPanelStatus()}>
-                                {icon_close({ color: '#fff' })}
+                                {icon_close({ color: "var(--nex-color-danger-contrast)" })}
                             </IconButton>
                         </Stack>
                     </Stack>

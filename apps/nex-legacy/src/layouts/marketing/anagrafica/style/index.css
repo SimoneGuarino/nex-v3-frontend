@@ -4,7 +4,7 @@
 }
 
 .registry-section-title-dark {
-  color: #adb5bd;
+  color: var(--nex-color-text-muted);
 }
 
 .registry-container {
@@ -13,16 +13,16 @@
 }
 
 .registry-container-title, .registry-container-title-dark {
-  color: #888;
+  color: var(--nex-color-text-muted);
   font-size: 0.8rem;
 }
 
 .registry-container-title {
-  color: #888;
+  color: var(--nex-color-text-muted);
 }
 
 .registry-container-title-dark {
-  color: #666;
+  color: var(--nex-color-text-muted);
 }
 
 .registry-input, .registry-input-dark {
@@ -31,9 +31,9 @@
 }
 
 .registry-input {
-  color: #111;
+  color: var(--nex-color-text-primary);
 }
 
 .registry-input-dark {
-  color: #fff;
+  color: var(--nex-color-text-primary);
 }

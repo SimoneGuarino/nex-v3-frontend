@@ -17,12 +17,10 @@ import { RetriveCookie, SaveCookie } from 'utils/index.js';
 import MinLoader from '../../../minLoader';
 import { Tooltip } from 'react-tooltip';
 import MDTypography from 'components/MDTypography';
-import { MainTheme } from 'assets/settingsTheme';
 import { RetriveColumnsAPI, RetriveColumnConfig } from './fetchData/retriveColumns';
 import { HeaderSettings } from './types/headerSettings';
 import { BodySettings, variantBody } from './types/bodySettings';
 import { clsx } from 'clsx';
-import { useNexTheme } from '@nex/theme-system';
 
 function parseStyleObject(value: unknown): Record<string, any> | undefined {
     if (!value) return undefined;
@@ -77,18 +75,18 @@ function variantClasses(variant: variantBody, rowIndex: number, isSelected?: boo
     switch (variant) {
         case "striped":
             return clsx(
-                isSelected ? "bg-blue-500/10 dark:bg-blue-400/10" : "bg-striped",
-                "transition-all text-neutral-900 dark:text-gray-200"
+                isSelected ? "nex-table-row-selected" : rowIndex % 2 === 0 ? "nex-table-row-striped" : "",
+                "transition-all nex-table-row"
             );
 
         case "default":
             return clsx(
                 isSelected
-                    ? "bg-sky-100/80 dark:bg-sky-950/35"
+                    ? "nex-table-row-selected"
                     : rowIndex % 2 === 0
-                        ? 'bg-gray-100 dark:bg-neutral-800/30'
+                        ? 'nex-table-row-alternate'
                         : '',
-                "transition-colors text-neutral-900 dark:text-neutral-100"
+                "transition-colors nex-table-row"
             );
     }
 }
@@ -120,9 +118,6 @@ const RenderLeftSideCellMemo: React.FC<RenderLeftSideCellMemoProps> = ({
     bodySettings = { variant: 'default' },
     textCenter = false,
 }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-    const palette = MainTheme().palette;
 
     const elm = data[rowIndex];
     const MIN = minColWidth ?? 100;
@@ -154,13 +149,13 @@ const RenderLeftSideCellMemo: React.FC<RenderLeftSideCellMemoProps> = ({
     )}>
         {columns.map((col: any, index: number) => {
             const column = col;
-            let style: { [key: string]: string | number } = elm.onEvidance ? { backgroundColor: '#f6da383d' } : {};
+            let style: { [key: string]: string | number } = elm.onEvidance ? { backgroundColor: 'color-mix(in srgb, var(--nex-color-warning-soft) 65%, transparent)' } : {};
 
             if (tableType) {
                 if (tableType === 'bottom-line') {
-                    style = { ...style, borderBottom: `1px solid ${darkMode ? palette.grey[800] : palette.grey[300]}`, minHeight: 75 }
+                    style = { ...style, borderBottom: '1px solid var(--nex-color-border)', minHeight: 75 }
                 } else if (tableType === 'grid') {
-                    style = { ...style, borderBottom: `1px solid ${darkMode ? palette.grey[800] : palette.grey[300]}`, borderRight: `1px solid ${darkMode ? palette.grey[800] : palette.grey[300]}`, minHeight: 75 }
+                    style = { ...style, borderBottom: '1px solid var(--nex-color-border)', borderRight: '1px solid var(--nex-color-border)', minHeight: 75 }
                 }
             };
 
@@ -286,7 +281,6 @@ export const TableVirtualized: React.FC<VirtualizedTableProps> = ({
     textCenter = false,
     lockInteractions
 }) => {
-    const palette = MainTheme().palette;
     const [internalColumns, setInternalColumns] = useState<any[]>(
         Array.isArray(propColumns) ? propColumns : []
     );
@@ -604,7 +598,7 @@ export const TableVirtualized: React.FC<VirtualizedTableProps> = ({
             }} alignItems='center' justifyContent='center'>
                 <Skeleton height={`${height ? (typeof height === 'number' ? (height + "px") : height) : '100%'}`} sx={{
                     borderRadius: 3, width: '100%',
-                    backgroundColor: palette.coloredSkeleton.background
+                    backgroundColor: 'var(--nex-color-disabled-bg)'
                 }} variant="rounded" />
                 <MinLoader sx={{ width: 25, height: 25, position: 'absolute' }} />
             </Stack></Fade>

@@ -48,7 +48,12 @@ type Coords = {
     origin: string;
 };
 
+type MenuPresentation = "adaptive" | "legacy-dark";
+
 type ContextMenuOwnProps = {
+    /** Temporary opt-in for custom panels still authored for a dark menu. */
+    panelPresentation?: MenuPresentation;
+    submenuPresentation?: MenuPresentation;
     openFor: string | boolean | null;
     pos: React.RefObject<HTMLElement | null>;
     menuButtons?: MenuButton[];
@@ -369,6 +374,8 @@ export function ContextMenu({
     pos,
     menuButtons,
     panel,
+    panelPresentation = "adaptive",
+    submenuPresentation = "adaptive",
     onClose,
     placement = "auto",
     offset = 8,
@@ -616,8 +623,8 @@ export function ContextMenu({
                 exit={disableOpenAnimation ? { scale: 1, opacity: 1 } : { scale: 0.96, opacity: 0 }}
                 transition={disableOpenAnimation ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32, mass: 0.55 }}
                 className={[
-                    "fixed z-[1500] rounded-lg shadow-lg",
-                    "bg-[#161616] text-white border border-[#2a2a2a]",
+                    "fixed z-[1500] rounded-lg border nex-fd-menu-surface",
+                    panel && panelPresentation === "legacy-dark" ? "nex-fd-menu-legacy-dark" : "",
                     "select-none will-change-transform",
                     "max-w-[min(92vw,540px)]",
                     panel ? "" : "overflow-y-auto overflow-x-hidden",
@@ -658,9 +665,9 @@ export function ContextMenu({
                                         button.className,
                                         "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm",
                                         button.disabled
-                                            ? "cursor-not-allowed opacity-55"
+                                            ? "cursor-not-allowed nex-fd-menu-disabled"
                                             : button.action === undefined || button.action
-                                                ? "cursor-pointer hover:bg-[#2e2e2e] focus:bg-[#2e2e2e] focus:outline-none"
+                                                ? "cursor-pointer nex-fd-menu-item"
                                                 : "",
                                     ].join(" ")}
                                     onClick={(e) => {
@@ -693,7 +700,7 @@ export function ContextMenu({
                                 </motion.button>
 
                                 {button.separator && (
-                                    <div className="my-1 border-t border-[#353535]" />
+                                    <div className="my-1 border-t nex-fd-overlay-divider" />
                                 )}
                             </React.Fragment>
                         ))}
@@ -718,7 +725,7 @@ export function ContextMenu({
                                     damping: 32,
                                     mass: 0.55,
                                 }}
-                                className="fixed z-[1501] rounded-lg border border-[#2a2a2a] bg-[#161616] p-2 text-white shadow-lg overflow-y-auto"
+                                className={`fixed z-[1501] rounded-lg border p-2 nex-fd-menu-surface overflow-y-auto ${submenuPresentation === "legacy-dark" ? "nex-fd-menu-legacy-dark" : ""}`}
                                 style={{
                                     top: submenuCoords?.top ?? -9999,
                                     left: submenuCoords?.left ?? -9999,

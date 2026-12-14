@@ -196,7 +196,7 @@ export function CustomerAttachmentPreviewDialog({ customerCode, item, onClose }:
             title={<span className="break-all text-base">Anteprima · {item.originalName}</span>} titleIcon={<FiEye size={16} />}>
             <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs text-neutral-500 dark:text-neutral-400">{item.originalName} · {(item.sizeBytes / 1024).toLocaleString("it-IT", { maximumFractionDigits: 1 })} KB</span>
+                    <span className="text-xs nex-op-muted">{item.originalName} · {(item.sizeBytes / 1024).toLocaleString("it-IT", { maximumFractionDigits: 1 })} KB</span>
                     <div className="flex gap-2">
                         <FDButton asMotion={false} size="xs" variant="outline" color="primary" radius="md"
                             className="!h-8 !px-2.5 !text-xs" icon={<FiDownload size={13} />}
@@ -207,40 +207,40 @@ export function CustomerAttachmentPreviewDialog({ customerCode, item, onClose }:
                     </div>
                 </div>
                 {/* ERROR STATES: download originale e caricamento preview sono operazioni indipendenti. */}
-                {downloadError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-200">{downloadError}</p>}
-                {loading && <div role="status" aria-live="polite" className="flex h-[45vh] items-center justify-center gap-3 text-sm text-neutral-500">
-                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-sky-300 border-t-sky-600" /> Preparazione anteprima…
+                {downloadError && <p role="alert" className="rounded-lg nex-op-panel-danger-bg px-3 py-2 text-xs nex-op-danger">{downloadError}</p>}
+                {loading && <div role="status" aria-live="polite" className="flex h-[45vh] items-center justify-center gap-3 text-sm nex-op-muted">
+                    <span className="h-5 w-5 animate-spin rounded-full border-2 nex-op-panel-info-border nex-op-profile-spinner-top" /> Preparazione anteprima…
                 </div>}
-                {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">{error}</p>}
+                {error && <p role="alert" className="rounded-lg border nex-op-panel-danger-border nex-op-panel-danger-bg p-3 text-sm nex-op-danger">{error}</p>}
                 {!loading && !error && !preview && (
-                    <div className="rounded-xl border border-neutral-200 p-8 text-center text-sm text-neutral-600 dark:border-neutral-700 dark:text-neutral-300">
+                    <div className="rounded-xl border nex-op-border p-8 text-center text-sm nex-op-secondary">
                         L'anteprima di questo formato non è disponibile in NEX. Puoi scaricare il documento originale.
                     </div>
                 )}
                 {/* CONTENT RENDERERS: un solo viewer selezionato in base alla allowlist MIME/estensione. */}
                 {preview?.kind === "pdf" && <iframe title={`Anteprima PDF · ${item.originalName}`} src={preview.url}
-                    className="h-[65vh] min-h-[320px] w-full rounded-xl border border-neutral-200 bg-white dark:border-neutral-700" />}
-                {preview?.kind === "image" && <div className="flex min-h-[280px] max-h-[65vh] items-center justify-center overflow-auto rounded-xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-950">
+                    className="h-[65vh] min-h-[320px] w-full rounded-xl border nex-op-border nex-op-panel-surface" />}
+                {preview?.kind === "image" && <div className="flex min-h-[280px] max-h-[65vh] items-center justify-center overflow-auto rounded-xl border nex-op-border nex-op-panel-subtle p-3">
                     <img src={preview.url} alt={`Anteprima ${item.originalName}`} className="max-h-[60vh] max-w-full object-contain" />
                 </div>}
-                {preview?.kind === "text" && <div className="max-h-[65vh] overflow-auto rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-950">
-                    {preview.truncated && <p className="mb-3 text-xs text-amber-700 dark:text-amber-300">Anteprima limitata ai primi 512 KB. Scarica l'originale per il documento completo.</p>}
+                {preview?.kind === "text" && <div className="max-h-[65vh] overflow-auto rounded-xl border nex-op-border nex-op-panel-subtle p-4">
+                    {preview.truncated && <p className="mb-3 text-xs nex-op-warning">Anteprima limitata ai primi 512 KB. Scarica l'originale per il documento completo.</p>}
                     <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-5">{preview.contents}</pre>
                 </div>}
                 {preview?.kind === "spreadsheet" && <div className="space-y-2">
                     <div className="flex flex-wrap gap-1" aria-label="Fogli Excel">
                         {preview.sheets.map(name => <button key={name} type="button" onClick={() => setSheet(name)}
-                            className={`rounded-md border px-2.5 py-1 text-xs ${sheet === name ? "border-sky-400 bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-200" : "border-neutral-200 dark:border-neutral-700"}`}>{name}</button>)}
+                            className={`rounded-md border px-2.5 py-1 text-xs ${sheet === name ? "nex-op-profile-accent-border nex-op-panel-info-bg nex-op-info" : "nex-op-border"}`}>{name}</button>)}
                     </div>
-                    <p className="text-[11px] text-neutral-500">Anteprima parziale: massimo 100 righe e 16 colonne per foglio.</p>
-                    <div className="max-h-[59vh] overflow-auto rounded-xl border border-neutral-200 dark:border-neutral-700">
+                    <p className="text-[11px] nex-op-muted">Anteprima parziale: massimo 100 righe e 16 colonne per foglio.</p>
+                    <div className="max-h-[59vh] overflow-auto rounded-xl border nex-op-border">
                         <table className="min-w-full border-collapse text-left text-xs">
-                            <tbody>{rows.map((row, index) => <tr key={index} className="border-b border-neutral-100 dark:border-neutral-800">
-                                <th scope="row" className="sticky left-0 bg-neutral-100 px-2 py-1.5 text-[10px] font-medium text-neutral-500 dark:bg-neutral-800">{index + 1}</th>
-                                {row.map((cell, col) => <td key={col} className="max-w-64 border-l border-neutral-100 px-2 py-1.5 align-top dark:border-neutral-800">{cell}</td>)}
+                            <tbody>{rows.map((row, index) => <tr key={index} className="border-b nex-op-border">
+                                <th scope="row" className="sticky left-0 nex-op-panel-subtle px-2 py-1.5 text-[10px] font-medium nex-op-muted">{index + 1}</th>
+                                {row.map((cell, col) => <td key={col} className="max-w-64 border-l nex-op-border px-2 py-1.5 align-top">{cell}</td>)}
                             </tr>)}</tbody>
                         </table>
-                        {rows.length === 0 && <p className="p-4 text-xs text-neutral-500">Nessun dato nel foglio.</p>}
+                        {rows.length === 0 && <p className="p-4 text-xs nex-op-muted">Nessun dato nel foglio.</p>}
                     </div>
                 </div>}
             </div>

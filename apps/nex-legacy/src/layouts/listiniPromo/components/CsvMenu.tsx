@@ -71,7 +71,7 @@ export default function CsvMenu({
     };
     //
     return (
-        <ContextMenu
+        <ContextMenu panelPresentation="adaptive"
             openFor={open}
             pos={anchorRef}
             onClose={(_e?: any, reason?: CloseReason) => {
@@ -86,7 +86,7 @@ export default function CsvMenu({
                 >
                     <div className="flex flex-col gap-1">
                         <span className="text-sm font-medium">Download CSV</span>
-                        <span className="text-xs text-neutral-500">
+                        <span className="text-xs nex-op-muted">
                             Seleziona uno o più magazzini per esportare solamente le relative colonne e calcolare il totale su di essi.
                             I prodotti non verranno filtrati. Senza selezione vengono esportati tutti i magazzini.
                         </span>

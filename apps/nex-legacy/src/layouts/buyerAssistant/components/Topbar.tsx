@@ -323,7 +323,7 @@ export function Topbar({
         </FDBox>
 
         {/* prenotazione */}
-        <ContextMenu
+        <ContextMenu submenuPresentation="adaptive"
           openFor={openReserve}
           pos={reserveBtnRef}
           onClose={() => setOpenReserve(false)}
@@ -439,7 +439,7 @@ export function Topbar({
         </FDDialog>
 
         {/* download */}
-        <ContextMenu
+        <ContextMenu submenuPresentation="adaptive"
           openFor={openDownload}
           pos={downloadBtnRef}
           onClose={() => setOpenDownload(false)}
@@ -529,7 +529,7 @@ export function Topbar({
         />
 
         {/* filtri */}
-        <ContextMenu
+        <ContextMenu panelPresentation="adaptive"
           openFor={openFilters}
           pos={filterBtnRef}
           onClose={() => setOpenFilters(false)}

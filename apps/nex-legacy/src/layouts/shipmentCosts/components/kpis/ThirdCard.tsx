@@ -107,26 +107,26 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function getDifferenceTone(value: number): string {
-    if (value > 0) return "text-rose-600 dark:text-rose-300";
-    if (value < 0) return "text-emerald-600 dark:text-emerald-300";
-    return "text-slate-600 dark:text-slate-300";
+    if (value > 0) return "nex-op-danger";
+    if (value < 0) return "nex-op-panel-success-text";
+    return "nex-op-secondary";
 }
 
 function getDifferenceBadgeTone(value: number): string {
     if (value > 0) {
-        return "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-400/25 dark:bg-rose-400/10 dark:text-rose-200";
+        return "nex-op-status-danger";
     }
 
     if (value < 0) {
-        return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-200";
+        return "nex-op-status-success";
     }
 
-    return "border-slate-200 bg-slate-50 text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300";
+    return "nex-op-status-neutral";
 }
 
 function getBarColor(value: number): string {
-    if (value > 0) return "#3b82f6";
-    return "#14b8a6";
+    if (value > 0) return "var(--nex-color-info)";
+    return "var(--nex-color-core-ink)";
 }
 
 function CompactTooltip({ active, payload }: any) {
@@ -138,21 +138,21 @@ function CompactTooltip({ active, payload }: any) {
     const diffPrefix = row.totaleDifferenza > 0 ? "+" : "";
 
     return (
-        <div className="w-[260px] rounded-xl border border-white/10 bg-slate-950/95 p-2 text-[11px] text-white shadow-2xl backdrop-blur-xl">
-            <div className="flex items-start justify-between gap-2 border-b border-white/10 pb-1.5">
+        <div className="w-[260px] rounded-xl border nex-op-border nex-op-analytics-tooltip p-2 text-[11px] nex-op-text shadow-2xl backdrop-blur-xl">
+            <div className="flex items-start justify-between gap-2 border-b nex-op-border pb-1.5">
                 <div className="min-w-0">
                     <div className="truncate text-xs font-semibold leading-tight">{row.codiceCliente}</div>
-                    <div className="mt-0.5 truncate text-[10px] text-slate-300">
+                    <div className="mt-0.5 truncate text-[10px] nex-op-secondary">
                         {row.ragioneSociale}
                     </div>
                 </div>
 
                 <span
                     className={`shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${row.totaleDifferenza < 0
-                        ? "border-rose-400/30 bg-rose-400/10 text-rose-200"
+                        ? "nex-op-status-success"
                         : row.totaleDifferenza > 0
-                            ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
-                            : "border-white/10 bg-white/5 text-slate-200"
+                            ? "nex-op-status-danger"
+                            : "nex-op-status-neutral"
                         }`}
                 >
                     {diffPrefix}{eurCompact.format(row.totaleDifferenza)}
@@ -160,12 +160,12 @@ function CompactTooltip({ active, payload }: any) {
             </div>
 
             <div className="mt-1.5 space-y-1">
-                <TooltipRow label="Costo reale" value={eur.format(row.totaleReal)} tone="bg-blue-400" />
-                <TooltipRow label="Fatturato" value={eur.format(row.totaleFatturato)} tone="bg-slate-400" />
-                <TooltipRow label="Differenza" value={`${diffPrefix}${eur.format(row.totaleDifferenza)}`} tone={row.totaleDifferenza > 0 ? "bg-rose-400" : "bg-emerald-400"} />
-                <TooltipRow label="Ordini" value={integer.format(row.totaleOrdini)} tone="bg-amber-400" />
+                <TooltipRow label="Costo reale" value={eur.format(row.totaleReal)} tone="nex-op-status-bar-info" />
+                <TooltipRow label="Fatturato" value={eur.format(row.totaleFatturato)} tone="nex-op-status-bar-neutral" />
+                <TooltipRow label="Differenza" value={`${diffPrefix}${eur.format(row.totaleDifferenza)}`} tone={row.totaleDifferenza > 0 ? "nex-op-status-bar-danger" : "nex-op-status-bar-success"} />
+                <TooltipRow label="Ordini" value={integer.format(row.totaleOrdini)} tone="nex-op-status-bar-warning" />
             </div>
-            <p className="mt-2 border-t border-white/10 pt-2 leading-relaxed text-slate-300">
+            <p className="mt-2 border-t nex-op-border pt-2 leading-relaxed nex-op-secondary">
                 Barre: costo REAL e fatturato TTRAS. Scostamento = REAL − TTRAS.
             </p>
         </div>
@@ -184,11 +184,11 @@ function TooltipRow({
 }) {
     return (
         <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex min-w-0 items-center gap-1.5 text-slate-300">
+            <span className="inline-flex min-w-0 items-center gap-1.5 nex-op-secondary">
                 <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${tone}`} />
                 <span className="truncate">{label}</span>
             </span>
-            <span className="shrink-0 font-semibold tabular-nums text-white">{value}</span>
+            <span className="shrink-0 font-semibold tabular-nums nex-op-text">{value}</span>
         </div>
     );
 }
@@ -209,23 +209,23 @@ function SummaryPill({
 }) {
     return (
         <div
-            className="min-w-0 rounded-xl border border-slate-200/70 bg-white/75 px-2.5 py-1.5 shadow-sm outline-none ring-1 ring-white/60 focus:ring-2 focus:ring-blue-500/40 dark:border-white/10 dark:bg-white/[0.06] dark:ring-white/5"
+            className="min-w-0 rounded-xl border nex-op-border nex-op-panel-surface px-2.5 py-1.5 shadow-sm outline-none ring-1 nex-op-status-ring-neutral focus:ring-2 nex-op-ship-focus"
             data-tooltip-id="shipment-costs-tooltip"
             data-tooltip-content={explanation}
             tabIndex={0}
             aria-label={`${label}: ${value}. ${explanation}`}
         >
-            <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
-                <span className="grid h-5 w-5 place-items-center rounded-lg bg-slate-900 text-white shadow-sm dark:bg-white/10">
+            <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.08em] nex-op-muted">
+                <span className="grid h-5 w-5 place-items-center rounded-lg nex-op-ship-icon shadow-sm">
                     {icon}
                 </span>
                 <span className="truncate">{label}</span>
             </div>
-            <div className="mt-1 truncate text-sm font-semibold tabular-nums text-slate-950 dark:text-white">
+            <div className="mt-1 truncate text-sm font-semibold tabular-nums nex-op-text">
                 {value}
             </div>
             {subValue && (
-                <div className="mt-0.5 truncate text-[10px] text-slate-500 dark:text-slate-400">
+                <div className="mt-0.5 truncate text-[10px] nex-op-muted">
                     {subValue}
                 </div>
             )}
@@ -235,14 +235,14 @@ function SummaryPill({
 
 function EmptyChartState() {
     return (
-        <div className="flex h-full min-h-[150px] flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white/50 px-4 text-center dark:border-white/10 dark:bg-white/[0.03]">
-            <div className="grid h-10 w-10 place-items-center rounded-2xl bg-slate-900 text-white shadow-sm dark:bg-white/10">
+        <div className="flex h-full min-h-[150px] flex-col items-center justify-center rounded-3xl border border-dashed nex-op-panel-border-strong nex-op-panel-surface px-4 text-center">
+            <div className="grid h-10 w-10 place-items-center rounded-2xl nex-op-ship-icon shadow-sm">
                 <ChartIcon size={18} />
             </div>
-            <div className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">
+            <div className="mt-3 text-sm font-semibold nex-op-text">
                 Nessun cliente disponibile
             </div>
-            <div className="mt-1 max-w-[320px] text-xs text-slate-500 dark:text-slate-400">
+            <div className="mt-1 max-w-[320px] text-xs nex-op-muted">
                 Non sono presenti dati compatibili con i filtri selezionati.
             </div>
         </div>
@@ -254,7 +254,7 @@ function CompactCustomerList({ items }: { items: CustomerChartItem[] }) {
 
     if (preview.length === 0) {
         return (
-            <div className="rounded-2xl border border-dashed border-slate-200 bg-white/60 px-3 py-3 text-xs text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400">
+            <div className="rounded-2xl border border-dashed nex-op-border nex-op-panel-surface px-3 py-3 text-xs nex-op-muted">
                 Nessun cliente da mostrare nella vista compatta.
             </div>
         );
@@ -265,7 +265,7 @@ function CompactCustomerList({ items }: { items: CustomerChartItem[] }) {
             {preview.map((item) => (
                 <div
                     key={item.key}
-                    className="min-w-0 rounded-2xl border border-slate-200/70 bg-white/75 px-3 py-2 shadow-sm outline-none focus:ring-2 focus:ring-blue-500/40 dark:border-white/10 dark:bg-white/[0.05]"
+                    className="min-w-0 rounded-2xl border nex-op-border nex-op-panel-surface px-3 py-2 shadow-sm outline-none focus:ring-2 nex-op-ship-focus"
                     data-tooltip-id="shipment-costs-tooltip"
                     data-tooltip-content={`${CUSTOMER_KPI_HELP.real} ${CUSTOMER_KPI_HELP.difference}`}
                     tabIndex={0}
@@ -273,10 +273,10 @@ function CompactCustomerList({ items }: { items: CustomerChartItem[] }) {
                 >
                     <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
-                            <div className="truncate text-xs font-semibold text-slate-900 dark:text-white">
+                            <div className="truncate text-xs font-semibold nex-op-text">
                                 {item.codiceCliente}
                             </div>
-                            <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                            <div className="truncate text-[11px] nex-op-muted">
                                 {item.ragioneSociale}
                             </div>
                         </div>
@@ -285,9 +285,9 @@ function CompactCustomerList({ items }: { items: CustomerChartItem[] }) {
                             {eurCompact.format(item.totaleDifferenza)}
                         </span>
                     </div>
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="mt-2 flex items-center justify-between text-[11px] nex-op-muted">
                         <span>REAL</span>
-                        <span className="font-semibold tabular-nums text-slate-900 dark:text-white">
+                        <span className="font-semibold tabular-nums nex-op-text">
                             {eurCompact.format(item.totaleReal)}
                         </span>
                     </div>
@@ -390,25 +390,24 @@ export function ThirdCard({ extended, setExtended, filters, refreshRevision }: T
                     radius="2xl"
                     border
                     className={`overflow-hidden col-span-1 relative ${extended ? "min-h-[360px]" : "min-h-[150px]"}
-                    border-neutral-200/80 bg-gradient-to-br from-white via-white to-neutral-50/80 dark:border-neutral-800 dark:from-neutral-950 dark:via-neutral-950 dark:to-neutral-900/70`}
+                    nex-op-ship-summary`}
                     data-tour="shipment-reportClienti"
                 >
-                    <div className="pointer-events-none absolute inset-0 
-                    bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.14),transparent_32%),radial-gradient(circle_at_top_right,rgba(20,184,166,0.12),transparent_28%)]" />
+                    <div className="pointer-events-none absolute inset-0 nex-op-ship-customer-glow" />
 
                     <div className="relative flex h-full flex-col gap-2.5">
                         <header className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2">
-                                    <span className="grid h-8 w-8 place-items-center rounded-2xl bg-slate-950 text-white shadow-sm dark:bg-white/10">
+                                    <span className="grid h-8 w-8 place-items-center rounded-2xl nex-op-ship-icon shadow-sm">
                                         <UsersIcon size={16} />
                                     </span>
                                     <div>
-                                        <h3 className="text-lg font-semibold leading-tight text-slate-950 dark:text-white">
+                                        <h3 className="text-lg font-semibold leading-tight nex-op-text">
                                             Costi per cliente
                                         </h3>
                                         <p
-                                            className="mt-0.5 hidden text-xs text-slate-500 outline-none dark:text-slate-400 xl:block"
+                                            className="mt-0.5 hidden text-xs nex-op-muted outline-none xl:block"
                                             data-tooltip-id="shipment-costs-tooltip"
                                             data-tooltip-content={CUSTOMER_KPI_HELP.ranking}
                                             tabIndex={0}
@@ -484,7 +483,7 @@ export function ThirdCard({ extended, setExtended, filters, refreshRevision }: T
                             <FDBox
                                 color="neutral"
                                 radius="lg"
-                                className="min-h-[130px] flex-1 overflow-visible border border-slate-200/70 bg-slate-50/70 p-2 dark:border-white/10 dark:bg-white/[0.03]"
+                                className="min-h-[130px] flex-1 overflow-visible border nex-op-ship-analytics-subtle p-2"
                                 data-tour="shipment-reportClienti-chart"
                             >
                                 {chartData.length === 0 ? (
@@ -498,7 +497,7 @@ export function ThirdCard({ extended, setExtended, filters, refreshRevision }: T
                                                     margin={{ top: 8, right: 10, left: 0, bottom: 0 }}
                                                     barCategoryGap={8}
                                                 >
-                                                    <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="rgba(148, 163, 184, 0.32)" />
+                                                    <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="var(--nex-color-border-strong)" />
                                                     <XAxis
                                                         type="category"
                                                         dataKey="label"
@@ -507,7 +506,7 @@ export function ThirdCard({ extended, setExtended, filters, refreshRevision }: T
                                                         interval={0}
                                                         height={18}
                                                         tick={{ fontSize: 9, fill: "currentColor" }}
-                                                        className="text-slate-500 dark:text-slate-400"
+                                                        className="nex-op-muted"
                                                     />
                                                     <YAxis
                                                         type="number"
@@ -516,10 +515,10 @@ export function ThirdCard({ extended, setExtended, filters, refreshRevision }: T
                                                         tick={{ fontSize: 9, fill: "currentColor" }}
                                                         tickFormatter={(value) => eurCompact.format(toFiniteNumber(value))}
                                                         width={44}
-                                                        className="text-slate-500 dark:text-slate-400"
+                                                        className="nex-op-muted"
                                                     />
                                                     <Tooltip content={CompactTooltip} isAnimationActive={false}
-                                                        cursor={{ fill: "rgba(15, 23, 42, 0.06)" }} offset={8} />
+                                                        cursor={{ fill: "var(--nex-color-hover)" }} offset={8} />
                                                     <Bar
                                                         isAnimationActive={false}
                                                         dataKey="totaleReal"
@@ -536,7 +535,7 @@ export function ThirdCard({ extended, setExtended, filters, refreshRevision }: T
                                                         dataKey="totaleFatturato"
                                                         name="Fatturato"
                                                         radius={[8, 8, 2, 2]}
-                                                        fill="#94a3b8"
+                                                        fill="var(--nex-color-text-muted)"
                                                         maxBarSize={20}
                                                     />
                                                 </BarChart>
@@ -550,18 +549,18 @@ export function ThirdCard({ extended, setExtended, filters, refreshRevision }: T
                         )}
 
                         {extended && chartData.length > 0 && (
-                            <footer className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+                            <footer className="flex flex-wrap items-center justify-between gap-2 text-[10px] nex-op-muted">
                                 <div className="flex flex-wrap items-center gap-3">
                                     <span className="inline-flex items-center gap-1.5">
-                                        <span className="h-2 w-2 rounded-full bg-blue-500" />
+                                        <span className="h-2 w-2 rounded-full nex-op-status-bar-info" />
                                         Costo reale
                                     </span>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <span className="h-2 w-2 rounded-full bg-teal-500" />
+                                        <span className="h-2 w-2 rounded-full nex-op-ship-core-dot" />
                                         Costo con scostamento favorevole
                                     </span>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <span className="h-2 w-2 rounded-full bg-slate-400" />
+                                        <span className="h-2 w-2 rounded-full nex-op-status-bar-neutral" />
                                         Fatturato trasporto
                                     </span>
                                 </div>

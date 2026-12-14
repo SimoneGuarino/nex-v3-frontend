@@ -36,7 +36,7 @@ const DelegationBadge: React.FC<{ delegationContext?: any }> = ({ delegationCont
     if (!delegationContext) return null;
     return (
         <span
-            className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[9px] font-medium text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-300"
+            className="inline-flex items-center gap-1 rounded-full border nex-op-panel-warning-border nex-op-panel-warning-bg px-2 py-0.5 text-[9px] font-medium nex-op-warning"
             title={`Creata da ${delegationContext?.delegateDisplayName ?? "sostituto"} in sostituzione di ${delegationContext?.principalDisplayName ?? "titolare"}`}
         >
             <MdOutlineSwapHorizIcon size={11} />
@@ -91,7 +91,7 @@ const BuyersAvatarCell: React.FC<{
         !buyersProgress ||
         (buyersProgress && Array.isArray(buyersProgress) && buyersProgress.length === 0)
     ) {
-        return <span className="text-xs text-gray-400 dark:text-gray-600">Nessun utente</span>;
+        return <span className="text-xs nex-op-muted">Nessun utente</span>;
     }
 
     const normalizeCode = (value: unknown) =>
@@ -148,7 +148,7 @@ const BuyersAvatarCell: React.FC<{
     );
 
     if (uniqueUsers.length === 0) {
-        return <span className="text-xs text-gray-400 dark:text-gray-600">Nessun utente</span>;
+        return <span className="text-xs nex-op-muted">Nessun utente</span>;
     }
 
     return (
@@ -358,10 +358,10 @@ const TableSubObj: React.FC<TableSubObjProps> = ({
             ...(() => {
                 const expiryMeta = getExpiryMeta(row);
                 const scadenza_validita_badge = expiryMeta.isExpired
-                    ? "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300"
+                    ? "nex-op-panel-danger-bg nex-op-danger "
                     : expiryMeta.isExpiringSoon
-                        ? "bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300"
-                        : "bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-300";
+                        ? "nex-op-panel-warning-bg nex-op-warning "
+                        : "nex-op-panel-success-bg nex-op-panel-success-text ";
 
                 return {
                     scadenza_validita: expiryMeta.label,
@@ -570,7 +570,7 @@ const TableSubObj: React.FC<TableSubObjProps> = ({
             <div className="w-full h-full min-h-0 flex flex-col gap-4">
                 {/* Pannello filtri */}
                 <div
-                    className="w-full flex-1 min-h-0 rounded-xl overflow-hidden border border-gray-200 dark:border-neutral-800"
+                    className="w-full flex-1 min-h-0 rounded-xl overflow-hidden border nex-op-border"
                     data-tour="quotazioni-table"
                 >
                     {lockInteractions && (
@@ -594,7 +594,7 @@ const TableSubObj: React.FC<TableSubObjProps> = ({
                         footer={false}
                         headerSettings={{
                             className: {
-                                main_container: "z-20 border-b border-gray-200 dark:border-neutral-800",
+                                main_container: "z-20 border-b nex-op-border ",
                             },
                         }}
                         bodySettings={{
@@ -613,7 +613,7 @@ const TableSubObj: React.FC<TableSubObjProps> = ({
             </div>
         )
     ) : (
-        <div className="min-h-[600px] lg:w-3/4 sm:w-full bg-gray-200 dark:bg-neutral-700 rounded animate-pulse" />
+        <div className="min-h-[600px] lg:w-3/4 sm:w-full nex-op-skeleton rounded animate-pulse" />
     );
 };
 

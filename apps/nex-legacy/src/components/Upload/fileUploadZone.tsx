@@ -158,8 +158,8 @@ export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
                   border-2 border-dashed rounded-lg
                   transition-colors duration-200 ease-in-out
                   ${isDragActive
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-300 bg-white dark:bg-neutral-900'}
+                        ? 'nex-op-upload-active'
+                        : 'nex-op-upload'}
                   cursor-pointer
                 `}
             >
@@ -175,7 +175,7 @@ export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
                 {/* Icona centrale */}
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    className="w-10 h-10 text-gray-400 !mb-2"
+                    className="w-10 h-10 nex-op-muted !mb-2"
                     fill="none" viewBox="0 0 24 24" stroke="currentColor"
                 >
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -184,14 +184,14 @@ export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
                 </svg>
 
                 {/* Testo */}
-                <p className="text-sm text-gray-600 dark:text-gray-400 text-center">
+                <p className="text-sm nex-op-secondary text-center">
                     Drag and Drop file here or{' '}
-                    <span className="text-blue-600 underline">Choose file</span>
+                    <span className="nex-op-accent underline">Choose file</span>
                 </p>
             </div>
 
             {/* Footer info */}
-            <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400">
+            <div className="flex justify-between text-xs nex-op-muted">
                 <span>Supported formats: {allowedExtensions.join(', ')}</span>
                 <span>Maximum size: {maxFileSizeMB} MB</span>
             </div>
@@ -208,28 +208,28 @@ export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
                     console.log({ filename: it.file.name, type: it.file.type });
 
                     return <div key={idx} className="space-y-1">
-                        <div className="flex justify-between items-center bg-gray-100 dark:bg-neutral-800 rounded !p-2">
+                        <div className="flex justify-between items-center nex-op-progress-row rounded !p-2">
                             <div className="flex items-center gap-2">
                                 <RawIcon className={`w-5 h-5 ${colorClass}`} />
                                 <span className="truncate text-sm">{it.file.name} </span>
                             </div>
-                            <span className="text-xs text-gray-500">
+                            <span className="text-xs nex-op-muted">
                                 {it.status === 'loading'
                                     ? `${it.progress}%`
                                     : it.status === 'done'
-                                        ? icon_done({ width: 22, height: 22, color: 'green' })
-                                        : icon_close({ width: 22, height: 22, color: 'red' })}
+                                        ? icon_done({ width: 22, height: 22, color: 'var(--nex-color-success)' })
+                                        : icon_close({ width: 22, height: 22, color: 'var(--nex-color-danger)' })}
                             </span>
                         </div>
-                        <div className="w-full h-1 bg-gray-200 rounded overflow-hidden">
+                        <div className="w-full h-1 nex-op-progress-track rounded overflow-hidden">
                             <div
                                 className={`
                                     h-full rounded
                                     ${it.status === 'loading'
-                                        ? 'bg-blue-500'
+                                        ? 'nex-op-progress-active'
                                         : it.status === 'done'
-                                            ? 'bg-green-500'
-                                            : 'bg-red-500'
+                                            ? 'nex-op-progress-success'
+                                            : 'nex-op-progress-danger'
                                     }
                                 `}
                                 style={{ width: `${it.progress}%` }}

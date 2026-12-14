@@ -52,7 +52,7 @@ function NavigationControlsBar({
             variant="text"
             rounded="md"
             size="small"
-            className="border border-neutral-200 dark:border-neutral-800"
+            className="border nex-op-status-action-border"
             icon={<BackIcon size={18} />}
             onClick={onBack}
             ariaLabel={backTooltip}
@@ -72,7 +72,7 @@ function NavigationControlsBar({
             variant="text"
             rounded="md"
             size="small"
-            className="border border-neutral-200 dark:border-neutral-800"
+            className="border nex-op-status-action-border"
             icon={<RefreshIcon size={18} className={loading ? "animate-spin" : ""} />}
             disabled={loading}
             onClick={onRefresh}

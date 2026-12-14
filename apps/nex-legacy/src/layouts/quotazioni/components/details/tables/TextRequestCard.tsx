@@ -78,22 +78,22 @@ const TextRequestCard: React.FC<Props> = ({
         <motion.div
             layout
             className={clsx(
-                "relative w-full rounded-sm border border-sky-200/70 bg-sky-50/80 px-3 py-3",
-                "dark:border-sky-700/70 dark:bg-sky-900/30",
+                "relative w-full rounded-sm border nex-op-panel-info-border nex-op-panel-info-bg px-3 py-3",
+                "",
             )}
         >
             <div className="flex w-full items-start gap-4">
-                <div className="mt-1 shrink-0 rounded-xl bg-sky-500/10 p-2 text-sky-600 dark:bg-sky-700/30 dark:text-sky-300">
+                <div className="mt-1 shrink-0 rounded-xl nex-op-panel-info-bg p-2 nex-op-info">
                     <FiEdit3Icon className="h-5 w-5" />
                 </div>
 
                 <div className="flex w-full flex-col gap-3 overflow-hidden">
                     <div className="flex items-start justify-between gap-2">
                         <div className="flex min-w-0 flex-col gap-1">
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-200">
+                            <p className="text-[11px] font-semibold uppercase tracking-wide nex-op-info">
                                 Richiesta descrittiva del commerciale
                             </p>
-                            <p className="text-[11px] text-neutral-600 dark:text-neutral-300">
+                            <p className="text-[11px] nex-op-secondary">
                                 Gestita dal buyer{" "}
                                 <span className="font-semibold">
                                     {buyerLabel}
@@ -106,14 +106,14 @@ const TextRequestCard: React.FC<Props> = ({
                                 <span
                                     className={clsx(
                                         "inline-flex items-center rounded-full px-3 py-1 text-[10px] font-semibold",
-                                        "bg-white/80 text-neutral-800 shadow-sm dark:bg-neutral-900/70 dark:text-neutral-100",
+                                        "nex-op-panel-translucent nex-op-text shadow-sm ",
                                     )}
                                     data-tooltip-id="general-quotations-tooltip"
                                     data-tooltip-content="Stato della richiesta descrittiva"
                                 >
                                     <span
                                         className={clsx(
-                                            "mr-1 h-1.5 w-1.5 rounded-full",
+                                            "mr-1 h-1.5 w-1.5 rounded-full nex-op-quote-row-dot",
                                             stateProductOptionsPalette[stato],
                                         )}
                                     />
@@ -133,7 +133,7 @@ const TextRequestCard: React.FC<Props> = ({
                                         (menuRef as React.MutableRefObject<HTMLElement | null>).current =
                                             e.currentTarget as HTMLElement;
                                     }}
-                                    icon={<IoEllipsisVerticalIcon className="text-neutral-500 dark:text-neutral-400" />}
+                                    icon={<IoEllipsisVerticalIcon className="nex-op-muted" />}
                                     initial={false}
                                 />
                             </div>
@@ -141,11 +141,11 @@ const TextRequestCard: React.FC<Props> = ({
                     </div>
 
                     <div>
-                        <h3 className="mb-1 text-[11px] uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                        <h3 className="mb-1 text-[11px] uppercase tracking-wide nex-op-muted">
                             Descrizione necessità
                         </h3>
                         <p
-                            className="max-h-24 overflow-hidden whitespace-pre-line text-xs text-neutral-800 dark:text-neutral-100"
+                            className="max-h-24 overflow-hidden whitespace-pre-line text-xs nex-op-text"
                             data-tooltip-id="general-quotations-tooltip"
                             data-tooltip-content={descr}
                         >
@@ -154,24 +154,24 @@ const TextRequestCard: React.FC<Props> = ({
                     </div>
 
                     {domainNote && (
-                        <div className="rounded-xl border border-sky-100 bg-white/70 px-3 py-2 dark:border-sky-900/70 dark:bg-sky-950/20">
-                            <h4 className="mb-1 text-[11px] uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                        <div className="rounded-xl border nex-op-panel-info-border nex-op-panel-translucent px-3 py-2">
+                            <h4 className="mb-1 text-[11px] uppercase tracking-wide nex-op-muted">
                                 Nota della richiesta
                             </h4>
-                            <p className="whitespace-pre-line text-[11px] text-neutral-700 dark:text-neutral-200">
+                            <p className="whitespace-pre-line text-[11px] nex-op-secondary">
                                 {TruncateText(domainNote, 220)}
                             </p>
                         </div>
                     )}
 
                     {hasFinalLinks && (
-                        <div className="rounded-xl border border-emerald-100 bg-white/70 px-3 py-2 dark:border-emerald-900/70 dark:bg-emerald-950/20">
-                            <h4 className="mb-1 text-[11px] uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                        <div className="rounded-xl border nex-op-panel-success-border nex-op-panel-translucent px-3 py-2">
+                            <h4 className="mb-1 text-[11px] uppercase tracking-wide nex-op-muted">
                                 Collegamenti finali
                             </h4>
-                            <div className="flex flex-wrap gap-2 text-[11px] text-neutral-700 dark:text-neutral-200">
-                                {finalOkLink?.oc && <span className="rounded-full border border-emerald-200 px-2 py-1 dark:border-emerald-800">OC {finalOkLink.oc}</span>}
-                                {finalOkLink?.fb && <span className="rounded-full border border-sky-200 px-2 py-1 dark:border-sky-800">FB {finalOkLink.fb}</span>}
+                            <div className="flex flex-wrap gap-2 text-[11px] nex-op-secondary">
+                                {finalOkLink?.oc && <span className="rounded-full border nex-op-panel-success-border px-2 py-1">OC {finalOkLink.oc}</span>}
+                                {finalOkLink?.fb && <span className="rounded-full border nex-op-panel-info-border px-2 py-1">FB {finalOkLink.fb}</span>}
                             </div>
                         </div>
                     )}
@@ -180,22 +180,22 @@ const TextRequestCard: React.FC<Props> = ({
                         {hasWorkflowNotes && (
                             <div className="min-w-[160px] flex-1 space-y-1">
                                 <div className="flex items-center justify-between gap-1">
-                                    <h4 className="text-[11px] uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                                    <h4 className="text-[11px] uppercase tracking-wide nex-op-muted">
                                         Ultima nota operativa
                                     </h4>
-                                    <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-50 px-2 py-[2px] text-[9px] text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+                                    <span className="inline-flex items-center gap-1 rounded-full border nex-op-border nex-op-panel-subtle px-2 py-[2px] text-[9px] nex-op-secondary">
                                         {workflowNotes.length} {workflowNotes.length === 1 ? "nota" : "note"}
                                     </span>
                                 </div>
                                 <p
-                                    className="line-clamp-2 text-[11px] text-neutral-700 dark:text-neutral-300"
+                                    className="line-clamp-2 text-[11px] nex-op-secondary"
                                     data-tooltip-id="general-quotations-tooltip"
                                     data-tooltip-content={lastWorkflowNoteMsg}
                                 >
                                     {TruncateText(lastWorkflowNoteMsg, 160) || "Nessuna nota operativa"}
                                 </p>
                                 {lastWorkflowNote?.actor && (
-                                    <p className="text-[10px] text-neutral-500 dark:text-neutral-400">
+                                    <p className="text-[10px] nex-op-muted">
                                         Ultima nota di{" "}
                                         <span className="font-medium">
                                             {lastWorkflowNote.actor.name ?? "Utente sconosciuto"}
@@ -207,10 +207,10 @@ const TextRequestCard: React.FC<Props> = ({
 
                         {prezzoFinale != null && (
                             <div className="flex min-w-[120px] flex-col">
-                                <h4 className="mb-0.5 text-[11px] uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                                <h4 className="mb-0.5 text-[11px] uppercase tracking-wide nex-op-muted">
                                     {priceLabel}
                                 </h4>
-                                <p className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                                <p className="text-sm font-semibold nex-op-text">
                                     {NumberToEuro({ convert: prezzoFinale })}
                                 </p>
                             </div>
@@ -218,7 +218,7 @@ const TextRequestCard: React.FC<Props> = ({
                     </div>
 
                     {isBuyer && (
-                        <p className="mt-1 text-[10px] text-neutral-500 dark:text-neutral-400">
+                        <p className="mt-1 text-[10px] nex-op-muted">
                             Dal pannello di dettaglio potrai proporre uno o più prodotti in sostituzione,
                             che verranno quotati al momento della selezione.
                         </p>

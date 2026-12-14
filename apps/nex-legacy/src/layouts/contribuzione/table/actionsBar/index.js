@@ -9,7 +9,6 @@ import MDTypography from 'components/MDTypography';
 import { icon_close, icon_delete, icon_eurSymbol, icon_percent, icon_saveMoney } from 'config/icons';
 import { icon_save } from 'config/icons';
 import { FDIconButton } from "@nex/fd-ui";
-import theme from 'assets/theme';
 import { icon_multiFunction } from 'config/icons';
 import { CheckAdminPermissions } from 'utils/checkAdminPermissions';
 import { MainTheme } from 'assets/settingsTheme';
@@ -132,11 +131,11 @@ contributionsList, setTemp_param, userContext, buyerTarget}) {
                             sx={{ cursor: 'pointer', width: '100%', height: '100%',
                                 backgroundColor: `${!temp_param.ribasso_type ? palette.primary.dark : trasparent}`, p: 0.5, borderRadius: 1 }}
                             position="start">
-                                {icon_percent({ width: 15, height: 15, color: `${!temp_param.ribasso_type ? palette.white.main : palette.primary.dark}`})}</InputAdornment>
+                                {icon_percent({ width: 15, height: 15, color: `${!temp_param.ribasso_type ? palette.primary.contrastText : palette.primary.dark}`})}</InputAdornment>
                             <InputAdornment onClick={() => ChangeRibassoType__temp()} className='transition-all-css'
                             sx={{ cursor: 'pointer', width: '100%', height: '100%',
                                 backgroundColor: `${temp_param.ribasso_type ? palette.primary.dark : trasparent}`, p: 0.5, borderRadius: 1 }}
-                            position="start">{icon_eurSymbol({ width: 15, height: 15, color: `${temp_param.ribasso_type ? palette.white.main : palette.primary.dark}` })}</InputAdornment>
+                            position="start">{icon_eurSymbol({ width: 15, height: 15, color: `${temp_param.ribasso_type ? palette.primary.contrastText : palette.primary.dark}` })}</InputAdornment>
                         </Stack>,
                     }}
                 />

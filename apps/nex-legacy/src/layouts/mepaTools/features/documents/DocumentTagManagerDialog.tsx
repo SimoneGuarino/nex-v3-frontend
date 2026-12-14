@@ -45,18 +45,18 @@ export function DocumentTagManagerDialog({ open, tags, busy, onClose, onCreate, 
             <div className="space-y-4">
                 <div className="flex items-start justify-between gap-4">
                     <div>
-                        <p className="text-sm font-black text-slate-900 dark:text-neutral-100">Organizza il fascicolo</p>
-                        <p className="mt-1 max-w-xl text-xs leading-5 text-slate-500 dark:text-neutral-400">
+                        <p className="text-sm font-black nex-op-text">Organizza il fascicolo</p>
+                        <p className="mt-1 max-w-xl text-xs leading-5 nex-op-muted">
                             Personalizza nome e colore dei tag della gara. I tag aiutano l&apos;organizzazione del workspace e non modificano l&apos;analisi AI.
                         </p>
                     </div>
                 </div>
 
-                <div className="rounded-2xl border border-sky-100 bg-sky-50/60 p-3.5 dark:border-sky-900/50 dark:bg-sky-950/20">
+                <div className="rounded-2xl border nex-op-profile-accent-border nex-op-interview-active-bg p-3.5">
                     <div className="mb-2.5 flex items-center justify-between gap-3">
                         <div>
-                            <p className="text-xs font-black uppercase tracking-[0.08em] text-sky-700 dark:text-sky-300">Nuovo tag</p>
-                            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-neutral-400">Crea un&apos;etichetta personalizzata per questa gara.</p>
+                            <p className="text-xs font-black uppercase tracking-[0.08em] nex-op-accent">Nuovo tag</p>
+                            <p className="mt-0.5 text-[11px] nex-op-muted">Crea un&apos;etichetta personalizzata per questa gara.</p>
                         </div>
                     </div>
                     <div className="grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
@@ -88,8 +88,8 @@ export function DocumentTagManagerDialog({ open, tags, busy, onClose, onCreate, 
                 <div>
                     <div className="mb-2 flex items-center justify-between px-1">
                         <div>
-                            <p className="text-xs font-black uppercase tracking-[0.08em] text-slate-500 dark:text-neutral-400">Tag disponibili</p>
-                            <p className="mt-0.5 text-[11px] text-slate-400">{visibleTags.length} tag nella gara</p>
+                            <p className="text-xs font-black uppercase tracking-[0.08em] nex-op-muted">Tag disponibili</p>
+                            <p className="mt-0.5 text-[11px] nex-op-muted">{visibleTags.length} tag nella gara</p>
                         </div>
                     </div>
 
@@ -100,13 +100,13 @@ export function DocumentTagManagerDialog({ open, tags, busy, onClose, onCreate, 
                             return (
                                 <div
                                     key={tag.tagId}
-                                    className="grid gap-2.5 rounded-2xl border border-slate-100 bg-white p-3 transition-shadow hover:shadow-sm dark:border-neutral-800 dark:bg-neutral-900 sm:grid-cols-[minmax(130px,0.65fr)_minmax(190px,1fr)_auto_auto] sm:items-center"
+                                    className="grid gap-2.5 rounded-2xl border nex-op-border nex-op-panel-surface p-3 transition-shadow hover:shadow-sm sm:grid-cols-[minmax(130px,0.65fr)_minmax(190px,1fr)_auto_auto] sm:items-center"
                                 >
                                     <div className="min-w-0">
                                         <span className={`inline-flex max-w-full truncate rounded-full border px-2.5 py-1 text-[11px] font-black ${documentTagColorClass[draft.color]}`}>
                                             {draft.label.trim() || tag.label}
                                         </span>
-                                        <p className="mt-1 truncate text-[10px] font-semibold uppercase tracking-[0.06em] text-slate-400">
+                                        <p className="mt-1 truncate text-[10px] font-semibold uppercase tracking-[0.06em] nex-op-muted">
                                             {tag.kind === "SYSTEM" ? "Standard gara" : "Personalizzato"}
                                         </p>
                                     </div>

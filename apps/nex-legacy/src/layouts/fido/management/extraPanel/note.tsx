@@ -5,7 +5,6 @@ import { PopupInfo } from 'components/PopupInfo';
 import { icon_close, icon_info } from 'config/icons';
 import LoadingButton from '@mui/lab/LoadingButton';
 import MinLoader from '../../../../minLoader';
-import { MainTheme } from 'assets/settingsTheme';
 import { RichTextEditor } from '@nex/fd-ui';
 
 
@@ -20,17 +19,17 @@ interface NoteProps {
 };
 export const Note: React.FC<NoteProps> = ({ status, handleComments, onSendLoad,
     ChangePanelStatus, Send, ChangeComments }) => {
-    const palette = MainTheme().palette;
+
 
     return <Backdrop open={status} sx={{ color: '#fff', zIndex: (theme: any) => theme.zIndex.drawer + 1 }}>
         <Card sx={{ width: '40%', height: '70%', borderRadius: 5, p: 2, alignItems: 'center' }}>
             <Stack direction='row' width='100%' alignItems='center'>
                 <Typography variant='h4'>Completa la Richiesta</Typography>
                 <IconButton sx={{
-                    ml: 'auto', backgroundColor: palette.error.light,
-                    "&:hover": { backgroundColor: palette.error.dark }
+                    ml: 'auto', backgroundColor: "var(--nex-color-danger)",
+                    "&:hover": { backgroundColor: "var(--nex-color-danger)", filter: "brightness(.9)" }
                 }} onClick={() => ChangePanelStatus()}>
-                    {icon_close({ color: '#fff' })}
+                    {icon_close({ color: "var(--nex-color-danger-contrast)" })}
                 </IconButton>
             </Stack>
 

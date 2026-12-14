@@ -80,13 +80,13 @@ function makeDetailsColumns() {
 }
 
 const TableCell: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
-    <td className={cn("px-3 py-2 text-[12px] text-neutral-700 dark:text-neutral-300", className)}>
+    <td className={cn("px-3 py-2 text-[12px] nex-op-secondary", className)}>
         {children}
     </td>
 );
 
 const TableHeader: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
-    <th className={cn("px-3 py-2 text-left text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-900/50", className)}>
+    <th className={cn("px-3 py-2 text-left text-[11px] font-semibold nex-op-secondary nex-op-panel-subtle", className)}>
         {children}
     </th>
 );
@@ -306,7 +306,7 @@ export const Payments: React.FC<{
                             <div className="overflow-x-auto">
                                 <table className="w-full text-[12px]">
                                     <thead>
-                                        <tr className="border-b border-neutral-200 dark:border-neutral-800">
+                                        <tr className="border-b nex-op-border">
                                             <TableHeader>Data</TableHeader>
                                             <TableHeader>Movimento</TableHeader>
                                             <TableHeader>Causale</TableHeader>
@@ -317,7 +317,7 @@ export const Payments: React.FC<{
                                         {items.slice(0, 5).map((row, idx) => (
                                             <tr
                                                 key={`${toDisplayText(row.NUMOV)}-${toDisplayText(row.DAMOV)}-${idx}`}
-                                                className="border-b border-neutral-100 dark:border-neutral-800/50 hover:bg-neutral-50 dark:hover:bg-neutral-900/40 transition"
+                                                className="border-b nex-op-border nex-op-hover transition"
                                             >
                                                 <TableCell>{toDisplayText(row.DAMOV)}</TableCell>
                                                 <TableCell>{toDisplayText(row.NUMOV)}</TableCell>
@@ -333,7 +333,7 @@ export const Payments: React.FC<{
                         </div>
                     ) : (
                         <div className="p-6 text-center">
-                            <p className="text-[12px] text-neutral-500 dark:text-neutral-400">
+                            <p className="text-[12px] nex-op-muted">
                                 Nessun pagamento disponibile
                             </p>
                         </div>
@@ -345,20 +345,20 @@ export const Payments: React.FC<{
         return (
             <div className="h-full min-h-0 flex flex-col">
                 {hasErr && (
-                    <div className="shrink-0 m-4 rounded-2xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/30 px-4 py-3">
-                        <p className="text-[12px] font-semibold text-rose-800 dark:text-rose-200">Errore nel caricamento pagamenti</p>
-                        <p className="mt-1 text-[11px] text-rose-700/80 dark:text-rose-200/80">
+                    <div className="shrink-0 m-4 rounded-2xl border nex-op-panel-danger-border nex-op-panel-danger-bg px-4 py-3">
+                        <p className="text-[12px] font-semibold nex-op-danger">Errore nel caricamento pagamenti</p>
+                        <p className="mt-1 text-[11px] nex-op-danger">
                             Controlla la console per dettagli.
                         </p>
                     </div>
                 )}
 
                 {loading && items.length === 0 && (
-                    <div className="shrink-0 m-4 rounded-2xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/60 dark:bg-neutral-900/40 p-4">
-                        <div className="h-3 w-40 rounded bg-neutral-200/70 dark:bg-neutral-800/70 animate-pulse" />
+                    <div className="shrink-0 m-4 rounded-2xl border nex-op-border nex-op-panel-translucent p-4">
+                        <div className="h-3 w-40 rounded nex-op-skeleton animate-pulse" />
                         <div className="mt-4 space-y-2">
-                            <div className="h-2 w-full rounded bg-neutral-200/60 dark:bg-neutral-800/60 animate-pulse" />
-                            <div className="h-2 w-5/6 rounded bg-neutral-200/60 dark:bg-neutral-800/60 animate-pulse" />
+                            <div className="h-2 w-full rounded nex-op-skeleton animate-pulse" />
+                            <div className="h-2 w-5/6 rounded nex-op-skeleton animate-pulse" />
                         </div>
                     </div>
                 )}
@@ -391,8 +391,8 @@ export const Payments: React.FC<{
                 )}
 
                 {!loading && items.length === 0 && !hasErr && (
-                    <div className="h-full flex items-center justify-center rounded-lg border border-neutral-200 dark:border-neutral-800 text-center bg-neutral-50 dark:bg-neutral-900/50">
-                        <p className="text-[12px] text-neutral-500 dark:text-neutral-400">
+                    <div className="h-full flex items-center justify-center rounded-lg border nex-op-border text-center nex-op-panel-subtle">
+                        <p className="text-[12px] nex-op-muted">
                             Nessun pagamento disponibile per questo cliente
                         </p>
                     </div>

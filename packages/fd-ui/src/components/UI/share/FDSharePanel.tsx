@@ -80,11 +80,11 @@ export interface FDSharePanelProps {
 /** Chip utente selezionato */
 function UserChip({ u, defaultAvatar, onRemove, args, disabled }: { u: ShareTarget; defaultAvatar?: string; onRemove: () => void; disabled: boolean; args: { API_USERS: string } }) {
     return (
-        <div className="flex items-center gap-2 rounded-full bg-neutral-100 dark:bg-neutral-800 px-2 py-1 text-xs">
+        <div className="flex items-center gap-2 rounded-full nex-fd-overlay-subtle px-2 py-1 text-xs">
             <UserAvatar src={u.immagini?.avatar} defaultAvatarSrc={defaultAvatar} name={u.nome} 
                 cognome={u.cognome} size={8} cover={{ src: u.immagini?.cover, active: true }} bio={u.biografia} args={args} />
             <span className="max-w-[160px] truncate">{u.nome} {u.cognome}</span>
-            <button type="button" disabled={disabled} aria-label={`Rimuovi ${u.nome} ${u.cognome}`} onClick={onRemove} className="rounded-full hover:bg-neutral-200/80 dark:hover:bg-neutral-700 p-1">
+            <button type="button" disabled={disabled} aria-label={`Rimuovi ${u.nome} ${u.cognome}`} onClick={onRemove} className="rounded-full nex-fd-overlay-item p-1">
                 <MdCloseIcon />
             </button>
         </div>
@@ -170,21 +170,21 @@ function ShareSession({
                             radius="2xl"
                             shadow="2xl"
                             color="light"
-                            className="w-full md:w-[min(880px,92vw)] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800"
+                            className="w-full md:w-[min(880px,92vw)] nex-fd-overlay-surface nex-fd-overlay-shadow border nex-fd-overlay-divider"
                             initial={{ y: 24, opacity: 0 }}
                             animate={{ y: 0, opacity: 1, transition: { type: "spring", stiffness: 380, damping: 30 } }}
                             exit={{ y: 24, opacity: 0 }}
                         >
                             {!interactive && (
-                                <div className="absolute inset-0 z-[5] bg-black/10 pointer-events-auto" aria-hidden="true" />
+                                <div className="absolute inset-0 z-[5] nex-fd-overlay-lock pointer-events-auto" aria-hidden="true" />
                             )}
                             <div className={interactive ? "" : "pointer-events-none select-none opacity-60"} aria-disabled={!interactive}>
                                 {/* Header */}
-                                <div className="flex items-center gap-3 p-3 md:p-4 border-b border-neutral-200 dark:border-neutral-800">
-                                    <div className="h-9 w-9 grid place-items-center rounded-full bg-blue-600 text-white"><MdFilePresentIcon /></div>
+                                <div className="flex items-center gap-3 p-3 md:p-4 border-b nex-fd-overlay-divider">
+                                    <div className="h-9 w-9 grid place-items-center rounded-full nex-fd-overlay-accent-icon"><MdFilePresentIcon /></div>
                                     <div className="flex-1 min-w-0">
                                         <div className="text-sm font-semibold truncate">{title}</div>
-                                        <div className="text-xs text-neutral-500 truncate">
+                                        <div className="text-xs nex-fd-overlay-muted truncate">
                                             {summaryText ?? `${docs.length} allegato${docs.length > 1 ? "i" : ""}${docsText ? `: ${docsText}` : ""}${docsMore ? ` (+${docsMore})` : ""}`}
                                         </div>
                                     </div>
@@ -196,23 +196,23 @@ function ShareSession({
                                 <div className="grid md:grid-cols-[1fr_1.2fr] gap-0 md:gap-6">
                                     {/* Colonna sinistra: selezionati + messaggio */}
                                     <div className="p-3 md:p-4" data-tour="docs-filters-share-recip">
-                                        <div className="mb-2 text-xs text-neutral-500">Destinatari ({selected.length}/{allowMulti ? maxRecipients : 1})</div>
+                                        <div className="mb-2 text-xs nex-fd-overlay-muted">Destinatari ({selected.length}/{allowMulti ? maxRecipients : 1})</div>
                                         <div className="flex flex-wrap gap-2 min-h-[42px]">
                                             {selected.map((u) => (
                                                 <UserChip key={u._id} u={u} defaultAvatar={defaultAvatar} disabled={!interactive} onRemove={() => toggle(u)} args={args} />
                                             ))}
-                                            {selected.length === 0 && <div className="text-xs text-neutral-400">Nessuno selezionato</div>}
+                                            {selected.length === 0 && <div className="text-xs nex-fd-overlay-muted">Nessuno selezionato</div>}
                                         </div>
 
                                         <div className="mt-4">
-                                            <div className="mb-2 text-xs text-neutral-500">Messaggio (opzionale)</div>
+                                            <div className="mb-2 text-xs nex-fd-overlay-muted">Messaggio (opzionale)</div>
                                             {/* Puoi sostituire con un textarea leggero se preferisci */}
                                             <RichTextEditor value={message} onChange={value => { if (isActive && !busy.current) setMessage(value); }} maxHeight={180} disabled={!interactive} debounceMs={0} />
                                         </div>
                                     </div>
 
                                     {/* Colonna destra: search + list */}
-                                    <div className="p-3 md:p-4 border-t md:border-t-0 md:border-l border-neutral-200 dark:border-neutral-800">
+                                    <div className="p-3 md:p-4 border-t md:border-t-0 md:border-l nex-fd-overlay-divider">
                                         <div data-tour="docs-filters-share-search">
                                             <FDUserSearchPicker<ShareTarget> scopeKey={scopeKey || args.API_USERS || 'share'}
                                                 fetchUsers={fetchUsers} autoSearch windowed minQueryLength={minQueryLength}
@@ -224,9 +224,9 @@ function ShareSession({
                                     </div>
                                 </div>
 
-                                {error && <p role="alert" className="p-3 text-sm">{error}</p>}
+                                {error && <p role="alert" className="p-3 text-sm nex-fd-field-message-error">{error}</p>}
                                 {/* Footer */}
-                                <div className="flex items-center justify-end gap-2 p-3 md:p-4 border-t border-neutral-200 dark:border-neutral-800">
+                                <div className="flex items-center justify-end gap-2 p-3 md:p-4 border-t nex-fd-overlay-divider">
                                     <span data-tour="docs-filters-share-send">
                                         <FDButton variant="soft" color="neutral" disabled={!interactive} onClick={close}>Annulla</FDButton>
                                         <FDButton

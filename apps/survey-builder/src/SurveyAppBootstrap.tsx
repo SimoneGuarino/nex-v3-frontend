@@ -7,22 +7,11 @@ import {
     clearCrossAppLoading,
 } from "@nex/ui-feedback";
 
-// lettura robusta da localStorage (evita eccezioni su JSON e SSR)
-function loadFromLocalStorageBool(key: string, fallback = false): boolean {
-    if (typeof window === "undefined") return fallback; // SSR safe
-    try {
-        const raw = localStorage.getItem(key);
-        if (raw == null) return fallback;
-        if (raw === "true") return true;
-        if (raw === "false") return false;
-        return Boolean(JSON.parse(raw));
-    } catch {
-        return fallback;
-    }
-}
+import { useNexTheme } from "@nex/theme-system";
 
 export default function SurveyAppBootstrap({ children }: { children: React.ReactNode }) {
-    const darkMode = loadFromLocalStorageBool("darkMode", false);
+    const { preferences } = useNexTheme();
+    const darkMode = preferences.mode === "dark";
 
     const handoff = useMemo(() => readCrossAppLoading(), []);
     const [showSplash, setShowSplash] = useState(!!handoff);

@@ -346,12 +346,12 @@ function ViewToolbar({
     const filterButtons = useMemo(() => TIMELINE_FILTERS.map((item, index) => ({
         title: TIMELINE_FILTER_LABELS[item],
         icon: filter === item
-            ? <FiCheckCircleIcon className="h-4 w-4 text-emerald-400" />
-            : <span className="h-4 w-4 rounded-full border border-white/20" aria-hidden="true" />,
+            ? <FiCheckCircleIcon className="h-4 w-4 nex-fd-menu-success" />
+            : <span className="h-4 w-4 rounded-full border nex-fd-overlay-divider" aria-hidden="true" />,
         separator: index === 2 || index === 8,
         className: filter === item
-            ? "bg-white/10 font-bold text-white"
-            : "text-neutral-200",
+            ? "nex-fd-menu-selected font-bold"
+            : undefined,
         onClick: () => onFilterChange(item),
     })), [filter, onFilterChange]);
 
@@ -753,7 +753,7 @@ function EventInspector({
                 ) : null}
             </div>
 
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 openFor={appearanceOpen}
                 pos={appearanceAnchorRef}
                 placement="bottom-end"

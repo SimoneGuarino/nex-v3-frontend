@@ -82,7 +82,7 @@ export const PreviousRevisionConditionsDialog: React.FC<Props> = ({
             open={open}
             onClose={onClose}
             title={`Condizioni revisione precedente · Q-${formatProgNum(sourceProgNum)}`}
-            titleIcon={<FiTagIcon className="h-4 w-4 text-sky-500" />}
+            titleIcon={<FiTagIcon className="h-4 w-4 nex-op-info" />}
             size="3xl"
             customActions={
                 <FDButton variant="outline" color="neutral" onClick={onClose}>
@@ -91,7 +91,7 @@ export const PreviousRevisionConditionsDialog: React.FC<Props> = ({
             }
         >
             <div className="flex flex-col gap-3">
-                <div className="rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs text-sky-800 dark:border-sky-800 dark:bg-sky-950/30 dark:text-sky-200">
+                <div className="rounded-xl border nex-op-panel-info-border nex-op-panel-info-bg px-3 py-2 text-xs nex-op-info">
                     Questi valori provengono dalla quotazione precedente e non sono condizioni attive. “Riprendi condizioni” precompila
                     soltanto il normale pannello buyer: il salvataggio avviene esclusivamente con il workflow standard.
                 </div>
@@ -118,21 +118,21 @@ export const PreviousRevisionConditionsDialog: React.FC<Props> = ({
                         return (
                             <div
                                 key={String(row?._id ?? revision?.sourceQuotationProductId ?? `revision-row-${index}`)}
-                                className="rounded-xl border border-neutral-200 bg-white/70 p-3 dark:border-neutral-700 dark:bg-neutral-900/60"
+                                className="rounded-xl border nex-op-border nex-op-panel-translucent p-3"
                             >
                                 <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                                     <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                                            <span className="text-sm font-semibold nex-op-text">
                                                 {code ? `${code} · ` : ""}{description}
                                             </span>
                                             {condition?.kind === "ACCEPTED_SUBSTITUTION" && (
-                                                <span className="rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 text-[10px] font-semibold text-violet-700 dark:border-violet-800 dark:bg-violet-950/30 dark:text-violet-200">
+                                                <span className="rounded-full border nex-op-profile-evolution-border nex-op-profile-evolution-bg px-2 py-0.5 text-[10px] font-semibold nex-op-profile-evolution-text">
                                                     SOSTITUZIONE PRECEDENTE
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                                        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] nex-op-muted">
                                             <span>Buyer: <strong>{row?.codice_buyer ?? condition?.codice_buyer ?? "N/D"}</strong></span>
                                             {isProduct && <span>Quantità: <strong>{row?.quantita ?? condition?.quantita ?? "N/D"}</strong></span>}
                                             {revision?.sourceRowState && <span>Stato precedente: <strong>{String(revision.sourceRowState).replace(/_/g, " ")}</strong></span>}
@@ -140,18 +140,18 @@ export const PreviousRevisionConditionsDialog: React.FC<Props> = ({
                                     </div>
 
                                     <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-                                        <div className="rounded-lg border border-neutral-200 px-3 py-2 text-right dark:border-neutral-700">
-                                            <div className="text-[10px] uppercase tracking-wide text-neutral-400">Prezzo precedente</div>
-                                            <div className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                                        <div className="rounded-lg border nex-op-border px-3 py-2 text-right">
+                                            <div className="text-[10px] uppercase tracking-wide nex-op-muted">Prezzo precedente</div>
+                                            <div className="text-sm font-semibold nex-op-text">
                                                 {Number.isFinite(price) ? euro(price) : "N/D"}
                                             </div>
                                         </div>
 
-                                        <div className="rounded-lg border border-neutral-200 px-3 py-2 dark:border-neutral-700">
-                                            <div className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-neutral-400">
+                                        <div className="rounded-lg border nex-op-border px-3 py-2">
+                                            <div className="flex items-center gap-1 text-[10px] uppercase tracking-wide nex-op-muted">
                                                 <FiClockIcon size={11} /> Validità
                                             </div>
-                                            <div className={expired ? "text-xs font-semibold text-amber-600 dark:text-amber-300" : "text-xs font-semibold text-neutral-800 dark:text-neutral-200"}>
+                                            <div className={expired ? "text-xs font-semibold nex-op-warning " : "text-xs font-semibold nex-op-text "}>
                                                 {validExpiry ? formatDate(expiryRaw) : "Non indicata"}
                                                 {expired ? " · scaduta" : ""}
                                             </div>
@@ -175,7 +175,7 @@ export const PreviousRevisionConditionsDialog: React.FC<Props> = ({
                     })}
 
                     {sortedRows.length === 0 && (
-                        <div className="rounded-xl border border-dashed border-neutral-300 p-8 text-center text-sm text-neutral-500 dark:border-neutral-700">
+                        <div className="rounded-xl border border-dashed nex-op-panel-border-strong p-8 text-center text-sm nex-op-muted">
                             Nessuna condizione precedente disponibile per il tuo perimetro buyer.
                         </div>
                     )}

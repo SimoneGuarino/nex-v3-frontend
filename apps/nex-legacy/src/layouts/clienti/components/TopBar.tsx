@@ -515,7 +515,7 @@ const Topbar: React.FC<TopbarProps> = ({
             </div>
 
             {/* CONTEXT MENU: azioni compatte Anagrafica */}
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 openFor={extraActionsOpen}
                 pos={extraActionsBtnRef}
                 className="!w-[280px] !max-w-[calc(100vw-24px)]"

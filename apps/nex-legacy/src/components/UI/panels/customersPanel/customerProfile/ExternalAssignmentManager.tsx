@@ -116,18 +116,18 @@ export const ExternalAssignmentManager: React.FC<{
 
     return (
         <>
-            <div className="rounded-2xl border border-sky-100 dark:border-sky-900/40 bg-sky-50/70 dark:bg-sky-950/20 p-4">
+            <div className="rounded-2xl border nex-op-panel-info-border nex-op-panel-info-bg p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
-                        <div className="flex items-center gap-2 text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                        <div className="flex items-center gap-2 text-sm font-semibold nex-op-text">
                             <FiUserCheck />
                             Gestione incarico esterno
                         </div>
-                        <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-300">
+                        <p className="mt-1 text-xs nex-op-secondary">
                             {currentAssigneeLabel(assignment)}
                         </p>
                         {assignment && (
-                            <p className="mt-1 text-[10px] text-neutral-500 dark:text-neutral-400">
+                            <p className="mt-1 text-[10px] nex-op-muted">
                                 Stato {assignment.status ?? "—"} · versione {assignment.version}
                             </p>
                         )}
@@ -176,24 +176,24 @@ export const ExternalAssignmentManager: React.FC<{
                         placeholder="Nome, cognome o username"
                     />
 
-                    <div className="max-h-72 overflow-y-auto rounded-xl border border-neutral-200 dark:border-neutral-800 divide-y divide-neutral-100 dark:divide-neutral-800">
+                    <div className="max-h-72 overflow-y-auto rounded-xl border nex-op-border divide-y nex-op-profile-divider">
                         {loadingCandidates ? (
-                            <div className="p-4 text-sm text-neutral-500">Ricerca in corso...</div>
+                            <div className="p-4 text-sm nex-op-muted">Ricerca in corso...</div>
                         ) : candidates.length === 0 ? (
-                            <div className="p-4 text-sm text-neutral-500">Nessun commerciale assegnabile trovato.</div>
+                            <div className="p-4 text-sm nex-op-muted">Nessun commerciale assegnabile trovato.</div>
                         ) : candidates.map((candidate) => {
                             const active = selected?.id === candidate.id;
                             return (
                                 <button
                                     key={candidate.id}
                                     type="button"
-                                    className={`w-full px-4 py-3 text-left transition ${active ? "bg-sky-50 dark:bg-sky-950/30" : "hover:bg-neutral-50 dark:hover:bg-neutral-800/60"}`}
+                                    className={`w-full px-4 py-3 text-left transition ${active ? "nex-op-panel-info-bg" : "nex-op-hover"}`}
                                     onClick={() => setSelected(candidate)}
                                 >
-                                    <div className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                                    <div className="text-sm font-semibold nex-op-text">
                                         {assigneeLabel(candidate)}
                                     </div>
-                                    <div className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                                    <div className="mt-1 text-[11px] nex-op-muted">
                                         {candidate.username ?? "—"}
                                         {candidate.agentCodes?.length ? ` · ${candidate.agentCodes.join(", ")}` : ""}
                                     </div>
@@ -202,7 +202,7 @@ export const ExternalAssignmentManager: React.FC<{
                         })}
                     </div>
 
-                    <div className="flex justify-end gap-2 border-t border-neutral-100 dark:border-neutral-800 pt-4">
+                    <div className="flex justify-end gap-2 border-t nex-op-border pt-4">
                         <FDButton variant="outline" color="neutral" onClick={() => setDialogOpen(false)} disabled={saving}>
                             Annulla
                         </FDButton>

@@ -383,10 +383,10 @@ export function productReviewStatusLabel(status?: string) {
  */
 export function productReviewStatusClass(status?: string) {
     const normalized = String(status ?? "PENDING_REVIEW").toUpperCase();
-    if (normalized === "VALIDATED") return "bg-emerald-50 text-emerald-700 ring-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-200 dark:ring-emerald-900/40";
-    if (normalized === "CORRECTED") return "bg-blue-50 text-blue-700 ring-blue-100 dark:bg-blue-950/30 dark:text-blue-200 dark:ring-blue-900/40";
-    if (normalized === "REJECTED") return "bg-red-50 text-red-700 ring-red-100 dark:bg-red-950/30 dark:text-red-200 dark:ring-red-900/40";
-    return "bg-amber-50 text-amber-700 ring-amber-100 dark:bg-amber-950/30 dark:text-amber-200 dark:ring-amber-900/40";
+    if (normalized === "VALIDATED") return "nex-op-product-success-bg nex-op-product-success-text nex-op-product-success-ring";
+    if (normalized === "CORRECTED") return "nex-op-product-info-bg nex-op-product-info-text nex-op-product-info-ring";
+    if (normalized === "REJECTED") return "nex-op-product-danger-bg nex-op-product-danger-text nex-op-product-danger-ring";
+    return "nex-op-product-warning-bg nex-op-product-warning-text nex-op-product-warning-ring";
 }
 
 /**
@@ -420,7 +420,7 @@ export function productOperationalStatus(item: ExtractedItemView, options?: { ha
     if (hasSavedDescriptiveRequest) {
         return {
             label: "Richiesta pronta",
-            className: "bg-sky-50 text-sky-700 ring-sky-100 dark:bg-sky-950/30 dark:text-sky-200 dark:ring-sky-900/40",
+            className: "nex-op-product-core-bg nex-op-product-core-text nex-op-product-core-ring",
         };
     }
 
@@ -428,7 +428,7 @@ export function productOperationalStatus(item: ExtractedItemView, options?: { ha
     if (hasSelectedProduct) {
         return {
             label: "Prodotto scelto",
-            className: "bg-emerald-50 text-emerald-700 ring-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-200 dark:ring-emerald-900/40",
+            className: "nex-op-product-success-bg nex-op-product-success-text nex-op-product-success-ring",
         };
     }
 
@@ -500,12 +500,12 @@ export function productProposalLabel(item: ExtractedItemView): string {
  * Returns the badge style for the proposal kind.
  */
 export function productProposalClass(item: ExtractedItemView): string {
-    if (isServiceOrSolutionRequirementRow(item)) return "bg-violet-50 text-violet-700 ring-violet-100 dark:bg-violet-950/30 dark:text-violet-200 dark:ring-violet-900/40";
+    if (isServiceOrSolutionRequirementRow(item)) return "nex-op-product-evolution-bg nex-op-product-evolution-text nex-op-product-evolution-ring";
     const kind = productProposalKind(item);
-    if (kind === "MANUAL") return "bg-blue-50 text-blue-700 ring-blue-100 dark:bg-blue-950/30 dark:text-blue-200 dark:ring-blue-900/40";
-    if (kind === "BEST") return "bg-emerald-50 text-emerald-700 ring-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-200 dark:ring-emerald-900/40";
-    if (kind === "SUBSTITUTE") return "bg-sky-50 text-sky-700 ring-sky-100 dark:bg-sky-950/30 dark:text-sky-200 dark:ring-sky-900/40";
-    return "bg-red-50 text-red-700 ring-red-100 dark:bg-red-950/30 dark:text-red-200 dark:ring-red-900/40";
+    if (kind === "MANUAL") return "nex-op-product-info-bg nex-op-product-info-text nex-op-product-info-ring";
+    if (kind === "BEST") return "nex-op-product-success-bg nex-op-product-success-text nex-op-product-success-ring";
+    if (kind === "SUBSTITUTE") return "nex-op-product-core-bg nex-op-product-core-text nex-op-product-core-ring";
+    return "nex-op-product-danger-bg nex-op-product-danger-text nex-op-product-danger-ring";
 }
 
 /**
@@ -524,12 +524,12 @@ export function productMatchBucketLabel(item: ExtractedItemView): string {
  * Returns the badge style for a match-readiness bucket.
  */
 export function productMatchBucketClass(item: ExtractedItemView): string {
-    if (isServiceOrSolutionRequirementRow(item)) return "bg-violet-50 text-violet-700 ring-violet-100 dark:bg-violet-950/30 dark:text-violet-200 dark:ring-violet-900/40";
+    if (isServiceOrSolutionRequirementRow(item)) return "nex-op-product-evolution-bg nex-op-product-evolution-text nex-op-product-evolution-ring";
     const bucket = productMatchBucket(item);
-    if (bucket === "READY") return "bg-emerald-50 text-emerald-700 ring-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-200 dark:ring-emerald-900/40";
-    if (bucket === "BUYER_REVIEW") return "bg-blue-50 text-blue-700 ring-blue-100 dark:bg-blue-950/30 dark:text-blue-200 dark:ring-blue-900/40";
-    if (bucket === "MANUAL") return "bg-violet-50 text-violet-700 ring-violet-100 dark:bg-violet-950/30 dark:text-violet-200 dark:ring-violet-900/40";
-    return "bg-red-50 text-red-700 ring-red-100 dark:bg-red-950/30 dark:text-red-200 dark:ring-red-900/40";
+    if (bucket === "READY") return "nex-op-product-success-bg nex-op-product-success-text nex-op-product-success-ring";
+    if (bucket === "BUYER_REVIEW") return "nex-op-product-info-bg nex-op-product-info-text nex-op-product-info-ring";
+    if (bucket === "MANUAL") return "nex-op-product-evolution-bg nex-op-product-evolution-text nex-op-product-evolution-ring";
+    return "nex-op-product-danger-bg nex-op-product-danger-text nex-op-product-danger-ring";
 }
 
 /**
@@ -624,10 +624,10 @@ export function productRecommendationLabel(candidate: any, kind?: "best" | "subs
  */
 export function productRecommendationClass(candidate: any, kind?: "best" | "substitute"): string {
     const governance = productCandidateGovernanceState(candidate);
-    if (governance === "REJECTED") return "bg-red-50 text-red-700 ring-red-100 dark:bg-red-950/30 dark:text-red-200 dark:ring-red-900/40";
-    if (governance === "REVIEW_REQUIRED" || governance === "LEGACY_UNVERIFIED") return "bg-amber-50 text-amber-700 ring-amber-100 dark:bg-amber-950/30 dark:text-amber-200 dark:ring-amber-900/40";
-    if (kind === "best" || String(candidate?.recommendationType ?? "").toUpperCase() === "BEST_MATCH") return "bg-emerald-50 text-emerald-700 ring-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-200 dark:ring-emerald-900/40";
-    return "bg-blue-50 text-blue-700 ring-blue-100 dark:bg-blue-950/30 dark:text-blue-200 dark:ring-blue-900/40";
+    if (governance === "REJECTED") return "nex-op-product-danger-bg nex-op-product-danger-text nex-op-product-danger-ring";
+    if (governance === "REVIEW_REQUIRED" || governance === "LEGACY_UNVERIFIED") return "nex-op-product-warning-bg nex-op-product-warning-text nex-op-product-warning-ring";
+    if (kind === "best" || String(candidate?.recommendationType ?? "").toUpperCase() === "BEST_MATCH") return "nex-op-product-success-bg nex-op-product-success-text nex-op-product-success-ring";
+    return "nex-op-product-info-bg nex-op-product-info-text nex-op-product-info-ring";
 }
 
 /**

@@ -85,10 +85,10 @@ export const Header: React.FC<HeaderProps> = ({ q_, item_, brandSelected, setBra
                 {icon_ArrowLeft()}
             </IconButton>}
             <IconButton sx={{
-                backgroundColor: palette.error.light,
-                "&:hover": { backgroundColor: palette.error.dark }
+                backgroundColor: "var(--nex-color-danger)",
+                "&:hover": { backgroundColor: "var(--nex-color-danger)", filter: "brightness(.9)" }
             }} onClick={BridgeClose}>
-                {icon_close({ color: '#fff' })}
+                {icon_close({ color: "var(--nex-color-danger-contrast)" })}
             </IconButton>
         </Stack>
     </Stack>
@@ -395,8 +395,8 @@ export const AgentsInspect: React.FC<AgentsInspectProps> = ({ brandSelected }) =
                         <Stack direction='row' alignItems='center' justifyContent='space-between'>
                             <MDTypography variant="body2" fontSize="0.9rem">Obiettivo Annuale:</MDTypography>
                             <Tag text={configurazione.annuale == 0 ? 'Non Attivo' : 'Attivo'}
-                                textColor='#fff'
-                                color={configurazione.annuale == 0 ? palette.error.dark : palette.success.dark} />
+                                textColor={configurazione.annuale == 0 ? "var(--nex-color-danger-contrast)" : "var(--nex-color-success-contrast)"}
+                                color={configurazione.annuale == 0 ? "var(--nex-color-danger)" : "var(--nex-color-success)"} />
                         </Stack>
 
                         <Stack direction='row' alignItems='center' justifyContent='space-between'>

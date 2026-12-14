@@ -243,15 +243,15 @@ const toneClasses: Record<
     string
 > = {
     neutral:
-        "bg-neutral-50 text-neutral-700 border-neutral-200 dark:bg-neutral-900/70 dark:text-neutral-100 dark:border-neutral-700",
+        "nex-op-panel-subtle nex-op-secondary nex-op-border ",
     positive:
-        "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-700",
+        "nex-op-panel-success-bg nex-op-panel-success-text nex-op-panel-success-border ",
     negative:
-        "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-700",
+        "nex-op-panel-danger-bg nex-op-danger nex-op-panel-danger-border ",
     highlight:
-        "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-700",
+        "nex-op-panel-info-bg nex-op-info nex-op-panel-info-border ",
     alert:
-        "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-700",
+        "nex-op-panel-warning-bg nex-op-warning nex-op-panel-warning-border ",
 };
 
 function buildEventTitle(event: ProductEventDTO): string {
@@ -467,7 +467,7 @@ const ProductSummaryHeader: React.FC<{
                                     ev.stopPropagation();
                                     setEditingBuyer(false);
                                 }}
-                                className="text-[10px] text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200 underline-offset-2 hover:underline"
+                                className="text-[10px] nex-op-muted nex-op-hover-text underline-offset-2 hover:underline"
                             >
                                 Annulla
                             </button>
@@ -479,15 +479,15 @@ const ProductSummaryHeader: React.FC<{
                     // modalità "pill" semplice
                     return (
                         <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 dark:bg-neutral-900 text-[11px] text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 px-2.5 py-[3px]">
+                            <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-subtle text-[11px] nex-op-secondary border nex-op-border px-2.5 py-[3px]">
                                 {document.codice_buyer ? (
                                     <>
-                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                        <span className="w-1.5 h-1.5 rounded-full nex-op-status-bar-success" />
                                         <span className="font-medium">{document.codice_buyer}</span>
                                     </>
                                 ) : (
                                     <>
-                                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                                        <span className="w-1.5 h-1.5 rounded-full nex-op-status-bar-warning" />
                                         <span className="font-medium">Non assegnato</span>
                                     </>
                                 )}
@@ -500,15 +500,15 @@ const ProductSummaryHeader: React.FC<{
             // pill + "cambia buyer"
             return (
                 <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 dark:bg-neutral-900 text-[11px] text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 px-2.5 py-[3px]">
+                    <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-subtle text-[11px] nex-op-secondary border nex-op-border px-2.5 py-[3px]">
                         {document.codice_buyer ? (
                             <>
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                <span className="w-1.5 h-1.5 rounded-full nex-op-status-bar-success" />
                                 <span className="font-medium">{document.codice_buyer}</span>
                             </>
                         ) : (
                             <>
-                                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                                <span className="w-1.5 h-1.5 rounded-full nex-op-status-bar-warning" />
                                 <span className="font-medium">Non assegnato</span>
                             </>
                         )}
@@ -521,7 +521,7 @@ const ProductSummaryHeader: React.FC<{
                                 ev.stopPropagation();
                                 setEditingBuyer(true);
                             }}
-                            className="text-[10px] font-medium text-sky-600 dark:text-sky-300 hover:text-sky-700 dark:hover:text-sky-200"
+                            className="text-[10px] font-medium nex-op-info nex-op-neg-info-link"
                         >
                             Cambia buyer
                         </button>
@@ -562,14 +562,14 @@ const ProductSummaryHeader: React.FC<{
                     radius="lg"
                     pad="md"
                     shadow="sm"
-                    className="mb-4 flex flex-col gap-3 bg-white/80 dark:bg-neutral-900/80 border border-neutral-200/80 dark:border-neutral-700/80"
+                    className="mb-4 flex flex-col gap-3 nex-op-neg-translucent border nex-op-border"
                 >
                     {/* Header: titolo + stato */}
                     <div className="flex flex-col items-start justify-between gap-2">
                         <div className="w-full space-y-1">
                             <div className="flex w-full justify-between gap-2 mb-2">
-                                <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-700 px-2 py-[2px] text-[10px] text-sky-700 dark:text-sky-200">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
+                                <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-info-bg border nex-op-panel-info-border px-2 py-[2px] text-[10px] nex-op-info">
+                                    <span className="w-1.5 h-1.5 rounded-full nex-op-status-bar-info" />
                                     <span className="font-semibold tracking-[0.08em] uppercase">
                                         Richiesta descrittiva
                                     </span>
@@ -584,35 +584,35 @@ const ProductSummaryHeader: React.FC<{
                                 )}
                             </div>
 
-                            <h2 className="text-[14px] font-semibold text-neutral-800 dark:text-neutral-100 line-clamp-2">
+                            <h2 className="text-[14px] font-semibold nex-op-text line-clamp-2">
                                 {textRequest?.titolo || "Richiesta senza titolo"}
                             </h2>
 
                             {textRequest?.descrizione && (
-                                <p className={`text-[12px] text-neutral-600 dark:text-neutral-300 ${extendedDescription ? "" : "line-clamp-3"}`}>
+                                <p className={`text-[12px] nex-op-secondary ${extendedDescription ? "" : "line-clamp-3"}`}>
                                     {textRequest.descrizione}
                                 </p>
                             )}
 
                             {!!textRequest?.note && (
-                                <div className="mt-3 rounded-xl border border-sky-100 bg-sky-50/70 p-3 dark:border-sky-900/70 dark:bg-sky-950/20">
-                                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-sky-700 dark:text-sky-200">
+                                <div className="mt-3 rounded-xl border nex-op-panel-info-border nex-op-panel-info-bg p-3">
+                                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] nex-op-info">
                                         Nota della richiesta
                                     </span>
-                                    <p className="mt-1 whitespace-pre-line text-[12px] text-neutral-700 dark:text-neutral-200">
+                                    <p className="mt-1 whitespace-pre-line text-[12px] nex-op-secondary">
                                         {textRequest.note}
                                     </p>
                                 </div>
                             )}
 
                             {!!document?.final_ok_link && (document.final_ok_link.oc || document.final_ok_link.fb) && (
-                                <div className="mt-3 rounded-xl border border-emerald-100 bg-emerald-50/70 p-3 dark:border-emerald-900/70 dark:bg-emerald-950/20">
-                                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-emerald-700 dark:text-emerald-200">
+                                <div className="mt-3 rounded-xl border nex-op-panel-success-border nex-op-panel-success-bg p-3">
+                                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] nex-op-panel-success-text">
                                         Collegamenti finali
                                     </span>
-                                    <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-neutral-700 dark:text-neutral-200">
-                                        {document.final_ok_link.oc && <span className="rounded-full border border-emerald-200 px-2 py-1 dark:border-emerald-800">OC {document.final_ok_link.oc}</span>}
-                                        {document.final_ok_link.fb && <span className="rounded-full border border-sky-200 px-2 py-1 dark:border-sky-800">FB {document.final_ok_link.fb}</span>}
+                                    <div className="mt-2 flex flex-wrap gap-2 text-[11px] nex-op-secondary">
+                                        {document.final_ok_link.oc && <span className="rounded-full border nex-op-panel-success-border px-2 py-1">OC {document.final_ok_link.oc}</span>}
+                                        {document.final_ok_link.fb && <span className="rounded-full border nex-op-panel-info-border px-2 py-1">FB {document.final_ok_link.fb}</span>}
                                     </div>
                                 </div>
                             )}
@@ -623,7 +623,7 @@ const ProductSummaryHeader: React.FC<{
 
                     {/* Buyer */}
                     <div className="mt-1 flex flex-col gap-1">
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.08em] nex-op-muted">
                             Gestita dal buyer
                         </span>
                         {renderBuyerSection()}
@@ -632,11 +632,11 @@ const ProductSummaryHeader: React.FC<{
                     {/* Scadenza, se presente */}
                     {scadenza && (
                         <div className="mt-1 flex items-center justify-between gap-2">
-                            <span className="text-[10px] text-neutral-500 dark:text-neutral-400">
+                            <span className="text-[10px] nex-op-muted">
                                 La richiesta restera visibile fino alla scadenza della quotazione.
                             </span>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 dark:bg-neutral-900 text-[11px] text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 px-2.5 py-1">
-                                <span className="text-[9px] uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                            <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-subtle text-[11px] nex-op-secondary border nex-op-border px-2.5 py-1">
+                                <span className="text-[9px] uppercase tracking-[0.08em] nex-op-muted">
                                     Scadenza
                                 </span>
                                 <span className="font-medium">
@@ -659,7 +659,7 @@ const ProductSummaryHeader: React.FC<{
                 const value = (document as CartProductDTO).dettagli_prodotto[elements.label.toLocaleLowerCase() as keyof CartProductDTO['dettagli_prodotto']] ?? null;
                 const canChangeValue_ = canChangeValue(value);
                 return <div key={elements.label + ":__" + index} className="flex flex-col gap-1">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] nex-op-muted">
                         {elements.label}
                     </span>
                     {((!value) || (canChangeValue_ && editingBuyer)) ? (
@@ -690,7 +690,7 @@ const ProductSummaryHeader: React.FC<{
                                         ev.stopPropagation();
                                         setEditingBuyer(false);
                                     }}
-                                    className="text-[10px] text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200 underline-offset-2 hover:underline"
+                                    className="text-[10px] nex-op-muted nex-op-hover-text underline-offset-2 hover:underline"
                                 >
                                     Annulla
                                 </button>
@@ -699,17 +699,17 @@ const ProductSummaryHeader: React.FC<{
                     ) : (
                         // Modalità "pill" (read-only o con pulsante Cambia)
                         <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 dark:bg-neutral-900 text-[11px] text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 px-2.5 py-[3px]">
+                            <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-subtle text-[11px] nex-op-secondary border nex-op-border px-2.5 py-[3px]">
                                 {product.dettagli_prodotto[elements.label.toLocaleLowerCase() as keyof typeof product.dettagli_prodotto] ? (
                                     <>
-                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                        <span className="w-1.5 h-1.5 rounded-full nex-op-status-bar-success" />
                                         <span className="font-medium">
                                             {product.dettagli_prodotto[elements.label.toLocaleLowerCase() as keyof typeof product.dettagli_prodotto] ?? "N/A"}
                                         </span>
                                     </>
                                 ) : (
                                     <>
-                                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                                        <span className="w-1.5 h-1.5 rounded-full nex-op-status-bar-warning" />
                                         <span className="font-medium">
                                             Non assegnato
                                         </span>
@@ -724,7 +724,7 @@ const ProductSummaryHeader: React.FC<{
                                         ev.stopPropagation();
                                         setEditingBuyer(true);
                                     }}
-                                    className="text-[10px] font-medium text-sky-600 dark:text-sky-300 hover:text-sky-700 dark:hover:text-sky-200"
+                                    className="text-[10px] font-medium nex-op-info nex-op-neg-info-link"
                                 >
                                     Cambia {elements.label}
                                 </button>
@@ -758,9 +758,9 @@ const ProductSummaryHeader: React.FC<{
                 shadow="sm"
                 border={true}
                 className={[
-                    "space-y-2 bg-white/80 dark:bg-neutral-900/80",
-                    "border-neutral-200/80 dark:border-neutral-700/80",
-                    canOpenProductDetails ? "cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800" : "",
+                    "space-y-2 nex-op-neg-translucent ",
+                    "nex-op-border ",
+                    canOpenProductDetails ? "cursor-pointer nex-op-neg-hover " : "",
                 ].join(" ")}
                 data-tour="quotazioni-product-panel-open-sheet"
                 data-tooltip-id="general-quotations-tooltip" data-tooltip-content="Visualizza dettagli prodotto"
@@ -768,10 +768,10 @@ const ProductSummaryHeader: React.FC<{
             >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex flex-col gap-1">
-                        <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                        <span className="text-[11px] font-medium uppercase tracking-[0.08em] nex-op-muted">
                             Quotazione prodotto
                         </span>
-                        <span className="inline-flex items-center gap-2 text-[11px] text-neutral-500 dark:text-neutral-400">
+                        <span className="inline-flex items-center gap-2 text-[11px] nex-op-muted">
                             <span>{hasProposals ? "È attiva una proposta di sostituzione" : "Dettagli del prodotto richiesto"}</span>
                         </span>
                     </div>
@@ -781,15 +781,15 @@ const ProductSummaryHeader: React.FC<{
 
                 <div className="flex items-start gap-3">
                     {/* Thumbnail */}
-                    <div className="flex items-center justify-center w-16 h-16 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 overflow-hidden shrink-0">
+                    <div className="flex items-center justify-center w-16 h-16 rounded-xl nex-op-panel-subtle border nex-op-border overflow-hidden shrink-0">
                         {dettagli_prodotto?.anteprima ? (
                             <img
                                 src={dettagli_prodotto.anteprima}
                                 alt={dettagli_prodotto.descrizione ?? "Prodotto"}
-                                className="w-full h-full object-contain bg-white dark:bg-neutral-900"
+                                className="w-full h-full object-contain nex-op-panel-surface"
                             />
                         ) : (
-                            <span className="text-[11px] text-neutral-400 dark:text-neutral-500 text-center px-2">
+                            <span className="text-[11px] nex-op-muted text-center px-2">
                                 Nessuna immagine
                             </span>
                         )}
@@ -798,16 +798,16 @@ const ProductSummaryHeader: React.FC<{
                     {/* Testo principale */}
                     <div className="flex-1 min-w-0 space-y-2">
                         <div className="min-w-0">
-                            <h2 className="text-[13px] font-semibold text-neutral-700 dark:text-neutral-100 truncate">
+                            <h2 className="text-[13px] font-semibold nex-op-secondary truncate">
                                 {dettagli_prodotto?.descrizione ??
                                     "Prodotto senza descrizione"}
                             </h2>
-                            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                            <p className="text-[11px] nex-op-muted truncate">
                                 {dettagli_prodotto?.marca ?? "Marca non disponibile"}
                             </p>
                             {(dettagli_prodotto?.codiceProduttore ||
                                 dettagli_prodotto?.codiceEAN) && (
-                                    <p className="text-[10px] text-neutral-400 dark:text-neutral-500 truncate">
+                                    <p className="text-[10px] nex-op-muted truncate">
                                         {dettagli_prodotto?.codiceProduttore ??
                                             dettagli_prodotto?.codiceEAN}
                                     </p>
@@ -817,7 +817,7 @@ const ProductSummaryHeader: React.FC<{
                         {/* Buyer assignment */}
                         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                             <div className="flex flex-col gap-1">
-                                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] nex-op-muted">
                                     Gestita dal buyer
                                 </span>
 
@@ -858,7 +858,7 @@ const ProductSummaryHeader: React.FC<{
                                                     ev.stopPropagation();
                                                     setEditingBuyer(false);
                                                 }}
-                                                className="text-[10px] text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200 underline-offset-2 hover:underline"
+                                                className="text-[10px] nex-op-muted nex-op-hover-text underline-offset-2 hover:underline"
                                             >
                                                 Annulla
                                             </button>
@@ -867,17 +867,17 @@ const ProductSummaryHeader: React.FC<{
                                 ) : (
                                     // Modalità "pill" (read-only o con pulsante Cambia)
                                     <div className="flex items-center gap-2">
-                                        <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 dark:bg-neutral-900 text-[11px] text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 px-2.5 py-[3px]">
+                                        <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-subtle text-[11px] nex-op-secondary border nex-op-border px-2.5 py-[3px]">
                                             {product.codice_buyer ? (
                                                 <>
-                                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                                    <span className="w-1.5 h-1.5 rounded-full nex-op-status-bar-success" />
                                                     <span className="font-medium">
                                                         {product.codice_buyer}
                                                     </span>
                                                 </>
                                             ) : (
                                                 <>
-                                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                                                    <span className="w-1.5 h-1.5 rounded-full nex-op-status-bar-warning" />
                                                     <span className="font-medium">
                                                         Non assegnato
                                                     </span>
@@ -892,7 +892,7 @@ const ProductSummaryHeader: React.FC<{
                                                     ev.stopPropagation();
                                                     setEditingBuyer(true);
                                                 }}
-                                                className="text-[10px] font-medium text-sky-600 dark:text-sky-300 hover:text-sky-700 dark:hover:text-sky-200"
+                                                className="text-[10px] font-medium nex-op-info nex-op-neg-info-link"
                                             >
                                                 Cambia buyer
                                             </button>
@@ -906,17 +906,17 @@ const ProductSummaryHeader: React.FC<{
 
                         {/* Riepilogo quantità e prezzo */}
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex flex-wrap items-center gap-2 text-[11px] text-neutral-500 dark:text-neutral-400">
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] nex-op-muted">
                                 <span>
                                     Quantità richiesta:{" "}
-                                    <span className="font-medium text-neutral-800 dark:text-neutral-100">
+                                    <span className="font-medium nex-op-text">
                                         {quantita}
                                     </span>
                                 </span>
                                 {quotazione?.prezzo_finale != null && (
                                     <span>
                                         • Prezzo netto in valutazione:{" "}
-                                        <span className="font-semibold text-neutral-800 dark:text-neutral-100">
+                                        <span className="font-semibold nex-op-text">
                                             {formatDecimal(quotazione.prezzo_finale)} €
                                         </span>
                                     </span>
@@ -924,8 +924,8 @@ const ProductSummaryHeader: React.FC<{
                             </div>
 
                             {quotazione?.scadenza && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 dark:bg-neutral-900 text-[11px] text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 px-2.5 py-1">
-                                    <span className="text-[9px] uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                                <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-subtle text-[11px] nex-op-secondary border nex-op-border px-2.5 py-1">
+                                    <span className="text-[9px] uppercase tracking-[0.08em] nex-op-muted">
                                         Scadenza
                                     </span>
                                     <span className="font-medium">
@@ -939,8 +939,8 @@ const ProductSummaryHeader: React.FC<{
             </FDBox>
 
             {(hasProposals && !isRefusedState) && <div className="hidden md:flex items-center justify-center">
-                <div className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 shadow-sm px-3 py-1.5 text-[11px] text-neutral-500 dark:text-neutral-300">
-                    <MdSwapHorizIcon className="text-neutral-500 dark:text-neutral-300" />
+                <div className="inline-flex items-center gap-2 rounded-full nex-op-panel-surface border nex-op-border shadow-sm px-3 py-1.5 text-[11px] nex-op-muted">
+                    <MdSwapHorizIcon className="nex-op-muted" />
                     <span>{isCompletedState ? "Sostituito con" : "Proposta di Sostituzione"}</span>
                 </div>
             </div>}
@@ -987,7 +987,7 @@ const CounterProposalSection: React.FC<CounterProposalSectionProps> = ({
             radius="lg"
             pad="md"
             shadow="sm"
-            className="relative space-y-4 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700"
+            className="relative space-y-4 nex-op-neg-surface border nex-op-border"
         >
             {lockInteractions && (
                 <div
@@ -999,17 +999,17 @@ const CounterProposalSection: React.FC<CounterProposalSectionProps> = ({
             {/* Box Header */}
             <div className="flex items-center justify-between gap-3">
                 <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] nex-op-muted">
                         {isSelectable ? "Seleziona una proposta" : "Proposta di sostituzione"}
                     </p>
-                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                    <p className="text-[11px] nex-op-muted">
                         {!isTextRequest ? "Confronto tra prodotto richiesto dal commerciale e prodotto proposto dal Buyer." :
                             "Confronto tra richiesta descrittiva del commerciale e proposta del Buyer."}
                     </p>
                 </div>
 
-                {!(isRefusedState || isCompletedState) && <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-950/50 px-2 py-[3px] text-[10px] font-medium text-amber-700 dark:text-amber-200 border border-amber-200 dark:border-amber-700">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                {!(isRefusedState || isCompletedState) && <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-warning-bg px-2 py-[3px] text-[10px] font-medium nex-op-warning border nex-op-panel-warning-border">
+                    <span className="w-1.5 h-1.5 rounded-full nex-op-status-bar-warning" />
                     {isSelectable
                         ? "Selezione richiesta"
                         : isBuyer
@@ -1035,11 +1035,11 @@ const CounterProposalSection: React.FC<CounterProposalSectionProps> = ({
 
                     const cardBase =
                         "group relative flex gap-2 rounded-xl p-2 border transition" +
-                        "bg-white/70 dark:bg-neutral-900/60";
+                        " nex-op-panel-translucent ";
 
                     const cardSelected =
-                        "border-emerald-300 dark:border-emerald-700 ring-1 ring-emerald-400/40 dark:ring-emerald-300/30";
-                    const cardIdle = "border-neutral-200 dark:border-neutral-700";
+                        "nex-op-neg-selected ring-1";
+                    const cardIdle = "nex-op-border ";
 
                     return (
                         <motion.div
@@ -1082,26 +1082,26 @@ const CounterProposalSection: React.FC<CounterProposalSectionProps> = ({
                                         className={[
                                             "inline-flex h-5 w-5 items-center justify-center rounded-full border transition",
                                             isSelected
-                                                ? "bg-emerald-500 border-emerald-400 shadow-[0_8px_20px_rgba(16,185,129,0.25)]"
-                                                : "bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-700",
+                                                ? "nex-op-neg-radio"
+                                                : "nex-op-panel-surface nex-op-panel-border-strong ",
                                         ].join(" ")}
                                     >
-                                        {isSelected && <MdDoneIcon className="w-3.5 h-3.5 text-white" />}
+                                        {isSelected && <MdDoneIcon className="w-3.5 h-3.5 nex-op-neg-icon-inherit" />}
                                     </span>
                                 </div>
                             )}
 
                             {/* Thumbnail */}
-                            <div className="w-11 h-11 rounded-xl bg-neutral-50 dark:bg-neutral-900 overflow-hidden shrink-0 border border-neutral-200 dark:border-neutral-700">
+                            <div className="w-11 h-11 rounded-xl nex-op-panel-subtle overflow-hidden shrink-0 border nex-op-border">
                                 {anteprima ? (
                                     <img
                                         src={anteprima}
                                         alt={descrizione ?? "Prodotto"}
-                                        className="w-full h-full object-contain bg-white dark:bg-neutral-900"
+                                        className="w-full h-full object-contain nex-op-panel-surface"
                                         loading="lazy"
                                     />
                                 ) : (
-                                    <span className="text-[10px] text-neutral-400 dark:text-neutral-500 text-center px-2">
+                                    <span className="text-[10px] nex-op-muted text-center px-2">
                                         Nessuna immagine
                                     </span>
                                 )}
@@ -1109,20 +1109,20 @@ const CounterProposalSection: React.FC<CounterProposalSectionProps> = ({
 
                             {/* Body */}
                             <div className="min-w-0 flex-1">
-                                <p className="text-xs font-semibold text-neutral-900 dark:text-neutral-100 line-clamp-2 pr-7">
+                                <p className="text-xs font-semibold nex-op-text line-clamp-2 pr-7">
                                     {descrizione ?? "Prodotto proposto"}
                                 </p>
 
-                                <p className="text-[11px] text-neutral-600 dark:text-neutral-300 truncate">
+                                <p className="text-[11px] nex-op-secondary truncate">
                                     {[marca, codiceProduttore, codiceEAN].filter(Boolean).join(" • ")}
                                 </p>
 
                                 <div className="mt-1.5 flex flex-wrap gap-2 text-[11px]">
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-white dark:bg-neutral-900 px-2 py-[3px] border border-neutral-200 dark:border-neutral-700 font-medium text-neutral-800 dark:text-neutral-100">
+                                    <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-surface px-2 py-[3px] border nex-op-border font-medium nex-op-text">
                                         Q.tà: {proposal.quantita ?? 1}
                                     </span>
 
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-white dark:bg-neutral-900 px-2 py-[3px] border border-neutral-200 dark:border-neutral-700 font-semibold text-emerald-600 dark:text-emerald-300">
+                                    <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-surface px-2 py-[3px] border nex-op-border font-semibold nex-op-panel-success-text">
                                         <MdEuroIcon className="w-3 h-3" />
                                         {formatDecimal(proposal.quotazione?.prezzo_finale ?? proposal.quotazione?.prezzo_base ?? 0)}
                                     </span>
@@ -1131,8 +1131,8 @@ const CounterProposalSection: React.FC<CounterProposalSectionProps> = ({
                                         <span className={[
                                             "inline-flex items-center gap-1 rounded-full px-2 py-[3px] border text-[10px]",
                                             proposalExpired
-                                                ? "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-700 text-red-700 dark:text-red-200"
-                                                : "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-200",
+                                                ? "nex-op-panel-danger-bg nex-op-panel-danger-border nex-op-danger "
+                                                : "nex-op-panel-success-bg nex-op-panel-success-border nex-op-panel-success-text ",
                                         ].join(" ")}>
                                             {proposalExpired ? "Scaduta" : "Valida fino al"}
                                             <span className="opacity-80">{proposalExpiryLabel}</span>
@@ -1146,9 +1146,7 @@ const CounterProposalSection: React.FC<CounterProposalSectionProps> = ({
                                             e.stopPropagation();
                                             fetchProductDetails(proposal.product_id);
                                         }}
-                                        className="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-[10px]
-                                        bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700
-                                        text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
+                                        className="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-[10px] nex-op-panel-subtle border nex-op-border nex-op-secondary nex-op-hover transition"
                                     >
                                         <span>Dettagli</span>
                                         <FiChevronRightIcon className="w-3 h-3" />
@@ -1156,7 +1154,7 @@ const CounterProposalSection: React.FC<CounterProposalSectionProps> = ({
                                 </div>
 
                                 {isSelectable && (
-                                    <p className="mt-1 text-[10px] text-neutral-500 dark:text-neutral-400">
+                                    <p className="mt-1 text-[10px] nex-op-muted">
                                         {proposalExpired
                                             ? "Questa proposta è scaduta e non può essere selezionata"
                                             : isSelected ? "Selezionata per l’accettazione" : "Clicca per selezionare questa proposta"}
@@ -1174,16 +1172,14 @@ const CounterProposalSection: React.FC<CounterProposalSectionProps> = ({
                     <button
                         type="button"
                         onClick={onOpenSubstitutionSearch}
-                        className="inline-flex items-center gap-2 rounded-xl px-3 py-1.5 bg-sky-50 dark:bg-sky-950/40 
-                        border border-sky-200 dark:border-sky-800 text-[11px] 
-                        text-sky-700 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900/60 transition"
+                        className="inline-flex items-center gap-2 rounded-xl px-3 py-1.5 nex-op-panel-info-bg border nex-op-panel-info-border text-[11px] nex-op-info nex-op-neg-info-hover transition"
                     >
                         <MdSwapHorizIcon className="w-4 h-4" />
                         <span>{currentState === "CONTROPROPOSTA_INVIATA" ? "Modifica prodotti proposti" : "Cambia prodotti proposti"}</span>
                     </button>
 
                     {previousProposals.length > 0 && (
-                        <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                        <p className="text-[11px] nex-op-muted">
                             Storico: {previousProposals.length}{" "}
                             {previousProposals.length === 1
                                 ? "proposta precedente"
@@ -1197,8 +1193,7 @@ const CounterProposalSection: React.FC<CounterProposalSectionProps> = ({
                         type="button"
                         onClick={onSubmitProposal}
                         disabled={sendDisabled}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 bg-sky-500 text-[13px] 
-                            font-semibold text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:grayscale hover:brightness-110 active:brightness-95 transition"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 nex-op-neg-submit text-[13px] font-semibold cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:grayscale hover:brightness-110 active:brightness-95 transition"
                     >
                         <MdDoneIcon className="w-4 h-4" />
                         <span>{submitProposalLabel}</span>
@@ -1275,18 +1270,18 @@ const BuyerActions: React.FC<{
                 radius="lg"
                 pad="md"
                 shadow="sm"
-                className="space-y-4 items-start gap-3 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700"
+                className="space-y-4 items-start gap-3 nex-op-neg-surface border nex-op-border"
             >
                 <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-500 dark:text-emerald-300 text-[11px]">
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full nex-op-panel-success-bg nex-op-panel-success-text text-[11px]">
                             B
                         </span>
-                        <p className="text-[11px] font-semibold tracking-[0.08em] uppercase text-neutral-500 dark:text-neutral-400">
+                        <p className="text-[11px] font-semibold tracking-[0.08em] uppercase nex-op-muted">
                             Azioni Buyer
                         </p>
                     </div>
-                    <span className="text-[10px] text-neutral-500 dark:text-neutral-400">
+                    <span className="text-[10px] nex-op-muted">
                         {isReassignMode
                             ? "Seleziona il buyer destinatario e conferma l'invio"
                             : isTextRequest
@@ -1300,14 +1295,14 @@ const BuyerActions: React.FC<{
                 </div>
 
                 {!!document?.codice_buyer && !!availableBuyerOptions.length && typeof onAssignBuyer === "function" && (
-                    <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/80 dark:bg-neutral-950/40 p-3 space-y-3 w-full">
+                    <div className="rounded-xl border nex-op-border nex-op-panel-subtle p-3 space-y-3 w-full">
                         <div className="flex items-center justify-between gap-2">
                             <div>
-                                <p className="text-[11px] font-semibold tracking-[0.08em] uppercase text-neutral-500 dark:text-neutral-400">
+                                <p className="text-[11px] font-semibold tracking-[0.08em] uppercase nex-op-muted">
                                     Gira ad altro buyer
                                 </p>
-                                <p className="text-[11px] text-neutral-600 dark:text-neutral-300 mt-1">
-                                    Buyer corrente: <span className="font-medium text-neutral-800 dark:text-neutral-100">{document.codice_buyer}</span>
+                                <p className="text-[11px] nex-op-secondary mt-1">
+                                    Buyer corrente: <span className="font-medium nex-op-text">{document.codice_buyer}</span>
                                 </p>
                             </div>
                             {!isReassignMode && (
@@ -1324,12 +1319,12 @@ const BuyerActions: React.FC<{
                         </div>
 
                         {!isReassignMode ? (
-                            <p className="text-[11px] text-neutral-600 dark:text-neutral-300">
+                            <p className="text-[11px] nex-op-secondary">
                                 Attivando questa modalità nascondi temporaneamente le altre azioni buyer e confermi manualmente la riassegnazione con Invio.
                             </p>
                         ) : (
                             <>
-                                <p className="text-[11px] text-neutral-600 dark:text-neutral-300">
+                                <p className="text-[11px] nex-op-secondary">
                                     Seleziona il nuovo buyer destinatario. Finché questa modalità è attiva, le azioni di proposta prezzo e sostituzione vengono sospese per evitare invii ambigui.
                                 </p>
                                 <FDSelect
@@ -1371,17 +1366,14 @@ const BuyerActions: React.FC<{
 
                 {!isReassignMode && !isTextRequest && <div className="grid grid-cols-3 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,2.1fr)] gap-3 items-end w-full">
                     <div className="space-y-1.5 col-span-1 flex-start">
-                        <label className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
+                        <label className="flex items-center justify-between text-[11px] nex-op-muted">
                             <span>{isEditingSubmittedPrice ? "Aggiorna il prezzo netto già inviato al commerciale" : "Tale Prezzo Netto verrà proposto al commerciale come quotazione del prodotto in dettaglio"}</span>
                         </label>
-                        <div className="flex items-center gap-2 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 px-3 py-2 focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/30 transition">
-                            <MdEuroIcon className="w-4 h-4 text-neutral-400 dark:text-neutral-500" />
+                        <div className="flex items-center gap-2 rounded-xl nex-op-panel-surface border nex-op-panel-border-strong px-3 py-2 nex-op-neg-focus focus-within:ring-2 transition">
+                            <MdEuroIcon className="w-4 h-4 nex-op-muted" />
                             <input
                                 type="number"
-                                className="flex-1 bg-transparent border-none outline-none text-[13px] 
-                                text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 
-                                dark:placeholder-neutral-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none 
-                                [&::-webkit-inner-spin-button]:appearance-none"
+                                className="flex-1 bg-transparent border-none outline-none text-[13px] nex-op-text nex-op-neg-placeholder [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                 placeholder="Inserisci un prezzo netto…"
                                 value={prezzoProposto as any}
                                 onChange={onPriceChange}
@@ -1390,7 +1382,7 @@ const BuyerActions: React.FC<{
                     </div>
 
                     <div className="col-span-1 space-y-1.5 col-span-1 flex-start">
-                        <label className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
+                        <label className="flex items-center justify-between text-[11px] nex-op-muted">
                             <span>Fissa una scadenza di validità della quotazione monetaria che sta per essere proposta al commerciale</span>
                         </label>
                         <FDDate
@@ -1401,7 +1393,7 @@ const BuyerActions: React.FC<{
                             min={toLocalDateTimeInputValue(new Date(Date.now() - 60 * 60 * 1000))}
                             size="sm"
                             color="neutral"
-                            containerClassName="dark:text-white"
+                            containerClassName="nex-op-text"
                             dataTooltipId="general-quotations-tooltip"
                             dataTooltipContent={`${document.quotazione?.scadenza ?
                                 `Scadenza: ${formatISODate(document.quotazione?.scadenza)}` : "Nessuna scadenza impostata"}`}
@@ -1416,10 +1408,7 @@ const BuyerActions: React.FC<{
                             prezzoProposto === ""
                         }
                         onClick={onSubmitPrice}
-                        className="col-span-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 
-                        disabled:grayscale inline-flex items-center justify-center gap-2 h-9 w-full 
-                        rounded-xl bg-sky-500 text-[13px] font-semibold text-white hover:brightness-110 
-                        active:brightness-95 transition"
+                        className="col-span-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:grayscale inline-flex items-center justify-center gap-2 h-9 w-full rounded-xl nex-op-neg-submit text-[13px] font-semibold hover:brightness-110 active:brightness-95 transition"
                     >
                         <MdDoneIcon className="w-4 h-4" />
                         <span>{submitPriceLabel}</span>
@@ -1432,7 +1421,7 @@ const BuyerActions: React.FC<{
                             data-tour="quotazioni-product-sost"
                             type="button"
                             onClick={onOpenSubstitutionSearch}
-                            className="inline-flex items-center gap-2 rounded-xl px-3 py-1.5 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-[11px] text-sky-700 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900/60 transition"
+                            className="inline-flex items-center gap-2 rounded-xl px-3 py-1.5 nex-op-panel-info-bg border nex-op-panel-info-border text-[11px] nex-op-info nex-op-neg-info-hover transition"
                         >
                             <MdSwapHorizIcon className="w-4 h-4" />
                             <span>{substitutionLabel}</span>
@@ -1451,7 +1440,7 @@ const BuyerActions: React.FC<{
                 )}
 
                 {isReassignMode && (
-                    <div className="rounded-xl border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 p-3 text-[11px] text-amber-800 dark:text-amber-200 w-full">
+                    <div className="rounded-xl border nex-op-panel-warning-border nex-op-panel-warning-bg p-3 text-[11px] nex-op-warning w-full">
                         Modalità riassegnazione attiva: finché non confermi o annulli, le azioni di proposta standard restano nascoste.
                     </div>
                 )}
@@ -1492,18 +1481,18 @@ const AgentActions: React.FC<{
         return (
             <FDBox
                 data-tour="quotazioni-product-agent-ac"
-                className="rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 shadow-sm p-4 space-y-4"
+                className="rounded-2xl border nex-op-border nex-op-neg-surface shadow-sm p-4 space-y-4"
             >
                 <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-sky-50 dark:bg-sky-950/50 text-sky-500 dark:text-sky-300 text-[11px]">
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full nex-op-panel-info-bg nex-op-info text-[11px]">
                             C
                         </span>
-                        <p className="text-[11px] font-semibold tracking-[0.08em] uppercase text-neutral-500 dark:text-neutral-400">
+                        <p className="text-[11px] font-semibold tracking-[0.08em] uppercase nex-op-muted">
                             Azioni Commerciale
                         </p>
                     </div>
-                    <span className="text-[10px] text-neutral-500 dark:text-neutral-400">
+                    <span className="text-[10px] nex-op-muted">
                         Gestisci la proposta ricevuta dal Buyer
                     </span>
                 </div>
@@ -1513,8 +1502,8 @@ const AgentActions: React.FC<{
                         className={[
                             "rounded-2xl border px-3 py-2 text-[11px] space-y-1",
                             canAccept
-                                ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-200"
-                                : "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-200",
+                                ? "nex-op-panel-success-bg nex-op-panel-success-border nex-op-panel-success-text "
+                                : "nex-op-panel-warning-bg nex-op-panel-warning-border nex-op-warning ",
                         ].join(" ")}
                     >
                         <p className="font-semibold">
@@ -1528,7 +1517,7 @@ const AgentActions: React.FC<{
                         ) : (
                             <p className="opacity-90">
                                 Selezionata:{" "}
-                                <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                                <span className="font-medium nex-op-text">
                                     {selectedProposalLabel ?? "Proposta"}
                                 </span>
                             </p>
@@ -1537,12 +1526,12 @@ const AgentActions: React.FC<{
                 )}
 
                 {(expired && expiredMessage && expiredValue) ? (
-                    <div className="rounded-2xl border px-3 py-2 text-[11px] space-y-1 bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-700 text-red-700 dark:text-red-200">
+                    <div className="rounded-2xl border px-3 py-2 text-[11px] space-y-1 nex-op-panel-danger-bg nex-op-panel-danger-border nex-op-danger">
                         <p className="font-semibold">Proposta scaduta</p>
                         <p className="opacity-90">{expiredMessage}</p>
                     </div>
                 ) : (expiredValue && countdownLabel && expiredValue) && (
-                    <div className="rounded-2xl border px-3 py-2 text-[11px] space-y-1 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-700 text-amber-700 dark:text-amber-200">
+                    <div className="rounded-2xl border px-3 py-2 text-[11px] space-y-1 nex-op-panel-warning-bg nex-op-panel-warning-border nex-op-warning">
                         <p className="font-semibold">Proposta in scadenza</p>
                         <p className="opacity-90">La proposta sta per scadere, agisci prima che sia troppo tardi!</p>
                         {/** TIMER - COUNTDOWN */}
@@ -1644,7 +1633,7 @@ const AdvancedPanel: React.FC<{
         const hasNotes = notes.length > 0;
 
         const ComposeTag: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-            <span className="px-2 py-[3px] rounded-full bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700">
+            <span className="px-2 py-[3px] rounded-full nex-op-panel-subtle border nex-op-border">
                 {label}: {value}
             </span>
         )
@@ -1654,12 +1643,12 @@ const AdvancedPanel: React.FC<{
                 {/* dettagli riassuntivi prodotto */}
                 {!isTextRequest && <>
                     {/* riepilogo prodotto in dettaglio */}
-                    <FDBox border={true} radius="md" className="border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 shadow-sm p-4 space-y-3">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                    <FDBox border={true} radius="md" className="nex-op-border nex-op-neg-surface shadow-sm p-4 space-y-3">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] nex-op-muted">
                             Prodotto richiesto
                         </p>
                         <div className="space-y-1 flex items-center gap-3">
-                            {product.kind === "PRODUCT" && <div className="h-12 w-12 rounded-xl bg-white flex items-center justify-center overflow-hidden shadow-inner">
+                            {product.kind === "PRODUCT" && <div className="h-12 w-12 rounded-xl nex-op-panel-surface flex items-center justify-center overflow-hidden shadow-inner">
                                 {product.dettagli_prodotto.anteprima ? (
                                     <img
                                         src={product.dettagli_prodotto.anteprima}
@@ -1667,19 +1656,19 @@ const AdvancedPanel: React.FC<{
                                         className="h-full w-full object-contain"
                                     />
                                 ) : (
-                                    <span className="text-xs text-neutral-400">IMG</span>
+                                    <span className="text-xs nex-op-muted">IMG</span>
                                 )}
                             </div>}
                             <div>
-                                <p className="text-xs font-medium text-neutral-900 dark:text-neutral-100 line-clamp-2">
+                                <p className="text-xs font-medium nex-op-text line-clamp-2">
                                     {dettagli_prodotto?.descrizione ?? "Prodotto senza descrizione"}
                                 </p>
-                                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                                <p className="text-[11px] nex-op-muted truncate">
                                     {[dettagli_prodotto?.marca, dettagli_prodotto?.codiceProduttore, dettagli_prodotto?.codiceEAN]
                                         .filter(Boolean)
                                         .join(" • ")}
                                 </p>
-                                <p className="mt-1 text-[11px] text-neutral-600 dark:text-neutral-300">
+                                <p className="mt-1 text-[11px] nex-op-secondary">
                                     Quantità richiesta:{" "}
                                     <span className="font-semibold">
                                         {product.quantita ?? 1}
@@ -1689,12 +1678,12 @@ const AdvancedPanel: React.FC<{
                         </div>
                     </FDBox>
                     {/* blocco catalogo */}
-                    <FDBox border={true} radius="md" className="border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 shadow-sm p-4 space-y-3">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                    <FDBox border={true} radius="md" className="nex-op-border nex-op-neg-surface shadow-sm p-4 space-y-3">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] nex-op-muted">
                             Informazioni di catalogo {tag_requested_product}
                         </p>
 
-                        <div className="flex flex-wrap gap-2 text-[11px] text-neutral-800 dark:text-neutral-100">
+                        <div className="flex flex-wrap gap-2 text-[11px] nex-op-text">
                             {dettagli_prodotto?.marca && (
                                 <ComposeTag label="Brand" value={dettagli_prodotto.marca} />
                             )}
@@ -1715,18 +1704,18 @@ const AdvancedPanel: React.FC<{
                 </>}
 
                 {/* blocco economico */}
-                {(isBuyer || isAdmin) && <FDBox border={true} radius="md" className="border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 shadow-sm p-4 space-y-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                {(isBuyer || isAdmin) && <FDBox border={true} radius="md" className="nex-op-border nex-op-neg-surface shadow-sm p-4 space-y-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] nex-op-muted">
                         Riepilogo quotazione {isTextRequest ? "(richiesta di testo)" : tag_requested_product}
                     </p>
 
                     {/** Riepilogo Economico se il document in questione non è una richiesta di testo */}
-                    {(!isTextRequest && quotazione.prezzo_finale) && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px] text-neutral-800 dark:text-neutral-100">
+                    {(!isTextRequest && quotazione.prezzo_finale) && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px] nex-op-text">
                         {
                             economicSummary.map((item: any, index: number) => (
                                 <div key={item.label + index} className="space-y-1 space-x-2">
-                                    <span className="text-neutral-500 dark:text-neutral-400">{item.label}</span>
-                                    <span className={`inline-flex items-center gap-1 font-medium ${item.highlight ? 'text-emerald-600 dark:text-emerald-300 font-semibold' : ''}`}>
+                                    <span className="nex-op-muted">{item.label}</span>
+                                    <span className={`inline-flex items-center gap-1 font-medium ${item.highlight ? 'nex-op-panel-success-text font-semibold' : ''}`}>
                                         {item.icon}
                                         {item.type === 'currency' ? formatDecimal(item.value) :
                                             item.type === 'percentage' ? (item.value != null ? `${item.value}%` : '-') :
@@ -1739,7 +1728,7 @@ const AdvancedPanel: React.FC<{
                     </div>}
 
                     {isBuyer && (
-                        <div className="mt-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-700 px-3 py-2 text-[11px] text-emerald-700 dark:text-emerald-200">
+                        <div className="mt-2 rounded-xl nex-op-panel-success-bg border nex-op-panel-success-border px-3 py-2 text-[11px] nex-op-panel-success-text">
                             <p className="font-medium mb-0.5">Vista Buyer</p>
                             <p className="text-[11px] opacity-80">
                                 Valuta rapidamente struttura prezzi (base, sconto, finale) prima
@@ -1752,7 +1741,7 @@ const AdvancedPanel: React.FC<{
                 {!isTextRequest && CommercialAlternativesSection()}
 
                 {/* blocco prodotti inseriti nella proposta */}
-                {showBuyerActions && <FDBox data-tour="quotazioni-product-sost-proposals" border={true} radius="md" className="relative border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 shadow-sm p-4 space-y-3 mb-12">
+                {showBuyerActions && <FDBox data-tour="quotazioni-product-sost-proposals" border={true} radius="md" className="relative nex-op-border nex-op-neg-surface shadow-sm p-4 space-y-3 mb-12">
                     {lockProposalsBox && (
                         <div
                             aria-hidden="true"
@@ -1760,7 +1749,7 @@ const AdvancedPanel: React.FC<{
                             onClickCapture={(e) => e.stopPropagation()}
                         />
                     )}
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] nex-op-muted">
                         Prodotti inseriti nella proposta ({proposals.length})
                     </p>
 
@@ -1768,8 +1757,8 @@ const AdvancedPanel: React.FC<{
                         {activeProposal ? (
                             proposals.map((prod: ContropropostaDTO, idx: number) => (
                                 <FDBox key={prod._id ?? `${prod.dettagli_prodotto?.codiceProduttore ?? "proposal"}:${idx}`} border={true} radius="xl"
-                                    className="border-gray-200 dark:border-neutral-700 bg-gray-50/80 dark:bg-neutral-800/40 p-3 space-y-2">
-                                    <p className="text-xs font-semibold text-neutral-900 dark:text-neutral-100 line-clamp-2">
+                                    className="nex-op-border nex-op-neg-subtle p-3 space-y-2">
+                                    <p className="text-xs font-semibold nex-op-text line-clamp-2">
                                         {prod.dettagli_prodotto?.descrizione ?? "Prodotto proposto"}
                                     </p>
                                     {/* Cancella gli elementi dalla lista */}
@@ -1778,7 +1767,7 @@ const AdvancedPanel: React.FC<{
                                         dataTooltipContent="Elimina il prodotto dalle controproposte"
                                         onClick={() => onSelectProduct({ _id: prod._id })} />
 
-                                    <p className="text-[11px] text-neutral-600 dark:text-neutral-300 truncate">
+                                    <p className="text-[11px] nex-op-secondary truncate">
                                         {[prod.dettagli_prodotto?.marca, prod.dettagli_prodotto?.codiceProduttore, prod.dettagli_prodotto?.codiceEAN]
                                             .filter(Boolean)
                                             .join(" • ")}
@@ -1787,15 +1776,14 @@ const AdvancedPanel: React.FC<{
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 text-[11px] mt-auto">
                                         {/* quantità proposta */}
                                         <div className="flex flex-col space-y-1 justify-end">
-                                            <span className="text-neutral-500 dark:text-neutral-400">
+                                            <span className="nex-op-muted">
                                                 Quantità proposta
                                             </span>
                                             {(isBuyer || isAdmin) ? (
-                                                <div className="flex items-center gap-2 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 
-                                                px-2 py-1.5 focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/30 transition">
+                                                <div className="flex items-center gap-2 rounded-xl nex-op-panel-surface border nex-op-panel-border-strong px-2 py-1.5 nex-op-neg-focus focus-within:ring-2 transition">
                                                     <input
                                                         type="number"
-                                                        className="flex-1 w-full bg-transparent outline-none border-none text-[13px] text-neutral-900 dark:text-neutral-100 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                        className="flex-1 w-full bg-transparent outline-none border-none text-[13px] nex-op-text [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                                         value={prod.quantita ?? ""}
                                                         onChange={(e) =>
                                                             onChangeProposalQuantity(
@@ -1807,8 +1795,7 @@ const AdvancedPanel: React.FC<{
                                                     />
                                                 </div>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1 rounded-full bg-white dark:bg-neutral-900 px-2 
-                                                py-[3px] border border-neutral-200 dark:border-neutral-700 font-medium text-neutral-800 dark:text-neutral-100">
+                                                <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-surface px-2 py-[3px] border nex-op-border font-medium nex-op-text">
                                                     {prod.quantita}
                                                 </span>
                                             )}
@@ -1816,27 +1803,24 @@ const AdvancedPanel: React.FC<{
 
                                         {/* prezzo proposto */}
                                         <div className="flex flex-col space-y-1 justify-end">
-                                            <span className="text-neutral-500 dark:text-neutral-400">
+                                            <span className="nex-op-muted">
                                                 Prezzo proposto
                                             </span>
                                             {(isBuyer || isAdmin) ? (
-                                                <div className="flex items-center gap-2 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 px-2 py-1.5 focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/30 transition">
-                                                    <MdEuroIcon className="w-3.5 h-3.5 text-neutral-400 dark:text-neutral-500" />
+                                                <div className="flex items-center gap-2 rounded-xl nex-op-panel-surface border nex-op-panel-border-strong px-2 py-1.5 nex-op-neg-focus focus-within:ring-2 transition">
+                                                    <MdEuroIcon className="w-3.5 h-3.5 nex-op-muted" />
                                                     <input
                                                         type="number"
                                                         id="proposal-price-input"
                                                         aria-label="Prezzo proposto"
-                                                        className="flex-1 w-full bg-transparent outline-none border-none text-[13px] 
-                                                        text-neutral-900 dark:text-neutral-100 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none 
-                                                        [&::-webkit-inner-spin-button]:appearance-none"
+                                                        className="flex-1 w-full bg-transparent outline-none border-none text-[13px] nex-op-text [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                                         defaultValue={prod.quotazione?.prezzo_finale as any}
                                                         onChange={(e) => onChangeProposalPrice(e, prod._id)}
                                                         placeholder="Inserisci il prezzo netto…"
                                                     />
                                                 </div>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1 rounded-full bg-white dark:bg-neutral-900 px-2 py-[3px] 
-                                                border border-neutral-200 dark:border-neutral-700 font-semibold text-emerald-600 dark:text-emerald-300">
+                                                <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-surface px-2 py-[3px] border nex-op-border font-semibold nex-op-panel-success-text">
                                                     <MdEuroIcon className="w-3 h-3" />
                                                     {formatDecimal(prod.quotazione?.prezzo_finale)}
                                                 </span>
@@ -1845,7 +1829,7 @@ const AdvancedPanel: React.FC<{
 
                                         {(isBuyer || isAdmin) && showBuyerActions && (
                                             <div className="mt-2 space-y-1 col-span-2">
-                                                <label className="text-[10px] text-neutral-500 dark:text-neutral-400">Scadenza controproposta (opzionale)</label>
+                                                <label className="text-[10px] nex-op-muted">Scadenza controproposta (opzionale)</label>
                                                 <FDDate
                                                     type="datetime-local"
                                                     value={toLocalDateTimeInputValue(prod.quotazione?.scadenza)}
@@ -1854,7 +1838,7 @@ const AdvancedPanel: React.FC<{
                                                     min={toLocalDateTimeInputValue(new Date(Date.now() - 60 * 60 * 1000))} // non permettere di impostare scadenze nel passato
                                                     size="sm"
                                                     color="neutral"
-                                                    containerClassName="dark:text-white dark:bg-neutral-900 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30 transition"
+                                                    containerClassName="nex-op-text outline-none nex-op-neg-field-focus focus:ring-2 transition"
                                                     dataTooltipId="general-quotations-tooltip"
                                                     dataTooltipContent={`${prod.quotazione?.scadenza ?
                                                         `Scadenza: ${formatISODate(prod.quotazione?.scadenza)}` : "Nessuna scadenza impostata"}`}
@@ -1866,7 +1850,7 @@ const AdvancedPanel: React.FC<{
                                 </FDBox>
                             ))
                         ) : (
-                            <p className="text-xs text-neutral-300 dark:text-neutral-400">Nessun prodotto inserito come controproposta.</p>
+                            <p className="text-xs nex-op-muted">Nessun prodotto inserito come controproposta.</p>
                         )}
                     </div>
                 </FDBox>}
@@ -1875,14 +1859,14 @@ const AdvancedPanel: React.FC<{
                 <div className="mt-auto">
                     {/* EVENTI */}
                     {((product && product.eventi?.length) ?? 0) > 0 && (
-                        <FDBox border={true} radius="md" className="border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-4 space-y-3">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                        <FDBox border={true} radius="md" className="nex-op-border nex-op-neg-surface p-4 space-y-3">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] nex-op-muted">
                                 Timeline eventi prodotto
                             </p>
 
                             <div className="relative pl-3 max-h-60 overflow-y-auto space-y-3">
                                 {/* linea verticale timeline */}
-                                <span className="absolute left-1 top-1 bottom-2 w-px bg-neutral-200 dark:bg-neutral-700" />
+                                <span className="absolute left-1 top-1 bottom-2 w-px nex-op-neg-timeline-line" />
 
                                 {hasNotes && notes.map((ev, index: number) => {
                                     const ui =
@@ -1896,11 +1880,11 @@ const AdvancedPanel: React.FC<{
                                     return (
                                         <div key={ev.id + index + ":" + ev.timestamp} className="relative flex gap-3">
                                             {/* dot */}
-                                            <span className="mt-1.5 inline-flex h-2 w-2 rounded-full bg-sky-500 border-2 border-white dark:border-neutral-900 shadow-sm" />
+                                            <span className="mt-1.5 inline-flex h-2 w-2 rounded-full nex-op-status-bar-info border-2 nex-op-neg-timeline-border shadow-sm" />
 
                                             <div className="flex-1 space-y-0.5">
                                                 <div className="flex items-center justify-between gap-2">
-                                                    <p className="text-[11px] font-semibold text-neutral-800 dark:text-neutral-100">
+                                                    <p className="text-[11px] font-semibold nex-op-text">
                                                         {buildEventTitle(ev)}
                                                     </p>
                                                     <span
@@ -1919,16 +1903,16 @@ const AdvancedPanel: React.FC<{
                                                 </div>
 
                                                 {ev.message && (
-                                                    <p className="text-[11px] text-neutral-700 dark:text-neutral-300">
+                                                    <p className="text-[11px] nex-op-secondary">
                                                         {ev.message}
                                                     </p>
                                                 )}
 
                                                 {(ev.meta?.newPrice != null ||
                                                     ev.meta?.newQty != null) && (
-                                                        <div className="flex flex-wrap gap-2 text-[10px] text-neutral-600 dark:text-neutral-400">
+                                                        <div className="flex flex-wrap gap-2 text-[10px] nex-op-secondary">
                                                             {ev.meta?.newQty != null && (
-                                                                <span className="px-2 py-[2px] rounded-full bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700">
+                                                                <span className="px-2 py-[2px] rounded-full nex-op-panel-subtle border nex-op-border">
                                                                     Q.tà proposta:{" "}
                                                                     <span className="font-medium">
                                                                         {ev.meta.newQty}
@@ -1941,7 +1925,7 @@ const AdvancedPanel: React.FC<{
                                                                 </span>
                                                             )}
                                                             {ev.meta?.newPrice != null && (
-                                                                <span className="px-2 py-[2px] rounded-full bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700">
+                                                                <span className="px-2 py-[2px] rounded-full nex-op-panel-subtle border nex-op-border">
                                                                     Prezzo proposto:{" "}
                                                                     <span className="font-medium">
                                                                         {ev.meta.newPrice.toFixed
@@ -1960,7 +1944,7 @@ const AdvancedPanel: React.FC<{
                                                     )}
 
                                                 {ev.actor && (
-                                                    <p className="text-[10px] text-neutral-500 dark:text-neutral-400">
+                                                    <p className="text-[10px] nex-op-muted">
                                                         Azione di{" "}
                                                         <span className="font-medium">
                                                             {ev.actor.name ?? "Utente sconosciuto"}
@@ -1977,14 +1961,14 @@ const AdvancedPanel: React.FC<{
                     )}
 
                     {/* CONTROPROPOSTE */}
-                    <FDBox border={true} radius="md" className="mt-auto border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-4 space-y-4">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                    <FDBox border={true} radius="md" className="mt-auto nex-op-border nex-op-neg-surface p-4 space-y-4">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] nex-op-muted">
                             Storico controproposte ({(document.controproposte || []).length})
                         </p>
 
                         {document.controproposte && document.controproposte.length > 0 ? (
                             <div className="relative pl-3 space-y-3 max-h-52 overflow-y-auto">
-                                <span className="absolute left-1 top-1 bottom-2 w-px bg-neutral-200 dark:bg-neutral-700" />
+                                <span className="absolute left-1 top-1 bottom-2 w-px nex-op-neg-timeline-line" />
                                 {document.controproposte
                                     .slice()
                                     .reverse()
@@ -2004,19 +1988,19 @@ const AdvancedPanel: React.FC<{
                                             >
                                                 <span
                                                     className={[
-                                                        "mt-1.5 inline-flex h-2 w-2 rounded-full border-2 border-white dark:border-neutral-900 shadow-sm",
+                                                        "mt-1.5 inline-flex h-2 w-2 rounded-full border-2 nex-op-neg-timeline-border shadow-sm",
                                                         isActive
-                                                            ? "bg-amber-500"
-                                                            : "bg-sky-500",
+                                                            ? "nex-op-status-bar-warning"
+                                                            : "nex-op-status-bar-info",
                                                     ].join(" ")}
                                                 />
                                                 <div className="flex-1 space-y-0.5">
                                                     <div className="flex items-center justify-between gap-2">
-                                                        <p className="text-[11px] font-semibold text-neutral-800 dark:text-neutral-100">
+                                                        <p className="text-[11px] font-semibold nex-op-text">
                                                             {cp.dettagli_prodotto?.descrizione ??
                                                                 "Proposta di sostituzione"}
                                                         </p>
-                                                        <span className="inline-flex items-center gap-1 rounded-full px-2 py-[2px] text-[10px] border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300">
+                                                        <span className="inline-flex items-center gap-1 rounded-full px-2 py-[2px] text-[10px] border nex-op-border nex-op-panel-subtle nex-op-secondary">
                                                             {statusLabel}
                                                             {labelDate && (
                                                                 <span className="opacity-70">
@@ -2026,7 +2010,7 @@ const AdvancedPanel: React.FC<{
                                                         </span>
                                                     </div>
 
-                                                    <p className="text-[10px] text-neutral-600 dark:text-neutral-400">
+                                                    <p className="text-[10px] nex-op-secondary">
                                                         Q.tà proposta:{" "}
                                                         <span className="font-medium">
                                                             {cp.quantita}
@@ -2048,7 +2032,7 @@ const AdvancedPanel: React.FC<{
                                     })}
                             </div>
                         ) : (
-                            <p className="text-[11px] text-neutral-300 dark:text-neutral-400">
+                            <p className="text-[11px] nex-op-muted">
                                 Nessuna controproposta registrata.
                             </p>
                         )}
@@ -2394,14 +2378,14 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
 
     /** Storico eventi prodotto, Note e Controproposte */
     const RenderNoteHistory = () => (
-        <FDBox data-tour="quotazioni-product-stori" border={true} radius="md" className="mt-auto border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-4 space-y-4">
+        <FDBox data-tour="quotazioni-product-stori" border={true} radius="md" className="mt-auto nex-op-border nex-op-neg-surface p-4 space-y-4">
             <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] nex-op-muted">
                     Storico note
                 </p>
 
                 {hasNotes && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 px-2.5 py-[3px] text-[10px] text-neutral-600 dark:text-neutral-300">
+                    <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-subtle border nex-op-border px-2.5 py-[3px] text-[10px] nex-op-secondary">
                         {sortedNotes.length}{" "}
                         {sortedNotes.length === 1 ? "nota" : "note"}
                     </span>
@@ -2410,7 +2394,7 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
 
             {/* NOTE */}
             <div className="space-y-2">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.08em] nex-op-muted">
                     Note
                 </p>
 
@@ -2422,10 +2406,9 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
                             return (
                                 <div
                                     key={n.id ?? idx}
-                                    className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 
-                                    dark:bg-neutral-900 px-3 py-2 text-[11px] space-y-1"
+                                    className="rounded-xl border nex-op-border nex-op-panel-subtle px-3 py-2 text-[11px] space-y-1"
                                 >
-                                    <div className="flex items-center justify-between gap-2 text-[10px] text-neutral-500 dark:text-neutral-400">
+                                    <div className="flex items-center justify-between gap-2 text-[10px] nex-op-muted">
                                         <span>
                                             {n.actor.name ?? "Utente sconosciuto"}
                                         </span>
@@ -2433,7 +2416,7 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
                                             {when}
                                         </span>
                                     </div>
-                                    <p className="text-[11px] text-neutral-800 dark:text-neutral-100">
+                                    <p className="text-[11px] nex-op-text">
                                         {n.message}
                                     </p>
                                 </div>
@@ -2441,7 +2424,7 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
                         })}
                     </div>
                 ) : (
-                    <p className="text-[11px] text-neutral-300 dark:text-neutral-400">
+                    <p className="text-[11px] nex-op-muted">
                         Nessuna nota registrata per questo prodotto.
                     </p>
                 )}
@@ -2454,17 +2437,17 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
             {/** HEADER */}
             <div className="flex items-start justify-between gap-3">
                 <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] nex-op-muted">
                         Alternative commerciali
                     </p>
-                    <p className="mt-1 items-center gap-2 text-[11px] text-neutral-500 dark:text-neutral-400">
+                    <p className="mt-1 items-center gap-2 text-[11px] nex-op-muted">
                         {hasCommercialAlternatives
                             ? `Sono presenti ${commercialAlternativeSuggestions.length} prodotti suggeriti dal commerciale.`
                             : "Nessuna alternativa commerciale ancora suggerita per questa riga."}
                     </p>
                 </div>
                 <div className="flex flex-col gap-2">
-                    <span className="inline-flex items-center rounded-full border border-sky-200 dark:border-sky-800 px-2 py-1 text-[10px] font-medium text-sky-700 dark:text-sky-200">
+                    <span className="inline-flex items-center rounded-full border nex-op-panel-info-border px-2 py-1 text-[10px] font-medium nex-op-info">
                         Suggerita dal commerciale
                     </span>
                     {canManageCommercialAlternatives && (
@@ -2496,13 +2479,13 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
                         const _loading = !!(loading.agents_alternatives as Map<string, boolean>).get(suggestion._id);
 
                         return <div key={suggestion._id}
-                            className="rounded-2xl border border-amber-400/80 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/20 p-3">
+                            className="rounded-2xl border nex-op-panel-warning-border nex-op-panel-warning-bg p-3">
                             <div className="flex items-start justify-between gap-3">
                                 <div className="min-w-0">
-                                    <p className="text-[12px] font-semibold text-neutral-900 dark:text-neutral-50">
+                                    <p className="text-[12px] font-semibold nex-op-text">
                                         {suggestion.dettagli_prodotto?.descrizione ?? suggestion.dettagli_prodotto?.codiceProduttore ?? "Prodotto alternativo"}
                                     </p>
-                                    <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                                    <p className="mt-1 text-[11px] nex-op-muted">
                                         {[suggestion.dettagli_prodotto?.marca, suggestion.dettagli_prodotto?.codiceProduttore, suggestion.dettagli_prodotto?.codiceEAN].filter(Boolean).join(" · ")}
                                     </p>
                                 </div>
@@ -2557,13 +2540,13 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
      */
     const RenderResumeCommercialAlternativesSection = () => (
         <FDBox border={true} radius="xl" pad="lg" variant="gradient" shadow="sm" className="flex items-center gap-2" data-tour="quotazioni-product-alt-comm">
-            <GoInfoIcon className="text-sky-400" size={25} />
+            <GoInfoIcon className="nex-op-info" size={25} />
             <div className="flex items-start justify-between gap-3 w-full">
                 <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] nex-op-muted">
                         Alternative commerciali
                     </p>
-                    <p className="mt-1 items-center gap-2 text-[11px] text-neutral-500 dark:text-neutral-400">
+                    <p className="mt-1 items-center gap-2 text-[11px] nex-op-muted">
                         {hasCommercialAlternatives
                             ? `Sono presenti ${commercialAlternativeSuggestions.length} prodotti suggeriti dal commerciale.`
                             : "Nessuna alternativa commerciale ancora suggerita per questa riga."}
@@ -2654,12 +2637,12 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
                                             )}
                                         </div>
                                     ) : undefined}
-                                    footer={<div className="p-5 border-t border-neutral-400/50 dark:border-neutral-800 flex items-center justify-between gap-3">
+                                    footer={<div className="p-5 border-t nex-op-panel-border-strong flex items-center justify-between gap-3">
                                         <div className="flex flex-col">
-                                            <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                                            <span className="text-[11px] nex-op-muted">
                                                 Dettagli avanzati
                                             </span>
-                                            <span className="text-[11px] text-neutral-700 dark:text-neutral-200">
+                                            <span className="text-[11px] nex-op-secondary">
                                                 {isTextRequest ? "Storico operativo della richiesta" : "Storico e breakdown economico del prodotto"}
                                             </span>
                                         </div>
@@ -2669,7 +2652,7 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
                                                 setSecondaryOpen(true);
                                                 setSubstitutionOpen(false); // assicurati che NON parta la ricerca
                                             }}
-                                            className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-[11px] text-neutral-800 dark:text-neutral-200 shadow-sm hover:bg-neutral-50 dark:hover:bg-neutral-800 transition"
+                                            className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 nex-op-panel-surface border nex-op-panel-border-strong text-[11px] nex-op-text shadow-sm nex-op-hover transition"
                                         >
                                             <span>Apri pannello</span>
                                             <FiChevronRightIcon className="w-3.5 h-3.5" />
@@ -2679,17 +2662,17 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
                                     <div className="flex flex-col h-full gap-4">
                                         {/* chip ruolo */}
                                         <div className="flex items-center justify-between mb-1">
-                                            <span className="inline-flex items-center gap-1 rounded-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 px-2 py-[3px] text-[10px] text-neutral-600 dark:text-neutral-300 shadow-sm">
-                                                <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                                            <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-surface border nex-op-border px-2 py-[3px] text-[10px] nex-op-secondary shadow-sm">
+                                                <span className="w-1.5 h-1.5 rounded-full nex-op-status-bar-info" />
                                                 {ruoloLabel}
                                             </span>
                                         </div>
 
                                         {/* sotto le info principali del prodotto */}
                                         {lastEvent && (
-                                            <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 px-2 py-[2px]">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
-                                                <span className="text-[10px] text-neutral-600 dark:text-neutral-300">
+                                            <div className="mt-1 inline-flex items-center gap-1 rounded-full nex-op-panel-subtle border nex-op-border px-2 py-[2px]">
+                                                <span className="h-1.5 w-1.5 rounded-full nex-op-status-bar-info" />
+                                                <span className="text-[10px] nex-op-secondary">
                                                     Ultimo evento:{" "}
                                                     <span className="font-medium">
                                                         {productEventTypeUI[
@@ -2750,22 +2733,22 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
                                                     radius="lg"
                                                     pad="md"
                                                     shadow="sm"
-                                                    className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700"
+                                                    className="nex-op-neg-surface border nex-op-border"
                                                 >
-                                                    <p className="text-[11px] font-semibold tracking-[0.08em] uppercase text-neutral-500 dark:text-neutral-400">
+                                                    <p className="text-[11px] font-semibold tracking-[0.08em] uppercase nex-op-muted">
                                                         Inserisci una Nota
                                                     </p>
-                                                    <label className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                                                    <label className="text-[11px] nex-op-muted">
                                                         Note per il commerciale (opzionale)
                                                     </label>
                                                     <textarea
                                                         value={currentProposalNote ?? ""}
                                                         onChange={(e) => onChangeProposalNote?.(e.target.value)}
                                                         rows={2}
-                                                        className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 px-3 py-2 text-[11px] text-neutral-800 dark:text-neutral-100 resize-none focus:outline-none focus:ring-2 focus:ring-sky-300 focus:border-sky-300 transition"
+                                                        className="w-full rounded-xl border nex-op-border nex-op-panel-subtle px-3 py-2 text-[11px] nex-op-text resize-none focus:outline-none focus:ring-2 nex-op-neg-field-focus transition"
                                                         placeholder="Aggiungi una nota per spiegare la proposta di sostituzione..."
                                                     />
-                                                    <p className="text-[10px] text-neutral-500 dark:text-neutral-400 mt-2">
+                                                    <p className="text-[10px] nex-op-muted mt-2">
                                                         La nota verrà salvata insieme alla controproposta quando invii la
                                                         proposta al commerciale.
                                                     </p>
@@ -2874,9 +2857,9 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
                                                 {/* COLONNA DETTAGLI AVANZATI (sempre visibile) */}
                                                 <div className="flex flex-col gap-4 xl:flex-[2]">
                                                     <div className="flex items-center justify-between mb-2">
-                                                        <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                                                        <p className="text-[11px] nex-op-muted">
                                                             Vista approfondita per{" "}
-                                                            <span className="font-medium text-neutral-800 dark:text-neutral-100">
+                                                            <span className="font-medium nex-op-text">
                                                                 valutazioni e operazioni
                                                             </span>
                                                         </p>

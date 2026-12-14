@@ -76,7 +76,7 @@ Contribuzione, ReduceEuroContributions, setContribution_selected }) {
             transition: 'all 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms',
             height: 420,
         }} onClick={(e) => handleClick(e, index)}
-        sx={selectedFile.includes(index) ? { backgroundColor: `${darkMode ? palette.primary.dark : palette.primary.main}` }
+        sx={selectedFile.includes(index) ? { backgroundColor: "var(--nex-color-accent-soft)" }
             : { backgroundColor: `${darkMode ? '#1c1c1c' : ''}`, 
             '&:hover': { backgroundColor: `${darkMode ? palette.grey[800] : palette.grey[300]}` } }}>
             <Stack sx={{ height: 'inherit' }}>

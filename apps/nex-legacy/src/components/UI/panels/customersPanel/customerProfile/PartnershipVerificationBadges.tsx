@@ -19,8 +19,8 @@ export const PartnershipVerificationBadges: React.FC<{
     const persisted = new Set(persistedValues);
     return (
         <div className="space-y-2">
-            {showLabel && <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Partnership</p>}
-            {values.length === 0 ? <span className="text-xs italic text-neutral-400">Non valorizzato</span> : (
+            {showLabel && <p className="text-[10px] font-semibold uppercase tracking-wider nex-op-muted">Partnership</p>}
+            {values.length === 0 ? <span className="text-xs italic nex-op-muted">Non valorizzato</span> : (
                 <div className="flex flex-wrap items-center gap-2">
                     {values.map((value) => {
                         const status = statusFor(value);
@@ -29,13 +29,13 @@ export const PartnershipVerificationBadges: React.FC<{
                         const explanation = verified
                             ? `Partnership verificata${status?.verifiedAt ? ` il ${new Date(status.verifiedAt).toLocaleString("it-IT")}` : ""}`
                             : "Partnership ancora da verificare";
-                        return <div key={value} className="inline-flex min-w-0 items-center gap-2 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
+                        return <div key={value} className="inline-flex min-w-0 items-center gap-2 rounded-lg border nex-op-border nex-op-panel-surface px-2.5 py-1.5 text-xs nex-op-secondary">
                             <span className="font-medium">{labelFor(value)}</span>
                             {verified ? <span className="group relative inline-flex items-center" title={explanation} aria-label={explanation}>
-                                <FiCheckCircle className="text-emerald-600 dark:text-emerald-400" size={14} />
+                                <FiCheckCircle className="nex-op-panel-success-text" size={14} />
                             </span> : <span className="group relative inline-flex items-center" aria-label={explanation}>
-                                <FiAlertTriangle className="text-amber-500" size={15} />
-                                <span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 hidden w-max max-w-[220px] -translate-x-1/2 rounded-lg bg-neutral-900 px-2.5 py-1.5 text-[11px] font-medium text-white shadow-lg group-hover:block group-focus-within:block dark:bg-neutral-700">
+                                <FiAlertTriangle className="nex-op-warning" size={15} />
+                                <span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 hidden w-max max-w-[220px] -translate-x-1/2 rounded-lg nex-op-profile-tooltip px-2.5 py-1.5 text-[11px] font-medium nex-op-profile-tooltip-text shadow-lg group-hover:block group-focus-within:block">
                                     {explanation}
                                 </span>
                             </span>}
@@ -43,7 +43,7 @@ export const PartnershipVerificationBadges: React.FC<{
                                 title={persisted.has(value) ? "Conferma che la partnership è stata verificata" : "Salva prima la partnership"}
                                 disabled={!canConfirm}
                                 onClick={() => onVerify(value)}
-                                className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-45 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                className="inline-flex items-center gap-1 rounded-md border nex-op-panel-success-border nex-op-panel-success-bg px-2 py-0.5 text-[10px] font-semibold nex-op-panel-success-text transition nex-op-profile-success-hover disabled:cursor-not-allowed disabled:opacity-45">
                                 <FiShield size={12} /> {verifyingValue === value ? "Verifica…" : "Segna verificata"}
                             </button>}
                         </div>;

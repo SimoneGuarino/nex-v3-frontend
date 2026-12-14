@@ -104,9 +104,9 @@ export function AnalyticsPanel({
                 // L'intestazione interna resta disponibile per gli utilizzi autonomi del pannello.
                 <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0">
-                        <h2 className="truncate text-lg font-extrabold tracking-tight text-neutral-950 dark:text-neutral-50">{title}</h2>
+                        <h2 className="truncate text-lg font-extrabold tracking-tight nex-op-text">{title}</h2>
                         {subtitle && (
-                            <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{subtitle}</p>
+                            <p className="mt-1 text-sm nex-op-muted">{subtitle}</p>
                         )}
                     </div>
                     {actions}
@@ -148,8 +148,8 @@ export function AnalyticsPill({
 }) {
     const className = clsx(
         `inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${toneClasses(tone).pill}`,
-        onClick && "transition-all hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40",
-        active && "ring-2 ring-sky-300/70 dark:ring-sky-500/40",
+        onClick && "transition-all hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 nex-op-analytics-focus",
+        active && "ring-2 nex-op-analytics-ring",
     );
 
     if (onClick) {
@@ -198,10 +198,10 @@ export function AnalyticsSegmentButton({
             data-tooltip-id={analyticsTooltipId}
             data-tooltip-content={tooltipContent}
             className={clsx(
-                "inline-flex min-h-10 items-center justify-center border-b-2 px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500/40",
+                "inline-flex min-h-10 items-center justify-center border-b-2 px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset nex-op-analytics-focus",
                 active
-                    ? "border-sky-500 text-sky-800 dark:border-sky-400 dark:text-sky-300"
-                    : "border-transparent text-neutral-500 hover:border-neutral-300 hover:text-neutral-900 dark:text-neutral-400 dark:hover:border-neutral-700 dark:hover:text-neutral-100",
+                    ? "nex-op-analytics-accent-border nex-op-accent"
+                    : "nex-op-analytics-transparent-border nex-op-muted nex-op-analytics-border-hover nex-op-hover-text",
             )}
         >
             {children}
@@ -218,34 +218,34 @@ export function AnalyticsNotice({
     compact = false,
 }: AnalyticsNoticeProps) {
     const icon = kind === "unauthorized"
-        ? <LockIcon size={26} className="text-amber-500" />
+        ? <LockIcon size={26} className="nex-op-warning" />
         : kind === "error"
-            ? <AlertIcon size={26} className="text-rose-500" />
+            ? <AlertIcon size={26} className="nex-op-danger" />
             : kind === "empty"
-                ? <EmptyIcon size={26} className="text-sky-500" />
+                ? <EmptyIcon size={26} className="nex-op-info" />
                 : null;
 
     return (
         <div
             className={clsx(
-                "flex w-full flex-col items-center justify-center rounded-3xl border border-dashed border-neutral-300 bg-white/50 px-5 text-center dark:border-neutral-700 dark:bg-neutral-950/40",
+                "flex w-full flex-col items-center justify-center rounded-3xl border border-dashed nex-op-panel-border-strong nex-op-analytics-wash px-5 text-center",
                 compact ? "min-h-[120px] py-6" : "min-h-[220px] py-10",
             )}
         >
             {kind === "loading" ? (
                 <div className="flex flex-col items-center gap-3">
-                    <div className="h-10 w-10 animate-spin rounded-full border-2 border-neutral-300 border-t-sky-500" />
+                    <div className="h-10 w-10 animate-spin rounded-full border-2 nex-op-panel-border-strong nex-op-analytics-spinner" />
                     <div className="space-y-1">
-                        <p className="text-sm font-semibold text-neutral-950 dark:text-neutral-50">{title}</p>
-                        <p className="text-sm text-neutral-500 dark:text-neutral-400">{message}</p>
+                        <p className="text-sm font-semibold nex-op-text">{title}</p>
+                        <p className="text-sm nex-op-muted">{message}</p>
                     </div>
                 </div>
             ) : (
                 <div className="flex flex-col items-center gap-3">
                     {icon}
                     <div className="space-y-1">
-                        <p className="text-sm font-semibold text-neutral-950 dark:text-neutral-50">{title}</p>
-                        <p className="text-sm text-neutral-500 dark:text-neutral-400">{message}</p>
+                        <p className="text-sm font-semibold nex-op-text">{title}</p>
+                        <p className="text-sm nex-op-muted">{message}</p>
                     </div>
                     {onRetry && kind === "error" && (
                         <FDButton
@@ -282,16 +282,16 @@ export function AnalyticsMetricCard({
     const classes = toneClasses(tone);
     const cardClassName = clsx(
         // Tutte le metriche usano lo stesso raggio e la stessa densità delle sezioni principali.
-        "group relative min-h-[118px] min-w-0 overflow-hidden rounded-2xl border border-neutral-200 p-4 shadow-sm dark:border-neutral-700",
+        "group relative min-h-[118px] min-w-0 overflow-hidden rounded-2xl border nex-op-border p-4 shadow-sm",
         emphasis
-            ? `bg-gradient-to-br ${classes.accent}`
+            ? `nex-op-analytics-emphasis ${classes.accent}`
             : classes.card,
-        interactive && "cursor-pointer text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40",
-        expanded && "ring-2 ring-sky-300/70 dark:ring-sky-500/40",
+        interactive && "cursor-pointer text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 nex-op-analytics-focus",
+        expanded && "ring-2 nex-op-analytics-ring",
     );
     const interactiveBadge = interactive
         ? (
-            <span className="absolute right-3 top-3 rounded-full border border-sky-200/80 bg-white/90 px-2 py-1 text-[0.58rem] font-bold uppercase tracking-[0.16em] text-sky-800 shadow-sm dark:border-sky-500/30 dark:bg-neutral-950/85 dark:text-sky-300">
+            <span className="absolute right-3 top-3 rounded-full border nex-op-panel-info-border nex-op-panel-translucent px-2 py-1 text-[0.58rem] font-bold uppercase tracking-[0.16em] nex-op-info shadow-sm">
                 {expanded ? "Aperto" : "Dettaglio"}
             </span>
         )
@@ -302,14 +302,14 @@ export function AnalyticsMetricCard({
             <div className="min-w-0">
                 <div className="flex items-start justify-between gap-3">
                     <p className={clsx(
-                        "text-[0.66rem] font-bold uppercase tracking-[0.18em] text-neutral-500 dark:text-neutral-400",
+                        "text-[0.66rem] font-bold uppercase tracking-[0.18em] nex-op-muted",
                         wrapContent ? "whitespace-normal break-words" : "truncate",
                     )}>
                         {label}
                     </p>
                     {icon && (
                         <span className={clsx(
-                            "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/70 bg-white/80 shadow-sm dark:border-white/5 dark:bg-neutral-900/70",
+                            "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border nex-op-border nex-op-panel-translucent shadow-sm",
                             classes.value,
                         )}>
                             {icon}
@@ -325,7 +325,7 @@ export function AnalyticsMetricCard({
             </div>
             {helper && (
                 <p className={clsx(
-                    "mt-2 text-[0.75rem] font-medium text-neutral-500 dark:text-neutral-400",
+                    "mt-2 text-[0.75rem] font-medium nex-op-muted",
                     wrapContent ? "whitespace-normal break-words" : "truncate",
                 )}>
                     {helper}
@@ -374,7 +374,7 @@ export function AnalyticsSpotlightCard({
         // La card riempie la cella con una superficie piatta, distinta senza aggiungere un'altra ombra alla Panoramica.
         "relative flex min-w-0 flex-col overflow-hidden rounded-xl border",
         classes.card,
-        expanded && "ring-2 ring-sky-300/70 dark:ring-sky-500/40",
+        expanded && "ring-2 nex-op-analytics-ring",
     );
     // La superficie resta stabile: la (i) informa, mentre l'hero icon comunica chiaramente l'azione di approfondimento.
     const surfaceClassName = "relative min-h-[128px] min-w-0 w-full flex-1 p-4";
@@ -383,7 +383,7 @@ export function AnalyticsSpotlightCard({
         <div className="relative min-h-[96px] pr-20">
             {infoContent && (
                 <span
-                    className="absolute right-0 top-0 z-10 inline-flex h-7 w-7 cursor-help items-center justify-center rounded-lg border border-neutral-200/80 bg-white/80 text-neutral-600 shadow-sm outline-none transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-sky-500/40 dark:border-neutral-700 dark:bg-neutral-900/80 dark:text-neutral-300 dark:hover:bg-neutral-900"
+                    className="absolute right-0 top-0 z-10 inline-flex h-7 w-7 cursor-help items-center justify-center rounded-lg border nex-op-border nex-op-panel-translucent nex-op-secondary shadow-sm outline-none transition-colors nex-op-hover focus-visible:ring-2 nex-op-analytics-focus"
                     tabIndex={0}
                     aria-label={infoLabel}
                     data-tooltip-id={analyticsTooltipId}
@@ -393,12 +393,12 @@ export function AnalyticsSpotlightCard({
                 </span>
             )}
             <div className="flex items-center gap-2 pr-8">
-                {icon && <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/80 text-current shadow-sm dark:bg-neutral-900/80">{icon}</span>}
-                <p className="text-[0.68rem] font-bold uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400">{title}</p>
+                {icon && <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg nex-op-panel-translucent text-current shadow-sm">{icon}</span>}
+                <p className="text-[0.68rem] font-bold uppercase tracking-[0.12em] nex-op-muted">{title}</p>
             </div>
             <p className={`mt-2 truncate text-base font-extrabold leading-tight ${classes.value}`}>{value}</p>
             {helper && (
-                <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{helper}</p>
+                <p className="mt-1 text-xs nex-op-muted">{helper}</p>
             )}
         </div>
     );
@@ -409,9 +409,9 @@ export function AnalyticsSpotlightCard({
             <motion.button
                 type="button"
                 className={clsx(
-                    "cursor-pointer group/hero absolute bottom-3 right-3 z-[2] inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-white/70 bg-white/90 shadow-sm outline-none transition-[box-shadow,background-color,border-color] hover:bg-white hover:shadow-lg focus-visible:ring-2 focus-visible:ring-sky-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent dark:border-white/5 dark:bg-neutral-900/85 dark:hover:bg-neutral-900",
+                    "cursor-pointer group/hero absolute bottom-3 right-3 z-[2] inline-flex h-16 w-16 items-center justify-center rounded-2xl border nex-op-border nex-op-panel-translucent shadow-sm outline-none transition-[box-shadow,background-color,border-color] nex-op-hover hover:shadow-lg focus-visible:ring-2 nex-op-analytics-focus focus-visible:ring-offset-2 focus-visible:ring-offset-transparent",
                     classes.value,
-                    expanded && "ring-2 ring-sky-300/70 shadow-md dark:ring-sky-500/40",
+                    expanded && "ring-2 nex-op-analytics-ring shadow-md",
                 )}
                 onClick={onClick}
                 aria-label={`${expanded ? "Chiudi" : "Apri"} il dettaglio ${title.toLowerCase()}`}
@@ -427,7 +427,7 @@ export function AnalyticsSpotlightCard({
             </motion.button>
         ) : (
             <span className={clsx(
-                "pointer-events-none absolute bottom-3 right-3 z-[1] inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-white/70 bg-white/80 shadow-sm dark:border-white/5 dark:bg-neutral-900/70",
+                "pointer-events-none absolute bottom-3 right-3 z-[1] inline-flex h-16 w-16 items-center justify-center rounded-2xl border nex-op-border nex-op-panel-translucent shadow-sm",
                 classes.value,
             )}>
                 {heroIcon}
@@ -457,7 +457,7 @@ export function AnalyticsSpotlightCard({
                     <div className="p-3">{content}</div>
                 )}
 
-                <div className="shrink-0 border-t border-neutral-200/70 px-4 pb-4 pt-3 pr-24 dark:border-neutral-800/80">
+                <div className="shrink-0 border-t nex-op-border px-4 pb-4 pt-3 pr-24">
                     <FDButton
                         size="small"
                         radius="md"

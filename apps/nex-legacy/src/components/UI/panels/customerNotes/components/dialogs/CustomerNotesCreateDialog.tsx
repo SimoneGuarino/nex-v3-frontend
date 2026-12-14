@@ -76,7 +76,7 @@ export const CustomerNotesCreateDialog: React.FC<CustomerNotesCreateDialogProps>
         >
             <div className="space-y-4">
                 <div>
-                    <label className="mb-1 block text-sm font-semibold text-slate-700 dark:text-neutral-200">
+                    <label className="mb-1 block text-sm font-semibold nex-op-secondary">
                         Cliente
                     </label>
                     <FDSelect
@@ -97,7 +97,7 @@ export const CustomerNotesCreateDialog: React.FC<CustomerNotesCreateDialogProps>
                 </div>
 
                 <div>
-                    <label className="mb-1 block text-sm font-semibold text-slate-700 dark:text-neutral-200">
+                    <label className="mb-1 block text-sm font-semibold nex-op-secondary">
                         Tipologia nota
                     </label>
                     <FDSelect

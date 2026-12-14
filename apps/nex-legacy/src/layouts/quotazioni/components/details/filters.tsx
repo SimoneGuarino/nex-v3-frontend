@@ -109,7 +109,7 @@ const Filters: React.FC<{
                 <div className="text-sm font-medium">Filtri</div>
 
                 {/* Disclaimer: se l'utente seleziona un filtro, i prodotti ricercati saranno tra quelli che attualmente Focelda possiede nel proprio Database, e non farà riferimento ai prodotti registrati nel database degli altri fornitori */}
-                <div className="text-xs text-yellow-500 border border-dashed border-yellow-700 p-2 rounded">
+                <div className="text-xs nex-op-pill-warn border border-dashed p-2 rounded">
                     Selezionando uno o più filtri, i prodotti ricercati saranno tra quelli che attualmente Focelda
                     possiede nel proprio Database, e non farà riferimento ai prodotti registrati nel database degli altri fornitori.
                 </div>
@@ -131,7 +131,7 @@ const Filters: React.FC<{
                     </div>
                 })}
 
-                <div className="text-xs text-blue-500 border border-dashed border-blue-700 p-2 rounded">
+                <div className="text-xs nex-op-filter-info nex-op-border border border-dashed p-2 rounded">
                     Cliccando su applica filtri, i filtri selezionati verranno applicati alla ricerca,
                     e i risultati mostreranno solo i prodotti che corrispondono ai criteri di filtraggio scelti
                     <strong>Nel attuale TAB in visualizzazione ( "{scope?.replace("_", " ") ?? "N/A"}" )</strong>.

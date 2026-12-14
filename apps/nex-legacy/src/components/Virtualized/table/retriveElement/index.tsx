@@ -11,7 +11,6 @@ import TypeSupplierEur from './conditions/type_supplier_eur';
 import TypeInfo from './conditions/type_info';
 import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
 import { NumberToEuro } from 'utils/numberToEuro';
-import { MainTheme } from 'assets/settingsTheme';
 import { Checkbox } from '@mui/material';
 import { icon_info } from 'config/icons';
 import { FDIconButton } from '@nex/fd-ui';
@@ -42,7 +41,7 @@ interface RetriveElementProps {
 
 type TableOfColorsProps = Record<string, { text: string; bg: string; dot: string; dotDark: string }>;
 const defaultTableOfColors: TableOfColorsProps = {
-    neutral: { text: "text-neutral-800", bg: "bg-neutral-200", dot: "bg-neutral-500", dotDark: "dark:bg-neutral-900" },
+    neutral: { text: "nex-workspace-text", bg: "nex-table-tag-neutral", dot: "nex-table-tag-dot", dotDark: "" },
 }
 
 // ——————————————————————————————————————————————————————————
@@ -54,7 +53,6 @@ const TagDist: React.FC<{ value: DistItem[] | string; showProps?: ShowProp[], ta
     tableOfColors,
     pointOfColor = false,
 }) => {
-    const palette = MainTheme().palette;
     const isString = typeof value === 'string';
 
     if (isString) {
@@ -79,14 +77,14 @@ const TagDist: React.FC<{ value: DistItem[] | string; showProps?: ShowProp[], ta
                         direction="row"
                         gap={0.5}
                         alignItems="center"
-                        sx={{ backgroundColor: '#ffe279cc', fontSize: '0.75rem', height: 'fit-content', p: '3px 10px', borderRadius: 5 }}
+                        sx={{ backgroundColor: 'var(--nex-color-warning-soft)', fontSize: '0.75rem', height: 'fit-content', p: '3px 10px', borderRadius: 5 }}
                     >
-                        <MDTypography sx={{ fontSize: 'inherit', color: palette.grey[700] }}>{data.name}</MDTypography>
+                        <MDTypography sx={{ fontSize: 'inherit', color: 'var(--nex-color-warning)' }}>{data.name}</MDTypography>
                         {Object.keys(data).length > 1 &&
                             showProps?.map((props, idx) =>
                                 data[props.name] ? (
                                     <Stack direction="row" alignItems="center" key={idx}>
-                                        <MDTypography sx={{ fontSize: 'inherit', color: palette.grey[700] }}>
+                                        <MDTypography sx={{ fontSize: 'inherit', color: 'var(--nex-color-warning)' }}>
                                             {data[props.name]}%
                                         </MDTypography>
                                         {props.icon}
@@ -96,7 +94,7 @@ const TagDist: React.FC<{ value: DistItem[] | string; showProps?: ShowProp[], ta
                     </Stack>
                 ))
             ) : (
-                <MDTypography sx={{ backgroundColor: '#ffe279cc', fontSize: '0.7rem', height: 'fit-content', p: '3px 10px', borderRadius: 5 }}>
+                <MDTypography sx={{ backgroundColor: 'var(--nex-color-warning-soft)', color: 'var(--nex-color-warning)', fontSize: '0.7rem', height: 'fit-content', p: '3px 10px', borderRadius: 5 }}>
                     Nessun Fornitore
                 </MDTypography>
             )}
@@ -104,7 +102,7 @@ const TagDist: React.FC<{ value: DistItem[] | string; showProps?: ShowProp[], ta
                 <MDTypography
                     data-tooltip-id="general-table-VI-tooltip"
                     data-tooltip-content={`${value.slice(3)}`}
-                    sx={{ fontSize: '0.7rem', p: '5px 7.5px', backgroundColor: '#fff5d0cc', borderRadius: '50%' }}
+                    sx={{ fontSize: '0.7rem', p: '5px 7.5px', backgroundColor: 'var(--nex-color-warning-soft)', color: 'var(--nex-color-warning)', borderRadius: '50%' }}
                 >
                     +{value.length - 3}
                 </MDTypography>
@@ -149,14 +147,14 @@ function RetrieveElement(props: RetriveElementProps): JSX.Element {
                     let ret_: React.ReactNode = null;
                     if (d.key) {
                         ret_ = (
-                            <MDTypography key={idx} variant="body2" fontSize="0.85rem" sx={{ color: '#ccc' }}>
+                            <MDTypography key={idx} variant="body2" fontSize="0.85rem" sx={{ color: 'var(--nex-color-surface)' }}>
                                 {d.text}
                                 {NumberToEuro({ convert: (elm[d.key] ?? 0) as number })}
                             </MDTypography>
                         );
                     } else if (d.multiplay && !d.key) {
                         ret_ = (
-                            <MDTypography key={idx} variant="body2" fontSize="0.85rem" sx={{ color: '#ccc' }}>
+                            <MDTypography key={idx} variant="body2" fontSize="0.85rem" sx={{ color: 'var(--nex-color-surface)' }}>
                                 {d.text}
                                 {NumberToEuro({ convert: (Multiplay({ multiplay: d.multiplay }) ?? 0) as number })}
                             </MDTypography>
@@ -177,10 +175,10 @@ function RetrieveElement(props: RetriveElementProps): JSX.Element {
                                 fontSize="0.60rem"
                                 sx={{
                                     fontWeight: 800,
-                                    backgroundColor: '#ffbf00',
+                                    backgroundColor: 'var(--nex-color-warning)',
                                     borderRadius: '50%',
                                     padding: '0 5px',
-                                    color: '#000',
+                                    color: 'var(--nex-color-warning-contrast)',
                                     height: 'fit-content',
                                 }}
                             >
@@ -195,10 +193,10 @@ function RetrieveElement(props: RetriveElementProps): JSX.Element {
                                 fontSize="0.60rem"
                                 sx={{
                                     fontWeight: 800,
-                                    backgroundColor: '#ffbf00',
+                                    backgroundColor: 'var(--nex-color-warning)',
                                     borderRadius: '50%',
                                     padding: '0 5px',
-                                    color: '#000',
+                                    color: 'var(--nex-color-warning-contrast)',
                                     height: 'fit-content',
                                 }}
                             >
@@ -422,7 +420,7 @@ function RetrieveElement(props: RetriveElementProps): JSX.Element {
                             }
                         } else {
                             text_ = withIconAndTooltip(
-                                <span className="text-gray-400 dark:text-gray-500">/</span>,
+                                <span className="nex-table-label">/</span>,
                                 fieldInColumns,
                                 '/'
                             );
@@ -456,7 +454,7 @@ function RetrieveElement(props: RetriveElementProps): JSX.Element {
                             <Checkbox
                                 checked={Boolean(elm.checkbox)}
                                 onChange={(e) => colIndex.onChange({ index, bool: e.target.checked })}
-                                sx={{ '& svg': { border: '0.0625rem solid #9fa3a7 !important' } }}
+                                sx={{ '& svg': { border: '0.0625rem solid var(--nex-color-border-strong) !important' } }}
                             />
                         );
                     } else {
@@ -488,7 +486,7 @@ function RetrieveElement(props: RetriveElementProps): JSX.Element {
                 case 'users_avatar':
                     const users = colIndex.secKey ? data[index]?.[colIndex.key]?.[colIndex.secKey] : text;
                     if (!users || !(Array.isArray(users)) || (users && Array.isArray(users) && users.length === 0)) {
-                        text_ = <span className='text-xs text-gray-400 dark:text-gray-600'>
+                        text_ = <span className='text-xs nex-table-label'>
                             Nessun utente
                         </span>;
                     } else {
@@ -510,7 +508,7 @@ function RetrieveElement(props: RetriveElementProps): JSX.Element {
                 case 'custom':
                     text_ = colIndex?.render
                         ? colIndex.render({ elm, index })
-                        : <span className="text-red-500 text-[11px]">Errore: funzione di render non definita</span>;
+                        : <span className="nex-workspace-danger-text text-[11px]">Errore: funzione di render non definita</span>;
                     break;
 
                 case 'number':
@@ -544,7 +542,7 @@ function RetrieveElement(props: RetriveElementProps): JSX.Element {
                             );
                         } else {
                             text_ = withIconAndTooltip(
-                                <span className="text-gray-400 dark:text-gray-500">/</span>,
+                                <span className="nex-table-label">/</span>,
                                 fieldInColumns,
                                 '/'
                             );
@@ -578,7 +576,7 @@ function RetrieveElement(props: RetriveElementProps): JSX.Element {
                         );
                     } else {
                         text_ = withIconAndTooltip(
-                            <span className="text-gray-400 dark:text-gray-500">/</span>,
+                            <span className="nex-table-label">/</span>,
                             fieldInColumns,
                             '/'
                         );
@@ -608,7 +606,7 @@ function RetrieveElement(props: RetriveElementProps): JSX.Element {
         if (!product && type !== 'icons') {
             return (
                 <MDTypography key={index} variant="body2" sx={sx} style={{ fontSize: '0.7em' }}>
-                    <span style={{ color: '#b4b4b4' }}>/</span>
+                    <span style={{ color: 'var(--nex-color-text-muted)' }}>/</span>
                 </MDTypography>
             );
         }
@@ -637,7 +635,7 @@ function RetrieveElement(props: RetriveElementProps): JSX.Element {
                     !e.conditionToHide.includes(product[e.key]) ? (
                         addZeroes(product[e.key], product.Siae, product.Raee)
                     ) : (
-                        <span style={{ color: '#b4b4b4' }}>/</span>
+                        <span style={{ color: 'var(--nex-color-text-muted)' }}>/</span>
                     )
                 ) : (
                     addZeroes(product[e.key], product.Siae, product.Raee)
@@ -660,12 +658,12 @@ function RetrieveElement(props: RetriveElementProps): JSX.Element {
                             title={
                                 <Stack>
                                     <Stack>
-                                        <MDTypography style={{ textAlign: 'center', marginTop: '0.3em', fontSize: '1em', color: '#fff' }} component="p">
+                                        <MDTypography style={{ textAlign: 'center', marginTop: '0.3em', fontSize: '1em', color: 'var(--nex-color-surface)' }} component="p">
                                             Siae: {addZeroes(product.Siae)}
                                         </MDTypography>
                                     </Stack>
                                     <Stack>
-                                        <MDTypography style={{ textAlign: 'center', marginTop: '0.3em', fontSize: '1em', color: '#fff' }} component="p">
+                                        <MDTypography style={{ textAlign: 'center', marginTop: '0.3em', fontSize: '1em', color: 'var(--nex-color-surface)' }} component="p">
                                             Raee: {addZeroes(product.Raee)}
                                         </MDTypography>
                                     </Stack>
@@ -729,7 +727,7 @@ function RetrieveElement(props: RetriveElementProps): JSX.Element {
                                     )
                                 ) : (
                                     elm?.Comments?.length > 0 && (
-                                        <Badge sx={{ color: '#38304e' }} badgeContent={elm.Comments?.length} color="primary" max={999} style={{ alignSelf: 'center' }}>
+                                        <Badge sx={{ color: 'var(--nex-color-evolution-ink)' }} badgeContent={elm.Comments?.length} color="primary" max={999} style={{ alignSelf: 'center' }}>
                                             <ForumOutlinedIcon sx={{ fontSize: '2em !important' }} />
                                         </Badge>
                                     )

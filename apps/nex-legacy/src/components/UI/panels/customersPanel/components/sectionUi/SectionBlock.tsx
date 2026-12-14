@@ -18,14 +18,14 @@ export const SectionBlock: React.FC<SectionBlockProps> = ({
 }) => (
     <div
         className={cn(
-            "rounded-xl border border-neutral-200/70 dark:border-neutral-800/70 bg-neutral-50/60 dark:bg-neutral-900/40 p-3",
+            "rounded-xl border nex-op-section-block p-3",
             className
         )}
     >
         {title && (
             <p
                 className={cn(
-                    "text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400",
+                    "text-[10px] font-semibold uppercase tracking-[0.08em] nex-op-muted",
                     titleClassName
                 )}
             >

@@ -113,7 +113,7 @@ function WorkspaceScreenComponent({
             <div
                 role="tablist"
                 aria-label="Sezioni workspace MEPA"
-                className="flex snap-x gap-1 overflow-x-auto rounded-[24px] border border-white/70 bg-white p-2 shadow-sm scrollbar-thin scrollbar-thumb-slate-200 dark:border-neutral-800 dark:bg-neutral-900 dark:scrollbar-thumb-neutral-700 sm:flex-wrap"
+                className="flex snap-x gap-1 overflow-x-auto rounded-[24px] border nex-op-border nex-op-panel-surface p-2 shadow-sm scrollbar-thin nex-op-timeline-scroll sm:flex-wrap"
             >
                 {visibleTabs.map(({ key, label, icon: Icon }) => (
                     <FDButton

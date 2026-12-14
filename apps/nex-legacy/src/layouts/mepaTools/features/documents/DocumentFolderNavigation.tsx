@@ -23,14 +23,14 @@ export function DocumentFolderNavigation({ selectedLane, folders, onSelect, onCr
     const path = folderBreadcrumb(folders, folderId);
     const parent = path.length > 1 ? folderLaneId(path[path.length - 2].folderId) : folderId ? "WORKSPACE_REFERENCE" : "ALL";
     const workspace = selectedLane === "WORKSPACE_REFERENCE" || Boolean(folderId);
-    return <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-2 dark:border-neutral-800 dark:bg-neutral-900">
+    return <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border nex-op-border nex-op-panel-subtle p-2">
         <nav aria-label="Percorso documenti" className="flex min-w-0 flex-wrap items-center gap-1">
             <FDButton size="sm" variant="ghost" color="neutral" icon={<FiArrowLeft />} disabled={selectedLane === "ALL"} title="Cartella superiore" onClick={() => onSelect(parent)} />
             <FDButton size="sm" variant="ghost" color="neutral" icon={<FiHome />} onClick={() => onSelect("ALL")}>Documenti</FDButton>
-            {workspace && <><FiChevronRight className="text-slate-400" /><FDButton size="sm" variant="ghost" color="neutral" onClick={() => onSelect("WORKSPACE_REFERENCE")}>Workspace</FDButton></>}
-            {selectedLane === "TENDER_CORPUS" && <><FiChevronRight className="text-slate-400" /><span className="px-2 text-sm font-semibold">Documenti gara</span></>}
-            {selectedLane === "ALL_FILES" && <><FiChevronRight className="text-slate-400" /><span className="px-2 text-sm font-semibold">Tutti i file</span></>}
-            {path.map((folder, i) => <React.Fragment key={folder.folderId}><FiChevronRight className="text-slate-400" />{i === path.length - 1 ? <span className="px-2 text-sm font-semibold" title={folder.name}>{folder.name}</span> : <FDButton size="sm" variant="ghost" color="neutral" onClick={() => onSelect(folderLaneId(folder.folderId))}>{folder.name}</FDButton>}</React.Fragment>)}
+            {workspace && <><FiChevronRight className="nex-op-muted" /><FDButton size="sm" variant="ghost" color="neutral" onClick={() => onSelect("WORKSPACE_REFERENCE")}>Workspace</FDButton></>}
+            {selectedLane === "TENDER_CORPUS" && <><FiChevronRight className="nex-op-muted" /><span className="px-2 text-sm font-semibold">Documenti gara</span></>}
+            {selectedLane === "ALL_FILES" && <><FiChevronRight className="nex-op-muted" /><span className="px-2 text-sm font-semibold">Tutti i file</span></>}
+            {path.map((folder, i) => <React.Fragment key={folder.folderId}><FiChevronRight className="nex-op-muted" />{i === path.length - 1 ? <span className="px-2 text-sm font-semibold" title={folder.name}>{folder.name}</span> : <FDButton size="sm" variant="ghost" color="neutral" onClick={() => onSelect(folderLaneId(folder.folderId))}>{folder.name}</FDButton>}</React.Fragment>)}
         </nav>
         <div className="flex flex-wrap items-center gap-1">
             <FDButton size="sm" variant="ghost" color="neutral" onClick={() => onSelect("ALL_FILES")}>Tutti i file</FDButton>
@@ -48,11 +48,11 @@ export function DocumentFolderTile({ name, subtitle, onOpen, folder, readOnly = 
 }) {
     const ref = useRef<HTMLButtonElement | null>(null);
     const [open, setOpen] = useState(false);
-    return <div data-document-drop-lane={dropLane} className={`relative flex items-center gap-2 rounded-2xl border p-3 transition ${dropActive ? "border-sky-500 bg-sky-50 ring-2 ring-sky-400 dark:bg-sky-950/40" : "border-slate-200 bg-white hover:border-sky-300 dark:border-neutral-800 dark:bg-neutral-900"} ${viewMode === "GRID" ? "min-h-[116px]" : ""}`}>
+    return <div data-document-drop-lane={dropLane} className={`relative flex items-center gap-2 rounded-2xl border p-3 transition ${dropActive ? "nex-op-profile-accent-border nex-op-interview-active-bg ring-2 nex-op-document-ring" : "nex-op-border nex-op-panel-surface nex-op-profile-accent-border-hover"} ${viewMode === "GRID" ? "min-h-[116px]" : ""}`}>
         <FDButton variant="ghost" color="neutral" radius="xl" fullWidth onClick={onOpen} title={`Apri ${name}`} className="!h-auto !min-w-0 !justify-start !px-1 !py-2">
             <span className={`flex min-w-0 flex-1 ${viewMode === "GRID" ? "flex-col items-start gap-2" : "items-center gap-3"}`}>
-                <FiFolder aria-hidden className={`shrink-0 ${viewMode === "GRID" ? "h-10 w-10" : "h-7 w-7"} ${corpus ? "fill-blue-100 text-blue-600 dark:fill-blue-900" : "fill-amber-100 text-amber-500 dark:fill-amber-900"}`} />
-                <span className="min-w-0 text-left"><span className="block truncate text-sm font-semibold" title={name}>{name}</span><span className="block text-xs font-normal text-slate-500 dark:text-neutral-400">{subtitle}</span></span>
+                <FiFolder aria-hidden className={`shrink-0 ${viewMode === "GRID" ? "h-10 w-10" : "h-7 w-7"} ${corpus ? "nex-op-document-folder-corpus" : "nex-op-document-folder-workspace"}`} />
+                <span className="min-w-0 text-left"><span className="block truncate text-sm font-semibold" title={name}>{name}</span><span className="block text-xs font-normal nex-op-muted">{subtitle}</span></span>
             </span>
         </FDButton>
         {folder && !readOnly && <><FDButton ref={ref as any} size="sm" variant="ghost" color="neutral" radius="full" icon={<FiMoreHorizontal />} aria-label={`Azioni cartella ${name}`} onClick={() => setOpen(v => !v)} className="!h-8 !w-8 !min-w-0 !p-0" />

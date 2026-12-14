@@ -1298,7 +1298,7 @@ export function MepaTenderDetailsPage() {
     // ——————————————————————————————————————————————————————————
     return (
         <DashboardLayout>
-            <div className="min-h-screen px-3 py-4 text-slate-900 sm:px-4 sm:py-5 lg:px-6 lg:py-6 bg:transparent dark:text-white">
+            <div className="min-h-screen px-3 py-4 nex-op-text sm:px-4 sm:py-5 lg:px-6 lg:py-6 bg:transparent">
                 <div className="mx-auto flex max-w-[1500px] flex-col gap-6">
                     {metadataEditOpen && selectedTender && (
                         <TenderMetadataEditDialog
@@ -1432,13 +1432,13 @@ export function MepaTenderDetailsPage() {
                                 />
                             </MepaEmbeddedAiSessionProvider>
                         ) : isWorkspaceLoading ? (
-                            <section className="rounded-[28px] border border-white/70 bg-white/90 p-5 shadow-sm backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/80 md:p-6">
+                            <section className="rounded-[28px] border nex-op-border nex-op-panel-translucent p-5 shadow-sm backdrop-blur md:p-6">
                                 <div className="space-y-4">
-                                    <div className="h-4 w-40 animate-pulse rounded-full bg-slate-200 dark:bg-neutral-800" />
+                                    <div className="h-4 w-40 animate-pulse rounded-full nex-op-skeleton" />
                                     <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                                        <div className="h-28 animate-pulse rounded-3xl bg-slate-100 dark:bg-neutral-800" />
-                                        <div className="h-28 animate-pulse rounded-3xl bg-slate-100 dark:bg-neutral-800" />
-                                        <div className="h-28 animate-pulse rounded-3xl bg-slate-100 dark:bg-neutral-800" />
+                                        <div className="h-28 animate-pulse rounded-3xl nex-op-skeleton" />
+                                        <div className="h-28 animate-pulse rounded-3xl nex-op-skeleton" />
+                                        <div className="h-28 animate-pulse rounded-3xl nex-op-skeleton" />
                                     </div>
                                 </div>
                             </section>

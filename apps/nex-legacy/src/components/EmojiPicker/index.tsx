@@ -1,5 +1,4 @@
 import { Divider } from '@mui/material';
-import { useNexTheme } from '@nex/theme-system';
 import React from 'react';
 
 export const allEmojis = [
@@ -39,12 +38,8 @@ interface SimpleEmojiPickerProps {
 }
 
 export const SimpleEmojiPicker: React.FC<SimpleEmojiPickerProps> = ({ onEmojiClick, appearance = 'system' }) => {
-    const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-    const useDarkAppearance = appearance === 'dark' || (appearance === 'system' && darkMode);
-    const borderColor = useDarkAppearance ? '#2a2a2a' : '#e7e7e7';
-    const textColor = useDarkAppearance ? '#f5f5f5' : 'inherit';
-    const mutedTextColor = useDarkAppearance ? '#a3a3a3' : 'inherit';
+    const borderColor = "var(--nex-color-border)";
+    const mutedTextColor = "var(--nex-color-text-muted)";
 
     const [mostUsedEmojis, setMostUsedEmojis] = React.useState<string[]>([]);
 
@@ -77,14 +72,13 @@ export const SimpleEmojiPicker: React.FC<SimpleEmojiPickerProps> = ({ onEmojiCli
     return (
         <div
             data-emoji-picker-appearance={appearance}
+            className={`nex-op-emoji ${appearance === "dark" ? "nex-op-pinned-dark" : appearance === "light" ? "nex-op-pinned-light" : ""}`}
             style={{
                 display: 'flex',
                 flexWrap: 'wrap',
                 maxHeight: '300px',
                 overflowY: 'auto',
                 padding: '16px',
-                color: textColor,
-                backgroundColor: useDarkAppearance ? '#111111' : 'transparent',
                 borderBottom: `1px solid ${borderColor}`,
             }}
         >
@@ -96,8 +90,8 @@ export const SimpleEmojiPicker: React.FC<SimpleEmojiPickerProps> = ({ onEmojiCli
                             key={emoji + i}
                             type="button"
                             aria-label={`Seleziona emoji ${emoji}`}
-                            className={`rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${useDarkAppearance ? "hover:bg-white/10" : "hover:bg-black/5"}`}
-                            style={{ fontSize: '1.5rem', margin: '5px', border: 'none', background: 'none', color: 'inherit', cursor: 'pointer' }}
+                            className="rounded-lg transition nex-op-emoji-action nex-op-focus"
+                            style={{ fontSize: '1.5rem', margin: '5px', border: 'none', color: 'inherit', cursor: 'pointer' }}
                             onClick={() => handleEmojiClick(emoji)}
                         >
                             {emoji}
@@ -112,8 +106,8 @@ export const SimpleEmojiPicker: React.FC<SimpleEmojiPickerProps> = ({ onEmojiCli
                     key={i}
                     type="button"
                     aria-label={`Seleziona emoji ${emoji}`}
-                    className={`rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${useDarkAppearance ? "hover:bg-white/10" : "hover:bg-black/5"}`}
-                    style={{ fontSize: '1.5rem', margin: '5px', border: 'none', background: 'none', color: 'inherit', cursor: 'pointer' }}
+                    className="rounded-lg transition nex-op-emoji-action nex-op-focus"
+                    style={{ fontSize: '1.5rem', margin: '5px', border: 'none', color: 'inherit', cursor: 'pointer' }}
                     onClick={() => handleEmojiClick(emoji)}
                 >
                     {emoji}

@@ -1,5 +1,3 @@
-import theme from 'assets/theme';
-
 //MUI icons
 import AlternateEmailOutlinedIcon from '@mui/icons-material/AlternateEmailOutlined';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
@@ -83,102 +81,105 @@ import QueryStatsIcon from '@mui/icons-material/QueryStats';
 import KeyboardArrowUp from '@mui/icons-material/KeyboardArrowUp';
 import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
 
-export const icon_email = (sx) => <AlternateEmailOutlinedIcon sx={{color: theme.palette.text.main, ...sx}}/>;
-export const icon_fileDownload = (sx) => <FileDownloadOutlinedIcon sx={{color: theme.palette.text.main, ...sx}}/>;
-export const icon_copyLink = (sx) => <LinkOutlinedIcon sx={{color: theme.palette.text.main, ...sx}}/>;
-export const icon_view = (sx) => <VisibilityOutlinedIcon sx={{color: theme.palette.text.main, ...sx}}/>;
-export const icon_close = (sx) => <CloseRoundedIcon sx={{color: theme.palette.text.main, ...sx}}/>;
-export const icon_search = (sx) => <SearchRoundedIcon sx={{color: theme.palette.text.main, ...sx}}/>;
-export const icon_travelExplore = (sx) => <TravelExploreOutlinedIcon sx={{color: theme.palette.text.main, ...sx}}/>;
-export const icon_gridView = (sx) => <GridViewIcon sx={{color: theme.palette.text.main, ...sx}}/>;
-export const icon_reorder = (sx) => <ReorderIcon sx={{color: theme.palette.text.main, ...sx}}/>;
-export const icon_sort = (sx) => <SortIcon sx={{color: theme.palette.text.main, ...sx}}/>;
+// Shared semantic color; caller sx overrides remain authoritative.
+const defaultIconColor = "var(--nex-color-text-secondary)";
 
-export const icon_update = (sx) => <CachedIcon sx={{color: theme.palette.text.main, ...sx}}/>;
-export const icon_send = (sx) => <SendIcon sx={{color: theme.palette.text.main, ...sx}}/>;
-export const icon_reportProblem = (sx) => <ReportProblemOutlinedIcon sx={{color: theme.palette.text.main, ...sx}}/>;
-export const icon_delete = (sx) => <DeleteOutlineOutlinedIcon sx={{ color: theme.palette.text.main, ...sx }}/>;
-export const icon_flashDelete = (sx) => <DeleteSweepOutlinedIcon sx={{ color: theme.palette.text.main, ...sx }}/>;
+export const icon_email = (sx) => <AlternateEmailOutlinedIcon sx={{color: defaultIconColor, ...sx}}/>;
+export const icon_fileDownload = (sx) => <FileDownloadOutlinedIcon sx={{color: defaultIconColor, ...sx}}/>;
+export const icon_copyLink = (sx) => <LinkOutlinedIcon sx={{color: defaultIconColor, ...sx}}/>;
+export const icon_view = (sx) => <VisibilityOutlinedIcon sx={{color: defaultIconColor, ...sx}}/>;
+export const icon_close = (sx) => <CloseRoundedIcon sx={{color: defaultIconColor, ...sx}}/>;
+export const icon_search = (sx) => <SearchRoundedIcon sx={{color: defaultIconColor, ...sx}}/>;
+export const icon_travelExplore = (sx) => <TravelExploreOutlinedIcon sx={{color: defaultIconColor, ...sx}}/>;
+export const icon_gridView = (sx) => <GridViewIcon sx={{color: defaultIconColor, ...sx}}/>;
+export const icon_reorder = (sx) => <ReorderIcon sx={{color: defaultIconColor, ...sx}}/>;
+export const icon_sort = (sx) => <SortIcon sx={{color: defaultIconColor, ...sx}}/>;
 
-export const icon_filter = (sx) => <FilterAltOutlinedIcon sx={{color: theme.palette.text.main, ...sx}}/>;
-export const icon_request = (sx) => <RequestPageOutlinedIcon sx={{color: theme.palette.text.main, ...sx}}/>; //icona per richiesta fido
-export const icon_extraPanel = (sx) => <SegmentOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />; //icona per un extra pannello ad apertura
-export const icon_ArrowRight = (sx) => <ArrowForwardIosRoundedIcon sx={{color: theme.palette.text.main, ...sx}} />; //icona per un extra pannello ad apertura
-export const icon_ArrowLeft = (sx) => <ArrowBackIosRoundedIcon sx={{color: theme.palette.text.main, ...sx}} />; //icona per un extra pannello ad apertura
+export const icon_update = (sx) => <CachedIcon sx={{color: defaultIconColor, ...sx}}/>;
+export const icon_send = (sx) => <SendIcon sx={{color: defaultIconColor, ...sx}}/>;
+export const icon_reportProblem = (sx) => <ReportProblemOutlinedIcon sx={{color: defaultIconColor, ...sx}}/>;
+export const icon_delete = (sx) => <DeleteOutlineOutlinedIcon sx={{ color: defaultIconColor, ...sx }}/>;
+export const icon_flashDelete = (sx) => <DeleteSweepOutlinedIcon sx={{ color: defaultIconColor, ...sx }}/>;
 
-export const icon_TrendingUp = (sx) => <TrendingUpIcon sx={{color: theme.palette.text.main, ...sx}} />; //icona per un extra pannello ad apertura
-export const icon_TrendingDown = (sx) => <TrendingDownIcon sx={{color: theme.palette.text.main, ...sx}} />; //icona per un extra pannello ad apertura
-export const icon_Shuffle = (sx) => <ShuffleIcon sx={{color: theme.palette.text.main, ...sx}} />; //icona per un extra pannello ad apertura
+export const icon_filter = (sx) => <FilterAltOutlinedIcon sx={{color: defaultIconColor, ...sx}}/>;
+export const icon_request = (sx) => <RequestPageOutlinedIcon sx={{color: defaultIconColor, ...sx}}/>; //icona per richiesta fido
+export const icon_extraPanel = (sx) => <SegmentOutlinedIcon sx={{color: defaultIconColor, ...sx}} />; //icona per un extra pannello ad apertura
+export const icon_ArrowRight = (sx) => <ArrowForwardIosRoundedIcon sx={{color: defaultIconColor, ...sx}} />; //icona per un extra pannello ad apertura
+export const icon_ArrowLeft = (sx) => <ArrowBackIosRoundedIcon sx={{color: defaultIconColor, ...sx}} />; //icona per un extra pannello ad apertura
 
-export const icon_ArrowUp = (sx) => <ArrowUpwardIcon sx={{color: theme.palette.text.main, ...sx}} />; //icona per un extra pannello ad apertura
-export const icon_Keyboard_ArrowUp = (sx) => <KeyboardArrowUp sx={{color: theme.palette.text.main, ...sx}} />; //icona per un extra pannello ad apertura
-export const icon_Keyboard_ArrowDown = (sx) => <KeyboardArrowDown sx={{color: theme.palette.text.main, ...sx}} />; //icona per un extra pannello ad apertura
-export const icon_edit = (sx) => <EditRoundedIcon sx={{color: theme.palette.text.main, ...sx}} />; //icona per modifiche a valori/campi
-export const icon_save = (sx) => <SaveRoundedIcon sx={{color: theme.palette.text.main, ...sx}} />; //icona per salvataggi
-export const icon_reset = (sx) => <RestoreFromTrashOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />; //icona per reset dei campi
-export const icon_all = (sx) => <CallSplitIcon sx={{color: theme.palette.text.main, ...sx}} />;
+export const icon_TrendingUp = (sx) => <TrendingUpIcon sx={{color: defaultIconColor, ...sx}} />; //icona per un extra pannello ad apertura
+export const icon_TrendingDown = (sx) => <TrendingDownIcon sx={{color: defaultIconColor, ...sx}} />; //icona per un extra pannello ad apertura
+export const icon_Shuffle = (sx) => <ShuffleIcon sx={{color: defaultIconColor, ...sx}} />; //icona per un extra pannello ad apertura
 
-export const icon_info = (sx) => <InfoOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_infoContained = (sx) => <InfoIcon sx={{color: theme.palette.text.main, ...sx}} />;
+export const icon_ArrowUp = (sx) => <ArrowUpwardIcon sx={{color: defaultIconColor, ...sx}} />; //icona per un extra pannello ad apertura
+export const icon_Keyboard_ArrowUp = (sx) => <KeyboardArrowUp sx={{color: defaultIconColor, ...sx}} />; //icona per un extra pannello ad apertura
+export const icon_Keyboard_ArrowDown = (sx) => <KeyboardArrowDown sx={{color: defaultIconColor, ...sx}} />; //icona per un extra pannello ad apertura
+export const icon_edit = (sx) => <EditRoundedIcon sx={{color: defaultIconColor, ...sx}} />; //icona per modifiche a valori/campi
+export const icon_save = (sx) => <SaveRoundedIcon sx={{color: defaultIconColor, ...sx}} />; //icona per salvataggi
+export const icon_reset = (sx) => <RestoreFromTrashOutlinedIcon sx={{color: defaultIconColor, ...sx}} />; //icona per reset dei campi
+export const icon_all = (sx) => <CallSplitIcon sx={{color: defaultIconColor, ...sx}} />;
 
-export const icon_quantity = (sx) => <Inventory2OutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_chrono = (sx) => <HistoryIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_verified = (sx) => <BeenhereOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
+export const icon_info = (sx) => <InfoOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_infoContained = (sx) => <InfoIcon sx={{color: defaultIconColor, ...sx}} />;
 
-export const icon_expandMore = (sx) => <ExpandMoreOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_people = (sx) => <PeopleAltOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_megaphone = (sx) => <CampaignOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_time = (sx) => <AccessTimeOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_employee = (sx) => <BadgeOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_multiFunction = (sx) => <AutoAwesomeOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_attachFiles = (sx) => <AttachFileIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_attachFilesCloud = (sx) => <CloudUploadIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_firstPlace = (sx) => <EmojiEventsOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_settings = (sx) => <SettingsOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_cart = (sx) => <ShoppingCartOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
+export const icon_quantity = (sx) => <Inventory2OutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_chrono = (sx) => <HistoryIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_verified = (sx) => <BeenhereOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
 
-export const icon_upload = (sx) => <PublishOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_download = (sx) => <DownloadOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_total = (sx) => <ReceiptLongOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_list = (sx) => <ListAltOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_shoppingBag = (sx) => <LocalMallOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_creditCard = (sx) => <CreditCardIcon sx={{color: theme.palette.text.main, ...sx}} />;
+export const icon_expandMore = (sx) => <ExpandMoreOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_people = (sx) => <PeopleAltOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_megaphone = (sx) => <CampaignOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_time = (sx) => <AccessTimeOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_employee = (sx) => <BadgeOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_multiFunction = (sx) => <AutoAwesomeOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_attachFiles = (sx) => <AttachFileIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_attachFilesCloud = (sx) => <CloudUploadIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_firstPlace = (sx) => <EmojiEventsOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_settings = (sx) => <SettingsOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_cart = (sx) => <ShoppingCartOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
 
-export const icon_saveMoney = (sx) => <SavingsOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_exchangeMoney = (sx) => <CurrencyExchangeOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
+export const icon_upload = (sx) => <PublishOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_download = (sx) => <DownloadOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_total = (sx) => <ReceiptLongOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_list = (sx) => <ListAltOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_shoppingBag = (sx) => <LocalMallOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_creditCard = (sx) => <CreditCardIcon sx={{color: defaultIconColor, ...sx}} />;
 
-export const icon_logout = (sx) => <LogoutIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_help = (sx) => <HelpIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_forum = (sx) => <ForumIcon sx={{color: theme.palette.text.main, ...sx}} />;
+export const icon_saveMoney = (sx) => <SavingsOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_exchangeMoney = (sx) => <CurrencyExchangeOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
 
-export const icon_assured = (sx) => <AssuredWorkloadIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_warehouse = (sx) => <WarehouseOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_moreSettings = (sx) => <MoreVertIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_moreVerticalSettings = (sx) => <MoreHorizOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
+export const icon_logout = (sx) => <LogoutIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_help = (sx) => <HelpIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_forum = (sx) => <ForumIcon sx={{color: defaultIconColor, ...sx}} />;
 
-export const icon_percent = (sx) => <PercentIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_eurSymbol = (sx) => <EuroIcon sx={{color: theme.palette.text.main, ...sx}} />;
+export const icon_assured = (sx) => <AssuredWorkloadIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_warehouse = (sx) => <WarehouseOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_moreSettings = (sx) => <MoreVertIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_moreVerticalSettings = (sx) => <MoreHorizOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
 
-export const icon_notifications = (sx) => <NotificationsOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_allertContained = (sx) => <ReportIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_sucessContained = (sx) => <CheckBoxIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_warningContained = (sx) => <WarningIcon sx={{color: theme.palette.text.main, ...sx}} />;
+export const icon_percent = (sx) => <PercentIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_eurSymbol = (sx) => <EuroIcon sx={{color: defaultIconColor, ...sx}} />;
 
-export const icon_add = (sx) => <AddOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_dateInvitation = (sx) => <InsertInvitationOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_hide = (sx) => <VisibilityOffOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
+export const icon_notifications = (sx) => <NotificationsOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_allertContained = (sx) => <ReportIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_sucessContained = (sx) => <CheckBoxIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_warningContained = (sx) => <WarningIcon sx={{color: defaultIconColor, ...sx}} />;
 
-export const icon_done = (sx) => <TaskAltIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_file = (sx) => <InsertDriveFileOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
+export const icon_add = (sx) => <AddOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_dateInvitation = (sx) => <InsertInvitationOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_hide = (sx) => <VisibilityOffOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
 
-export const icon_chat = (sx) => <ChatBubbleOutlineOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_back = (sx) => <BackspaceOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_check = (sx) => <CheckOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_doubleCheck = (sx) => <DoneAllOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_emoji = (sx) => <SentimentSatisfiedOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_note = (sx) => <StickyNote2OutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
+export const icon_done = (sx) => <TaskAltIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_file = (sx) => <InsertDriveFileOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
 
-export const icon_folder = (sx) => <FolderOutlinedIcon sx={{color: theme.palette.text.main, ...sx}} />;
-export const icon_editNote = (sx) => <EditNoteIcon sx={{color: theme.palette.text.main, ...sx}} />;
+export const icon_chat = (sx) => <ChatBubbleOutlineOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_back = (sx) => <BackspaceOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_check = (sx) => <CheckOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_doubleCheck = (sx) => <DoneAllOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_emoji = (sx) => <SentimentSatisfiedOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_note = (sx) => <StickyNote2OutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
 
-export const icon_queryStats = (sx) => <QueryStatsIcon sx={{color: theme.palette.text.main, ...sx}} />;
+export const icon_folder = (sx) => <FolderOutlinedIcon sx={{color: defaultIconColor, ...sx}} />;
+export const icon_editNote = (sx) => <EditNoteIcon sx={{color: defaultIconColor, ...sx}} />;
+
+export const icon_queryStats = (sx) => <QueryStatsIcon sx={{color: defaultIconColor, ...sx}} />;

@@ -5,7 +5,6 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import SklLoadHintItem from "./hintbox/sklLoadHintItem";
 import { Box, Button, Card, InputBase } from '@mui/material';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
-import theme from 'assets/theme';
 import { UserContext } from 'context/UserContext';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { Footer } from './hintbox/footer';
@@ -155,7 +154,7 @@ const SearchHere: React.FC<SearchHereProps> = ({ fetchSettings, HintBoxElement, 
                     setInfiniteScrollAnim={setInfiniteScrollAnim}
                     SendDataAPI={SendDataAPI}
                 />
-                <Divider component="div" variant="inset" sx={{ backgroundColor: `${darkMode ? theme.palette.grey[300] : '#9268ef'}`, margin: 0 }} />
+                <Divider component="div" variant="inset" sx={{ backgroundColor: "var(--nex-color-border)", margin: 0 }} />
             </Stack>
         </Card>
     ), [hintData, elmSelected, setHintBoxActive, setHandleSearchText, setInfiniteScrollAnim, darkMode]);
@@ -208,13 +207,13 @@ const SearchHere: React.FC<SearchHereProps> = ({ fetchSettings, HintBoxElement, 
         <Box component="div" pr={1} ref={wrapperRef} sx={{ zIndex: (zIndex || 1), minWidth: '15em', alignSelf: 'center' }}>
             <Stack direction='row' className="transition-all-css"
                 sx={{
-                    pl: 1, alignItems: 'center', borderRadius: 2, border: `1px solid ${darkMode ? 'black' : '#ccc'}`,
-                    backgroundColor: `${darkMode ? theme.palette.grey[900] : theme.palette.background.paper}`,
+                    pl: 1, alignItems: 'center', borderRadius: 2, border: "1px solid var(--nex-color-border)",
+                    backgroundColor: "var(--nex-color-surface-overlay)",
                 }}>
                 <SearchOutlinedIcon sx={{ color: '#9f9f9f' }} />
                 <InputBase style={{
                     padding: 4, width: '100%', border: 'none !important', fontSize: '1rem',
-                    color: `${darkMode ? 'white' : 'black'}`
+                    color: "var(--nex-color-text-primary)"
                 }}
                     value={handleSearchText}
                     onFocus={() => { setSearchBoxFocus(true) }}
@@ -232,7 +231,7 @@ const SearchHere: React.FC<SearchHereProps> = ({ fetchSettings, HintBoxElement, 
                 </Fragment>}
             </Stack>
             {hintsBoxActive && <Fragment>
-                <Stack id="hintBox" sx={{ backgroundColor: `${darkMode ? theme.palette.grey[900] : theme.palette.background.paper}` }}>
+                <Stack id="hintBox" sx={{ backgroundColor: "var(--nex-color-surface-overlay)" }}>
                     {hintsBoxActive && !loadBool ?
                         (hintData?.dati ? hintData.dati.map((data, index) => RenderElm(data, index)) : <SklLoadHintItem />) : <SklLoadHintItem />}
                     <Footer />

@@ -68,8 +68,8 @@ export const ValidityBanner: React.FC<Props> = ({
     );
 
     const baseClass =
-        "w-full rounded-2xl border p-4 md:p-5 shadow-sm bg-white/60 backdrop-blur " +
-        "dark:bg-neutral-900/60";
+        "w-full rounded-2xl border p-4 md:p-5 shadow-sm nex-op-panel-translucent backdrop-blur " +
+        "";
 
     const isLock = gate.requiresClosure;
 
@@ -128,25 +128,25 @@ export const ValidityBanner: React.FC<Props> = ({
                         baseClass +
                         " mt-2 " +
                         (isLock
-                            ? " border-amber-500 bg-amber-50/70"
-                            : " border-slate-200 dark:border-slate-800")
+                            ? " nex-op-quote-validity-warning"
+                            : " nex-op-border ")
                     }
                 >
                     <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                         <div className="flex items-start gap-3">
                             <div className="mt-0.5">
                                 {isLock ? (
-                                    <FiLockIcon className="text-amber-700" size={18} />
+                                    <FiLockIcon className="nex-op-warning" size={18} />
                                 ) : gate.expired ? (
-                                    <FiAlertTriangleIcon className="text-amber-600" size={18} />
+                                    <FiAlertTriangleIcon className="nex-op-warning" size={18} />
                                 ) : (
-                                    <FiClockIcon className="text-slate-700 dark:text-slate-200" size={18} />
+                                    <FiClockIcon className="nex-op-secondary" size={18} />
                                 )}
                             </div>
 
                             <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <h3 className="text-sm md:text-base font-semibold text-slate-900 dark:text-slate-100">
+                                    <h3 className="text-sm md:text-base font-semibold nex-op-text">
                                         {title}
                                     </h3>
 
@@ -154,28 +154,28 @@ export const ValidityBanner: React.FC<Props> = ({
                                         className={
                                             "text-xs px-2 py-1 rounded-full border " +
                                             (isLock
-                                                ? "border-amber-200 text-amber-800 bg-amber-50"
+                                                ? "nex-op-panel-warning-border nex-op-warning nex-op-panel-warning-bg"
                                                 : !gate.expired
-                                                    ? "border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-200"
-                                                    : "border-amber-200 text-amber-800 bg-amber-50")
+                                                    ? "nex-op-border nex-op-secondary "
+                                                    : "nex-op-panel-warning-border nex-op-warning nex-op-panel-warning-bg")
                                         }
                                     >
                                         {badgeText}
                                     </span>
                                 </div>
 
-                                <p className="mt-1 text-xs md:text-sm text-slate-700 dark:text-slate-300">
+                                <p className="mt-1 text-xs md:text-sm nex-op-secondary">
                                     {description}
                                 </p>
 
                                 {canShowExtensionAction && (
-                                    <p className="mt-2 text-xs font-medium text-sky-700 dark:text-sky-300">
+                                    <p className="mt-2 text-xs font-medium nex-op-info">
                                         Puoi prorogare la validità generale. Le condizioni prodotto scadute resteranno da riconfermare.
                                     </p>
                                 )}
 
                                 {isLock && !isRequester && !canShowExtensionAction && (
-                                    <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
+                                    <p className="mt-2 text-xs nex-op-secondary">
                                         Solo il richiedente (agenteId) può completare la chiusura definitiva.
                                     </p>
                                 )}

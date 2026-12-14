@@ -161,10 +161,10 @@ function resourceIcon(resource: NavigationResource) {
 }
 
 function resourceTone(type: string) {
-    if (type === "GROUP") return "bg-slate-800 dark:bg-slate-200 dark:text-slate-950";
-    if (type === "ACTION") return "bg-amber-500";
-    if (type === "DATA_SCOPE") return "bg-violet-500";
-    return "bg-blue-500";
+    if (type === "GROUP") return "nex-access-neutral-fill";
+    if (type === "ACTION") return "nex-access-warning-fill";
+    if (type === "DATA_SCOPE") return "nex-access-evolution-fill";
+    return "nex-access-info-fill";
 }
 
 function resourceLabel(type: string) {
@@ -508,7 +508,7 @@ export function NavigationResourcesCanvas({
     return (
         <main
             ref={viewportRef}
-            className={cx("absolute inset-0 touch-none overflow-hidden bg-[radial-gradient(circle_at_1px_1px,rgba(120,120,120,0.20)_1px,transparent_0)] [background-size:28px_28px]",
+            className={cx("absolute inset-0 touch-none overflow-hidden nex-access-canvas [background-size:28px_28px]",
                 mode === "move" ? "cursor-grab active:cursor-grabbing" : "cursor-default",
             )}
             onWheel={handleWheel}
@@ -521,12 +521,12 @@ export function NavigationResourcesCanvas({
                 className="absolute left-0 top-0 origin-top-left"
                 style={{ width: canvasSize.width, height: canvasSize.height, transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}
             >
-                <div className="pointer-events-none absolute left-6 top-6 z-10 max-w-sm rounded-2xl border border-neutral-200 bg-white/80 p-4 opacity-50 shadow-xl backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/80">
-                    <div className="text-[0.65rem] font-black uppercase tracking-[0.22em] text-neutral-500 flex items-center gap-1"><MdOutlinePushPin size={20} /> Navigation Engine</div>
+                <div className="pointer-events-none absolute left-6 top-6 z-10 max-w-sm rounded-2xl border nex-access-border nex-access-surface p-4 shadow-xl backdrop-blur">
+                    <div className="text-[0.65rem] font-black uppercase tracking-[0.22em] nex-access-muted flex items-center gap-1"><MdOutlinePushPin size={20} /> Navigation Engine</div>
                     <h1 className="mt-1 text-xl font-black tracking-tight">{activeResources.length} nodi</h1>
-                    <p className="mt-2 text-sm font-medium text-neutral-600 dark:text-neutral-300">GROUP = contenitore, PANEL = route, ACTION/DATA_SCOPE = capacità</p>
+                    <p className="mt-2 text-sm font-medium nex-access-secondary">GROUP = contenitore, PANEL = route, ACTION/DATA_SCOPE = capacità</p>
                     {selection.hasSelection ? (
-                        <p className="mt-2 inline-flex rounded-full bg-blue-50 px-3 py-1 text-[0.68rem] font-black uppercase tracking-[0.13em] text-blue-700 dark:bg-blue-950/40 dark:text-blue-200">
+                        <p className="mt-2 inline-flex rounded-full nex-access-info-soft px-3 py-1 text-[0.68rem] font-black uppercase tracking-[0.13em] nex-access-info-text">
                             {selection.selectedIds.length} selezionati
                         </p>
                     ) : null}
@@ -535,7 +535,7 @@ export function NavigationResourcesCanvas({
                 <svg className="pointer-events-none absolute inset-0 overflow-visible" width={canvasSize.width} height={canvasSize.height}>
                     <defs>
                         <marker id="nav-resource-arrow" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
-                            <path d="M1,1 L1,11 L11,6 z" className="fill-blue-500" />
+                            <path d="M1,1 L1,11 L11,6 z" className={mode === "delete-link" ? "nex-access-arrow-danger" : "nex-access-arrow-info"} />
                         </marker>
                     </defs>
                     {connectionTopology.map((connection) => {
@@ -567,8 +567,8 @@ export function NavigationResourcesCanvas({
                                     d={path}
                                     className={cx(
                                         "fill-none stroke-[2.2]",
-                                        connection.parent.type === "GROUP" ? "stroke-slate-400 dark:stroke-slate-500" : "stroke-blue-300 dark:stroke-blue-700",
-                                        mode === "delete-link" && "stroke-red-300 dark:stroke-red-700",
+                                        connection.parent.type === "GROUP" ? "nex-access-edge-neutral" : "nex-access-edge-info",
+                                        mode === "delete-link" && "nex-access-edge-danger",
                                     )}
                                     markerEnd="url(#nav-resource-arrow)"
                                 />
@@ -627,46 +627,46 @@ const ResourceNode = memo(function ResourceNode({ nodeRef, resource, point, sele
                 shadow={selected || linkSource || multiSelected ? "2xl" : "lg"}
                 border
                 className={cx(
-                    "relative bg-white/95 backdrop-blur transition-shadow dark:bg-neutral-900/95",
-                    selected && "ring-2 ring-blue-500/80",
-                    multiSelected && "ring-2 ring-cyan-500/90",
-                    linkSource && "ring-2 ring-emerald-500/90",
+                    "relative nex-access-surface backdrop-blur transition-shadow",
+                    selected && "nex-access-selected",
+                    multiSelected && "nex-access-multi",
+                    linkSource && "nex-access-connect",
                     resource.status === "DISABLED" && "opacity-60 grayscale",
-                    isContainer && "border-slate-300 bg-slate-50/95 dark:border-slate-700 dark:bg-slate-950/80",
+                    isContainer && "nex-access-strong-border nex-access-subtle",
                 )}
             >
                 <button
                     type="button"
                     onPointerDown={(event) => onPointerDown(event, resource)}
                     onClick={() => onClick(resource)}
-                    className={cx("flex w-full items-start gap-3 p-4 text-left", cursorClass)}
+                    className={cx("flex w-full items-start gap-3 p-4 text-left nex-access-focus", cursorClass)}
                 >
-                    <span className={cx("mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-xl text-white", resourceTone(resource.type))}>
+                    <span className={cx("mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-xl", resourceTone(resource.type))}>
                         {resourceIcon(resource)}
                     </span>
                     <span className="min-w-0 flex-1">
-                        <span className="block truncate text-base font-black tracking-tight text-neutral-900 dark:text-neutral-100">{resource.name}</span>
-                        <span className="mt-0.5 block truncate text-xs font-bold uppercase tracking-[0.12em] text-neutral-500">{resource.appId} · {resource.key}</span>
-                        <span className="mt-2 inline-flex rounded-full bg-neutral-100 px-2 py-1 text-[0.65rem] font-black uppercase tracking-[0.14em] text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                        <span className="block truncate text-base font-black tracking-tight nex-access-text">{resource.name}</span>
+                        <span className="mt-0.5 block truncate text-xs font-bold uppercase tracking-[0.12em] nex-access-muted">{resource.appId} · {resource.key}</span>
+                        <span className="mt-2 inline-flex rounded-full nex-access-subtle px-2 py-1 text-[0.65rem] font-black uppercase tracking-[0.14em] nex-access-secondary">
                             {resourceLabel(resource.type)} · {resource.status}
                         </span>
                         {multiSelected ? (
-                            <span className="ml-2 mt-2 inline-flex items-center gap-1 rounded-full bg-cyan-50 px-2 py-1 text-[0.65rem] font-black uppercase tracking-[0.14em] text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-200">
+                            <span className="ml-2 mt-2 inline-flex items-center gap-1 rounded-full nex-access-info-soft px-2 py-1 text-[0.65rem] font-black uppercase tracking-[0.14em] nex-access-info-text">
                                 <MdSelectAll /> Selezionato
                             </span>
                         ) : null}
                         {(resource.context?.route ?? resource.route) ? (
-                            <span className="mt-2 block truncate rounded-xl bg-blue-50 px-2 py-1 text-[0.68rem] font-bold text-blue-700 dark:bg-blue-950/30 dark:text-blue-200">{resource.context?.route ?? resource.route}</span>
+                            <span className="mt-2 block truncate rounded-xl nex-access-info-soft px-2 py-1 text-[0.68rem] font-bold nex-access-info-text">{resource.context?.route ?? resource.route}</span>
                         ) : (
-                            <span className="mt-2 block truncate rounded-xl bg-neutral-100 px-2 py-1 text-[0.68rem] font-bold text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">Contenitore / capability senza route</span>
+                            <span className="mt-2 block truncate rounded-xl nex-access-subtle px-2 py-1 text-[0.68rem] font-bold nex-access-muted">Contenitore / capability senza route</span>
                         )}
                     </span>
-                    <span className="mt-1 text-neutral-400" aria-hidden="true">
+                    <span className="mt-1 nex-access-muted" aria-hidden="true">
                         {mode === "move" ? <MdOpenWith /> : mode === "connect" ? <MdLink /> : <MdLinkOff />}
                     </span>
                 </button>
                 {isContainer ? (
-                    <div className="pointer-events-none absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full bg-slate-900 text-white shadow-lg dark:bg-slate-100 dark:text-slate-950" title="Nodo contenitore">
+                    <div className="pointer-events-none absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full nex-access-neutral-fill shadow-lg" title="Nodo contenitore">
                         <MdAccountTree />
                     </div>
                 ) : null}

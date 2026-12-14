@@ -37,13 +37,13 @@ export type Scope = "TUTTI" | Tipologia;
 export type Stato = "BOZZA" | "VALIDAZIONE" | "APERTA" | "ANNULLATA" | "DA_CHIUDERE" | "OK" | "KO";
 export const filterStateOptions = ["BOZZA", "VALIDAZIONE", "APERTA", "ANNULLATA", "DA_CHIUDERE", "OK", "KO"];
 export const STATE_COLOR_STYLES: Record<Stato, { text: string; bg: string; dot: string; dotDark: string }> = {
-    "BOZZA": { text: "text-gray-800", bg: "bg-gray-200", dot: "bg-gray-500", dotDark: "dark:bg-gray-900" },
-    "VALIDAZIONE": { text: "text-orange-800", bg: "bg-orange-200", dot: "bg-orange-500", dotDark: "dark:bg-orange-900" },
-    "APERTA": { text: "text-blue-800", bg: "bg-blue-200", dot: "bg-blue-500", dotDark: "dark:bg-blue-900" },
-    "KO": { text: "text-red-800", bg: "bg-red-200", dot: "bg-red-500", dotDark: "dark:bg-red-900" },
-    "OK": { text: "text-green-800", bg: "bg-green-200", dot: "bg-green-500", dotDark: "dark:bg-green-900" },
-    "ANNULLATA": { text: "text-red-800", bg: "bg-red-200", dot: "bg-red-500", dotDark: "dark:bg-red-900" },
-    "DA_CHIUDERE": { text: "text-orange-800", bg: "bg-orange-200", dot: "bg-orange-500", dotDark: "dark:bg-orange-900" },
+    "BOZZA": { text: "nex-op-secondary", bg: "nex-op-panel-subtle", dot: "nex-op-status-bar-neutral", dotDark: "" },
+    "VALIDAZIONE": { text: "nex-op-warning", bg: "nex-op-panel-warning-bg", dot: "nex-op-status-bar-warning", dotDark: "" },
+    "APERTA": { text: "nex-op-info", bg: "nex-op-panel-info-bg", dot: "nex-op-status-bar-info", dotDark: "" },
+    "KO": { text: "nex-op-danger", bg: "nex-op-panel-danger-bg", dot: "nex-op-status-bar-danger", dotDark: "" },
+    "OK": { text: "nex-op-panel-success-text", bg: "nex-op-panel-success-bg", dot: "nex-op-status-bar-success", dotDark: "" },
+    "ANNULLATA": { text: "nex-op-danger", bg: "nex-op-panel-danger-bg", dot: "nex-op-status-bar-danger", dotDark: "" },
+    "DA_CHIUDERE": { text: "nex-op-warning", bg: "nex-op-panel-warning-bg", dot: "nex-op-status-bar-warning", dotDark: "" },
 };
 
 /**
@@ -60,19 +60,19 @@ export type RigaStato = "ATTESA_VALUTAZIONE" | "VALUTAZIONE_COMPLETATA" | "VALUT
     | "CONTROPROPOSTA_RICHIESTA" | "CONTROPROPOSTA_INVIATA" | "CONTROPROPOSTA_ACCETTATA" | "CONTROPROPOSTA_RIFIUTATA";
 
 export const stateProductOptionsPalette: { [key in RigaStato]: string } = {
-    ATTESA_VALUTAZIONE: "bg-neutral-100 text-neutral-700 border-neutral-200 dark:bg-neutral-900 dark:text-neutral-100 dark:border-neutral-700",
-    VALUTAZIONE_COMPLETATA: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-900/40 dark:text-sky-200 dark:border-sky-700",
-    VALUTAZIONE_RIFIUTATA: "bg-red-50 text-red-700 border-red-200 dark:bg-rose-950/40 dark:text-rose-200 dark:border-rose-700",
+    ATTESA_VALUTAZIONE: "nex-op-status-neutral",
+    VALUTAZIONE_COMPLETATA: "nex-op-status-info",
+    VALUTAZIONE_RIFIUTATA: "nex-op-status-danger",
     ATTESA_APPROVAZIONE:
-        "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-700",
+        "nex-op-status-warning",
     CONTROPROPOSTA_RICHIESTA:
-        "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-200 dark:border-orange-700",
+        "nex-op-quote-state-requested",
     CONTROPROPOSTA_INVIATA:
-        "bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-950/40 dark:text-yellow-200 dark:border-yellow-700",
+        "nex-op-quote-state-sent",
     CONTROPROPOSTA_ACCETTATA:
-        "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-900/40 dark:text-sky-200 dark:border-sky-700",
+        "nex-op-status-info",
     CONTROPROPOSTA_RIFIUTATA:
-        "bg-red-50 text-red-700 border-red-200 dark:bg-rose-950/40 dark:text-rose-200 dark:border-rose-700",
+        "nex-op-status-danger",
 };
 
 export const stateProductLabels: { [key in RigaStato]: string } = {

@@ -285,7 +285,7 @@ export function FiltersPanel({ values, onChange, onApply, onReset, open, onOpenC
                 </div>
             </FDBox>
 
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 openFor={isOpen}
                 pos={triggerRef}
                 //onClose={() => setOpen(false)}

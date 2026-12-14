@@ -89,26 +89,26 @@ const StatCard: React.FC<{
     loading?: boolean;
 }> = ({ title, subtitle, value, icon, accent = "sky", onClick, loading }) => {
     const acc = {
-        sky: "from-sky-400/15  to-sky-500/10  ring-sky-400/30",
-        rose: "from-rose-400/15 to-rose-500/10 ring-rose-400/30",
+        sky: "nex-widget-kpi-info",
+        rose: "nex-widget-kpi-danger",
     }[accent];
 
     const content = (
-        <div className={`rounded-2xl border border-white/10 bg-gradient-to-br ${acc} ring-1 ring-inset p-3 shadow-sm backdrop-blur h-full`}>
-            <div className="flex items-center gap-2 text-xs text-neutral-400 flex-wrap">
-                <span className="dark:text-neutral-300 text-gray-700">{title}</span>
+        <div className={`rounded-2xl border ${acc} p-3 shadow-sm backdrop-blur h-full`}>
+            <div className="flex items-center gap-2 text-xs nex-widget-subtitle flex-wrap">
+                <span className="nex-workspace-secondary">{title}</span>
                 {/* <span className="opacity-60">·</span> */}
                 <span>{subtitle}</span>
             </div>
             <div className="mt-2 flex items-end justify-between flex-wrap">
-                <div className="text-3xl font-semibold dark:text-neutral-50 text-gray-700 tabular-nums">
+                <div className="text-3xl font-semibold nex-workspace-text tabular-nums">
                     {loading ? (
-                        <span className="inline-block h-7 w-20 animate-pulse rounded dark:bg-white/10 bg-black/10" />
+                        <span className="inline-block h-7 w-20 animate-pulse rounded nex-legacy-skeleton" />
                     ) : (
                         nf.format(value ?? 0)
                     )}
                 </div>
-                <div className="dark:text-neutral-300 text-gray-700 opacity-90">{icon}</div>
+                <div className="nex-widget-kpi-icon">{icon}</div>
             </div>
         </div>
     );
@@ -119,7 +119,7 @@ const StatCard: React.FC<{
             onClick={onClick}
             whileHover={{ y: -2 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-2xl"
+            className="block w-full text-left nex-widget-focus rounded-2xl"
         >
             {content}
         </motion.button>
@@ -127,18 +127,17 @@ const StatCard: React.FC<{
 };
 
 const ErrorState: React.FC<{ message: string; onRetry: () => void; loading: boolean }> = ({ message, onRetry, loading }) => (
-    <div className="rounded-2xl border border-red-400/30 bg-red-500/10 p-3 text-sm dark:text-red-200 text-red-300">
+    <div className="rounded-2xl border nex-legacy-danger-border nex-legacy-danger-soft p-3 text-sm">
         <div className="flex items-center gap-2">
             <FiAlertTriangleIcon className="shrink-0" />
             <div className="flex-1">
                 <p className="font-medium">Impossibile caricare i dati FB</p>
-                <p className="text-xs opacity-80">{message}</p>
+                <p className="text-xs">{message}</p>
             </div>
             <button
                 disabled={loading}
                 onClick={onRetry}
-                className="inline-flex items-center gap-1 rounded-md border border-red-400/40 
-                bg-red-400/10 px-2 py-1 text-xs text-red-400 dark:text-red-100 hover:bg-red-400/20"
+                className="inline-flex items-center gap-1 rounded-md border nex-legacy-danger-border nex-legacy-danger-soft px-2 py-1 text-xs nex-legacy-action-hover nex-widget-focus"
             >
                 <FiRefreshCcwIcon /> Riprova
             </button>
@@ -156,15 +155,15 @@ const OrderFBWidget: React.FC<Props> = ({ className, links }) => {
             {/* Header */}
             {!error && <div className="mb-3 flex items-center justify-between">
                 <div>
-                    <div className="text-sm font-semibold dark:text-neutral-100 text-neutral-800">Ordini FB</div>
-                    <div className="text-xs text-neutral-400">Controllo scadenze e consegne</div>
+                    <div className="text-sm font-semibold nex-workspace-text">Ordini FB</div>
+                    <div className="text-xs nex-widget-subtitle">Controllo scadenze e consegne</div>
                 </div>
                 <button
                     onClick={refetch}
                     disabled={loading}
                     className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs border 
                     disabled:opacity-40 disabled:cursor-not-allowed
-                    border-black/20 dark:border-white/10 text-gray-700 dark:text-neutral-300 hover:bg-black/5"
+                    nex-workspace-border nex-workspace-secondary nex-legacy-action-hover nex-widget-focus"
                     title="Aggiorna"
                 >
                     <FiRefreshCcwIcon className="opacity-80" />

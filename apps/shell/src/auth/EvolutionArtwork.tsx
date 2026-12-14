@@ -85,6 +85,29 @@ export default function EvolutionArtwork({ mode }: { mode: EvolutionMode }) {
             <LiquidOptics id={id} reduced={Boolean(reduced)} surface={surface} field={field} stage={stage} />
             <div ref={field} className="nel-optical-field" aria-hidden="true">
                 <div className="nel-ambient" />
+                {/* Curved light currents share the background optical plane, never the form. */}
+                <svg className="nel-trails" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">
+                    <defs>
+                        <path id={`${id}-trail-a`} d="M-260 135 C-40 -80 155 -30 245 165 S210 475 430 470 S720 230 885 350 S1060 665 1300 490" />
+                        <path id={`${id}-trail-b`} d="M-270 710 C-25 910 170 850 270 665 S515 500 650 650 S800 940 1045 790 S1160 560 1310 650" />
+                        <path id={`${id}-trail-c`} d="M380 -240 C590 -65 870 -60 925 155 S680 430 850 540 S1080 510 1260 760" />
+                        <filter id={`${id}-trail-halo`} x="-45%" y="-45%" width="190%" height="190%" colorInterpolationFilters="sRGB"><feGaussianBlur stdDeviation="34" /></filter>
+                        <filter id={`${id}-trail-soft`} x="-35%" y="-35%" width="170%" height="170%" colorInterpolationFilters="sRGB"><feGaussianBlur stdDeviation="13" /></filter>
+                        <linearGradient id={`${id}-trail-pigment`} x1="0" y1="0" x2="1" y2=".8">
+                            <stop stopColor="var(--nel-trail-blue)"/><stop offset=".40" stopColor="var(--nel-trail-pink)"/><stop offset=".68" stopColor="var(--nel-trail-lilac)"/><stop offset="1" stopColor="var(--nel-trail-cyan)"/>
+                        </linearGradient>
+                        <linearGradient id={`${id}-trail-highlight`} x1="0" y1="0" x2="1" y2="1">
+                            <stop stopColor="var(--nel-trail-pink)"/><stop offset=".36" stopColor="var(--nel-trail-pearl)"/><stop offset=".67" stopColor="var(--nel-trail-pink)"/><stop offset="1" stopColor="var(--nel-trail-cyan)"/>
+                        </linearGradient>
+                    </defs>
+                    {(["a", "b", "c"] as const).map((trail) => (
+                        <g key={trail} className={`nel-trail nel-trail--${trail}`} fill="none" strokeLinecap="round">
+                            <use href={`#${id}-trail-${trail}`} stroke="var(--nel-trail-blue)" strokeWidth="180" opacity=".55" filter={fill("trail-halo")} />
+                            <use href={`#${id}-trail-${trail}`} stroke={fill("trail-pigment")} strokeWidth="115" opacity=".92" filter={fill("trail-halo")} />
+                            <use href={`#${id}-trail-${trail}`} stroke={fill("trail-highlight")} strokeWidth="34" opacity=".72" filter={fill("trail-soft")} />
+                        </g>
+                    ))}
+                </svg>
                 <div className="nel-optical-film" />
             </div>
             <div className="nel-liquid-lens" aria-hidden="true" />

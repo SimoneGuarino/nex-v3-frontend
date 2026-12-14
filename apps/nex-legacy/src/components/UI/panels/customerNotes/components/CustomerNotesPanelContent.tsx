@@ -28,7 +28,7 @@ export const CustomerNotesPanelContent: React.FC<CustomerNotesPanelContentProps>
     if (!customerCode) {
         return (
             <div className="p-5">
-                <div className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 px-4 py-4 text-sm text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900/50 dark:text-neutral-300">
+                <div className="rounded-2xl border border-dashed nex-op-panel-border-strong nex-op-panel-subtle px-4 py-4 text-sm nex-op-secondary">
                     Codice cliente non valido.
                 </div>
             </div>

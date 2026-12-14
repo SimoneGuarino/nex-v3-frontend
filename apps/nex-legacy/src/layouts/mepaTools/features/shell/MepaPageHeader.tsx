@@ -65,7 +65,7 @@ function QuotationStatusMiniCard({ data }: { data: MepaQuotationStatusCard }) {
                     </p>
                 </div>
                 {data.quotationLabel ? (
-                    <span className={`shrink-0 rounded-full bg-white/75 px-2.5 py-1 text-[10px] font-bold shadow-sm ring-1 ring-current/10 dark:bg-neutral-950/50 ${presentation.titleClassName}`}>
+                    <span className={`shrink-0 rounded-full nex-op-panel-surface px-2.5 py-1 text-[10px] font-bold shadow-sm ring-1 nex-op-status-ring-neutral ${presentation.titleClassName}`}>
                         {data.quotationLabel}
                     </span>
                 ) : null}
@@ -137,17 +137,17 @@ export function MepaPageHeader({
 
     if (!isDetailsPage) {
         return (
-            <section className="rounded-[28px] border border-white/70 bg-white/90 p-5 shadow-sm backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/80 md:p-6">
+            <section className="rounded-[28px] border nex-op-border nex-op-panel-translucent p-5 shadow-sm backdrop-blur md:p-6">
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                     <div className="min-w-0">
-                        <nav aria-label="Breadcrumb" className="mb-3 flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-500 dark:text-neutral-400">
-                            <span className="truncate text-slate-900 dark:text-white">Gare MEPA</span>
+                        <nav aria-label="Breadcrumb" className="mb-3 flex min-w-0 items-center gap-2 text-sm font-semibold nex-op-muted">
+                            <span className="truncate nex-op-text">Gare MEPA</span>
                         </nav>
                         <div className="flex flex-wrap items-center gap-3">
-                            <h1 className="text-2xl font-semibold tracking-tight text-slate-950 dark:text-white md:text-3xl">Gestione gare</h1>
-                            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.08em] text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">Gestionale reparto</span>
+                            <h1 className="text-2xl font-semibold tracking-tight nex-op-text md:text-3xl">Gestione gare</h1>
+                            <span className="rounded-full nex-op-panel-info-bg px-3 py-1 text-xs font-bold uppercase tracking-[0.08em] nex-op-info">Gestionale reparto</span>
                         </div>
-                        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500 dark:text-neutral-400">
+                        <p className="mt-2 max-w-3xl text-sm leading-6 nex-op-muted">
                             Gestisci responsabilità, collaborazione e scadenze; il Tender Assistant è integrato nel workspace di ogni gara.
                         </p>
                     </div>
@@ -169,12 +169,12 @@ export function MepaPageHeader({
 
     if (!selectedTender) {
         return (
-            <section className="rounded-[28px] border border-white/70 bg-white/90 p-5 shadow-sm backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/80 md:p-6">
+            <section className="rounded-[28px] border nex-op-border nex-op-panel-translucent p-5 shadow-sm backdrop-blur md:p-6">
                 <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
                     <div className="min-w-0 flex-1">
                         <nav
                             aria-label="Breadcrumb"
-                            className="mb-3 flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-500 dark:text-neutral-400"
+                            className="mb-3 flex min-w-0 items-center gap-2 text-sm font-semibold nex-op-muted"
                         >
                             <FDButton
                                 type="button"
@@ -188,13 +188,13 @@ export function MepaPageHeader({
                             >
                                 Torna alle gare
                             </FDButton>
-                            {FiChevronRight({ className: "shrink-0 text-slate-300 dark:text-neutral-600" })}
-                            <span className="truncate text-slate-500 dark:text-neutral-400">
+                            {FiChevronRight({ className: "shrink-0 nex-op-muted" })}
+                            <span className="truncate nex-op-muted">
                                 Caricamento gara
                             </span>
                         </nav>
-                        <div className="h-8 w-72 animate-pulse rounded-full bg-slate-200 dark:bg-neutral-800" />
-                        <div className="mt-3 h-4 w-48 animate-pulse rounded-full bg-slate-100 dark:bg-neutral-800" />
+                        <div className="h-8 w-72 animate-pulse rounded-full nex-op-skeleton" />
+                        <div className="mt-3 h-4 w-48 animate-pulse rounded-full nex-op-panel-subtle" />
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-2">
                         <FDIconButton
@@ -215,10 +215,10 @@ export function MepaPageHeader({
     }
 
     return (
-        <section className="rounded-[28px] border border-white/70 bg-white/90 p-5 shadow-sm backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/80 md:p-6">
+        <section className="rounded-[28px] border nex-op-border nex-op-panel-translucent p-5 shadow-sm backdrop-blur md:p-6">
             <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
                 <div className="min-w-0 flex-1">
-                    <nav aria-label="Breadcrumb" className="mb-3 flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-500 dark:text-neutral-400">
+                    <nav aria-label="Breadcrumb" className="mb-3 flex min-w-0 items-center gap-2 text-sm font-semibold nex-op-muted">
                         <FDButton
                             type="button"
                             variant="ghost"
@@ -231,12 +231,12 @@ export function MepaPageHeader({
                         >
                             Torna alle gare
                         </FDButton>
-                        {FiChevronRight({ className: "shrink-0 text-slate-300 dark:text-neutral-600" })}
-                        <span className="truncate text-slate-500 dark:text-neutral-400">Dettaglio gara</span>
+                        {FiChevronRight({ className: "shrink-0 nex-op-muted" })}
+                        <span className="truncate nex-op-muted">Dettaglio gara</span>
                     </nav>
                     <div className="flex min-w-0 flex-wrap items-center gap-3">
                         <h1
-                            className="min-w-0 max-w-full cursor-help truncate text-2xl font-semibold tracking-tight text-slate-950 dark:text-white md:text-3xl"
+                            className="min-w-0 max-w-full cursor-help truncate text-2xl font-semibold tracking-tight nex-op-text md:text-3xl"
                             data-tooltip-id="general-mepa-ai-tooltip"
                             data-tooltip-content={selectedTender.title}
                             title={selectedTender.title}
@@ -245,18 +245,18 @@ export function MepaPageHeader({
                         </h1>
                         <StatusPill value={selectedTender.status} />
                     </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500 dark:text-neutral-400">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm nex-op-muted">
                         <span>CIG {selectedTender.cig ?? "—"}</span>
-                        <span className="hidden h-1 w-1 rounded-full bg-slate-300 dark:bg-neutral-700 sm:inline-block" />
+                        <span className="hidden h-1 w-1 rounded-full nex-op-status-dot sm:inline-block" />
                         <span>RDO {selectedTender.rdo ?? "—"}</span>
-                        <span className="hidden h-1 w-1 rounded-full bg-slate-300 dark:bg-neutral-700 sm:inline-block" />
+                        <span className="hidden h-1 w-1 rounded-full nex-op-status-dot sm:inline-block" />
                         <OperationalDeadlineSummary deadline={selectedTender.operationalDeadline} compact />
-                        <span className="hidden h-1 w-1 rounded-full bg-slate-300 dark:bg-neutral-700 sm:inline-block" />
+                        <span className="hidden h-1 w-1 rounded-full nex-op-status-dot sm:inline-block" />
                         <span className="min-w-0 truncate">Stazione appaltante: {selectedTender.ente ?? "Non valorizzata"}</span>
                         {tenderEconomicSummaryLabels(selectedTender.economicSummary).map(label => (
                             <span key={label} className="inline-flex items-center gap-3">
-                                <span className="hidden h-1 w-1 rounded-full bg-slate-300 dark:bg-neutral-700 sm:inline-block" />
-                                <span className="font-semibold text-slate-900 dark:text-neutral-100" title="Importi rilevati nei documenti di gara, distinti dal valore della quotazione">{label}</span>
+                                <span className="hidden h-1 w-1 rounded-full nex-op-status-dot sm:inline-block" />
+                                <span className="font-semibold nex-op-text" title="Importi rilevati nei documenti di gara, distinti dal valore della quotazione">{label}</span>
                             </span>
                         ))}
                     </div>
@@ -315,7 +315,7 @@ export function MepaPageHeader({
                                 icon={FiPlus({})}
                                 onClick={onOpenQuotation}
                                 disabled={quotationActionDisabled}
-                                className="min-h-[46px] px-5 shadow-lg shadow-blue-600/20"
+                                className="min-h-[46px] px-5 shadow-lg nex-op-status-action-shadow"
                             >
                                 {quotationActionLabel}
                             </FDButton>
@@ -323,7 +323,7 @@ export function MepaPageHeader({
                     </div>
                 </div>
             </div>
-            {teamMembersSlot ? <div className="mt-4 border-t border-slate-100 pt-4 dark:border-neutral-800">{teamMembersSlot}</div> : null}
+            {teamMembersSlot ? <div className="mt-4 border-t nex-op-border pt-4">{teamMembersSlot}</div> : null}
             {showLifecycleStats ? (
                 <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" data-testid="mepa-workspace-lifecycle-stats">
                     <InfoMini label="Analisi" value={String(execution?.status ?? status?.analysisStatus ?? selectedTender.status ?? "—")} />

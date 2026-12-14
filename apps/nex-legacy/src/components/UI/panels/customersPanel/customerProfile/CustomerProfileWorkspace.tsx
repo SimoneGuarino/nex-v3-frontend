@@ -27,8 +27,8 @@ function tabClass(active: boolean): string {
     return [
         "inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition",
         active
-            ? "bg-sky-600 text-white shadow-sm"
-            : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700",
+            ? "nex-op-profile-tab-active shadow-sm"
+            : "nex-op-panel-subtle nex-op-secondary nex-op-hover",
     ].join(" ");
 }
 
@@ -95,19 +95,19 @@ export const CustomerProfileWorkspace: React.FC<{
         setTab(externalAssignmentAccess ? "EXTERNAL" : initialTab);
     }, [customerCode, initialTab, externalAssignmentAccess]);
     const tab = resolveProfileWorkspaceTab(tabs, requestedTab, externalAssignmentAccess);
-    if (!tab) return <p className="p-4 text-xs text-neutral-500">Profilazione non disponibile o non autorizzata.</p>;
+    if (!tab) return <p className="p-4 text-xs nex-op-muted">Profilazione non disponibile o non autorizzata.</p>;
 
     return (
         <div className="flex h-full min-h-0 flex-col gap-4 pb-4">
             {externalAssignmentAccess && (
-                <div className="shrink-0 rounded-2xl border border-sky-200 bg-sky-50/80 px-4 py-3 dark:border-sky-900/60 dark:bg-sky-950/20">
+                <div className="shrink-0 rounded-2xl border nex-op-panel-info-border nex-op-panel-info-bg px-4 py-3">
                     <div className="flex items-start gap-3">
-                        <FiShield className="mt-0.5 shrink-0 text-sky-600 dark:text-sky-400" />
+                        <FiShield className="mt-0.5 shrink-0 nex-op-info" />
                         <div>
-                            <p className="text-xs font-semibold text-sky-900 dark:text-sky-100">
+                            <p className="text-xs font-semibold nex-op-info">
                                 Accesso cliente tramite incarico esterno
                             </p>
-                            <p className="mt-1 text-[11px] leading-5 text-sky-800/80 dark:text-sky-200/80">
+                            <p className="mt-1 text-[11px] leading-5 nex-op-info">
                                 Questo cliente è raggiunto tramite un incarico di profilazione esterna.
                                 Puoi consultare le sezioni autorizzate dal Registry; la modifica resta limitata ai permessi effettivi.
                             </p>
@@ -116,7 +116,7 @@ export const CustomerProfileWorkspace: React.FC<{
                 </div>
             )}
 
-            <div className="flex shrink-0 flex-wrap gap-2 rounded-2xl border border-neutral-200/80 bg-white/80 p-2 dark:border-neutral-800 dark:bg-neutral-900/60">
+            <div className="flex shrink-0 flex-wrap gap-2 rounded-2xl border nex-op-border nex-op-panel-translucent p-2">
                     {tabs.includes("INTERNAL") && <button
                         type="button"
                         className={tabClass(tab === "INTERNAL")}

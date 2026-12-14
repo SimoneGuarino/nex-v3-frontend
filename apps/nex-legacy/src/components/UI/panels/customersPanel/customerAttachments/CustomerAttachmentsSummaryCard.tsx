@@ -65,13 +65,13 @@ export const CustomerAttachmentsSummaryCard: React.FC<Props> = ({ data, loading,
 // Feedback distinti per loading, errore e disponibilità; il totale è server-side.
 
     return (
-        <SectionContainer className="overflow-hidden border-sky-200/80 dark:border-sky-900/60" dataTour="scheda-cliente-allegati">
+        <SectionContainer className="overflow-hidden nex-op-panel-info-border" dataTour="scheda-cliente-allegati">
             <SectionHeader
                 title="Allegati cliente"
                 description="Documenti e file collegati alla scheda cliente"
-                dotClassName="bg-sky-500"
+                dotClassName="nex-op-progress-active"
                 rightContent={ready ? (
-                    <span className="inline-flex shrink-0 items-center rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-700 dark:border-sky-800 dark:bg-sky-900/30 dark:text-sky-200">
+                    <span className="inline-flex shrink-0 items-center rounded-full border nex-op-panel-info-border nex-op-panel-info-bg px-2.5 py-1 text-[11px] font-semibold nex-op-info">
                         {count} {count === 1 ? "allegato" : "allegati"}
                     </span>
                 ) : null}
@@ -79,27 +79,27 @@ export const CustomerAttachmentsSummaryCard: React.FC<Props> = ({ data, loading,
             <div className="p-4">
                 {loading ? (
                     <div className="flex items-center gap-3" role="status" aria-live="polite">
-                        <div className="h-10 w-10 animate-pulse rounded-xl bg-neutral-100 dark:bg-neutral-800" />
-                        <span className="text-xs text-neutral-500">Verifica dei documenti e dei permessi…</span>
+                        <div className="h-10 w-10 animate-pulse rounded-xl nex-op-panel-subtle" />
+                        <span className="text-xs nex-op-muted">Verifica dei documenti e dei permessi…</span>
                     </div>
                 ) : error ? (
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <p className="text-xs text-neutral-600 dark:text-neutral-300">Non è stato possibile consultare gli allegati.</p>
-                        <button type="button" onClick={onRetry} className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 px-3 py-2 text-xs font-medium hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-800">
+                        <p className="text-xs nex-op-secondary">Non è stato possibile consultare gli allegati.</p>
+                        <button type="button" onClick={onRetry} className="inline-flex items-center gap-2 rounded-lg border nex-op-field-border px-3 py-2 text-xs font-medium nex-op-hover">
                             <FiRefreshCw aria-hidden="true" /> Riprova
                         </button>
                     </div>
                 ) : ready ? (
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex min-w-0 items-center gap-3">
-                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-950/40 dark:text-sky-300">
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl nex-op-panel-info-bg nex-op-info">
                                 {count ? <FiFolder size={21} aria-hidden="true" /> : <FiPaperclip size={21} aria-hidden="true" />}
                             </span>
                             <div className="min-w-0">
-                                <p className="text-[12px] font-semibold text-neutral-800 dark:text-neutral-100">
+                                <p className="text-[12px] font-semibold nex-op-text">
                                     {count ? `${count} ${count === 1 ? "documento disponibile" : "documenti disponibili"}` : "Nessun file ancora allegato"}
                                 </p>
-                                <p className="mt-0.5 text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                                <p className="mt-0.5 text-[11px] leading-relaxed nex-op-muted">
                                     {canUpload ? "Aggiungi, aggiorna e gestisci documenti e contratti." : "Apri l’archivio documentale del cliente."}
                                 </p>
                             </div>
@@ -108,15 +108,15 @@ export const CustomerAttachmentsSummaryCard: React.FC<Props> = ({ data, loading,
                             type="button"
                             onClick={onOpen}
                             className={canUpload
-                                ? "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
-                                : "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-xs font-semibold text-neutral-800 transition hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"}
+                                ? "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl nex-op-progress-active px-4 py-2.5 text-xs font-semibold nex-op-profile-action-text shadow-sm transition nex-op-profile-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 nex-op-profile-outline"
+                                : "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border nex-op-field-border nex-op-panel-surface px-4 py-2.5 text-xs font-semibold nex-op-text transition nex-op-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 nex-op-profile-outline"}
                         >
                             {canUpload ? <FiFilePlus aria-hidden="true" size={15} /> : <FiArrowUpRight aria-hidden="true" size={15} />}
                             {canUpload ? (count ? "Archivio file" : "Aggiungi il primo file") : "Visualizza allegati"}
                         </button>
                     </div>
                 ) : (
-                    <div className="flex items-center gap-2 text-xs text-neutral-500"><FiLock aria-hidden="true" /> Allegati non disponibili</div>
+                    <div className="flex items-center gap-2 text-xs nex-op-muted"><FiLock aria-hidden="true" /> Allegati non disponibili</div>
                 )}
             </div>
         </SectionContainer>

@@ -133,7 +133,7 @@ const Filters: React.FC<FiltersProps> = ({
                 <div className="flex items-center justify-between text-xs mb-1">
                     <span className="opacity-80">Arco Temporale</span>
                     <button
-                        className="text-xs text-blue-400 hover:underline"
+                        className="text-xs nex-op-info hover:underline"
                         onClick={() => {
                             setDraftFilters((previous) => ({
                                 ...previous,
@@ -178,7 +178,7 @@ const Filters: React.FC<FiltersProps> = ({
                 <div className="flex items-center justify-between text-xs mb-1">
                     <span className="opacity-80">Range Prezzo</span>
                     <button
-                        className="text-xs text-blue-400 hover:underline"
+                        className="text-xs nex-op-info hover:underline"
                         onClick={() => {
                             setDraftFilters((previous) => ({
                                 ...previous,
@@ -369,7 +369,7 @@ const Filters: React.FC<FiltersProps> = ({
                     closeFilters();
                     setOpenSearch(true);
                 }}
-                accordionIcon={<ChevronIcon size={17} className={`text-neutral-300 -rotate-90`} />}
+                accordionIcon={<ChevronIcon size={17} className={`nex-op-secondary -rotate-90`} />}
             ></AnalyticsFilterAccordion>
 
             {/* Footer actions */}

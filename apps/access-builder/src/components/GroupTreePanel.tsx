@@ -18,10 +18,10 @@ const kindOptions = [
 ] satisfies Array<{ value: GroupKind; label: string }>;
 
 const kindTone: Record<GroupKind, string> = {
-    ORG_UNIT: "bg-blue-500",
-    TEAM: "bg-emerald-500",
-    ROLE_GROUP: "bg-violet-500",
-    CAPABILITY_GROUP: "bg-orange-500",
+    ORG_UNIT: "nex-access-info-fill",
+    TEAM: "nex-access-success-fill",
+    ROLE_GROUP: "nex-access-evolution-fill",
+    CAPABILITY_GROUP: "nex-access-warning-fill",
 };
 
 function groupChildren(groups: AccessGroup[], edges: GroupEdge[], parentId: string | null): AccessGroup[] {
@@ -65,16 +65,16 @@ export function GroupTreePanel({ groups, edges, selectedGroupId, onSelectGroup, 
             <div key={group._id}>
                 <button
                     type="button"
-                    className={`group flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition ${selected ? "border-blue-500 bg-blue-50 text-blue-800 shadow-sm dark:bg-blue-950/40 dark:text-blue-100" : "border-transparent hover:border-neutral-200 hover:bg-neutral-50 dark:hover:border-neutral-800 dark:hover:bg-neutral-800/60"}`}
+                    className={`group flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition nex-access-focus ${selected ? "nex-access-active shadow-sm" : "border-transparent nex-access-border-hover nex-access-hover"}`}
                     style={{ paddingLeft: 12 + depth * 18 }}
                     onClick={() => onSelectGroup(group._id)}
                 >
                     <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${kindTone[group.kind]}`} />
                     <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-black">{group.name}</span>
-                        <span className="block truncate text-xs font-semibold text-neutral-500">{group.key}</span>
+                        <span className="block truncate text-xs font-semibold nex-access-muted">{group.key}</span>
                     </span>
-                    <span className="grid h-7 min-w-7 place-items-center rounded-full bg-neutral-100 px-2 text-xs font-black text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">{group.membersCount ?? 0}</span>
+                    <span className="grid h-7 min-w-7 place-items-center rounded-full nex-access-subtle px-2 text-xs font-black nex-access-secondary">{group.membersCount ?? 0}</span>
                 </button>
                 {!normalizedQuery && children.length > 0 ? <div className="mt-1 space-y-1">{children.map((child) => renderNode(child, depth + 1))}</div> : null}
             </div>
@@ -85,8 +85,8 @@ export function GroupTreePanel({ groups, edges, selectedGroupId, onSelectGroup, 
         <div className="flex h-full min-h-0 flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
                 <div>
-                    <div className="text-[0.65rem] font-black uppercase tracking-[0.22em] text-neutral-500">Organization graph</div>
-                    <div className="text-sm font-bold text-neutral-600 dark:text-neutral-300">Gerarchia gruppi e sotto-gruppi</div>
+                    <div className="text-[0.65rem] font-black uppercase tracking-[0.22em] nex-access-muted">Organization graph</div>
+                    <div className="text-sm font-bold nex-access-secondary">Gerarchia gruppi e sotto-gruppi</div>
                 </div>
                 <FDButton size="small" radius="xl" color="primary" variant="solid" onClick={() => setIsCreating((value) => !value)}>
                     Nuovo
@@ -94,7 +94,7 @@ export function GroupTreePanel({ groups, edges, selectedGroupId, onSelectGroup, 
             </div>
 
             {isCreating ? (
-                <FDBox radius="2xl" pad="sm" border className="grid gap-3 bg-neutral-50 dark:bg-neutral-900">
+                <FDBox radius="2xl" pad="sm" border className="grid gap-3 nex-access-subtle">
                     <FDInput
                         label="Nome gruppo"
                         animatedLabel={false}
@@ -111,10 +111,10 @@ export function GroupTreePanel({ groups, edges, selectedGroupId, onSelectGroup, 
                         onChange={(value) => setKind((value as GroupKind | null) ?? "TEAM")}
                         fullWidth
                     />
-                    <label className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-bold text-neutral-700 shadow-sm dark:bg-neutral-950 dark:text-neutral-200">
+                    <label className="flex items-center gap-2 rounded-xl nex-access-surface px-3 py-2 text-sm font-bold nex-access-secondary shadow-sm">
                         <input
                             type="checkbox"
-                            className="h-4 w-4 rounded border-neutral-300"
+                            className="h-4 w-4 rounded nex-access-checkbox"
                             checked={createUnderSelected}
                             onChange={(event) => setCreateUnderSelected(event.target.checked)}
                         />

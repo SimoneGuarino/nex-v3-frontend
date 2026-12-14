@@ -41,7 +41,7 @@ export default function LegacyRoot({
     basename = import.meta.env.VITE_REACT_APP_BASENAME || "/",
 }: Props) {
     return (
-        <NexThemeProvider>
+        <NexThemeProvider presentation="legacy-operational">
             <RememberMeProvider>
                 <UserProvider>
                     <NTIFProvider>

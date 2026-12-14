@@ -89,16 +89,16 @@ function ComposerHeader({
     sending: boolean;
 }) {
     return (
-        <div className="flex flex-col gap-4 border-b border-neutral-200 px-6 py-5 dark:border-neutral-800 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-4 border-b nex-workspace-border px-6 py-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-                <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 
-                text-xs font-semibold uppercase tracking-[0.18em] text-sky-700 dark:border-sky-500/20 dark:bg-sky-500/10 dark:text-sky-300">
+                <div className="inline-flex items-center gap-2 rounded-full border nex-workspace-notification-info-border nex-workspace-notification-info px-3 py-1
+                text-xs font-semibold uppercase tracking-[0.18em]">
                     Composer
                 </div>
-                <h2 className="mt-3 text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+                <h2 className="mt-3 text-2xl font-semibold tracking-tight nex-workspace-text">
                     Nuova notifica
                 </h2>
-                <p className="mt-1 max-w-2xl text-sm leading-6 text-neutral-500 dark:text-neutral-400">
+                <p className="mt-1 max-w-2xl text-sm leading-6 nex-workspace-muted">
                     Componi un invio professionale verso utenti specifici, un ruolo o l&apos;intera piattaforma,
                     mantenendo una revisione chiara prima della consegna.
                 </p>
@@ -138,11 +138,11 @@ function ComposerRow({
     return (
         <div className="grid grid-cols-1 gap-3 px-6 py-4 lg:grid-cols-[88px,minmax(0,1fr)] lg:gap-5">
             <div className="space-y-1">
-                <div className="inline-flex items-center gap-2 text-sm font-medium text-neutral-500 dark:text-neutral-400">
+                <div className="inline-flex items-center gap-2 text-sm font-medium nex-workspace-muted">
                     {icon}
                     <span>{label}</span>
                 </div>
-                {helper ? <div className="text-xs text-neutral-400 dark:text-neutral-500">{helper}</div> : null}
+                {helper ? <div className="text-xs nex-workspace-muted">{helper}</div> : null}
             </div>
             <div className="min-w-0">{children}</div>
         </div>
@@ -169,20 +169,20 @@ function SenderPill({
             onClick={onSelect}
             className={cx(
                 "!h-11 !justify-start !gap-3 !px-3.5",
-                selected ? "ring-1 ring-sky-500/20" : "border border-transparent hover:border-neutral-200 dark:hover:border-neutral-700"
+                selected ? "nex-workspace-notification-selected" : "border border-transparent nex-workspace-notification-border-hover"
             )}
         >
             <span className={cx(
                 "inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold",
                 selected
-                    ? "bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-200"
-                    : "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+                    ? "nex-workspace-accent-soft"
+                    : "nex-workspace-neutral"
             )}>
                 {initial}
             </span>
             <span className="flex min-w-0 flex-col items-start">
                 <span className="max-w-[180px] truncate text-sm font-medium">{option.label}</span>
-                <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                <span className="text-[11px] nex-workspace-secondary">
                     {option.system ? "Sistema" : "Utente"}
                 </span>
             </span>
@@ -192,15 +192,15 @@ function SenderPill({
 
 function RecipientChip({ value, onRemove }: { value: string; onRemove: () => void }) {
     return (
-        <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-sm font-medium text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
-            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+        <span className="inline-flex items-center gap-2 rounded-full border nex-workspace-border nex-workspace-neutral px-3 py-1.5 text-sm font-medium">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full nex-workspace-success text-[10px] font-semibold">
                 {value.slice(0, 1).toUpperCase()}
             </span>
             <span>{value}</span>
             <button
                 type="button"
                 onClick={onRemove}
-                className="inline-flex h-5 w-5 items-center justify-center rounded-full text-neutral-400 transition hover:bg-neutral-200 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
+                className="inline-flex h-5 w-5 items-center justify-center rounded-full transition nex-workspace-nav nex-workspace-notification-focus"
                 aria-label={`Rimuovi ${value}`}
             >
                 <CloseIcon size={12} />
@@ -229,12 +229,12 @@ function PlanningToggle({
             <span
                 className={cx(
                     "relative h-5 w-9 rounded-full transition mr-1",
-                    checked ? "bg-sky-600" : "bg-neutral-300 dark:bg-neutral-700"
+                    checked ? "nex-workspace-notification-track-on" : "nex-workspace-notification-track-off"
                 )}
             >
                 <span
                     className={cx(
-                        "absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-all",
+                        "absolute top-0.5 h-4 w-4 rounded-full nex-workspace-notification-thumb shadow-sm transition-all",
                         checked ? "left-4" : "left-0.5"
                     )}
                 />
@@ -246,13 +246,13 @@ function PlanningToggle({
 
 function AudienceHint({ draft }: { draft: NotificationDraft }) {
     const icon = draft.modality === "Singola"
-        ? <UserIcon size={15} className="text-sky-500" />
+        ? <UserIcon size={15} className="nex-workspace-notification-info-text" />
         : draft.modality === "Ruolo"
-            ? <ShieldIcon size={15} className="text-violet-500" />
-            : <UsersIcon size={15} className="text-emerald-500" />;
+            ? <ShieldIcon size={15} className="nex-workspace-notification-evolution-text" />
+            : <UsersIcon size={15} className="nex-workspace-notification-success-text" />;
 
     return (
-        <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-sm text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+        <div className="inline-flex items-center gap-2 rounded-full border nex-workspace-border nex-workspace-surface px-3 py-1.5 text-sm">
             {icon}
             <span>{getAudienceLabel(draft)}</span>
         </div>
@@ -386,13 +386,13 @@ export default function NotificationComposerDialog({
             hideActions
             disableBackdropClose={sending}
             size="full"
-            className="max-w-[1180px] overflow-hidden border border-neutral-200 shadow-sm dark:border-neutral-800"
+            className="max-w-[1180px] overflow-hidden border nex-workspace-border shadow-sm"
         >
                 <ComposerHeader onReset={resetComposer} onClose={closeComposer} sending={sending} />
 
                 <div className="grid min-h-0 xl:grid-cols-[minmax(0,1fr),320px]">
-                    <div className="min-w-0 border-b border-neutral-200 dark:border-neutral-800 xl:border-b-0 xl:border-r">
-                        <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
+                    <div className="min-w-0 border-b nex-workspace-border xl:border-b-0 xl:border-r">
+                        <div className="divide-y nex-workspace-notification-divide">
                             <ComposerRow label="Da" icon={<MailIcon size={15} />} helper="Seleziona il mittente visibile nella notifica.">
                                 <div className="flex flex-wrap gap-2">
                                     {senderOptions.map((option) => (
@@ -449,7 +449,7 @@ export default function NotificationComposerDialog({
                                     </div>
 
                                     {draft.modality === "Singola" ? (
-                                        <div className="space-y-3 rounded-2xl border border-dashed border-neutral-200 bg-neutral-50/70 p-3 dark:border-neutral-700 dark:bg-neutral-900/60">
+                                        <div className="space-y-3 rounded-2xl border border-dashed nex-workspace-border nex-workspace-neutral p-3">
                                             <div className="grid gap-3 md:grid-cols-[minmax(0,1fr),auto]">
                                                 <FDInput
                                                     value={emailInput}
@@ -490,7 +490,7 @@ export default function NotificationComposerDialog({
                                                     ))}
                                                 </div>
                                             ) : (
-                                                <div className="text-sm text-neutral-500 dark:text-neutral-400">
+                                                <div className="text-sm nex-workspace-muted">
                                                     Nessun destinatario inserito. Aggiungi almeno una email per l&apos;invio singolo.
                                                 </div>
                                             )}
@@ -515,11 +515,11 @@ export default function NotificationComposerDialog({
                                         fullWidth
                                     />
 
-                                    <div className="space-y-3 rounded-2xl border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
+                                    <div className="space-y-3 rounded-2xl border nex-workspace-border nex-workspace-surface p-3">
                                         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                                             <div>
-                                                <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100">Pianificazione invio</div>
-                                                <div className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+                                                <div className="text-sm font-medium nex-workspace-text">Pianificazione invio</div>
+                                                <div className="mt-1 text-sm nex-workspace-muted">
                                                     Programma la notifica per una data e ora specifica, oppure inviala subito.
                                                 </div>
                                             </div>
@@ -555,10 +555,10 @@ export default function NotificationComposerDialog({
                         <div className="px-6 py-5">
                             <div className="mb-3 flex items-center justify-between gap-3">
                                 <div>
-                                    <div className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500 dark:text-neutral-400">
+                                    <div className="text-xs font-semibold uppercase tracking-[0.18em] nex-workspace-muted">
                                         Messaggio
                                     </div>
-                                    <div className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+                                    <div className="mt-1 text-sm nex-workspace-muted">
                                         Il contenuto è il cuore della notifica: mantieni tono, chiarezza e contesto operativo.
                                     </div>
                                 </div>
@@ -570,11 +570,11 @@ export default function NotificationComposerDialog({
                                 color="light"
                                 radius="2xl"
                                 pad="none"
-                                className="min-h-[360px] overflow-hidden border border-neutral-200 dark:border-neutral-800"
+                                className="min-h-[360px] overflow-hidden border nex-workspace-border"
                             >
-                                <div className="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
-                                    <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100">Editor contenuto</div>
-                                    <div className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                                <div className="border-b nex-workspace-border px-4 py-3">
+                                    <div className="text-sm font-medium nex-workspace-text">Editor contenuto</div>
+                                    <div className="mt-1 text-xs nex-workspace-muted">
                                         Supporta formattazione base, elenchi, citazioni, link e pulizia rapida del testo.
                                     </div>
                                 </div>
@@ -599,15 +599,15 @@ export default function NotificationComposerDialog({
                                 variant="ghost"
                                 radius="2xl"
                                 pad="md"
-                                className="border border-sky-200/70 dark:border-sky-500/15"
+                                className="border nex-workspace-notification-info-border"
                             >
                                 <div className="flex items-start gap-3">
-                                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-sky-600 shadow-sm dark:bg-sky-500/10 dark:text-sky-300">
+                                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl nex-workspace-notification-info shadow-sm">
                                         <SendIcon size={18} />
                                     </span>
                                     <div>
-                                        <div className="text-sm font-semibold text-neutral-900 dark:text-white">Stato composer</div>
-                                        <div className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
+                                        <div className="text-sm font-semibold nex-workspace-text">Stato composer</div>
+                                        <div className="mt-1 text-sm nex-workspace-secondary">
                                             {draft.timerMode ? "Invio pianificato" : "Invio immediato"} · {getAudienceLabel(draft)}
                                         </div>
                                     </div>
@@ -619,11 +619,11 @@ export default function NotificationComposerDialog({
                     </aside>
                 </div>
 
-                <div className="flex flex-col gap-3 border-t border-neutral-200 px-6 py-4 dark:border-neutral-800 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 border-t nex-workspace-border px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div
                         className={cx(
                             "flex min-h-[20px] items-center gap-2 text-sm",
-                            errorMessage ? "text-rose-600 dark:text-rose-400" : "text-neutral-500 dark:text-neutral-400"
+                            errorMessage ? "nex-workspace-danger-text" : "nex-workspace-muted"
                         )}
                     >
                         {errorMessage ? <AlertCircleIcon size={16} /> : <CheckIcon size={16} />}

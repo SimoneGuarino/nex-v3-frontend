@@ -10,12 +10,10 @@ import MenuItem from '@mui/material/MenuItem';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { FDIconButton } from "@nex/fd-ui";
 import { Button, Divider } from '@mui/material';
-import { MainTheme } from 'assets/settingsTheme';
 
 
 function Settings({ columns, visibleColumns, setVisibleColumns, toggleColumnVisibility }) {
-    const palette = MainTheme().palette;
-    const { info } = palette;
+
 
     const [anchorEl, setAnchorEl] = useState(null)
     const [changeAll, setChangeAll] = useState(true)
@@ -70,9 +68,9 @@ function Settings({ columns, visibleColumns, setVisibleColumns, toggleColumnVisi
             transformOrigin={{ horizontal: 'right', vertical: 'bottom' }}
             anchorOrigin={{ horizontal: 'left', vertical: 'bottom' }}
         >
-            <Stack alignItems='center' sx={{ background: info.main, p: 1, borderRadius: 5 }}>
+            <Stack alignItems='center' sx={{ background: "var(--nex-color-info-soft)", p: 1, borderRadius: 5 }}>
                 <MDTypography component="p" style={{
-                    color: '#041e4f', fontWeight: "normal",
+                    color: "var(--nex-color-info)", fontWeight: "normal",
                     textAlign: "center", fontSize: "0.865rem", maxWidth: 180, fontWeight: 200
                 }}>
                     Se esclusi tutti i fornitori nella lista, verrà utilizzata Focelda come mezzo di paragone.

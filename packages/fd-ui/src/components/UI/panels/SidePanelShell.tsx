@@ -107,7 +107,7 @@ export const SidePanelShell: React.FC<SidePanelShellProps> = ({
             shadow="2xl"
             pad="none"
             color="light"
-            variant="gradient"
+            variant={rest.gradientFrom || rest.gradientTo ? "gradient" : "solid"}
             border
             style={{
                 transformOrigin: "right center",
@@ -118,14 +118,15 @@ export const SidePanelShell: React.FC<SidePanelShellProps> = ({
                 "h-full w-full",
                 "flex flex-col",
                 "will-change-transform",
+                !rest.shadow && "nex-fd-overlay-drawer-shadow",
                 className,
             )}
             {...rest}
         >
-            <header className="flex items-center justify-between px-5 py-4 border-b border-white/10 dark:border-neutral-800/80">
+            <header className="flex items-center justify-between px-5 py-4 border-b nex-fd-overlay-divider">
                 <div className="min-w-0">
                     {title && (
-                        <h2 className="text-sm font-semibold tracking-tight text-neutral-900 dark:text-neutral-50 truncate">
+                        <h2 className="text-sm font-semibold tracking-tight nex-fd-overlay-text truncate">
                             {title}
                         </h2>
                     )}

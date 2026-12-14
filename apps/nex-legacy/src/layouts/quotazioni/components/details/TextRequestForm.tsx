@@ -87,7 +87,7 @@ export const TextRequestForm: React.FC<Props> = ({
             open={open}
             onClose={onClose}
             title={title}
-            titleIcon={<FiEdit3Icon className="h-4 w-4 text-sky-500" />}
+            titleIcon={<FiEdit3Icon className="h-4 w-4 nex-op-info" />}
             size="3xl"
             dataTour="quotazioni-necessita-panel"
             disableBackdropClose
@@ -111,13 +111,13 @@ export const TextRequestForm: React.FC<Props> = ({
             <div className="flex flex-col gap-4">
                 <div
                     data-tour="quotazioni-necessita-add"
-                    className="rounded-xl border border-dashed border-sky-200 bg-sky-50/70 px-3 py-2 text-xs text-sky-700 dark:border-sky-800 dark:bg-sky-950/30 dark:text-sky-200"
+                    className="rounded-xl border border-dashed nex-op-panel-info-border nex-op-panel-info-bg px-3 py-2 text-xs nex-op-info"
                 >
                     Con la richiesta descrittiva puoi chiedere un prodotto che verrà suggerito dal buyer sulla base di specifiche tecniche, o per quei prodotti che non sono presenti nel nostro database aziendale (NEX).
                     Ricorda di inserire una necessità per ogni prodotto differente, specificando però nel testo anche le quantità. Per il contesto generale della quotazione utilizza invece la Nota generale.
                 </div>
-                <div className="rounded-xl border border-gray-200/80 p-3 dark:border-neutral-700">
-                    <label className="mb-2 block text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+                <div className="rounded-xl border nex-op-border p-3">
+                    <label className="mb-2 block text-xs font-semibold nex-op-secondary">
                         Descrizione necessità
                     </label>
                     <FDTextArea
@@ -133,8 +133,8 @@ export const TextRequestForm: React.FC<Props> = ({
                     />
                 </div>
 
-                <div className="rounded-xl border border-gray-200/80 p-3 dark:border-neutral-700">
-                    <label className="mb-2 block text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+                <div className="rounded-xl border nex-op-border p-3">
+                    <label className="mb-2 block text-xs font-semibold nex-op-secondary">
                         Note aggiuntive
                     </label>
                     <FDTextArea
@@ -150,8 +150,8 @@ export const TextRequestForm: React.FC<Props> = ({
                     />
                 </div>
 
-                <div className="rounded-xl border border-gray-200/80 p-3 dark:border-neutral-700">
-                    <label className="mb-2 block text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+                <div className="rounded-xl border nex-op-border p-3">
+                    <label className="mb-2 block text-xs font-semibold nex-op-secondary">
                         Buyer assegnato {allowNullBuyer ? "(opzionale)" : ""}
                     </label>
                     <FDSelect
@@ -170,7 +170,7 @@ export const TextRequestForm: React.FC<Props> = ({
                     />
                 </div>
 
-                {formMessage && <p className="text-xs font-semibold text-green-600">{formMessage}</p>}
+                {formMessage && <p className="text-xs font-semibold nex-op-panel-success-text">{formMessage}</p>}
             </div>
         </FDDialog>
     );

@@ -1,3 +1,4 @@
+import { NexThemeProvider } from "@nex/theme-system";
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
@@ -8,10 +9,12 @@ const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <React.StrictMode>
-        <BrowserRouter basename={basename}>
-            <SurveyAppBootstrap>
-                <App />
-            </SurveyAppBootstrap>
-        </BrowserRouter>
+        <NexThemeProvider>
+            <BrowserRouter basename={basename}>
+                <SurveyAppBootstrap>
+                    <App />
+                </SurveyAppBootstrap>
+            </BrowserRouter>
+        </NexThemeProvider>
     </React.StrictMode>
 );

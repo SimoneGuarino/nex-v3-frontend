@@ -353,11 +353,11 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
 
     return (
         <div
-            className={`flex flex-col rounded-xl h-full border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 shadow-sm overflow-hidden ${className || ""}`}
+            className={`flex flex-col rounded-xl h-full border nex-fd-editor-frame overflow-hidden ${className || ""}`}
             style={{ minHeight, maxHeight }}
         >
             {/* Toolbar */}
-            <div className="sticky top-0 z-20 flex flex-wrap items-center gap-1 p-2 border-b border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800">
+            <div className="sticky top-0 z-20 flex flex-wrap items-center gap-1 p-2 border-b nex-fd-editor-toolbar">
                 <ToolbarButton label="Grassetto (Ctrl+B)" icon={<FiBoldIcon size={16} />} onClick={() => wrapSelection("**", "**")} />
                 <ToolbarButton label="Corsivo (Ctrl+I)" icon={<FiItalicIcon size={16} />} onClick={() => wrapSelection("*", "*")} />
                 <ToolbarButton label="Sottolineato (Ctrl+U)" icon={<FiUnderlineIcon size={16} />} onClick={() => wrapSelection("<u>", "</u>")} />
@@ -393,7 +393,7 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
                     onKeyDown={handleKeyDown}
                     disabled={disabled}
                     placeholder={placeholder}
-                    className="w-full h-full resize-none p-3 bg-transparent text-sm font-mono text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none"
+                    className="w-full h-full resize-none p-3 bg-transparent text-sm font-mono nex-fd-editor-content focus:outline-none"
                     spellCheck={false}
                 />
             </div>
@@ -405,51 +405,51 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+                        className="fixed inset-0 z-50 flex items-center justify-center nex-fd-overlay-backdrop backdrop-blur-sm"
                         onClick={() => setTableModal(false)}
                     >
                         <motion.div
                             initial={{ scale: 0.95, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.95, opacity: 0 }}
-                            className="bg-white dark:bg-neutral-800 rounded-xl p-5 shadow-xl min-w-[280px]"
+                            className="nex-fd-overlay-surface nex-fd-overlay-shadow rounded-xl p-5 min-w-[280px]"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <h3 className="text-base font-semibold mb-4 text-neutral-900 dark:text-neutral-100">Inserisci Tabella</h3>
+                            <h3 className="text-base font-semibold mb-4 nex-fd-overlay-text">Inserisci Tabella</h3>
                             <div className="flex gap-4 mb-4">
                                 <label className="flex flex-col gap-1 text-sm">
-                                    <span className="text-neutral-600 dark:text-neutral-400">Righe</span>
+                                    <span className="nex-fd-editor-muted">Righe</span>
                                     <input
                                         type="number"
                                         min={1}
                                         max={20}
                                         value={tableRows}
                                         onChange={(e) => setTableRows(Number(e.target.value))}
-                                        className="w-20 px-2 py-1 border rounded bg-neutral-50 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
+                                        className="w-20 px-2 py-1 border rounded nex-fd-field nex-fd-field-outline nex-fd-tone-light"
                                     />
                                 </label>
                                 <label className="flex flex-col gap-1 text-sm">
-                                    <span className="text-neutral-600 dark:text-neutral-400">Colonne</span>
+                                    <span className="nex-fd-editor-muted">Colonne</span>
                                     <input
                                         type="number"
                                         min={1}
                                         max={10}
                                         value={tableCols}
                                         onChange={(e) => setTableCols(Number(e.target.value))}
-                                        className="w-20 px-2 py-1 border rounded bg-neutral-50 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
+                                        className="w-20 px-2 py-1 border rounded nex-fd-field nex-fd-field-outline nex-fd-tone-light"
                                     />
                                 </label>
                             </div>
                             <div className="flex justify-end gap-2">
                                 <button
                                     onClick={() => setTableModal(false)}
-                                    className="px-3 py-1.5 text-sm rounded-lg bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-300 dark:hover:bg-neutral-600"
+                                    className="px-3 py-1.5 text-sm rounded-lg nex-fd-button nex-fd-tone-neutral nex-fd-variant-soft"
                                 >
                                     Annulla
                                 </button>
                                 <button
                                     onClick={insertTable}
-                                    className="px-3 py-1.5 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+                                    className="px-3 py-1.5 text-sm rounded-lg nex-fd-button nex-fd-tone-primary nex-fd-variant-solid"
                                 >
                                     Inserisci
                                 </button>
@@ -485,11 +485,7 @@ const ToolbarButton = memo(function ToolbarButton({
             title={label}
             onClick={onClick}
             disabled={disabled}
-            className={`inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-sm transition-colors
-                ${disabled
-                    ? "text-neutral-300 dark:text-neutral-600 cursor-not-allowed"
-                    : "text-neutral-600 hover:bg-neutral-200 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-white"
-                }`}
+            className={`inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-sm transition-colors nex-fd-editor-tool ${disabled ? "cursor-not-allowed" : ""}`}
         >
             {icon}
         </button>
@@ -497,5 +493,5 @@ const ToolbarButton = memo(function ToolbarButton({
 });
 
 const Divider = () => (
-    <div className="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-700" aria-hidden />
+    <div className="mx-1 h-5 w-px nex-fd-editor-divider" aria-hidden />
 );

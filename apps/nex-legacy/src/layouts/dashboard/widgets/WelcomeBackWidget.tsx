@@ -49,20 +49,20 @@ const SmartTile: React.FC<{
         aria-label={ariaLabel ?? label}
         className={cx(
             "group flex-1 min-w-[140px] rounded-2xl px-4 py-3 text-left",
-            "bg-white/60 dark:bg-neutral-800/70 shadow-sm border border-black/5 dark:border-white/10",
-            "hover:shadow-md hover:-translate-y-[1px] transition-all"
+            "nex-workspace-surface shadow-sm border nex-workspace-border",
+            "hover:shadow-md hover:-translate-y-[1px] transition-all nex-widget-focus"
         )}
     >
         <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-black/5 dark:bg-white/10">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl nex-workspace-neutral">
                     {icon}
                 </span>
-                <div className="text-sm text-neutral-600 dark:text-neutral-300">{label}</div>
+                <div className="text-sm nex-workspace-secondary">{label}</div>
             </div>
             <FiChevronRightIcon className="opacity-30 group-hover:opacity-60 transition-opacity" />
         </div>
-        <div className="mt-1 text-2xl font-semibold text-neutral-900 dark:text-white tabular-nums">
+        <div className="mt-1 text-2xl font-semibold nex-workspace-text tabular-nums">
             {value.toLocaleString("it-IT")}
         </div>
     </button>
@@ -73,8 +73,8 @@ const TimePill: React.FC<{ date: Date; }> = ({ date }) => {
     const mm = date.getMinutes().toString().padStart(2, "0");
     const dd = date.toLocaleDateString("it-IT", { weekday: "short", day: "2-digit", month: "short" });
     return (
-        <div className="inline-flex items-center gap-2 rounded-full border border-black/5 dark:border-white/10 bg-white/60 dark:bg-neutral-800/70 px-3 py-1.5 text-xs text-neutral-700 dark:text-neutral-200">
-            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-black/5 dark:bg-white/10">
+        <div className="inline-flex items-center gap-2 rounded-full border nex-workspace-border nex-workspace-surface px-3 py-1.5 text-xs nex-workspace-text">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full nex-workspace-neutral">
                 <FiCloudIcon />
             </span>
             <span className="font-medium">{dd}</span>
@@ -108,10 +108,10 @@ const Avatar: React.FC<{ src?: string; name?: string; }> = ({ src, name }) => {
         <img
             src={`${import.meta.env.VITE_API_USERS}${src}`}
             alt={name ?? "avatar"}
-            className="h-12 w-12 rounded-2xl object-cover ring-2 ring-white/70 dark:ring-neutral-700"
+            className="h-12 w-12 rounded-2xl object-cover nex-widget-avatar-ring"
         />
     ) : (
-        <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-500 text-white flex items-center justify-center font-semibold ring-2 ring-white/70 dark:ring-neutral-700">
+        <div className="h-12 w-12 rounded-2xl nex-workspace-accent-fill flex items-center justify-center font-semibold nex-widget-avatar-ring">
             {initials || "?"}
         </div>
     );
@@ -119,12 +119,12 @@ const Avatar: React.FC<{ src?: string; name?: string; }> = ({ src, name }) => {
 
 const Skeleton: React.FC = () => (
     <div className="animate-pulse space-y-4">
-        <div className="h-8 w-40 rounded bg-black/5 dark:bg-white/10" />
-        <div className="h-6 w-72 rounded bg-black/5 dark:bg-white/10" />
+        <div className="h-8 w-40 rounded nex-legacy-skeleton" />
+        <div className="h-6 w-72 rounded nex-legacy-skeleton" />
         <div className="flex gap-3">
-            <div className="h-20 flex-1 rounded-2xl bg-black/5 dark:bg-white/10" />
-            <div className="h-20 flex-1 rounded-2xl bg-black/5 dark:bg-white/10" />
-            <div className="h-20 flex-1 rounded-2xl bg-black/5 dark:bg-white/10" />
+            <div className="h-20 flex-1 rounded-2xl nex-legacy-skeleton" />
+            <div className="h-20 flex-1 rounded-2xl nex-legacy-skeleton" />
+            <div className="h-20 flex-1 rounded-2xl nex-legacy-skeleton" />
         </div>
     </div>
 );
@@ -158,16 +158,16 @@ const WelcomeBackWidget: React.FC<Props> = ({
         <section
             className={cx(
                 "relative h-full rounded-2xl p-5 sm:p-6",
-                "bg-gradient-to-br from-white/90 to-white/60 dark:from-neutral-900/80 dark:to-neutral-900/60",
-                "backdrop-blur supports-[backdrop-filter]:backdrop-blur border border-black/5 dark:border-white/10",
+                "nex-workspace-surface",
+                "backdrop-blur supports-[backdrop-filter]:backdrop-blur border nex-workspace-border",
                 "shadow-sm",
                 className
             )}
         >
             {/* decor subtle */}
             <div className="pointer-events-none absolute inset-0 rounded-2xl [mask-image:radial-gradient(60%_60%_at_20%_0%,#000_0%,transparent_70%)]">
-                <div className="absolute -top-16 -left-16 h-48 w-48 rounded-full bg-blue-400/10 blur-2xl" />
-                <div className="absolute -bottom-20 -right-10 h-48 w-48 rounded-full bg-indigo-400/10 blur-2xl" />
+                <div className="absolute -top-16 -left-16 h-48 w-48 rounded-full nex-widget-brand-glow-core blur-2xl" />
+                <div className="absolute -bottom-20 -right-10 h-48 w-48 rounded-full nex-widget-brand-glow-evolution blur-2xl" />
             </div>
 
             {(loading || !userContext?.details) ? (
@@ -179,13 +179,13 @@ const WelcomeBackWidget: React.FC<Props> = ({
                         <div className="flex min-w-0 items-center gap-3">
                             <Avatar src={userContext.details?.immagini?.avatar ?? undefined} name={userContext.details.nome} />
                             <div className="min-w-0">
-                                <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
-                                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-black/5 dark:bg-white/10">
+                                <div className="flex items-center gap-2 text-sm nex-workspace-secondary">
+                                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-md nex-workspace-neutral">
                                         {greet.icon}
                                     </span>
                                     <span className="truncate">{greet.text}</span>
                                 </div>
-                                <div className="truncate text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900 dark:text-white">
+                                <div className="truncate text-2xl sm:text-3xl font-semibold tracking-tight nex-workspace-text">
                                     Bentornato, {userContext.details.nome}
                                 </div>
                             </div>
@@ -200,15 +200,15 @@ const WelcomeBackWidget: React.FC<Props> = ({
                     <div className="mt-4 flex flex-wrap items-center gap-2">
                         <button
                             onClick={onEditProfile}
-                            className="inline-flex items-center gap-2 rounded-full border border-black/5 dark:border-white/10 curosor-pointer
-                            bg-white/70 dark:bg-neutral-800/70 px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:shadow-sm hover:-translate-y-[1px] transition-all"
+                            className="inline-flex items-center gap-2 rounded-full border nex-workspace-border cursor-pointer
+                            nex-workspace-surface px-3 py-1.5 text-xs font-medium nex-workspace-text hover:shadow-sm hover:-translate-y-[1px] transition-all nex-widget-focus"
                         >
                             <FiEdit3Icon /> Modifica profilo
                         </button>
                         <button
                             onClick={onOpenSettings}
-                            className="inline-flex items-center gap-2 rounded-full border border-black/5 dark:border-white/10 curosor-pointer
-                            bg-white/70 dark:bg-neutral-800/70 px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:shadow-sm hover:-translate-y-[1px] transition-all"
+                            className="inline-flex items-center gap-2 rounded-full border nex-workspace-border cursor-pointer
+                            nex-workspace-surface px-3 py-1.5 text-xs font-medium nex-workspace-text hover:shadow-sm hover:-translate-y-[1px] transition-all nex-widget-focus"
                         >
                             <FiSettingsIcon /> Impostazioni
                         </button>

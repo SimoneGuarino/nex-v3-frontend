@@ -80,22 +80,22 @@ function ScopedPicker<T extends DirectoryUser>({fetchUsers, selectedIds, onToggl
     const end = windowed ? Math.min(visible.length, Math.ceil((scrollTop + maxHeight) / rowHeight) + 8) : visible.length;
     return <section className="min-w-0" aria-label="Ricerca utenti" onKeyDown={event => { if (event.key === 'Enter') event.stopPropagation(); }}>
         <div className="flex gap-2">
-            <input aria-label={placeholder} placeholder={placeholder} value={query} maxLength={120} disabled={disabled} onChange={event => reset(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); void load(false); } }} className="min-w-0 flex-1 rounded border p-2 bg-transparent" />
-            <button type="button" disabled={disabled || loading || !valid} onClick={() => void load(false)}>Cerca</button>
+            <input aria-label={placeholder} placeholder={placeholder} value={query} maxLength={120} disabled={disabled} onChange={event => reset(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); void load(false); } }} className="min-w-0 flex-1 rounded border p-2 nex-fd-field" />
+            <button type="button" className="nex-fd-overlay-item nex-fd-overlay-action" disabled={disabled || loading || !valid} onClick={() => void load(false)}>Cerca</button>
         </div>
         {loading && <p role="status">Ricerca in corso…</p>}
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert" className="nex-fd-field-message-error">{error}</p>}
         {!disabled && term === applied && <div ref={listRef} role="group" aria-label="Risultati ricerca persone"
-            className="mt-3 rounded-lg border border-neutral-200 dark:border-neutral-800"
+            className="mt-3 rounded-lg border nex-fd-overlay-divider"
             style={{maxHeight, height: windowed ? maxHeight : undefined, overflowY:'auto'}}
             onScroll={windowed ? event => { const el=event.currentTarget; setScrollTop(el.scrollTop); if (el.scrollTop + el.clientHeight + 120 >= el.scrollHeight) void load(true); } : undefined}>
             {windowed && <div aria-hidden="true" style={{height:start*rowHeight}}/>}
-            {visible.slice(start,end).map(user => <button key={directoryId(user._id)!} type="button" aria-pressed={selected.has(directoryId(user._id))} disabled={loading} className="flex w-full items-center gap-2 p-2 text-left aria-pressed:bg-neutral-100 dark:aria-pressed:bg-neutral-800" style={windowed ? {height:rowHeight} : undefined} onClick={() => { if (!disabled && !active.current && term === applied && !excluded.has(directoryId(user._id))) onToggle(user); }}>
+            {visible.slice(start,end).map(user => <button key={directoryId(user._id)!} type="button" aria-pressed={selected.has(directoryId(user._id))} disabled={loading} className="flex w-full items-center gap-2 p-2 text-left nex-fd-overlay-item" style={windowed ? {height:rowHeight} : undefined} onClick={() => { if (!disabled && !active.current && term === applied && !excluded.has(directoryId(user._id))) onToggle(user); }}>
                 {renderAvatar?.(user)} <span className="min-w-0 truncate">{user.nome} {user.cognome}{user.username ? ` (${user.username})` : ''}</span>
             </button>)}
             {windowed && <div aria-hidden="true" style={{height:Math.max(0,visible.length-end)*rowHeight}}/>}
             {!loading && !error && !visible.length && applied !== null && <p>Nessun risultato.</p>}
         </div>}
-        {!disabled && more && term === applied && <button type="button" disabled={loading} onClick={() => void load(true)}>Carica altri utenti</button>}
+        {!disabled && more && term === applied && <button type="button" className="nex-fd-overlay-item nex-fd-overlay-action" disabled={loading} onClick={() => void load(true)}>Carica altri utenti</button>}
     </section>;
 }

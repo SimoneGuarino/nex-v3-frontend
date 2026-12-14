@@ -6,7 +6,7 @@ function buildMetricCard(key: string): FDSkeletonNode {
         type: "col",
         key,
         gap: 0.75,
-        className: "rounded-2xl border border-neutral-200/80 bg-white/90 p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950/55",
+        className: "rounded-2xl border nex-op-border nex-op-panel-translucent p-4 shadow-sm",
         children: [
             { type: "block", shape: "text", className: "h-3 w-20" },
             { type: "block", className: "h-9 w-28" },
@@ -21,7 +21,7 @@ function buildSpotlightCard(key: string): FDSkeletonNode {
         type: "col",
         key,
         gap: 0.75,
-        className: "rounded-2xl border border-neutral-200/80 bg-white/90 p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950/55",
+        className: "rounded-2xl border nex-op-border nex-op-panel-translucent p-4 shadow-sm",
         children: [
             { type: "block", shape: "text", className: "h-3 w-28" },
             { type: "block", className: "h-8 w-2/3" },
@@ -64,7 +64,7 @@ function buildChartPanel(key: string, height: number, lineCount = 3): FDSkeleton
         type: "col",
         key,
         gap: 0.75,
-        className: "rounded-2xl border border-neutral-200/80 bg-white/90 p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950/55",
+        className: "rounded-2xl border nex-op-border nex-op-panel-translucent p-4 shadow-sm",
         children: [
             { type: "block", shape: "text", className: "h-4 w-32" },
             { type: "block", shape: "text", className: "h-3 w-2/3 opacity-80" },
@@ -84,11 +84,11 @@ function buildListDetailPanel(listHeight: number): FDSkeletonNode {
     return {
         type: "col",
         gap: 0.75,
-        className: "rounded-2xl border border-neutral-200/80 bg-white/90 p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-950/55",
+        className: "rounded-2xl border nex-op-border nex-op-panel-translucent p-4 shadow-sm",
         children: [
             {
                 type: "row",
-                className: "items-center justify-between gap-3 border-b border-neutral-200/70 p-4 dark:border-neutral-800",
+                className: "items-center justify-between gap-3 border-b nex-op-border p-4",
                 children: [
                     { type: "block", shape: "text", className: "h-4 w-44" },
                     { type: "block", className: "h-9 w-56 rounded-lg" },
@@ -96,7 +96,7 @@ function buildListDetailPanel(listHeight: number): FDSkeletonNode {
             },
             {
                 type: "block",
-                className: "w-full bg-white/90 dark:bg-neutral-950/70",
+                className: "w-full nex-op-panel-translucent",
                 style: { height: listHeight },
             },
         ],

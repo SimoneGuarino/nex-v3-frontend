@@ -405,7 +405,7 @@ export function UnifiedTimelineRail({
                 </div>
             ) : null}
 
-            <ContextMenu
+            <ContextMenu panelPresentation="adaptive"
                 openFor={appearanceEvent?.eventId ?? false}
                 pos={contextAnchorRef}
                 placement="bottom-end"

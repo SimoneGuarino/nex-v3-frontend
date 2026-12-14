@@ -79,34 +79,34 @@ function toneClasses(tone: VisualTone) {
         { card: string; icon: string; text: string; pill: string }
     > = {
         neutral: {
-            card: "border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900/70",
-            icon: "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300",
-            text: "text-neutral-900 dark:text-neutral-100",
-            pill: "border-neutral-200 bg-neutral-100 text-neutral-600 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
+            card: "nex-op-border nex-op-panel-surface",
+            icon: "nex-op-panel-subtle nex-op-secondary",
+            text: "nex-op-text",
+            pill: "nex-op-border nex-op-panel-subtle nex-op-secondary",
         },
         success: {
-            card: "border-emerald-200 bg-emerald-50/70 dark:border-emerald-500/25 dark:bg-emerald-950/20",
-            icon: "bg-emerald-500 text-white",
-            text: "text-emerald-700 dark:text-emerald-300",
-            pill: "border-emerald-300 bg-emerald-100 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300",
+            card: "nex-op-product-success-border nex-op-product-success-bg",
+            icon: "nex-op-product-success-fill",
+            text: "nex-op-product-success-text",
+            pill: "nex-op-product-success-border nex-op-product-success-bg nex-op-product-success-text",
         },
         danger: {
-            card: "border-rose-200 bg-rose-50/70 dark:border-rose-500/25 dark:bg-rose-950/20",
-            icon: "bg-rose-500 text-white",
-            text: "text-rose-700 dark:text-rose-300",
-            pill: "border-rose-300 bg-rose-100 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300",
+            card: "nex-op-product-danger-border nex-op-product-danger-bg",
+            icon: "nex-op-product-danger-fill",
+            text: "nex-op-product-danger-text",
+            pill: "nex-op-product-danger-border nex-op-product-danger-bg nex-op-product-danger-text",
         },
         warning: {
-            card: "border-amber-200 bg-amber-50/70 dark:border-amber-500/25 dark:bg-amber-950/20",
-            icon: "bg-amber-500 text-white",
-            text: "text-amber-700 dark:text-amber-300",
-            pill: "border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300",
+            card: "nex-op-product-warning-border nex-op-product-warning-bg",
+            icon: "nex-op-product-warning-fill",
+            text: "nex-op-product-warning-text",
+            pill: "nex-op-product-warning-border nex-op-product-warning-bg nex-op-product-warning-text",
         },
         info: {
-            card: "border-sky-200 bg-sky-50/70 dark:border-sky-500/25 dark:bg-sky-950/20",
-            icon: "bg-sky-500 text-white",
-            text: "text-sky-700 dark:text-sky-300",
-            pill: "border-sky-300 bg-sky-100 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300",
+            card: "nex-op-product-info-border nex-op-product-info-bg",
+            icon: "nex-op-product-info-fill",
+            text: "nex-op-product-info-text",
+            pill: "nex-op-product-info-border nex-op-product-info-bg nex-op-product-info-text",
         },
     };
 
@@ -151,7 +151,7 @@ function MetricCard({
         >
             <div className="flex min-w-0 items-start justify-between gap-2">
                 <div className="min-w-0">
-                    <p className="truncate text-[0.66rem] font-bold uppercase tracking-[0.18em] text-neutral-500 dark:text-neutral-400">
+                    <p className="truncate text-[0.66rem] font-bold uppercase tracking-[0.18em] nex-op-muted">
                         {label}
                     </p>
                     <p
@@ -166,7 +166,7 @@ function MetricCard({
                     {icon}
                 </span>
             </div>
-            <p className="mt-2 truncate text-[0.72rem] font-medium text-neutral-500 dark:text-neutral-400">
+            <p className="mt-2 truncate text-[0.72rem] font-medium nex-op-muted">
                 {hint}
             </p>
         </article>
@@ -184,13 +184,13 @@ function DialogHeader({
         <div className="flex w-full min-w-0 items-center justify-between gap-3">
             <div className="min-w-0">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-2 truncate text-base font-extrabold text-neutral-950 dark:text-neutral-50">
-                        {IoSwapHorizontalOutline({ className: "text-neutral-500" })}
+                    <span className="inline-flex items-center gap-2 truncate text-base font-extrabold nex-op-text">
+                        {IoSwapHorizontalOutline({ className: "nex-op-muted" })}
                         Anteprima associazione
                     </span>
                     <StatusBadge status={status} />
                 </div>
-                <p className="mt-0.5 truncate text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                <p className="mt-0.5 truncate text-xs font-medium nex-op-muted">
                     Simulazione del match tra riga corriere e ordine interno selezionato
                 </p>
             </div>
@@ -214,8 +214,8 @@ function TabButton({
             type="button"
             onClick={onClick}
             className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${active
-                ? "bg-neutral-950 text-white shadow-sm dark:bg-white dark:text-neutral-950"
-                : "text-neutral-500 hover:bg-white hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+                ? "nex-op-neg-submit shadow-sm"
+                : "nex-op-muted nex-op-hover nex-op-hover-text"
                 }`}
         >
             <span className="text-sm">{icon}</span>
@@ -252,20 +252,20 @@ function OrderComparisonCard({
     reportOrigin: boolean;
 }) {
     return (
-        <article className="rounded-2xl border border-neutral-200 bg-white/80 p-3 shadow-sm dark:border-neutral-700 dark:bg-neutral-900/70">
+        <article className="rounded-2xl border nex-op-border nex-op-panel-surface p-3 shadow-sm">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-neutral-500 dark:text-neutral-400">
+                    <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] nex-op-muted">
                         {title}
                     </p>
-                    <h4 className="mt-1 truncate text-sm font-extrabold text-neutral-950 dark:text-neutral-50">
+                    <h4 className="mt-1 truncate text-sm font-extrabold nex-op-text">
                         {order || "N.D."}
                     </h4>
                 </div>
                 <span
                     className={`rounded-full border px-2 py-1 text-[0.65rem] font-bold uppercase tracking-wide ${internalOrder || reportOrigin
-                        ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
-                        : "border-neutral-200 bg-neutral-100 text-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+                        ? "nex-op-product-success-border nex-op-product-success-bg nex-op-product-success-text"
+                        : "nex-op-border nex-op-panel-subtle nex-op-muted"
                         }`}
                 >
                     {internalOrder || reportOrigin ? "dati letti" : "in verifica"}
@@ -274,40 +274,40 @@ function OrderComparisonCard({
 
             <dl className="mt-3 space-y-1.5 text-xs">
                 <div className="flex justify-between gap-3">
-                    <dt className="text-neutral-500 dark:text-neutral-400">Corriere</dt>
-                    <dd className="font-bold text-neutral-800 dark:text-neutral-100">
+                    <dt className="nex-op-muted">Corriere</dt>
+                    <dd className="font-bold nex-op-text">
                         {carrier || "N.D."}
                     </dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                    <dt className="text-neutral-500 dark:text-neutral-400">Mese</dt>
-                    <dd className="font-bold text-neutral-800 dark:text-neutral-100">
+                    <dt className="nex-op-muted">Mese</dt>
+                    <dd className="font-bold nex-op-text">
                         {month || "N.D."}
                     </dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                    <dt className="text-neutral-500 dark:text-neutral-400">
+                    <dt className="nex-op-muted">
                         Ordine interno
                     </dt>
                     <dd
                         className={
                             internalOrder
-                                ? "font-bold text-emerald-600"
-                                : "font-bold text-neutral-500"
+                                ? "font-bold nex-op-product-success-text"
+                                : "font-bold nex-op-muted"
                         }
                     >
                         {internalOrder ? "Presente" : "Assente"}
                     </dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                    <dt className="text-neutral-500 dark:text-neutral-400">
+                    <dt className="nex-op-muted">
                         Report corriere
                     </dt>
                     <dd
                         className={
                             reportOrigin
-                                ? "font-bold text-emerald-600"
-                                : "font-bold text-neutral-500"
+                                ? "font-bold nex-op-product-success-text"
+                                : "font-bold nex-op-muted"
                         }
                     >
                         {reportOrigin ? "Presente" : "Assente"}
@@ -744,7 +744,7 @@ export function PreviewSection({
             {open && (
                 <>
                     <motion.div
-                        className="fixed inset-0 z-[1700] bg-black/45 dark:bg-black/60"
+                        className="fixed inset-0 z-[1700] nex-op-portfolio-backdrop"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1, transition: { duration: 0.16 } }}
                         exit={{ opacity: 0, transition: { duration: 0.16 } }}
@@ -764,9 +764,9 @@ export function PreviewSection({
                                     closeDisabled={lockInteractions}
                                 >
                                     <div className="flex min-h-0 flex-col gap-4 overflow-hidden">
-                                        <section className="rounded-3xl border border-neutral-200 bg-gradient-to-br from-white via-slate-50 to-emerald-50/60 p-4 shadow-sm dark:border-neutral-700 dark:from-neutral-900 dark:via-neutral-900 dark:to-emerald-950/20">
+                                        <section className="rounded-3xl border nex-op-border nex-op-ship-preview-gradient-success p-4 shadow-sm">
                                             <div className="grid min-w-0 grid-cols-[4.5rem_minmax(0,1fr)] gap-4">
-                                                <div className="grid h-[4.5rem] w-[4.5rem] place-items-center overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm dark:border-neutral-700 dark:bg-neutral-800">
+                                                <div className="grid h-[4.5rem] w-[4.5rem] place-items-center overflow-hidden rounded-2xl border nex-op-border nex-op-panel-surface shadow-sm">
                                                     {logoSrc ? (
                                                         <img
                                                             src={logoSrc}
@@ -780,13 +780,13 @@ export function PreviewSection({
                                                 </div>
 
                                                 <div className="min-w-0 self-center">
-                                                    <p className="text-[0.68rem] font-bold uppercase tracking-[0.2em] text-neutral-500 dark:text-neutral-400">
+                                                    <p className="text-[0.68rem] font-bold uppercase tracking-[0.2em] nex-op-muted">
                                                         Anteprima post match
                                                     </p>
-                                                    <h3 className="mt-1 truncate text-lg font-extrabold text-neutral-950 dark:text-neutral-50">
+                                                    <h3 className="mt-1 truncate text-lg font-extrabold nex-op-text">
                                                         {selectedOrder || "Ordine non selezionato"}
                                                     </h3>
-                                                    <p className="mt-1 truncate text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+                                                    <p className="mt-1 truncate text-xs font-semibold nex-op-muted">
                                                         Verifica comparativa tra ordine aperto e ordine selezionato
                                                         prima della conferma definitiva
                                                     </p>
@@ -854,7 +854,7 @@ export function PreviewSection({
                                             />
                                         </div>
 
-                                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-neutral-50/80 p-2 dark:border-neutral-700 dark:bg-neutral-900/70">
+                                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-2xl border nex-op-border nex-op-panel-subtle p-2">
                                             <div className="flex min-w-0 flex-wrap gap-1">
                                                 <TabButton
                                                     active={tab === "ORDINE"}
@@ -879,11 +879,11 @@ export function PreviewSection({
                                                 </TabButton>
                                             </div>
 
-                                            <div className="flex flex-wrap gap-1.5 text-[0.68rem] font-bold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
-                                                <span className="rounded-full border border-neutral-200 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800">
+                                            <div className="flex flex-wrap gap-1.5 text-[0.68rem] font-bold uppercase tracking-wide nex-op-muted">
+                                                <span className="rounded-full border nex-op-border nex-op-panel-surface px-2 py-1">
                                                     Simulazione
                                                 </span>
-                                                <span className="rounded-full border border-neutral-200 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800">
+                                                <span className="rounded-full border nex-op-border nex-op-panel-surface px-2 py-1">
                                                     {isLoading ? "Caricamento" : "Read-only"}
                                                 </span>
                                             </div>

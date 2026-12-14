@@ -74,7 +74,7 @@ export function AnalyticsEntitySidePanel({
 
     return (
         <div
-            className="fixed inset-0 z-[120] flex justify-end bg-neutral-950/50 p-2 backdrop-blur-[2px] sm:p-3"
+            className="fixed inset-0 z-[120] flex justify-end nex-op-analytics-backdrop p-2 backdrop-blur-[2px] sm:p-3"
             role="presentation"
             onMouseDown={(event) => {
                 // Chiude soltanto quando il click colpisce il backdrop, non il contenuto.
@@ -83,21 +83,21 @@ export function AnalyticsEntitySidePanel({
         >
             {/* La larghezza segue lo standard responsive degli altri SidePanelShell di Quotazioni. */}
             <div className="h-full w-full max-w-xl lg:max-w-2xl" role="dialog" aria-modal="true" aria-label={title}>
-                <SidePanelShell title={title} onClose={onClose} bodyClassName="bg-neutral-50/95 dark:bg-neutral-950/80">
+                <SidePanelShell title={title} onClose={onClose} bodyClassName="nex-op-panel-subtle">
                     {/* La navigazione contestuale precede i dati, cosi l'utente sa subito dove si trova. */}
                     {leadingContent && <div className="mb-4">{leadingContent}</div>}
                     {/* L'introduzione separa il contesto dalle metriche e rende più semplice orientarsi nel pannello. */}
-                    <div className="rounded-2xl border border-neutral-200/80 bg-white/90 p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/60">
-                        <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">{subtitle}</p>
+                    <div className="rounded-2xl border nex-op-border nex-op-panel-translucent p-4 shadow-sm">
+                        <p className="text-sm leading-relaxed nex-op-secondary">{subtitle}</p>
                     </div>
                     <section className="mt-4" aria-labelledby={summaryTitleId}>
-                        <h3 id={summaryTitleId} className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400">Riepilogo</h3>
+                        <h3 id={summaryTitleId} className="mb-2 text-xs font-bold uppercase tracking-[0.12em] nex-op-muted">Riepilogo</h3>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             {summaryMetrics.map((metric) => (
-                                <article key={metric.label} className="min-w-0 rounded-2xl border border-neutral-200 bg-white/90 p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/60">
-                                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400">{metric.label}</p>
-                                    <p className="mt-2 text-xl font-extrabold text-neutral-950 dark:text-neutral-50">{metric.value}</p>
-                                    {metric.helper && <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{metric.helper}</p>}
+                                <article key={metric.label} className="min-w-0 rounded-2xl border nex-op-border nex-op-panel-translucent p-4 shadow-sm">
+                                    <p className="text-xs font-bold uppercase tracking-[0.12em] nex-op-muted">{metric.label}</p>
+                                    <p className="mt-2 text-xl font-extrabold nex-op-text">{metric.value}</p>
+                                    {metric.helper && <p className="mt-1 text-xs nex-op-muted">{metric.helper}</p>}
                                 </article>
                             ))}
                         </div>
@@ -106,13 +106,13 @@ export function AnalyticsEntitySidePanel({
                     {children && <div className="mt-4">{children}</div>}
                     {detailMetrics.length > 0 && (
                         <section className="mt-4" aria-labelledby={detailTitleId}>
-                            <h3 id={detailTitleId} className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400">Approfondimento</h3>
+                            <h3 id={detailTitleId} className="mb-2 text-xs font-bold uppercase tracking-[0.12em] nex-op-muted">Approfondimento</h3>
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 {detailMetrics.map((metric) => (
-                                    <article key={metric.label} className="min-w-0 rounded-2xl border border-neutral-200 bg-white/90 p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/60">
-                                        <p className="text-xs font-bold uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400">{metric.label}</p>
-                                        <p className="mt-2 truncate text-xl font-extrabold text-neutral-950 dark:text-neutral-50">{metric.value}</p>
-                                        {metric.helper && <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{metric.helper}</p>}
+                                    <article key={metric.label} className="min-w-0 rounded-2xl border nex-op-border nex-op-panel-translucent p-4 shadow-sm">
+                                        <p className="text-xs font-bold uppercase tracking-[0.12em] nex-op-muted">{metric.label}</p>
+                                        <p className="mt-2 truncate text-xl font-extrabold nex-op-text">{metric.value}</p>
+                                        {metric.helper && <p className="mt-1 text-xs nex-op-muted">{metric.helper}</p>}
                                     </article>
                                 ))}
                             </div>

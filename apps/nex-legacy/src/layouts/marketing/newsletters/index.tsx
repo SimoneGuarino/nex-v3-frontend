@@ -91,7 +91,7 @@ function Filters({ filters, params, setParams, fetchData }: {
                         <MenuItem value="mtf">Iscritti MailUp disiscritti Focelda</MenuItem>
                     </Select>
                 </FormControl>
-                <Divider orientation='vertical' sx={{ height: '100%', width: '1px', backgroundColor: '#ccc' }} />
+                <Divider orientation='vertical' sx={{ height: '100%', width: '1px', backgroundColor: 'var(--nex-color-border)' }} />
                 <FormControl sx={{ minWidth: "10rem" }}>
                     <InputLabel>Stato utenti</InputLabel>
                     <Select
@@ -107,7 +107,7 @@ function Filters({ filters, params, setParams, fetchData }: {
                         <MenuItem value="2">Vuoto</MenuItem>
                     </Select>
                 </FormControl>
-                <Divider orientation='vertical' sx={{ height: '100%', width: '1px', backgroundColor: '#ccc' }} />
+                <Divider orientation='vertical' sx={{ height: '100%', width: '1px', backgroundColor: 'var(--nex-color-border)' }} />
                 <FormControl sx={{ minWidth: "10rem" }}>
                     <InputLabel>Gruppi</InputLabel>
                     <Select
@@ -161,7 +161,7 @@ function Filters({ filters, params, setParams, fetchData }: {
             </Stack>
             <Stack direction='row' ml='auto' height='100%'>
                 <Divider orientation='vertical'
-                    sx={{ height: '100%', width: '1px', backgroundColor: '#ccc' }} />
+                    sx={{ height: '100%', width: '1px', backgroundColor: 'var(--nex-color-border)' }} />
                 <IconButton data-tooltip-id="general-compare-tooltip" onClick={() => ResetCall()}
                     data-tooltip-content='Reset delle proprietà'>
                     {icon_update()}</IconButton>

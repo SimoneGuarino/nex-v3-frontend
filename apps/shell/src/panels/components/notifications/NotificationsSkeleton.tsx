@@ -3,7 +3,7 @@ import { FDBox, FDSkeleton } from "@nex/fd-ui";
 
 function SkeletonRow() {
     return (
-        <FDBox variant="soft" color="light" radius="xl" pad="md" className="border border-neutral-200 dark:border-neutral-800">
+        <FDBox variant="soft" color="light" radius="xl" pad="md" className="border nex-workspace-border">
             <div className="flex items-start gap-3">
                 <FDSkeleton shape="circle" className="h-10 w-10 shrink-0" />
                 <div className="min-w-0 flex-1 space-y-3">

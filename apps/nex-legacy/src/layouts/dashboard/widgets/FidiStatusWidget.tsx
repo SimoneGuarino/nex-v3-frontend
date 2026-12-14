@@ -23,10 +23,10 @@ type Props = {
 const ORDER: FidoStatus[] = ["in lavorazione", "in attesa", "approvata", "rifiutata"];
 
 const COLORS: Record<FidoStatus, { base: string }> = {
-    "in lavorazione": { base: "#93c5fd" }, // blue-300
-    "in attesa": { base: "#60a5fa" }, // blue-400
-    "approvata": { base: "#3b82f6" }, // blue-500
-    "rifiutata": { base: "#1d4ed8" }, // blue-700
+    "in lavorazione": { base: "var(--nex-color-info)" },
+    "in attesa": { base: "var(--nex-color-warning)" },
+    "approvata": { base: "var(--nex-color-success)" },
+    "rifiutata": { base: "var(--nex-color-danger)" },
 };
 
 // ───────────── util
@@ -118,8 +118,8 @@ const FidiStatusWidget: React.FC<Props> = ({
             {/* HEADER */}
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <div className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">{title}</div>
-                    {!!timeframeLabel && <div className="text-[11px] text-neutral-500">{timeframeLabel}</div>}
+                    <div className="text-sm font-semibold nex-workspace-text">{title}</div>
+                    {!!timeframeLabel && <div className="text-[11px] nex-workspace-muted">{timeframeLabel}</div>}
                 </div>
 
                 {/* Switch metrica */}
@@ -146,14 +146,14 @@ const FidiStatusWidget: React.FC<Props> = ({
             </div>
 
             {/* VALORE GRANDE */}
-            {!loading ? <div className="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight text-neutral-900 dark:text-white">
+            {!loading ? <div className="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight nex-workspace-text">
                 {fmtTop(total)}
-            </div> : <div className="h-14 w-1/3 mt-2 rounded-[12px] bg-black/5 dark:bg-white/5 animate-pulse" />}
+            </div> : <div className="h-14 w-1/3 mt-2 rounded-[12px] nex-legacy-skeleton animate-pulse" />}
 
             {/* CHART */}
             <div className="mt-6 relative items-end">
                 {/* Asse Y */}
-                <div className="absolute top-0 flex h-[180px] flex-col justify-between text-[11px] text-neutral-400 select-none">
+                <div className="absolute top-0 flex h-[180px] flex-col justify-between text-[11px] nex-workspace-muted select-none">
                     {[1, 0.8, 0.6, 0.4, 0.2, 0].map((t) => (
                         <span key={t}>{fmtAxis(Math.round(yMax * t))}</span>
                     ))}
@@ -164,7 +164,7 @@ const FidiStatusWidget: React.FC<Props> = ({
                     <div className="flex items-end gap-4 pr-1" style={{ height: 180 }}>
                         {(!!error || loading) &&
                             ORDER.map((st) => (
-                                <div key={st} className="h-[180px] w-full rounded-[12px] bg-black/5 dark:bg-white/5 animate-pulse" />
+                                <div key={st} className="h-[180px] w-full rounded-[12px] nex-legacy-skeleton animate-pulse" />
                             ))}
 
                         {(!!!error && !loading) &&
@@ -179,7 +179,7 @@ const FidiStatusWidget: React.FC<Props> = ({
                                     <button
                                         key={st}
                                         onClick={onBarClick ? () => onBarClick(st) : undefined}
-                                        className="group relative flex h-[180px] w-full flex-col items-center gap-1 focus:outline-none"
+                                        className="group relative flex h-[180px] w-full flex-col items-center gap-1 nex-widget-focus"
                                         aria-label={`${st}: ${metric === "amount" ? fmtEuro(value) : `${value} pratiche`} (${pctOfTotal}%)`}
                                         data-tooltip-id="general-dashboard-tooltip"
                                         data-tooltip-content={`${st} – ${metric === "amount" ? fmtEuro(value) : `${value} pratiche`} (${pctOfTotal}%)`}
@@ -187,11 +187,11 @@ const FidiStatusWidget: React.FC<Props> = ({
                                         <div className="relative h-[160px] w-14 min-w-0">
                                             {/* colonna guidata (tratteggio) */}
                                             <div
-                                                className="absolute bottom-0 left-1/2 -translate-x-1/2 w-14 rounded-[12px] border border-black/5 dark:border-white/10"
+                                                className="absolute bottom-0 left-1/2 -translate-x-1/2 w-14 rounded-[12px] border nex-workspace-border"
                                                 style={{
                                                     height: CHART_H,
                                                     backgroundImage:
-                                                        "repeating-linear-gradient(135deg, rgba(59,130,246,0.10) 0 6px, transparent 6px 12px)",
+                                                        "repeating-linear-gradient(135deg, var(--nex-color-surface-subtle) 0 6px, transparent 6px 12px)",
                                                     backgroundClip: "padding-box",
                                                 }}
                                             />
@@ -212,9 +212,9 @@ const FidiStatusWidget: React.FC<Props> = ({
                                                 {/* bubble % del totale (della metrica selezionata) */}
                                                 <div
                                                     className="absolute -top-5 left-1/2 -translate-x-1/2 rounded-full 
-                                                    border-2 border-white dark:border-neutral-800
-                                                    px-2 py-1 text-[11px] font-semibold text-white shadow-sm
-                                                    bg-[#3b82f6] group-hover:scale-[1.03] transition-transform"
+                                                    border-2 nex-legacy-avatar-border
+                                                    px-2 py-1 text-[11px] font-semibold nex-widget-info-fill shadow-sm
+                                                    group-hover:scale-[1.03] transition-transform"
                                                 >
                                                     {pctOfTotal}%
                                                 </div>
@@ -233,9 +233,9 @@ const FidiStatusWidget: React.FC<Props> = ({
             </div>
 
             {/* legend compatta (opzionale) */}
-            <div className="hidden sm:flex flex-wrap gap-2 text-[11px] text-neutral-600 dark:text-neutral-300 mt-6">
+            <div className="hidden sm:flex flex-wrap gap-2 text-[11px] nex-workspace-secondary mt-6">
                 {ORDER.map((st) => (
-                    <span key={st} className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/60 dark:bg-neutral-800/70 px-2 py-0.5">
+                    <span key={st} className="inline-flex items-center gap-1 rounded-full border nex-workspace-border nex-workspace-surface px-2 py-0.5">
                         <i className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: COLORS[st].base }} />
                         {st}
                     </span>

@@ -24,8 +24,8 @@ export const Anagrafica: React.FC<{
 }> = ({ mode, anagrafica, creditsProfile = null, onOpenDetails }) => {
     if (!anagrafica) {
         return (
-            <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 bg-white/80 dark:bg-neutral-900/60 p-4">
-                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Dati anagrafica non disponibili.</p>
+            <div className="rounded-2xl border nex-op-border nex-op-panel-translucent p-4">
+                <p className="text-[11px] nex-op-muted">Dati anagrafica non disponibili.</p>
             </div>
         );
     }
@@ -122,12 +122,12 @@ export const Anagrafica: React.FC<{
                         </SectionBlock>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <SectionBlock title="contatti" className="bg-white/70 dark:bg-neutral-900/40" contentClassName="space-y-2">
+                            <SectionBlock title="contatti" className="nex-op-panel-translucent" contentClassName="space-y-2">
                                 <SectionKeyValue k="Telefono" v={telefono} />
                                 <SectionKeyValue k="PEC" v={pec} />
                             </SectionBlock>
 
-                            <SectionBlock title="stati interni" className="bg-white/70 dark:bg-neutral-900/40">
+                            <SectionBlock title="stati interni" className="nex-op-panel-translucent">
                                 <div className="flex flex-wrap gap-2">
                                     <SectionPill>amm.: <span className="ml-1 font-semibold">{statoAmm}</span></SectionPill>
                                     <SectionPill>comm.: <span className="ml-1 font-semibold">{statoComm}</span></SectionPill>

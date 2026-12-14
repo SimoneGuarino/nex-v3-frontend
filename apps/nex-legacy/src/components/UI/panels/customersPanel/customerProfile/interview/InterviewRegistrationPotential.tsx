@@ -89,25 +89,25 @@ export function InterviewRegistrationPotential({ customerCode, interviewId, inte
         <>
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6" data-testid="interview-registration-potential">
                 <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-                    <div className="flex items-start gap-3 rounded-xl border border-sky-200 bg-sky-50/80 p-4 dark:border-sky-900 dark:bg-sky-950/30" data-testid="interview-final-step" role="status">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-900 dark:text-sky-200"><FiFlag size={20} aria-hidden="true" /></span>
+                    <div className="flex items-start gap-3 rounded-xl border nex-op-panel-info-border nex-op-panel-info-bg p-4" data-testid="interview-final-step" role="status">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl nex-op-panel-info-bg nex-op-info"><FiFlag size={20} aria-hidden="true" /></span>
                         <div className="min-w-0">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-sky-700 dark:text-sky-300">Ultimo passaggio · Chiusura intervista</p>
-                            <h2 className="mt-1 text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">Ci siamo quasi!</h2>
-                            <p className="mt-1 text-xs leading-5 text-neutral-600 dark:text-neutral-300">Completa la valutazione del potenziale per accedere al riepilogo finale. Le domande non compilate restano tali.</p>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] nex-op-info">Ultimo passaggio · Chiusura intervista</p>
+                            <h2 className="mt-1 text-xl font-semibold tracking-tight nex-op-text">Ci siamo quasi!</h2>
+                            <p className="mt-1 text-xs leading-5 nex-op-secondary">Completa la valutazione del potenziale per accedere al riepilogo finale. Le domande non compilate restano tali.</p>
                         </div>
                     </div>
                     <header className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-sky-700 dark:text-sky-300">Valutazione finale · Segreteria commerciale</p>
-                            <h3 className="mt-1 text-lg font-semibold text-neutral-900 dark:text-neutral-100">Qual è il potenziale di registrazione del cliente?</h3>
-                            <p className="mt-1 text-xs leading-5 text-neutral-500">Conferma la proposta NEX oppure assegna un livello manuale prima di visualizzare il riepilogo. La valutazione viene registrata nella Profilazione interna.</p>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] nex-op-info">Valutazione finale · Segreteria commerciale</p>
+                            <h3 className="mt-1 text-lg font-semibold nex-op-text">Qual è il potenziale di registrazione del cliente?</h3>
+                            <p className="mt-1 text-xs leading-5 nex-op-muted">Conferma la proposta NEX oppure assegna un livello manuale prima di visualizzare il riepilogo. La valutazione viene registrata nella Profilazione interna.</p>
                         </div>
-                        <span className={alreadyAssessed ? "rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300"}>{alreadyAssessed ? "Valutazione registrata" : "Da valutare"}</span>
+                        <span className={alreadyAssessed ? "rounded-full nex-op-panel-success-bg px-2.5 py-1 text-[11px] font-semibold nex-op-panel-success-text" : "rounded-full nex-op-panel-warning-bg px-2.5 py-1 text-[11px] font-semibold nex-op-warning"}>{alreadyAssessed ? "Valutazione registrata" : "Da valutare"}</span>
                     </header>
-                    {loading ? <div role="status" className="rounded-xl border border-neutral-200 p-5 text-sm text-neutral-500 dark:border-neutral-800">Caricamento valutazione CreditSafe…</div> : profile && (
+                    {loading ? <div role="status" className="rounded-xl border nex-op-border p-5 text-sm nex-op-muted">Caricamento valutazione CreditSafe…</div> : profile && (
                         <>
-                            {profile.profile?.assessment.registrationPotential && <p className="text-xs text-neutral-500">Valore attualmente registrato: <strong className="text-neutral-700 dark:text-neutral-200">{profile.profile.assessment.registrationPotential.replace(/_/g, " ")}</strong></p>}
+                            {profile.profile?.assessment.registrationPotential && <p className="text-xs nex-op-muted">Valore attualmente registrato: <strong className="nex-op-secondary">{profile.profile.assessment.registrationPotential.replace(/_/g, " ")}</strong></p>}
                             <RegistrationPotentialInsight
                                 evaluation={proposal}
                                 defaultDetailsOpen
@@ -123,7 +123,7 @@ export function InterviewRegistrationPotential({ customerCode, interviewId, inte
                             />
                         </>
                     )}
-                    {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
+                    {error && <div role="alert" className="rounded-xl border nex-op-panel-danger-border nex-op-panel-danger-bg p-3 text-xs nex-op-danger">
                         <p>{error}</p>
                     </div>}
                 </div>
@@ -142,7 +142,7 @@ export function InterviewRegistrationPotential({ customerCode, interviewId, inte
                                     dataTooltipContent="Conferma e registra il potenziale proposto dal sistema di calcolo automatico NEX, senza modificarlo."
                                     data-tooltip-place="top"
                                     onClick={() => void submit(confirmation.level, confirmation)}>Conferma proposta</FDButton>}
-                                {!alreadyAssessed && !canConfirmProposal && <FDButton size="small" color="neutral" className="border border-neutral-300 dark:border-neutral-600" icon={<FiCheckCircle />} disabled>Salva valutazione manuale</FDButton>}
+                                {!alreadyAssessed && !canConfirmProposal && <FDButton size="small" color="neutral" className="border nex-op-field-border" icon={<FiCheckCircle />} disabled>Salva valutazione manuale</FDButton>}
                             </>
                     )}
                 </>}

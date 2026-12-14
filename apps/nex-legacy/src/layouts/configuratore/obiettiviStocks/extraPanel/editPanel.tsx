@@ -151,9 +151,9 @@ export const EditPanel: React.FC<EditPanelProps> = ({ statusMode, ChangeStatus, 
                     <MDTypography variant='h4'>
                         Previsioni Annuali
                     </MDTypography>
-                    <IconButton sx={{ ml: 'auto', backgroundColor: palette.error.light, 
-                    "&:hover": { backgroundColor: palette.error.dark }}} onClick={() => Brige_ChangeStatus()}>
-                        {icon_close({ color: '#fff'})}
+                    <IconButton sx={{ ml: 'auto', backgroundColor: "var(--nex-color-danger)",
+                    "&:hover": { backgroundColor: "var(--nex-color-danger)", filter: "brightness(.9)" }}} onClick={() => Brige_ChangeStatus()}>
+                        {icon_close({ color: "var(--nex-color-danger-contrast)"})}
                     </IconButton>
                 </Stack>
 

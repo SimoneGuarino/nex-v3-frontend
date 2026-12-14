@@ -82,7 +82,7 @@ export const TagP: React.FC<TagPProps> = ({
             {/* Footer actions */}
             <div className="flex items-center justify-between pt-1">
                 <button
-                    className="px-3 py-2 text-sm rounded-md border border-[#2a2a2a] hover:bg-[#2a2a2a]"
+                    className="px-3 py-2 text-sm rounded-md border nex-op-field-border nex-op-menu-action"
                     onClick={() => {setWarehouse(null); WarehouseChange(null)}}
                 >
                     Reset

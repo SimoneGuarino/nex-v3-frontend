@@ -187,13 +187,13 @@ export function AnalyticsEntityTrend({ entityLabel, state }: AnalyticsEntityTren
     }
 
     return (
-        <section className="min-w-0 rounded-2xl border border-neutral-200 bg-white/90 p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/60" aria-labelledby={titleId}>
+        <section className="min-w-0 rounded-2xl border nex-op-border nex-op-panel-translucent p-4 shadow-sm" aria-labelledby={titleId}>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
-                    <h3 id={titleId} className="text-sm font-semibold text-neutral-950 dark:text-neutral-50">Andamento nel tempo</h3>
-                    <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{periodLabel} · dati limitati a {entityLabel}</p>
+                    <h3 id={titleId} className="text-sm font-semibold nex-op-text">Andamento nel tempo</h3>
+                    <p className="mt-1 text-xs nex-op-muted">{periodLabel} · dati limitati a {entityLabel}</p>
                 </div>
-                <div className="flex shrink-0 rounded-lg border border-neutral-200 bg-neutral-50 p-1 dark:border-neutral-800 dark:bg-neutral-950" role="group" aria-label="Metrica del grafico">
+                <div className="flex shrink-0 rounded-lg border nex-op-border nex-op-panel-subtle p-1" role="group" aria-label="Metrica del grafico">
                     <FDButton size="small" radius="md" color={chartMode === "volume" ? "primary" : "neutral"} variant={chartMode === "volume" ? "soft" : "text"} aria-pressed={chartMode === "volume"} onClick={() => setChartMode("volume")}>Volumi</FDButton>
                     <FDButton size="small" radius="md" color={chartMode === "value" ? "primary" : "neutral"} variant={chartMode === "value" ? "soft" : "text"} aria-pressed={chartMode === "value"} onClick={() => setChartMode("value")}>Valori</FDButton>
                 </div>

@@ -57,7 +57,7 @@ const Pill = memo(function Pill({
     const base =
         variant === "outline"
             ? `border text-${color}-400`
-            : `${color ?? "bg-neutral-200 dark:bg-neutral-800/50"}`;
+            : `${color ?? "nex-op-panel-subtle "}`;
 
     const text =
         typeof children === "string" || typeof children === "number"
@@ -98,9 +98,9 @@ const Field = memo(function Field({
 
     return (
         <div className={clsx("flex flex-col items-start text-xs min-w-[80px]", className)}>
-            <h3 className="text-[11px] uppercase tracking-wide text-neutral-500">{label}</h3>
+            <h3 className="text-[11px] uppercase tracking-wide nex-op-muted">{label}</h3>
             <div
-                className={clsx("text-neutral-800 dark:text-neutral-300", valueClassName)}
+                className={clsx("nex-op-text ", valueClassName)}
                 data-tooltip-id={tooltip ? "general-quotations-tooltip" : undefined}
                 data-tooltip-content={tooltip}
             >
@@ -128,7 +128,7 @@ const ProductThumb = memo(function ProductThumb({
         <div
             className={clsx(
                 "flex items-center justify-center w-16 h-16 rounded-xl",
-                "bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700",
+                "nex-op-panel-subtle border nex-op-border ",
                 "overflow-hidden shrink-0"
             )}
         >
@@ -136,11 +136,11 @@ const ProductThumb = memo(function ProductThumb({
                 <img
                     src={src}
                     alt={alt ?? "Prodotto"}
-                    className="w-full h-full object-contain bg-white dark:bg-neutral-900"
+                    className="w-full h-full object-contain nex-op-panel-surface"
                     onError={onError}
                 />
             ) : (
-                <span className="text-[11px] text-neutral-400 dark:text-neutral-500 text-center px-2">
+                <span className="text-[11px] nex-op-muted text-center px-2">
                     Nessuna immagine
                 </span>
             )}
@@ -304,9 +304,9 @@ const QuotationCard: React.FC<Props> = ({
                 {derived.prezzoProposto != null && (
                     <>
                         <div className="flex flex-col min-w-[100px]">
-                            <h3 className="text-[11px] uppercase tracking-wide text-neutral-500">Prezzo proposto</h3>
+                            <h3 className="text-[11px] uppercase tracking-wide nex-op-muted">Prezzo proposto</h3>
                             <p
-                                className="text-lg text-neutral-800 dark:text-neutral-300 truncate"
+                                className="text-lg nex-op-text truncate"
                                 data-tooltip-id="general-quotations-tooltip"
                                 data-tooltip-content={
                                     derived.isCounterAccepted
@@ -317,7 +317,7 @@ const QuotationCard: React.FC<Props> = ({
                                 {NumberToEuro({ convert: derived.prezzoProposto }) ?? "N/A"}
                             </p>
                         </div>
-                        <span className="w-1 h-12 px-2 border-l border-gray-200 dark:border-gray-700" />
+                        <span className="w-1 h-12 px-2 border-l nex-op-border" />
                     </>
                 )}
 
@@ -326,11 +326,11 @@ const QuotationCard: React.FC<Props> = ({
                     <div className="flex items-center justify-between gap-2">
                         <div className="flex gap-x-6 items-center">
                             <div className="truncate">
-                                <p className="text-[11px] text-neutral-500">Gestita dal buyer</p>
+                                <p className="text-[11px] nex-op-muted">Gestita dal buyer</p>
                                 <p
                                     className={clsx(
                                         "text-xs w-fit",
-                                        !item?.codice_buyer && "text-red-500 bg-red-100 dark:bg-red-900/20 p-1 rounded-md"
+                                        !item?.codice_buyer && "nex-op-danger nex-op-panel-danger-bg p-1 rounded-md"
                                     )}
                                 >
                                     {item?.codice_buyer ?? "Non Definito"}
@@ -339,11 +339,11 @@ const QuotationCard: React.FC<Props> = ({
 
                             {isBIDPassivo && <>
                                 <div className="truncate">
-                                    <p className="text-[11px] text-neutral-500">Prefisso</p>
+                                    <p className="text-[11px] nex-op-muted">Prefisso</p>
                                     <p
                                         className={clsx(
                                             "text-xs w-fit",
-                                            !item?.dettagli_prodotto.prefisso && "text-red-500 bg-red-100 dark:bg-red-900/20 p-1 rounded-md"
+                                            !item?.dettagli_prodotto.prefisso && "nex-op-danger nex-op-panel-danger-bg p-1 rounded-md"
                                         )}
                                     >
                                         {item?.dettagli_prodotto.prefisso ?? "Non Definito"}
@@ -351,11 +351,11 @@ const QuotationCard: React.FC<Props> = ({
                                 </div>
 
                                 <div className="truncate">
-                                    <p className="text-[11px] text-neutral-500">Linea</p>
+                                    <p className="text-[11px] nex-op-muted">Linea</p>
                                     <p
                                         className={clsx(
                                             "text-xs w-fit",
-                                            !item?.dettagli_prodotto.linea && "text-red-500 bg-red-100 dark:bg-red-900/20 p-1 rounded-md"
+                                            !item?.dettagli_prodotto.linea && "nex-op-danger nex-op-panel-danger-bg p-1 rounded-md"
                                         )}
                                     >
                                         {item?.dettagli_prodotto.linea ?? "Non Definito"}
@@ -363,11 +363,11 @@ const QuotationCard: React.FC<Props> = ({
                                 </div>
 
                                 <div className="truncate">
-                                    <p className="text-[11px] text-neutral-500">Gruppo</p>
+                                    <p className="text-[11px] nex-op-muted">Gruppo</p>
                                     <p
                                         className={clsx(
                                             "text-xs w-fit",
-                                            !item?.dettagli_prodotto.gruppo && "text-red-500 bg-red-100 dark:bg-red-900/20 p-1 rounded-md"
+                                            !item?.dettagli_prodotto.gruppo && "nex-op-danger nex-op-panel-danger-bg p-1 rounded-md"
                                         )}
                                     >
                                         {item?.dettagli_prodotto.gruppo ?? "Non Definito"}
@@ -393,12 +393,11 @@ const QuotationCard: React.FC<Props> = ({
 
                             {derived.isCounterAccepted && derived.substitutedToLabel && (
                                 <span
-                                    className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium
-                                    bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200"
+                                    className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium nex-op-panel-success-bg nex-op-panel-success-text"
                                     data-tooltip-id="general-quotations-tooltip"
                                     data-tooltip-content="Controproposta accettata: il prodotto è stato sostituito con quello accettato."
                                 >
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                    <span className="w-1.5 h-1.5 rounded-full nex-op-status-bar-success" />
                                     <span className="truncate max-w-[260px]">{TruncateText(derived.substitutedToLabel, 40)}</span>
                                 </span>
                             )}
@@ -421,7 +420,7 @@ const QuotationCard: React.FC<Props> = ({
                                     className={clsx(
                                         "inline-flex items-center gap-2 rounded-full px-3 py-1",
                                         "text-xs font-medium",
-                                        "bg-amber-100 text-amber-800 dark:bg-amber-300/20 dark:text-amber-200",
+                                        "nex-op-panel-warning-bg nex-op-warning ",
                                         "hover:brightness-105 transition"
                                     )}
                                 >
@@ -441,8 +440,7 @@ const QuotationCard: React.FC<Props> = ({
 
                             {derived.hasProposals && derived.isCounterRejected && (
                                 <span
-                                    className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium
-                                    bg-red-100 text-red-800 dark:bg-red-500/10 dark:text-red-200"
+                                    className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium nex-op-panel-danger-bg nex-op-danger"
                                     data-tooltip-id="general-quotations-tooltip"
                                     data-tooltip-content="Le controproposte per questo prodotto sono state rifiutate."
                                 >
@@ -460,7 +458,7 @@ const QuotationCard: React.FC<Props> = ({
                                     dataTooltipId="general-quotations-tooltip"
                                     onClick={onOpenSettings}
                                     disabled={lockInteractions}
-                                    icon={<IoEllipsisVerticalIcon className="text-neutral-500 dark:text-neutral-400" />}
+                                    icon={<IoEllipsisVerticalIcon className="nex-op-muted" />}
                                     initial={false}
                                 />
                             </div>
@@ -476,10 +474,10 @@ const QuotationCard: React.FC<Props> = ({
                             value={
                                 showDiff ? (
                                     <div className="flex flex-col leading-tight">
-                                        <span className="line-through text-neutral-400 dark:text-neutral-500">
+                                        <span className="line-through nex-op-muted">
                                             {TruncateText(originalCode, 18)}
                                         </span>
-                                        <span className="text-neutral-800 dark:text-neutral-200">
+                                        <span className="nex-op-text">
                                             {TruncateText(effectiveCode ?? "N/A", 18)}
                                         </span>
                                     </div>
@@ -504,10 +502,10 @@ const QuotationCard: React.FC<Props> = ({
                             value={
                                 showDiff && originalDesc && originalDesc !== effectiveDesc ? (
                                     <div className="flex flex-col leading-tight min-w-0">
-                                        <span className="line-through text-neutral-400 dark:text-neutral-500 truncate">
+                                        <span className="line-through nex-op-muted truncate">
                                             {TruncateText(originalDesc, 90)}
                                         </span>
-                                        <span className="truncate text-neutral-800 dark:text-neutral-200">
+                                        <span className="truncate nex-op-text">
                                             {TruncateText(effectiveDesc ?? "N/A", 90)}
                                         </span>
                                     </div>
@@ -528,7 +526,7 @@ const QuotationCard: React.FC<Props> = ({
 
             {/* Nudge when proposals exist and not expanded */}
             {derived.hasProposals && !expanded && !derived.isCounterAccepted && !derived.isCounterRejected && (
-                <span className="absolute left-0 top-2 h-2 w-2 rounded-full bg-amber-400 animate-pulse" aria-hidden />
+                <span className="absolute left-0 top-2 h-2 w-2 rounded-full nex-op-status-bar-warning animate-pulse" aria-hidden />
             )}
         </motion.div>
     );

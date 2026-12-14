@@ -8,7 +8,8 @@ import React, {
     useState,
 } from "react";
 import { HTMLMotionProps, motion, Variants } from "framer-motion";
-import { FDColor, palette } from "../../palette/palette";
+import type { FDColor } from "../../palette/palette";
+import { fdFieldClasses } from "../../palette/semanticClasses";
 
 // --- Types ---------------------------------------------------------------
 
@@ -79,38 +80,6 @@ const radiusMap: Record<FDRadius, string> = {
     full: "rounded-full",
 };
 
-function variantClasses(variant: FDTextAreaVariant, color: FDColor) {
-    const c = palette[color] ?? palette.neutral;
-
-    switch (variant) {
-        case "filled":
-            return {
-                base: `border ${c.bg} ${color === "light" ? "text-neutral-900 dark:text-gray-200" : c.text}
-                border-neutral-300 dark:border-neutral-700 focus:outline-none`,
-                focus: "focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500",
-                error: "border-red-500 focus:ring-red-500/50 focus:border-red-500",
-                underlineExtra: "border-b border-neutral-300 dark:border-neutral-700",
-            } as const;
-        case "underline":
-            return {
-                base: `border-0 border-b ${color === "light" ? "text-neutral-900 dark:text-gray-200" : c.text}
-                border-neutral-300 dark:border-neutral-700 focus:outline-none`,
-                focus: "focus:border-b-2 focus:border-blue-500",
-                error: "border-b-red-500 focus:border-b-red-500",
-                underlineExtra: "border-b border-neutral-300 dark:border-neutral-700",
-            } as const;
-        case "outline":
-        default:
-            return {
-                base: `border ${c.ring} ${c.text} focus:outline-none  
-                border-neutral-300 dark:border-neutral-700 focus:outline-none`,
-                focus: "focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500",
-                error: "border-red-500 focus:ring-red-500/50 focus:border-red-500",
-                underlineExtra: "border-b border-neutral-300 dark:border-neutral-700",
-            } as const;
-    }
-}
-
 // --- Component -----------------------------------------------------------
 
 const MotionTextArea = motion.textarea;
@@ -158,20 +127,18 @@ export const FDTextArea = memo(
             (!!defaultValue && String(defaultValue).length > 0);
 
         const sizeCfg = sizeClasses[size];
-        const vCfg = variantClasses(variant, color);
+        const vCfg = fdFieldClasses(variant, color);
 
         const baseClasses = useMemo(() => {
             const common =
                 `${radiusMap[radius]} ` +
                 "peer w-full transition-all duration-150 resize-none " +
                 `${sizeCfg.input} ${sizeCfg.padX} ${sizeCfg.padY} ` +
-                `${disabled ? "opacity-60 cursor-not-allowed" : ""} `;
+                `${disabled ? "cursor-not-allowed" : ""} `;
             const vBase =
-                variant === "underline" ? `${vCfg.base} ${vCfg.underlineExtra ?? ""}` : vCfg.base;
+                vCfg.base;
             return `${common} ${vBase} ${className}`;
-        }, [variant, sizeCfg, vCfg.base, vCfg.underlineExtra, disabled, className, radius]);
-
-        const focusRing = error ? vCfg.error : vCfg.focus;
+        }, [variant, sizeCfg, vCfg.base, disabled, className, radius]);
 
         // --- Autosize --------------------------------------------------------
         const handleAutosize = () => {
@@ -208,7 +175,7 @@ export const FDTextArea = memo(
                     <MotionTextArea
                         ref={localRef}
                         id={inputId}
-                        className={`${baseClasses} ${!error ? focusRing : vCfg.error}`}
+                        className={`${baseClasses} ${error ? vCfg.error : ""}`}
                         aria-invalid={!!error}
                         aria-describedby={helperText ? `${inputId}-help` : undefined}
                         disabled={disabled}
@@ -236,7 +203,7 @@ export const FDTextArea = memo(
                     {(label && !animatedLabel) && (
                         <label
                             htmlFor={inputId}
-                            className={`pointer-events-none select-none text-neutral-500 dark:text-neutral-400 ${sizeCfg.label}`}
+                            className={`pointer-events-none select-none nex-fd-field-muted ${sizeCfg.label}`}
                         >
                             {label}
                         </label>
@@ -246,8 +213,7 @@ export const FDTextArea = memo(
                         <motion.label
                             htmlFor={inputId}
                             className={`absolute left-3 ${size === "lg" ? "top-2.5" : "top-3"} 
-                  origin-left pointer-events-none select-none bg-white dark:bg-neutral-800
-                  text-neutral-500 dark:text-neutral-400 ${sizeCfg.label}`}
+                  origin-left pointer-events-none select-none ${vCfg.floating} ${sizeCfg.label}`}
                             variants={labelVariants}
                             animate={focused || hasText ? "float" : "rest"}
                         >
@@ -256,7 +222,7 @@ export const FDTextArea = memo(
                     )}
 
                     {/* Right top decorators: loader / counter */}
-                    <div className="absolute right-2 top-2 flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+                    <div className="absolute right-2 top-2 flex items-center gap-2 text-xs nex-fd-field-muted">
                         {loading && (
                             <span className="animate-spin h-4 w-4 border-2 border-t-transparent border-current rounded-full" />
                         )}
@@ -272,7 +238,7 @@ export const FDTextArea = memo(
                 {(helperText || error) && (
                     <div
                         id={`${inputId}-help`}
-                        className={`mt-1 text-xs ${error ? "text-red-600 dark:text-red-400" : "text-neutral-500 dark:text-neutral-400"}`}
+                        className={`mt-1 text-xs ${error ? "nex-fd-field-message-error" : "nex-fd-field-muted"}`}
                     >
                         {typeof error === "string" ? error : helperText}
                     </div>

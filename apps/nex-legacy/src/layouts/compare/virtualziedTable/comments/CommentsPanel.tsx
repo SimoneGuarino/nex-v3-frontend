@@ -346,12 +346,10 @@ export function CommentsPanel({
                         "max-h-[100px]",
                         "resize-none",
                         "rounded-md",
-                        "bg-transparent",
-                        "border border-neutral-700",
+                        "nex-fd-field nex-fd-field-ghost",
+                        "border",
                         "px-3 py-2",
                         "text-sm",
-                        "outline-none",
-                        "focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500",
                     ].join(" ")}
                 />
 
@@ -361,7 +359,7 @@ export function CommentsPanel({
             {/* lista commenti */}
             <div className="mt-3 flex flex-col gap-4">
                 {sorted.length === 0 ? (
-                    <div className="text-xs text-neutral-400">Nessun commento.</div>
+                    <div className="text-xs nex-op-muted">Nessun commento.</div>
                 ) : (
                     sorted.map((c, i) => {
                         const fullName = `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim() || c.username || "Utente";
@@ -374,14 +372,14 @@ export function CommentsPanel({
                                 <UserAvatar name={c.firstName} cognome={c.lastName} size={7} textSize="xs" />
 
                                 <div className="flex-1 items-start">
-                                    <div className="flex items-center justify-between gap-2 text-neutral-400">
+                                    <div className="flex items-center justify-between gap-2 nex-op-muted">
                                         <div className="truncate text-[11px] font-light">{fullName}</div>
 
                                         <div className="flex items-center gap-2 shrink-0">
                                             <div className="text-xs ">{timeAgo(c.datePublish)}</div>
                                             {canDelete(c) && (<div onClick={(e) => settingsPosRef.current = e.currentTarget}>
                                                 <FDIconButton
-                                                    icon={<IoIosMoreIcon className="text-gray-400" />}
+                                                    icon={<IoIosMoreIcon className="nex-op-muted" />}
                                                     onClick={() => setMoreSettings(i)}
                                                     size="small"
                                                     variant="text"
@@ -390,7 +388,7 @@ export function CommentsPanel({
                                         </div>
                                     </div>
 
-                                    <p className="whitespace-pre-wrap break-words text-sm text-neutral-200">{c.text}</p>
+                                    <p className="whitespace-pre-wrap break-words text-sm nex-op-text">{c.text}</p>
                                 </div>
                             </div>
                         );

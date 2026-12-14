@@ -72,7 +72,7 @@ const PromptItem: React.FC<PromptItemProps> = ({ prompt, isExpanded, onToggle, o
             icon: <DeleteIcon size={16} />,
 
             onClick: () => { setOpenOption(false); onDelete(prompt); },
-            className: 'text-red-400'
+            className: 'nex-fd-menu-danger'
         }
     ];
 

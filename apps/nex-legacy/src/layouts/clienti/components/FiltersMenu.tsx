@@ -510,7 +510,7 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
     );
 
     return (
-        <ContextMenu
+        <ContextMenu panelPresentation="adaptive"
             data-tour="clienti-topbar-filtri"
             openFor={open}
             pos={anchorRef}
@@ -604,13 +604,13 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                                                         {c.ragioneSociale}
                                                     </span>
                                                     <div>
-                                                        <span className={`inline-block mr-2 w-2 h-2 rounded-full ${selected ? "bg-yellow-500/80" : ""}`} />
-                                                        <span className="text-[10px] px-2 py-[2px] rounded-full bg-blue-500/20 text-blue-200">
+                                                        <span className={`inline-block mr-2 w-2 h-2 rounded-full ${selected ? "nex-op-filter-marker" : ""}`} />
+                                                        <span className="text-[10px] px-2 py-[2px] rounded-full nex-op-filter-info">
                                                             {c.codiceCliente}
                                                         </span>
                                                     </div>
                                                 </div>
-                                                <div className="flex flex-wrap gap-2 text-[10px] text-gray-500 dark:text-gray-400">
+                                                <div className="flex flex-wrap gap-2 text-[10px] nex-op-muted">
                                                     {c.partitaIVA && <span>P.IVA {c.partitaIVA}</span>}
                                                     {c.codiceFiscale && <span>CF {c.codiceFiscale}</span>}
                                                     {c.fido && (
@@ -671,7 +671,7 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                         <>
                             {!loadingFilters ? (
                                 <>
-                                    <hr className="border-neutral-800 w-[95%] mx-auto mt-3" />
+                                    <hr className="nex-op-border w-[95%] mx-auto mt-3" />
                                     <div data-tour="fatturati-topbar-filter-admin">
                                         <span className="text-lg">Admin</span>
 
@@ -702,7 +702,7 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                                 </>
                             ) : (
                                 <div
-                                    className={`w-72 h-11 rounded-md dark:bg-neutral-900 bg-gray-200 animate-pulse`}
+                                    className={`w-72 h-11 rounded-md nex-op-skeleton animate-pulse`}
                                 />
                             )}
                         </>

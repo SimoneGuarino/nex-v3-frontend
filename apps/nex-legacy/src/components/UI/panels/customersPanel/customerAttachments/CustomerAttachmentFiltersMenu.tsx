@@ -47,7 +47,7 @@ const sortOptions: FDSelectOption<AttachmentSortBy>[] = [
 const directionOptions: FDSelectOption<AttachmentSortDirection>[] = [
     { value: "desc", label: "Decrescente" }, { value: "asc", label: "Crescente" },
 ];
-const dateClass = "h-8 min-w-0 w-full rounded-md border border-neutral-600 bg-neutral-800 px-2 text-xs text-white [color-scheme:dark] focus:border-sky-500 focus:outline-none";
+const dateClass = "h-8 min-w-0 w-full rounded-md border nex-fd-field px-2 text-xs";
 
 
 
@@ -87,7 +87,7 @@ export const CustomerAttachmentFiltersMenu: React.FC<{
  */
     const field = (title: string, control: React.ReactNode) => (
         <div className="min-w-0 space-y-1.5">
-            <p className="text-[11px] font-medium text-neutral-300">{title}</p>
+            <p className="text-[11px] font-medium nex-op-secondary">{title}</p>
             {control}
         </div>
     );
@@ -123,10 +123,10 @@ export const CustomerAttachmentFiltersMenu: React.FC<{
 // Utilizza FDSelect, input data e dimensione, pulsanti di azzeramento/applicazione.
 
     return (
-        <div className="w-[360px] max-w-[90vw] max-h-[min(76vh,600px)] overflow-y-auto p-3.5 text-white" role="group" aria-label="Filtri allegati cliente">
+        <div className="w-[360px] max-w-[90vw] max-h-[min(76vh,600px)] overflow-y-auto p-3.5 nex-op-text" role="group" aria-label="Filtri allegati cliente">
             <div className="mb-3 flex items-center justify-between gap-2">
                 <strong className="text-sm">Filtra documenti</strong>
-                <button type="button" className="text-[11px] text-sky-300 hover:text-sky-200"
+                <button type="button" className="text-[11px] nex-op-accent hover:underline nex-op-focus"
                     onClick={() => { onChange({ ...defaultAttachmentFilters }); setValidation(""); }}>
                     Ripristina campi
                 </button>
@@ -145,8 +145,8 @@ export const CustomerAttachmentFiltersMenu: React.FC<{
                 {field("Ordina per", selector(sortOptions, value.sortBy, v => patch("sortBy", v)))}
                 {field("Direzione", selector(directionOptions, value.sortDirection, v => patch("sortDirection", v)))}
             </div>
-            {validation && <p className="mt-3 rounded-md bg-rose-950/70 p-2 text-[11px] text-rose-200" role="alert">{validation}</p>}
-            <div className="mt-4 flex justify-end gap-2 border-t border-neutral-700 pt-3">
+            {validation && <p className="mt-3 rounded-md nex-op-filter-danger p-2 text-[11px]" role="alert">{validation}</p>}
+            <div className="mt-4 flex justify-end gap-2 border-t nex-op-border pt-3">
                 <FDButton asMotion={false} size="xs" radius="md" variant="outline" color="dark"
                     className="!h-8 !px-2.5 !text-xs" icon={<FiRotateCcw size={12} />}
                     onClick={() => { onChange({ ...defaultAttachmentFilters }); setValidation(""); }}>Azzera</FDButton>

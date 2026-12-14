@@ -4,7 +4,6 @@ import { Filters } from './filters';
 // #External Components
 import HeaderFiled from './headerFIled';
 // --@Mui icons
-import { useMaterialUIController } from 'context/index';
 import { Tooltip as MuiTooltip } from '@mui/material';
 
 import { IoArrowUpCircleOutline } from "react-icons/io5";
@@ -80,16 +79,10 @@ function HeaderVirtualized<T>({
     minColWidth = 100, // default
     headerSettings = {
         className: {
-            main_container: 'border-b border-gray-200 dark:border-neutral-800'
+            main_container: 'border-b nex-workspace-border'
         }
     },
 }: HeaderVirtualizedProps<T>): JSX.Element {
-    const [controller] = useMaterialUIController() as unknown as [
-        { darkMode?: boolean },
-        unknown
-    ];
-    const { darkMode } = controller ?? {};
-    void darkMode;
 
     const [openContextMenu, setOpenContextMenu] = useState(false);
     const anchorEl = useRef<HTMLDivElement | null>(null);
@@ -274,7 +267,7 @@ function HeaderVirtualized<T>({
             if (stale) {
                 const triangleEl = React.createElement(BsFillExclamationTriangleFill as any, {
                     size: 14,
-                    style: { color: '#eab308', verticalAlign: 'middle' }
+                    style: { color: 'var(--nex-color-warning)', verticalAlign: 'middle' }
                 });
                 labelAddon = (
                     <MuiTooltip title={`ultimo aggiornamento: ${formatIt(tsMs)}`} arrow>
@@ -331,9 +324,9 @@ function HeaderVirtualized<T>({
                             icon: (<IoArrowUpCircleOutlineIcon size={20} className={
                                 e !== 0
                                     ? e !== 1
-                                        ? "text-sky-400 rotate-180"
-                                        : "text-sky-400"
-                                    : "text-neutral-400"
+                                        ? "nex-fd-menu-accent rotate-180"
+                                        : "nex-fd-menu-accent"
+                                    : "nex-fd-overlay-muted"
                             } />),
                             onClick: () => changeSortStatus(indexSort, data.sortType, String(data.label || (data.key as any)), sortMenuData),
                         }

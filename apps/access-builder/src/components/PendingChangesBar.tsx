@@ -10,7 +10,7 @@ interface Props {
 export function PendingChangesBar({ changes, isPublishing, onDiscard }: Props) {
     if (!changes.length) {
         return (
-            <FDBox variant="gradient-simple" radius="2xl" pad="md" border className="text-sm font-semibold text-neutral-500">
+            <FDBox variant="solid" radius="2xl" pad="md" border className="text-sm font-semibold nex-workspace-muted">
                 Nessuna modifica in attesa. Le modifiche pubblicate invalidano la cache entitlements.
             </FDBox>
         );
@@ -18,10 +18,10 @@ export function PendingChangesBar({ changes, isPublishing, onDiscard }: Props) {
 
     return (
         <div className="grid gap-4">
-            <FDBox variant="gradient-simple" radius="2xl" pad="md" border>
-                <div className="text-[0.65rem] font-black uppercase tracking-[0.22em] text-white/50">Draft corrente</div>
+            <FDBox variant="solid" radius="2xl" pad="md" border>
+                <div className="text-[0.65rem] font-black uppercase tracking-[0.22em] nex-workspace-muted">Draft corrente</div>
                 <div className="mt-1 text-2xl font-black tracking-tight">{changes.length} modifiche</div>
-                <p className="mt-2 text-sm font-medium leading-6 text-white/65">Controlla il diff prima di pubblicare. Finché non pubblichi, il backend non aggiorna gli entitlements reali.</p>
+                <p className="mt-2 text-sm font-medium leading-6 nex-workspace-secondary">Controlla il diff prima di pubblicare. Finché non pubblichi, il backend non aggiorna gli entitlements reali.</p>
                 <FDButton className="mt-4" size="small" radius="xl" color="error" variant="solid" disabled={isPublishing} onClick={onDiscard}>
                     Scarta draft
                 </FDButton>
@@ -29,10 +29,10 @@ export function PendingChangesBar({ changes, isPublishing, onDiscard }: Props) {
 
             <div className="grid gap-2">
                 {changes.slice().reverse().map((change) => (
-                    <FDBox key={change.id} variant="gradient-simple" radius="2xl" pad="sm" border>
-                        <div className="text-[0.65rem] font-black uppercase tracking-[0.16em] text-neutral-500">{change.type}</div>
+                    <FDBox key={change.id} variant="solid" radius="2xl" pad="sm" border>
+                        <div className="text-[0.65rem] font-black uppercase tracking-[0.16em] nex-workspace-muted">{change.type}</div>
                         <strong className="mt-1 block text-sm font-black">{change.label}</strong>
-                        <small className="mt-2 block text-xs font-semibold text-neutral-500">{new Date(change.createdAt).toLocaleString()}</small>
+                        <small className="mt-2 block text-xs font-semibold nex-workspace-muted">{new Date(change.createdAt).toLocaleString()}</small>
                     </FDBox>
                 ))}
             </div>

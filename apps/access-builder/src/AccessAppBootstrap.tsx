@@ -3,21 +3,11 @@ import { SplashProgressLoader, readCrossAppLoading, clearCrossAppLoading } from 
 import nexLogo from "./assets/logo_nex_transp.webp";
 import nexLogoWhite from "./assets/logo_nex_transp_white.webp";
 
-function loadFromLocalStorageBool(key: string, fallback = false): boolean {
-    if (typeof window === "undefined") return fallback;
-    try {
-        const raw = localStorage.getItem(key);
-        if (raw == null) return fallback;
-        if (raw === "true") return true;
-        if (raw === "false") return false;
-        return Boolean(JSON.parse(raw));
-    } catch {
-        return fallback;
-    }
-}
+import { useNexTheme } from "@nex/theme-system";
 
 export default function AccessAppBootstrap({ children }: { children: ReactNode }) {
-    const darkMode = loadFromLocalStorageBool("darkMode", false);
+    const { preferences } = useNexTheme();
+    const darkMode = preferences.mode === "dark";
     const handoff = useMemo(() => readCrossAppLoading(), []);
     const [showSplash, setShowSplash] = useState(Boolean(handoff));
     const [progress, setProgress] = useState(handoff ? 10 : 100);

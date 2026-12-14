@@ -157,6 +157,7 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
     };
 
     const isSelected = rowSelected === index;
+    const statusColors = StatusToColor((statusList as any)[elm.stato], darkMode);
 
     const borderL = "border-l border-neutral-300/70 dark:border-white/10 pl-4";
 
@@ -166,7 +167,7 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
         transition-colors active:bg-neutral-200 bg-white hover:bg-neutral-200 dark:bg-transparent dark:border dark:border-white/10 dark:hover:bg-white/5 
         data-[selected=true]:bg-neutral-100 data-[selected=true]:hover:bg-neutral-100 dark:data-[selected=true]:ring-blue-400/20 p-2">
         <div className="h-full flex flex-col items-center justify-center gap-1 min-w-[100px]">
-            <Tag text={statusList[elm.stato]} fontSize='0.7rem' sx={{ ...StatusToColor((statusList as any)[elm.stato], darkMode) }} />
+            <Tag text={statusList[elm.stato]} fontSize='0.7rem' color={statusColors.backgroundColor} textColor={statusColors.color} />
 
             {(!elm.codiciFb || (elm.codiciFb && Array.isArray(elm.codiciFb) && elm.codiciFb.length == 0)) ?
                 <div className="flex flex-col items-center">

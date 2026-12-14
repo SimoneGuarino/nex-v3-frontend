@@ -230,7 +230,7 @@ function PanelSurface({
             pad="none"
             className={[
                 "flex min-h-0 flex-col overflow-hidden",
-                "border border-neutral-200 dark:border-neutral-800",
+                "border nex-workspace-border",
                 drawer ? "!border-y-0" : "",
                 placement === "drawer-right" ? "!border-r-0 !rounded-r-none" : "",
                 placement === "drawer-left" ? "!border-l-0 !rounded-l-none" : "",

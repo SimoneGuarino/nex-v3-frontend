@@ -38,7 +38,7 @@ export const SideNavHeader: React.FC<SideNavHeaderProps> = ({ isMobile, navIsFoc
         />
     );
 
-    return <div className={`flex justify-between items-center mb-2 p-2 border-b border-neutral-200 dark:border-neutral-800`}>
+    return <div className={`flex justify-between items-center mb-2 p-2 border-b nex-workspace-border`}>
         {(navIsFocused && miniSidenav) ? btn("ml-auto mr-auto") :
             <>
                 <img src={darkMode ? nexLogoWhite : nexLogo} alt="Nex Logo" className={` ${miniSidenav ? "ml-0" : "ml-4"} w-full max-w-[150px] select-none`} />

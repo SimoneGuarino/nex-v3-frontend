@@ -225,9 +225,9 @@ export function AnalyticsCustomerParticipants(props: AnalyticsCustomerParticipan
     if (!state.data) return null;
 
     return (
-        <section className="min-w-0 rounded-2xl border border-neutral-200 bg-white/90 p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/60" aria-labelledby={titleId}>
-            <h3 id={titleId} className="text-sm font-semibold text-neutral-950 dark:text-neutral-50">Soggetti coinvolti</h3>
-            <p className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+        <section className="min-w-0 rounded-2xl border nex-op-border nex-op-panel-translucent p-4 shadow-sm" aria-labelledby={titleId}>
+            <h3 id={titleId} className="text-sm font-semibold nex-op-text">Soggetti coinvolti</h3>
+            <p className="mt-1 text-xs leading-relaxed nex-op-muted">
                 Principali soggetti collegati alle quotazioni del cliente nel periodo selezionato. I dati vengono caricati solo all'apertura del dettaglio.
             </p>
 
@@ -238,11 +238,11 @@ export function AnalyticsCustomerParticipants(props: AnalyticsCustomerParticipan
                     const listId = `${listsId}-${group.key}`;
 
                     return (
-                        <article key={group.key} className="min-w-0 rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-3 dark:border-neutral-800 dark:bg-neutral-950/55">
+                        <article key={group.key} className="min-w-0 rounded-xl border nex-op-border nex-op-panel-subtle p-3">
                             <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                                 <div className="min-w-0">
-                                    <h4 className="text-xs font-bold text-neutral-950 dark:text-neutral-50">{group.title}</h4>
-                                    <p className="mt-1 text-[11px] leading-4 text-neutral-500 dark:text-neutral-400">{group.description}</p>
+                                    <h4 className="text-xs font-bold nex-op-text">{group.title}</h4>
+                                    <p className="mt-1 text-[11px] leading-4 nex-op-muted">{group.description}</p>
                                 </div>
                                 {canToggle && (
                                     <FDButton size="small" radius="md" color="primary" variant="outline" asMotion={false} aria-expanded={expandedGroups[group.key]} aria-controls={listId} onClick={() => setExpandedGroups((current) => ({ ...current, [group.key]: !current[group.key] }))}>
@@ -254,18 +254,18 @@ export function AnalyticsCustomerParticipants(props: AnalyticsCustomerParticipan
                             {group.items.length > 0 ? (
                                 <ol id={listId} className="mt-3 space-y-2" aria-label={group.title}>
                                     {visibleItems.map((item, index) => (
-                                        <li key={item.key} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-2 border-t border-neutral-200/70 pt-2 first:border-t-0 first:pt-0 dark:border-neutral-800">
-                                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-[10px] font-bold text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200" aria-hidden="true">{index + 1}</span>
+                                        <li key={item.key} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-2 border-t nex-op-border pt-2 first:border-t-0 first:pt-0">
+                                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full nex-op-panel-subtle text-[10px] font-bold nex-op-secondary" aria-hidden="true">{index + 1}</span>
                                             <div className="min-w-0">
-                                                <p className="truncate text-xs font-semibold text-neutral-950 dark:text-neutral-50" title={item.label}>{item.label}</p>
-                                                <p className="mt-0.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">{item.value}</p>
-                                                <p className="mt-0.5 text-[10px] leading-4 text-neutral-500 dark:text-neutral-400">{item.helper}</p>
+                                                <p className="truncate text-xs font-semibold nex-op-text" title={item.label}>{item.label}</p>
+                                                <p className="mt-0.5 text-xs font-bold nex-op-panel-success-text">{item.value}</p>
+                                                <p className="mt-0.5 text-[10px] leading-4 nex-op-muted">{item.helper}</p>
                                             </div>
                                         </li>
                                     ))}
                                 </ol>
                             ) : (
-                                <p className="mt-3 rounded-lg border border-dashed border-neutral-300 px-2 py-3 text-[11px] text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">{group.emptyMessage}</p>
+                                <p className="mt-3 rounded-lg border border-dashed nex-op-panel-border-strong px-2 py-3 text-[11px] nex-op-muted">{group.emptyMessage}</p>
                             )}
                         </article>
                     );

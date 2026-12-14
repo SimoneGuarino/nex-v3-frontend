@@ -195,7 +195,7 @@ export function SupplierUnmatchedTable({ filters, onOpenOptionsMenu, lockInterac
                 >
                     <div className="flex items-center gap-2">
                         <span className="font-semibold">Ordini AS400 senza riga corriere</span>
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold tabular-nums text-slate-700 dark:bg-white/10 dark:text-slate-300">
+                        <span className="rounded-full nex-op-panel-subtle px-2 py-0.5 text-xs font-bold tabular-nums nex-op-secondary">
                             {total.toLocaleString("it-IT")}
                         </span>
                     </div>

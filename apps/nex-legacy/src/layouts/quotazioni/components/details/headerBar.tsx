@@ -83,7 +83,7 @@ const HeaderBar: React.FC<FiltersProps> = ({
                 dataTooltipContent="Download"
                 dataTooltipId="general-quotations-tooltip"
                 size="small"
-                className="border border-neutral-200 dark:border-neutral-800"
+                className="border nex-op-status-action-border"
                 onClick={() => setDownloadMenuOpen((previous) => !previous)}
                 icon={<IoDownloadOutlineIcon size={18} />}
               />

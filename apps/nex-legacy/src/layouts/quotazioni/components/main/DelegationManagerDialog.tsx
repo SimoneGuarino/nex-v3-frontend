@@ -144,10 +144,10 @@ function rangesOverlap(fromA: Date, toA: Date, fromB: Date, toB: Date): boolean 
 }
 
 const statusStyle: Record<DelegationStatus, string> = {
-    ACTIVE: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
-    UPCOMING: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20",
-    EXPIRED: "bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 border-neutral-500/20",
-    REVOKED: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20",
+    ACTIVE: "nex-op-status-success",
+    UPCOMING: "nex-op-status-info",
+    EXPIRED: "nex-op-status-neutral",
+    REVOKED: "nex-op-status-danger",
 };
 
 const statusLabel: Record<DelegationStatus, string> = {
@@ -552,21 +552,21 @@ export default function DelegationManagerDialog({
     }, []);
 
     const renderDelegationCard = useCallback((delegation: UserDelegationDTO) => (
-        <div key={delegation._id} className="rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 flex flex-col lg:flex-row lg:items-center gap-3 bg-white dark:bg-neutral-950/20">
+        <div key={delegation._id} className="rounded-xl border nex-op-border p-3 flex flex-col lg:flex-row lg:items-center gap-3 nex-op-panel-surface">
             <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-sm text-sky-700 dark:text-sky-300 truncate">{delegation.delegate.displayName}</span>
-                    <span className="text-xs text-neutral-500 dark:text-neutral-400">sostituisce</span>
-                    <span className="font-semibold text-sm text-neutral-900 dark:text-neutral-100 truncate">{delegation.principal.displayName}</span>
+                    <span className="font-semibold text-sm nex-op-info truncate">{delegation.delegate.displayName}</span>
+                    <span className="text-xs nex-op-muted">sostituisce</span>
+                    <span className="font-semibold text-sm nex-op-text truncate">{delegation.principal.displayName}</span>
                     <span className={`text-[10px] px-2 py-1 rounded-full border ${statusStyle[delegation.status]}`}>
                         {statusLabel[delegation.status]}
                     </span>
                 </div>
-                <div className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400 flex flex-wrap gap-x-3 gap-y-1">
+                <div className="mt-1.5 text-xs nex-op-muted flex flex-wrap gap-x-3 gap-y-1">
                     <span>{formatDate(delegation.validFrom)} → {formatDate(delegation.validTo)}</span>
                     {delegation.reason && <span className="truncate max-w-[520px]">{delegation.reason}</span>}
                 </div>
-                <div className="mt-1 text-[10px] text-neutral-400 dark:text-neutral-500 flex flex-wrap gap-x-3 gap-y-1">
+                <div className="mt-1 text-[10px] nex-op-muted flex flex-wrap gap-x-3 gap-y-1">
                     <span>Sostituto {delegation.delegate.code} · Titolare {delegation.principal.code}</span>
                     {delegation.status === "REVOKED" && delegation.revokedAt && (
                         <span>Revocata il {formatDate(delegation.revokedAt)}</span>
@@ -607,14 +607,14 @@ export default function DelegationManagerDialog({
             open={open}
             onClose={onClose}
             title="Sostituzioni Quotazioni"
-            titleIcon={<MdOutlineArrowForwardIcon size={22} className="text-sky-500" />}
+            titleIcon={<MdOutlineArrowForwardIcon size={22} className="nex-op-info" />}
             size="3xl"
             hideActions
             disableBackdropClose={saving || Boolean(revokingId)}
         >
             <div className="space-y-5">
                 {allowedTypes.length > 1 && (
-                    <div className="inline-flex rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/40 p-1">
+                    <div className="inline-flex rounded-xl border nex-op-border nex-op-panel-subtle p-1">
                         {([
                             { type: "AGENT" as DelegationPrincipalType, label: "Commerciali" },
                             { type: "BUYER" as DelegationPrincipalType, label: "Buyer" },
@@ -634,8 +634,8 @@ export default function DelegationManagerDialog({
                                 className={[
                                     "rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
                                     item.type === principalType
-                                        ? "bg-white dark:bg-neutral-800 text-sky-700 dark:text-sky-300 shadow-sm"
-                                        : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200",
+                                        ? "nex-op-quote-delegation-tab shadow-sm"
+                                        : "nex-op-muted nex-op-hover-text ",
                                 ].join(" ")}
                             >
                                 {item.label}
@@ -643,14 +643,14 @@ export default function DelegationManagerDialog({
                         ))}
                     </div>
                 )}
-                <section className="rounded-xl border border-sky-200/70 dark:border-sky-900/70 bg-sky-50/50 dark:bg-sky-950/20 p-4">
+                <section className="rounded-xl border nex-op-panel-info-border nex-op-panel-info-bg p-4">
                     <div className="flex items-start gap-3 mb-4">
-                        <div className="mt-0.5 rounded-lg bg-sky-500/10 p-2 text-sky-600 dark:text-sky-300">
+                        <div className="mt-0.5 rounded-lg nex-op-panel-info-bg p-2 nex-op-info">
                             <MdOutlinePersonAddAltIcon size={20} />
                         </div>
                         <div>
-                            <h3 className="font-semibold text-sm text-neutral-900 dark:text-neutral-100">{copy.sectionTitle}</h3>
-                            <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
+                            <h3 className="font-semibold text-sm nex-op-text">{copy.sectionTitle}</h3>
+                            <p className="text-xs nex-op-secondary mt-1 leading-relaxed">
                                 {copy.intro}
                             </p>
                         </div>
@@ -659,8 +659,8 @@ export default function DelegationManagerDialog({
                     <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-3 md:items-end">
                         <div className="min-w-0">
                             <div className="mb-1.5 flex items-center gap-2">
-                                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-neutral-900 px-1.5 text-[10px] font-semibold text-white dark:bg-neutral-100 dark:text-neutral-900">1</span>
-                                <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">{copy.principalLabel}</span>
+                                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full nex-op-quote-delegation-step px-1.5 text-[10px] font-semibold">1</span>
+                                <span className="text-xs font-semibold nex-op-text">{copy.principalLabel}</span>
                             </div>
                             <FDSelect
                                 options={principalOptions}
@@ -679,14 +679,14 @@ export default function DelegationManagerDialog({
                             />
                         </div>
 
-                        <div className="hidden md:flex h-8 items-center justify-center text-sky-500" aria-hidden="true">
+                        <div className="hidden md:flex h-8 items-center justify-center nex-op-info" aria-hidden="true">
                             <MdOutlineArrowForwardIcon size={22} />
                         </div>
 
                         <div className="min-w-0">
                             <div className="mb-1.5 flex items-center gap-2">
-                                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-600 px-1.5 text-[10px] font-semibold text-white">2</span>
-                                <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">{copy.delegateLabel}</span>
+                                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full nex-op-quote-delegation-info-step px-1.5 text-[10px] font-semibold">2</span>
+                                <span className="text-xs font-semibold nex-op-text">{copy.delegateLabel}</span>
                             </div>
                             <FDSelect
                                 options={delegateOptions}
@@ -703,17 +703,17 @@ export default function DelegationManagerDialog({
                     </div>
 
                     {hasDelegationPreview && selectedPrincipal && selectedDelegate && (
-                        <div className="mt-3 rounded-lg border border-sky-200/80 dark:border-sky-800/70 bg-white/80 dark:bg-neutral-950/30 px-3.5 py-3">
+                        <div className="mt-3 rounded-lg border nex-op-panel-info-border nex-op-panel-translucent px-3.5 py-3">
                             <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 text-sm">
-                                <span className="font-semibold text-sky-700 dark:text-sky-300">{selectedDelegate.displayName}</span>
-                                <span className="text-neutral-600 dark:text-neutral-400">sostituirà</span>
-                                <span className="font-semibold text-neutral-900 dark:text-neutral-100">{selectedPrincipal.displayName}</span>
+                                <span className="font-semibold nex-op-info">{selectedDelegate.displayName}</span>
+                                <span className="nex-op-secondary">sostituirà</span>
+                                <span className="font-semibold nex-op-text">{selectedPrincipal.displayName}</span>
                             </div>
-                            <p className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+                            <p className="mt-1 text-xs leading-relaxed nex-op-muted">
                                 {copy.preview(selectedDelegate.displayName, selectedPrincipal.displayName)}
                             </p>
                             {isBuyerDelegation && selectedPrincipalSharedCodeCount > 1 && (
-                                <div className="mt-2 rounded-md border border-amber-200/80 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/20 px-2.5 py-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-300">
+                                <div className="mt-2 rounded-md border nex-op-panel-warning-border nex-op-panel-warning-bg px-2.5 py-2 text-[11px] leading-relaxed nex-op-warning">
                                     Il codice Buyer <span className="font-semibold">{selectedPrincipal.code}</span> è condiviso da{" "}
                                     <span className="font-semibold">{selectedPrincipalSharedCodeCount} utenti</span>. La sostituzione
                                     abiliterà il sostituto a lavorare tutte le righe assegnate a questo codice Buyer, non una quota
@@ -749,13 +749,13 @@ export default function DelegationManagerDialog({
                     </div>
 
                     {overlappingPrincipalDelegations.length > 0 && selectedPrincipal && (
-                        <div className="mt-3 rounded-lg border border-amber-300/70 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/20 px-3.5 py-3">
-                            <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+                        <div className="mt-3 rounded-lg border nex-op-panel-warning-border nex-op-panel-warning-bg px-3.5 py-3">
+                            <p className="text-xs font-semibold nex-op-warning">
                                 {isBuyerDelegation
                                     ? `Il codice Buyer ${selectedPrincipal.code} ha già una sostituzione nel periodo selezionato.`
                                     : `${selectedPrincipal.displayName} ha già una sostituzione commerciale nel periodo selezionato.`}
                             </p>
-                            <div className="mt-1.5 space-y-1 text-xs text-amber-700/90 dark:text-amber-400">
+                            <div className="mt-1.5 space-y-1 text-xs nex-op-warning">
                                 {overlappingPrincipalDelegations.slice(0, 2).map((delegation) => (
                                     <div key={delegation._id}>
                                         {delegation.delegate.displayName} · {formatDate(delegation.validFrom)} → {formatDate(delegation.validTo)}
@@ -775,7 +775,7 @@ export default function DelegationManagerDialog({
                             fullWidth
                         />
                         <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                            <p className="text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                            <p className="text-[11px] leading-relaxed nex-op-muted">
                                 La sostituzione scadrà automaticamente alla data indicata e potrà essere revocata in anticipo.
                             </p>
                             <FDButton
@@ -795,8 +795,8 @@ export default function DelegationManagerDialog({
                     <div className="flex flex-col gap-3 mb-3">
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                             <div>
-                                <h3 className="font-semibold text-sm text-neutral-900 dark:text-neutral-100">Sostituzioni configurate</h3>
-                                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                                <h3 className="font-semibold text-sm nex-op-text">Sostituzioni configurate</h3>
+                                <p className="text-xs nex-op-muted">
                                     Gestisci le coperture operative correnti; revocate e scadute restano consultabili nello storico.
                                 </p>
                             </div>
@@ -806,25 +806,25 @@ export default function DelegationManagerDialog({
                         </div>
 
                         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-                            <div className="inline-flex w-full lg:w-auto rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/40 p-1">
+                            <div className="inline-flex w-full lg:w-auto rounded-lg border nex-op-border nex-op-panel-subtle p-1">
                                 <button
                                     type="button"
                                     onClick={() => changeSection("ACTIVE")}
-                                    className={`flex-1 lg:flex-none min-h-9 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${section === "ACTIVE" ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-sm" : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"}`}
+                                    className={`flex-1 lg:flex-none min-h-9 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${section === "ACTIVE" ? "nex-op-quote-delegation-tab shadow-sm" : "nex-op-muted nex-op-hover-text "}`}
                                 >
                                     Attive <span className="ml-1 text-[10px] opacity-70">{statusCounts.active}</span>
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => changeSection("UPCOMING")}
-                                    className={`flex-1 lg:flex-none min-h-9 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${section === "UPCOMING" ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-sm" : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"}`}
+                                    className={`flex-1 lg:flex-none min-h-9 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${section === "UPCOMING" ? "nex-op-quote-delegation-tab shadow-sm" : "nex-op-muted nex-op-hover-text "}`}
                                 >
                                     Programmate <span className="ml-1 text-[10px] opacity-70">{statusCounts.upcoming}</span>
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => changeSection("HISTORY")}
-                                    className={`flex-1 lg:flex-none min-h-9 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1 ${section === "HISTORY" ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-sm" : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"}`}
+                                    className={`flex-1 lg:flex-none min-h-9 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1 ${section === "HISTORY" ? "nex-op-quote-delegation-tab shadow-sm" : "nex-op-muted nex-op-hover-text "}`}
                                 >
                                     <MdHistoryIcon size={15} />
                                     Storico <span className="text-[10px] opacity-70">{statusCounts.history}</span>
@@ -833,24 +833,24 @@ export default function DelegationManagerDialog({
 
                             <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
                                 <label className="relative min-w-0 sm:min-w-[260px] flex-1">
-                                    <MdSearchIcon size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none" />
+                                    <MdSearchIcon size={18} className="absolute left-3 top-1/2 -translate-y-1/2 nex-op-muted pointer-events-none" />
                                     <input
                                         type="search"
                                         value={searchTerm}
                                         onChange={(event) => setSearchTerm(event.target.value)}
                                         placeholder="Cerca titolare, sostituto o codice..."
-                                        className="h-9 w-full rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 pl-9 pr-3 text-xs text-neutral-900 dark:text-neutral-100 outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-500/10"
+                                        className="h-9 w-full rounded-lg border nex-op-border nex-op-panel-surface pl-9 pr-3 text-xs nex-op-text outline-none transition nex-op-quote-delegation-focus focus:ring-2"
                                     />
                                 </label>
 
                                 {section !== "HISTORY" && (
-                                    <div className="inline-flex rounded-lg border border-neutral-200 dark:border-neutral-800 p-1 bg-white dark:bg-neutral-950">
+                                    <div className="inline-flex rounded-lg border nex-op-border p-1 nex-op-panel-surface">
                                         <button
                                             type="button"
                                             title="Vista elenco"
                                             aria-label="Vista elenco"
                                             onClick={() => setViewMode("LIST")}
-                                            className={`h-7 w-8 rounded-md inline-flex items-center justify-center transition-colors ${viewMode === "LIST" ? "bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100" : "text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"}`}
+                                            className={`h-7 w-8 rounded-md inline-flex items-center justify-center transition-colors ${viewMode === "LIST" ? "nex-op-quote-delegation-tab" : "nex-op-muted nex-op-hover-text "}`}
                                         >
                                             <MdViewListIcon size={17} />
                                         </button>
@@ -859,7 +859,7 @@ export default function DelegationManagerDialog({
                                             title="Vista calendario"
                                             aria-label="Vista calendario"
                                             onClick={() => setViewMode("CALENDAR")}
-                                            className={`h-7 w-8 rounded-md inline-flex items-center justify-center transition-colors ${viewMode === "CALENDAR" ? "bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100" : "text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"}`}
+                                            className={`h-7 w-8 rounded-md inline-flex items-center justify-center transition-colors ${viewMode === "CALENDAR" ? "nex-op-quote-delegation-tab" : "nex-op-muted nex-op-hover-text "}`}
                                         >
                                             <MdCalendarMonthIcon size={17} />
                                         </button>
@@ -868,7 +868,7 @@ export default function DelegationManagerDialog({
                             </div>
                         </div>
 
-                        <div className="flex items-center justify-between gap-3 text-[11px] text-neutral-500 dark:text-neutral-400">
+                        <div className="flex items-center justify-between gap-3 text-[11px] nex-op-muted">
                             <span>
                                 {searchTerm.trim()
                                     ? `${filteredDelegations.length} risultat${filteredDelegations.length === 1 ? "o" : "i"} su ${activeSectionCount}`
@@ -880,27 +880,27 @@ export default function DelegationManagerDialog({
 
                     {loading ? (
                         <div className="space-y-2">
-                            {[0, 1, 2].map((key) => <div key={key} className="h-20 rounded-xl bg-neutral-100 dark:bg-neutral-800 animate-pulse" />)}
+                            {[0, 1, 2].map((key) => <div key={key} className="h-20 rounded-xl nex-op-skeleton animate-pulse" />)}
                         </div>
                     ) : filteredDelegations.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 p-7 text-center">
-                            <div className="text-sm font-medium text-neutral-700 dark:text-neutral-300">{emptyLabel}</div>
+                        <div className="rounded-xl border border-dashed nex-op-panel-border-strong p-7 text-center">
+                            <div className="text-sm font-medium nex-op-secondary">{emptyLabel}</div>
                             {searchTerm.trim() && (
                                 <button
                                     type="button"
                                     onClick={() => setSearchTerm("")}
-                                    className="mt-2 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline"
+                                    className="mt-2 text-xs font-semibold nex-op-info hover:underline"
                                 >
                                     Cancella ricerca
                                 </button>
                             )}
                         </div>
                     ) : viewMode === "CALENDAR" && section !== "HISTORY" ? (
-                        <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 overflow-hidden bg-white dark:bg-neutral-950/20">
-                            <div className="flex items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 px-3 py-2.5">
+                        <div className="rounded-xl border nex-op-border overflow-hidden nex-op-panel-surface">
+                            <div className="flex items-center justify-between gap-3 border-b nex-op-border px-3 py-2.5">
                                 <div>
-                                    <div className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{formatMonth(calendarMonth)}</div>
-                                    <div className="text-[10px] text-neutral-500 dark:text-neutral-400">
+                                    <div className="text-sm font-semibold nex-op-text">{formatMonth(calendarMonth)}</div>
+                                    <div className="text-[10px] nex-op-muted">
                                         {section === "ACTIVE" ? "Coperture attive" : "Coperture programmate"}
                                     </div>
                                 </div>
@@ -909,14 +909,14 @@ export default function DelegationManagerDialog({
                                         type="button"
                                         onClick={() => moveCalendarMonth(-1)}
                                         aria-label="Mese precedente"
-                                        className="h-8 w-8 rounded-lg border border-neutral-200 dark:border-neutral-800 inline-flex items-center justify-center text-neutral-500 hover:bg-neutral-50 dark:hover:bg-neutral-900"
+                                        className="h-8 w-8 rounded-lg border nex-op-border inline-flex items-center justify-center nex-op-muted nex-op-hover"
                                     >
                                         <MdChevronLeftIcon size={18} />
                                     </button>
                                     <button
                                         type="button"
                                         onClick={goToCurrentMonth}
-                                        className="h-8 rounded-lg border border-neutral-200 dark:border-neutral-800 px-2.5 text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-900"
+                                        className="h-8 rounded-lg border nex-op-border px-2.5 text-[11px] font-semibold nex-op-secondary nex-op-hover"
                                     >
                                         Oggi
                                     </button>
@@ -924,7 +924,7 @@ export default function DelegationManagerDialog({
                                         type="button"
                                         onClick={() => moveCalendarMonth(1)}
                                         aria-label="Mese successivo"
-                                        className="h-8 w-8 rounded-lg border border-neutral-200 dark:border-neutral-800 inline-flex items-center justify-center text-neutral-500 hover:bg-neutral-50 dark:hover:bg-neutral-900"
+                                        className="h-8 w-8 rounded-lg border nex-op-border inline-flex items-center justify-center nex-op-muted nex-op-hover"
                                     >
                                         <MdChevronRightIcon size={18} />
                                     </button>
@@ -933,9 +933,9 @@ export default function DelegationManagerDialog({
 
                             <div className="overflow-x-auto">
                                 <div className="min-w-[760px]">
-                                    <div className="grid grid-cols-7 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/40">
+                                    <div className="grid grid-cols-7 border-b nex-op-border nex-op-panel-subtle">
                                         {WEEK_DAYS.map((day) => (
-                                            <div key={day} className="px-2 py-2 text-center text-[10px] font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                                            <div key={day} className="px-2 py-2 text-center text-[10px] font-semibold uppercase tracking-wide nex-op-muted">
                                                 {day}
                                             </div>
                                         ))}
@@ -947,10 +947,10 @@ export default function DelegationManagerDialog({
                                             return (
                                                 <div
                                                     key={day.isoDate}
-                                                    className={`min-h-[92px] border-b border-r border-neutral-100 dark:border-neutral-900 p-1.5 ${day.isCurrentMonth ? "bg-white dark:bg-neutral-950/10" : "bg-neutral-50/60 dark:bg-neutral-900/20"}`}
+                                                    className={`min-h-[92px] border-b border-r nex-op-border p-1.5 ${day.isCurrentMonth ? "nex-op-panel-surface " : "nex-op-panel-subtle "}`}
                                                 >
                                                     <div className="flex items-center justify-between mb-1">
-                                                        <span className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-[10px] font-semibold ${isToday ? "bg-sky-600 text-white" : day.isCurrentMonth ? "text-neutral-700 dark:text-neutral-300" : "text-neutral-400 dark:text-neutral-600"}`}>
+                                                        <span className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-[10px] font-semibold ${isToday ? "nex-op-quote-delegation-today" : day.isCurrentMonth ? "nex-op-secondary " : "nex-op-muted "}`}>
                                                             {day.date.getDate()}
                                                         </span>
                                                     </div>
@@ -966,7 +966,7 @@ export default function DelegationManagerDialog({
                                                             </div>
                                                         ))}
                                                         {entries.length > 2 && (
-                                                            <div className="px-1 text-[9px] font-semibold text-neutral-500 dark:text-neutral-400">
+                                                            <div className="px-1 text-[9px] font-semibold nex-op-muted">
                                                                 +{entries.length - 2} altre
                                                             </div>
                                                         )}

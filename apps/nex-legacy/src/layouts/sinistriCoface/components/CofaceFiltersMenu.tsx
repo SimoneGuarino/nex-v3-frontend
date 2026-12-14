@@ -97,7 +97,7 @@ export function CofaceFiltersMenu({
         isOpen && activeStepSelector === SINISTRI_COFACE_TOUR_SELECTORS.filtersPanel;
 
     return (
-        <ContextMenu
+        <ContextMenu panelPresentation="adaptive"
             openFor={open}
             pos={anchorRef}
             onClose={onClose}
@@ -109,7 +109,7 @@ export function CofaceFiltersMenu({
 
                     <div className="grid grid-cols-1 gap-2">
                         <div className="flex flex-col gap-1">
-                            <span className="pl-1 text-xs text-neutral-500 dark:text-neutral-400">
+                            <span className="pl-1 text-xs nex-op-muted">
                                 Anni
                             </span>
                             <FDSelect
@@ -140,7 +140,7 @@ export function CofaceFiltersMenu({
                         </div>
 
                         <div className="flex flex-col gap-1">
-                            <span className="pl-1 text-xs text-neutral-500 dark:text-neutral-400">
+                            <span className="pl-1 text-xs nex-op-muted">
                                 Cliente
                             </span>
                             <FDSelect
@@ -176,7 +176,7 @@ export function CofaceFiltersMenu({
                         </div>
 
                         <div className="flex flex-col gap-1">
-                            <span className="pl-1 text-xs text-neutral-500 dark:text-neutral-400">
+                            <span className="pl-1 text-xs nex-op-muted">
                                 Agente
                             </span>
                             <FDInput

@@ -159,7 +159,7 @@ export function Analytics({ analytics, periodLabel, onOpenCustomerPanel }: Analy
                     : analytics.brands;
 
     return (
-        <div className="flex h-full min-h-0 flex-col pr-1 text-neutral-900 dark:text-gray-200">
+        <div className="flex h-full min-h-0 flex-col pr-1 nex-op-text">
             <AnalyticsWorkspaceTabs
                 tabs={tabs}
                 active={activeSection}
@@ -172,9 +172,9 @@ export function Analytics({ analytics, periodLabel, onOpenCustomerPanel }: Analy
                     variant="soft"
                     color="warning"
                     radius="xl"
-                    className="mb-3 flex flex-wrap items-center gap-2 border border-amber-200/70 px-4 py-2.5 dark:border-amber-500/20"
+                    className="mb-3 flex flex-wrap items-center gap-2 border nex-op-panel-warning-border px-4 py-2.5 nex-op-analytics-focus-banner"
                 >
-                    <span className="text-xs font-bold text-amber-900 dark:text-amber-200">Focus attivi</span>
+                    <span className="text-xs font-bold nex-op-warning">Focus attivi</span>
                     {analytics.focusChips.map((chip) => (
                         <AnalyticsPill
                             key={chip.key}
