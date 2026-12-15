@@ -12,9 +12,9 @@ function clsx(...parts: Array<string | false | null | undefined>) {
 /**
  * Effetto visivo dello skeleton.
  * Nota: per default usiamo "pulse" perché:
- * - è nativo Tailwind
- * - non richiede keyframes custom
- * - è stabile e consistente cross-browser
+ * - usa la presentazione condivisa del Theme System
+ * - rispetta prefers-reduced-motion
+ * - mantiene inalterate le dimensioni del caller
  */
 export type FDSkeletonEffect = "pulse" | "none";
 
@@ -73,14 +73,14 @@ export type FDSkeletonProps = {
  * - niente stringhe generate tipo `rounded-${...}`
  */
 const SHAPE_CLASS: Record<FDSkeletonShape, string> = {
-    rect: "rounded",
+    rect: "nex-fd-evo-skeleton-rect",
     circle: "rounded-full",
     // "text" di default ha un rounding più “soft” e altezza tipica più bassa (via className)
     text: "rounded-md",
 };
 
 const EFFECT_CLASS: Record<FDSkeletonEffect, string> = {
-    pulse: "animate-pulse",
+    pulse: "nex-fd-evo-skeleton-pulse",
     none: "",
 };
 

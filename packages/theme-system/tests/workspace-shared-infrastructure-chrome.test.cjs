@@ -1,5 +1,6 @@
 // NEX DS-01: shared infrastructure & chrome — approved reversible edits only.
 const {test}=require('node:test');
+const {undoAdaptive}=require('./adaptive-navigation-contract.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto');
 const ts=require('typescript');
@@ -17,6 +18,7 @@ const {getSemanticThemeTokens}=load(theme+'tokens.ts');
 const {operationalSharedStyles}=load(theme+'operationalSharedPresentation.ts');
 const {workspacePresentationStyles}=load(theme+'workspacePresentation.ts');
 const {fdPresentationStyles}=load(theme+'fdPresentation.ts');
+const {fdEvolutionStyles}=load(theme+'fdEvolutionPresentation.ts',{'./fdEvolutionTokens':load(theme+'fdEvolutionTokens.ts')});
 const {getOperationalScopedStyles}=load(theme+'fdMenuScopedStyles.ts',{'./tokens':{getSemanticThemeTokens}});
 const styles={...operationalSharedStyles,...operationalSharedStyles['@layer components'],...workspacePresentationStyles,...fdPresentationStyles};
 const contracts = {
@@ -784,7 +786,7 @@ function stripCommercialStyles(body){
  return body;
 }
 function reverse(f,body){
- const c=contracts[f];body=body.replace(/\r\n/g,'\n');
+ const c=contracts[f];body=require('./fd-operational-evolution-contract.cjs').undoOperational(f,body);body=undoAdaptive(f,body);
  if(f==="packages/theme-system/src/operationalSharedPresentation.ts")body=stripCommercialStyles(body);
  if(f==="packages/theme-system/src/operationalSharedPresentation.ts")body=stripFinancialStyles(body);
  for(const e of [...c.edits].sort((a,b)=>b.offset-a.offset)){
@@ -838,7 +840,7 @@ test('shared Goober renderer has order-independent variant roles and retains def
   assert.equal(defs[variant]['--nex-snackbar-background'],`var(--nex-color-${role})`);
   assert.equal(defs[variant]['--nex-snackbar-foreground'],`var(--nex-color-${variant==='default'?'text-primary':role+'-contrast'})`);
  }
- assert.equal(defs.root.padding,'6px 16px');assert.equal(defs.root.borderRadius,'4px');
+ assert.equal(defs.root.padding,'var(--nex-fd-space-sm, 8px) var(--nex-fd-space-lg, 16px)');assert.equal(defs.root.borderRadius,'var(--nex-fd-panel-radius, 14px)');assert.equal(defs.root.boxShadow,'var(--nex-panel-shadow)');
  assert.match(read(renderer),/ComponentClasses.MuiContentVariant\(variant\)/);assert.match(read(renderer),/action = action\(id\)/);assert.match(read(renderer),/role="alert"/);
 });
 for(const mode of ['light','dark'])for(const accent of ['core','blue','violet','emerald'])test(`shared chrome ${mode}/${accent}: resolved tokens and contrast`,()=>{
@@ -850,7 +852,8 @@ for(const mode of ['light','dark'])for(const accent of ['core','blue','violet','
  const selectors=new Set([...Object.keys(styles),...Object.keys(getOperationalScopedStyles({mode,accent}))].flatMap(x=>x.match(/\.nex-(?:op|fd|workspace)-[\w-]+/g)||[]));
  for(const f of Object.keys(contracts).filter(f=>!f.includes('theme-system/src/'))){
   const body=read(f);
-  for(const name of new Set(body.match(/\bnex-(?:op|fd|workspace)-[\w-]+/g)||[]))assert.ok(selectors.has('.'+name),`${f}: ${name}`);
+  for(const name of new Set(body.match(/(?<![-\w])nex-(?:op|fd|workspace)-[\w-]+/g)||[]))assert.ok(selectors.has('.'+name),`${f}: ${name}`);
+  for(const name of new Set(body.match(/--nex-fd-[\w-]+/g)||[]))assert.ok(Object.prototype.hasOwnProperty.call(fdEvolutionStyles[':root'],name),`${f}: ${name}`);
   for(const m of body.matchAll(/var\((--nex-color-[\w-]+)(?=[,)])/g))assert.ok(t[m[1]],`${f}: ${m[1]}`);
  }
  assert.equal(styles['.nex-op-user-series-negative'].backgroundColor,'var(--nex-color-chart-economic)');

@@ -1,6 +1,6 @@
 import React from "react";
 import clsx from "clsx";
-import { motion, type Variants } from "framer-motion";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { FiX } from "react-icons/fi";
 import FDIconButton from "../buttons/FDIconButton";
 import FDBox, { type FDBoxProps } from "../box/FDBox";
@@ -15,10 +15,8 @@ const slideFromRightVariants: Variants = {
         scale: 1,
         opacity: 1,
         transition: {
-            type: "spring",
-            stiffness: 420,
-            damping: 34,
-            mass: 0.9,
+            duration: 0.26,
+            ease: "easeOut",
         },
     },
     background: {
@@ -26,10 +24,8 @@ const slideFromRightVariants: Variants = {
         scale: 0.94,
         opacity: 0.7,
         transition: {
-            type: "spring",
-            stiffness: 360,
-            damping: 32,
-            mass: 0.9,
+            duration: 0.26,
+            ease: "easeOut",
         },
     },
     exit: {
@@ -96,13 +92,24 @@ export const SidePanelShell: React.FC<SidePanelShellProps> = ({
     children,
     ...rest
 }) => {
+    const reducedMotion = useReducedMotion();
+    const panelVariants = reducedMotion ? {
+        hidden: { x: 0, opacity: 0, transition: { duration: 0 } },
+        visible: { x: 0, scale: 1, opacity: 1, transition: { duration: 0 } },
+        background: { x: 56, scale: 0.94, opacity: 0.7, transition: { duration: 0 } },
+        exit: { opacity: 0, transition: { duration: 0 } },
+    } : slideFromRightVariants;
+    const bodyVariants = reducedMotion ? {
+        front: { opacity: 1, filter: "none", transition: { duration: 0 } },
+        background: { opacity: 0, filter: "none", transition: { duration: 0 } },
+    } : contentVariants;
     return (
         <FDBox
             asMotion
-            initial="hidden"
+            initial={reducedMotion ? false : "hidden"}
             animate={animateVariant}
             exit="exit"
-            variants={slideFromRightVariants}
+            variants={panelVariants}
             radius="2xl"
             shadow="2xl"
             pad="none"
@@ -123,10 +130,10 @@ export const SidePanelShell: React.FC<SidePanelShellProps> = ({
             )}
             {...rest}
         >
-            <header className="flex items-center justify-between px-5 py-4 border-b nex-fd-overlay-divider">
+            <header className="flex items-center justify-between nex-fd-evo-drawer-header nex-fd-evo-material-satin border-b nex-fd-overlay-divider">
                 <div className="min-w-0">
                     {title && (
-                        <h2 className="text-sm font-semibold tracking-tight nex-fd-overlay-text truncate">
+                        <h2 className="nex-fd-evo-drawer-title tracking-tight nex-fd-overlay-text truncate">
                             {title}
                         </h2>
                     )}
@@ -145,11 +152,11 @@ export const SidePanelShell: React.FC<SidePanelShellProps> = ({
                 </div>
             </header>
 
-            <div className={clsx("relative flex-1 px-5 py-4", bodyScrollable ? "overflow-y-auto" : "overflow-hidden", bodyClassName)} >
+            <div className={clsx("relative flex-1 nex-fd-evo-drawer-body", bodyScrollable ? "overflow-y-auto" : "overflow-hidden", bodyClassName)} >
                 <motion.div
                     initial={false}
                     animate={contentState}
-                    variants={contentVariants}
+                    variants={bodyVariants}
                     className={clsx(
                         "h-full",
                         /**

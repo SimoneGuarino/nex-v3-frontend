@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { notifyShellLoadingReady } from "@nex/shared-platform";
-import { FDBox, FDButton } from "@nex/fd-ui";
+import { FDBox, FDButton, FDIconButton } from "@nex/fd-ui";
 import {
     MdAccountTree,
     MdAddLink,
@@ -553,19 +553,17 @@ function CanvasZoomToolbar({
 
 function WorkspaceButton({ active, icon, label, onClick }: { active: boolean; icon: ReactNode; label: string; onClick: () => void }) {
     return (
-        <button
+        <FDButton
+            asMotion={false}
             type="button"
             onClick={onClick}
-            className={cx(
-                "inline-flex h-10 items-center gap-2 rounded-2xl border px-3 text-xs font-black uppercase tracking-[0.12em] transition",
-                active
-                    ? "nex-workspace-action nex-workspace-action-active shadow-lg"
-                    : "nex-workspace-action",
-            )}
+            color={active ? "primary" : "neutral"}
+            variant={active ? "solid" : "outline"}
+            aria-pressed={active}
+            icon={<span className="text-base">{icon}</span>}
         >
-            <span className="text-base">{icon}</span>
-            <span>{label}</span>
-        </button>
+            {label}
+        </FDButton>
     );
 }
 
@@ -609,21 +607,18 @@ function IconButton({
     onClick: () => void;
 }) {
     return (
-        <button
+        <FDIconButton
+            asMotion={false}
             type="button"
             onClick={onClick}
             title={title}
-            className={cx(
-                "grid h-11 w-11 shrink-0 place-items-center rounded-2xl border text-lg transition",
-                active
-                    ? "nex-workspace-action nex-workspace-action-active shadow-lg"
-                    : "nex-workspace-action",
-            )}
-            aria-label={label}
+            variant={active ? "primary" : "outline"}
+            className="shrink-0"
+            style={{ width: 44, height: 44 }}
+            ariaLabel={label}
             aria-pressed={active}
-        >
-            {icon}
-        </button>
+            icon={icon}
+        />
     );
 }
 
@@ -670,14 +665,16 @@ function WorkspacePanel({
                         </h2>
                     </div>
                 </div>
-                <button
+                <FDIconButton
+                    asMotion={false}
                     type="button"
                     onClick={onClose}
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border nex-workspace-action shadow-sm transition"
-                    aria-label={`Chiudi ${title}`}
-                >
-                    <MdClose />
-                </button>
+                    variant="outline"
+                    className="shrink-0"
+                    style={{ width: 36, height: 36 }}
+                    ariaLabel={`Chiudi ${title}`}
+                    icon={<MdClose />}
+                />
             </div>
             <div className="min-h-0 min-w-0 flex-1 overflow-auto overflow-x-hidden p-4">{children}</div>
         </FDBox>

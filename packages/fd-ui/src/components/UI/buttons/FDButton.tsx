@@ -1,5 +1,5 @@
 import React, { forwardRef, memo } from "react";
-import { motion, type HTMLMotionProps, type Variants } from "framer-motion";
+import { motion, useReducedMotion, type HTMLMotionProps, type Variants } from "framer-motion";
 import { FDButtonVariant as FDVariant, type FDColor } from "../../palette/palette";
 import { fdTone, fdVariant, fdGradient } from "../../palette/semanticClasses";
 
@@ -116,21 +116,11 @@ function getVariantClasses(variant: FDVariant, gradientFrom?: string, gradientTo
 }
 
 const motionVariants: Variants = {
-    initial: { scale: 0.98, opacity: 0 },
-    animate: {
-        scale: 1,
-        opacity: 1,
-        transition: { type: "spring", stiffness: 300, damping: 24 },
-    },
-    hover: {
-        scale: 1.03,
-        transition: { type: "spring", stiffness: 420, damping: 22 },
-    },
-    tap: {
-        scale: 0.97,
-        transition: { type: "spring", stiffness: 520, damping: 30 },
-    },
-    exit: { scale: 0.96, opacity: 0, transition: { duration: 0.15 } },
+    initial: { scale: 1, opacity: 1 },
+    animate: { scale: 1, opacity: 1 },
+    hover: { scale: 1 },
+    tap: { scale: 0.98, transition: { duration: 0.15, ease: "easeOut" } },
+    exit: { scale: 1, opacity: 1 },
 };
 
 
@@ -176,16 +166,19 @@ const FDButtonInner = forwardRef<HTMLButtonElement, FDButtonProps>(
             ...rest
         } = props;
 
+        const reducedMotion = useReducedMotion();
         const isDisabled = Boolean(disabled || loading);
 
+        // A consumer-provided height is an explicit geometry contract.
+        const customHeight = /(?:^|\s)(?:[^\s]*:)?!?(?:h|min-h|max-h|size)-\S+/.test(className ?? "") ||
+            rest.style?.height !== undefined || rest.style?.minHeight !== undefined || rest.style?.maxHeight !== undefined;
         const baseClass = clsx(
-            "nex-fd-button inline-flex items-center justify-center gap-2",
+            "nex-fd-button nex-fd-evo-action inline-flex items-center justify-center gap-2",
             fdTone(color),
             "select-none",
-            "transition-colors duration-150",
-            radiusMap[radius],
-            sizeMap[size],
-            `text-${textSize}`,
+            props.radius === undefined ? "nex-fd-evo-control-radius" : radiusMap[radius],
+            props.size === undefined && !customHeight ? "nex-fd-evo-action-size" : sizeMap[size],
+            props.textSize === undefined ? "nex-fd-evo-body" : `text-${textSize}`,
             shadow && `shadow-${shadow}`,
             border && "border nex-fd-bordered",
             getVariantClasses(variant, gradientFrom, gradientTo),
@@ -200,6 +193,7 @@ const FDButtonInner = forwardRef<HTMLButtonElement, FDButtonProps>(
             ref,
             className: baseClass,
             disabled: isDisabled,
+            "aria-busy": loading || undefined,
             onClick,
             type: (type ?? "button") as "button" | "submit" | "reset",
             "data-tooltip-id": dataTooltipId,
@@ -211,7 +205,7 @@ const FDButtonInner = forwardRef<HTMLButtonElement, FDButtonProps>(
             <>
                 {/* Loading overlay minimale */}
                 {loading ? (
-                    <span className="mr-2 animate-spin h-4 w-4 border-2 border-current border-t-transparent rounded-full" />
+                    <span className="mr-2 nex-fd-evo-spinner animate-spin h-4 w-4 border-2 border-current border-t-transparent rounded-full" />
                 ) : null}
                 {icon ? <span className="inline-flex shrink-0">{icon}</span> : null}
                 {children ? <span className="inline-flex">{children}</span> : null}
@@ -235,11 +229,11 @@ const FDButtonInner = forwardRef<HTMLButtonElement, FDButtonProps>(
             <motion.button
                 {...commonDomProps}
                 variants={motionVariants}
-                initial="initial"
+                initial={false}
                 animate="animate"
                 exit="exit"
-                whileHover={!isDisabled ? "hover" : undefined}
-                whileTap={!isDisabled ? "tap" : undefined}
+                whileHover={!isDisabled && !reducedMotion ? "hover" : undefined}
+                whileTap={!isDisabled && !reducedMotion ? "tap" : undefined}
                 {...motionRest}
             >
                 {content}

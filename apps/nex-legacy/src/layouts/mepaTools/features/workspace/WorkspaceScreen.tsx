@@ -113,7 +113,7 @@ function WorkspaceScreenComponent({
             <div
                 role="tablist"
                 aria-label="Sezioni workspace MEPA"
-                className="flex snap-x gap-1 overflow-x-auto rounded-[24px] border nex-op-border nex-op-panel-surface p-2 shadow-sm scrollbar-thin nex-op-timeline-scroll sm:flex-wrap"
+                className="nex-fd-evo-tablist flex snap-x gap-1 overflow-x-auto border nex-op-border nex-op-panel-surface p-2 shadow-sm scrollbar-thin nex-op-timeline-scroll sm:flex-wrap"
             >
                 {visibleTabs.map(({ key, label, icon: Icon }) => (
                     <FDButton
@@ -126,7 +126,8 @@ function WorkspaceScreenComponent({
                         onFocus={() => handleTabIntent(key)}
                         variant={resolvedActiveTab === key ? "solid" : "ghost"}
                         color={resolvedActiveTab === key ? "primary" : "neutral"}
-                        radius="2xl"
+                        role="tab"
+                        className="nex-fd-evo-tab"
                         icon={<Icon className="h-4 w-4" aria-hidden="true" />}
                     >
                         {key === "products" ? `${label} (${productTabCount})` : label}

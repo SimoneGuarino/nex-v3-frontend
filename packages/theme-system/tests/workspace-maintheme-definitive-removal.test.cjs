@@ -877,7 +877,12 @@ const file=suffix=>{const a=Object.keys(contracts).filter(f=>f.endsWith(suffix))
 test('all 33 calls in 17 retained sources are removed, with exact reversible preimages and no new module wiring',()=>{
  let count=0,consumers=0;
  for(const f of Object.keys(contracts)){
-  const s=read(f),before=reverse(f,s),a=parse(f,s),b=parse(f,before),n=calls(b);
+  const current=read(f);
+  // P05 adds a single geometry export; retain the exact historical MainTheme delta.
+  const suffix='export * from "./fdEvolutionTokens";\n';
+  if(f==='packages/theme-system/src/index.ts')assert.ok(current.endsWith(suffix),f);
+  const s=f==='packages/theme-system/src/index.ts'?current.slice(0,-suffix.length):current;
+  const before=reverse(f,s),a=parse(f,s),b=parse(f,before),n=calls(b);
   count+=n;if(n)consumers++;assert.equal(calls(a),0,f);assert.equal(reverse(f,s.replace(/\n/g,'\r\n')),before,f);
   assert.deepEqual(refs(a),refs(b).filter(x=>!/(?:settingsTheme|legacyConsumerPalette)$/.test(x)),f);
   assert.doesNotMatch(s,/\b(?:MainTheme|settingsTheme|getLegacyConsumerPalette|legacyConsumerPalette)\b/,f);

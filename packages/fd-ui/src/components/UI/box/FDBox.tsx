@@ -28,7 +28,7 @@ export interface FDBoxProps extends Omit<HTMLMotionProps<"div">, "color"> {
 
 const radiusMap: Record<FDRadius, string> = {
     none: "rounded-none", sm: "rounded-sm", md: "rounded-md", lg: "rounded-lg",
-    xl: "rounded-xl", "2xl": "rounded-2xl", full: "rounded-full",
+    xl: "nex-fd-evo-panel-radius", "2xl": "nex-fd-evo-overlay-radius", full: "rounded-full",
 };
 
 const shadowMap: Record<FDShadow, string> = {
@@ -77,7 +77,7 @@ export const FDBox = forwardRef<HTMLDivElement, FDBoxProps>(function FDBox(
     const base = clsx(
         "nex-fd-box relative",
         fdTone(color),
-        "transition-all duration-200",
+        "nex-fd-evo-surface",
         radiusMap[radius],
         shadowMap[shadow],
         padMap[pad],

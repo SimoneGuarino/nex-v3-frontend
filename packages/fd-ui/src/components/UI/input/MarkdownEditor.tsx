@@ -353,11 +353,11 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
 
     return (
         <div
-            className={`flex flex-col rounded-xl h-full border nex-fd-editor-frame overflow-hidden ${className || ""}`}
+            className={`flex flex-col nex-fd-evo-panel-radius h-full border nex-fd-editor-frame overflow-hidden ${className || ""}`}
             style={{ minHeight, maxHeight }}
         >
             {/* Toolbar */}
-            <div className="sticky top-0 z-20 flex flex-wrap items-center gap-1 p-2 border-b nex-fd-editor-toolbar">
+            <div className="sticky top-0 z-20 flex flex-wrap items-center nex-fd-evo-toolbar border-b nex-fd-editor-toolbar">
                 <ToolbarButton label="Grassetto (Ctrl+B)" icon={<FiBoldIcon size={16} />} onClick={() => wrapSelection("**", "**")} />
                 <ToolbarButton label="Corsivo (Ctrl+I)" icon={<FiItalicIcon size={16} />} onClick={() => wrapSelection("*", "*")} />
                 <ToolbarButton label="Sottolineato (Ctrl+U)" icon={<FiUnderlineIcon size={16} />} onClick={() => wrapSelection("<u>", "</u>")} />
@@ -485,7 +485,7 @@ const ToolbarButton = memo(function ToolbarButton({
             title={label}
             onClick={onClick}
             disabled={disabled}
-            className={`inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-sm transition-colors nex-fd-editor-tool ${disabled ? "cursor-not-allowed" : ""}`}
+            className={`inline-flex h-8 min-w-8 items-center justify-center nex-fd-evo-control-radius px-2 text-sm nex-fd-editor-tool ${disabled ? "cursor-not-allowed" : ""}`}
         >
             {icon}
         </button>

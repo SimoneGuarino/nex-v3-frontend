@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 
 import { useMaterialUIController, setLayout } from "context/index";
 import { FDBox } from "@nex/fd-ui";
+import "../../Sidenav/adaptiveNavigation.css";
 
 export interface DashboardLayoutProps {
     children: React.ReactNode;
@@ -18,12 +19,11 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, overflowY }
         setLayout(dispatch, "dashboard");
     }, [pathname, dispatch]);
 
-    // replicate breakpoints.up("xl") margin-left dinamico + transizione
-    const xlMargin = miniSidenav ? "xl:ml-[105px]" : "xl:ml-[300px]";
+    const offsetClass = `nex-adaptive-content nex-adaptive-offset${miniSidenav ? " is-compact" : ""}`;
 
     return (
         <FDBox
-            className={`p-3 relative h-full flex flex-col ${xlMargin} ${overflowY === undefined ? "" : overflowY ? "overflow-y-auto" : "overflow-y-hidden"}`}
+            className={`p-3 relative h-full flex flex-col ${offsetClass} ${overflowY === undefined ? "" : overflowY ? "overflow-y-auto" : "overflow-y-hidden"}`}
             variant="ghost"
             color="light"
             asMotion={true}

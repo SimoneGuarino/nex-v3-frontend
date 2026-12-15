@@ -14,7 +14,7 @@
 
 import React, { memo, useId, useMemo, useState } from "react";
 import { fdFieldClasses } from "../../palette/semanticClasses";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { MdEvent, MdClose } from "react-icons/md"; // o le tue icone
 import { IoCalendarOutline } from "react-icons/io5";
 
@@ -127,8 +127,8 @@ export const FDDate = memo(function FDDate(props: FDDateProps) {
         type = "date",
         label,
         variant = "outline",
-        size = "md",
-        radius = "xl",
+        size: requestedSize,
+        radius: requestedRadius,
         min, max,
         error,
         helperText,
@@ -152,6 +152,8 @@ export const FDDate = memo(function FDDate(props: FDDateProps) {
     const inputRefTo = React.useRef<HTMLInputElement>(null);
 
     /** Tokens visuali */
+    const reducedMotion = useReducedMotion();
+    const size = requestedSize ?? "md";
     const sizeCfg = sizeClasses[size];
     const vCfg = fdFieldClasses(variant, color);
 
@@ -198,8 +200,8 @@ export const FDDate = memo(function FDDate(props: FDDateProps) {
      * - disabled -> visualmente "spento"
      */
     const baseInputCls = [
-        "peer w-full transition-all duration-150 ",
-        sizeCfg.input, sizeCfg.padX, radiusMap[radius],
+        "peer w-full  ",
+        (requestedSize === undefined ? "nex-fd-evo-field-size nex-fd-evo-body" : sizeCfg.input), sizeCfg.padX, (requestedRadius === undefined ? "nex-fd-evo-control-radius" : radiusMap[requestedRadius]),
         vCfg.base,
         disabled ? "cursor-not-allowed" : "",
         computedError ? vCfg.error : "",
@@ -234,19 +236,19 @@ export const FDDate = memo(function FDDate(props: FDDateProps) {
                         aria-invalid={!!computedError}
                         value={val as string | undefined}
                         onChange={(e) => commit(e.target.value || undefined)}
-                        whileFocus={{ scale: 1.002 }}
+                        whileFocus={undefined}
                         data-tooltip-id={dataTooltipId}
                         data-tooltip-content={dataTooltipContent}
                     />
 
                     {(label && animatedLabel) && (
                         <motion.label
+                            data-fd-floated={hasValue}
                             htmlFor={id}
-                            className={`absolute left-3 ${size === "lg" ? "top-2.5" : "top-3"
-                                } origin-left pointer-events-none select-none
+                            className={`absolute left-3 ${requestedSize === undefined ? "nex-fd-evo-label" : size === "lg" ? "top-2.5" : "top-3"} origin-left pointer-events-none select-none
                                 ${vCfg.floating} ${sizeCfg.label}`}
                             animate={hasValue ? { y: -21, scale: 0.85 } : { y: 0, scale: 1 }}
-                            transition={{ duration: 0.16 }}
+                            transition={{ duration: reducedMotion ? 0 : 0.16 }}
                         >
                             {label}
                         </motion.label>
@@ -314,16 +316,17 @@ export const FDDate = memo(function FDDate(props: FDDateProps) {
                         aria-invalid={!!computedError}
                         value={val?.from ?? ""}
                         onChange={e => commit({ ...val, from: e.target.value || undefined })}
-                        whileFocus={{ scale: 1.002 }}
+                        whileFocus={undefined}
                         data-tooltip-id={dataTooltipId}
                         data-tooltip-content={dataTooltipContent}
                     />
                     <motion.label
+                            data-fd-floated={Boolean(val?.from)}
                         htmlFor={`${id}-from`}
-                        className={`absolute left-3 ${size === "lg" ? "top-2.5" : "top-3"} origin-left pointer-events-none select-none
+                        className={`absolute left-3 ${requestedSize === undefined ? "nex-fd-evo-label" : size === "lg" ? "top-2.5" : "top-3"} origin-left pointer-events-none select-none
                             ${vCfg.floating} ${sizeCfg.label}`}
                         animate={val?.from ? { y: -21, scale: 0.85 } : { y: 0, scale: 1 }}
-                        transition={{ duration: 0.16 }}
+                        transition={{ duration: reducedMotion ? 0 : 0.16 }}
                     >
                         {fromLabel}
                     </motion.label>
@@ -364,14 +367,15 @@ export const FDDate = memo(function FDDate(props: FDDateProps) {
                         aria-invalid={!!computedError}
                         value={val?.to ?? ""}
                         onChange={e => commit({ ...val, to: e.target.value || undefined })}
-                        whileFocus={{ scale: 1.002 }}
+                        whileFocus={undefined}
                     />
                     <motion.label
+                            data-fd-floated={Boolean(val?.to)}
                         htmlFor={`${id}-to`}
-                        className={`absolute left-3 ${size === "lg" ? "top-2.5" : "top-3"} origin-left pointer-events-none select-none
+                        className={`absolute left-3 ${requestedSize === undefined ? "nex-fd-evo-label" : size === "lg" ? "top-2.5" : "top-3"} origin-left pointer-events-none select-none
                             ${vCfg.floating} ${sizeCfg.label}`}
                         animate={val?.to ? { y: -21, scale: 0.85 } : { y: 0, scale: 1 }}
-                        transition={{ duration: 0.16 }}
+                        transition={{ duration: reducedMotion ? 0 : 0.16 }}
                     >
                         {toLabel}
                     </motion.label>

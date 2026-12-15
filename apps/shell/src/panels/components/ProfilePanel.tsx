@@ -1,4 +1,5 @@
 import { clearSession, closeGlobalPanel, readSharedSessionSnapshot } from "@nex/shared-platform";
+import { FDButton } from "@nex/fd-ui";
 
 export default function ProfilePanel() {
     const session = readSharedSessionSnapshot();
@@ -15,8 +16,8 @@ export default function ProfilePanel() {
                 <div><strong>ID:</strong> {session?.details?._id ?? "-"}</div>
             </div>
             <div className="border-t nex-workspace-border" style={{ padding: 16, display: "flex", justifyContent: "space-between" }}>
-                <button type="button" className="nex-workspace-action" onClick={() => closeGlobalPanel("profile-close")}>Chiudi</button>
-                <button type="button" className="nex-workspace-action nex-workspace-danger" onClick={() => { clearSession(); window.location.assign('/login'); }}>Logout</button>
+                <FDButton asMotion={false} type="button" color="neutral" variant="outline" onClick={() => closeGlobalPanel("profile-close")}>Chiudi</FDButton>
+                <FDButton asMotion={false} type="button" color="error" variant="soft" onClick={() => { clearSession(); window.location.assign('/login'); }}>Logout</FDButton>
             </div>
         </div>
     );

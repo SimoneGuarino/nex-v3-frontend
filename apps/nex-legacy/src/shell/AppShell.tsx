@@ -46,7 +46,10 @@ export default function AppShell({
                         "fido_cliente" && <ReqFidoStatus />}
                 </>
             )}
-            <DashboardNavbar />
+            <DashboardNavbar
+                hasSidebar={layout === "dashboard"}
+                navigationRoutes={navigationRuntimeManaged && !navigationLoading && !navigationError ? routes : []}
+            />
             <AILayout />
             {children}
             <Tooltip

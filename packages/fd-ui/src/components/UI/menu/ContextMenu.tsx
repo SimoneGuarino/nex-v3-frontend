@@ -6,7 +6,7 @@ import React, {
     useRef,
     useState,
 } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { HTMLMotionProps } from "framer-motion";
 import { createPortal } from "react-dom";
 
@@ -390,6 +390,8 @@ export function ContextMenu({
     ignoreOutsideClickSelectors = ['[data-fd-select-portal="true"]'],
     ...rest
 }: ContextMenuProps & React.HTMLAttributes<HTMLDivElement>) {
+    const reducedMotion = useReducedMotion();
+    const instantMotion = disableOpenAnimation || reducedMotion;
     const containerRef = useRef<HTMLDivElement | null>(null);
     const submenuRef = useRef<HTMLDivElement | null>(null);
     const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -618,12 +620,12 @@ export function ContextMenu({
                 key="context-menu"
                 ref={containerRef}
                 role="menu"
-                initial={disableOpenAnimation ? false : { scale: 0.96, opacity: 0 }}
+                initial={instantMotion ? false : { scale: 0.985, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                exit={disableOpenAnimation ? { scale: 1, opacity: 1 } : { scale: 0.96, opacity: 0 }}
-                transition={disableOpenAnimation ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32, mass: 0.55 }}
+                exit={instantMotion ? { scale: 1, opacity: 1 } : { scale: 0.985, opacity: 0 }}
+                transition={instantMotion ? { duration: 0 } : { duration: 0.16, ease: "easeOut" }}
                 className={[
-                    "fixed z-[1500] rounded-lg border nex-fd-menu-surface",
+                    "fixed z-[1500] nex-fd-evo-menu nex-fd-evo-material-glass border nex-fd-menu-surface",
                     panel && panelPresentation === "legacy-dark" ? "nex-fd-menu-legacy-dark" : "",
                     "select-none will-change-transform",
                     "max-w-[min(92vw,540px)]",
@@ -658,12 +660,12 @@ export function ContextMenu({
                                     ref={(el) => {
                                         itemRefs.current[idx] = el;
                                     }}
-                                    whileTap={{ scale: 0.98, transition: { duration: 0.06 } }}
+                                    whileTap={instantMotion ? undefined : { scale: 0.98, transition: { duration: 0.06 } }}
                                     role="menuitem"
                                     disabled={button.disabled}
                                     className={[
                                         button.className,
-                                        "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm",
+                                        "flex w-full items-center gap-2 nex-fd-evo-menu-item px-3 py-2 text-left text-sm",
                                         button.disabled
                                             ? "cursor-not-allowed nex-fd-menu-disabled"
                                             : button.action === undefined || button.action
@@ -716,16 +718,11 @@ export function ContextMenu({
                                 key="context-submenu"
                                 ref={submenuRef}
                                 role="menu"
-                                initial={disableOpenAnimation ? false : { scale: 0.98, opacity: 0 }}
+                                initial={instantMotion ? false : { scale: 0.985, opacity: 0 }}
                                 animate={{ scale: 1, opacity: 1 }}
-                                exit={disableOpenAnimation ? { scale: 1, opacity: 1 } : { scale: 0.98, opacity: 0 }}
-                                transition={disableOpenAnimation ? { duration: 0 } : {
-                                    type: "spring",
-                                    stiffness: 420,
-                                    damping: 32,
-                                    mass: 0.55,
-                                }}
-                                className={`fixed z-[1501] rounded-lg border p-2 nex-fd-menu-surface overflow-y-auto ${submenuPresentation === "legacy-dark" ? "nex-fd-menu-legacy-dark" : ""}`}
+                                exit={instantMotion ? { scale: 1, opacity: 1 } : { scale: 0.985, opacity: 0 }}
+                                transition={instantMotion ? { duration: 0 } : { duration: 0.16, ease: "easeOut" }}
+                                className={`fixed z-[1501] nex-fd-evo-menu nex-fd-evo-material-glass border p-2 nex-fd-menu-surface overflow-y-auto ${submenuPresentation === "legacy-dark" ? "nex-fd-menu-legacy-dark" : ""}`}
                                 style={{
                                     top: submenuCoords?.top ?? -9999,
                                     left: submenuCoords?.left ?? -9999,

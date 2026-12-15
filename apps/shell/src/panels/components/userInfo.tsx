@@ -100,12 +100,13 @@ interface UserInfoProps {
 export const UserInfo: React.FC<UserInfoProps> = ({ menuRef, status, open }) => {
     const session = useRealtimeSession();
 
-    return (<div className='flex mr-2 items-center nex-workspace-nav px-2
-        transition-colors duration-200 cursor-pointer rounded-md'
+    return (<div className='nex-shell-adaptive-profile nex-workspace-nav'
+        role="button" tabIndex={0} aria-label="Profilo utente"
+        onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } }}
         ref={menuRef} onClick={open} translate="no" data-tour="global-tour-entry"
     >
         <UserAvatar src={session?.details?.immagini?.avatar} name={session?.details?.nome} cognome={session?.details?.cognome} />
-        <StarIcon className='nex-workspace-notification-evolution-text animate-bounce' />
+        <StarIcon className='nex-workspace-notification-evolution-text' />
     </div>
     );
 };

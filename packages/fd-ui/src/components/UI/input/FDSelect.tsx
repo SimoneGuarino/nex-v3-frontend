@@ -22,7 +22,7 @@ import React, {
     useLayoutEffect
 } from "react";
 import { fdFieldClasses } from "../../palette/semanticClasses";
-import { motion, Variants } from "framer-motion";
+import { motion, useReducedMotion, Variants } from "framer-motion";
 import { MdCheck, MdClose, MdExpandMore, MdSearch } from "react-icons/md";
 //import { TourCtx } from "tour/TourProvider";
 import { createPortal } from "react-dom";
@@ -197,9 +197,9 @@ export const FDSelect = memo(function FDSelect<T = string>({
     placeholder = "Seleziona…",
     label, animatedLabel = true,
 
-    size = "md",
+    size: requestedSize,
     variant = "outline",
-    radius = "xl",
+    radius: requestedRadius,
     disabled,
     error,
     helperText,
@@ -239,6 +239,8 @@ export const FDSelect = memo(function FDSelect<T = string>({
     const id = useId();
 
     /** Token UI derivati da props (ammortizziamo calcolo classi) */
+    const reducedMotion = useReducedMotion();
+    const size = requestedSize ?? "md";
     const sizeCfg = sizeClasses[size];
     const vCfg = fdFieldClasses(variant, color);
 
@@ -576,11 +578,11 @@ export const FDSelect = memo(function FDSelect<T = string>({
             role="listbox"
             id={`${id}-listbox`}
             aria-activedescendant={`${id}-opt-${activeIdx}`}
-            className="z-50 overflow-hidden rounded-md border nex-fd-select-menu"
+            className="z-50 overflow-hidden nex-fd-evo-control-radius border nex-fd-select-menu"
             initial="hidden"
             animate="show"
             exit="exit"
-            variants={popVariants}
+            variants={reducedMotion ? { hidden: { opacity: 1 }, show: { opacity: 1, transition: { duration: 0 } }, exit: { opacity: 1, transition: { duration: 0 } } } : popVariants}
             onMouseDown={(e) => e.preventDefault()}
             style={
                 menuPortal
@@ -720,6 +722,7 @@ export const FDSelect = memo(function FDSelect<T = string>({
                 {/** TRIGGER: bottone che mostra selezione corrente e caret */}
                 <button
                     ref={triggerRef}
+                    id={`${id}-trigger`}
                     type="button"
                     disabled={disabled}
                     data-tour={dataTour}
@@ -728,8 +731,8 @@ export const FDSelect = memo(function FDSelect<T = string>({
                     aria-invalid={!!error}
                     aria-controls={`${id}-listbox`}
                     className={[
-                        "peer w-full text-left transition-all duration-150",
-                        sizeCfg.control, sizeCfg.padX, radiusMap[radius],
+                        "peer w-full text-left ",
+                        (requestedSize === undefined ? "nex-fd-evo-field-size nex-fd-evo-body" : sizeCfg.control), sizeCfg.padX, (requestedRadius === undefined ? "nex-fd-evo-control-radius" : radiusMap[requestedRadius]),
                         vCfg.base,
                         disabled ? "cursor-not-allowed" : "cursor-pointer",
                         error ? vCfg.error : "",
@@ -743,7 +746,7 @@ export const FDSelect = memo(function FDSelect<T = string>({
                 >
                     <div className="flex items-center justify-between gap-2">
                         <div className={`truncate ${!hasValue ? "nex-fd-field-muted" : ""}`}>
-                            {hasValue ? selectedText : placeholder}
+                            {hasValue ? selectedText : label && animatedLabel && !open ? "" : placeholder}
                         </div>
                         <div className="flex items-center gap-1 nex-fd-field-muted">
                             {clearable && hasValue && !disabled && (
@@ -765,7 +768,7 @@ export const FDSelect = memo(function FDSelect<T = string>({
                                     <MdCloseIcon />
                                 </span>
                             )}
-                            <MdExpandMoreIcon className={`transition ${open ? "rotate-180" : ""}`} />
+                            <MdExpandMoreIcon className={`nex-fd-evo-select-caret transition ${open ? "rotate-180" : ""}`} />
                         </div>
                     </div>
                 </button>
@@ -773,11 +776,12 @@ export const FDSelect = memo(function FDSelect<T = string>({
                 {/** Floating Label: animata in base a open/hasValue */}
                 {(label && animatedLabel) && (
                     <motion.label
+                            data-fd-floated={open || hasValue}
                         htmlFor={`${id}-trigger`}
-                        className={`absolute left-3 ${size === "lg" ? "top-2.5" : "top-3"} origin-left pointer-events-none select-none
+                        className={`absolute left-3 ${requestedSize === undefined ? "nex-fd-evo-label" : size === "lg" ? "top-2.5" : "top-3"} origin-left pointer-events-none select-none
                         ${vCfg.floating} ${sizeCfg.label}`}
                         animate={open || hasValue ? { y: -21, scale: 0.85 } : { y: 0, scale: 1 }}
-                        transition={{ duration: 0.16 }}
+                        transition={{ duration: reducedMotion ? 0 : 0.16 }}
                     >
                         {label}
                     </motion.label>

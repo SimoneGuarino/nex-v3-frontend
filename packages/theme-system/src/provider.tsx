@@ -3,6 +3,7 @@ import { createTheme, ThemeProvider as MuiThemeProvider, type ThemeOptions } fro
 import CssBaseline from "@mui/material/CssBaseline";
 import GlobalStyles from "@mui/material/GlobalStyles";
 import { fdPresentationStyles } from "./fdPresentation";
+import { fdEvolutionStyles } from "./fdEvolutionPresentation";
 import { workspacePresentationStyles } from "./workspacePresentation";
 import { operationalSharedStyles } from "./operationalSharedPresentation";
 import { getFdMenuScopedStyles, getOperationalScopedStyles } from "./fdMenuScopedStyles";
@@ -71,6 +72,7 @@ export function NexThemeProvider({ children, presentation = "default" }: NexThem
             <MuiThemeProvider theme={muiTheme}>
                 <CssBaseline />
                 <GlobalStyles styles={fdPresentationStyles} />
+                <GlobalStyles styles={fdEvolutionStyles} />
                 <GlobalStyles styles={workspacePresentationStyles} />
                 <GlobalStyles styles={menuScopedStyles} />
                 <GlobalStyles styles={operationalSharedStyles} />

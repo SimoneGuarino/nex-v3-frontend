@@ -1,4 +1,5 @@
 const { test } = require('node:test');
+const {undoAdaptive}=require('./adaptive-navigation-contract.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -111,12 +112,13 @@ test('legacy navigation and dashboard chrome parse; fixed color utilities remove
         assert.doesNotMatch(s,/\b(?:bg|text|border|ring|shadow|from|via|to)-(?:blue|sky|violet|purple|fuchsia|neutral|gray|slate|stone|zinc|red|green|emerald|teal|yellow|amber|rose|white|black|indigo|orange|cyan)(?:-\d+)?\b/,f);
         assert.doesNotMatch(s,/#[0-9a-f]{6}\b|rgba?\(|dark:/i,f);
         for(const cls of new Set(s.match(/nex-(?:legacy|workspace)-[\w-]+/g))) assert.ok(selectors.includes('.'+cls),`${f}: ${cls}`);
-        assert.deepEqual(operational(src),expected,f);
+        const original=ts.createSourceFile(f,undoAdaptive(f,s),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+        assert.deepEqual(operational(original),expected,f);
     }
 });
 test('sidebar resize is independent of theme; route and widget persistence contracts retained',()=>{
     const nav='apps/nex-legacy/src/examples/Sidenav/';
-    const hook=read(nav+'useResponsiveSidebar.tsx'),side=read(nav+'Sidebar.tsx'),item=read(nav+'SidebarItem.tsx');
+    const hook=undoAdaptive(nav+'useResponsiveSidebar.tsx',read(nav+'useResponsiveSidebar.tsx')),side=undoAdaptive(nav+'Sidebar.tsx',read(nav+'Sidebar.tsx')),item=undoAdaptive(nav+'SidebarItem.tsx',read(nav+'SidebarItem.tsx'));
     assert.doesNotMatch(hook,/useNexTheme|darkMode|setWhiteSidenav/);
     assert.match(hook,/\[dispatch, breakpoint\]/);
     assert.match(hook,/window.addEventListener\("resize", onResize/);

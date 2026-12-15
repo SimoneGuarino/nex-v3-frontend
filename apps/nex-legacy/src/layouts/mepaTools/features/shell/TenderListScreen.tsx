@@ -93,11 +93,13 @@ export function TenderListScreen(props: TenderListScreenProps) {
 
             <section className="rounded-[28px] border nex-op-border nex-op-panel-surface p-5 shadow-sm">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap gap-2" role="tablist" aria-label="Visibilità gare">
+                    <div className="nex-fd-evo-tablist flex flex-wrap gap-2" role="tablist" aria-label="Visibilità gare">
                         {mode === 'M3' && VIEWS.filter(option => option.key !== 'DEPARTMENT' && availableViews.includes(option.key)).map(option =>
-                            <button type="button" role="tab" key={option.key} aria-selected={view === option.key}
+                            <FDButton asMotion={false} type="button" role="tab" key={option.key} aria-selected={view === option.key}
                                 onClick={() => onChangeView(option.key)}
-                                className={`rounded-xl px-4 py-2 text-sm font-semibold ${view === option.key ? 'nex-op-portfolio-action nex-op-portfolio-action-text' : 'border nex-op-border nex-op-secondary'}`}>{option.label}</button>)}
+                                color={view === option.key ? "primary" : "neutral"}
+                                variant={view === option.key ? "solid" : "outline"}
+                                className="nex-fd-evo-tab">{option.label}</FDButton>)}
                         {mode === 'LEGACY' && <span className="rounded-xl border nex-op-panel-warning-border nex-op-panel-warning-bg px-3 py-2 text-sm nex-op-warning">Lista legacy — filtri di assegnazione non ancora attivi</span>}
                         {mode === 'PROBING' && <span role="status" className="px-2 py-2 text-sm nex-op-muted">Verifica accessi…</span>}
                     </div>
@@ -141,7 +143,7 @@ export function TenderListScreen(props: TenderListScreenProps) {
                 </div>
 
                 <div className="overflow-x-auto rounded-2xl border nex-op-border">
-                    <table className="w-full min-w-[1100px] border-collapse text-left text-sm">
+                    <table className="nex-fd-evo-native-table w-full min-w-[1100px] border-collapse text-left text-sm">
                         <thead className="nex-op-panel-subtle text-xs uppercase tracking-[0.08em] nex-op-muted">
                             <tr>
                                 <th className="w-[104px] whitespace-nowrap px-4 py-3 font-semibold">N° gara</th>

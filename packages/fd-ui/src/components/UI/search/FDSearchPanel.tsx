@@ -1,5 +1,5 @@
 import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { MdSearch, MdClose, MdKeyboardArrowUp, MdKeyboardArrowDown } from "react-icons/md";
 import { IoClose, IoEllipsisVertical } from "react-icons/io5";
 // components
@@ -183,6 +183,7 @@ const FDSearchPanel = <T,>({
     setCustomRecent = undefined,
     tourIsOpen = false,
 }: FDSearchPanelProps<T>) => {
+    const reducedMotion = useReducedMotion();
     //const tour = useTour();
     const dt = {
         panel: "search-panel",
@@ -319,15 +320,16 @@ const FDSearchPanel = <T,>({
 
                     <div
                         className={`fixed inset-0 z-20 grid place-items-start max-w-screen max-h-screen ${(customRecent ?? recent)?.length > 0 ? "pt-[5vh]" : "pt-[10vh]"
-                            } transition-all`}
+                            } ${reducedMotion ? "" : "transition-all"}`}
                         onKeyDown={handleKey}
                     >
                         <motion.div
                             role="dialog"
                             aria-modal="true"
-                            initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                            initial={reducedMotion ? false : { opacity: 0, y: 6, scale: 0.985 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.985 }}
+                            transition={{ duration: reducedMotion ? 0 : 0.24, ease: "easeOut" }}
                             className="w-full max-w-3xl mx-auto"
                         >
                             <FDBox
@@ -336,7 +338,7 @@ const FDSearchPanel = <T,>({
                                 className="nex-fd-overlay-surface nex-fd-overlay-shadow flex flex-col border nex-fd-overlay-divider max-h-[90vh] max-w-screen"
                             >
                                 {/* Header: searchbar */}
-                                <div className="px-4 py-3 border-b nex-fd-overlay-divider">
+                                <div className="nex-fd-evo-dialog-header nex-fd-evo-material-satin border-b nex-fd-overlay-divider">
                                     <div className="flex items-center gap-2">
                                         <FDInput
                                             data-tour={dt.panel}

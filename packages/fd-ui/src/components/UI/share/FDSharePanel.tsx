@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import FDBox from "../box/FDBox";
 import FDBackdrop from "../box/FDBackdrop";
 import FDIconButton from "../buttons/FDIconButton";
@@ -114,6 +114,7 @@ function ShareSession({
     scopeKey, minQueryLength = 0, maxRecipients = 2000,
     args
 }: FDSharePanelProps) {
+    const reducedMotion = useReducedMotion();
     const [selected, setSelected] = useState<ShareTarget[]>([]);
     const [message, setMessage] = useState(defaultMessageHtml);
     const [loading, setLoading] = useState(false);
@@ -156,9 +157,10 @@ function ShareSession({
                     <FDBackdrop onClick={close} />
                     <motion.div
                         className="fixed inset-x-0 bottom-0 md:inset-0 z-[1100] grid place-items-end md:place-items-center p-0 md:p-6"
-                        initial={{ opacity: 0 }}
+                        initial={reducedMotion ? false : { opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
+                        transition={{ duration: reducedMotion ? 0 : 0.24, ease: "easeOut" }}
                         onKeyDown={(e) => {
                             if (!interactive) { e.preventDefault(); e.stopPropagation(); return; }
                             if (e.key === "Escape") { e.preventDefault(); close(); }
@@ -171,16 +173,16 @@ function ShareSession({
                             shadow="2xl"
                             color="light"
                             className="w-full md:w-[min(880px,92vw)] nex-fd-overlay-surface nex-fd-overlay-shadow border nex-fd-overlay-divider"
-                            initial={{ y: 24, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1, transition: { type: "spring", stiffness: 380, damping: 30 } }}
-                            exit={{ y: 24, opacity: 0 }}
+                            initial={reducedMotion ? false : { y: 12, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1, transition: { duration: reducedMotion ? 0 : 0.24, ease: "easeOut" } }}
+                            exit={reducedMotion ? { opacity: 0, transition: { duration: 0 } } : { y: 12, opacity: 0 }}
                         >
                             {!interactive && (
                                 <div className="absolute inset-0 z-[5] nex-fd-overlay-lock pointer-events-auto" aria-hidden="true" />
                             )}
                             <div className={interactive ? "" : "pointer-events-none select-none opacity-60"} aria-disabled={!interactive}>
                                 {/* Header */}
-                                <div className="flex items-center gap-3 p-3 md:p-4 border-b nex-fd-overlay-divider">
+                                <div className="flex items-center gap-3 nex-fd-evo-dialog-header nex-fd-evo-material-satin border-b nex-fd-overlay-divider">
                                     <div className="h-9 w-9 grid place-items-center rounded-full nex-fd-overlay-accent-icon"><MdFilePresentIcon /></div>
                                     <div className="flex-1 min-w-0">
                                         <div className="text-sm font-semibold truncate">{title}</div>
@@ -226,7 +228,7 @@ function ShareSession({
 
                                 {error && <p role="alert" className="p-3 text-sm nex-fd-field-message-error">{error}</p>}
                                 {/* Footer */}
-                                <div className="flex items-center justify-end gap-2 p-3 md:p-4 border-t nex-fd-overlay-divider">
+                                <div className="flex items-center justify-end gap-2 nex-fd-evo-dialog-actions border-t nex-fd-overlay-divider">
                                     <span data-tour="docs-filters-share-send">
                                         <FDButton variant="soft" color="neutral" disabled={!interactive} onClick={close}>Annulla</FDButton>
                                         <FDButton

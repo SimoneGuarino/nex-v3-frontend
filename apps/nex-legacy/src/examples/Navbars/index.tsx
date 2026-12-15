@@ -32,7 +32,7 @@ import defaultAvatar from "assets/images/blank-profile-picture-973460_960_720.we
 import {
     useMaterialUIController,
     setTransparentNavbar,
-    setMiniSidenav,
+    setSidebarOpen,
 } from "context/index";
 
 import { Chat } from "./components/chat";
@@ -55,6 +55,9 @@ import { clearSession, getAnchorRectFromElement, navigateToApp, toggleGlobalPane
 import { useNexTheme } from "@nex/theme-system";
 import { useAuthz } from "authz/useAuthz";
 import { CAPS } from "authz/caps";
+import { useResponsiveSidebar } from "../Sidenav/useResponsiveSidebar";
+import { activeTrail } from "../Sidenav/navigationModel";
+import "../Sidenav/adaptiveNavigation.css";
 
 const MdOutlineExploreIcon = MdOutlineExploreRaw as React.FC<{ size?: number }>;
 
@@ -98,6 +101,8 @@ type UserContextType = [
 
 interface DashboardNavbarProps {
     isMini?: boolean;
+    navigationRoutes?: RouteElement[];
+    hasSidebar?: boolean;
 };
 
 export interface CreateNTIF {
@@ -168,6 +173,8 @@ export const SaveCookieWithAge = (name: string) => document.cookie = `${name}=tr
  * ========================= */
 const DashboardNavbar: FC<DashboardNavbarProps> = ({
     isMini = false,
+    navigationRoutes = [],
+    hasSidebar = false,
 }) => {
     const { toggleMode } = useNexTheme();
     const {
@@ -210,7 +217,9 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
 
 
     const [controller, dispatch] = useMaterialUIController();
-    const { miniSidenav, fixedNavbar } = controller;
+    const { miniSidenav, fixedNavbar, sidebarOpen } = controller;
+    const { isMobile } = useResponsiveSidebar();
+    const breadcrumb = activeTrail(navigationRoutes, location.pathname);
 
     const { preferences } = useNexTheme();
     const darkMode = preferences.mode === "dark";
@@ -265,9 +274,9 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
     }, [dispatch, fixedNavbar]);
 
     // per essere chiusa il sideNav deve essere settato su True
-    const handleMiniSidenav = useCallback(
-        () => setMiniSidenav(dispatch, !miniSidenav),
-        [dispatch, miniSidenav]
+    const handleMobileSidebar = useCallback(
+        () => setSidebarOpen(dispatch, !sidebarOpen),
+        [dispatch, sidebarOpen]
     );
 
     const handleOpenChat = (event: React.MouseEvent<HTMLElement>) => { setOpenChat(true); };
@@ -467,48 +476,41 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
     return (
         <Fragment>
             <header
-                className={`sticky w-full top-0 py-2 z-1 flex justify-between items-center pl-4
-                    border-b nex-workspace-border min-h-[4rem]
-                    nex-workspace-surface overflow-hidden
-                    ${miniSidenav ? "xl:pl-[7rem]" : "xl:pl-[19rem]"} transition-padding duration-200`}
+                className={`nex-adaptive-topbar${hasSidebar ? ' nex-adaptive-offset' : ''}${miniSidenav ? ' is-compact' : ''}`}
                 translate="no"
             >
-                <div className="flex items-center gap-2">
+                <div className="nex-adaptive-topbar-leading">
+                    {hasSidebar && isMobile && <FDIconButton asMotion={false} icon={<SidebarIcon size={20}/>} variant="text" aria-label={sidebarOpen ? 'Chiudi navigazione' : 'Apri navigazione'} dataTooltipId="btn-sidenav-icon-tooltip" dataTooltipContent="Navigazione" onClick={handleMobileSidebar} />}
+                    <div className="nex-adaptive-breadcrumb" aria-label="Percorso corrente" title={breadcrumb.map(node => node.name).join(' / ')}>
+                        <span>Workspace</span>{breadcrumb.map((node, index) => <React.Fragment key={node.key}><span aria-hidden="true">/</span>{index === breadcrumb.length - 1 ? <strong>{node.name}</strong> : <span>{node.name}</span>}</React.Fragment>)}
+                    </div>
+                </div>
+                <div className="nex-adaptive-actions">
                     {/*---------------AI*/}
                     {canUseBuyerAssistant && (
-                        <div className="inline-flex gradient-border-animated rounded-full overflow-hidden p-[3px]">
+                        <div className="nex-adaptive-ai">
                             <FDButton
                                 variant="ghost"
-                                className="nex-legacy-ai-button !rounded-full relative z-10 px-4 py-2"
+                                className="nex-legacy-ai-button nex-adaptive-ai-button"
                                 onClick={() => setOpen(!open)}
                             >
-                                <StarIcon size={20} className="mr-1" />
-                                <span className="text-lg font-semibold">AI</span>
+                                <StarIcon size={20} className="nex-adaptive-ai-icon" />
+                                <span>NEX AI</span>
                                 <Badge
                                     badgeContent={aiUnreadCount}
                                     color="error"
                                     max={999}
                                     overlap="rectangular"
-                                    className="left-2"
+                                    className="nex-adaptive-ai-badge"
                                 >
                                 </Badge>
                             </FDButton>
                         </div>
                     )}
                     
-                    {window.innerWidth > 1280 && <OnlineUsers miniSidenav={miniSidenav} canViewOnlineUsers={canViewOnlineUsers} />}
-                </div>
-
-                {!isMini && (
-                    <div className="flex justify-end items-center" translate="no">
-                        {window.innerWidth < 1280 && <FDIconButton
-                            icon={<SidebarIcon size={20} />}
-                            variant="text"
-                            dataTooltipId="btn-sidenav-icon-tooltip"
-                            dataTooltipContent={`${miniSidenav ? "apri" : "chiudi"} barra di navigazione`}
-                            onClick={handleMiniSidenav}
-                            className="h-fit"
-                        />}
+                    {!isMobile && <div className="nex-adaptive-presence"><OnlineUsers miniSidenav={miniSidenav} canViewOnlineUsers={canViewOnlineUsers} /></div>}
+                    {!isMini && (
+                        <>
                         <div ref={releaseNotesRef}>
                             <FDIconButton
                                 size="small"
@@ -516,6 +518,7 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
                                 variant="text"
                                 dataTooltipId="btn-sidenav-icon-tooltip"
                                 dataTooltipContent="Release notes"
+                                aria-label="Release notes"
                                 onClick={() => setReleaseNotesMenu(true)}
                                 className="h-fit"
                             />
@@ -527,6 +530,7 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
                                 variant="text"
                                 dataTooltipId="btn-sidenav-icon-tooltip"
                                 dataTooltipContent="Messaggi Privati"
+                                aria-label="Messaggi Privati"
                                 onClick={handleOpenChat}
                                 className="h-fit"
                             />
@@ -538,6 +542,7 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
                             variant="text"
                             dataTooltipId="btn-sidenav-icon-tooltip"
                             dataTooltipContent="Notifiche"
+                            aria-label="Notifiche"
                             onClick={(event: React.MouseEvent<HTMLButtonElement>) => toggleGlobalPanel("notifications", {
                                 source: "legacy-navbar-notifications",
                                 placement: "bottom-end",
@@ -548,11 +553,12 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
                             className="h-fit"
                         />
 
-                        <span className="h-8 mx-4 nex-workspace-divider block w-[1px] rounded-md" />
+                        <span className="nex-adaptive-action-divider" aria-hidden="true" />
 
                         <UserInfo menuRef={userMenuRef} open={() => setUserMenu(true)} status={userMenu} />
-                    </div>
-                )}
+                        </>
+                    )}
+                </div>
             </header>
 
             {openReleaseNotes && <ReleaseNotesPanel

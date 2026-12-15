@@ -1,0 +1,117 @@
+.nex-adaptive-sidebar, .nex-adaptive-offset, .nex-adaptive-drawer.MuiDrawer-paper { --nex-navigation-expanded: 264px; --nex-navigation-compact: 64px; }
+.nex-adaptive-sidebar { --nex-navigation-width: var(--nex-navigation-expanded); position: fixed; inset: 0 auto 0 0; width: var(--nex-navigation-width); display: flex; flex-direction: column; min-height: 0; box-sizing: border-box; z-index: 10; padding: 10px 8px; overflow: hidden; background: var(--nex-color-surface); color: var(--nex-color-text-primary); border-right: 1px solid var(--nex-color-border); }
+.nex-adaptive-sidebar.is-compact { --nex-navigation-width: var(--nex-navigation-compact); padding-inline: 6px; }
+.nex-adaptive-drawer.MuiDrawer-paper { width: min(var(--nex-navigation-expanded), 90vw); background: var(--nex-color-surface); }
+.nex-adaptive-drawer .nex-adaptive-sidebar { position: static; width: 100%; height: 100%; border-right: 0; }
+.nex-adaptive-brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 0 6px 6px; }
+.nex-adaptive-brand img { width: 116px; max-width: 100%; object-fit: contain; }
+.nex-adaptive-sidebar.is-compact .nex-adaptive-brand { flex-direction: column; justify-content: center; padding-inline: 0; }
+.nex-adaptive-sidebar.is-compact .nex-adaptive-brand img { width: 42px; }
+.nex-adaptive-team { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 8px; margin: 4px 2px 12px; border: 1px solid var(--nex-color-border); border-radius: 10px; background: var(--nex-color-surface-subtle); }
+.nex-adaptive-team-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 8px; background: var(--nex-color-accent-soft); color: var(--nex-color-accent-ink); }
+.nex-adaptive-team-text { min-width: 0; display: flex; flex-direction: column; }
+.nex-adaptive-team-text small { font-size: 11px; color: var(--nex-color-text-secondary); }
+.nex-adaptive-team-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.nex-adaptive-sidebar.is-compact .nex-adaptive-team { padding: 5px; justify-content: center; }
+.nex-adaptive-filter { display: grid; gap: 5px; padding: 0 5px 10px; }
+.nex-adaptive-filter label, .nex-adaptive-section-label { color: var(--nex-color-text-secondary); font-size: 11px; text-transform: uppercase; font-weight: 600; letter-spacing: .07em; }
+.nex-adaptive-filter input { min-width: 0; width: 100%; border-radius: 8px; border: 1px solid var(--nex-color-border-strong); padding: 8px; font-size: 13px; background: var(--nex-color-bg-app); color: var(--nex-color-text-primary); }
+.nex-adaptive-filter input::placeholder { color: var(--nex-color-text-secondary); }
+.nex-adaptive-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
+.nex-adaptive-section-label { padding: 10px 8px 5px; }
+.nex-adaptive-divider { border: 0; border-top: 1px solid var(--nex-color-border); margin: 8px 5px; }
+.nex-adaptive-row { display: flex; align-items: center; min-width: 0; position: relative; }
+.nex-adaptive-link { position: relative; overflow: hidden; display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; min-height: 38px; text-align: left; padding: 7px 8px; margin-block: 1px; border: 0; border-radius: 8px; text-decoration: none; font: inherit; font-size: 13px; background: transparent; color: var(--nex-color-text-secondary); cursor: pointer; }
+.nex-adaptive-link:hover, .nex-adaptive-star:hover { background: var(--nex-color-hover); color: var(--nex-color-text-primary); }
+.nex-adaptive-link.is-active { color: var(--nex-color-accent-ink); background: var(--nex-color-accent-soft); box-shadow: inset 3px 0 var(--nex-color-accent); font-weight: 600; }
+.nex-adaptive-icon { flex: none; width: 22px; display: grid; place-items: center; font-size: 18px; }
+.nex-adaptive-icon svg { width: 19px; height: 19px; }
+.nex-adaptive-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nex-adaptive-new { flex: none; color: var(--nex-color-info); }
+.nex-adaptive-star { flex: none; font-size: 18px; padding: 4px; background: transparent; color: var(--nex-color-text-secondary); border: 0; border-radius: 6px; cursor: pointer; }
+.nex-adaptive-star[aria-pressed=true] { color: var(--nex-color-warning); }
+.nex-adaptive-caret { flex: none; font-size: 16px; display: inline-block; transform: rotate(0deg); }
+.nex-adaptive-caret.is-expanded { transform: rotate(90deg); }
+.nex-adaptive-children { border-left: 1px solid var(--nex-color-border); margin-left: 15px; padding-left: 5px; }
+.nex-adaptive-sidebar.is-compact .nex-adaptive-scroll > .nex-adaptive-row .nex-adaptive-link, .nex-adaptive-sidebar.is-compact .nex-adaptive-scroll > .nex-adaptive-group > .nex-adaptive-link { justify-content: center; padding-inline: 0; }
+.nex-adaptive-sidebar.is-compact .nex-adaptive-scroll > .nex-adaptive-row .nex-adaptive-label, .nex-adaptive-sidebar.is-compact .nex-adaptive-scroll > .nex-adaptive-group > .nex-adaptive-link .nex-adaptive-label, .nex-adaptive-sidebar.is-compact .nex-adaptive-caret { display: none; }
+.nex-adaptive-flyout.MuiPaper-root { width: 272px; max-width: calc(100vw - 80px); max-height: 75vh; padding: 8px; border: 1px solid var(--nex-color-border); border-radius: 12px; background: var(--nex-color-surface-elevated); color: var(--nex-color-text-primary); }
+.nex-adaptive-flyout-heading { font-weight: 600; font-size: 13px; padding: 8px; }
+.nex-adaptive-message { padding: 8px; font-size: 12px; overflow-wrap: anywhere; color: var(--nex-color-text-secondary); }
+.nex-adaptive-message small { display: block; }
+.nex-adaptive-footer { padding: 10px 2px 3px; border-top: 1px solid var(--nex-color-border); color: var(--nex-color-text-secondary); font-size: 10px; text-align: center; overflow-wrap: anywhere; }
+.nex-adaptive-link:focus-visible, .nex-adaptive-star:focus-visible, .nex-adaptive-filter input:focus-visible { outline: 2px solid var(--nex-color-focus-ring); outline-offset: -2px; }
+.nex-adaptive-offset { --nex-navigation-offset: var(--nex-navigation-expanded); }
+.nex-adaptive-offset.is-compact { --nex-navigation-offset: var(--nex-navigation-compact); }
+.nex-adaptive-content { margin-left: var(--nex-navigation-offset); transition: none; }
+.nex-adaptive-topbar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 64px; width: 100%; box-sizing: border-box; padding: 8px 14px 8px calc(var(--nex-navigation-offset, 0px) + 14px); background: var(--nex-color-surface); color: var(--nex-color-text-primary); border-bottom: 1px solid var(--nex-color-border); }
+.nex-adaptive-topbar-leading, .nex-adaptive-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.nex-adaptive-actions { flex: none; }
+.nex-adaptive-breadcrumb { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; font-size: 13px; color: var(--nex-color-text-secondary); white-space: nowrap; }
+.nex-adaptive-breadcrumb strong { overflow: hidden; text-overflow: ellipsis; color: var(--nex-color-text-primary); }
+.nex-adaptive-presence { flex: none; }
+.nex-adaptive-ai { display: inline-flex; align-items: center; gap: 5px; }
+.nex-adaptive-action-divider { height: 28px; width: 1px; background: var(--nex-color-border); margin-inline: 4px; }
+@media (max-width: 1279.98px) { .nex-adaptive-offset, .nex-adaptive-offset.is-compact { --nex-navigation-offset: 0px; } .nex-adaptive-presence { display: none; } }
+@media (max-width: 650px) { .nex-adaptive-breadcrumb { display: none; } .nex-adaptive-topbar { gap: 2px; padding-inline: 6px; } .nex-adaptive-actions { gap: 2px; } .nex-adaptive-action-divider { margin-inline: 1px; } }
+
+.nex-adaptive-ai-button { display: inline-flex; gap: 5px; border-radius: 9px; white-space: nowrap; }
+.nex-adaptive-ai-badge { margin-left: 4px; }
+@media (max-width: 430px) { .nex-adaptive-ai-button { font-size: 11px; padding-inline: 6px; } .nex-adaptive-actions { gap: 0; } }
+
+.nex-adaptive-profile { display: flex; align-items: center; gap: 5px; padding: 3px 5px; cursor: pointer; border-radius: 9px; }
+.nex-adaptive-profile:focus-visible { outline: 2px solid var(--nex-color-focus-ring); outline-offset: -2px; }
+
+.nex-adaptive-sidebar.is-compact .nex-adaptive-new { position: absolute; top: 0; right: 0; }
+.nex-adaptive-sidebar.is-compact .nex-adaptive-new svg { width: 13px; height: 13px; }
+@media (prefers-reduced-motion: reduce) { .nex-adaptive-content, .nex-adaptive-topbar, .nex-adaptive-sidebar, .nex-adaptive-sidebar *, .nex-adaptive-flyout * { transition: none !important; animation: none !important; } }
+
+@media (max-width: 380px) { .nex-adaptive-topbar { flex-wrap: wrap; } .nex-adaptive-actions { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; } }
+
+/* P03 Light Passage: only interactive states move, using the existing canonical theme. */
+.nex-adaptive-sidebar, .nex-adaptive-offset, .nex-adaptive-flyout {
+    --nex-navigation-motion-fast: 160ms;
+    --nex-navigation-motion-spatial: 260ms;
+    --nex-navigation-motion-ease: cubic-bezier(.2,.8,.2,1);
+}
+.nex-adaptive-link, .nex-adaptive-star {
+    transition: background-color var(--nex-navigation-motion-fast) ease-out, color var(--nex-navigation-motion-fast) ease-out, opacity var(--nex-navigation-motion-fast) ease-out;
+}
+.nex-adaptive-caret { transition: transform var(--nex-navigation-motion-fast) var(--nex-navigation-motion-ease); }
+.nex-adaptive-children { padding-bottom: 2px; }
+/* Ancestor remains identifiable; only the selected destination owns the strong marker. */
+.nex-adaptive-sidebar:not(.is-compact) .nex-adaptive-group-trigger.is-active[aria-expanded=true],
+.nex-adaptive-flyout .nex-adaptive-group-trigger.is-active[aria-expanded=true] {
+    background: transparent; box-shadow: none; color: var(--nex-color-accent-ink);
+}
+.nex-adaptive-sidebar:not(.is-compact) .nex-adaptive-group-trigger.is-active[aria-expanded=true]:hover,
+.nex-adaptive-flyout .nex-adaptive-group-trigger.is-active[aria-expanded=true]:hover { background: var(--nex-color-accent-soft); }
+/* Decorative, clipped under the label: no text overlay, no pointer interception. */
+.nex-adaptive-passage {
+    position: absolute; pointer-events: none; inset: auto auto 1px 3px;
+    height: 2px; width: 65%; border-radius: 2px; opacity: 0;
+    background: var(--nex-gradient-signature);
+    animation: nex-navigation-light-passage 600ms var(--nex-navigation-motion-ease) both;
+}
+@keyframes nex-navigation-light-passage {
+    0% { transform: translateX(-110%); opacity: 0; }
+    24% { opacity: 1; }
+    76% { opacity: .85; }
+    100% { transform: translateX(160%); opacity: 0; }
+}
+.nex-adaptive-team-text.is-changing { animation: nex-navigation-team-arrival 220ms var(--nex-navigation-motion-ease) both; }
+@keyframes nex-navigation-team-arrival { from { opacity: .35; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+/* Hide visual clutter only on fine-pointer devices; controls remain keyboard/touch accessible. */
+@media (hover: hover) and (pointer: fine) {
+    .nex-adaptive-row .nex-adaptive-star[aria-pressed=false] { opacity: 0; }
+    .nex-adaptive-row:hover .nex-adaptive-star, .nex-adaptive-row:focus-within .nex-adaptive-star, .nex-adaptive-link.is-active + .nex-adaptive-star { opacity: 1; }
+}
+/* Identical interpolation of width, offset and topbar padding. No animation on the mobile drawer geometry. */
+@media (min-width: 1280px) {
+    .nex-adaptive-sidebar { transition: width var(--nex-navigation-motion-spatial) var(--nex-navigation-motion-ease), padding var(--nex-navigation-motion-spatial) var(--nex-navigation-motion-ease); }
+    .nex-adaptive-content.nex-adaptive-offset { transition: margin-left var(--nex-navigation-motion-spatial) var(--nex-navigation-motion-ease); }
+    .nex-adaptive-topbar.nex-adaptive-offset { transition: padding-left var(--nex-navigation-motion-spatial) var(--nex-navigation-motion-ease); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nex-adaptive-sidebar, .nex-adaptive-sidebar *, .nex-adaptive-flyout *, .nex-adaptive-content.nex-adaptive-offset, .nex-adaptive-topbar.nex-adaptive-offset { animation: none !important; transition: none !important; }
+}

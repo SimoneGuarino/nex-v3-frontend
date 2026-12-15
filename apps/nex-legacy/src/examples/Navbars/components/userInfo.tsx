@@ -122,12 +122,13 @@ interface UserInfoProps {
 export const UserInfo: React.FC<UserInfoProps> = ({ menuRef, status, open }) => {
     const [userContext] = React.useContext<UserContextProps | any>(UserContext);
 
-    return (<div className='flex mr-2 items-center nex-op-hover px-2
-         transition-colors duration-200 cursor-pointer rounded-md'
+    return (<div className='nex-adaptive-profile nex-op-hover'
+        role="button" tabIndex={0} aria-label="Menu profilo" aria-expanded={status}
+        onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } }}
         ref={menuRef} onClick={open} translate="no" data-tour="global-tour-entry"
     >
         <UserAvatar src={userContext.details?.immagini?.avatar} name={userContext.details?.nome} cognome={userContext.details?.cognome} />
-        <StarIcon className='nex-op-accent animate-bounce' />
+        <StarIcon className='nex-op-accent' />
     </div>
     );
 };

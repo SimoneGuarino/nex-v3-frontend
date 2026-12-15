@@ -1,45 +1,18 @@
-import React, { MutableRefObject } from 'react';
-
+import React from 'react';
+import { useNavigationPassage } from '../../useNavigationPassage';
 import { UserContext } from "context/UserContext";
 import { IoDiamondSharp } from "react-icons/io5";
-import { useMaterialUIController } from 'context/index';
-
-const DiamondIcon = IoDiamondSharp as React.FC<{ size?: number; className?: string }>;
-
-interface UserTeamContextProps {
-    menuRef: MutableRefObject<HTMLDivElement | null>;
-    setMenuRole: React.Dispatch<React.SetStateAction<boolean>>;
-}
-
-export const UserMultiRoles: React.FC<UserTeamContextProps> = ({ menuRef }) => {
+const DiamondIcon = IoDiamondSharp as React.FC<{ size?: number }>;
+export const UserMultiRoles = ({ compact }: {compact: boolean}) => {
     const [userContext] = React.useContext<any>(UserContext);
-    const [controller] = useMaterialUIController();
-    const { miniSidenav } = controller;
-
-    const groupContexts = Array.isArray(userContext?.details?.authz?.groupContexts)
-        ? userContext.details.authz.groupContexts
-        : [];
+    const groupContexts = Array.isArray(userContext?.details?.authz?.groupContexts) ? userContext.details.authz.groupContexts : [];
     const activeGroupId = userContext?.details?.authz?.activeGroupId ?? null;
-    const activeGroup = groupContexts.find((group: any) => group?._id === activeGroupId) ?? groupContexts[0] ?? null;
+    const projected = userContext?.details?.authz?.activeGroup;
+    const activeGroup = activeGroupId ? (groupContexts.find((group: any) => group?._id === activeGroupId) ?? (projected?._id === activeGroupId ? projected : null)) : null;
     const label = activeGroup?.name || activeGroup?.key || 'Nessun team';
-
-    return (
-        <div
-            ref={menuRef}
-            translate="no"
-            className="mx-4 flex items-center gap-2 overflow-hidden rounded-md nex-workspace-neutral p-2"
-            data-tooltip-id="general-sidenav-tooltip"
-            data-tooltip-content="Team operativo attivo"
-        >
-            <div className="rounded-md nex-workspace-accent-fill p-2">
-                <DiamondIcon size={20} />
-            </div>
-            {!miniSidenav && (
-                <div className="min-w-0">
-                    <p className="text-xs uppercase nex-workspace-muted">Team</p>
-                    <p className="truncate text-sm">{label}</p>
-                </div>
-            )}
-        </div>
-    );
+    const passage = useNavigationPassage(typeof activeGroupId === 'string' && activeGroup ? activeGroupId : null);
+    return <div className="nex-adaptive-team" translate="no" title={`Team operativo attivo: ${label}`}>
+        <span className="nex-adaptive-team-icon"><DiamondIcon size={18}/></span>
+        {!compact && <span key={passage ?? 'team'} className={`nex-adaptive-team-text${passage ? ' is-changing' : ''}`}><small>Team operativo</small><strong>{label}</strong></span>}
+    </div>;
 };

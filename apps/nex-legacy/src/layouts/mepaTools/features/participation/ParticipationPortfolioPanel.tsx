@@ -250,7 +250,7 @@ export function ParticipationPortfolioPanel({
             ) : null}
 
             <div className="mt-5 overflow-x-auto rounded-2xl border nex-op-border">
-                <table className="w-full min-w-[980px] border-collapse text-left text-sm">
+                <table className="nex-fd-evo-native-table w-full min-w-[980px] border-collapse text-left text-sm">
                     <thead className="nex-op-panel-subtle text-[10px] uppercase tracking-[0.08em] nex-op-secondary">
                         <tr>
                             <th className="px-4 py-3">Gara</th>

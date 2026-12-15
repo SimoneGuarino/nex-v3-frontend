@@ -551,7 +551,7 @@ export const TableVirtualized: React.FC<VirtualizedTableProps> = ({
                 visibleColumns={visibleColumns} columns={columns} data={data} formatData={formatData}
                 addZeroes={addZeroes} tableType={tableType} blockCondition={blockCondition} minColWidth={minColWidth} bodySettings={bodySettings} textCenter={textCenter} />}
             fixedHeaderContent={() => (
-                <div className={`rounded-tl-lg ${headerSettings?.className?.main_container}`} style={{
+                <div className={`rounded-tl-lg nex-fd-evo-table-header ${headerSettings?.className?.main_container}`} style={{
                     height: state.rowHeight - 10,
                     overflow: 'auto',
                 }}>
@@ -577,7 +577,7 @@ export const TableVirtualized: React.FC<VirtualizedTableProps> = ({
         />
     }, [data, columns, height, state.height, visibleColumns, copyData, formatData, addZeroes, tableType, blockCondition, whereToFindData, setData, lastDateDist, minColWidth, bodySettings, textCenter, headerSettings]); // deps complete
 
-    return (<Card sx={{ height: '100%' }} className={className}>
+    return (<Card sx={{ height: '100%' }} className={clsx('nex-fd-evo-table', className)}>
         {!loadStatus ?
             ((data && Array.isArray(data) && data.length > 0) ? memoRender()
                 : <Stack justifyContent='center'

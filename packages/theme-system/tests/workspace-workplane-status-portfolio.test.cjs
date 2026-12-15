@@ -36,6 +36,7 @@ const contracts={
   "apps/nex-legacy/src/layouts/workplane/index.tsx": "611b40f4a1eb777b7fa8b04753ae0ff33dd68aff6a89e1736e06976bb5810a6b"
 };
 function fingerprint(file,body) {
+ body=require('./fd-rollout-contract.cjs').undoRollout(file,body);
     body=body.replace(/\r\n/g,'\n');
     const src=ts.createSourceFile(file,body,ts.ScriptTarget.Latest,true,file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
     assert.equal(src.parseDiagnostics.length,0,file);

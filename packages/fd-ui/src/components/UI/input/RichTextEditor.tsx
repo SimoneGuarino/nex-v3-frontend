@@ -489,9 +489,9 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     // ---------------------------------------------------------------------------
     return (
         <div className={`flex flex-col h-full
-        rounded-xl border nex-fd-editor-frame ${className || ""}`}>
+        nex-fd-evo-panel-radius border nex-fd-editor-frame ${className || ""}`}>
             {/* Toolbar */}
-            <div className="flex flex-wrap items-center gap-1 p-2 border-b nex-fd-editor-toolbar">
+            <div className="flex flex-wrap items-center nex-fd-evo-toolbar border-b nex-fd-editor-toolbar">
                 <ToolbarButton
                     label="Grassetto (Ctrl/Cmd+B)"
                     pressed={!!active.bold}
@@ -681,7 +681,7 @@ const ToolbarButton = memo(function ToolbarButton({
             aria-pressed={pressed}
             title={label}
             onClick={onClick}
-            className="inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-sm transition-colors nex-fd-editor-tool"
+            className="inline-flex h-8 min-w-8 items-center justify-center nex-fd-evo-control-radius px-2 text-sm nex-fd-editor-tool"
         >
             {icon}
         </button>

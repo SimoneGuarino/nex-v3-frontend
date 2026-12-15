@@ -8,14 +8,13 @@ const classes = makeStyles({
     root: {
         backgroundColor: 'var(--nex-snackbar-background, var(--nex-color-surface-overlay))',
         color: 'var(--nex-snackbar-foreground, var(--nex-color-text-primary))',
-        fontSize: '0.875rem',
+        fontSize: 'var(--nex-fd-body-size, 14px)',
         lineHeight: 1.43,
         letterSpacing: '0.01071em',
         alignItems: 'center',
-        padding: '6px 16px',
-        borderRadius: '4px',
-        boxShadow:
-            '0px 3px 5px -1px var(--nex-overlay-backdrop),0px 6px 10px 0 color-mix(in srgb, var(--nex-overlay-backdrop) 70%, transparent),0px 1px 18px 0 color-mix(in srgb, var(--nex-overlay-backdrop) 60%, transparent)',
+        padding: 'var(--nex-fd-space-sm, 8px) var(--nex-fd-space-lg, 16px)',
+        borderRadius: 'var(--nex-fd-panel-radius, 14px)',
+        boxShadow: 'var(--nex-panel-shadow)',
     },
     lessPadding: {
         paddingLeft: `${8 * 2.5}px`,

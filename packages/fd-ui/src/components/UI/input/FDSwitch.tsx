@@ -69,7 +69,7 @@ const FDSwitchInner = forwardRef<HTMLButtonElement, FDSwitchProps>(function FDSw
             disabled={disabled}
             onClick={handleClick}
             className={cn(
-                "nex-fd-switch relative inline-flex items-center rounded-full transition-colors duration-200",
+                "nex-fd-switch relative inline-flex items-center rounded-full",
                 fdTone(color),
                 sizeCfg.track,
                 disabled ? "cursor-not-allowed" : "cursor-pointer",
@@ -79,7 +79,7 @@ const FDSwitchInner = forwardRef<HTMLButtonElement, FDSwitchProps>(function FDSw
         >
             <span
                 className={cn(
-                    "nex-fd-switch-thumb inline-block transform rounded-full shadow transition-transform duration-200",
+                    "nex-fd-switch-thumb inline-block transform rounded-full shadow",
                     sizeCfg.thumb,
                     isChecked ? sizeCfg.on : sizeCfg.off,
                     thumbClassName,

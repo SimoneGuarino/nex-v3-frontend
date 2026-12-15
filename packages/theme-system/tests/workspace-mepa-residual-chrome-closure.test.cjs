@@ -134,7 +134,7 @@ for(const mode of ['light','dark']) for(const accent of ['core','blue','violet',
 });
 test('MEPA closure retains exact non-presentation source, protected catalogs and only classified residual color utilities',()=>{
  for(const [f,c] of Object.entries(contracts)){const s=read(f);assert.equal(chromeFingerprint(f,s),c.sha256);assert.equal(chromeFingerprint(f,s.replace(/\n/g,'\r\n')),c.sha256);}
- for(const [f,h] of Object.entries(protectedFiles))assert.equal(hash(read(f)),h,f);
+ for(const [f,h] of Object.entries(protectedFiles))assert.equal(hash(require('./fd-operational-evolution-contract.cjs').undoOperational(f,read(f))),h,f);
  const prefix='apps/nex-legacy/src/layouts/mepaTools/';
  const colorNames='(?:slate|gray|grey|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)';
  const colorPrefix='(?:bg|text|border(?:-[trblxyse])?|ring(?:-offset)?|outline|fill|stroke|decoration|divide(?:-[xy])?|accent|caret|shadow|from|via|to|placeholder)';

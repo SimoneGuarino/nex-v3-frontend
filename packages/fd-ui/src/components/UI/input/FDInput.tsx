@@ -7,7 +7,7 @@ import React, {
     useState,
     HTMLInputTypeAttribute,
 } from "react";
-import { HTMLMotionProps, motion, Variants } from "framer-motion";
+import { HTMLMotionProps, motion, useReducedMotion, Variants } from "framer-motion";
 import type { FDColor } from "../../palette/palette";
 import { fdFieldClasses } from "../../palette/semanticClasses";
 
@@ -73,7 +73,7 @@ const radiusMap: Record<FDRadius, string> = {
 
 /** Spinner minimal */
 const Spinner = () => (
-    <span className="animate-spin h-4 w-4 border-2 border-t-transparent border-current rounded-full" />
+    <span className="nex-fd-evo-spinner animate-spin h-4 w-4 border-2 border-t-transparent border-current rounded-full" />
 );
 
 /** Icona eye semplice (inline) */
@@ -128,8 +128,8 @@ export const FDInput = memo(
             type = "text",
             variant = "outline",
             color = "neutral",
-            size = "md",
-            radius = "xl",
+            size: requestedSize,
+            radius: requestedRadius,
             error,
             helperText,
             leftIcon,
@@ -173,6 +173,8 @@ export const FDInput = memo(
             (typeof effectiveValue === "string" && effectiveValue.length > 0) ||
             (Array.isArray(effectiveValue) && effectiveValue.length > 0);
 
+        const reducedMotion = useReducedMotion();
+        const size = requestedSize ?? "md";
         const sizeCfg = sizeClasses[size];
         const vCfg = fdFieldClasses(variant, color);
 
@@ -214,14 +216,14 @@ export const FDInput = memo(
 
         const baseClasses = useMemo(() => {
             const common =
-                `${radiusMap[radius]} ` +
-                "peer w-full transition-all duration-150  " +
-                `${sizeCfg.input} ${sizeCfg.padX} ${leftPad} ${rightPad} ` +
+                `${(requestedRadius === undefined ? "nex-fd-evo-control-radius" : radiusMap[requestedRadius])} ` +
+                "peer w-full   " +
+                `${(requestedSize === undefined ? "nex-fd-evo-field-size nex-fd-evo-body" : sizeCfg.input)} ${sizeCfg.padX} ${leftPad} ${rightPad} ` +
                 `${disabled ? "cursor-not-allowed" : ""} `;
             const vBase =
                 vCfg.base;
             return `${common} ${vBase} ${className}`;
-        }, [variant, sizeCfg, leftPad, rightPad, vCfg.base, disabled, className, radius]);
+        }, [variant, sizeCfg, leftPad, rightPad, vCfg.base, disabled, className, requestedRadius, requestedSize]);
 
         return (
             <div className={`${fullWidth ? "w-full" : "w-auto"} ${containerClassName}`}>
@@ -255,9 +257,9 @@ export const FDInput = memo(
                         aria-describedby={helperText ? `${inputId}-help` : undefined}
                         disabled={disabled}
                         variants={inputVariants}
-                        initial="initial"
+                        initial={false}
                         animate="animate"
-                        whileFocus="focus"
+                        whileFocus={undefined}
                         placeholder={(label && animatedLabel && !focused) ? " " : placeholder}
                         value={value as any}
                         defaultValue={defaultValue as any}
@@ -279,10 +281,11 @@ export const FDInput = memo(
 
                     {(label && animatedLabel) && (
                         <motion.label
+                            data-fd-floated={focused || hasText}
                             htmlFor={inputId}
-                            className={`absolute left-3 ${size === "lg" ? "top-2.5" : "top-3"} 
+                            className={`absolute left-3 ${requestedSize === undefined ? "nex-fd-evo-label" : size === "lg" ? "top-2.5" : "top-3"}
                                 origin-left pointer-events-none select-none ${vCfg.floating} ${sizeCfg.label}`}
-                            variants={labelVariants}
+                            variants={reducedMotion ? { rest: { y: 0, scale: 1, opacity: 0.9, transition: { duration: 0 } }, float: { y: -21, scale: 0.85, opacity: 0.9, transition: { duration: 0 } } } : labelVariants}
                             animate={focused || hasText ? "float" : "rest"}
                         >
                             {label}

@@ -1,261 +1,101 @@
-import React, {
-    useEffect,
-    useContext,
-    useRef,
-    useMemo,
-    memo,
-    useCallback,
-    useState,
-    MutableRefObject,
-} from "react";
-import { UserContext } from "../../context/UserContext";
-import { useLocation, NavLink } from "react-router-dom";
-import List from "@mui/material/List";
-
-import {
-    useMaterialUIController,
-    setSidebarOpen
-} from "context/index";
-
-import PermissionMoudle from "../../classes/permission";
-import { SideNavFooter } from "./footer/footer";
-import { SideNavHeader } from "./header/header";
-import { Tooltip } from "react-tooltip";
-import type { UserState } from "types/UserContext";
-
-import SidebarContainer from "./SidebarContainer";
-import { useResponsiveSidebar } from "./useResponsiveSidebar";
-import SidebarItem from "./SidebarItem";
-import SidebarGroup from "./SidebarGroup";
-
+import React, { memo, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { UserContext } from '../../context/UserContext';
+import { useMaterialUIController, setSidebarOpen, setMiniSidenav } from 'context/index';
+import PermissionMoudle from '../../classes/permission';
+import type { UserState } from 'types/UserContext';
+import { Tooltip } from 'react-tooltip';
+import SidebarContainer from './SidebarContainer';
+import SidebarItem from './SidebarItem';
+import SidebarGroup from './SidebarGroup';
+import { SideNavHeader } from './header/header';
+import { SideNavFooter } from './footer/footer';
+import { UserMultiRoles } from './footer/multiRole';
+import { useResponsiveSidebar } from './useResponsiveSidebar';
+import { activeTrail, authorizedFavorites, childrenOf, decodeFavorites, favoriteOptions, favoriteScope, filterNavigation, kindOf, routeId, navigationModeScope, decodeNavigationMode, encodeNavigationMode } from './navigationModel';
+import { useNavigationPassage } from './useNavigationPassage';
+import './adaptiveNavigation.css';
 const Permission = new PermissionMoudle();
-
-type SidenavProps = {
-    color?: "primary" | "secondary" | "info" | "success" | "warning" | "error" | "dark" | "purple";
-    brand?: string;
-    brandName: string;
-    routes: RouteElement[];
-    runtimeManaged?: boolean;
-    navigationLoading?: boolean;
-    navigationError?: string | null;
-    [key: string]: any;
-};
-
-const RenderedRoutes = memo(function RenderedRoutes({
-    collapseName,
-    miniSidenav,
-    filteredRoutes,
-}: {
-    collapseName: string;
-    miniSidenav: boolean;
-    filteredRoutes: RouteElement[];
-}) {
-    return (
-        <>
-            {filteredRoutes.map(({ type, name, icon, title, noCollapse, key, route, nested, ref_type, isNew, redirect }) => {
-                const type_ = ref_type || type;
-
-                switch (type_) {
-                    case "visible":
-                        return (
-                            <NavLink key={key} to={route ?? ""}>
-                                <SidebarItem
-                                    label={name}
-                                    icon={icon}
-                                    active={collapseName !== "" ? key === collapseName : key === "dashboard"}
-                                    isNew={isNew}
-                                    redirect={redirect}
-                                />
-                            </NavLink>
-                        );
-
-                    case "nested": {
-                        const normalizedNested: RouteElement[] = Array.isArray(nested) ? nested : nested?.elements ?? [];
-                        return (
-                            <SidebarGroup
-                                key={key}
-                                icon={icon}
-                                label={name}
-                                collapseKey={key}
-                                collapseName={collapseName}
-                                items={normalizedNested}
-                            />
-                        );
-                    }
-
-                    case "title":
-                        return (
-                            <p
-                                key={key}
-                                className="px-7 mt-2 mb-1 ml-1 uppercase text-xs font-semibold nex-workspace-secondary"
-                            >
-                                {!miniSidenav && title}
-                            </p>
-                        );
-
-                    case "divider":
-                        return <span key={key} className="nex-workspace-divider m-6 block h-px rounded-md" />;
-
-                    default:
-                        return null;
-                }
-            })}
-        </>
-    );
-});
-
-function Sidenav({ color = "info", brand = "", brandName, routes, runtimeManaged = true, navigationLoading = false, navigationError = null, ...rest }: SidenavProps) {
-    const [userContext, setUserContext] = useContext(UserContext) as [
-        UserState | null,
-        React.Dispatch<React.SetStateAction<UserState | null>>
-    ];
-    const [controller, dispatch] = useMaterialUIController();
-    const { miniSidenav, transparentSidenav } = controller;
-    const { isMobile } = useResponsiveSidebar(); // ora abbiamo isMobile
-
+type SidenavProps = { brandName: string; routes: RouteElement[]; runtimeManaged?: boolean; navigationLoading?: boolean; navigationError?: string | null; [key: string]: any };
+function NavigationContent({ routes, compact, scope, loading, error, onNavigate }: { routes: RouteElement[]; compact: boolean; scope: string | null; loading: boolean; error: string | null; onNavigate: () => void }) {
     const location = useLocation();
-    const collapseName = location.pathname.replace("/", "");
-
-    // Stati di caricamento generali
-    const [loadStatus, setLoadStatus] = React.useState<{ [key: string]: any }>({
-        new_role: false, // Stato di caricamento per i messaggi
+    const [query, setQuery] = useState('');
+    const [favorites, setFavorites] = useState<string[]>(() => { try { return scope ? decodeFavorites(localStorage.getItem(scope)) : []; } catch { return []; } });
+    const current = activeTrail(routes, location.pathname);
+    const selectedId = current.length ? routeId(current[current.length - 1]) : null;
+    const passage = useNavigationPassage(selectedId);
+    const filtered = filterNavigation(routes, compact ? '' : query);
+    const options = favoriteOptions(routes);
+    const toggle = (node: RouteElement) => {
+        const id = routeId(node);
+        if (!options.some(option => routeId(option) === id)) return;
+        const next = favorites.includes(id) ? favorites.filter(v => v !== id) : [...favorites, id].slice(-100);
+        setFavorites(next);
+        try { if (scope) localStorage.setItem(scope, JSON.stringify(next)); } catch { /* storage unavailable: keep current session */ }
+    };
+    const renderRoutes = (nodes: RouteElement[], rail: boolean, pinned = false): React.ReactNode => nodes.map(node => {
+        const key = routeId(node);
+        switch (kindOf(node)) {
+            case 'title': return rail ? null : <div key={key} className="nex-adaptive-section-label">{node.title}</div>;
+            case 'divider': return <hr key={key} className="nex-adaptive-divider"/>;
+            case 'nested': return <SidebarGroup key={key} locationKey={location.pathname} label={node.name} icon={node.icon} compact={rail} active={current.some(v => routeId(v) === key)} forceOpen={!!query.trim() && !compact} passageKey={!pinned && rail && current.length > 1 && routeId(current[0]) === key ? passage : undefined}>{renderRoutes(filterNavigation(childrenOf(node), ''), false, pinned || rail)}</SidebarGroup>;
+            case 'visible': return <SidebarItem key={key} node={node} compact={rail} active={current.length > 0 && routeId(current[current.length-1]) === key} passageKey={!pinned && selectedId === key ? passage : undefined} favorite={favorites.includes(key)} onFavorite={scope && options.some(v => routeId(v) === key) ? () => toggle(node) : undefined} onNavigate={onNavigate}/>;
+            default: return null;
+        }
     });
-
-    const [menuRole, setMenuRole] = useState<boolean>(false);
-    const menuRef = useRef<HTMLDivElement>(null) as MutableRefObject<HTMLDivElement | null>; // Riferimento per il menu contestuale dei messaggi fissati
-
-    // chiudi su cambio route, se mobile
-    useEffect(() => {
-        if (isMobile) setSidebarOpen(dispatch, false);
-    }, [location.pathname, isMobile, dispatch]);
-
-    // chiudi su ESC
-    useEffect(() => {
-        if (!isMobile) return;
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setSidebarOpen(dispatch, false);
-        };
-        window.addEventListener("keydown", onKey);
-        return () => window.removeEventListener("keydown", onKey);
-    }, [isMobile, dispatch]);
-
-
-    // Navigation is now owned by navigation_resources.
-    // Fail closed: never render the legacy static routes while the runtime navigation is loading/failing.
+    const pinned = authorizedFavorites(routes, favorites);
+    return <>
+        {!compact && <div className="nex-adaptive-filter"><label htmlFor="nex-nav-filter">Moduli</label><input id="nex-nav-filter" type="search" placeholder="Filtra moduli…" value={query} onChange={event => setQuery(event.target.value)} disabled={loading || !!error}/></div>}
+        <div className="nex-adaptive-scroll">
+            {loading ? <div role="status" className="nex-adaptive-message">Caricamento navigazione…</div> : error ? <div role="alert" className="nex-adaptive-message">Navigazione non disponibile{!compact && <small>{error}</small>}</div> : <>
+                {scope && (compact || (pinned.length > 0 && !query.trim())) && (compact ? <SidebarGroup label="Preferiti" icon="star_outline" compact active={false} locationKey={location.pathname}>{pinned.length ? renderRoutes(pinned, false, true) : <div className="nex-adaptive-message">Nessun preferito</div>}</SidebarGroup> : <><div className="nex-adaptive-section-label">Preferiti</div>{pinned.length ? renderRoutes(pinned, false, true) : <div className="nex-adaptive-message">Nessun preferito</div>}<hr className="nex-adaptive-divider"/></>)}
+                {renderRoutes(filtered, compact)}
+                {!compact && query.trim() && !filtered.length && <div className="nex-adaptive-message">Nessun modulo corrispondente</div>}
+            </>}
+        </div>
+    </>;
+}
+function Sidenav({ routes, runtimeManaged = true, navigationLoading = false, navigationError = null }: SidenavProps) {
+    const [userContext] = useContext(UserContext) as [UserState | null, React.Dispatch<React.SetStateAction<UserState | null>>];
+    const [controller, dispatch] = useMaterialUIController();
+    const { miniSidenav, sidebarOpen } = controller;
+    const { isMobile } = useResponsiveSidebar();
+    const location = useLocation();
+    const compact = !isMobile && miniSidenav;
+    const close = () => setSidebarOpen(dispatch, false);
+    useEffect(() => { setSidebarOpen(dispatch, false); }, [location.pathname, isMobile, dispatch]);
+    // Fail closed; do not make favorites, filtering or breadcrumb an authorization authority.
     const filteredRoutes = useMemo(() => {
         const details = userContext?.details;
         if (!details || navigationLoading || navigationError) return [];
-
-        if (runtimeManaged) {
-            return routes;
-        }
-
-        // Development-only legacy fallback path. Production should always use runtimeManaged=true.
-        const result = Permission.RouteToShow(
-            details.ruolo,
-            routes,
-            details.username,
-            details.permissions
-        );
-
-        return (result?.Data as RouteElement[] | undefined) ?? [];
+        if (runtimeManaged) return routes;
+        const result = Permission.RouteToShow(details.ruolo, routes, details.username, details.permissions);
+        return Array.isArray(result?.Data) ? result.Data as RouteElement[] : [];
     }, [userContext?.details, routes, runtimeManaged, navigationLoading, navigationError]);
-
-
-
-    // hover/scrollbar show-hide
-    const [navIsFocused, setNavIsFocused] = useState(false);
-    const activedBar = useRef(false);
-    const timeoutId = useRef<number | null>(null);
-
-    const handleFocus = useCallback(() => {
-        activedBar.current = true;
-        if (timeoutId.current) {
-            window.clearTimeout(timeoutId.current);
-            timeoutId.current = null;
-        }
-        setNavIsFocused(true);
-    }, []);
-
-    const handleMouseLeave = useCallback(() => {
-        activedBar.current = false;
-        timeoutId.current = window.setTimeout(() => setNavIsFocused(false), 800);
-    }, []);
-
-    useEffect(() => {
-        return () => {
-            if (timeoutId.current && !activedBar.current) {
-                window.clearTimeout(timeoutId.current);
-            }
-        };
-    }, []);
-
-
-    return (
-        <>
-            {/* Backdrop mobile */}
-            {isMobile && !miniSidenav && (
-                <div
-                    onClick={() => setSidebarOpen(dispatch, false)}
-                    className="fixed inset-0 z-10 nex-legacy-sidebar-backdrop backdrop-blur-[1px]"
-                    aria-hidden
-                />
-            )}
-
-            <SidebarContainer
-                onMouseEnter={handleFocus}
-                onMouseLeave={handleMouseLeave}
-                transparent={transparentSidenav}
-                isMobile={isMobile}
-                open={miniSidenav}
-            >
-                <SideNavHeader NavLink={NavLink} isMobile={isMobile} navIsFocused={navIsFocused} />
-
-                <List
-                    className={`transition-all-css ${navIsFocused ? "overflow-y-auto overflow-x-hidden" : "overflow-hidden"}`}
-                    style={{ flexBasis: "100%" }}
-                    translate="no"
-                >
-                    {navigationLoading ? (
-                        <div className="space-y-3 px-4 py-3" aria-label="Caricamento navigazione">
-                            {Array.from({ length: 6 }).map((_, index) => (
-                                <div
-                                    key={index}
-                                    className="h-10 animate-pulse rounded-xl nex-legacy-skeleton"
-                                />
-                            ))}
-                        </div>
-                    ) : navigationError ? (
-                        <div className="mx-3 my-4 rounded-xl border nex-workspace-warning-border nex-workspace-warning p-3 text-xs">
-                            <div className="font-semibold">Navigazione non disponibile</div>
-                            {!miniSidenav && <div className="mt-1 opacity-80">{navigationError}</div>}
-                        </div>
-                    ) : (
-                        <RenderedRoutes
-                            collapseName={collapseName}
-                            miniSidenav={miniSidenav}
-                            filteredRoutes={filteredRoutes}
-                        />
-                    )}
-                </List>
-
-                <SideNavFooter menuRef={menuRef} setMenuRole={setMenuRole} />
-            </SidebarContainer>
-
-
-            <Tooltip
-                id="general-sidenav-tooltip"
-                place="bottom"
-                style={{
-                    maxWidth: "15vw",
-                    minWidth: 150,
-                    fontSize: "0.87rem",
-                    textAlign: "center",
-                    zIndex: 9999,
-                }}
-            />
-        </>
-    );
+    const details = userContext?.details;
+    const scope = runtimeManaged ? favoriteScope(details?.authz?.tenant, details?._id ?? details?.id, details?.authz?.activeGroupId) : null;
+    const modeScope = navigationModeScope(scope);
+    // Restore before paint for the authenticated identity; resize never writes this preference.
+    useLayoutEffect(() => {
+        if (!modeScope) return;
+        let saved = false;
+        try { saved = decodeNavigationMode(localStorage.getItem(modeScope)); } catch { /* blocked storage: expanded default */ }
+        setMiniSidenav(dispatch, saved);
+    }, [modeScope, dispatch]);
+    const toggleNavigation = () => {
+        if (isMobile) { close(); return; }
+        const next = !miniSidenav;
+        setMiniSidenav(dispatch, next);
+        try { if (modeScope) localStorage.setItem(modeScope, encodeNavigationMode(next)); } catch { /* in-memory preference survives resize */ }
+    };
+    return <>
+        <SidebarContainer isMobile={isMobile} open={sidebarOpen} compact={compact} onClose={close}>
+            <SideNavHeader compact={compact} isMobile={isMobile} onToggle={toggleNavigation}/>
+            <UserMultiRoles compact={compact}/>
+            <NavigationContent key={scope ?? 'unscoped'} routes={filteredRoutes} compact={compact} scope={scope} loading={navigationLoading} error={navigationError} onNavigate={() => { if (isMobile) close(); }}/>
+            <SideNavFooter compact={compact}/>
+        </SidebarContainer>
+        <Tooltip id="general-sidenav-tooltip" place="bottom" style={{ maxWidth: '15vw', minWidth: 150, fontSize: '0.87rem', textAlign: 'center', zIndex: 9999 }}/>
+    </>;
 }
-
 export default memo(Sidenav);

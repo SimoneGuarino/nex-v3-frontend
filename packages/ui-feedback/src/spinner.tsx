@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import React from "react";
 
 interface SpinnerProps {
@@ -7,19 +7,20 @@ interface SpinnerProps {
     className?: string;
 }
 
-const Spinner: React.FC<SpinnerProps> = ({ size = 50, color = "var(--nex-color-accent)", className = "" }) => (
-    <motion.div
+const Spinner: React.FC<SpinnerProps> = ({ size = 50, color = "var(--nex-color-accent)", className = "" }) => {
+    const reducedMotion = useReducedMotion();
+    return <motion.div
         className={className}
         style={{
             display: "inline-block",
             width: size,
             height: size,
         }}
-        animate={{ rotate: 360 }}
+        animate={{ rotate: reducedMotion ? 0 : 360 }}
         transition={{
-            repeat: Infinity,
+            repeat: reducedMotion ? 0 : Infinity,
             ease: "linear",
-            duration: 1,
+            duration: reducedMotion ? 0 : 1,
         }}
     >
         <svg
@@ -40,7 +41,7 @@ const Spinner: React.FC<SpinnerProps> = ({ size = 50, color = "var(--nex-color-a
                 strokeLinecap="round"
             />
         </svg>
-    </motion.div>
-);
+    </motion.div>;
+};
 
 export default Spinner;

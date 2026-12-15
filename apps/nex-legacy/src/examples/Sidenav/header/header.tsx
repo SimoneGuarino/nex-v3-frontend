@@ -1,48 +1,15 @@
-import React from "react"
-import { NavLink } from "react-router-dom";
-import { setMiniSidenav, useMaterialUIController } from "context/index";
-
+import React from "react";
 import { BsLayoutSidebar } from "react-icons/bs";
-
 import nexLogo from "assets/images/login/logo_nex_transp.webp";
 import nexLogoWhite from "assets/images/login/logo_nex_transp_white.webp";
 import { FDIconButton } from "@nex/fd-ui";
 import { useNexTheme } from "@nex/theme-system";
-
 const SidebarIcon = BsLayoutSidebar as React.FC<{ size?: number }>;
-
-interface SideNavHeaderProps {
-    NavLink: typeof NavLink;
-    isMobile: boolean;
-    navIsFocused: boolean;
-};
-
-export const SideNavHeader: React.FC<SideNavHeaderProps> = ({ isMobile, navIsFocused }) => {
-    const [controller, dispatch] = useMaterialUIController();
-    const { miniSidenav } = controller;
-
+export const SideNavHeader = ({ compact, isMobile, onToggle }: {compact: boolean; isMobile: boolean; onToggle: () => void}) => {
     const { preferences } = useNexTheme();
-    const darkMode = preferences.mode === "dark";
-
-    // per essere chiusa il sideNav deve essere settato su True
-    const handleMiniSidenav = () => setMiniSidenav(dispatch, !miniSidenav);
-
-    const btn = (className?: string) => (
-        <FDIconButton
-            icon={<SidebarIcon size={20} />}
-            variant="text"
-            dataTooltipId="general-sidenav-tooltip"
-            dataTooltipContent={`${!miniSidenav ? "chiudi" : "apri"} barra di navigazione`}
-            onClick={handleMiniSidenav}
-            className={`${className} h-fit`}
-        />
-    );
-
-    return <div className={`flex justify-between items-center mb-2 p-2 border-b nex-workspace-border`}>
-        {(navIsFocused && miniSidenav) ? btn("ml-auto mr-auto") :
-            <>
-                <img src={darkMode ? nexLogoWhite : nexLogo} alt="Nex Logo" className={` ${miniSidenav ? "ml-0" : "ml-4"} w-full max-w-[150px] select-none`} />
-                {!miniSidenav && btn()}
-            </>}
-    </div>
-}
+    const label = isMobile ? 'Chiudi navigazione' : compact ? 'Espandi navigazione' : 'Comprimi navigazione';
+    return <div className="nex-adaptive-brand">
+        <img src={preferences.mode === 'dark' ? nexLogoWhite : nexLogo} alt="NEX" />
+        <FDIconButton asMotion={false} icon={<SidebarIcon size={20}/>} variant="text" dataTooltipId="general-sidenav-tooltip" dataTooltipContent={label} aria-label={label} onClick={onToggle} />
+    </div>;
+};

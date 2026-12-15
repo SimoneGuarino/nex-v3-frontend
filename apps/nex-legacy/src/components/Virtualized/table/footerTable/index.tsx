@@ -133,6 +133,7 @@ function FooterTable(props: FooterTableProps): JSX.Element {
             p={1}
             alignItems="center"
             mt="auto"
+            className="nex-fd-evo-table-footer"
             borderTop="1px solid var(--nex-color-border)"
         >
             {showWarehouse ? (

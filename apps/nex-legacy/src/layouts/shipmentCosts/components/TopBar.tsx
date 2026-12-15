@@ -264,7 +264,7 @@ export function TopBar({
         <>
             {/* La barra resta ancorata al contenitore scrollabile della pagina Logistica e non alla finestra del browser. */}
             {/* Lo z-index 20 la mantiene sopra le tabelle virtualizzate, che usano z-index 10 per le colonne bloccate. */}
-            <FDBox data-tour="shipment-topbar" variant="gradient" border={true} radius="md" pad="sm" className="sticky top-0 z-20 shrink-0 flex flex-col md:flex-row gap-2 md:justify-between md:items-center w-full">
+            <FDBox data-tour="shipment-topbar" variant="gradient" border={true} radius="md" pad="sm" className="nex-fd-evo-operational-toolbar sticky top-0 z-20 shrink-0 flex flex-col md:flex-row gap-2 md:justify-between md:items-center w-full">
                 {/* switch per cambiare tab matched/unmatched */}
                 <FDBox variant="gradient-simple" border={true} radius="md" pad="sm" className="flex items-center gap-4 w-max text-[0.8em]">
                     <span

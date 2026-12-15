@@ -1,5 +1,5 @@
 export { default as FDBackdrop } from "./components/UI/box/FDBackdrop";
-export { default as FDBox, FDBoxProps } from "./components/UI/box/FDBox";
+export { default as FDBox, type FDBoxProps } from "./components/UI/box/FDBox";
 export { default as FDDialog } from "./components/UI/box/FDDialog";
 
 export { default as FDSkeleton } from "./components/UI/box/FDSkeleton";
@@ -23,7 +23,7 @@ export { default as FDSearchPanel, type FilterChip, type SearchItem} from "./com
 export { default as FDSharePanel, type ShareDoc, type ShareTarget } from "./components/UI/share/FDSharePanel";
 export { default as SidePanelShell, type SidePanelShellProps } from "./components/UI/panels/SidePanelShell";
 
-export { FDColor, FDButtonVariant } from "./components/palette/palette";
+export type { FDColor, FDButtonVariant } from "./components/palette/palette";
 
 export { clsx } from "./components/UI/box/FDBox";
 export { writeRecent } from "./components/UI/search/recentSearch";

@@ -1,89 +1,24 @@
-import React, { useMemo, useState, useCallback } from "react";
-import Collapse from "@mui/material/Collapse";
-import List from "@mui/material/List";
-import { NavLink } from "react-router-dom";
-import SidebarItem from "./SidebarItem";
-import { IoIosArrowUp } from "react-icons/io";
-import { IoChevronForwardOutline } from "react-icons/io5";
-
-
-const IconsArrowUp = IoIosArrowUp as React.FC<{ size?: number; className?: string, style?: React.CSSProperties }>;
-const ChevronRightIcon = IoChevronForwardOutline as React.FC<{ size?: number, className?: string, style?: React.CSSProperties }>;
-
-type SidebarGroupProps = {
-    icon?: React.ReactNode | string;
-    label: string;
-    collapseKey: string;      // es. "settings"
-    collapseName: string;     // route corrente senza "/"
-    items: RouteElement[];    // figli del gruppo
-};
-
-export default function SidebarGroup({
-    icon,
-    label,
-    collapseKey,
-    collapseName,
-    items,
-}: SidebarGroupProps) {
-    const children = useMemo<RouteElement[]>(
-        () => (Array.isArray(items) ? items.filter((e) => e.hide !== true) : []),
-        [items]
-    );
-
-    const isChildActive = useMemo(
-        () => children.some((e) => `${collapseKey}/${e.key}` === collapseName),
-        [children, collapseKey, collapseName]
-    );
-
-    const [open, setOpen] = useState<boolean>(isChildActive);
-    const toggle = useCallback(() => setOpen((v) => !v), []);
-
-    return (
-        <>
-            <SidebarItem
-                label={label}
-                icon={icon}
-                active={collapseKey === collapseName}
-                highlight={open || isChildActive}
-                onClick={toggle}
-                endAdornment={
-                    <ChevronRightIcon 
-                    size={15}
-                    className="nex-legacy-nav-icon"
-                    style={{transition: "transform 150ms ease-in", transform: open ? "rotate(90deg)" : "rotate(0)" }} />
-                }
-            />
-
-            <Collapse in={open} timeout="auto" unmountOnExit>
-                <List component="div" disablePadding>
-                    {children.map((data) => {
-                        const active =
-                            collapseName !== ""
-                                ? `${collapseKey}/${data.key}` === collapseName
-                                : data.key === "dashboard";
-
-                        const childNode = (
-                            <SidebarItem
-                                key={data.key}
-                                label={data.name}
-                                icon={data.icon}
-                                active={active}
-                                depth={1}
-                                isNew={data.isNew}
-                                redirect={data.redirect}
-                            />
-                        );
-
-                        return data.route ? (
-                            <NavLink key={data.key} to={data.route}>
-                                {childNode}
-                            </NavLink>
-                        ) : (
-                            childNode
-                        );
-                    })}
-                </List>
-            </Collapse>
-        </>
-    );
+import React, { useEffect, useId, useState } from 'react';
+import Collapse from '@mui/material/Collapse';
+import Popover from '@mui/material/Popover';
+import useMediaQuery from '@mui/material/useMediaQuery';
+import { NavigationIcon } from './SidebarItem';
+export default function SidebarGroup({ label, icon, compact, active, forceOpen, locationKey, passageKey, children }: { label: string; icon?: React.ReactNode | string; compact: boolean; active: boolean; forceOpen?: boolean; locationKey?: string; passageKey?: string; children: React.ReactNode }) {
+    const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+    const childrenId = useId();
+    const [expanded, setExpanded] = useState(active);
+    const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+    useEffect(() => { if (active) setExpanded(true); }, [active, locationKey]);
+    useEffect(() => { setAnchor(null); }, [compact, locationKey]);
+    const open = compact ? !!anchor : expanded || !!forceOpen;
+    return <div className="nex-adaptive-group">
+        <button type="button" className={`nex-adaptive-link nex-adaptive-group-trigger${active ? ' is-active' : ''}`} title={label} aria-label={label} aria-expanded={open} aria-controls={!compact && open ? childrenId : undefined} aria-haspopup={compact ? 'dialog' : undefined} onClick={event => compact ? setAnchor(anchor ? null : event.currentTarget) : setExpanded(v => !v)}>
+            <NavigationIcon icon={icon}/><span className="nex-adaptive-label">{label}</span><span className={`nex-adaptive-caret${open && !compact ? ' is-expanded' : ''}`} aria-hidden="true">›</span>{active && compact && passageKey && <span key={passageKey} className="nex-adaptive-passage" aria-hidden="true"/>}
+        </button>
+        {compact ? <Popover transitionDuration={reduceMotion ? 0 : "auto"} open={!!anchor} anchorEl={anchor} onClose={() => setAnchor(null)} anchorOrigin={{ vertical: 'top', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'left' }} PaperProps={{ className: 'nex-adaptive-flyout', role: 'dialog', 'aria-label': label }}>
+            <div className="nex-adaptive-flyout-heading">{label}</div><div onClick={event => { if (event.target instanceof Element && event.target.closest('a')) setAnchor(null); }}>{children}</div>
+        </Popover> : <Collapse in={open} timeout={reduceMotion ? 0 : { enter: 240, exit: 200 }} easing={{ enter: "cubic-bezier(.2,.8,.2,1)", exit: "ease-in-out" }} mountOnEnter unmountOnExit>
+            <div id={childrenId} className="nex-adaptive-children" aria-hidden={!open || undefined} {...(!open ? { inert: "" } : {})}>{children}</div>
+        </Collapse>}
+    </div>;
 }

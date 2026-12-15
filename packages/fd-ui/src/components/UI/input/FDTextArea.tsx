@@ -7,7 +7,7 @@ import React, {
     useRef,
     useState,
 } from "react";
-import { HTMLMotionProps, motion, Variants } from "framer-motion";
+import { HTMLMotionProps, motion, useReducedMotion, Variants } from "framer-motion";
 import type { FDColor } from "../../palette/palette";
 import { fdFieldClasses } from "../../palette/semanticClasses";
 
@@ -91,8 +91,8 @@ export const FDTextArea = memo(
             label,
             variant = "outline",
             color = "neutral",
-            size = "md",
-            radius = "xl",
+            size: requestedSize,
+            radius: requestedRadius,
             error,
             helperText,
             loading,
@@ -126,19 +126,21 @@ export const FDTextArea = memo(
             (typeof value === "string" && value.length > 0) ||
             (!!defaultValue && String(defaultValue).length > 0);
 
+        const reducedMotion = useReducedMotion();
+        const size = requestedSize ?? "md";
         const sizeCfg = sizeClasses[size];
         const vCfg = fdFieldClasses(variant, color);
 
         const baseClasses = useMemo(() => {
             const common =
-                `${radiusMap[radius]} ` +
-                "peer w-full transition-all duration-150 resize-none " +
-                `${sizeCfg.input} ${sizeCfg.padX} ${sizeCfg.padY} ` +
+                `${(requestedRadius === undefined ? "nex-fd-evo-control-radius" : radiusMap[requestedRadius])} ` +
+                "peer w-full  resize-none " +
+                `${requestedSize === undefined ? "nex-fd-evo-body" : sizeCfg.input} ${sizeCfg.padX} ${sizeCfg.padY} ` +
                 `${disabled ? "cursor-not-allowed" : ""} `;
             const vBase =
                 vCfg.base;
             return `${common} ${vBase} ${className}`;
-        }, [variant, sizeCfg, vCfg.base, disabled, className, radius]);
+        }, [variant, sizeCfg, vCfg.base, disabled, className, requestedRadius, requestedSize]);
 
         // --- Autosize --------------------------------------------------------
         const handleAutosize = () => {
@@ -180,9 +182,9 @@ export const FDTextArea = memo(
                         aria-describedby={helperText ? `${inputId}-help` : undefined}
                         disabled={disabled}
                         variants={inputVariants}
-                        initial="initial"
+                        initial={false}
                         animate="animate"
-                        whileFocus="focus"
+                        whileFocus={undefined}
                         placeholder={(label && animatedLabel && !focused) ? " " : placeholder}
                         value={value as any}
                         defaultValue={defaultValue as any}
@@ -214,7 +216,7 @@ export const FDTextArea = memo(
                             htmlFor={inputId}
                             className={`absolute left-3 ${size === "lg" ? "top-2.5" : "top-3"} 
                   origin-left pointer-events-none select-none ${vCfg.floating} ${sizeCfg.label}`}
-                            variants={labelVariants}
+                            variants={reducedMotion ? { rest: { y: 0, scale: 1, opacity: 0.9, transition: { duration: 0 } }, float: { y: -21, scale: 0.85, opacity: 0.9, transition: { duration: 0 } } } : labelVariants}
                             animate={focused || hasText ? "float" : "rest"}
                         >
                             {label}
@@ -224,7 +226,7 @@ export const FDTextArea = memo(
                     {/* Right top decorators: loader / counter */}
                     <div className="absolute right-2 top-2 flex items-center gap-2 text-xs nex-fd-field-muted">
                         {loading && (
-                            <span className="animate-spin h-4 w-4 border-2 border-t-transparent border-current rounded-full" />
+                            <span className="nex-fd-evo-spinner animate-spin h-4 w-4 border-2 border-t-transparent border-current rounded-full" />
                         )}
                         {showCount && typeof maxLength === "number" && (
                             <span>

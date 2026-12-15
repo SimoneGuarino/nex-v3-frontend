@@ -5,7 +5,7 @@
  * dipendenze:  Framer Motion, FDButton, createPortal.
  */
 import React, { useEffect, useRef } from "react";
-import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { createPortal } from "react-dom";
 import FDButton from "../buttons/FDButton";
 import { type FDColor } from "../../palette/palette";
@@ -73,13 +73,14 @@ const sizeMap: Record<FDDialogSize, string> = {
 
 const backdropVariants: Variants = {
     hidden: { opacity: 0 },
-    visible: { opacity: 1 },
+    visible: { opacity: 1, transition: { duration: 0.24 } },
+    exit: { opacity: 0, transition: { duration: 0.2 } },
 };
 
 const dialogVariants: Variants = {
-    hidden: { opacity: 0, scale: 0.95, y: -10 },
-    visible: { opacity: 1, scale: 1, y: 0, transition: { type: "spring" as const, damping: 25, stiffness: 400 } },
-    exit: { opacity: 0, scale: 0.95, y: -10, transition: { duration: 0.15 } },
+    hidden: { opacity: 0, scale: 0.985, y: 8, transition: { duration: 0.2, ease: "easeInOut" } },
+    visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.24, ease: "easeOut" } },
+    exit: { opacity: 0, scale: 0.985, y: 8, transition: { duration: 0.2, ease: "easeInOut" } },
 };
 
 export default function FDDialog({
@@ -105,6 +106,12 @@ export default function FDDialog({
     dataTour, //tag per tour system. PRENDE IL DIALOG INTERO
     confirmDataTour, //tag per tour system. PRENDE IL PULSANTE DI CONFERMA
 }: FDDialogProps) {
+    const reducedMotion = useReducedMotion();
+    const instant: Variants = {
+        hidden: { opacity: 0, transition: { duration: 0 } },
+        visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0 } },
+        exit: { opacity: 0, transition: { duration: 0 } },
+    };
     const dialogRef = useRef<HTMLDivElement>(null);
     const backdropGesture = useRef({ startedOutside: false, endedOutside: false });
     const isOutsidePanel = (target: EventTarget | null): boolean =>
@@ -165,9 +172,9 @@ export default function FDDialog({
             {open && (
                 <motion.div
                     className="fixed inset-0 z-50 flex items-center justify-center p-4"
-                    initial="hidden"
+                    initial={reducedMotion ? false : "hidden"}
                     animate="visible"
-                    exit="hidden"
+                    exit="exit"
                     onPointerDownCapture={handlePointerDownCapture}
                     onPointerUpCapture={handlePointerUpCapture}
                     onPointerCancelCapture={handlePointerCancelCapture}
@@ -176,7 +183,7 @@ export default function FDDialog({
                     {/* Backdrop */}
                     <motion.div
                         className="absolute inset-0 nex-fd-overlay-backdrop backdrop-blur-sm"
-                        variants={backdropVariants}
+                        variants={reducedMotion ? instant : backdropVariants}
                     />
 
                     {/* Dialog Panel */}
@@ -186,32 +193,32 @@ export default function FDDialog({
                             relative w-full ${sizeMap[size]}
                             nex-fd-overlay-surface
                             border nex-fd-overlay-divider
-                            rounded-2xl nex-fd-overlay-shadow
+                            nex-fd-evo-overlay-radius nex-fd-overlay-shadow
                             flex flex-col max-h-[90vh]
                             ${className}
                         `}
-                        variants={dialogVariants}
+                        variants={reducedMotion ? instant : dialogVariants}
                         onClick={(e) => e.stopPropagation()}
                         data-tour={dataTour}
                     >
                         {/* Header */}
                         {title && (
-                            <div className="flex items-center gap-2 px-5 py-4 border-b nex-fd-overlay-divider w-full">
+                            <div className="flex items-center gap-2 nex-fd-evo-dialog-header nex-fd-evo-material-satin border-b nex-fd-overlay-divider w-full">
                                 {titleIcon}
-                                <h2 className="text-lg font-semibold nex-fd-overlay-text w-full">
+                                <h2 className="nex-fd-evo-dialog-title nex-fd-overlay-text w-full">
                                     {title}
                                 </h2>
                             </div>
                         )}
 
                         {/* Content */}
-                        <div className={`flex-1 ${overflow ? "overflow-y-auto" : "overflow-y-hidden"} px-5 py-4 nex-fd-overlay-secondary`}>
+                        <div className={`flex-1 ${overflow ? "overflow-y-auto" : "overflow-y-hidden"} nex-fd-evo-dialog-body nex-fd-overlay-secondary`}>
                             {children}
                         </div>
 
                         {/* Actions */}
                         {!hideActions && (
-                            <div className="flex items-center justify-end gap-2 px-5 py-4 border-t nex-fd-overlay-divider">
+                            <div className="flex items-center justify-end gap-2 nex-fd-evo-dialog-actions border-t nex-fd-overlay-divider">
                                 {customActions ?? (
                                     <>
                                         {!hideCancel && (

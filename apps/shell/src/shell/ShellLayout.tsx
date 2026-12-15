@@ -1,4 +1,4 @@
-import React, { MutableRefObject, useRef, useState } from "react";
+import React, { MutableRefObject, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { MICROFRONTENDS, resolveActiveMicrofrontend, type ShellChromeMode } from "../config/microfrontends";
 import {
@@ -21,6 +21,7 @@ import { AiOutlineMessage } from "react-icons/ai";
 import { IoNotificationsOutline } from "react-icons/io5";
 import { UserInfo } from "../panels/components/userInfo";
 import { useNexTheme } from "@nex/theme-system";
+import "./adaptiveShell.css";
 
 const MessageIcon = AiOutlineMessage as React.FC<{ size?: number }>;
 const NotificationIcon = IoNotificationsOutline as React.FC<{ size?: number }>;
@@ -77,21 +78,21 @@ function HeaderAction({ label, count, icon, onClick }: { label: string; count?: 
             }}
             variant="text"
             dataTooltipId="btn-sidenav-icon-tooltip"
-            dataTooltipContent="Notifiche"
+            dataTooltipContent={label}
+            aria-label={label}
             onClick={onClick} // prima usava handleOpenMenu
             className="h-fit"
         />
     );
 }
 
-function ShellHeader({ chromeMode }: { chromeMode: ShellChromeMode }) {
+function ShellHeader({ chromeMode, label }: { chromeMode: ShellChromeMode; label: string }) {
     const connection = useRealtimeConnection();
     const maintenanceMode = useRealtimeMaintenanceMode();
     const notificationUnreadCount = useNotificationUnreadCount();
     const chatUnreadCount = useChatUnreadCount();
     const { preferences } = useNexTheme();
     // const session = useRealtimeSession();
-    const [userMenu, setUserMenu] = useState<boolean>(false);
     const userMenuRef = useRef<HTMLDivElement>(null) as MutableRefObject<HTMLDivElement | null>; // Riferimento per il menu contestuale dei messaggi fissati
 
     if (chromeMode === "hidden") return null;
@@ -99,16 +100,16 @@ function ShellHeader({ chromeMode }: { chromeMode: ShellChromeMode }) {
     const darkMode = preferences.mode === "dark";
 
     return (<>
-        <header className="sticky w-full top-0 py-2 z-1 flex justify-between items-center pl-4
-            border-b overflow-hidden min-h-[4rem] 
-            nex-workspace-surface nex-workspace-border"
-        >
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <img src={darkMode ? nexLogoWhite : nexLogo} alt="Nex Logo" className={` w-full max-w-[100px] select-none`} />
+        <header className="nex-shell-adaptive-header nex-workspace-surface nex-workspace-border">
+            <div className="nex-shell-adaptive-leading">
+                <img src={darkMode ? nexLogoWhite : nexLogo} alt="Nex Logo" className="nex-shell-adaptive-logo" />
 
-                <StatusPill online={connection.user} label="User socket" />
-                <StatusPill online={connection.chat} label="Chat socket" />
-                <StatusPill online={connection.admin} label="Admin socket" />
+                <span className="nex-shell-adaptive-label">{label}</span>
+                <div className="nex-shell-adaptive-status" aria-label="Stato connessioni">
+                    <StatusPill online={connection.user} label="User" />
+                    <StatusPill online={connection.chat} label="Chat" />
+                    <StatusPill online={connection.admin} label="Admin" />
+                </div>
                 {maintenanceMode ? (
                     <span className="nex-workspace-warning" style={{ padding: "6px 10px", borderRadius: 999, fontSize: 12, fontWeight: 700 }}>
                         Maintenance mode
@@ -116,7 +117,7 @@ function ShellHeader({ chromeMode }: { chromeMode: ShellChromeMode }) {
                 ) : null}
             </div>
 
-            <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+            <div className="nex-shell-adaptive-actions">
                 <HeaderAction label="Chat" count={chatUnreadCount} icon={<MessageIcon size={22} />} onClick={() => toggleGlobalPanel("chat", { source: "shell-header" })} />
                 <HeaderAction label="Notifiche" icon={<NotificationIcon size={22} />} count={notificationUnreadCount}
                     onClick={(event: React.MouseEvent<HTMLButtonElement>) => toggleGlobalPanel("notifications", {
@@ -126,9 +127,8 @@ function ShellHeader({ chromeMode }: { chromeMode: ShellChromeMode }) {
                         offset: 10,
                         modal: false,
                     }) /*() => toggleGlobalPanel("notifications", { source: "shell-header" })*/} />
-                    <span className="h-8 mx-4 nex-workspace-divider block w-[1px] rounded-md" />
-                <UserInfo menuRef={userMenuRef} open={() => setUserMenu(true)} status={userMenu} />
-                {/*<HeaderAction label={`Utente${session?.details?.nome ? ` · ${session.details.nome}` : ""}`} onClick={() => toggleGlobalPanel("profile", { source: "shell-header" })} />*/}
+                    <span className="nex-shell-adaptive-divider nex-workspace-divider" aria-hidden="true" />
+                <UserInfo menuRef={userMenuRef} open={() => toggleGlobalPanel("profile", { source: "shell-header" })} status={false} />
             </div>
         </header>
     </>
@@ -140,32 +140,22 @@ export default function ShellLayout({ children }: Props) {
     const activeMicrofrontend = resolveActiveMicrofrontend(location as any);
     const chromeMode = activeMicrofrontend?.chrome ?? "minimal";
     const showSidebar = chromeMode === "full";
-    // const showHeader = chromeMode !== "hidden";
 
-    if (chromeMode === "hidden") {
-        return (
-            <main className="nex-workspace-canvas" style={{ position: "relative", width: "100%", height: "100%" }}>
-                {children}
-            </main>
-        );
-    }
-
+    // Keep the content host in the same React position while chrome ownership changes.
     return (
-        <div style={{ width: "100%", height: "100%" }}>
+        <div className={`nex-shell-adaptive-frame${showSidebar ? " is-full" : ""}${chromeMode === "hidden" ? " is-hidden" : ""}`}>
             {showSidebar ? (
-                <aside className="nex-workspace-surface nex-workspace-border border-r" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
-                    <div style={{ fontSize: 22, fontWeight: 800, marginBottom: 12 }}>NEX Shell</div>
+                <aside className="nex-shell-adaptive-sidebar nex-workspace-surface nex-workspace-border">
+                    <div className="nex-shell-adaptive-sidebar-title">NEX Shell</div>
                     {Object.values(MICROFRONTENDS).map((mfe) => (
                         <NavItem key={mfe.name} to={mfe.route} label={mfe.label} />
                     ))}
                 </aside>
             ) : null}
-
-            <ShellHeader chromeMode={chromeMode} />
-            <main className="nex-workspace-canvas" style={{ minWidth: 0, minHeight: 0 }}>
+            {chromeMode !== "hidden" ? <ShellHeader chromeMode={chromeMode} label={activeMicrofrontend?.label ?? "Workspace"} /> : null}
+            <main className="nex-shell-adaptive-content nex-workspace-canvas">
                 {children}
             </main>
-
         </div>
     );
 }

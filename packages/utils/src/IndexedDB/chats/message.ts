@@ -155,7 +155,7 @@ export const SyncronizeIndexedDB = async (blocks: any) => {
         if (remainingLimit > 0) {
             const promises = blocks.map(async (block: any) => {
                 // Controlla l'esistenza del blocco
-                const blockExists = await new Promise((resolve, reject) => {
+                const blockExists = await new Promise<Record<string, unknown> | undefined>((resolve, reject) => {
                     const request = blockStore.get(block.idBlock);
                     request.onsuccess = () => resolve(request.result);
                     request.onerror = () => reject(`Error checking for existing block: ${request.error}`);

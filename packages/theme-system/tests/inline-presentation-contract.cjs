@@ -1648,7 +1648,7 @@ const contracts={
   }
 };
 function undoInline(f,s){
- s=s.replace(/\r\n/g,'\n'); const c=contracts[f];if(!c)return s;
+ s=require('./fd-operational-evolution-contract.cjs').undoOperational(f,s); const c=contracts[f];if(!c)return s;
  for(const e of [...c.edits].sort((a,b)=>b.offset-a.offset)){
   assert.equal(s.slice(e.offset,e.offset+e.after.length),e.after,`${f}: approved inline delta drift at ${e.offset}`);
   s=s.slice(0,e.offset)+e.before+s.slice(e.offset+e.after.length);

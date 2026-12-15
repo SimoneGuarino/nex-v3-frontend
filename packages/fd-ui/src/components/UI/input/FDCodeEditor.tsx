@@ -145,7 +145,7 @@ export const FDCodeEditor = memo(
             placeholder = "Scrivi codice...",
 
             variant = "outline",
-            radius = "xl",
+            radius: requestedRadius,
             color = "dark",
             fullWidth = true,
 
@@ -331,10 +331,10 @@ export const FDCodeEditor = memo(
         const wrapperClasses = useMemo(() => {
             const focusClasses = error ? "nex-fd-code-error" : "";
 
-            const radiusClass = variant === "underline" ? "rounded-none" : radiusMap[radius];
+            const radiusClass = variant === "underline" ? "rounded-none" : (requestedRadius === undefined ? "nex-fd-evo-panel-radius" : radiusMap[requestedRadius]);
 
             return [
-                "relative overflow-hidden transition-all duration-150 nex-fd-code",
+                "relative overflow-hidden  nex-fd-code",
                 fdTone(color),
                 variantMap[variant],
                 radiusClass,
@@ -344,7 +344,7 @@ export const FDCodeEditor = memo(
             ]
                 .join(" ")
                 .trim();
-        }, [color, disabled, editorClassName, error, radius, variant]);
+        }, [color, disabled, editorClassName, error, requestedRadius, variant]);
 
         const gutterClasses = useMemo(
             () =>
@@ -394,7 +394,7 @@ export const FDCodeEditor = memo(
 
                     {loading && (
                         <span
-                            className="absolute bottom-2 right-3 z-10 inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent nex-fd-editor-muted"
+                            className="absolute bottom-2 right-3 z-10 inline-block h-4 w-4 nex-fd-evo-spinner animate-spin rounded-full border-2 border-current border-t-transparent nex-fd-editor-muted"
                             aria-hidden
                         />
                     )}
@@ -437,9 +437,9 @@ export const FDCodeEditor = memo(
                             aria-invalid={!!error}
                             aria-describedby={helperText ? `${inputId}-help` : undefined}
                             variants={inputVariants}
-                            initial="initial"
+                            initial={false}
                             animate="animate"
-                            whileFocus="focus"
+                            whileFocus={undefined}
                             onChange={handleChange}
                             onKeyDown={handleKeyDown}
                             onBlur={handleBlur}

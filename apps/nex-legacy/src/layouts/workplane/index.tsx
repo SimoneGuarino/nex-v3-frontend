@@ -251,7 +251,7 @@ export default function Workplane() {
                     {visibleCount > 0 && (
                         <>
                             <div className="hidden md:block min-w-0 overflow-x-auto">
-                                <table className="w-full text-sm text-left" aria-label="Pratiche Workplane">
+                                <table className="nex-fd-evo-native-table w-full text-sm text-left" aria-label="Pratiche Workplane">
                                     <thead className="nex-op-panel-subtle text-xs uppercase nex-op-secondary">
                                         <tr>
                                             <th scope="col" className="px-3 py-3">Pratica / progetto</th>

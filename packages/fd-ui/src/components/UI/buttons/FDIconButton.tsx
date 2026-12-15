@@ -1,5 +1,5 @@
 import React, { forwardRef, memo } from "react";
-import { motion, type HTMLMotionProps, type Variants } from "framer-motion";
+import { motion, useReducedMotion, type HTMLMotionProps, type Variants } from "framer-motion";
 import { fdTone, fdVariant } from "../../palette/semanticClasses";
 
 type FDIconButtonVariant =
@@ -115,24 +115,10 @@ const roundedClasses: Record<FDIconButtonRounded, string> = {
 
 const motionVariants: Variants = {
     initial: { scale: 0.96, opacity: 0 },
-    animate: {
-        scale: 1,
-        opacity: 1,
-        transition: { type: "spring", stiffness: 320, damping: 24 },
-    },
-    hover: {
-        scale: 1.08,
-        transition: { type: "spring", stiffness: 420, damping: 22 },
-    },
-    tap: {
-        scale: 0.94,
-        transition: { type: "spring", stiffness: 520, damping: 30 },
-    },
-    exit: {
-        scale: 0.96,
-        opacity: 0,
-        transition: { duration: 0.15 },
-    },
+    animate: { scale: 1, opacity: 1, transition: { duration: 0.15, ease: "easeOut" } },
+    hover: { scale: 1 },
+    tap: { scale: 0.98, transition: { duration: 0.15, ease: "easeOut" } },
+    exit: { scale: 1, opacity: 1 },
 };
 
 const FDIconButtonInner = forwardRef<HTMLButtonElement, FDIconButtonProps>(
@@ -150,7 +136,7 @@ const FDIconButtonInner = forwardRef<HTMLButtonElement, FDIconButtonProps>(
             dataTooltipId,
             dataTooltipContent = "",
             style,
-            initial = true,
+            initial = false,
             rounded = "full",
             dataTour,
             asMotion = true,
@@ -158,13 +144,13 @@ const FDIconButtonInner = forwardRef<HTMLButtonElement, FDIconButtonProps>(
             ...rest
         } = props;
 
+        const reducedMotion = useReducedMotion();
         const isDisabled = disabled || loading;
 
         const baseClass = clsx(
-            "fd-icon-button nex-fd-button inline-flex items-center justify-center",
-            "transition-colors duration-150",
-            sizeClasses[size],
-            roundedClasses[rounded],
+            "fd-icon-button nex-fd-button nex-fd-evo-action inline-flex items-center justify-center",
+            props.size === undefined ? "nex-fd-evo-icon-size text-base" : sizeClasses[size],
+            props.rounded === undefined ? "nex-fd-evo-control-radius" : roundedClasses[rounded],
             variantClasses[variant],
             isDisabled ? "cursor-not-allowed" : "cursor-pointer",
             className,
@@ -176,6 +162,7 @@ const FDIconButtonInner = forwardRef<HTMLButtonElement, FDIconButtonProps>(
             type,
             onClick,
             disabled: isDisabled,
+            "aria-busy": loading || undefined,
             "aria-label": ariaLabel,
             "data-tour": dataTour,
             "data-tooltip-id": dataTooltipId,
@@ -185,7 +172,7 @@ const FDIconButtonInner = forwardRef<HTMLButtonElement, FDIconButtonProps>(
         } as const;
 
         const content = loading ? (
-            <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+            <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full nex-fd-evo-spinner animate-spin" />
         ) : (
             icon
         );
@@ -211,6 +198,7 @@ const FDIconButtonInner = forwardRef<HTMLButtonElement, FDIconButtonProps>(
             return (
                 <button {...commonDomProps} {...nativeRest}>
                     {content}
+                    {badgeRander}
                 </button>
             );
         }
@@ -221,11 +209,11 @@ const FDIconButtonInner = forwardRef<HTMLButtonElement, FDIconButtonProps>(
             <motion.button
                 {...commonDomProps}
                 variants={motionVariants}
-                initial={initial ? "initial" : false}
+                initial={!reducedMotion && initial ? "initial" : false}
                 animate="animate"
                 exit="exit"
-                whileHover={!isDisabled ? "hover" : undefined}
-                whileTap={!isDisabled ? "tap" : undefined}
+                whileHover={!isDisabled && !reducedMotion ? "hover" : undefined}
+                whileTap={!isDisabled && !reducedMotion ? "tap" : undefined}
                 {...motionRest}
             >
                 {content}

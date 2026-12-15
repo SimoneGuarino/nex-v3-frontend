@@ -80,7 +80,7 @@ const TopBar: React.FC<Props> = ({
     showCorrelated,
 }) => {
     return (
-        <FDBox radius='xl' className="dark:border nex-op-doc-card dark:shadow-xl backdrop-blur-sm">
+        <FDBox radius='xl' className="nex-fd-evo-operational-toolbar dark:border nex-op-doc-card dark:shadow-xl backdrop-blur-sm">
             <div className="mx-auto max-w-[1400px] py-3 flex flex-col gap-3">
                 {/* Row 1: search + view + actions */}
                 <div className={`px-4 flex flex-wrap ${selectionCount > 0 ? 'justify-center md:justify-between' : 'justify-between'} items-center gap-3 border-b nex-op-border pb-3`}>

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ensureChatBlock, loadChatMessages, searchChatUsers, sendChatMessage, type ChatBlock, type ChatMessage } from "@nex/shared-platform";
 import { useRealtimeSelector } from "@nex/realtime-store";
+import { FDButton } from "@nex/fd-ui";
 
 function sortMessages(messages: ChatMessage[]) {
   return [...messages].sort((a, b) => new Date(a.date ?? 0).getTime() - new Date(b.date ?? 0).getTime());
@@ -82,7 +83,7 @@ export default function ChatPanel() {
           <div style={{ fontSize: 18, fontWeight: 700 }}>Chat</div>
           <div className="nex-workspace-muted" style={{ fontSize: 12 }}>Utenti online: {usersOnline.length}</div>
         </div>
-        <input className="nex-workspace-field" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cerca utente..." />
+        <input className="nex-workspace-field nex-fd-evo-workspace-input" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cerca utente..." />
         <div style={{ display: "grid", gap: 8, overflow: "auto" }}>
           {searchResults.map((user, index) => (
             <button key={String(user._id ?? index)} type="button" onClick={() => openConversation(user)} className="nex-workspace-action border" style={{ textAlign: "left", borderRadius: 12, padding: 12 }}>
@@ -105,8 +106,8 @@ export default function ChatPanel() {
           {!displayedMessages.length ? <div className="nex-workspace-muted">Nessun messaggio.</div> : null}
         </div>
         <div className="border-t nex-workspace-border" style={{ padding: 12, display: "flex", gap: 8 }}>
-          <input className="nex-workspace-field" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Scrivi un messaggio..." style={{ flex: 1 }} />
-          <button type="button" className="nex-workspace-action nex-workspace-action-active" onClick={handleSend} disabled={busy || !activeBlock}>Invia</button>
+          <input className="nex-workspace-field nex-fd-evo-workspace-input" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Scrivi un messaggio..." style={{ flex: 1 }} />
+          <FDButton asMotion={false} type="button" color="primary" onClick={handleSend} disabled={busy || !activeBlock}>Invia</FDButton>
         </div>
       </section>
     </div>
