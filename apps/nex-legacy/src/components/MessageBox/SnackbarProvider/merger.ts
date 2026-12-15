@@ -1,9 +1,10 @@
 import Slide from '../transitions/Slide';
+import { getFunctionalMotionSpec } from '@nex/theme-system';
 import defaultIconVariants from '../utils/defaultIconVariants';
 import { InternalSnack } from '../types';
 
 export const defaults = {
-    maxSnack: 4,
+    maxSnack: 3,
     type: 'info',
     persist: false,
     hideIconVariant: false,
@@ -14,8 +15,8 @@ export const defaults = {
     anchorOrigin: { vertical: 'bottom', horizontal: 'right' },
     TransitionComponent: Slide,
     transitionDuration: {
-        enter: 225,
-        exit: 195,
+        enter: getFunctionalMotionSpec("notificationEnter").durationMs,
+        exit: getFunctionalMotionSpec("notificationExit").durationMs,
     },
 };
 

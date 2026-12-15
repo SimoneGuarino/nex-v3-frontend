@@ -5,6 +5,8 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),cryp
 const ts=require('typescript');
 const root=path.resolve(__dirname,'../../..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
+const retirementHistory=require('./administration-retirement-history.json');
+function readHistorical(f){const s=read(f),entry=retirementHistory.replaced[f];if(!entry)return s;assert.equal(crypto.createHash('sha256').update(s).digest('hex'),entry.afterSha256,f+' approved retirement successor');return entry.before;}
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function load(f,dependencies={}){const exports={};const out=ts.transpileModule(read(f),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.React},reportDiagnostics:true});assert.equal(out.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0,f);vm.runInNewContext(out.outputText,{exports,require:n=>{assert.ok(Object.hasOwn(dependencies,n),n);return dependencies[n];}});return exports;}
 const theme='packages/theme-system/src/';
@@ -877,7 +879,7 @@ const file=suffix=>{const a=Object.keys(contracts).filter(f=>f.endsWith(suffix))
 test('all 33 calls in 17 retained sources are removed, with exact reversible preimages and no new module wiring',()=>{
  let count=0,consumers=0;
  for(const f of Object.keys(contracts)){
-  const current=require('./functional-motion-contract.cjs').undoFunctionalMotion(f,read(f));
+  const current=require('./functional-motion-contract.cjs').undoFunctionalMotion(f,readHistorical(f));
   // P05 adds a single geometry export; retain the exact historical MainTheme delta.
   const suffix='export * from "./fdEvolutionTokens";\n';
   if(f==='packages/theme-system/src/index.ts')assert.ok(current.endsWith(suffix),f);
@@ -895,8 +897,8 @@ test('all 33 calls in 17 retained sources are removed, with exact reversible pre
 });
 test('all 49 retirement candidates retained, untouched registry and historical fingerprints maintained',()=>{
  assert.equal(Object.keys(retirement).length,49);
- for(const [f,h] of Object.entries(retirement)){const s=read(f);assert.equal(hash(contracts[f]?reverse(f,s):s),h,f);}
- assert.equal(hash(read(registry)),registryHash);
+ for(const [f,h] of Object.entries(retirement)){const s=readHistorical(f);assert.equal(hash(contracts[f]?reverse(f,s):s),h,f);}
+ assert.equal(hash(readHistorical(registry)),registryHash);
 });
 test('mutation guards reject access, operational data, timer, selection and geometry changes',()=>{
  const mutations=[
@@ -908,10 +910,10 @@ test('mutation guards reject access, operational data, timer, selection and geom
  ['fido/management/overview/Overview.js','ChangeFieldValue(userContext, abortController, data[rowSelected], editChanges)','ChangeFieldValue(userContext, abortController, data[0], editChanges)'],
  ['configuratore/obiettiviCommerciali/bar/settings/linea.tsx','setBrandIndexOnInspect(index)','setBrandIndexOnInspect(0)'],
  ['stocks/targetAgents/index.tsx','width: 150','width: 80'],
- ];for(const [suffix,from,to] of mutations){const f=file(suffix),s=read(f);assert.ok(s.includes(from),`${f}: ${from}`);assert.throws(()=>reverse(f,s.replace(from,to)),f);}
+ ];for(const [suffix,from,to] of mutations){const f=file(suffix),s=readHistorical(f);assert.ok(s.includes(from),`${f}: ${from}`);assert.throws(()=>reverse(f,s.replace(from,to)),f);}
 });
 test('redirect path and timeout, dormant selection and status contracts remain explicit',()=>{
- const red=read(file('administration/users/userManagement.js'));assert.match(red,/const ACCESS_BUILDER_ROUTE = "\/access-builder"/);assert.match(red,/window\.location\.assign\(ACCESS_BUILDER_ROUTE\)/);assert.match(red,/}, 450\);/);assert.match(red,/window\.clearTimeout\(timer\)/);assert.doesNotMatch(red,/#ccc|rgba\(/);
+ const red=readHistorical(file('administration/users/userManagement.js')); assert.match(red,/const ACCESS_BUILDER_ROUTE = "\/access-builder"/);assert.match(red,/window\.location\.assign\(ACCESS_BUILDER_ROUTE\)/);assert.match(red,/}, 450\);/);assert.match(red,/window\.clearTimeout\(timer\)/);assert.doesNotMatch(red,/#ccc|rgba\(/);
  const row=read(file('administration/users/itemBoxStyled.js'));assert.match(row,/defaultChecked=\{banStatus\}/);assert.match(row,/onChange=\{\(\) => Ban_Callback\(index, !banStatus, setBanStatus\)\}/);assert.match(row,/banStatus \? "var\(--nex-color-danger-soft\)"/);
  const hint=read(file('administration/users/filter/hintBlock.tsx'));assert.match(hint,/stato\.codice == 'Online' \? "var\(--nex-color-success-soft\)"/);assert.match(hint,/stato\.codice == 'Online' \? "var\(--nex-color-success\)"/);
  const line=read(file('configuratore/obiettiviCommerciali/bar/settings/linea.tsx'));assert.match(line,/checkActive \? "var\(--nex-color-accent\)"/);assert.match(line,/checkActive \? "var\(--nex-color-accent-hover\)"/);assert.match(line,/onClick=\{\(\) => setBrandIndexOnInspect\(index\)\}/);

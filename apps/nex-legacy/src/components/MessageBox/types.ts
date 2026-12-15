@@ -195,6 +195,10 @@ export interface SharedProps<V extends VariantType = VariantType> extends Partia
     className?: string;
     style?: React.CSSProperties;
     title?: string;
+    /** Optional presentation for non-error AI feedback; status variants retain priority. */
+    tone?: "ai";
+    /** Caller-supplied real progress, 0 to 100. No synthetic advancement. */
+    progress?: number;
     /**
      * Defines the notification type
      * @default info

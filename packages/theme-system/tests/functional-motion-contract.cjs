@@ -818,8 +818,11 @@ const contracts = {
   }
 };
 function undoFunctionalMotion(f, source, strict = true) {
-    const s = source.replace(/\r\n/g, '\n');
-    const c = contracts[f]; if (!c) return s;
+    const normalized = source.replace(/\r\n/g, '\n');
+    const c = contracts[f];
+    if (!strict && c?.before !== null && c && hash(normalized) === c.before) return normalized;
+    const s = require('./fluid-notification-contract.cjs').undoFluid(f,normalized,false);
+    if (!c) return s;
     // Some historical chains have already reversed P07; accept only its exact preimage there.
     if (!strict && c.before !== null && hash(s) === c.before) return s;
     assert.equal(hash(s), c.after, f+' P07 postimage drift');

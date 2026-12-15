@@ -157,8 +157,8 @@ class Permission {
                                 'user_management', 'general_settings', 'fb', 'gestione_fido', 'marketing', 'promozioni',
                                 'fb_cnr', 'administration', 'ordini', 'acquisti', 'commerciale', 'logistica', 'tesis', 'ins_of_fb',
                                 'fido_cliente', 'documentiPDF', 'contabilita', 'stock_fine_anno', "prodotti", 'consumabili_g&g',
-                                'conf_obiettivi_stocks', 'logs_prodotti', 'confg_obiettivi_stocks', 'newsletter',
-                                'configuratori', 'fornitori', 'ocf_logs', 'anagraficaClienti', 'drive', "cloud", 'mailUp_logs', 'gruppi_mailUp', 'newsletter', '404',
+                                'conf_obiettivi_stocks', 'confg_obiettivi_stocks', 'newsletter',
+                                'configuratori', 'fornitori', 'anagraficaClienti', 'drive', "cloud", 'mailUp_logs', 'gruppi_mailUp', 'newsletter', '404',
                                 "gestione_resi", 'web', 'correlati_automatici', 'correlati_manuali', 'correlati_regole_salvate', /*"queries_as400"*/,
                                 'Gestionesell', 'swot', 'correlazione_categorie_distributori', 'file_sellout', "sellout", 'resi', 'movimenti',
                                 /*"fatturati", 'clienti', "listini_promo", "procedure", 'lsd', */ "quotazioni", "dettagli_quotazione"];

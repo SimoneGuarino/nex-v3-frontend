@@ -2,6 +2,7 @@
  * Credit to MUI team @ https://mui.com
  */
 import * as React from 'react';
+import { getFunctionalMotionSpec, useNexReducedMotion } from '@nex/theme-system';
 import TransitionComponent from '../Transition';
 import useForkRef from '../useForkRef';
 import getTransitionProps from '../getTransitionProps';
@@ -104,12 +105,23 @@ const Slide = React.forwardRef<unknown, TransitionProps>((props, ref) => {
         ...other
     } = props;
 
+    const reduced = useNexReducedMotion();
+    const effectiveTimeout = reduced ? 0 : timeout;
     const nodeRef = React.useRef(null);
     const handleRefIntermediary = useForkRef((children as any).ref, nodeRef);
     const handleRef = useForkRef(handleRefIntermediary, ref);
 
+    const isFluid = (node: HTMLElement) => node.classList.contains('nex-fluid-snackbar');
+    const setFluidOffset = (node: HTMLElement, entering: boolean) => {
+        const x = direction === 'left' ? 22 : direction === 'right' ? -22 : 0;
+        const y = direction === 'down' ? -10 : direction === 'up' || entering ? 10 : 0;
+        node.style.transform = reduced ? 'none' : `translate3d(${x}px, ${y}px, 0) scale(.98)`;
+        node.style.webkitTransform = node.style.transform;
+        node.style.opacity = reduced && entering ? '1' : '0';
+    };
     const handleEnter: TransitionProps['onEnter'] = (node, isAppearing) => {
-        setTranslateValue(direction, node);
+        if (isFluid(node)) setFluidOffset(node, true);
+        else if (!reduced) setTranslateValue(direction, node);
         reflow(node);
 
         if (onEnter) {
@@ -118,37 +130,50 @@ const Slide = React.forwardRef<unknown, TransitionProps>((props, ref) => {
     };
 
     const handleEntering = (node: HTMLElement) => {
-        const easing = style?.transitionTimingFunction || defaultEasing.easeOut;
+        const easing = style?.transitionTimingFunction || (isFluid(node) ? getFunctionalMotionSpec("notificationEnter", reduced).cssEase : defaultEasing.easeOut);
         const transitionProps = getTransitionProps({
-            timeout,
+            timeout: effectiveTimeout,
             mode: 'enter',
             style: { ...style, transitionTimingFunction: easing },
         });
 
         node.style.webkitTransition = createTransition('-webkit-transform', transitionProps);
-        node.style.transition = createTransition('transform', transitionProps);
+        node.style.transition = createTransition(isFluid(node) ? ['transform', 'opacity'] : 'transform', transitionProps);
 
         node.style.webkitTransform = 'none';
         node.style.transform = 'none';
+        if (isFluid(node)) node.style.opacity = '1';
     };
 
     const handleExit: TransitionProps['onExit'] = (node) => {
-        const easing = style?.transitionTimingFunction || defaultEasing.sharp;
+        const easing = style?.transitionTimingFunction || (isFluid(node) ? getFunctionalMotionSpec("notificationExit", reduced, "exit").cssEase : defaultEasing.sharp);
         const transitionProps = getTransitionProps({
-            timeout,
+            timeout: effectiveTimeout,
             mode: 'exit',
             style: { ...style, transitionTimingFunction: easing },
         });
 
         node.style.webkitTransition = createTransition('-webkit-transform', transitionProps);
-        node.style.transition = createTransition('transform', transitionProps);
+        node.style.transition = createTransition(isFluid(node) ? ['transform', 'opacity'] : 'transform', transitionProps);
 
-        setTranslateValue(direction, node);
+        if (isFluid(node)) setFluidOffset(node, false);
+        else if (!reduced) setTranslateValue(direction, node);
 
         if (onExit) {
             onExit(node);
         }
     };
+
+    React.useEffect(() => {
+        if (reduced && nodeRef.current) {
+            const node = nodeRef.current as HTMLElement;
+            node.style.transition = 'none';
+            node.style.webkitTransition = 'none';
+            node.style.transform = 'none';
+            node.style.webkitTransform = 'none';
+            if (isFluid(node)) node.style.opacity = inProp ? '1' : '0';
+        }
+    }, [reduced, inProp]);
 
     const handleExited: TransitionProps['onExited'] = (node) => {
         // No need for transitions when the component is hidden
@@ -161,19 +186,19 @@ const Slide = React.forwardRef<unknown, TransitionProps>((props, ref) => {
     };
 
     const updatePosition = React.useCallback(() => {
-        if (nodeRef.current) {
+        if (nodeRef.current && !(nodeRef.current as HTMLElement).classList.contains('nex-fluid-snackbar') && !reduced) {
             setTranslateValue(direction, nodeRef.current);
         }
-    }, [direction]);
+    }, [direction, reduced]);
 
     React.useEffect(() => {
         // Skip configuration where the position is screen size invariant.
-        if (inProp || direction === 'down' || direction === 'right') {
+        if (reduced || inProp || direction === 'down' || direction === 'right') {
             return undefined;
         }
 
         const handleResize = debounce(() => {
-            if (nodeRef.current) {
+            if (nodeRef.current && !(nodeRef.current as HTMLElement).classList.contains('nex-fluid-snackbar')) {
                 setTranslateValue(direction, nodeRef.current);
             }
         });
@@ -184,7 +209,7 @@ const Slide = React.forwardRef<unknown, TransitionProps>((props, ref) => {
             handleResize.clear();
             containerWindow.removeEventListener('resize', handleResize);
         };
-    }, [direction, inProp]);
+    }, [direction, inProp, reduced]);
 
     React.useEffect(() => {
         if (!inProp) {
@@ -204,8 +229,8 @@ const Slide = React.forwardRef<unknown, TransitionProps>((props, ref) => {
             onExit={handleExit}
             onExited={handleExited}
             in={inProp}
-            timeout={timeout}
             {...other}
+            timeout={effectiveTimeout}
         >
             {(state, childProps) =>
                 React.cloneElement(children as any, {

@@ -29,6 +29,9 @@ const Snackbar = React.forwardRef<HTMLDivElement, SnackbarProps>((props, ref) =>
     } = props;
 
     const timerAutoHide = React.useRef<ReturnType<typeof setTimeout>>();
+    const hovered = React.useRef(false);
+    const focused = React.useRef(false);
+    const windowBlurred = React.useRef(false);
 
     const handleClose = useEventCallback((...args: [null, CloseReason, SnackbarKey]) => {
         if (onClose) {
@@ -37,7 +40,7 @@ const Snackbar = React.forwardRef<HTMLDivElement, SnackbarProps>((props, ref) =>
     });
 
     const setAutoHideTimer = useEventCallback((autoHideDurationParam?: number | null) => {
-        if (!onClose || autoHideDurationParam == null) {
+        if (!open || !onClose || autoHideDurationParam == null || hovered.current || focused.current || windowBlurred.current) {
             return;
         }
 
@@ -85,6 +88,7 @@ const Snackbar = React.forwardRef<HTMLDivElement, SnackbarProps>((props, ref) =>
         if (SnackbarProps.onMouseEnter) {
             SnackbarProps.onMouseEnter(event);
         }
+        hovered.current = true;
         handlePause();
     };
 
@@ -92,17 +96,34 @@ const Snackbar = React.forwardRef<HTMLDivElement, SnackbarProps>((props, ref) =>
         if (SnackbarProps.onMouseLeave) {
             SnackbarProps.onMouseLeave(event);
         }
+        hovered.current = false;
         handleResume();
+    };
+
+    const handleFocus: React.FocusEventHandler<HTMLDivElement> = (event) => {
+        SnackbarProps.onFocus?.(event);
+        focused.current = true;
+        handlePause();
+    };
+    const handleBlur: React.FocusEventHandler<HTMLDivElement> = (event) => {
+        SnackbarProps.onBlur?.(event);
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            focused.current = false;
+            handleResume();
+        }
     };
 
     React.useEffect(() => {
         if (!disableWindowBlurListener && open) {
-            window.addEventListener('focus', handleResume);
-            window.addEventListener('blur', handlePause);
+            const onWindowFocus = () => { windowBlurred.current = false; handleResume(); };
+            const onWindowBlur = () => { windowBlurred.current = true; handlePause(); };
+            window.addEventListener('focus', onWindowFocus);
+            window.addEventListener('blur', onWindowBlur);
 
             return () => {
-                window.removeEventListener('focus', handleResume);
-                window.removeEventListener('blur', handlePause);
+                window.removeEventListener('focus', onWindowFocus);
+                window.removeEventListener('blur', onWindowBlur);
+                windowBlurred.current = false;
             };
         }
 
@@ -116,6 +137,8 @@ const Snackbar = React.forwardRef<HTMLDivElement, SnackbarProps>((props, ref) =>
             className={clsx(ComponentClasses.Snackbar, className)}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
         >
             {children}
         </div>

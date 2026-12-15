@@ -1,18 +1,19 @@
 import React, { memo } from 'react';
 import clsx from 'clsx';
 import createTransition from '../transitions/createTransition';
+import { fdNotificationGeometry as g, getFunctionalMotionSpec } from '@nex/theme-system';
 import { makeStyles, ComponentClasses } from '../utils/styles';
 import { breakpoints, originKeyExtractor } from '../utils';
 import { ContainerClassKey, SnackbarProviderProps } from '../types';
 
 const indents = {
-    view: { default: 20, dense: 4 },
-    snackbar: { default: 6, dense: 2 },
+    view: { default: g.viewportMargin, dense: 4 },
+    snackbar: { default: g.gap / 2, dense: 2 },
 };
 
 const collapseWrapper = `.${ComponentClasses.CollapseWrapper}`;
 
-const xsWidthMargin = 16;
+const xsWidthMargin = g.mobileMargin;
 
 const styles = makeStyles({
     root: {
@@ -24,20 +25,20 @@ const styles = makeStyles({
         height: 'auto',
         width: 'auto',
         transition: createTransition(['top', 'right', 'bottom', 'left', 'max-width'], {
-            duration: 300,
-            easing: 'ease',
+            duration: getFunctionalMotionSpec('spatial').durationMs,
+            easing: getFunctionalMotionSpec('spatial').cssEase,
         }),
         // container itself is invisible and should not block clicks, clicks should be passed to its children
         // a pointerEvents: all is applied in the collapse component
         pointerEvents: 'none',
         [collapseWrapper]: {
             padding: `${indents.snackbar.default}px 0px`,
-            transition: 'padding 300ms ease 0ms',
+            transition: createTransition('padding', { duration: getFunctionalMotionSpec('spatial').durationMs, easing: getFunctionalMotionSpec('spatial').cssEase }),
         },
         maxWidth: `calc(100% - ${indents.view.default * 2}px)`,
         [breakpoints.downXs]: {
             width: '100%',
-            maxWidth: `calc(100% - ${xsWidthMargin * 2}px)`,
+            maxWidth: `calc(100% - ${xsWidthMargin * 2}px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))`,
         },
     },
     rootDense: {
@@ -50,7 +51,7 @@ const styles = makeStyles({
         flexDirection: 'column',
     },
     bottom: {
-        bottom: `${indents.view.default - indents.snackbar.default}px`,
+        bottom: `calc(${indents.view.default - indents.snackbar.default}px + env(safe-area-inset-bottom, 0px))`,
         flexDirection: 'column-reverse',
     },
     left: {
@@ -59,7 +60,7 @@ const styles = makeStyles({
             alignItems: 'flex-start',
         },
         [breakpoints.downXs]: {
-            left: `${xsWidthMargin}px`,
+            left: `calc(${xsWidthMargin}px + env(safe-area-inset-left, 0px))`,
         },
     },
     right: {
@@ -68,7 +69,7 @@ const styles = makeStyles({
             alignItems: 'flex-end',
         },
         [breakpoints.downXs]: {
-            right: `${xsWidthMargin}px`,
+            right: `calc(${xsWidthMargin}px + env(safe-area-inset-right, 0px))`,
         },
     },
     center: {

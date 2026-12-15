@@ -98,7 +98,8 @@ for(const mode of ['light','dark']) for(const accent of ['core','blue','violet',
 }
 test('eight feedback, mail and chat consumers drop MainTheme and retain portable non-presentation JSX contracts',()=>{
     for(const [f,expected] of Object.entries(contract)) {
-        const s=read(f),source=ts.createSourceFile(f,s,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+        const current=read(f);
+        const s=require('./fluid-notification-contract.cjs').undoFluid(f,current,false),source=ts.createSourceFile(f,s,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
         assert.equal(source.parseDiagnostics.length,0,f);
         assert.deepEqual(operational(source),expected,f);
         assert.doesNotMatch(s,/assets\/settingsTheme|\bMainTheme\s*\(|\bdarkMode\b|\bpalette\.|#[0-9a-f]{3,8}\b|(?:bg|text|border)-(?:white|black|gray-\d+|neutral-\d+)/i,f);

@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { navigateToPath } from "@nex/shared-platform";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
@@ -9,11 +10,7 @@ const ACCESS_BUILDER_ROUTE = "/access-builder";
 
 function UserManagement() {
     useEffect(() => {
-        const timer = window.setTimeout(() => {
-            window.location.assign(ACCESS_BUILDER_ROUTE);
-        }, 450);
-
-        return () => window.clearTimeout(timer);
+        navigateToPath(ACCESS_BUILDER_ROUTE, { replace: true });
     }, []);
 
     return (
@@ -35,7 +32,7 @@ function UserManagement() {
                         La gestione legacy di utenti, ruoli e permessi è stata sostituita dal nuovo builder centralizzato.
                         Verrai reindirizzato automaticamente alla nuova interfaccia.
                     </MDTypography>
-                    <MDButton color="info" variant="gradient" onClick={() => window.location.assign(ACCESS_BUILDER_ROUTE)}>
+                    <MDButton color="info" variant="gradient" onClick={() => navigateToPath(ACCESS_BUILDER_ROUTE, { replace: true })}>
                         Apri Access Builder
                     </MDButton>
                 </MDBox>

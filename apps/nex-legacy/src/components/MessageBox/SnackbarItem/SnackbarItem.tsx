@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import clsx from 'clsx';
 import Collapse from '../transitions/Collapse';
 import { getSlideDirection, toSnackbarAnchorOrigin, keepSnackbarClassKeys } from './utils';
@@ -23,7 +23,7 @@ const styles = makeStyles({
         right: 0,
         bottom: 0,
         left: 0,
-        minWidth: '288px',
+        minWidth: 0,
     },
 });
 
@@ -36,7 +36,6 @@ interface SnackbarItemProps extends Required<Pick<SnackbarProviderProps, 'onEnte
 }
 
 const SnackbarItem: React.FC<SnackbarItemProps> = (props) => {
-    const timeout = useRef<ReturnType<typeof setTimeout>>();
     const [collapsed, setCollapsed] = useState(true);
 
     const handleClose: NonNullable<SharedProps['onClose']> = createChainedFunction([
@@ -51,19 +50,8 @@ const SnackbarItem: React.FC<SnackbarItemProps> = (props) => {
     };
 
     const handleExitedScreen = useCallback((): void => {
-        timeout.current = setTimeout(() => {
-            setCollapsed((col) => !col);
-        }, 125);
+        setCollapsed(false);
     }, []);
-
-    useEffect(
-        () => (): void => {
-            if (timeout.current) {
-                clearTimeout(timeout.current);
-            }
-        },
-        []
-    );
 
     const { snack, classes: allClasses, Component = MaterialDesignContent } = props;
 

@@ -108,6 +108,7 @@ const functionalDurations = {
     press: g.motion.press, quick: g.motion.hover, overlay: g.motion.overlay,
     spatial: g.motion.spatial, signature: g.motion.signature,
     feedback: 180, dismiss: 200, drawerExit: 220, menuExit: 120,
+    notificationEnter: 380, notificationExit: 220,
     menuTap: 60, teamArrival: 220, pulse: 1800, spin: 1000, reasoningCycle: 8000, windowMode: 500,
 } as const;
 const functionalCurves = {
@@ -126,3 +127,9 @@ export function getFunctionalTransition(role: keyof typeof functionalDurations, 
     const { duration, ease } = getFunctionalMotionSpec(role, reduced, curve);
     return { type: "tween" as const, duration, ease };
 }
+
+/** P08.0B: shared notification presentation and stack geometry. */
+export const fdNotificationGeometry = {
+    width: 360, radius: 12, iconSize: 20, iconBox: 36,
+    titleSize: 13, messageSize: 12, gap: 10, viewportMargin: 24, mobileMargin: 12,
+} as const;

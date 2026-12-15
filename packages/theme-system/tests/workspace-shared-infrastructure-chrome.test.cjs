@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'../../..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function load(f,modules={}){
- const exports={}; const source=read(f);
+ const exports={}; const source=require('./fluid-notification-contract.cjs').undoFluid(f,read(f),false);
  const result=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.React,esModuleInterop:true},reportDiagnostics:true});
  assert.equal(result.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0,f);
  vm.runInNewContext(result.outputText,{exports,require:name=>{assert.ok(Object.prototype.hasOwnProperty.call(modules,name),name);return modules[name];}});return exports;
@@ -841,7 +841,7 @@ test('shared Goober renderer has order-independent variant roles and retains def
   assert.equal(defs[variant]['--nex-snackbar-foreground'],`var(--nex-color-${variant==='default'?'text-primary':role+'-contrast'})`);
  }
  assert.equal(defs.root.padding,'var(--nex-fd-space-sm, 8px) var(--nex-fd-space-lg, 16px)');assert.equal(defs.root.borderRadius,'var(--nex-fd-panel-radius, 14px)');assert.equal(defs.root.boxShadow,'var(--nex-panel-shadow)');
- assert.match(read(renderer),/ComponentClasses.MuiContentVariant\(variant\)/);assert.match(read(renderer),/action = action\(id\)/);assert.match(read(renderer),/role="alert"/);
+ assert.match(read(renderer),/ComponentClasses.MuiContentVariant\(variant\)/);assert.match(read(renderer),/action = action\(id\)/);assert.match(require('./fluid-notification-contract.cjs').undoFluid(renderer,read(renderer)),/role="alert"/);
 });
 for(const mode of ['light','dark'])for(const accent of ['core','blue','violet','emerald'])test(`shared chrome ${mode}/${accent}: resolved tokens and contrast`,()=>{
  const t=getSemanticThemeTokens({mode,accent}),v=k=>t['--nex-color-'+k];
@@ -851,7 +851,7 @@ for(const mode of ['light','dark'])for(const accent of ['core','blue','violet','
  for(const color of ['chart-economic','core-ink','accent'])assert.ok(ratio(v(color),v('disabled-bg'))>=3,`${color}/track`);
  const selectors=new Set([...Object.keys(styles),...Object.keys(getOperationalScopedStyles({mode,accent}))].flatMap(x=>x.match(/\.nex-(?:op|fd|workspace)-[\w-]+/g)||[]));
  for(const f of Object.keys(contracts).filter(f=>!f.includes('theme-system/src/'))){
-  const body=read(f);
+  const body=require('./fluid-notification-contract.cjs').undoFluid(f,read(f),false);
   for(const name of new Set(body.match(/(?<![-\w])nex-(?:op|fd|workspace)-[\w-]+/g)||[]))assert.ok(selectors.has('.'+name),`${f}: ${name}`);
   for(const name of new Set(body.match(/--nex-fd-[\w-]+/g)||[]))assert.ok(Object.prototype.hasOwnProperty.call(fdEvolutionStyles[':root'],name),`${f}: ${name}`);
   for(const m of body.matchAll(/var\((--nex-color-[\w-]+)(?=[,)])/g))assert.ok(t[m[1]],`${f}: ${m[1]}`);

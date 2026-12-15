@@ -1,103 +1,31 @@
 import React, { memo, forwardRef } from 'react';
 import clsx from 'clsx';
-import SnackbarContent from '../../SnackbarContent';
+import { FDSnackbar, type FDSnackbarTone } from '@nex/fd-ui';
 import { CustomContentProps } from '../../types';
-import { ComponentClasses, makeStyles } from '../../utils/styles';
-
-const classes = makeStyles({
-    root: {
-        backgroundColor: 'var(--nex-snackbar-background, var(--nex-color-surface-overlay))',
-        color: 'var(--nex-snackbar-foreground, var(--nex-color-text-primary))',
-        fontSize: 'var(--nex-fd-body-size, 14px)',
-        lineHeight: 1.43,
-        letterSpacing: '0.01071em',
-        alignItems: 'center',
-        padding: 'var(--nex-fd-space-sm, 8px) var(--nex-fd-space-lg, 16px)',
-        borderRadius: 'var(--nex-fd-panel-radius, 14px)',
-        boxShadow: 'var(--nex-panel-shadow)',
-    },
-    lessPadding: {
-        paddingLeft: `${8 * 2.5}px`,
-    },
-    default: {
-        '--nex-snackbar-background': 'var(--nex-color-surface-overlay)',
-        '--nex-snackbar-foreground': 'var(--nex-color-text-primary)',
-    },
-    success: {
-        '--nex-snackbar-background': 'var(--nex-color-success)',
-        '--nex-snackbar-foreground': 'var(--nex-color-success-contrast)',
-    },
-    error: {
-        '--nex-snackbar-background': 'var(--nex-color-danger)',
-        '--nex-snackbar-foreground': 'var(--nex-color-danger-contrast)',
-    },
-    warning: {
-        '--nex-snackbar-background': 'var(--nex-color-warning)',
-        '--nex-snackbar-foreground': 'var(--nex-color-warning-contrast)',
-    },
-    info: {
-        '--nex-snackbar-background': 'var(--nex-color-info)',
-        '--nex-snackbar-foreground': 'var(--nex-color-info-contrast)',
-    },
-    message: {
-        display: 'flex',
-        alignItems: 'center',
-        padding: '8px 0',
-    },
-    action: {
-        display: 'flex',
-        alignItems: 'center',
-        marginLeft: 'auto',
-        paddingLeft: '16px',
-        marginRight: '-8px',
-    },
-});
-
-const ariaDescribedby = 'notistack-snackbar';
+import { ComponentClasses } from '../../utils/styles';
+import defaultIconVariants from '../../utils/defaultIconVariants';
+import useSnackbar from '../../useSnackbar';
 
 const MaterialDesignContent = forwardRef<HTMLDivElement, CustomContentProps>((props, forwardedRef) => {
-    const {
-        id,
-        message,
-        action: componentOrFunctionAction,
-        iconVariant,
-        variant,
-        hideIconVariant,
-        style,
-        className,
-    } = props;
-
+    const { id, message, title, type, tone, progress, action: componentOrFunctionAction, iconVariant, variant, hideIconVariant, style, className } = props;
+    const { closeSnackbar } = useSnackbar();
+    const semanticTone: FDSnackbarTone = variant === 'success' || variant === 'error' || variant === 'warning' ? variant
+        : tone === 'ai' && (!type || type === 'info') ? 'ai'
+        : variant === 'info' ? 'info' : type ?? 'default';
     const icon = iconVariant[variant];
-
+    // Keep explicit caller-provided nodes; built-in icons now come from FD UI.
+    const customIcon = icon !== defaultIconVariants[variant] ? icon ?? null : undefined;
     let action = componentOrFunctionAction;
     if (typeof action === 'function') {
         action = action(id);
     }
-
-    return (
-        <SnackbarContent
-            ref={forwardedRef}
-            role="alert"
-            aria-describedby={ariaDescribedby}
-            style={style}
-            className={clsx(
-                ComponentClasses.MuiContent,
-                ComponentClasses.MuiContentVariant(variant),
-                classes.root,
-                { [classes.lessPadding]: !hideIconVariant && icon },
-                classes[variant],
-                className
-            )}
-        >
-            <div id={ariaDescribedby} className={classes.message}>
-                {!hideIconVariant ? icon : null}
-                {message}
-            </div>
-            {action && <div className={classes.action}>{action}</div>}
-        </SnackbarContent>
-    );
+    // The audited MEPA helper already supplies a keyed close action.
+    const mepaDismiss = Boolean(action && className?.split(/\s+/).includes('nex-op-mepa-snackbar'));
+    return <FDSnackbar ref={forwardedRef} tone={semanticTone} title={title} message={message} progress={progress}
+        icon={customIcon} hideIcon={hideIconVariant} style={style}
+        className={clsx(ComponentClasses.MuiContent, ComponentClasses.MuiContentVariant(variant), className)}
+        action={mepaDismiss ? undefined : action} trailingAction={mepaDismiss ? action : undefined}
+        onDismiss={mepaDismiss ? undefined : () => closeSnackbar(id)} />;
 });
-
 MaterialDesignContent.displayName = 'MaterialDesignContent';
-
 export default memo(MaterialDesignContent);

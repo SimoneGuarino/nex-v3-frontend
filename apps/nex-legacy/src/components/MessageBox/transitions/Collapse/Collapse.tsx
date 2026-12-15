@@ -2,6 +2,7 @@
  * Credit to MUI team @ https://mui.com
  */
 import * as React from 'react';
+import { getFunctionalMotionSpec, useNexReducedMotion } from '@nex/theme-system';
 import clsx from 'clsx';
 import { reflow } from '../utils';
 import TransitionComponent from '../Transition';
@@ -21,7 +22,6 @@ const classes = makeStyles({
 });
 
 const collapsedSize = '0px';
-const timeout = 175;
 
 interface CollapseProps {
     children: JSX.Element;
@@ -31,6 +31,9 @@ interface CollapseProps {
 
 const Collapse = React.forwardRef<HTMLDivElement, CollapseProps>((props, ref) => {
     const { children, in: inProp, onExited } = props;
+    const reduced = useNexReducedMotion();
+    const motion = getFunctionalMotionSpec("spatial", reduced);
+    const timeout = motion.durationMs;
 
     const wrapperRef = React.useRef<HTMLDivElement>(null);
 
@@ -49,6 +52,7 @@ const Collapse = React.forwardRef<HTMLDivElement, CollapseProps>((props, ref) =>
         const { duration: transitionDuration, easing } = getTransitionProps({
             timeout,
             mode: 'enter',
+            style: { transitionTimingFunction: motion.cssEase },
         });
 
         node.style.transitionDuration =
@@ -72,6 +76,7 @@ const Collapse = React.forwardRef<HTMLDivElement, CollapseProps>((props, ref) =>
         const { duration: transitionDuration, easing } = getTransitionProps({
             timeout,
             mode: 'exit',
+            style: { transitionTimingFunction: motion.cssEase },
         });
 
         node.style.transitionDuration =
@@ -83,6 +88,7 @@ const Collapse = React.forwardRef<HTMLDivElement, CollapseProps>((props, ref) =>
     return (
         <TransitionComponent
             in={inProp}
+            appear
             unmountOnExit
             onEnter={handleEnter}
             onEntered={handleEntered}
@@ -101,7 +107,7 @@ const Collapse = React.forwardRef<HTMLDivElement, CollapseProps>((props, ref) =>
                         pointerEvents: 'all',
                         overflow: 'hidden',
                         minHeight: collapsedSize,
-                        transition: createTransition('height'),
+                        transition: createTransition('height', { duration: timeout, easing: motion.cssEase }),
                         ...(state === 'entered' && {
                             overflow: 'visible',
                         }),

@@ -4,6 +4,7 @@ import CssBaseline from "@mui/material/CssBaseline";
 import GlobalStyles from "@mui/material/GlobalStyles";
 import { fdPresentationStyles } from "./fdPresentation";
 import { fdEvolutionStyles } from "./fdEvolutionPresentation";
+import { fluidNotificationStyles } from "./fluidNotificationPresentation";
 import { workspacePresentationStyles } from "./workspacePresentation";
 import { operationalSharedStyles } from "./operationalSharedPresentation";
 import { getFdMenuScopedStyles, getOperationalScopedStyles } from "./fdMenuScopedStyles";
@@ -77,6 +78,7 @@ export function NexThemeProvider({ children, presentation = "default" }: NexThem
                 <GlobalStyles styles={menuScopedStyles} />
                 <GlobalStyles styles={operationalSharedStyles} />
                 <GlobalStyles styles={operationalScopedStyles} />
+                <GlobalStyles styles={fluidNotificationStyles} />
                 {children}
             </MuiThemeProvider>
         </NexThemeContext.Provider>

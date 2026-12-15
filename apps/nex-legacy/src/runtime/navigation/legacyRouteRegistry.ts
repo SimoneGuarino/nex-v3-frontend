@@ -35,12 +35,10 @@ const Documenti = lazyDefault(() => import("layouts/documentiPDF"));
 const Cloud = lazyDefault(() => import("layouts/drive/brandsDrive"));
 const Contribuzione = lazyDefault(() => import("layouts/contribuzione"));
 const PesiVolumi = lazyDefault(() => import("layouts/pesiVolumi"));
-const OCFLogs = lazyNamed(() => import("layouts/administration/logs_oc_of"), "OCFLogs");
 const StocksTargetConfigurator = lazyNamed(() => import("layouts/configuratore/obiettiviStocks"), "StocksTargetConfigurator");
 const InserimentoFBOF = lazyDefault(() => import("layouts/ordini/inserimentoOFFB"));
 const PageNotFound = lazyNamed(() => import("layouts/404"), "PageNotFound");
 const Promozioni = lazyDefault(() => import("layouts/promozioni"));
-const ProductsLogs = lazyNamed(() => import("layouts/logs/priceVariations"), "ProductsLogs");
 const MailUpLogs = lazyDefault(() => import("layouts/logs/mailUpLogs/index"));
 const NewsletterClienti = lazyNamed(() => import("layouts/marketing/newsletters/index"), "NewsletterClienti");
 const GruppiMailUpClienti = lazyNamed(() => import("layouts/marketing/gruppi-mailUp/index"), "GruppiMailUpClienti");
@@ -153,8 +151,6 @@ export const legacyRouteRegistry: LegacyRouteRegistry = [
 
     { key: "administration", component: PageNotFound },
     { key: "user_management", component: UserManagement },
-    { key: "logs_prodotti", component: ProductsLogs },
-    { key: "ocf_logs", component: OCFLogs },
 
     { key: "maintenance", component: PageNotFound },
     { key: "404", component: PageNotFound },
