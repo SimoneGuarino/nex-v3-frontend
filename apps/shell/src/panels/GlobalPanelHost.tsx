@@ -229,7 +229,7 @@ function PanelSurface({
             radius={drawer ? "none" : "2xl"}
             pad="none"
             className={[
-                "flex min-h-0 flex-col overflow-hidden",
+                "flex min-h-0 flex-col overflow-hidden nex-motion-panel-arrival",
                 "border nex-workspace-border",
                 drawer ? "!border-y-0" : "",
                 placement === "drawer-right" ? "!border-r-0 !rounded-r-none" : "",

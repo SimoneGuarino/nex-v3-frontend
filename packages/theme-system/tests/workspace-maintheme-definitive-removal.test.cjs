@@ -877,7 +877,7 @@ const file=suffix=>{const a=Object.keys(contracts).filter(f=>f.endsWith(suffix))
 test('all 33 calls in 17 retained sources are removed, with exact reversible preimages and no new module wiring',()=>{
  let count=0,consumers=0;
  for(const f of Object.keys(contracts)){
-  const current=read(f);
+  const current=require('./functional-motion-contract.cjs').undoFunctionalMotion(f,read(f));
   // P05 adds a single geometry export; retain the exact historical MainTheme delta.
   const suffix='export * from "./fdEvolutionTokens";\n';
   if(f==='packages/theme-system/src/index.ts')assert.ok(current.endsWith(suffix),f);

@@ -23,7 +23,7 @@ import Badge from "@mui/material/Badge";
 // Icons
 import { AiOutlineMessage, AiOutlineUser } from "react-icons/ai";
 import { IoNotificationsOutline, IoLogOutOutline, IoDiamondSharp, IoSettingsOutline, IoList, IoCodeOutline, IoDownloadOutline } from "react-icons/io5";
-import { BsLayoutSidebar, BsStars } from "react-icons/bs";
+import { BsLayoutSidebar } from "react-icons/bs";
 import { MdOutlineFiberNew } from "react-icons/md";
 
 import defaultAvatar from "assets/images/blank-profile-picture-973460_960_720.webp";
@@ -41,7 +41,7 @@ import { FDIconButton, FDButton, ContextMenu } from "@nex/fd-ui";
 import { UserInfo } from "./components/userInfo";
 import { ChangeSessionGroupContext } from "classes/log-out";
 import { OnlineUsers } from "examples/Navbars/components/usersOnline";
-import { AIContext } from "context/AIContext";
+import { NavigationAIEntry, NavigationCommandButton } from "../Sidenav/NavigationActions";
 import { useNavigate } from "react-router-dom";
 import ReleaseNotesPanel from "./components/release/index";
 import clsx from "clsx";
@@ -65,7 +65,6 @@ const MessageIcon = AiOutlineMessage as React.FC<{ size?: number }>;
 const NotificationIcon = IoNotificationsOutline as React.FC<{ size?: number }>;
 const SidebarIcon = BsLayoutSidebar as React.FC<{ size?: number }>;
 const LogoutIcon = IoLogOutOutline as React.FC<{ size?: number }>;
-const StarIcon = BsStars as React.FC<{ size?: number; className?: string }>;
 const UserIcon = AiOutlineUser as React.FC<{ size?: number; className?: string }>;
 const DiamondIcon = IoDiamondSharp as React.FC<{ size?: number; className?: string }>;
 const SettingsIcon = IoSettingsOutline as React.FC<{ size?: number; className?: string }>;
@@ -189,12 +188,10 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
 
     const { hasCap } = useAuthz();
 
-    const canUseBuyerAssistant = hasCap(CAPS.BUYER_ASSISTANT_USE);
     const canViewOnlineUsers = hasCap(CAPS.USERS_ONLINE_VIEW);
 
     // Data about User
     const [userContext, setUserContext] = useContext(UserContext) as unknown as UserContextType;
-    const { open, setOpen, aiUnreadCount } = useContext(AIContext);
 
     const [NTIFdata] = useNTIFContext();
 
@@ -486,28 +483,7 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
                     </div>
                 </div>
                 <div className="nex-adaptive-actions">
-                    {/*---------------AI*/}
-                    {canUseBuyerAssistant && (
-                        <div className="nex-adaptive-ai">
-                            <FDButton
-                                variant="ghost"
-                                className="nex-legacy-ai-button nex-adaptive-ai-button"
-                                onClick={() => setOpen(!open)}
-                            >
-                                <StarIcon size={20} className="nex-adaptive-ai-icon" />
-                                <span>NEX AI</span>
-                                <Badge
-                                    badgeContent={aiUnreadCount}
-                                    color="error"
-                                    max={999}
-                                    overlap="rectangular"
-                                    className="nex-adaptive-ai-badge"
-                                >
-                                </Badge>
-                            </FDButton>
-                        </div>
-                    )}
-                    
+                    {!hasSidebar && <><NavigationCommandButton/><NavigationAIEntry compact/></>}
                     {!isMobile && <div className="nex-adaptive-presence"><OnlineUsers miniSidenav={miniSidenav} canViewOnlineUsers={canViewOnlineUsers} /></div>}
                     {!isMini && (
                         <>

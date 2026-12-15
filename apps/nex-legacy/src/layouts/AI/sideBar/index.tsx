@@ -1,3 +1,4 @@
+import { getFunctionalTransition, useNexReducedMotion } from "@nex/theme-system";
 // Context Generali
 import React, { useContext } from "react";
 import { AIContext, Conversation } from "context/AIContext";
@@ -92,6 +93,7 @@ const SideBar: React.FC<SideBarProps> = ({
     resetToHero,
     LoadConversation,
 }) => {
+    const reducedMotion = useNexReducedMotion();
     const { aiScope } = useContext(AIContext);
     const { history, conversation, capabilities } = useAiRuntime();
 
@@ -111,18 +113,18 @@ const SideBar: React.FC<SideBarProps> = ({
             {open && (
                 <motion.div
                     key="sidebar"
-                    initial={{ x: -250, opacity: 0 }}
+                    initial={reducedMotion ? false : { x: -250, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
-                    exit={{ x: -250, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: "easeInOut" }}
+                    exit={{ x: reducedMotion ? 0 : -250, opacity: 0, transition: getFunctionalTransition("drawerExit", reducedMotion, "exit") }}
+                    transition={getFunctionalTransition("spatial", reducedMotion)}
                     className="absolute z-20 flex h-full w-[280px] flex-col gap-6 border-r nex-op-border nex-op-panel-subtle nex-op-text"
                 >
                     {/* Header */}
                     <motion.div
                         className="flex flex-col gap-6 p-4"
-                        initial={{ opacity: 0, y: -10 }}
+                        initial={reducedMotion ? false : { opacity: .9, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, ease: "easeOut" }}
+                        transition={getFunctionalTransition("feedback", reducedMotion)}
                     >
                         <div className="flex gap-2">
                             <StarIcon size={30} className="drop-shadow-glow" />

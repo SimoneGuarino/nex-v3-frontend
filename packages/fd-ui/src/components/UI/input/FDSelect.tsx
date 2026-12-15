@@ -1,3 +1,4 @@
+import { getFunctionalTransition, useNexReducedMotion as useReducedMotion } from "@nex/theme-system";
 /**
  * FDSelect
  * -----------------------------------------------------------------------------
@@ -22,7 +23,7 @@ import React, {
     useLayoutEffect
 } from "react";
 import { fdFieldClasses } from "../../palette/semanticClasses";
-import { motion, useReducedMotion, Variants } from "framer-motion";
+import { motion, Variants } from "framer-motion";
 import { MdCheck, MdClose, MdExpandMore, MdSearch } from "react-icons/md";
 //import { TourCtx } from "tour/TourProvider";
 import { createPortal } from "react-dom";
@@ -61,8 +62,8 @@ const radiusMap: Record<FDRadius, string> = {
 /** Varianti di animazione per apertura/chiusura menu (framer-motion) */
 const popVariants: Variants = {
     hidden: { opacity: 0, scale: 0.98, y: -2 },
-    show: { opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 400, damping: 26 } },
-    exit: { opacity: 0, scale: 0.98, y: -2, transition: { duration: 0.12 } },
+    show: { opacity: 1, scale: 1, y: 0, transition: getFunctionalTransition("quick") },
+    exit: { opacity: 0, scale: 0.98, y: -2, transition: getFunctionalTransition("menuExit", false, "exit") },
 };
 
 /** Singola opzione del menu */
@@ -781,7 +782,7 @@ export const FDSelect = memo(function FDSelect<T = string>({
                         className={`absolute left-3 ${requestedSize === undefined ? "nex-fd-evo-label" : size === "lg" ? "top-2.5" : "top-3"} origin-left pointer-events-none select-none
                         ${vCfg.floating} ${sizeCfg.label}`}
                         animate={open || hasValue ? { y: -21, scale: 0.85 } : { y: 0, scale: 1 }}
-                        transition={{ duration: reducedMotion ? 0 : 0.16 }}
+                        transition={getFunctionalTransition("quick", reducedMotion)}
                     >
                         {label}
                     </motion.label>

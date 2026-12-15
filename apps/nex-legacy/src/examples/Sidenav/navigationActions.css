@@ -1,0 +1,30 @@
+/* Navigation tools are compositional, not another theme. */
+.nex-navigation-tools, .nex-adaptive-actions { --nex-navigation-tool-height: max(38px, var(--nex-fd-control-height)); }
+.nex-navigation-tools { flex: none; display: grid; gap: 8px; padding: 0 5px 10px; min-width: 0; }
+.nex-navigation-tools > label { color: var(--nex-color-text-secondary); font-size: 11px; text-transform: uppercase; font-weight: 600; letter-spacing: .07em; }
+.nex-navigation-search-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--nex-navigation-tool-height); gap: 6px; align-items: center; min-width: 0; }
+.nex-navigation-filter-field { min-width: 0; }
+.nex-navigation-tools .nex-navigation-filter-field input.nex-navigation-filter-input { width: 100%; min-width: 0; box-sizing: border-box; height: var(--nex-navigation-tool-height); border: 1px solid transparent; border-radius: var(--nex-fd-control-radius); padding: 0 8px 0 32px; font-size: 13px; background: var(--nex-color-surface-subtle); color: var(--nex-color-text-primary); box-shadow: none; transition: background-color var(--nex-fd-motion-hover) ease-out, border-color var(--nex-fd-motion-hover) ease-out; }
+.nex-navigation-tools .nex-navigation-filter-field input.nex-navigation-filter-input::placeholder { color: var(--nex-color-text-secondary); }
+.nex-navigation-tools .nex-navigation-filter-field input.nex-navigation-filter-input:focus { outline: 2px solid var(--nex-color-focus-ring); outline-offset: -2px; border-color: transparent; }
+.nex-navigation-filter-field .nex-fd-field-muted { color: var(--nex-color-text-secondary); }
+.nex-navigation-tools button.nex-navigation-command, .nex-adaptive-actions button.nex-navigation-command { box-sizing: border-box; width: var(--nex-navigation-tool-height); min-width: var(--nex-navigation-tool-height); height: var(--nex-navigation-tool-height); padding: 0; border: 1px solid transparent; border-radius: var(--nex-fd-control-radius); box-shadow: none; background: var(--nex-color-surface-subtle); color: var(--nex-color-text-secondary); display: inline-flex; align-items: center; justify-content: center; }
+.nex-navigation-tools button.nex-navigation-command:enabled:hover, .nex-adaptive-actions button.nex-navigation-command:enabled:hover { background: var(--nex-color-accent-soft); color: var(--nex-color-accent-ink); }
+.nex-navigation-tools button.nex-navigation-ai-entry, .nex-adaptive-actions button.nex-navigation-ai-entry { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 9px; box-sizing: border-box; width: 100%; min-width: 0; height: max(40px, var(--nex-navigation-tool-height)); padding: 0 10px; border: 1px solid transparent; border-radius: 10px; background: linear-gradient(var(--nex-color-surface), var(--nex-color-surface)) padding-box, var(--nex-gradient-signature) border-box; color: var(--nex-color-text-primary); font-size: 13px; font-weight: 600; box-shadow: none; transition: color var(--nex-fd-motion-hover) ease-out, box-shadow var(--nex-fd-motion-hover) ease-out; }
+.nex-navigation-tools button.nex-navigation-ai-entry:enabled:hover, .nex-adaptive-actions button.nex-navigation-ai-entry:enabled:hover, .nex-navigation-tools button.nex-navigation-ai-entry[aria-expanded=true], .nex-adaptive-actions button.nex-navigation-ai-entry[aria-expanded=true] { background: linear-gradient(var(--nex-color-surface-subtle), var(--nex-color-surface-subtle)) padding-box, var(--nex-gradient-signature) border-box; color: var(--nex-color-evolution-ink); }
+.nex-navigation-ai-glyph { flex: none; color: var(--nex-color-evolution-ink); transition: transform var(--nex-fd-motion-hover) var(--nex-fd-motion-ease-navigation); }
+.nex-navigation-ai-entry:hover .nex-navigation-ai-glyph { transform: scale(1.08); }
+.nex-navigation-ai-label { flex: 1; text-align: left; min-width: 0; white-space: nowrap; }
+.nex-navigation-ai-arrow { flex: none; color: var(--nex-color-text-secondary); margin-left: 5px; }
+.nex-navigation-ai-unread { margin-inline: 5px; }
+.nex-navigation-tools button.nex-navigation-command:focus-visible, .nex-navigation-tools button.nex-navigation-ai-entry:focus-visible, .nex-adaptive-actions button.nex-navigation-command:focus-visible, .nex-adaptive-actions button.nex-navigation-ai-entry:focus-visible { outline: 2px solid var(--nex-color-focus-ring); outline-offset: -2px; }
+.nex-navigation-tools.is-compact { padding-inline: 0; justify-items: center; }
+.nex-navigation-tools button.nex-navigation-ai-entry.is-icon-only, .nex-adaptive-actions button.nex-navigation-ai-entry.is-icon-only { width: max(40px, var(--nex-navigation-tool-height)); min-width: max(40px, var(--nex-navigation-tool-height)); padding: 0; justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .nex-navigation-tools *, .nex-adaptive-actions .nex-navigation-ai-entry, .nex-adaptive-actions .nex-navigation-command, .nex-navigation-ai-glyph { transition: none !important; animation: none !important; } .nex-navigation-ai-entry:hover .nex-navigation-ai-glyph { transform: none; } }
+/* FDButton wraps its children in one inline-flex span. Keep alignment within that public renderer. */
+.nex-navigation-tools button.nex-navigation-ai-entry > span, .nex-adaptive-actions button.nex-navigation-ai-entry > span { display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; }
+.nex-navigation-tools button.nex-navigation-ai-entry.is-icon-only > span, .nex-adaptive-actions button.nex-navigation-ai-entry.is-icon-only > span { justify-content: center; }
+
+.nex-navigation-tools .nex-navigation-filter-field input.nex-navigation-filter-input:disabled { background: var(--nex-color-disabled-bg); color: var(--nex-color-disabled-text); cursor: not-allowed; }
+.nex-navigation-tools .nex-navigation-filter-field input.nex-navigation-filter-input:disabled::placeholder { color: var(--nex-color-disabled-text); }
+@media (pointer: coarse) { .nex-navigation-tools { --nex-navigation-tool-height: max(44px, var(--nex-fd-control-height)); } }

@@ -19,6 +19,7 @@
     },
     "dependencies": {
         "@nex/shared-platform": "*",
+        "@nex/theme-system": "*",
         "@nex/utils": "*"
     },
     "peerDependencies": {

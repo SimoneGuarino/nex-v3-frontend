@@ -160,8 +160,9 @@ const contracts = {
   }
 };
 function undoLightPassage(f,source) {
- const body=source.replace(/\r\n/g,'\n'), c=contracts[f];
- if(!c) return body;
+ const c=contracts[f];
+ if(!c) return source.replace(/\r\n/g,'\n');
+ const body=require('./functional-motion-contract.cjs').undoFunctionalMotion(f,require('./navigation-refinement-contract.cjs').undoNavigationRefinement(f,source,false),false);
  assert.equal(hash(body),c.afterSha256,`${f}: Light Passage candidate drift`);
  if(c.beforeSha256===null) return null;
  let result=body;

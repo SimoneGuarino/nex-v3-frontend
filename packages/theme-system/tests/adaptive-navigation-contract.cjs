@@ -1,6 +1,7 @@
 // P03 approved adaptive chrome delta. Existing contracts can be reconstructed exactly.
 const assert=require('node:assert/strict'), crypto=require('node:crypto');
 const {undoLightPassage}=require('./light-passage-contract.cjs');
+const {undoCommandCenter}=require('./command-center-contract.cjs');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const contracts = {
   "apps/nex-legacy/src/shell/AppShell.tsx": {
@@ -454,7 +455,9 @@ const contracts = {
   }
 };
 function undoAdaptive(f,source) {
- const body=undoLightPassage(f,source), c=contracts[f];
+ const c=contracts[f];
+ const input=c?require('./functional-motion-contract.cjs').undoFunctionalMotion(f,require('./navigation-refinement-contract.cjs').undoNavigationRefinement(f,source,false),false):source;
+ const body=undoLightPassage(f,undoCommandCenter(f,input));
  if(!c) return body;
  assert.equal(hash(body),c.afterSha256,`${f}: P03 candidate drift`);
  if(c.beforeSha256===null) return null;

@@ -1769,7 +1769,7 @@ test('all 49 audited commercial and AI files plus Compare legend consumer retain
  let count=0,calls=0;for(const f of Object.keys(contracts)){const s=read(f),before=reverse(f,s);const a=parse(f,s),b=parse(f,before);assert.equal(reverse(f,s.replace(/\n/g,'\r\n')),before,f);
   if(f===styleFile)continue;
   count+=matches(before,colorOccurrence).length;calls+=mainThemeCalls(b);assert.equal(matches(s,colorOccurrence).length,0,f);assert.equal(mainThemeCalls(a),0,f);assert.doesNotMatch(s,/from\s+["']assets\/settingsTheme(?:\.tsx)?["']/);
-  assert.deepEqual(matches(s,structural),matches(before,structural),`${f}: structural matches`);
+  assert.deepEqual(matches(require('./functional-motion-contract.cjs').undoFunctionalMotion(f,s),structural),matches(before,structural),`${f}: structural matches`);
  }
  assert.equal(Object.keys(contracts).length,51);assert.equal(count,623);assert.equal(calls,2);
 });

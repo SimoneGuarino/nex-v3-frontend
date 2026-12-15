@@ -1,3 +1,4 @@
+import { getFunctionalTransition, useNexReducedMotion as useReducedMotion } from "@nex/theme-system";
 import React, {
     forwardRef,
     memo,
@@ -7,7 +8,7 @@ import React, {
     useState,
     HTMLInputTypeAttribute,
 } from "react";
-import { HTMLMotionProps, motion, useReducedMotion, Variants } from "framer-motion";
+import { HTMLMotionProps, motion, Variants } from "framer-motion";
 import type { FDColor } from "../../palette/palette";
 import { fdFieldClasses } from "../../palette/semanticClasses";
 
@@ -37,21 +38,21 @@ export interface FDInputProps
 
 /** micro-animazioni per input e label */
 const inputVariants: Variants = {
-    initial: { opacity: 0, scale: 0.98 },
+    initial: { opacity: 1, scale: 1 },
     animate: {
         opacity: 1,
         scale: 1,
-        transition: { type: "spring", stiffness: 300, damping: 24 },
+        transition: getFunctionalTransition("quick"),
     },
     focus: {
-        scale: 1.002,
-        transition: { type: "spring", stiffness: 400, damping: 22 },
+        scale: 1,
+        transition: getFunctionalTransition("quick"),
     },
 };
 
 const labelVariants: Variants = {
-    rest: { y: 0, scale: 1, opacity: 0.9 },
-    float: { y: -21, scale: 0.85, opacity: 0.9, transition: { duration: 0.16 } },
+    rest: { y: 0, scale: 1, opacity: 0.9, transition: getFunctionalTransition("quick") },
+    float: { y: -21, scale: 0.85, opacity: 0.9, transition: getFunctionalTransition("quick") },
 };
 
 const sizeClasses: Record<FDInputSize, { input: string; label: string; padX: string }> = {

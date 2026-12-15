@@ -1,3 +1,4 @@
+import { getFunctionalTransition, useNexReducedMotion as useReducedMotion } from "@nex/theme-system";
 /**
  * FDDate
  * -----------------------------------------------------------------------------
@@ -14,7 +15,7 @@
 
 import React, { memo, useId, useMemo, useState } from "react";
 import { fdFieldClasses } from "../../palette/semanticClasses";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { MdEvent, MdClose } from "react-icons/md"; // o le tue icone
 import { IoCalendarOutline } from "react-icons/io5";
 
@@ -248,7 +249,7 @@ export const FDDate = memo(function FDDate(props: FDDateProps) {
                             className={`absolute left-3 ${requestedSize === undefined ? "nex-fd-evo-label" : size === "lg" ? "top-2.5" : "top-3"} origin-left pointer-events-none select-none
                                 ${vCfg.floating} ${sizeCfg.label}`}
                             animate={hasValue ? { y: -21, scale: 0.85 } : { y: 0, scale: 1 }}
-                            transition={{ duration: reducedMotion ? 0 : 0.16 }}
+                            transition={getFunctionalTransition("quick", reducedMotion)}
                         >
                             {label}
                         </motion.label>
@@ -326,7 +327,7 @@ export const FDDate = memo(function FDDate(props: FDDateProps) {
                         className={`absolute left-3 ${requestedSize === undefined ? "nex-fd-evo-label" : size === "lg" ? "top-2.5" : "top-3"} origin-left pointer-events-none select-none
                             ${vCfg.floating} ${sizeCfg.label}`}
                         animate={val?.from ? { y: -21, scale: 0.85 } : { y: 0, scale: 1 }}
-                        transition={{ duration: reducedMotion ? 0 : 0.16 }}
+                        transition={getFunctionalTransition("quick", reducedMotion)}
                     >
                         {fromLabel}
                     </motion.label>
@@ -375,7 +376,7 @@ export const FDDate = memo(function FDDate(props: FDDateProps) {
                         className={`absolute left-3 ${requestedSize === undefined ? "nex-fd-evo-label" : size === "lg" ? "top-2.5" : "top-3"} origin-left pointer-events-none select-none
                             ${vCfg.floating} ${sizeCfg.label}`}
                         animate={val?.to ? { y: -21, scale: 0.85 } : { y: 0, scale: 1 }}
-                        transition={{ duration: reducedMotion ? 0 : 0.16 }}
+                        transition={getFunctionalTransition("quick", reducedMotion)}
                     >
                         {toLabel}
                     </motion.label>

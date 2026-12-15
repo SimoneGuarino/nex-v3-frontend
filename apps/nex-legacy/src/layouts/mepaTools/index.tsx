@@ -1,5 +1,8 @@
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useUserContext } from "context/UserContext";
+import { useContextCommands } from "runtime/navigation/useContextCommands";
+import type { ContextCommand } from "@nex/shared-platform";
 import { enqueueSnackbar } from "components/MessageBox";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import { Tooltip } from "react-tooltip";
@@ -21,6 +24,7 @@ import { normalizeTender } from "./utils/tender";
  */
 export default function MepaTools() {
     const navigate = useNavigate();
+    const [commandUser] = useUserContext();
     const {
         setOpen: setGlobalAiOpen,
         setAiScope,
@@ -43,6 +47,19 @@ export default function MepaTools() {
 
     const { hasCap, isReady } = useAuthz();
     const canManageDelegations = isReady && hasCap(CAPS.MEPA_TENDERS_MANAGE_DELEGATIONS);
+    const canCreateTender = mode === "LEGACY" || (mode === "M3" && hasCap(CAPS.MEPA_TENDERS_CREATE));
+    const canUseAi = isReady && hasCap(CAPS.BUYER_ASSISTANT_USE);
+    const commandItems = useMemo<ContextCommand[]>(() => {
+        if (!isReady || mode !== "M3" || !availableViews.includes(view) || loading || error || newTenderOpen || delegationsOpen) return [];
+        return [
+            { id: "context:mepa:search", label: "Cerca gare MEPA", context: "MEPA · Ricerca nella vista corrente", kind: "action", queryPrefix: "gara", run: setQuery },
+            { id: "context:mepa:refresh", label: "Aggiorna gare", context: "MEPA · Portfolio", kind: "action", run: () => { void loadTenders(); } },
+            ...(canCreateTender ? [{ id: "context:mepa:create", label: "Nuova gara", context: "MEPA · Apri wizard", kind: "action" as const, run: () => setNewTenderOpen(true) }] : []),
+            ...(canManageDelegations ? [{ id: "context:mepa:delegations", label: "Sostituzioni gare", context: "MEPA · Gestione", kind: "action" as const, run: () => setDelegationsOpen(true) }] : []),
+            ...(canUseAi ? [{ id: "context:mepa:ai", label: "Apri NEX AI", context: "MEPA · Assistente esistente", kind: "action" as const, run: () => setGlobalAiOpen(true) }] : []),
+        ];
+    }, [isReady, mode, availableViews, view, loading, error, newTenderOpen, delegationsOpen, canCreateTender, canManageDelegations, canUseAi, setQuery, loadTenders, setNewTenderOpen, setGlobalAiOpen]);
+    useContextCommands("mepa", "/legacy/commerciale/gare_mepa_ai", commandUser?.token, commandUser?.details, commandItems);
 
     useEffect(() => {
         if (!canManageDelegations) setDelegationsOpen(false);
@@ -122,7 +139,7 @@ export default function MepaTools() {
                         onRefreshWorkspace={loadTenders}
                         onOpenQuotation={() => undefined}
                         onOpenShare={() => undefined}
-                        canCreateTender={mode === "LEGACY" || (mode === "M3" && hasCap(CAPS.MEPA_TENDERS_CREATE))}
+                        canCreateTender={canCreateTender}
                     />
 
                     <TenderListScreen

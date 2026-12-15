@@ -1,7 +1,7 @@
 // Non-chromatic FD geometry. Color authority remains tokens.ts/fdPresentation.ts.
 // Zero-specificity defaults deliberately yield to explicit consumer utilities/style.
 import { fdEvolutionGeometry } from "./fdEvolutionTokens";
-import { getFDEvolutionTokens } from "./fdEvolutionTokens";
+import { getFDEvolutionTokens, getFunctionalMotionSpec } from "./fdEvolutionTokens";
 export { fdEvolutionGeometry };
 
 const g = fdEvolutionGeometry;
@@ -13,7 +13,7 @@ const density = (value: keyof typeof g.density) => ({
     "--nex-fd-control-padding-inline": px(g.density[value].padding),
 });
 const v = (name: string) => `var(--nex-fd-${name})`;
-const timing = `${v("motion-hover")} ease`;
+const timing = `${v("motion-hover")} ${v("motion-ease-out")}`;
 const transition = ["background-color", "border-color", "color", "box-shadow", "outline-color"].map(name => `${name} ${timing}`).join(", ");
 const controls = ":where(.nex-fd-button, .nex-fd-field, .nex-fd-checkbox, .nex-fd-switch, .nex-fd-code, .nex-fd-editor-tool, .nex-fd-field-adornment)";
 export const fdEvolutionStyles = {
@@ -41,6 +41,14 @@ export const fdEvolutionStyles = {
         "--nex-fd-motion-press": `${g.motion.press}ms`,
         "--nex-fd-motion-overlay": `${g.motion.overlay}ms`,
         "--nex-fd-motion-signature": `${g.motion.signature}ms`,
+        "--nex-fd-motion-spatial": getFunctionalMotionSpec("spatial").cssDuration,
+        "--nex-fd-motion-dismiss": getFunctionalMotionSpec("dismiss").cssDuration,
+        "--nex-fd-motion-feedback": getFunctionalMotionSpec("feedback").cssDuration,
+        "--nex-fd-motion-team": getFunctionalMotionSpec("teamArrival").cssDuration,
+        "--nex-fd-motion-pulse": getFunctionalMotionSpec("pulse").cssDuration,
+        "--nex-fd-motion-ease-out": getFunctionalMotionSpec("quick").cssEase,
+        "--nex-fd-motion-ease-exit": getFunctionalMotionSpec("dismiss", false, "exit").cssEase,
+        "--nex-fd-motion-ease-navigation": getFunctionalMotionSpec("spatial", false, "navigation").cssEase,
     },
     '[data-nex-fd-density="compact"]': density("compact"),
     '[data-nex-fd-density="standard"]': density("standard"),
@@ -63,7 +71,7 @@ export const fdEvolutionStyles = {
     ":where(.nex-fd-evo-action.nex-fd-variant-solid.nex-fd-tone-primary):enabled:hover": {
         boxShadow: "0 2px 6px var(--nex-color-accent-soft)",
     },
-    ":where(.nex-fd-switch-thumb)": { transition: `transform ${v("motion-hover")} ease` },
+    ":where(.nex-fd-switch-thumb)": { transition: `transform ${v("motion-hover")} ${v("motion-ease-out")}` },
     ":where(.nex-fd-evo-toolbar)": { gap: v("space-xs"), padding: v("space-sm") },
     // Operational chrome: scope to actual FD primitives and the measured table engine.
     // No row-height, column-width, scroll, or virtualization override.
@@ -101,7 +109,7 @@ export const fdEvolutionStyles = {
     ".nex-fd-button.nex-op-coface-tab-active[aria-selected=true]": { boxShadow: "inset 0 -2px 0 var(--nex-color-accent)" },
     ":where(.nex-fd-evo-skeleton-rect)": { borderRadius: v("control-radius") },
     "@keyframes nexFdSkeletonPulse": { "0%, 100%": { opacity: 1 }, "50%": { opacity: .58 } },
-    ".nex-fd-evo-skeleton-pulse": { animation: "nexFdSkeletonPulse 1.8s ease-in-out infinite" },
+    ".nex-fd-evo-skeleton-pulse": { animation: `nexFdSkeletonPulse ${v("motion-pulse")} ease-in-out infinite` },
     "@media (max-width: 480px)": {
         ":where(.nex-fd-evo-dialog-header, .nex-fd-evo-dialog-actions, .nex-fd-evo-dialog-body, .nex-fd-evo-drawer-header, .nex-fd-evo-drawer-body)": { padding: v("space-md") },
     },
@@ -121,7 +129,23 @@ export const fdEvolutionStyles = {
     // Native actions get tactile feedback without transform/geometry changes.
     ".nex-fd-evo-action:enabled:active": { boxShadow: "inset 0 0 0 1px var(--nex-color-border-strong)" },
     ".nex-fd-evo-action[aria-busy=true]": { cursor: "progress" },
+    // Actual surfaces only. Entry-only: close/revoke never waits for animation.
+    "@keyframes nexFunctionalArrival": { from: { opacity: .9 }, to: { opacity: 1 } },
+    "@keyframes nexFunctionalPanelArrival": { from: { opacity: .9 }, to: { opacity: 1 } },
+    ".nex-motion-panel-arrival": { animation: `nexFunctionalPanelArrival ${v("motion-overlay")} ${v("motion-ease-out")}` },
+    ".nex-motion-ai-history": { transition: `padding-left ${v("motion-spatial")} ${v("motion-ease-out")}` },
+    ".nex-motion-content-ready": { animation: `nexFunctionalArrival ${v("motion-feedback")} ${v("motion-ease-out")}` },
+    ".nex-fd-evo-tab, .nex-op-analytics-tab-active, .nex-op-analytics-tab-idle, .nex-op-workplane-tab-active, .nex-op-workplane-tab-idle": { transition: `box-shadow ${timing}, background-color ${timing}, color ${timing}` },
+    ".nex-motion-route-loading, .nex-adaptive-breadcrumb strong": { animation: `nexFunctionalArrival ${v("motion-feedback")} ${v("motion-ease-out")}` },
     "@media (prefers-reduced-motion: reduce)": {
+        ":root": {
+            "--nex-fd-motion-hover": "0ms", "--nex-fd-motion-press": "0ms", "--nex-fd-motion-overlay": "0ms",
+            "--nex-fd-motion-signature": "0ms", "--nex-fd-motion-spatial": "0ms", "--nex-fd-motion-dismiss": "0ms",
+            "--nex-fd-motion-feedback": "0ms", "--nex-fd-motion-team": "0ms", "--nex-fd-motion-pulse": "0ms",
+        },
+        ".nex-motion-ai-history": { transition: "none !important" },
+        ".nex-motion-panel-arrival, .nex-motion-content-ready, .nex-motion-route-loading, .nex-adaptive-breadcrumb strong": { animation: "none !important" },
+        ".nex-fd-evo-tab, .nex-op-analytics-tab-active, .nex-op-analytics-tab-idle, .nex-op-workplane-tab-active, .nex-op-workplane-tab-idle": { transition: "none !important" },
         ".nex-fd-evo-native-table > tbody > tr, .nex-fd-evo-workspace-input": { transition: "none !important" },
         [controls + ", :where(.nex-fd-evo-label, .nex-fd-switch-thumb, .nex-fd-evo-select-caret)"]: { transition: "none !important" },
         ":where(.nex-fd-evo-action, .nex-fd-evo-spinner, .nex-fd-evo-skeleton-pulse)": { animation: "none !important" },

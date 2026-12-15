@@ -356,7 +356,7 @@ export const FDSkeletonSwitch = memo(function FDSkeletonSwitch({
     className,
 }: FDSkeletonSwitchProps) {
     if (!keepMounted) {
-        return <div className={className}>{loading ? skeleton : children}</div>;
+        return <div className={clsx(className, !loading && "nex-motion-content-ready")}>{loading ? skeleton : children}</div>;
     }
 
     return (
@@ -365,7 +365,7 @@ export const FDSkeletonSwitch = memo(function FDSkeletonSwitch({
             {loading && skeleton}
 
             {/* Contenuto montato sempre; nascosto quando loading */}
-            <div className={loading ? "hidden" : "block"}>{children}</div>
+            <div className={loading ? "hidden" : "block nex-motion-content-ready"}>{children}</div>
         </div>
     );
 });

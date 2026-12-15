@@ -1,5 +1,6 @@
+import { getFunctionalTransition, useNexReducedMotion as useReducedMotion } from "@nex/theme-system";
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import FDBox from "../box/FDBox";
 import FDBackdrop from "../box/FDBackdrop";
 import FDIconButton from "../buttons/FDIconButton";
@@ -160,7 +161,7 @@ function ShareSession({
                         initial={reducedMotion ? false : { opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: reducedMotion ? 0 : 0.24, ease: "easeOut" }}
+                        transition={getFunctionalTransition("overlay", reducedMotion)}
                         onKeyDown={(e) => {
                             if (!interactive) { e.preventDefault(); e.stopPropagation(); return; }
                             if (e.key === "Escape") { e.preventDefault(); close(); }
@@ -174,8 +175,8 @@ function ShareSession({
                             color="light"
                             className="w-full md:w-[min(880px,92vw)] nex-fd-overlay-surface nex-fd-overlay-shadow border nex-fd-overlay-divider"
                             initial={reducedMotion ? false : { y: 12, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1, transition: { duration: reducedMotion ? 0 : 0.24, ease: "easeOut" } }}
-                            exit={reducedMotion ? { opacity: 0, transition: { duration: 0 } } : { y: 12, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1, transition: getFunctionalTransition("overlay", reducedMotion) }}
+                            exit={reducedMotion ? { opacity: 0, transition: { duration: 0 } } : { y: 12, opacity: 0, transition: getFunctionalTransition("dismiss", false, "exit") }}
                         >
                             {!interactive && (
                                 <div className="absolute inset-0 z-[5] nex-fd-overlay-lock pointer-events-auto" aria-hidden="true" />

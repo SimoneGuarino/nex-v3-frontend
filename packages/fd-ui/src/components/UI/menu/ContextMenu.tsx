@@ -1,3 +1,4 @@
+import { getFunctionalTransition, useNexReducedMotion as useReducedMotion } from "@nex/theme-system";
 import React, {
     useCallback,
     useEffect,
@@ -6,7 +7,7 @@ import React, {
     useRef,
     useState,
 } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import type { HTMLMotionProps } from "framer-motion";
 import { createPortal } from "react-dom";
 
@@ -623,7 +624,7 @@ export function ContextMenu({
                 initial={instantMotion ? false : { scale: 0.985, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={instantMotion ? { scale: 1, opacity: 1 } : { scale: 0.985, opacity: 0 }}
-                transition={instantMotion ? { duration: 0 } : { duration: 0.16, ease: "easeOut" }}
+                transition={instantMotion ? { duration: 0 } : getFunctionalTransition("quick")}
                 className={[
                     "fixed z-[1500] nex-fd-evo-menu nex-fd-evo-material-glass border nex-fd-menu-surface",
                     panel && panelPresentation === "legacy-dark" ? "nex-fd-menu-legacy-dark" : "",
@@ -660,7 +661,7 @@ export function ContextMenu({
                                     ref={(el) => {
                                         itemRefs.current[idx] = el;
                                     }}
-                                    whileTap={instantMotion ? undefined : { scale: 0.98, transition: { duration: 0.06 } }}
+                                    whileTap={instantMotion ? undefined : { scale: 0.98, transition: getFunctionalTransition("menuTap") }}
                                     role="menuitem"
                                     disabled={button.disabled}
                                     className={[
@@ -721,7 +722,7 @@ export function ContextMenu({
                                 initial={instantMotion ? false : { scale: 0.985, opacity: 0 }}
                                 animate={{ scale: 1, opacity: 1 }}
                                 exit={instantMotion ? { scale: 1, opacity: 1 } : { scale: 0.985, opacity: 0 }}
-                                transition={instantMotion ? { duration: 0 } : { duration: 0.16, ease: "easeOut" }}
+                                transition={instantMotion ? { duration: 0 } : getFunctionalTransition("quick")}
                                 className={`fixed z-[1501] nex-fd-evo-menu nex-fd-evo-material-glass border p-2 nex-fd-menu-surface overflow-y-auto ${submenuPresentation === "legacy-dark" ? "nex-fd-menu-legacy-dark" : ""}`}
                                 style={{
                                     top: submenuCoords?.top ?? -9999,

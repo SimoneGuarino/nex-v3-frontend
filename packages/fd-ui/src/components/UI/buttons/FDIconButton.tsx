@@ -1,5 +1,6 @@
+import { getFunctionalTransition, useNexReducedMotion as useReducedMotion } from "@nex/theme-system";
 import React, { forwardRef, memo } from "react";
-import { motion, useReducedMotion, type HTMLMotionProps, type Variants } from "framer-motion";
+import { motion, type HTMLMotionProps, type Variants } from "framer-motion";
 import { fdTone, fdVariant } from "../../palette/semanticClasses";
 
 type FDIconButtonVariant =
@@ -114,10 +115,10 @@ const roundedClasses: Record<FDIconButtonRounded, string> = {
 };
 
 const motionVariants: Variants = {
-    initial: { scale: 0.96, opacity: 0 },
-    animate: { scale: 1, opacity: 1, transition: { duration: 0.15, ease: "easeOut" } },
+    initial: { scale: 1, opacity: .9 },
+    animate: { scale: 1, opacity: 1, transition: getFunctionalTransition("press") },
     hover: { scale: 1 },
-    tap: { scale: 0.98, transition: { duration: 0.15, ease: "easeOut" } },
+    tap: { scale: 0.98, transition: getFunctionalTransition("press") },
     exit: { scale: 1, opacity: 1 },
 };
 

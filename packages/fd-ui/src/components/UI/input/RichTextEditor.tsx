@@ -1,3 +1,4 @@
+import { getFunctionalTransition, useNexReducedMotion } from "@nex/theme-system";
 import React, {
     useCallback,
     useEffect,
@@ -287,6 +288,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     actions = DEFAULT_ACTIONS,
     maxHeight = 300,
 }) => {
+    const reducedMotion = useNexReducedMotion();
     const editableRef = useRef<HTMLDivElement>(null);
     const [linkUI, setLinkUI] = useState<{ open: boolean; url: string }>({
         open: false,
@@ -604,15 +606,17 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
             <AnimatePresence>
                 {linkUI.open && (
                     <motion.div
-                        initial={{ opacity: 0 }}
+                        initial={reducedMotion ? false : { opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
+                        exit={{ opacity: 0, transition: getFunctionalTransition("dismiss", reducedMotion, "exit") }}
+                        transition={getFunctionalTransition("overlay", reducedMotion)}
                         className="absolute inset-0 z-10 grid place-items-center nex-fd-overlay-backdrop"
                     >
                         <motion.div
-                            initial={{ y: 12, opacity: 0 }}
+                            initial={reducedMotion ? false : { y: 8, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
-                            exit={{ y: 12, opacity: 0 }}
+                            exit={{ y: reducedMotion ? 0 : 8, opacity: 0, transition: getFunctionalTransition("dismiss", reducedMotion, "exit") }}
+                            transition={getFunctionalTransition("overlay", reducedMotion)}
                             className="w-[min(520px,92vw)] rounded-xl border nex-fd-overlay-divider nex-fd-overlay-surface p-4 nex-fd-overlay-shadow"
                         >
                             <div className="flex items-center justify-between mb-3">

@@ -194,7 +194,7 @@ const contracts = {
   }
 };
 function undoRollout(f,s,strict=false) {
-    s=s.replace(/\r\n/g,'\n');
+    s=require('./functional-motion-contract.cjs').undoFunctionalMotion(f,s,false);
     const e=contracts[f]; if(!e)return s;
     if(strict)assert.equal(hash(s),e.after,f+' P05.6 postimage drift');
     const lines=s.match(/[^\n]*\n|[^\n]+$/g)||[];

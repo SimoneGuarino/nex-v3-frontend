@@ -1,5 +1,6 @@
+import { getFunctionalTransition, useNexReducedMotion as useReducedMotion } from "@nex/theme-system";
 import React from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { MdSearch, MdClose, MdKeyboardArrowUp, MdKeyboardArrowDown } from "react-icons/md";
 import { IoClose, IoEllipsisVertical } from "react-icons/io5";
 // components
@@ -329,7 +330,7 @@ const FDSearchPanel = <T,>({
                             initial={reducedMotion ? false : { opacity: 0, y: 6, scale: 0.985 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.985 }}
-                            transition={{ duration: reducedMotion ? 0 : 0.24, ease: "easeOut" }}
+                            transition={getFunctionalTransition("overlay", reducedMotion)}
                             className="w-full max-w-3xl mx-auto"
                         >
                             <FDBox

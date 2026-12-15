@@ -1,5 +1,6 @@
+import { getFunctionalTransition, useNexReducedMotion as useReducedMotion } from "@nex/theme-system";
 import React, { forwardRef, memo } from "react";
-import { motion, useReducedMotion, type HTMLMotionProps, type Variants } from "framer-motion";
+import { motion, type HTMLMotionProps, type Variants } from "framer-motion";
 import { FDButtonVariant as FDVariant, type FDColor } from "../../palette/palette";
 import { fdTone, fdVariant, fdGradient } from "../../palette/semanticClasses";
 
@@ -119,7 +120,7 @@ const motionVariants: Variants = {
     initial: { scale: 1, opacity: 1 },
     animate: { scale: 1, opacity: 1 },
     hover: { scale: 1 },
-    tap: { scale: 0.98, transition: { duration: 0.15, ease: "easeOut" } },
+    tap: { scale: 0.98, transition: getFunctionalTransition("press") },
     exit: { scale: 1, opacity: 1 },
 };
 

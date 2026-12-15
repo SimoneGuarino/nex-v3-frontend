@@ -361,6 +361,7 @@ const commercialPresentationEdits={
   ]
 };
 function historicalCommercialSource(f,s){
+ s=require('./functional-motion-contract.cjs').undoFunctionalMotion(f,s,false);
  const edits=commercialPresentationEdits[f];if(!edits)return s;
  s=s.replace(/\r\n/g,"\n");
  for(const e of [...edits].sort((a,b)=>b.offset-a.offset)){assert.equal(s.slice(e.offset,e.offset+e.after.length),e.after,"commercial edit drift");s=s.slice(0,e.offset)+e.before+s.slice(e.offset+e.after.length);}

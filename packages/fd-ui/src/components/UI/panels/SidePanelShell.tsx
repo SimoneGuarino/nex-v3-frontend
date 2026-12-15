@@ -1,6 +1,7 @@
+import { getFunctionalTransition, useNexReducedMotion as useReducedMotion } from "@nex/theme-system";
 import React from "react";
 import clsx from "clsx";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { FiX } from "react-icons/fi";
 import FDIconButton from "../buttons/FDIconButton";
 import FDBox, { type FDBoxProps } from "../box/FDBox";
@@ -15,8 +16,7 @@ const slideFromRightVariants: Variants = {
         scale: 1,
         opacity: 1,
         transition: {
-            duration: 0.26,
-            ease: "easeOut",
+            ...getFunctionalTransition("spatial"),
         },
     },
     background: {
@@ -24,16 +24,14 @@ const slideFromRightVariants: Variants = {
         scale: 0.94,
         opacity: 0.7,
         transition: {
-            duration: 0.26,
-            ease: "easeOut",
+            ...getFunctionalTransition("spatial"),
         },
     },
     exit: {
         x: "100%",
         opacity: 0,
         transition: {
-            duration: 0.22,
-            ease: "easeInOut",
+            ...getFunctionalTransition("drawerExit", false, "exit"),
         },
     },
 };
@@ -41,13 +39,13 @@ const slideFromRightVariants: Variants = {
 const contentVariants: Variants = {
     front: {
         opacity: 1,
-        filter: "blur(0px)",
-        transition: { duration: 0.18, ease: "easeInOut" },
+        filter: "none",
+        transition: getFunctionalTransition("feedback", false, "exit"),
     },
     background: {
         opacity: 0,
-        filter: "blur(2px)",
-        transition: { duration: 0.18, ease: "easeInOut" },
+        filter: "none",
+        transition: getFunctionalTransition("feedback", false, "exit"),
     },
 };
 

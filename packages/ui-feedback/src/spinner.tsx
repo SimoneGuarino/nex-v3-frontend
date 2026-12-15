@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { getFunctionalMotionSpec, useNexReducedMotion as useReducedMotion } from "@nex/theme-system";
 import React from "react";
 
 interface SpinnerProps {
@@ -20,7 +21,7 @@ const Spinner: React.FC<SpinnerProps> = ({ size = 50, color = "var(--nex-color-a
         transition={{
             repeat: reducedMotion ? 0 : Infinity,
             ease: "linear",
-            duration: reducedMotion ? 0 : 1,
+            duration: getFunctionalMotionSpec("spin", reducedMotion).duration,
         }}
     >
         <svg

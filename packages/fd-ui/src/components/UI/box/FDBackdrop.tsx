@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { getFunctionalTransition, useNexReducedMotion as useReducedMotion } from "@nex/theme-system";
+import { motion } from "framer-motion";
 
 export const FDBackdrop: React.FC<{ onClick: () => void; passThrough?: boolean }> = ({ onClick, passThrough }) => {
     const reducedMotion = useReducedMotion();
@@ -8,7 +9,7 @@ export const FDBackdrop: React.FC<{ onClick: () => void; passThrough?: boolean }
         initial={reducedMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: reducedMotion ? 0 : 0.24, ease: "easeOut" }}
+        transition={getFunctionalTransition("overlay", reducedMotion)}
         aria-hidden={passThrough ? "true" : "false"}
     />;
 };

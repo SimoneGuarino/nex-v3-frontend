@@ -1,3 +1,4 @@
+import { getFunctionalTransition, useNexReducedMotion } from "@nex/theme-system";
 import React, { useContext, useState, useEffect, useRef } from "react";
 import { motion, useMotionValue, useAnimation, AnimatePresence } from "framer-motion";
 import { v4 as uuidv4 } from "uuid"; // npm install uuid
@@ -258,6 +259,7 @@ const AILayout: React.FC<AILayoutProps> = ({
     variant = "global",
     controlledSession,
 }) => {
+    const reducedMotion = useNexReducedMotion();
     const { open, setOpen, conversation, setConversation, history, setHistory, aiScope, aiPresentationMode } = useContext(AIContext);
     const [mode, setMode] = useState<"fullscreen" | "windowed">("windowed");
     const isPageDocked = isMepaScope(aiScope) && aiPresentationMode === "PAGE_DOCKED";
@@ -583,7 +585,7 @@ const AILayout: React.FC<AILayoutProps> = ({
                 width: "100vw",
                 height: "100vh",
                 borderRadius: "0px",
-                transition: { duration: 0.5, ease: "easeInOut" },
+                transition: getFunctionalTransition("windowMode", reducedMotion, "exit"),
             });
             setMode("fullscreen");
         } else {
@@ -595,7 +597,7 @@ const AILayout: React.FC<AILayoutProps> = ({
                 width: BOX_W,
                 height: BOX_H,
                 borderRadius: "1rem",
-                transition: { duration: 0.5, ease: "easeInOut" },
+                transition: getFunctionalTransition("windowMode", reducedMotion, "exit"),
             });
         }
     };
@@ -1139,7 +1141,7 @@ const AILayout: React.FC<AILayoutProps> = ({
                             setIdSelected={setIdSelected}
                         />
 
-                        <div className={`flex flex-col relative w-full h-full ${(!isEmbedded && showHistoryTab && !showSettings) ? 'pl-70' : 'pl-0'} transition-[padding] duration-300`}>
+                        <div className={`flex flex-col relative w-full h-full ${(!isEmbedded && showHistoryTab && !showSettings) ? 'pl-70' : 'pl-0'} nex-motion-ai-history`}>
                             <AIHeader toggleMode={toggleMode} mode={mode} conversation_id={runtimeConversation?.id} showHero={showHeroValue} handleHistoryTab={handleHistoryTab} isHistoryTabOpen={showHistoryTab}
                                 isSettingsOpen={showSettings}
                                 handleSettingsToggle={handleSettingsToggle}
@@ -1174,7 +1176,7 @@ const AILayout: React.FC<AILayoutProps> = ({
                                     key="hero"
                                     initial={{ opacity: 1 }}
                                     exit={{ opacity: 0 }}
-                                    transition={{ duration: 0.4 }}
+                                    transition={getFunctionalTransition("overlay", reducedMotion)}
                                     className="flex-1 flex items-center justify-center"
                                 >
                                     <Hero handleSend={handleSend} ChangeLoadStatus={ChangeLoadStatus} embedded={isEmbedded} />
@@ -1182,8 +1184,9 @@ const AILayout: React.FC<AILayoutProps> = ({
                             ) : (
                                 <motion.div
                                     key="chat"
-                                    initial={{ opacity: 0 }}
+                                    initial={reducedMotion ? false : { opacity: .9 }}
                                     animate={{ opacity: 1 }}
+                                    transition={getFunctionalTransition("feedback", reducedMotion)}
                                     className="flex-1 overflow-hidden flex flex-col p-1"
                                 >
                                     {runtimeConversation && <ChatInteraction

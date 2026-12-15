@@ -1,3 +1,4 @@
+import { getFunctionalTransition, useNexReducedMotion } from "@nex/theme-system";
 /**
  * Editor Markdown diretto con toolbar per formattazione.
  * Supporta: grassetto, corsivo, sottolineato, barrato, elenchi (-, *, numerati),
@@ -117,6 +118,7 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
     maxHeight = 400,
     minHeight = 200,
 }) => {
+    const reducedMotion = useNexReducedMotion();
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const history = useHistory(value);
     const [tableModal, setTableModal] = useState(false);
@@ -402,16 +404,18 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             <AnimatePresence>
                 {tableModal && (
                     <motion.div
-                        initial={{ opacity: 0 }}
+                        initial={reducedMotion ? false : { opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
+                        exit={{ opacity: 0, transition: getFunctionalTransition("dismiss", reducedMotion, "exit") }}
+                        transition={getFunctionalTransition("overlay", reducedMotion)}
                         className="fixed inset-0 z-50 flex items-center justify-center nex-fd-overlay-backdrop backdrop-blur-sm"
                         onClick={() => setTableModal(false)}
                     >
                         <motion.div
-                            initial={{ scale: 0.95, opacity: 0 }}
+                            initial={reducedMotion ? false : { scale: 0.985, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.95, opacity: 0 }}
+                            exit={{ scale: reducedMotion ? 1 : 0.985, opacity: 0, transition: getFunctionalTransition("dismiss", reducedMotion, "exit") }}
+                            transition={getFunctionalTransition("overlay", reducedMotion)}
                             className="nex-fd-overlay-surface nex-fd-overlay-shadow rounded-xl p-5 min-w-[280px]"
                             onClick={(e) => e.stopPropagation()}
                         >

@@ -79,7 +79,7 @@ export function useMepaTenderListController(_params: {
             }
         })();
         return () => { controller.abort(); listRequest.current?.abort(); };
-    }, [user?.details?._id, user?.details?.ruolo, version]);
+    }, [user?.details?._id, user?.details?.ruolo, user?.details?.authz?.tenant, user?.details?.authz?.activeGroupId, version]);
 
     const loadTenders = useCallback(async (more = false) => {
         if (mode !== 'M3' && mode !== 'LEGACY') return;

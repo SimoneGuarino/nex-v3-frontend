@@ -108,13 +108,16 @@ export function useQuotation() {
      * + codici operativi, altrimenti una ricerca fatta come Admin potrebbe essere
      * riutilizzata dopo lo switch a Buyer senza interrogare nuovamente il backend.
      */
-    const cacheScopeKey = [
+    const cacheScopeKey = JSON.stringify([
         String(userState?.details?._id ?? ""),
+        String(userState?.details?.authz?.tenant ?? ""),
+        String(userState?.details?.authz?.activeGroupId ?? ""),
+        [...(userState?.details?.authz?.caps ?? [])].sort(),
         String(userState?.details?.ruolo ?? ""),
         String(userState?.details?.authz?.version ?? ""),
         String(userState?.details?.codici?.buyer ?? ""),
         String(userState?.details?.codici?.agente ?? ""),
-    ].join("|");
+    ]);
 
     const [storedSnapshot] = useState(() => getQuotationListSnapshot());
 

@@ -70,9 +70,9 @@
 
 /* P03 Light Passage: only interactive states move, using the existing canonical theme. */
 .nex-adaptive-sidebar, .nex-adaptive-offset, .nex-adaptive-flyout {
-    --nex-navigation-motion-fast: 160ms;
-    --nex-navigation-motion-spatial: 260ms;
-    --nex-navigation-motion-ease: cubic-bezier(.2,.8,.2,1);
+    --nex-navigation-motion-fast: var(--nex-fd-motion-hover);
+    --nex-navigation-motion-spatial: var(--nex-fd-motion-spatial);
+    --nex-navigation-motion-ease: var(--nex-fd-motion-ease-navigation);
 }
 .nex-adaptive-link, .nex-adaptive-star {
     transition: background-color var(--nex-navigation-motion-fast) ease-out, color var(--nex-navigation-motion-fast) ease-out, opacity var(--nex-navigation-motion-fast) ease-out;
@@ -91,7 +91,7 @@
     position: absolute; pointer-events: none; inset: auto auto 1px 3px;
     height: 2px; width: 65%; border-radius: 2px; opacity: 0;
     background: var(--nex-gradient-signature);
-    animation: nex-navigation-light-passage 600ms var(--nex-navigation-motion-ease) both;
+    animation: nex-navigation-light-passage var(--nex-fd-motion-signature) var(--nex-navigation-motion-ease) both;
 }
 @keyframes nex-navigation-light-passage {
     0% { transform: translateX(-110%); opacity: 0; }
@@ -99,7 +99,7 @@
     76% { opacity: .85; }
     100% { transform: translateX(160%); opacity: 0; }
 }
-.nex-adaptive-team-text.is-changing { animation: nex-navigation-team-arrival 220ms var(--nex-navigation-motion-ease) both; }
+.nex-adaptive-team-text.is-changing { animation: nex-navigation-team-arrival var(--nex-fd-motion-team) var(--nex-navigation-motion-ease) both; }
 @keyframes nex-navigation-team-arrival { from { opacity: .35; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 /* Hide visual clutter only on fine-pointer devices; controls remain keyboard/touch accessible. */
 @media (hover: hover) and (pointer: fine) {

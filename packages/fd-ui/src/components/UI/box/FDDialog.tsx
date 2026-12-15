@@ -1,3 +1,4 @@
+import { getFunctionalTransition, useNexReducedMotion as useReducedMotion } from "@nex/theme-system";
 // src/components/UI/box/FDDialog.tsx
 /**
  * descrizione: Dialog riutilizzabile con titolo, contenuto personalizzato e azioni.
@@ -5,7 +6,7 @@
  * dipendenze:  Framer Motion, FDButton, createPortal.
  */
 import React, { useEffect, useRef } from "react";
-import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
+import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { createPortal } from "react-dom";
 import FDButton from "../buttons/FDButton";
 import { type FDColor } from "../../palette/palette";
@@ -73,14 +74,14 @@ const sizeMap: Record<FDDialogSize, string> = {
 
 const backdropVariants: Variants = {
     hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { duration: 0.24 } },
-    exit: { opacity: 0, transition: { duration: 0.2 } },
+    visible: { opacity: 1, transition: getFunctionalTransition("overlay") },
+    exit: { opacity: 0, transition: getFunctionalTransition("dismiss", false, "exit") },
 };
 
 const dialogVariants: Variants = {
-    hidden: { opacity: 0, scale: 0.985, y: 8, transition: { duration: 0.2, ease: "easeInOut" } },
-    visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.24, ease: "easeOut" } },
-    exit: { opacity: 0, scale: 0.985, y: 8, transition: { duration: 0.2, ease: "easeInOut" } },
+    hidden: { opacity: 0, scale: 0.985, y: 8, transition: getFunctionalTransition("dismiss", false, "exit") },
+    visible: { opacity: 1, scale: 1, y: 0, transition: getFunctionalTransition("overlay") },
+    exit: { opacity: 0, scale: 0.985, y: 8, transition: getFunctionalTransition("dismiss", false, "exit") },
 };
 
 export default function FDDialog({

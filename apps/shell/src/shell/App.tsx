@@ -10,6 +10,7 @@ import AuthGate from "../auth/AuthGate";
 import ShellSplashHost from "../loading/ShellSplashHost";
 import GlobalPanelHost from "../panels/GlobalPanelHost";
 import SingleSpaRuntime from "./SingleSpaRuntime";
+import CommandCenter from "../commands/CommandCenter";
 
 
 function ShellAppFrame() {
@@ -37,6 +38,7 @@ function ShellAppFrame() {
                     path="*"
                     element={
                         <AuthGate>
+                            <CommandCenter />
                             <ShellLayout>
                                 <ShellContentHost />
                                 <SingleSpaRuntime />

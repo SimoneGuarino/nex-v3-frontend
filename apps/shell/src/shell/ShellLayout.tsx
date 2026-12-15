@@ -4,6 +4,7 @@ import { MICROFRONTENDS, resolveActiveMicrofrontend, type ShellChromeMode } from
 import {
     getAnchorRectFromElement,
     toggleGlobalPanel,
+    requestCommandCenter,
 } from "@nex/shared-platform";
 import {
     useChatUnreadCount,
@@ -17,13 +18,14 @@ import { FDIconButton } from "@nex/fd-ui";
 import nexLogo from "../assets/login/logo_nex_transp.webp";
 import nexLogoWhite from "../assets/login/logo_nex_transp_white.webp";
 
-import { AiOutlineMessage } from "react-icons/ai";
+import { AiOutlineMessage, AiOutlineSearch } from "react-icons/ai";
 import { IoNotificationsOutline } from "react-icons/io5";
 import { UserInfo } from "../panels/components/userInfo";
 import { useNexTheme } from "@nex/theme-system";
 import "./adaptiveShell.css";
 
 const MessageIcon = AiOutlineMessage as React.FC<{ size?: number }>;
+const CommandSearchIcon = AiOutlineSearch as React.FC<{ size?: number }>;
 const NotificationIcon = IoNotificationsOutline as React.FC<{ size?: number }>;
 
 
@@ -118,6 +120,7 @@ function ShellHeader({ chromeMode, label }: { chromeMode: ShellChromeMode; label
             </div>
 
             <div className="nex-shell-adaptive-actions">
+                <FDIconButton asMotion={false} variant="text" icon={<CommandSearchIcon size={20} />} ariaLabel="Apri Command Center (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K" title="Command Center · Ctrl+K" onClick={requestCommandCenter} />
                 <HeaderAction label="Chat" count={chatUnreadCount} icon={<MessageIcon size={22} />} onClick={() => toggleGlobalPanel("chat", { source: "shell-header" })} />
                 <HeaderAction label="Notifiche" icon={<NotificationIcon size={22} />} count={notificationUnreadCount}
                     onClick={(event: React.MouseEvent<HTMLButtonElement>) => toggleGlobalPanel("notifications", {

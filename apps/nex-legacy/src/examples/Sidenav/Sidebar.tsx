@@ -1,4 +1,4 @@
-import React, { memo, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { UserContext } from '../../context/UserContext';
 import { useMaterialUIController, setSidebarOpen, setMiniSidenav } from 'context/index';
@@ -14,10 +14,13 @@ import { UserMultiRoles } from './footer/multiRole';
 import { useResponsiveSidebar } from './useResponsiveSidebar';
 import { activeTrail, authorizedFavorites, childrenOf, decodeFavorites, favoriteOptions, favoriteScope, filterNavigation, kindOf, routeId, navigationModeScope, decodeNavigationMode, encodeNavigationMode } from './navigationModel';
 import { useNavigationPassage } from './useNavigationPassage';
+import { FDInput } from "@nex/fd-ui";
+import { requestCommandCenter } from "@nex/shared-platform";
+import { ModuleFilterIcon, NavigationAIEntry, NavigationCommandButton } from "./NavigationActions";
 import './adaptiveNavigation.css';
 const Permission = new PermissionMoudle();
 type SidenavProps = { brandName: string; routes: RouteElement[]; runtimeManaged?: boolean; navigationLoading?: boolean; navigationError?: string | null; [key: string]: any };
-function NavigationContent({ routes, compact, scope, loading, error, onNavigate }: { routes: RouteElement[]; compact: boolean; scope: string | null; loading: boolean; error: string | null; onNavigate: () => void }) {
+function NavigationContent({ routes, compact, scope, loading, error, onNavigate, onCommand }: { routes: RouteElement[]; compact: boolean; scope: string | null; loading: boolean; error: string | null; onNavigate: () => void; onCommand: () => void }) {
     const location = useLocation();
     const [query, setQuery] = useState('');
     const [favorites, setFavorites] = useState<string[]>(() => { try { return scope ? decodeFavorites(localStorage.getItem(scope)) : []; } catch { return []; } });
@@ -45,7 +48,16 @@ function NavigationContent({ routes, compact, scope, loading, error, onNavigate 
     });
     const pinned = authorizedFavorites(routes, favorites);
     return <>
-        {!compact && <div className="nex-adaptive-filter"><label htmlFor="nex-nav-filter">Moduli</label><input id="nex-nav-filter" type="search" placeholder="Filtra moduli…" value={query} onChange={event => setQuery(event.target.value)} disabled={loading || !!error}/></div>}
+        <div className={`nex-navigation-tools${compact ? ' is-compact' : ''}`}>
+            {compact ? <NavigationCommandButton onRequest={onCommand}/> : <>
+                <label htmlFor="nex-nav-filter">Moduli</label>
+                <div className="nex-navigation-search-row">
+                    <FDInput id="nex-nav-filter" type="search" variant="filled" fullWidth leftIcon={<ModuleFilterIcon/>} containerClassName="nex-navigation-filter-field" className="nex-navigation-filter-input" placeholder="Filtra moduli…" value={query} onChange={event => setQuery(event.target.value)} disabled={loading || !!error}/>
+                    <NavigationCommandButton onRequest={onCommand}/>
+                </div>
+            </>}
+            <NavigationAIEntry compact={compact} onBeforeOpen={onNavigate}/>
+        </div>
         <div className="nex-adaptive-scroll">
             {loading ? <div role="status" className="nex-adaptive-message">Caricamento navigazione…</div> : error ? <div role="alert" className="nex-adaptive-message">Navigazione non disponibile{!compact && <small>{error}</small>}</div> : <>
                 {scope && (compact || (pinned.length > 0 && !query.trim())) && (compact ? <SidebarGroup label="Preferiti" icon="star_outline" compact active={false} locationKey={location.pathname}>{pinned.length ? renderRoutes(pinned, false, true) : <div className="nex-adaptive-message">Nessun preferito</div>}</SidebarGroup> : <><div className="nex-adaptive-section-label">Preferiti</div>{pinned.length ? renderRoutes(pinned, false, true) : <div className="nex-adaptive-message">Nessun preferito</div>}<hr className="nex-adaptive-divider"/></>)}
@@ -62,7 +74,33 @@ function Sidenav({ routes, runtimeManaged = true, navigationLoading = false, nav
     const { isMobile } = useResponsiveSidebar();
     const location = useLocation();
     const compact = !isMobile && miniSidenav;
+    const pendingCommand = useRef(false);
+    const commandFrame = useRef<number | null>(null);
+    const cancelCommand = () => {
+        pendingCommand.current = false;
+        if (commandFrame.current !== null) cancelAnimationFrame(commandFrame.current);
+        commandFrame.current = null;
+    };
+    useLayoutEffect(() => () => {
+        pendingCommand.current = false;
+        if (commandFrame.current !== null) cancelAnimationFrame(commandFrame.current);
+        commandFrame.current = null;
+    }, [location.pathname, isMobile, userContext?.details, userContext?.token]);
     const close = () => setSidebarOpen(dispatch, false);
+    const openCommand = () => {
+        if (!isMobile) { requestCommandCenter(); return; }
+        if (!sidebarOpen) return;
+        pendingCommand.current = true;
+        close();
+    };
+    const onDrawerExited = () => {
+        if (!pendingCommand.current) return;
+        pendingCommand.current = false;
+        commandFrame.current = requestAnimationFrame(() => {
+            commandFrame.current = null;
+            requestCommandCenter();
+        });
+    };
     useEffect(() => { setSidebarOpen(dispatch, false); }, [location.pathname, isMobile, dispatch]);
     // Fail closed; do not make favorites, filtering or breadcrumb an authorization authority.
     const filteredRoutes = useMemo(() => {
@@ -89,10 +127,10 @@ function Sidenav({ routes, runtimeManaged = true, navigationLoading = false, nav
         try { if (modeScope) localStorage.setItem(modeScope, encodeNavigationMode(next)); } catch { /* in-memory preference survives resize */ }
     };
     return <>
-        <SidebarContainer isMobile={isMobile} open={sidebarOpen} compact={compact} onClose={close}>
+        <SidebarContainer isMobile={isMobile} open={sidebarOpen} compact={compact} onClose={() => { cancelCommand(); close(); }} onExited={onDrawerExited}>
             <SideNavHeader compact={compact} isMobile={isMobile} onToggle={toggleNavigation}/>
             <UserMultiRoles compact={compact}/>
-            <NavigationContent key={scope ?? 'unscoped'} routes={filteredRoutes} compact={compact} scope={scope} loading={navigationLoading} error={navigationError} onNavigate={() => { if (isMobile) close(); }}/>
+            <NavigationContent key={scope ?? 'unscoped'} routes={filteredRoutes} compact={compact} scope={scope} loading={navigationLoading} error={navigationError} onNavigate={() => { cancelCommand(); if (isMobile) close(); }} onCommand={openCommand}/>
             <SideNavFooter compact={compact}/>
         </SidebarContainer>
         <Tooltip id="general-sidenav-tooltip" place="bottom" style={{ maxWidth: '15vw', minWidth: 150, fontSize: '0.87rem', textAlign: 'center', zIndex: 9999 }}/>

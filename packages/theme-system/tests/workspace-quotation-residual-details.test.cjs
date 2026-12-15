@@ -35,6 +35,7 @@ function literals(f,body){
 }
 function hash(s){return crypto.createHash('sha256').update(s).digest('hex')}
 function fingerprint(f,body,changes,side,comments=[]){body=body.replace(/\r\n/g,'\n');
+ if(side==='after')body=require('./context-command-contract.cjs').undoContextCommands(f,body);
  // P02.3e.3c.2c: restore the two inline badge presentation values for the previous contract only.
  if(f.endsWith('/components/details/lock/index.tsx') && side==='after') {
   assert.equal(body.split("background: \"var(--nex-color-info-soft)\"").length-1,1);body=body.replace("background: \"var(--nex-color-info-soft)\"","background: \"rgba(96,165,250,0.18)\"");

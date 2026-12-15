@@ -15,3 +15,6 @@
 @media (max-width: 1080px) { .nex-shell-adaptive-status { flex-wrap: wrap; } }
 @media (max-width: 800px) { .nex-shell-adaptive-frame.is-full { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); } .nex-shell-adaptive-sidebar { grid-row: 1; flex-direction: row; overflow-x: auto; padding: 4px; border-right: 0; border-bottom: 1px solid var(--nex-color-border); } .nex-shell-adaptive-sidebar-title { display: none; } .nex-shell-adaptive-sidebar a { white-space: nowrap; } .nex-shell-adaptive-leading { flex-wrap: wrap; } .nex-shell-adaptive-header { padding: 6px; } .nex-shell-adaptive-status { flex-wrap: wrap; } }
 @media (max-width: 450px) { .nex-shell-adaptive-header { flex-wrap: wrap; } .nex-shell-adaptive-status span { font-size: 10px !important; padding: 3px 5px !important; } .nex-shell-adaptive-logo { width: 76px; } }
+
+.nex-shell-adaptive-header, .nex-shell-adaptive-sidebar, .nex-shell-adaptive-profile, .nex-shell-adaptive-header .nex-workspace-nav { transition: background-color var(--nex-fd-motion-hover) var(--nex-fd-motion-ease-out), border-color var(--nex-fd-motion-hover) var(--nex-fd-motion-ease-out); }
+@media (prefers-reduced-motion: reduce) { .nex-shell-adaptive-header, .nex-shell-adaptive-sidebar, .nex-shell-adaptive-profile, .nex-shell-adaptive-header .nex-workspace-nav { transition: none; } }

@@ -12,6 +12,7 @@ import ShellRouteHost from "shell/ShellRouteHost";
 import LegacyRealtimeAdapter from "./runtime/LegacyRealtimeAdapter";
 import { useLegacyNavigationRoutes } from "runtime/navigation/useLegacyNavigationRoutes";
 import legacyRouteRegistry from "runtime/navigation/legacyRouteRegistry";
+import LegacyCommandSource from "runtime/navigation/LegacyCommandSource";
 
 export default function App() {
     const [userContext, setUserContext] = useContext<any>(UserContext);
@@ -87,6 +88,12 @@ export default function App() {
                 navigationLoading={navigationRuntime.loading}
                 navigationError={navigationRuntime.error}
             >
+                <LegacyCommandSource
+                    token={userContext?.token}
+                    details={userContext?.details}
+                    routes={effectiveRoutes}
+                    ready={navigationRuntimeManaged && !navigationRuntime.loading && !navigationRuntime.error && !navigationRuntime.failedClosed}
+                />
                 {shellContent}
             </AppShell>
         </AppRuntimeEffects>

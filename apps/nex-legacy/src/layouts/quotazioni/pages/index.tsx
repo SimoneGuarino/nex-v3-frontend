@@ -55,6 +55,8 @@ import { useQuotationWorkflowExit } from "../hook/useQuotationWorkflowExit";
 import { useSectionTour } from "tour/useSectionTour";
 import { resolveQuotationTourPersona } from "../tour/viewerPersona";
 import { useUserContext } from "context/UserContext";
+import { useContextCommands } from "runtime/navigation/useContextCommands";
+import type { ContextCommand } from "@nex/shared-platform";
 import Analytics from "./analytics";
 import { useQuotationAnalytics } from "../hook/useQuotationAnalytics";
 import {
@@ -1236,6 +1238,18 @@ function QuotazioniWorkspace() {
             agenteId: apiFilters.agenteId,
         };
     }, [buildApiFilters]);
+
+    const commandItems = useMemo<ContextCommand[]>(() => {
+        if (!isAuthzReady || view !== "main" || tour.isOpen || openFilters || openSearch || createOpen || delegationsOpen || quickExtendTarget || quickReopenTarget || openOkLinksPanel || openTableRowSettings || loading.general_data || deletingId || creating) return [];
+        return [
+            { id: "context:quotations:search", label: "Cerca quotazioni", context: "Quotazioni · Ricerca mirata", kind: "action", queryPrefix: "quotazione", run: (query: string) => { setOpenSearch(true); runAdvancedSearch(query, buildApiFilters()); } },
+            { id: "context:quotations:open-search", label: "Apri ricerca quotazioni", context: "Quotazioni · Ricerca mirata", kind: "action", run: () => setOpenSearch(true) },
+            { id: "context:quotations:refresh", label: "Aggiorna quotazioni", context: "Quotazioni · Lista", kind: "action", run: () => { void handleRefreshList(); } },
+            ...(isAgent && visibilityMode === "OPERATIONAL" ? [{ id: "context:quotations:create", label: "Nuova quotazione", context: "Quotazioni · Apri modulo", kind: "action" as const, run: () => setCreateOpen(true) }] : []),
+            ...(canManageDelegations ? [{ id: "context:quotations:delegations", label: "Sostituzioni quotazioni", context: "Quotazioni · Gestione", kind: "action" as const, run: () => setDelegationsOpen(true) }] : []),
+        ];
+    }, [isAuthzReady, view, tour.isOpen, openFilters, openSearch, createOpen, delegationsOpen, quickExtendTarget, quickReopenTarget, openOkLinksPanel, openTableRowSettings, loading.general_data, deletingId, creating, setOpenSearch, runAdvancedSearch, buildApiFilters, handleRefreshList, isAgent, visibilityMode, canManageDelegations]);
+    useContextCommands("quotations", "/legacy/commerciale/quotazioni", userState?.token, userState?.details, commandItems);
 
     return (
         // Nella vista Analytics lo scroll viene gestito dal suo contenitore, evitando due barre verticali.

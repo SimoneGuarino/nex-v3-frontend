@@ -53,7 +53,7 @@ test('Actual FD overlays retain their dismissal, gesture, portal, tour and calle
 });
 test('FD native and motion icon buttons share the same badge rendering and loading guard',()=>{
     const f=fd+'buttons/FDIconButton.tsx',s=read(f),o=undoOperational(f,s);
-    assert.equal(s.replace('<button {...commonDomProps} {...nativeRest}>\n                    {content}\n                    {badgeRander}\n                </button>','<button {...commonDomProps} {...nativeRest}>\n                    {content}\n                </button>'),o);
+    assert.equal(require('./functional-motion-contract.cjs').undoFunctionalMotion(f,s).replace('<button {...commonDomProps} {...nativeRest}>\n                    {content}\n                    {badgeRander}\n                </button>','<button {...commonDomProps} {...nativeRest}>\n                    {content}\n                </button>'),o);
     assert.equal((s.match(/\{badgeRander\}/g)||[]).length,2);
     assert.match(s,/badge && !loading/);assert.match(s,/badge.showZero \|\| badge.count/);assert.match(s,/disabled: isDisabled/);
 });

@@ -43,11 +43,11 @@ test('responsive drawer state is independent of desktop preference; flyouts and 
  assert.match(hook,/SIDEBAR_BREAKPOINT = 1280/);assert.match(hook,/matchMedia/);assert.match(hook,/removeEventListener\('change', update\)/);assert.doesNotMatch(hook,/setMiniSidenav|setSidebarOpen|localStorage/);
  assert.match(s,/const compact = !isMobile && miniSidenav/);assert.match(undoLightPassage(nav+'Sidebar.tsx',s),/isMobile \? close\(\) : setMiniSidenav\(dispatch, !miniSidenav\)/);assert.match(s,/if \(isMobile\) \{ close\(\); return; \}/);assert.match(s,/setMiniSidenav\(dispatch, next\)/);assert.match(s,/key=\{scope \?\? 'unscoped'\}/);
  assert.match(drawer,/<Drawer [^>]+open=\{open\} onClose=\{onClose\}/);assert.match(g,/<Popover [^>]+open=\{!!anchor\} anchorEl=\{anchor\} onClose=/);
- for(const f of [drawer,g]){assert.match(f,/prefers-reduced-motion/);assert.doesNotMatch(f,/disableEnforceFocus|disableAutoFocus|disableRestoreFocus/);}
+ assert.match(drawer,/prefers-reduced-motion/);assert.match(g,/useNexReducedMotion\(\)/);assert.match(require('./functional-motion-contract.cjs').undoFunctionalMotion(nav+'SidebarGroup.tsx',g),/prefers-reduced-motion/);for(const f of [drawer,g])assert.doesNotMatch(f,/disableEnforceFocus|disableAutoFocus|disableRestoreFocus/);
  assert.match(n,/setSidebarOpen\(dispatch, !sidebarOpen\)/);assert.doesNotMatch(n,/window\.innerWidth/);
 });
 test('adaptive topbar keeps the original capabilities, callbacks, group switching, realtime counts and tour selectors',()=>{
- const s=read(top),original=undoAdaptive(top,s);
+ const live=read(top),s=require('./navigation-refinement-contract.cjs').undoNavigationRefinement(top,live),original=undoAdaptive(top,live);
  for(const marker of ['hasCap(CAPS.BUYER_ASSISTANT_USE)','hasCap(CAPS.USERS_ONLINE_VIEW)','onClick={() => setOpen(!open)}','badgeContent={aiUnreadCount}','onClick={handleOpenChat}','anchorEl={chatRef.current}','getAnchorRectFromElement(event.currentTarget)','source: "legacy-navbar-notifications"','onClick={() => setReleaseNotesMenu(true)}','ChangeSessionGroupContext({ userContext, setUserContext, abortController, groupId: group._id','if (menuAutoLock) return;','window as any).__fdUI','toggleMode("light")','toggleMode("dark")','<UserInfo menuRef={userMenuRef} open={() => setUserMenu(true)} status={userMenu} />']){assert.ok(original.includes(marker),marker);assert.ok(s.includes(marker),marker);}
  const user=read('apps/nex-legacy/src/examples/Navbars/components/userInfo.tsx');assert.match(user,/data-tour="global-tour-entry"/);assert.match(user,/onClick=\{open\}/);assert.match(user,/onKeyDown=/);
  const sidebar=read(nav+'Sidebar.tsx');assert.match(sidebar,/if \(!details \|\| navigationLoading \|\| navigationError\) return \[\]/);assert.match(sidebar,/if \(runtimeManaged\) return routes/);assert.match(sidebar,/Permission.RouteToShow/);
@@ -65,7 +65,7 @@ test('adaptive geometry uses one width contract and semantic CSS, not new Tailwi
 });
 test('all approved P03 source changes parse, reverse exactly and reject mutation',()=>{
  for(const [f,c] of Object.entries(contracts)){const s=read(f),before=undoAdaptive(f,s);assert.equal(undoAdaptive(f,s.replace(/\n/g,'\r\n')),before,f);assert.throws(()=>undoAdaptive(f,s+'\n'),f);if(/\.tsx?$/.test(f)){const ast=ts.createSourceFile(f,s,ts.ScriptTarget.Latest,true);assert.equal(ast.parseDiagnostics.length,0,f);}}
- for(const [f,from,to] of [[nav+'Sidebar.tsx','if (runtimeManaged) return routes','if (!runtimeManaged) return routes'],[nav+'navigationModel.ts','!node.hide','node.hide'],[top,'hasCap(CAPS.BUYER_ASSISTANT_USE)','true'],[shell,'chromeMode !== "hidden"','chromeMode === "hidden"']]){const s=read(f);assert.ok(s.includes(from));assert.throws(()=>undoAdaptive(f,s.replace(from,to)));}
+ for(const [f,from,to] of [[nav+'Sidebar.tsx','if (runtimeManaged) return routes','if (!runtimeManaged) return routes'],[nav+'navigationModel.ts','!node.hide','node.hide'],[top,'!hasSidebar &&','hasSidebar &&'],[shell,'chromeMode !== "hidden"','chromeMode === "hidden"']]){const s=read(f);assert.ok(s.includes(from));assert.throws(()=>undoAdaptive(f,s.replace(from,to)));}
 });
 function lum(hex){const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];}
 const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);

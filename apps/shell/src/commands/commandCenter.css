@@ -1,0 +1,34 @@
+/* Layout local to Shell; visual values are canonical FD/Theme System tokens. */
+.nex-command-dialog {
+    box-sizing: border-box;
+    width: min(640px, calc(100vw - 24px));
+    max-height: min(620px, calc(100dvh - 32px));
+    margin: min(12vh, 84px) auto auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--nex-color-border);
+    border-radius: var(--nex-fd-overlay-radius);
+    background: var(--nex-color-surface-overlay);
+    color: var(--nex-color-text-primary);
+    box-shadow: var(--nex-panel-shadow);
+    font-size: var(--nex-fd-body-size);
+}
+.nex-command-dialog[open] { display: flex; flex-direction: column; animation: nex-command-enter var(--nex-fd-motion-overlay) var(--nex-fd-motion-ease-out) both; }
+.nex-command-dialog::backdrop { background: var(--nex-overlay-backdrop); }
+.nex-command-header, .nex-command-footer { display: flex; align-items: center; justify-content: space-between; gap: var(--nex-fd-space-sm); flex-shrink: 0; padding: var(--nex-fd-space-lg); }
+.nex-command-header { border-bottom: 1px solid var(--nex-color-border); }
+.nex-command-header h2 { font-size: var(--nex-fd-section-size); font-weight: 600; line-height: 1.25; margin: 0; }
+.nex-command-header p { color: var(--nex-color-text-muted); margin: var(--nex-fd-space-xs) 0 0; }
+.nex-command-search { padding: var(--nex-fd-space-md) var(--nex-fd-space-lg); flex-shrink: 0; }
+.nex-command-results { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--nex-fd-space-md); }
+.nex-command-option { display: flex; align-items: center; min-height: var(--nex-fd-row-height); gap: var(--nex-fd-space-md); padding: var(--nex-fd-space-sm) var(--nex-fd-space-md); border-radius: var(--nex-fd-control-radius); cursor: pointer; transition: background-color var(--nex-fd-motion-hover) var(--nex-fd-motion-ease-out), color var(--nex-fd-motion-hover) var(--nex-fd-motion-ease-out); }
+.nex-command-option[aria-selected="true"] { background: var(--nex-color-accent-soft); color: var(--nex-color-accent-ink); }
+.nex-command-kind { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--nex-fd-control-radius); background: var(--nex-color-surface-subtle); flex: none; }
+.nex-command-label { min-width: 0; flex: 1; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.nex-command-label strong { font-weight: 600; }
+.nex-command-label small, .nex-command-footer, .nex-command-empty { color: var(--nex-color-text-muted); font-size: var(--nex-fd-metadata-size); }
+.nex-command-empty { padding: var(--nex-fd-space-xl); text-align: center; }
+.nex-command-footer { border-top: 1px solid var(--nex-color-border); margin-top: var(--nex-fd-space-sm); flex-wrap: wrap; }
+@keyframes nex-command-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 600px) { .nex-command-dialog { margin: 12px auto auto; } .nex-command-header, .nex-command-footer { padding: var(--nex-fd-space-md); } }
+@media (prefers-reduced-motion: reduce) { .nex-command-dialog[open], .nex-command-option { animation: none; transition: none; } }

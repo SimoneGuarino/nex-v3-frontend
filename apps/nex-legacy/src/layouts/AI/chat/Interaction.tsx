@@ -1,3 +1,4 @@
+import { getFunctionalMotionSpec, getFunctionalTransition, useNexReducedMotion } from "@nex/theme-system";
 import React, { useEffect, useLayoutEffect, useRef, useState, useCallback, memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Message } from "context/AIContext";
@@ -50,6 +51,7 @@ interface ChatInteractionProps {
  * @returns JSX.Element | Componente di stato reasoning.
  */
 const ReasoningStatus: React.FC<ReasoningStatusProps> = ({ isActive }) => {
+    const reducedMotion = useNexReducedMotion();
     const [index, setIndex] = React.useState(0);
 
     // Ruota le frasi solo quando attivo
@@ -58,6 +60,7 @@ const ReasoningStatus: React.FC<ReasoningStatusProps> = ({ isActive }) => {
 
         // reset alla prima frase ogni volta che riparte
         setIndex(0);
+        if (reducedMotion || REASONING_MESSAGES.length <= 1) return;
 
         const interval = window.setInterval(() => {
             setIndex((prev) => (prev + 1) % REASONING_MESSAGES.length);
@@ -66,21 +69,23 @@ const ReasoningStatus: React.FC<ReasoningStatusProps> = ({ isActive }) => {
         return () => {
             window.clearInterval(interval);
         };
-    }, [isActive]);
+    }, [isActive, reducedMotion]);
 
     if (!isActive) return null;
 
     return (
         <motion.div
             className="flex items-start gap-3 text-xs nex-op-muted pt-2 pb-60"
-            initial={{ opacity: 0, y: 6 }}
+            initial={reducedMotion ? false : { opacity: 0.9, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
+            transition={getFunctionalTransition("feedback", reducedMotion)}
+            role="status"
         >
             {/* Icona “cervello” con glow morbido */}
             <motion.div
                 className="mt-[2px] flex h-7 w-7 items-center justify-center rounded-full nex-op-panel-subtle border nex-op-border shadow-sm"
-                animate={{ rotate: 360 }}
-                transition={{ repeat: Infinity, duration: 8, ease: "linear" }}
+                animate={{ rotate: reducedMotion ? 0 : 360 }}
+                transition={{ repeat: reducedMotion ? 0 : Infinity, duration: getFunctionalMotionSpec("reasoningCycle", reducedMotion).duration, ease: "linear" }}
             >
                 <PiBrainBoldIcon className="nex-op-profile-evolution-text" size={16} />
             </motion.div>
@@ -94,10 +99,10 @@ const ReasoningStatus: React.FC<ReasoningStatusProps> = ({ isActive }) => {
                     <AnimatePresence mode="wait">
                         <motion.span
                             key={index}
-                            initial={{ opacity: 0, y: 4 }}
+                            initial={reducedMotion ? false : { opacity: 0.9, y: 4 }}
                             animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -4 }}
-                            transition={{ duration: 0.25, ease: "easeOut" }}
+                            exit={{ opacity: 0, y: reducedMotion ? 0 : -4 }}
+                            transition={getFunctionalTransition("overlay", reducedMotion)}
                             className="text-[11px] leading-snug nex-op-secondary"
                         >
                             {REASONING_MESSAGES[index]}
@@ -177,11 +182,13 @@ const MessageItem = memo(
         RetryOnFail: ({ input, retry }: { input: string; retry: boolean }) => void;
         index: number;
     }) => {
+        const reducedMotion = useNexReducedMotion();
         return (
             <motion.div
                 key={msg._id}
-                initial={{ opacity: 0, y: 10 }}
+                initial={reducedMotion || !isLast ? false : { opacity: 0.9, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
+                transition={getFunctionalTransition("feedback", reducedMotion)}
                 className={`flex flex-col gap-1 max-w-[75%] w-fit nex-op-text ${msg.type === "user" ? "ml-auto" : "mr-auto"
                     } ${isLast ? "pb-20" : ""}`}
             >

@@ -7,3 +7,4 @@ export * from "./notifications";
 export * from "./chat";
 export * from "./http";
 export * from "./notificationProfile";
+export * from "./commandCenter";

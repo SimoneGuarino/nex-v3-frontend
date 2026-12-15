@@ -597,14 +597,6 @@ export default function SmartDashboard() {
                 {/* Header */}
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3 px-4">
                     <div className="flex items-center gap-3">
-                        <h1 className="text-lg font-semibold nex-workspace-muted">
-                            Dashboard Smart
-                        </h1>
-                        <span className="rounded-full border nex-legacy-success-border nex-workspace-success px-2 py-0.5 text-xs">
-                            beta
-                        </span>
-                    </div>
-                    <div className="flex items-center gap-3">
                         {activePattern.id === "custom" && <FDButton variant="soft" color="neutral" icon={<FiEdit3Icon />}
                             disabled={locked || activePattern.id !== "custom"}
                             dataTooltipId="general-dashboard-tooltip"
@@ -749,14 +741,6 @@ export default function SmartDashboard() {
                     </div>
                 )}
             </div>
-
-            {/* Footer helper */}
-            <p className="mt-6 text-xs nex-workspace-muted text-center">
-                Suggerimento: trascina il titolo del widget per spostarlo. Cambia pattern
-                in qualsiasi momento, la disposizione viene mantenuta. Puoi adattare
-                liberamente PATTERNS e il registro WIDGETS per integrare i tuoi
-                componenti reali (es. FidiStats, ReasumeOfBuyersYearTarget, ecc.).
-            </p>
 
             {/* Helper mobile: “tocca uno slot” */}
             {!isLgUp && !locked && (selectedToPlace || selectedToMove) && (

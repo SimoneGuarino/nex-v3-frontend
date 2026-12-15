@@ -100,3 +100,29 @@ export function getFDEvolutionMotionSpec(role: FDEvolutionMotionRole, motion: FD
         enabled: motion === "full",
     };
 }
+
+/** P07: canonical timing for the actual CSS, Framer and MUI adapters.
+ * Existing P05 roles remain stable; these names distinguish intent, not another palette.
+ */
+const functionalDurations = {
+    press: g.motion.press, quick: g.motion.hover, overlay: g.motion.overlay,
+    spatial: g.motion.spatial, signature: g.motion.signature,
+    feedback: 180, dismiss: 200, drawerExit: 220, menuExit: 120,
+    menuTap: 60, teamArrival: 220, pulse: 1800, spin: 1000, reasoningCycle: 8000, windowMode: 500,
+} as const;
+const functionalCurves = {
+    enter: [.16, 1, .3, 1], exit: [.2, 0, 0, 1], navigation: [.2, .8, .2, 1],
+} as const;
+
+export function getFunctionalMotionSpec(role: keyof typeof functionalDurations, reduced = false, curve: keyof typeof functionalCurves = "enter") {
+    const durationMs = reduced ? 0 : functionalDurations[role];
+    const points = functionalCurves[curve];
+    const ease: [number, number, number, number] = [points[0], points[1], points[2], points[3]];
+    return { durationMs, cssDuration: `${durationMs}ms`, cssEase: `cubic-bezier(${ease.join(", ")})`, duration: durationMs / 1000, ease };
+}
+
+/** Framer-compatible structural value, without importing an animation library into Theme System. */
+export function getFunctionalTransition(role: keyof typeof functionalDurations, reduced = false, curve: keyof typeof functionalCurves = "enter") {
+    const { duration, ease } = getFunctionalMotionSpec(role, reduced, curve);
+    return { type: "tween" as const, duration, ease };
+}
