@@ -1,9 +1,14 @@
 import { useMemo, useState } from "react";
-import { FDBox, FDButton, FDInput, FDSelect } from "@nex/fd-ui";
-import type { AccessGroup, GroupEdge, GroupKind, ObjectIdString } from "../model/types";
+import { FDBox, FDButton, FDCheckbox, FDIconButton, FDInput, FDSelect } from "@nex/fd-ui";
+import { MdAdd, MdAccountTree, MdChevronRight, MdExpandMore, MdSearch, MdPersonOutline, MdPersonAdd } from "react-icons/md";
+import type { AccessGroup, GroupEdge, GroupKind, ObjectIdString, UserSummary } from "../model/types";
 
 interface Props {
     groups: AccessGroup[];
+    users: UserSummary[];
+    selectedUserId: string | null;
+    onOpenUserProfile: (id: string) => void;
+    onCreateUser: () => void;
     edges: GroupEdge[];
     selectedGroupId: ObjectIdString | null;
     onSelectGroup: (id: ObjectIdString) => void;
@@ -17,132 +22,119 @@ const kindOptions = [
     { value: "CAPABILITY_GROUP", label: "Capability Group" },
 ] satisfies Array<{ value: GroupKind; label: string }>;
 
-const kindTone: Record<GroupKind, string> = {
-    ORG_UNIT: "nex-access-info-fill",
-    TEAM: "nex-access-success-fill",
-    ROLE_GROUP: "nex-access-evolution-fill",
-    CAPABILITY_GROUP: "nex-access-warning-fill",
-};
-
-function groupChildren(groups: AccessGroup[], edges: GroupEdge[], parentId: string | null): AccessGroup[] {
-    if (parentId === null) {
-        const childIds = new Set(edges.map((edge) => edge.childGroupId));
-        return groups.filter((group) => !childIds.has(group._id));
+// A group may have multiple parents. Keep every legitimate path, stop cycles,
+// and keep disconnected groups reachable. Search returns each matching group once.
+export function groupExplorerRows(groups: AccessGroup[], edges: GroupEdge[], collapsed: ReadonlySet<string>, query: string) {
+    const byId = new Map(groups.map(group => [group._id, group]));
+    const children = new Map<string, Set<string>>();
+    const childIds = new Set<string>();
+    for (const edge of edges) {
+        if (!byId.has(edge.parentGroupId) || !byId.has(edge.childGroupId)) continue;
+        const ids = children.get(edge.parentGroupId) ?? new Set<string>();
+        ids.add(edge.childGroupId);
+        children.set(edge.parentGroupId, ids);
+        childIds.add(edge.childGroupId);
     }
-    const ids = edges.filter((edge) => edge.parentGroupId === parentId).map((edge) => edge.childGroupId);
-    return ids.map((id) => groups.find((group) => group._id === id)).filter((group): group is AccessGroup => Boolean(group));
+    const normalized = query.trim().toLowerCase();
+    const rows: Array<{ group: AccessGroup; depth: number; path: string; hasChildren: boolean }> = [];
+    if (normalized) return groups.filter(group => `${group.name} ${group.key} ${group.kind}`.toLowerCase().includes(normalized))
+        .map(group => ({ group, depth: 0, path: group._id, hasChildren: false }));
+    const reached = new Set<string>();
+    const mark = (id: string) => {
+        if (reached.has(id)) return;
+        reached.add(id);
+        children.get(id)?.forEach(mark);
+    };
+    const visit = (id: string, depth: number, ancestors: string[]) => {
+        if (ancestors.includes(id)) return;
+        const group = byId.get(id);
+        if (!group) return;
+        const next = [...ancestors, id];
+        const path = JSON.stringify(next);
+        const descendants = [...(children.get(id) ?? [])].filter(child => !next.includes(child));
+        rows.push({ group, depth, path, hasChildren: descendants.length > 0 });
+        if (!collapsed.has(path)) descendants.forEach(child => visit(child, depth + 1, next));
+    };
+    for (const group of groups.filter(group => !childIds.has(group._id))) {
+        mark(group._id);
+        visit(group._id, 0, []);
+    }
+    for (const group of groups) if (!reached.has(group._id)) {
+        mark(group._id);
+        visit(group._id, 0, []);
+    }
+    return rows;
 }
 
-export function GroupTreePanel({ groups, edges, selectedGroupId, onSelectGroup, onCreateGroup }: Props) {
+export function GroupTreePanel({ groups, edges, selectedGroupId, onSelectGroup, onCreateGroup, users, selectedUserId, onOpenUserProfile, onCreateUser }: Props) {
+    const [directory, setDirectory] = useState<"groups" | "users">("groups");
+    const [userQuery, setUserQuery] = useState("");
     const [query, setQuery] = useState("");
+    const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
     const [isCreating, setIsCreating] = useState(false);
     const [name, setName] = useState("");
     const [kind, setKind] = useState<GroupKind>("TEAM");
     const [createUnderSelected, setCreateUnderSelected] = useState(true);
-
-    const normalizedQuery = query.trim().toLowerCase();
-    const visibleGroups = useMemo(() => {
-        if (!normalizedQuery) return groups;
-        return groups.filter((group) => `${group.name} ${group.key} ${group.kind}`.toLowerCase().includes(normalizedQuery));
-    }, [groups, normalizedQuery]);
-
-    const visibleIds = useMemo(() => new Set(visibleGroups.map((group) => group._id)), [visibleGroups]);
-
+    const rows = useMemo(() => groupExplorerRows(groups, edges, collapsed, query), [groups, edges, collapsed, query]);
+    const visibleUsers = useMemo(() => users.filter(user => `${user.nome ?? ""} ${user.cognome ?? ""} ${user.username ?? ""}`.toLowerCase().includes(userQuery.trim().toLowerCase())), [users, userQuery]);
+    const visibleCount = new Set(rows.map(({ group }) => group._id)).size;
+    const selectedGroup = groups.find(group => group._id === selectedGroupId);
     const submitCreate = () => {
         const trimmed = name.trim();
         if (!trimmed) return;
-        onCreateGroup(trimmed, kind, createUnderSelected ? selectedGroupId : null);
+        onCreateGroup(trimmed, kind, createUnderSelected ? selectedGroup?._id ?? null : null);
         setName("");
         setIsCreating(false);
     };
-
-    const renderNode = (group: AccessGroup, depth = 0) => {
-        if (!visibleIds.has(group._id) && normalizedQuery) return null;
-        const children = groupChildren(groups, edges, group._id);
-        const selected = selectedGroupId === group._id;
-
-        return (
-            <div key={group._id}>
-                <button
-                    type="button"
-                    className={`group flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition nex-access-focus ${selected ? "nex-access-active shadow-sm" : "border-transparent nex-access-border-hover nex-access-hover"}`}
-                    style={{ paddingLeft: 12 + depth * 18 }}
-                    onClick={() => onSelectGroup(group._id)}
-                >
-                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${kindTone[group.kind]}`} />
-                    <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-black">{group.name}</span>
-                        <span className="block truncate text-xs font-semibold nex-access-muted">{group.key}</span>
-                    </span>
-                    <span className="grid h-7 min-w-7 place-items-center rounded-full nex-access-subtle px-2 text-xs font-black nex-access-secondary">{group.membersCount ?? 0}</span>
-                </button>
-                {!normalizedQuery && children.length > 0 ? <div className="mt-1 space-y-1">{children.map((child) => renderNode(child, depth + 1))}</div> : null}
-            </div>
-        );
-    };
-
     return (
-        <div className="flex h-full min-h-0 flex-col gap-4">
-            <div className="flex items-center justify-between gap-3">
-                <div>
-                    <div className="text-[0.65rem] font-black uppercase tracking-[0.22em] nex-access-muted">Organization graph</div>
-                    <div className="text-sm font-bold nex-access-secondary">Gerarchia gruppi e sotto-gruppi</div>
-                </div>
-                <FDButton size="small" radius="xl" color="primary" variant="solid" onClick={() => setIsCreating((value) => !value)}>
-                    Nuovo
-                </FDButton>
+        <div className="ab-resource-explorer">
+            <div className="ab-properties-sections" role="group" aria-label="Esplora accessi">
+                <FDButton asMotion={false} size="small" variant={directory === "groups" ? "soft" : "ghost"} color={directory === "groups" ? "primary" : "neutral"} aria-pressed={directory === "groups"} onClick={() => setDirectory("groups")}>Gruppi</FDButton>
+                <FDButton asMotion={false} size="small" variant={directory === "users" ? "soft" : "ghost"} color={directory === "users" ? "primary" : "neutral"} aria-pressed={directory === "users"} onClick={() => setDirectory("users")}>Utenti</FDButton>
             </div>
-
-            {isCreating ? (
-                <FDBox radius="2xl" pad="sm" border className="grid gap-3 nex-access-subtle">
-                    <FDInput
-                        label="Nome gruppo"
-                        animatedLabel={false}
-                        value={name}
-                        onChange={(event) => setName(event.target.value)}
-                        placeholder="Es. Buyer Notebook"
-                        fullWidth
-                    />
-                    <FDSelect
-                        label="Tipo gruppo"
-                        animatedLabel={false}
-                        value={kind}
-                        options={kindOptions}
-                        onChange={(value) => setKind((value as GroupKind | null) ?? "TEAM")}
-                        fullWidth
-                    />
-                    <label className="flex items-center gap-2 rounded-xl nex-access-surface px-3 py-2 text-sm font-bold nex-access-secondary shadow-sm">
-                        <input
-                            type="checkbox"
-                            className="h-4 w-4 rounded nex-access-checkbox"
-                            checked={createUnderSelected}
-                            onChange={(event) => setCreateUnderSelected(event.target.checked)}
-                        />
-                        Crea sotto il gruppo selezionato
-                    </label>
-                    <FDButton radius="xl" color="primary" variant="solid" disabled={!name.trim()} onClick={submitCreate}>
-                        Crea gruppo
-                    </FDButton>
-                </FDBox>
-            ) : null}
-
-            <FDInput
-                label="Cerca gruppo"
-                animatedLabel={false}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Cerca gruppo, reparto o capability…"
-                clearable
-                fullWidth
-            />
-
-            <div className="min-h-0 flex-1 overflow-auto pr-1">
-                <div className="space-y-1">
-                    {normalizedQuery
-                        ? visibleGroups.map((group) => renderNode(group, 0))
-                        : groupChildren(groups, edges, null).map((group) => renderNode(group))}
+            {directory === "users" ? <>
+                <FDButton asMotion={false} size="small" variant="soft" color="primary" icon={<MdPersonAdd />} onClick={onCreateUser}>Nuovo utente</FDButton>
+                <FDInput aria-label="Cerca utente" variant="filled" color="neutral" size="sm" fullWidth leftIcon={<MdSearch />} className="ab-graph-search" value={userQuery} onChange={event => setUserQuery(event.target.value)} placeholder="Nome, cognome, email…" />
+                <div className="ab-graph-count">{visibleUsers.length} / {users.length} utenti</div>
+                <div className="ab-resource-tree" aria-label="Elenco utenti">
+                    {visibleUsers.map(user => <div key={user._id} className="ab-tree-row">
+                        <button type="button" className="ab-tree-resource" aria-pressed={selectedUserId === user._id} onClick={() => onOpenUserProfile(user._id)}>
+                            <span className="ab-tree-icon"><MdPersonOutline /></span>
+                            <span className="ab-tree-name flex-1">{[user.nome, user.cognome].filter(Boolean).join(" ") || user.username}<small>{user.username}{user.disabilitato ? " · Disabilitato" : ""}</small></span>
+                        </button>
+                    </div>)}
+                    {!visibleUsers.length && <div className="ab-graph-count">Nessun utente trovato</div>}
                 </div>
+            </> : <>
+
+            <FDButton asMotion={false} size="small" variant="soft" color="primary" icon={<MdAdd />} aria-expanded={isCreating} onClick={() => setIsCreating(value => !value)}>Nuovo gruppo</FDButton>
+            <FDInput aria-label="Cerca gruppo" variant="filled" color="neutral" size="sm" fullWidth leftIcon={<MdSearch />} className="ab-graph-search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Nome, key, tipo gruppo…" />
+            <div className="ab-graph-count">{visibleCount} / {groups.length} gruppi</div>
+            <div className="ab-resource-tree" aria-label="Gerarchia gruppi">
+                {isCreating ? (
+                    <FDBox radius="xl" pad="sm" className="grid shrink-0 gap-3 nex-access-subtle">
+                        <FDInput label="Nome gruppo" animatedLabel={false} variant="filled" size="sm" value={name} onChange={event => setName(event.target.value)} placeholder="Es. Buyer Notebook" fullWidth />
+                        <FDSelect label="Tipo gruppo" animatedLabel={false} variant="filled" size="sm" value={kind} options={kindOptions} onChange={value => setKind((value as GroupKind | null) ?? "TEAM")} clearable={false} fullWidth />
+                        <FDCheckbox checked={createUnderSelected && !!selectedGroup} disabled={!selectedGroup} onChange={setCreateUnderSelected} label={selectedGroup ? `Crea sotto ${selectedGroup.name}` : "Nessun gruppo padre selezionato"} />
+                        <div className="flex flex-wrap justify-end gap-2">
+                            <FDButton size="small" variant="ghost" onClick={() => setIsCreating(false)}>Annulla</FDButton>
+                            <FDButton size="small" color="primary" variant="solid" disabled={!name.trim()} onClick={submitCreate}>Crea gruppo</FDButton>
+                        </div>
+                    </FDBox>
+                ) : null}
+                {rows.map(({ group, depth, path, hasChildren }) => (
+                    <div key={path} className="ab-tree-row" style={{ paddingInlineStart: Math.min(depth, 8) * 12 }}>
+                        {hasChildren ? <FDIconButton asMotion={false} variant="text" style={{ width: 26, height: 28 }} ariaLabel={`${collapsed.has(path) ? "Espandi" : "Comprimi"} ${group.name}`} aria-expanded={!collapsed.has(path)} icon={collapsed.has(path) ? <MdChevronRight /> : <MdExpandMore />} onClick={() => setCollapsed(old => { const next = new Set(old); if (next.has(path)) next.delete(path); else next.add(path); return next; })} /> : <span className="ab-tree-spacer" />}
+                        <button type="button" className="ab-tree-resource" aria-pressed={selectedGroupId === group._id} onClick={() => onSelectGroup(group._id)} title={`${group.name} · ${group.key} · ${group.status}`}>
+                            <span className="ab-tree-icon"><MdAccountTree /></span>
+                            <span className="ab-tree-name flex-1">{group.name}<small>{group.key}{group.status === "DISABLED" ? " · Disabilitato" : ""}</small></span>
+                            <span className="ab-group-count" aria-label={`${group.membersCount ?? 0} membri`}>{group.membersCount ?? 0}</span>
+                        </button>
+                    </div>
+                ))}
+                {!rows.length && <div className="ab-graph-count">Nessun gruppo trovato</div>}
             </div>
+            </>}
         </div>
     );
 }

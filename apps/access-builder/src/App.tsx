@@ -1,23 +1,23 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { notifyShellLoadingReady } from "@nex/shared-platform";
-import { FDBox, FDButton, FDIconButton } from "@nex/fd-ui";
+import { FDBox, FDButton, FDIconButton, FDSnackbar } from "@nex/fd-ui";
 import {
     MdAccountTree,
     MdAddLink,
     MdAltRoute,
     MdCenterFocusStrong,
     MdClose,
-    MdLibraryBooks,
     MdLinkOff,
     MdOpenWith,
     MdPendingActions,
     MdPeople,
-    MdPersonSearch,
+    MdPersonAdd,
     MdSelectAll,
     MdTune,
     MdZoomIn,
     MdZoomOut,
 } from "react-icons/md";
+import { CreateUserDialog } from "./components/CreateUserDialog";
 import { EffectiveAccessPreviewPanel } from "./components/EffectiveAccessPreviewPanel";
 import { GroupInspectorPanel } from "./components/GroupInspectorPanel";
 import { GroupTreePanel } from "./components/GroupTreePanel";
@@ -26,13 +26,15 @@ import {
     type CanvasMode,
 } from "./components/OrganizationCanvas";
 import { PendingChangesBar } from "./components/PendingChangesBar";
-import { ResourceLibraryPanel } from "./components/ResourceLibraryPanel";
 import { NavigationResourcesCanvas } from "./components/NavigationResourcesCanvas";
+import { NavigationResourceExplorer } from "./components/NavigationResourceExplorer";
 import { NavigationResourceInspectorPanel } from "./components/NavigationResourceInspectorPanel";
+import type { GraphCommand } from "./engine/canvas/semanticGraph";
 import { useAccessBuilderState } from "./hooks/useAccessBuilderState";
+import "./graphFirst.css";
 
 type WorkspaceMode = "access" | "navigation" | "settings";
-type PanelKey = "groups" | "inspector" | "resources" | "preview" | "navigation" | "draft";
+type PanelKey = "preview" | "draft";
 
 type PanelMeta = {
     title: string;
@@ -40,32 +42,7 @@ type PanelMeta = {
     icon: ReactNode;
 };
 
-const panelMeta: Record<PanelKey, PanelMeta> = {
-    groups: {
-        title: "Struttura gruppi",
-        subtitle: "Gerarchia, reparti e sotto-gruppi",
-        icon: <MdAccountTree />,
-    },
-    preview: {
-        title: "Preview accessi",
-        subtitle: "Entitlements effettivi per utente e actorRole",
-        icon: <MdPersonSearch />,
-    },
-    inspector: {
-        title: "Inspector gruppo",
-        subtitle: "Dettagli, membri e grants diretti",
-        icon: <MdTune />,
-    },
-    resources: {
-        title: "Pannelli & azioni",
-        subtitle: "Gruppi, route e capability",
-        icon: <MdLibraryBooks />,
-    },
-    navigation: {
-        title: "Navigation Engine",
-        subtitle: "Gestione route, pannelli, gruppi e sottogruppi menu",
-        icon: <MdAltRoute />,
-    },
+const panelMeta: Record<"draft", PanelMeta> = {
     draft: {
         title: "Modifiche draft",
         subtitle: "Modifiche non pubblicate",
@@ -78,17 +55,65 @@ function cx(...classes: Array<string | false | null | undefined>) {
 }
 
 function clampZoom(value: number) {
-    return Math.min(2.25, Math.max(0.35, Number(value.toFixed(3))));
+    return Math.min(2.25, Math.max(0.25, Number(value.toFixed(3))));
 }
 
 function App() {
     const state = useAccessBuilderState();
     const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("access");
     const [activePanel, setActivePanel] = useState<PanelKey | null>(null);
+    const [accessExplorerOpen, setAccessExplorerOpen] = useState(false);
+    const [groupPropertiesOpen, setGroupPropertiesOpen] = useState(false);
+    const [groupInitialSection, setGroupInitialSection] = useState<"members" | "permissions">("permissions");
+    const [userProfileRequest, setUserProfileRequest] = useState(0);
+    const [createUserOpen, setCreateUserOpen] = useState(false);
+    const openUserProfile = (id: string, groupId: string | null = null) => {
+        state.setSelectedUserId(id);
+        if (groupId) state.setSelectedGroupId(groupId);
+        setUserProfileRequest(value => value + 1);
+        setGroupPropertiesOpen(false);
+        setActivePanel("preview");
+        if (window.matchMedia("(max-width: 900px)").matches) setAccessExplorerOpen(false);
+    };
+    const openGroupProperties = (id: string, section: "members" | "permissions" = "permissions") => {
+        state.setSelectedGroupId(id);
+        setGroupInitialSection(section);
+        setActivePanel(null);
+        setGroupPropertiesOpen(true);
+        if (window.matchMedia("(max-width: 900px)").matches) setAccessExplorerOpen(false);
+    };
+    const resetAccessDocks = () => { setAccessExplorerOpen(false); setGroupPropertiesOpen(false); };
     const [canvasMode, setCanvasMode] = useState<CanvasMode>("move");
     const [showUsersOnCanvas, setShowUsersOnCanvas] = useState(false);
     const [canvasZoom, setCanvasZoom] = useState(1);
     const [viewportResetSignal, setViewportResetSignal] = useState(0);
+    const [graphCommand, setGraphCommand] = useState<(GraphCommand & { workspace: WorkspaceMode }) | null>(null);
+    const sendGraphCommand = (kind: GraphCommand["kind"], id?: string) => {
+        setCanvasMode("move");
+        setGraphCommand(old => ({ kind, id, sequence: (old?.sequence ?? 0) + 1, workspace: workspaceMode }));
+    };
+    const [explorerOpen, setExplorerOpen] = useState(false);
+    const [propertiesOpen, setPropertiesOpen] = useState(false);
+    const [creationMode, setCreationMode] = useState(false);
+    const [routeSelection, setRouteSelection] = useState<string[]>([]);
+    const [explorerRequest, setExplorerRequest] = useState<{ id: string; sequence: number } | null>(null);
+
+    const selectNavigationResources = (ids: string[], openProperties = true) => {
+        setRouteSelection(ids);
+        state.setSelectedResourceId(ids.length === 1 ? ids[0] : null);
+        if (ids.length !== 1) setPropertiesOpen(false);
+        else if (openProperties) { setCreationMode(false); setPropertiesOpen(true); }
+        if (ids.length === 1 && openProperties && window.matchMedia("(max-width: 900px)").matches) setExplorerOpen(false);
+    };
+    const selectFromExplorer = (id: string) => {
+        selectNavigationResources([id]);
+        setExplorerRequest(old => ({ id, sequence: (old?.sequence ?? 0) + 1 }));
+        if (window.matchMedia("(max-width: 900px)").matches) setExplorerOpen(false);
+    };
+
+    useEffect(() => {
+        if (workspaceMode === "navigation" && state.selectedResourceId) setRouteSelection([state.selectedResourceId]);
+    }, [workspaceMode, state.selectedResourceId]);
 
     useEffect(() => {
         window.dispatchEvent(
@@ -106,14 +131,15 @@ function App() {
         });
     }, []);
 
-    const selectedWorkspaceTitle = workspaceMode === "access"
-        ? state.selectedGroup?.name ?? "Nessun gruppo selezionato"
-        : workspaceMode === "navigation"
-            ? state.selectedResource?.name ?? "Nessuna route selezionata"
-            : "Impostazioni applicative";
-
-    const togglePanel = (key: PanelKey) => {
-        setActivePanel((current) => (current === key ? null : key));
+    const togglePanel = (key: "draft") => {
+        if (workspaceMode === "navigation") { setExplorerOpen(false); setPropertiesOpen(false); }
+        if (workspaceMode === "access") resetAccessDocks();
+        setActivePanel(current => current === key ? null : key);
+    };
+    const openCreateUser = () => {
+        setGroupPropertiesOpen(false);
+        setActivePanel(null);
+        setCreateUserOpen(true);
     };
 
     const resetCanvasViewport = () => {
@@ -170,10 +196,16 @@ function App() {
         );
     }
 
-    const activeMeta = activePanel ? panelMeta[activePanel] : null;
+    const activeMeta = activePanel === "draft" ? panelMeta.draft : null;
 
     return (
-        <div className="relative h-dvh w-screen overflow-hidden nex-workspace-canvas">
+        <div className={cx("relative h-dvh w-screen overflow-hidden nex-workspace-canvas ab-workspace", workspaceMode === "navigation" && "ab-route-workspace", workspaceMode === "access" && "ab-access-workspace", ((workspaceMode === "navigation" && explorerOpen) || (workspaceMode === "access" && accessExplorerOpen)) && "ab-explorer-open", workspaceMode === "access" && ((groupPropertiesOpen && !!state.selectedGroup) || activePanel === "preview") && "ab-group-inspector-open")}>
+            <div className="fixed bottom-4 right-4 z-[100] flex max-w-[calc(100vw-32px)] flex-col gap-2 pointer-events-none">
+                {state.feedback.map(item => <ContextualSnackbar key={item.id} item={item} onDismiss={state.dismissFeedback} />)}
+            </div>
+            {state.publishError && !state.publishConflict ? (
+                <div role="alert" className="ab-publish-error">Pubblicazione non confermata. {state.publishError} Il draft non viene scartato automaticamente.</div>
+            ) : null}
             {state.publishConflict ? (
                 <div className="fixed left-1/2 top-4 z-[80] w-[min(560px,calc(100vw-24px))] -translate-x-1/2 rounded-2xl border nex-workspace-warning nex-workspace-warning-border px-4 py-3 text-sm font-semibold shadow-2xl backdrop-blur">
                     Snapshot Access Builder non aggiornato: un altro utente ha pubblicato modifiche. Aggiorna o scarta il draft prima di ripubblicare.
@@ -191,9 +223,22 @@ function App() {
                     zoom={canvasZoom}
                     showUsers={showUsersOnCanvas}
                     viewportResetSignal={viewportResetSignal}
+                    command={graphCommand?.workspace === workspaceMode ? graphCommand : null}
                     onZoomChange={(nextZoom) => setCanvasZoom(clampZoom(nextZoom))}
                     onSelectGroup={state.setSelectedGroupId}
+                    onOpenGroupProperties={openGroupProperties}
+                    onUpdateGroup={state.updateGroupProperties}
+                    grants={state.snapshot.grants}
+                    busy={state.isPublishing}
+                    onGroupSelection={ids => {
+                        state.setSelectedGroupId(ids.length === 1 ? ids[0] : null);
+                        state.setSelectedUserId(null);
+                        setGroupPropertiesOpen(false);
+                        setActivePanel(current => current === "preview" ? null : current);
+                    }}
+                    onDeleteGroups={state.deleteGroups}
                     onSelectUser={state.setSelectedUserId}
+                    onOpenUserProfile={openUserProfile}
                     onCreateEdge={state.createEdge}
                     onDeleteEdge={state.removeEdge}
                     onRemoveMembership={state.removeMembership}
@@ -208,8 +253,13 @@ function App() {
                     mode={canvasMode}
                     zoom={canvasZoom}
                     viewportResetSignal={viewportResetSignal}
+                    command={graphCommand?.workspace === workspaceMode ? graphCommand : null}
                     onZoomChange={(nextZoom) => setCanvasZoom(clampZoom(nextZoom))}
-                    onSelectResource={state.setSelectedResourceId}
+                    onSelectResources={selectNavigationResources}
+                    explorerRequest={explorerRequest}
+                    onOpenProperties={() => { setCreationMode(false); setPropertiesOpen(true); }}
+                    onDisableResource={state.disableNavigationResource}
+                    busy={state.isPublishing}
                     onSetParent={state.setNavigationParent}
                     onClearParent={state.clearNavigationParent}
                     layoutPositions={state.routeCanvasPositions}
@@ -225,61 +275,21 @@ function App() {
                 </div>
             )}
 
-            <FDBox
-                radius="2xl"
-                shadow="xl"
-                pad="sm"
-                border
-                variant="solid"
-                className="pointer-events-auto !fixed left-3 right-3 top-20 z-5 flex flex-col gap-3 lg:left-1/2 lg:right-auto lg:w-[min(1040px,calc(100vw-2rem))] lg:-translate-x-1/2 lg:flex-row lg:items-center lg:justify-between"
-            >
-                <div className="min-w-0">
-                    <div className="text-[0.65rem] font-black uppercase tracking-[0.22em] nex-workspace-muted">
-                        NEX v3 · Access Control
-                    </div>
-                    <div className="truncate text-lg font-black tracking-tight">
-                        {selectedWorkspaceTitle}
-                    </div>
-                </div>
-
-                <div className="flex min-w-0 flex-wrap items-center justify-start gap-2 lg:justify-end">
-                    <WorkspaceButton active={workspaceMode === "access"} icon={<MdAccountTree />} label="Accessi" onClick={() => { setWorkspaceMode("access"); setActivePanel(null); }} />
-                    <WorkspaceButton active={workspaceMode === "navigation"} icon={<MdAltRoute />} label="Route" onClick={() => { setWorkspaceMode("navigation"); setActivePanel("navigation"); }} />
-                    <WorkspaceButton active={workspaceMode === "settings"} icon={<MdTune />} label="Config" onClick={() => { setWorkspaceMode("settings"); setActivePanel(null); }} />
-                    <span className="mx-1 hidden h-8 w-px nex-workspace-divider lg:block" />
-                    {workspaceMode === "access" ? (<>
-                    <ToolbarButton
-                        active={activePanel === "groups"}
-                        icon={panelMeta.groups.icon}
-                        label="Gruppi"
-                        onClick={() => togglePanel("groups")}
-                    />
-                    <ToolbarButton
-                        active={activePanel === "preview"}
-                        icon={panelMeta.preview.icon}
-                        label="Preview"
-                        onClick={() => togglePanel("preview")}
-                    />
-                    <ToolbarButton
-                        active={activePanel === "inspector"}
-                        icon={panelMeta.inspector.icon}
-                        label="Inspector"
-                        onClick={() => togglePanel("inspector")}
-                    />
-                    <ToolbarButton
-                        active={activePanel === "resources"}
-                        icon={panelMeta.resources.icon}
-                        label="Risorse"
-                        onClick={() => togglePanel("resources")}
-                    />
-                    </>) : workspaceMode === "navigation" ? (
-                    <ToolbarButton
-                        active={activePanel === "navigation"}
-                        icon={panelMeta.navigation.icon}
-                        label="Route"
-                        onClick={() => togglePanel("navigation")}
-                    />
-                    ) : null}
+            {((workspaceMode === "navigation" && !explorerOpen) || (workspaceMode === "access" && !accessExplorerOpen)) ? (
+                    <FDBox radius="xl" variant="solid" className="ab-explorer-trigger ab-chrome-surface">
+                        <FDButton asMotion={false} color="neutral" variant="ghost" icon={<MdAltRoute />} aria-expanded={false}
+                            onClick={() => { if (workspaceMode === "access") { if (activePanel === "draft" || window.matchMedia("(max-width: 900px)").matches) setActivePanel(null); if (window.matchMedia("(max-width: 900px)").matches) setGroupPropertiesOpen(false); setAccessExplorerOpen(true); return; } setActivePanel(null); if (window.matchMedia("(max-width: 900px)").matches) setPropertiesOpen(false); setExplorerOpen(value => !value); }}>
+                            Esplora risorse
+                        </FDButton>
+                    </FDBox>
+            ) : null}
+            <div className="ab-topbar-region">
+                <FDBox radius="xl" variant="solid" pad="xs" role="toolbar" aria-label="Sezioni Access Builder" data-graph-topbar="true" className="ab-workspace-topbar ab-chrome-surface">
+                    <div className="flex min-w-0 flex-wrap items-center justify-center gap-1">
+                    <WorkspaceButton active={workspaceMode === "access"} icon={<MdAccountTree />} label="Accessi" onClick={() => { if (workspaceMode === "access") return; resetAccessDocks(); setGraphCommand(null); setWorkspaceMode("access"); setCanvasMode("move"); setActivePanel(null); }} />
+                    <WorkspaceButton active={workspaceMode === "navigation"} icon={<MdAltRoute />} label="Navigazione" onClick={() => { if (workspaceMode === "navigation") return; resetAccessDocks(); setGraphCommand(null); setWorkspaceMode("navigation"); setActivePanel(null); setPropertiesOpen(false); setCreationMode(false); setExplorerOpen(false); setRouteSelection([]); setExplorerRequest(null); state.setSelectedResourceId(null); setCanvasMode("move"); }} />
+                    <WorkspaceButton active={workspaceMode === "settings"} icon={<MdTune />} label="Config" onClick={() => { resetAccessDocks(); setGraphCommand(null); setWorkspaceMode("settings"); setCanvasMode("move"); setActivePanel(null); }} />
+                    <span className="ab-toolbar-divider" aria-hidden="true" />
                     <ToolbarButton
                         active={activePanel === "draft"}
                         icon={panelMeta.draft.icon}
@@ -294,8 +304,7 @@ function App() {
                         disabled={state.pendingChanges.length === 0 || state.isPublishing}
                         loading={state.isPublishing}
                         onClick={async () => {
-                            const result = await state.publish();
-                            return result;
+                            try { return await state.publish(); } catch { return undefined; }
                         }}
                     >
                         Pubblica{" "}
@@ -303,102 +312,135 @@ function App() {
                             ? `(${state.pendingChanges.length})`
                             : ""}
                     </FDButton>
-                </div>
-            </FDBox>
+                    </div>
+                </FDBox>
+            </div>
 
-            <CanvasActionToolbar
-                mode={canvasMode}
-                workspaceMode={workspaceMode}
-                showUsers={showUsersOnCanvas}
-                onChangeMode={setCanvasMode}
-                onToggleUsers={() => setShowUsersOnCanvas((value) => !value)}
-            />
+            {workspaceMode !== "settings" ? (
+                <CanvasActionToolbar
+                    mode={canvasMode}
+                    access={workspaceMode === "access"}
+                    busy={state.isPublishing}
+                    onLayout={() => sendGraphCommand("layout")}
+                    onFit={() => sendGraphCommand("fit")}
+                    onFocus={() => sendGraphCommand("focus")}
+                    onCollapse={() => sendGraphCommand("collapse")}
+                    showUsers={showUsersOnCanvas}
+                    onChangeMode={setCanvasMode}
+                    onToggleUsers={() => setShowUsersOnCanvas((value) => !value)}
+                    onCreateUser={openCreateUser}
+                />
+            ) : null}
 
-            <CanvasZoomToolbar
-                zoom={canvasZoom}
-                onZoomIn={() => setCanvasZoom((value) => clampZoom(value * 1.12))}
-                onZoomOut={() => setCanvasZoom((value) => clampZoom(value / 1.12))}
-                onZoomReset={resetCanvasViewport}
-            />
+            {workspaceMode !== "settings" ? (
+                <CanvasZoomToolbar
+                    zoom={canvasZoom}
+                    onZoomIn={() => setCanvasZoom((value) => clampZoom(value * 1.12))}
+                    onZoomOut={() => setCanvasZoom((value) => clampZoom(value / 1.12))}
+                    onZoomReset={resetCanvasViewport}
+                />
+            ) : null}
 
-            {activePanel && activeMeta ? (
-                <WorkspacePanel
-                    title={activeMeta.title}
-                    subtitle={
-                        activePanel === "draft"
-                            ? `${state.pendingChanges.length} modifiche non pubblicate`
-                            : activeMeta.subtitle
-                    }
-                    icon={activeMeta.icon}
-                    onClose={() => setActivePanel(null)}
-                    size={workspaceMode === "navigation" && activePanel === "navigation" ? "wide" : "default"}
-                >
-                    {activePanel === "groups" ? (
-                        <GroupTreePanel
-                            groups={state.snapshot.groups}
-                            edges={state.snapshot.edges}
-                            selectedGroupId={state.selectedGroupId}
-                            onSelectGroup={state.setSelectedGroupId}
-                            onCreateGroup={state.createGroup}
-                        />
-                    ) : null}
-
-                    {activePanel === "preview" ? (
+            {workspaceMode === "navigation" && explorerOpen ? (
+                <GraphOverlay title="Esplora risorse" side="left" onClose={() => setExplorerOpen(false)}>
+                    <NavigationResourceExplorer resources={state.snapshot.resources} selectedIds={routeSelection} onSelect={selectFromExplorer} onCreate={() => { setCreationMode(true); setPropertiesOpen(true); if (window.matchMedia("(max-width: 900px)").matches) setExplorerOpen(false); }} />
+                </GraphOverlay>
+            ) : null}
+            {workspaceMode === "navigation" && propertiesOpen ? (
+                <GraphOverlay title={creationMode ? "Nuova risorsa" : "Proprietà risorsa"} side="right" onClose={() => setPropertiesOpen(false)}>
+                    <NavigationResourceInspectorPanel
+                        resources={state.snapshot.resources}
+                        selectedResource={state.selectedResource}
+                        onSelectRelated={selectFromExplorer}
+                        createOnly={creationMode}
+                        busy={state.isPublishing}
+                        onCreateResource={payload => { state.createNavigationResource(payload); setCreationMode(false); }}
+                        onUpdateResource={state.updateNavigationResource}
+                        onClearParent={state.clearNavigationParent}
+                        onDisableResource={state.disableNavigationResource}
+                    />
+                </GraphOverlay>
+            ) : null}
+            {workspaceMode === "access" && accessExplorerOpen ? (
+                <GraphOverlay title="Esplora risorse" side="left" onClose={() => setAccessExplorerOpen(false)}>
+                    <GroupTreePanel
+                        groups={state.snapshot.groups}
+                        edges={state.snapshot.edges}
+                        selectedGroupId={state.selectedGroupId}
+                        onSelectGroup={id => { openGroupProperties(id); sendGraphCommand("focus", id); }}
+                        onCreateGroup={state.createGroup}
+                        users={state.snapshot.users}
+                        selectedUserId={state.selectedUserId}
+                        onOpenUserProfile={id => openUserProfile(id)}
+                        onCreateUser={openCreateUser}
+                    />
+                </GraphOverlay>
+            ) : null}
+            {workspaceMode === "access" && groupPropertiesOpen && !!state.selectedGroup ? (
+                <GraphOverlay title="Proprietà risorsa" side="right" onClose={() => setGroupPropertiesOpen(false)}>
+                    <GroupInspectorPanel
+                        key={`${state.selectedGroup?._id}:${groupInitialSection}`}
+                        initialSection={groupInitialSection}
+                        group={state.selectedGroup}
+                        allGroups={state.snapshot.groups}
+                        allGrants={state.snapshot.grants}
+                        onUpdateGroup={state.updateGroupProperties}
+                        resources={state.snapshot.resources}
+                        pendingChanges={state.pendingChanges}
+                        busy={state.isPublishing}
+                        onGrantChange={state.setResourceGrantForSelectedGroup}
+                        memberships={state.selectedGroupMemberships}
+                        grants={state.selectedGroupGrants}
+                        users={state.snapshot.users}
+                        selectedUserId={state.selectedUserId}
+                        onSelectUser={state.setSelectedUserId}
+                        onOpenUserProfile={id => openUserProfile(id, state.selectedGroupId)}
+                        onAddSelectedUser={state.addSelectedUserToSelectedGroup}
+                        onRemoveMembership={state.removeMembership}
+                        onRemoveGrant={state.removeGrant}
+                    />
+                </GraphOverlay>
+            ) : null}
+            {workspaceMode === "access" && activePanel === "preview" ? (
+                <GraphOverlay title="Proprietà risorsa" side="right" onClose={() => setActivePanel(null)}>
                         <EffectiveAccessPreviewPanel
+                            key={`${state.selectedUserId ?? "none"}:${userProfileRequest}`}
+                            hasDraft={state.pendingChanges.length > 0}
                             users={state.snapshot.users}
                             roles={state.snapshot.roles}
                             selectedUserId={state.selectedUserId}
                             selectedActorRole={state.selectedActorRole}
-                            selectedUserProfile={state.selectedUserProfile}
-                            preview={state.preview}
+                            selectedUserProfile={state.selectedUserProfile?._id === state.selectedUserId ? state.selectedUserProfile : null}
+                            preview={state.preview && state.preview.userId === state.selectedUserId && state.preview.actorRole === state.selectedActorRole ? state.preview : null}
                             isLoading={state.isPreviewLoading}
                             isUserProfileLoading={state.isUserProfileLoading}
                             isUserProfileSaving={state.isUserProfileSaving}
                             onSelectUser={state.setSelectedUserId}
                             onSelectActorRole={state.setSelectedActorRole}
                             onSaveUserProfile={state.saveSelectedUserProfile}
-                            onCreateUser={state.createUser}
                             onRefreshUserProfile={state.refreshSelectedUserProfile}
                             selectedGroupName={state.selectedGroup?.name}
                             onAddSelectedUserToSelectedGroup={state.addSelectedUserToSelectedGroup}
                         />
-                    ) : null}
-
-                    {activePanel === "inspector" ? (
-                        <GroupInspectorPanel
-                            group={state.selectedGroup}
-                            memberships={state.selectedGroupMemberships}
-                            grants={state.selectedGroupGrants}
-                            users={state.snapshot.users}
-                            selectedUserId={state.selectedUserId}
-                            onSelectUser={state.setSelectedUserId}
-                            onAddSelectedUser={state.addSelectedUserToSelectedGroup}
-                            onRemoveMembership={state.removeMembership}
-                            onRemoveGrant={state.removeGrant}
-                        />
-                    ) : null}
-
-                    {activePanel === "resources" ? (
-                        <ResourceLibraryPanel
-                            resources={state.snapshot.resources}
-                            directGrants={state.selectedGroupGrants}
-                            selectedGroupName={state.selectedGroup?.name}
-                            onGrantChange={state.setResourceGrantForSelectedGroup}
-                        />
-                    ) : null}
-
-                    {activePanel === "navigation" ? (
-                        <NavigationResourceInspectorPanel
-                            resources={state.snapshot.resources}
-                            selectedResource={state.selectedResource}
-                            onSelectResource={state.setSelectedResourceId}
-                            onCreateResource={state.createNavigationResource}
-                            onUpdateResource={state.updateNavigationResource}
-                            onClearParent={state.clearNavigationParent}
-                            onDisableResource={state.disableNavigationResource}
-                        />
-                    ) : null}
-
+                </GraphOverlay>
+            ) : null}
+            {workspaceMode === "access" && createUserOpen ? (
+                <CreateUserDialog
+                    roles={state.snapshot.roles}
+                    defaultRole={state.selectedActorRole}
+                    onCreate={state.createUser}
+                    onClose={() => setCreateUserOpen(false)}
+                    onCreated={profile => { setCreateUserOpen(false); openUserProfile(profile._id); }}
+                />
+            ) : null}
+            {activePanel === "draft" && activeMeta ? (
+                <WorkspacePanel
+                    title={activeMeta.title}
+                    subtitle={`${state.pendingChanges.length} modifiche non pubblicate`}
+                    icon={activeMeta.icon}
+                    onClose={() => setActivePanel(null)}
+                    size="default"
+                >
                     {activePanel === "draft" ? (
                         <PendingChangesBar
                             changes={state.pendingChanges}
@@ -412,18 +454,43 @@ function App() {
     );
 }
 
+function ContextualSnackbar({ item, onDismiss }: { item: { id: number; tone: "warning" | "error"; message: string }; onDismiss: (id: number) => void }) {
+    useEffect(() => {
+        const timer = window.setTimeout(() => onDismiss(item.id), 7000);
+        return () => window.clearTimeout(timer);
+    }, [item.id, onDismiss]);
+    return <FDSnackbar className="pointer-events-auto" tone={item.tone} message={item.message} onDismiss={() => onDismiss(item.id)} />;
+}
+
+function GraphOverlay({ title, side, onClose, children }: { title: string; side: "left" | "right"; onClose: () => void; children: ReactNode }) {
+    return <FDBox asMotion={false} radius="xl" variant="solid" role="complementary" className={`ab-graph-overlay ab-graph-overlay-${side}`} aria-label={title} data-graph-overlay={side}>
+        <header className="ab-graph-overlay-header">
+            <h2>{title}</h2>
+            <FDIconButton asMotion={false} variant="text" ariaLabel={`Chiudi ${title}`} icon={<MdClose />} onClick={onClose}/>
+        </header>
+        <div className="ab-graph-overlay-body">{children}</div>
+    </FDBox>;
+}
+
 function CanvasActionToolbar({
     mode,
-    workspaceMode,
     showUsers,
     onChangeMode,
     onToggleUsers,
+    onCreateUser,
+    access, busy, onLayout, onFit, onFocus, onCollapse,
 }: {
     mode: CanvasMode;
-    workspaceMode: WorkspaceMode;
+    access: boolean;
+    busy: boolean;
+    onLayout: () => void;
+    onFit: () => void;
+    onFocus: () => void;
+    onCollapse: () => void;
     showUsers: boolean;
     onChangeMode: (mode: CanvasMode) => void;
     onToggleUsers: () => void;
+    onCreateUser: () => void;
 }) {
     const items: Array<{
         key: CanvasMode;
@@ -434,19 +501,19 @@ function CanvasActionToolbar({
             {
                 key: "move",
                 label: "Sposta",
-                description: "Sposta blocchi, utenti, gruppi selezionati e camera",
+                description: access ? "Sposta blocchi, utenti, gruppi selezionati e camera" : "Sposta risorse selezionate e camera",
                 icon: <MdOpenWith />,
             },
             {
                 key: "connect",
                 label: "Collega",
-                description: "Crea collegamenti o ricollega utenti",
+                description: access ? "Crea collegamenti o ricollega utenti" : "Collega parent e risorsa",
                 icon: <MdAddLink />,
             },
             {
                 key: "delete-link",
                 label: "Rimuovi",
-                description: "Rimuovi collegamenti o utenti dal gruppo",
+                description: access ? "Rimuovi collegamenti o utenti dal gruppo" : "Scollega risorse",
                 icon: <MdLinkOff />,
             },
             {
@@ -462,14 +529,10 @@ function CanvasActionToolbar({
             radius="2xl"
             shadow="xl"
             pad="xs"
-            border
             variant="solid"
-            className="!fixed bottom-4 right-3 z-5 flex max-h-[calc(100dvh-7rem)] flex-col items-center gap-2 overflow-y-auto lg:bottom-auto lg:right-5 lg:top-1/2 lg:-translate-y-1/2 lg:overflow-visible"
+            className="ab-chrome-surface ab-access-tools"
             aria-label="Azioni canvas"
         >
-            <div className="px-2 pb-1 pt-1 text-center text-[0.56rem] font-black uppercase tracking-[0.2em] nex-workspace-muted">
-                Canvas
-            </div>
             {items.map((item) => (
                 <IconButton
                     key={item.key}
@@ -481,17 +544,22 @@ function CanvasActionToolbar({
                 />
             ))}
 
-            <div className="mx-0 h-px w-8 shrink-0 nex-workspace-divider" />
-
-            {workspaceMode === "access" ? (
-                <IconButton
-                    active={showUsers}
-                    icon={<MdPeople />}
-                    label="Utenti"
-                    title="Mostra utenti come nodi collegati"
-                    onClick={onToggleUsers}
-                />
-            ) : null}
+            <span className="ab-toolbar-divider" aria-hidden="true" />
+            <FDIconButton asMotion={false} size="small" variant="text" ariaLabel="Auto-layout" title="Organizza il grafo (modifica il draft)" icon={<MdAccountTree/>} disabled={busy} onClick={onLayout}/>
+            <FDIconButton asMotion={false} size="small" variant="text" ariaLabel="Focus ramo" title="Inquadra il ramo selezionato" icon={<MdCenterFocusStrong/>} onClick={onFocus}/>
+            <FDIconButton asMotion={false} size="small" variant="text" ariaLabel="Comprimi o espandi ramo" title="Comprimi o espandi la selezione singola" icon={<MdAltRoute/>} onClick={onCollapse}/>
+            <FDIconButton asMotion={false} size="small" variant="text" ariaLabel="Inquadra tutto" title="Inquadra tutto" icon={<MdZoomOut/>} onClick={onFit}/>
+            {access && <>
+            <span className="ab-toolbar-divider" aria-hidden="true" />
+            <IconButton
+                active={showUsers}
+                icon={<MdPeople />}
+                label="Utenti"
+                title="Mostra utenti come nodi collegati"
+                onClick={onToggleUsers}
+            />
+            <IconButton icon={<MdPersonAdd />} label="Nuovo utente" title="Crea un nuovo utente" onClick={onCreateUser} />
+            </>}
         </FDBox>
     );
 }
@@ -512,29 +580,21 @@ function CanvasZoomToolbar({
             radius="2xl"
             shadow="xl"
             pad="xs"
-            border
             variant="solid"
-            className="pointer-events-auto !fixed bottom-4 left-4 z-5 flex max-w-[calc(100vw-6.5rem)] items-center gap-2 overflow-x-auto"
+            className="ab-zoom-toolbar ab-chrome-surface"
             aria-label="Controlli zoom canvas"
         >
-            <div className="hidden px-2 text-[0.56rem] font-black uppercase tracking-[0.2em] nex-workspace-muted sm:block">
-                Zoom
-            </div>
             <IconButton
                 icon={<MdZoomOut />}
                 label="Zoom -"
                 title="Zoom out"
                 onClick={onZoomOut}
             />
-            <button
-                type="button"
-                onClick={onZoomReset}
-                title="Reset zoom e camera"
-                className="grid h-11 min-w-16 shrink-0 place-items-center rounded-2xl border nex-workspace-action px-3 text-xs font-black transition"
-                aria-label="Reset zoom e camera"
-            >
+            <FDButton asMotion={false} color="neutral" variant="ghost" size="small"
+                onClick={onZoomReset} title="Reset zoom e camera" aria-label="Reset zoom e camera"
+                className="ab-zoom-value">
                 {Math.round(zoom * 100)}%
-            </button>
+            </FDButton>
             <IconButton
                 icon={<MdZoomIn />}
                 label="Zoom +"
@@ -558,7 +618,8 @@ function WorkspaceButton({ active, icon, label, onClick }: { active: boolean; ic
             type="button"
             onClick={onClick}
             color={active ? "primary" : "neutral"}
-            variant={active ? "solid" : "outline"}
+            variant={active ? "soft" : "ghost"}
+            size="small"
             aria-pressed={active}
             icon={<span className="text-base">{icon}</span>}
         >
@@ -580,13 +641,14 @@ function ToolbarButton({
 }) {
     return (
         <FDButton
+            asMotion={false}
             size="small"
-            radius="xl"
-            color={active ? "primary" : "light"}
-            variant={active ? "solid" : "outline"}
+            color={active ? "primary" : "neutral"}
+            variant={active ? "soft" : "ghost"}
             icon={icon}
+            aria-pressed={active}
             onClick={onClick}
-            className={cx("whitespace-nowrap", active && "shadow-md")}
+            className="whitespace-nowrap"
         >
             {label}
         </FDButton>
@@ -612,9 +674,8 @@ function IconButton({
             type="button"
             onClick={onClick}
             title={title}
-            variant={active ? "primary" : "outline"}
+            variant={active ? "primary" : "text"}
             className="shrink-0"
-            style={{ width: 44, height: 44 }}
             ariaLabel={label}
             aria-pressed={active}
             icon={icon}
@@ -669,9 +730,8 @@ function WorkspacePanel({
                     asMotion={false}
                     type="button"
                     onClick={onClose}
-                    variant="outline"
+                    variant="text"
                     className="shrink-0"
-                    style={{ width: 36, height: 36 }}
                     ariaLabel={`Chiudi ${title}`}
                     icon={<MdClose />}
                 />

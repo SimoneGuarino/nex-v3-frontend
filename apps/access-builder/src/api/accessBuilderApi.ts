@@ -97,60 +97,61 @@ function withMockFallback<T>(operation: () => Promise<T>, fallback: () => T): Pr
     });
 }
 
-export async function getAccessBuilderSnapshot(tenant = "Focelda"): Promise<AccessBuilderSnapshot> {
-    return withMockFallback(
-        () => requestJson<AccessBuilderSnapshot>(accessUrl(`/access-builder/snapshot?tenant=${encodeURIComponent(tenant)}`)),
-        () => accessBuilderFixture,
-    );
+export async function getAccessBuilderSnapshot(tenant = "Focelda", requireLive = false): Promise<AccessBuilderSnapshot> {
+    const load = () => requestJson<AccessBuilderSnapshot>(accessUrl(`/access-builder/snapshot?tenant=${encodeURIComponent(tenant)}`));
+    return requireLive ? load() : withMockFallback(load, () => accessBuilderFixture);
 }
 
 export async function getEffectiveAccessPreview(args: { userId: ObjectIdString; actorRole: number; tenant?: string }): Promise<EffectiveAccessPreview> {
     const tenant = args.tenant ?? "Focelda";
-    return withMockFallback(
-        () => requestJson<EffectiveAccessPreview>(authUrl(`/entitlements/preview?tenant=${encodeURIComponent(tenant)}&userId=${encodeURIComponent(args.userId)}&actorRole=${args.actorRole}`)),
-        () => buildFixturePreview(args.userId, args.actorRole, tenant),
-    );
+    return requestJson<EffectiveAccessPreview>(authUrl(`/entitlements/preview?tenant=${encodeURIComponent(tenant)}&userId=${encodeURIComponent(args.userId)}&actorRole=${args.actorRole}`));
 }
 
-
 export async function getAccessBuilderUserProfile(userId: ObjectIdString, tenant = "Focelda"): Promise<UserProfile> {
-    return withMockFallback(
-        () => requestJson<UserProfile>(accessUrl(`/access-builder/users/${encodeURIComponent(userId)}?tenant=${encodeURIComponent(tenant)}`)),
-        () => {
-            const user = accessBuilderFixture.users.find((item) => item._id === userId) ?? accessBuilderFixture.users[0];
-            return buildFixtureUserProfile(user._id, tenant);
-        },
-    );
+    const profile = await requestJson<UserProfile>(accessUrl(`/access-builder/users/${encodeURIComponent(userId)}?tenant=${encodeURIComponent(tenant)}`));
+    if (!profile || profile._id !== userId) throw new Error("Profilo utente non disponibile.");
+    return profile;
 }
 
 export async function updateAccessBuilderUserProfile(userId: ObjectIdString, patch: UserProfilePatch, tenant = "Focelda", baseRevision?: string): Promise<UserProfile> {
-    return withMockFallback(
-        () => requestJson<UserProfile>(accessUrl(`/access-builder/users/${encodeURIComponent(userId)}`), {
-            method: "PATCH",
-            body: JSON.stringify({ tenant, patch, baseRevision }),
-        }).catch(normalizeConflictError),
-        () => ({ ...buildFixtureUserProfile(userId, tenant), ...patch, details: { ...buildFixtureUserProfile(userId, tenant).details, ...(patch.details ?? {}) } }),
-    );
+    const profile = await requestJson<UserProfile>(accessUrl(`/access-builder/users/${encodeURIComponent(userId)}`), {
+        method: "PATCH",
+        body: JSON.stringify({ tenant, patch, baseRevision }),
+    }).catch(normalizeConflictError);
+    if (!profile || profile._id !== userId) throw new Error("Salvataggio profilo non confermato.");
+    return profile;
 }
 
 export async function createAccessBuilderUser(payload: UserCreatePayload, tenant = "Focelda", baseRevision?: string): Promise<UserProfile> {
-    return withMockFallback(
-        () => requestJson<UserProfile>(accessUrl("/access-builder/users"), {
-            method: "POST",
-            body: JSON.stringify({ tenant, user: payload, baseRevision }),
-        }).catch(normalizeConflictError),
-        () => ({ ...buildFixtureUserProfile(`draft:user:${Date.now()}`, tenant), ...payload, details: { ...buildFixtureUserProfile(`draft:user:${Date.now()}`, tenant).details, ...(payload.details ?? {}) } }),
-    );
+    const profile = await requestJson<UserProfile>(accessUrl("/access-builder/users"), {
+        method: "POST",
+        body: JSON.stringify({ tenant, user: payload, baseRevision }),
+    }).catch(normalizeConflictError);
+    if (!profile || typeof profile._id !== "string" || !profile._id.trim() || profile._id.startsWith("draft:") || typeof profile.username !== "string" || profile.username.trim().toLowerCase() !== payload.username.trim().toLowerCase()) {
+        throw new Error("Creazione non confermata: verifica l’elenco utenti prima di riprovare.");
+    }
+    return profile;
 }
 
 export async function publishAccessBuilderChanges(changes: PendingChange[], tenant = "Focelda", baseRevision?: string): Promise<{ ok: true; applied: number; revision?: string }> {
-    return withMockFallback(
-        () => requestJson<{ ok: true; applied: number; revision?: string }>(accessUrl("/access-builder/publish"), {
-            method: "POST",
-            body: JSON.stringify({ tenant, changes, baseRevision }),
-        }).catch(normalizeConflictError),
-        () => ({ ok: true, applied: changes.length }),
-    );
+    if (!baseRevision || !baseRevision.trim()) throw new Error("Snapshot reale con revisione obbligatorio per pubblicare.");
+    const result = await requestJson<{ ok: true; applied: number; revision?: string; results?: Array<{ type?: string; status?: string; id?: string; groupsDeleted?: number }> }>(accessUrl("/access-builder/publish"), {
+        method: "POST",
+        body: JSON.stringify({ tenant, changes, baseRevision }),
+    }).catch(normalizeConflictError);
+    if (!result || result.ok !== true || result.applied !== changes.length || typeof result.revision !== "string" || !result.revision.trim()) {
+        throw new Error("Risposta di pubblicazione non verificabile: aggiorna lo snapshot prima di riprovare.");
+    }
+    // A group deletion must be acknowledged explicitly, not just by the total operation count.
+    for (const [index, change] of changes.entries()) {
+        if (change.type !== "GROUP_DELETE") continue;
+        const ids = (change.payload as { groupIds: string[] }).groupIds;
+        const ack = result.results?.[index];
+        if (ack?.type !== "GROUP_DELETE" || ack.status !== "DELETED" || ack.groupsDeleted !== ids.length || typeof ack.id !== "string" || ack.id.split(",").sort().join(",") !== [...ids].sort().join(",")) {
+            throw new Error("Cancellazione gruppi non verificabile: aggiorna lo snapshot prima di riprovare.");
+        }
+    }
+    return result;
 }
 
 export function buildBuilderCanvasLayoutChange(workspace: BuilderCanvasWorkspaceType, positions: Record<ObjectIdString, CanvasPoint>): PendingChange {
@@ -175,76 +176,4 @@ export function buildCanvasLayoutChange(positions: Record<ObjectIdString, Canvas
 
 export function buildNavigationCanvasLayoutChange(positions: Record<ObjectIdString, CanvasPoint>): PendingChange {
     return buildBuilderCanvasLayoutChange("route", positions);
-}
-
-function buildFixturePreview(userId: ObjectIdString, actorRole: number, tenant: string): EffectiveAccessPreview {
-    const userMemberships = accessBuilderFixture.memberships.filter((m) => m.userId === userId);
-    const directGroupIds = new Set(userMemberships.map((m) => m.groupId));
-    const allGroupIds = new Set(directGroupIds);
-
-    let changed = true;
-    while (changed) {
-        changed = false;
-        for (const edge of accessBuilderFixture.edges) {
-            if (allGroupIds.has(edge.childGroupId) && !allGroupIds.has(edge.parentGroupId)) {
-                allGroupIds.add(edge.parentGroupId);
-                changed = true;
-            }
-        }
-    }
-
-    const roleMatches = (roles?: number[]) => !roles?.length || roles.includes(actorRole);
-    const relevantGrants = accessBuilderFixture.grants.filter((grant) => {
-        const principalMatch = grant.principalType === "USER" ? grant.principalId === userId : allGroupIds.has(grant.principalId);
-        return principalMatch && roleMatches(grant.context?.actorRoles);
-    });
-
-    const denied = new Set(relevantGrants.filter((g) => g.effect === "DENY").map((g) => g.permission));
-    const caps = Array.from(new Set(relevantGrants.filter((g) => g.effect === "ALLOW" && !denied.has(g.permission)).map((g) => g.permission))).sort();
-    const panels = accessBuilderFixture.resources.filter((resource) => resource.type === "PANEL" && caps.includes(resource.permission));
-
-    return {
-        tenant,
-        userId,
-        actorRole,
-        version: `fixture:${Date.now()}`,
-        groups: accessBuilderFixture.groups.filter((group) => allGroupIds.has(group._id)).map((group) => ({ ...group, inherited: !directGroupIds.has(group._id) })),
-        caps,
-        panels,
-        grants: relevantGrants,
-        denied: relevantGrants
-            .filter((grant) => grant.effect === "DENY")
-            .map((grant) => ({ permission: grant.permission, source: grant.principalType, sourceId: grant.principalId })),
-    };
-}
-
-
-function buildFixtureUserProfile(userId: ObjectIdString, tenant: string): UserProfile {
-    const user = accessBuilderFixture.users.find((item) => item._id === userId) ?? accessBuilderFixture.users[0];
-    const numericRole = typeof user.ruolo === "number" ? user.ruolo : 2;
-    return {
-        _id: userId,
-        username: user?.username ?? "utente@example.com",
-        nome: user?.nome ?? "",
-        cognome: user?.cognome ?? "",
-        ruolo: numericRole,
-        multiRuolo: Array.isArray(user?.multiRuolo) ? user.multiRuolo.filter((role): role is number => typeof role === "number") : [numericRole],
-        isMEPA: false,
-        stato: { codice: "Offline", ultimoAccesso: null },
-        registrato: new Date().toISOString(),
-        codici: { agente: null, buyer: null, ulterioriAgente: [] },
-        magazzino: null,
-        disabilitato: Boolean(user?.disabilitato),
-        details: {
-            _id: userId,
-            recapiti: { cellulare: null, interno: null, fissoSede: null },
-            sede: tenant,
-            divisione: null,
-            bu: null,
-            funzione: null,
-            divGeo: null,
-            biografia: null,
-            immagini: { avatar: user?.immagini?.avatar ?? null, cover: user?.immagini?.cover ?? null },
-        },
-    };
 }

@@ -1,8 +1,21 @@
-import { FDBox, FDButton, FDSelect } from "@nex/fd-ui";
-import type { AccessGroup, GroupMembership, PermissionGrant, UserSummary } from "../model/types";
+import { useEffect, useState } from "react";
+import { FDBox, FDButton, FDSelect, FDInput, FDTextArea, FDIconButton } from "@nex/fd-ui";
+import { MdAccountTree, MdLock, MdLockOpen } from "react-icons/md";
+import { isSystemProtectedGroup, validateGroupProperties, type GroupPropertiesPatch } from "../engine/groupLifecycle";
+import { ResourceLibraryPanel } from "./ResourceLibraryPanel";
+import type { AccessGroup, GrantEffect, NavigationResource, PendingChange, GroupMembership, PermissionGrant, UserSummary } from "../model/types";
 
 interface Props {
     group: AccessGroup | null;
+    allGroups: AccessGroup[];
+    allGrants: PermissionGrant[];
+    onUpdateGroup: (id: string, patch: GroupPropertiesPatch) => string | null;
+    initialSection?: "members" | "permissions";
+    onOpenUserProfile: (id: string) => void;
+    resources: NavigationResource[];
+    pendingChanges: PendingChange[];
+    busy: boolean;
+    onGrantChange: (permission: string, effect: GrantEffect | null) => void;
     memberships: GroupMembership[];
     grants: PermissionGrant[];
     users: UserSummary[];
@@ -13,45 +26,70 @@ interface Props {
     onRemoveGrant: (grantId: string) => void;
 }
 
-export function GroupInspectorPanel({ group, memberships, grants, users, selectedUserId, onSelectUser, onAddSelectedUser, onRemoveMembership, onRemoveGrant }: Props) {
+export function GroupInspectorPanel({ group, allGroups, allGrants, onUpdateGroup, initialSection = "permissions", onOpenUserProfile, resources, pendingChanges, busy, onGrantChange, memberships, grants, users, selectedUserId, onSelectUser, onAddSelectedUser, onRemoveMembership, onRemoveGrant }: Props) {
+    const [section, setSection] = useState<"members" | "permissions">(initialSection);
+    const [form, setForm] = useState({ name: group?.name ?? "", key: group?.key ?? "", description: group?.description ?? "" });
+    const [propertyError, setPropertyError] = useState<string | null>(null);
+    useEffect(() => { setForm({ name: group?.name ?? "", key: group?.key ?? "", description: group?.description ?? "" }); setPropertyError(null); }, [group?._id, group?.name, group?.key, group?.description]);
     if (!group) {
         return (
             <FDBox radius="2xl" pad="md" border className="nex-access-subtle text-sm font-semibold nex-access-muted">
-                Seleziona un blocco nel canvas per vedere dettagli, membri e grants.
+                Seleziona un gruppo nel canvas per configurarne membri e permessi.
             </FDBox>
         );
     }
 
+    const system = isSystemProtectedGroup(group, allGrants);
+    const locked = system || Boolean(group.meta?.protected);
+    const patch: GroupPropertiesPatch = { name: form.name, description: form.description };
+    if (form.key !== group.key) patch.key = form.key;
+    const dirty = form.name !== group.name || form.key !== group.key || form.description !== (group.description ?? "");
+    const validation = validateGroupProperties(group, patch, allGroups, allGrants);
     const userOptions = users.map((user) => ({
         value: user._id,
         label: [user.nome, user.cognome].filter(Boolean).join(" ") || user.username,
     }));
 
     return (
-        <div className="grid gap-4">
-            <FDBox variant="gradient-simple" radius="2xl" pad="md" border>
-                <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                        <div className="text-[0.65rem] font-black uppercase tracking-[0.22em] nex-access-muted">{group.kind}</div>
-                        <h2 className="mt-1 truncate text-xl font-black tracking-tight">{group.name}</h2>
-                        <code className="mt-2 block truncate rounded-xl nex-access-subtle px-3 py-2 text-xs font-bold nex-access-secondary">{group.key}</code>
+        <div className="ab-inspector-content">
+            <FDBox variant="gradient-simple" radius="2xl" pad="md" border className="min-w-0">
+                <div className="flex min-w-0 items-start gap-3">
+                    <div className="ab-access-group-icon"><MdAccountTree aria-hidden="true" /></div>
+                    <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-full px-2 py-1 text-[0.65rem] font-semibold nex-access-subtle nex-access-secondary">{group.kind}</span>
+                            <span className={`rounded-full px-2 py-1 text-[0.65rem] font-semibold ${group.status === "ACTIVE" ? "nex-access-success-soft nex-access-success-text" : "nex-access-subtle nex-access-secondary"}`}>{group.status}</span>
+                        </div>
+                        <h3 className="mt-2 break-words text-lg font-semibold leading-6">{group.name}</h3>
+                        <code className="mt-1 block break-all text-xs font-medium nex-access-muted">{group.key}</code>
                     </div>
-                    <span className={`rounded-full px-3 py-1 text-xs font-black ${group.status === "ACTIVE" ? "nex-access-success-soft nex-access-success-text" : "nex-access-subtle nex-access-secondary"}`}>{group.status}</span>
+                    <FDIconButton asMotion={false} variant="text" icon={locked ? <MdLock /> : <MdLockOpen />} ariaLabel={system ? "Protezione di sistema non modificabile" : locked ? "Sblocca gruppo" : "Proteggi gruppo"} title={system ? "Protezione di sistema" : locked ? "Sblocca gruppo" : "Proteggi gruppo"} disabled={busy || system} onClick={() => setPropertyError(onUpdateGroup(group._id, { protected: !locked }))} />
                 </div>
-                <p className="mt-4 text-sm font-medium leading-6 nex-access-secondary">{group.description ||"Nessuna descrizione configurata per questo gruppo."}</p>
+                <div className="mt-3 grid gap-2">
+                    <FDInput label="Nome" variant="filled" size="sm" animatedLabel={false} value={form.name} maxLength={120} disabled={busy} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} fullWidth />
+                    <FDInput label="Chiave" variant="filled" size="sm" animatedLabel={false} value={form.key} maxLength={80} disabled={busy || locked} helperText={system ? "Chiave vincolata dal sistema: la rinomina e lo sblocco non sono disponibili." : locked ? "Sblocca il gruppo e pubblica prima di rinominare la chiave." : undefined} onChange={e => setForm(f => ({ ...f, key: e.target.value }))} fullWidth />
+                    <FDTextArea label="Descrizione" variant="filled" size="sm" animatedLabel={false} value={form.description} rows={3} autoResize={false} maxLength={2000} disabled={busy} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} fullWidth />
+                    {form.key !== group.key && <p className="text-xs nex-access-muted">Il cambio chiave può richiedere un nuovo accesso agli utenti con sessioni attive.</p>}
+                    {(propertyError || (dirty && validation)) && <p className="text-xs nex-access-danger-text" role="alert">{propertyError || validation}</p>}
+                    <FDButton size="small" color="primary" variant="soft" disabled={busy || !dirty || !!validation} onClick={() => setPropertyError(onUpdateGroup(group._id, patch))}>Applica al draft</FDButton>
+                </div>
             </FDBox>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid min-w-0 grid-cols-3 gap-2">
                 <Metric label="Membri" value={memberships.length} />
-                <Metric label="Grant" value={grants.length} />
+                <Metric label="Grant diretti" value={grants.length} />
                 <Metric label="Ereditati" value={group.inheritedGrantsCount ?? 0} />
             </div>
 
-            <FDBox variant="gradient-simple" radius="2xl" pad="md" border>
+            <div className="ab-properties-sections" role="group" aria-label="Sezioni proprietà risorsa">
+                <FDButton asMotion={false} color={section === "members" ? "primary" : "neutral"} variant={section === "members" ? "soft" : "ghost"} size="small" aria-pressed={section === "members"} onClick={() => setSection("members")}>Membri</FDButton>
+                <FDButton asMotion={false} color={section === "permissions" ? "primary" : "neutral"} variant={section === "permissions" ? "soft" : "ghost"} size="small" aria-pressed={section === "permissions"} onClick={() => setSection("permissions")}>Permessi</FDButton>
+            </div>
+            {section === "members" ? <FDBox radius="2xl" pad="md" border className="min-w-0">
                 <div className="mb-3 flex items-center justify-between gap-3">
                     <div>
-                        <h3 className="text-sm font-black uppercase tracking-[0.18em] nex-access-muted">Membri diretti</h3>
-                        <p className="mt-1 text-xs font-semibold nex-access-muted">Aggiungi o rimuovi utenti dal gruppo selezionato.</p>
+                        <h3 className="text-sm font-semibold nex-access-secondary">Membri diretti</h3>
+                        <p className="mt-1 text-xs font-medium nex-access-muted">Aggiungi o rimuovi utenti dal gruppo selezionato.</p>
                     </div>
                 </div>
                 <div className="mb-4 grid gap-2">
@@ -59,12 +97,16 @@ export function GroupInspectorPanel({ group, memberships, grants, users, selecte
                         label="Utente"
                         animatedLabel={false}
                         searchable
-                        value={selectedUserId ?? undefined}
+                        value={selectedUserId ?? null}
+                        variant="filled"
+                        radius="xl"
+                        size="sm"
+                        clearable={false}
                         options={userOptions}
                         onChange={(value) => typeof value === "string" && onSelectUser(value)}
                         fullWidth
                     />
-                    <FDButton radius="xl" color="primary" variant="solid" disabled={!selectedUserId} onClick={onAddSelectedUser}>
+                    <FDButton size="small" radius="xl" color="primary" variant="solid" disabled={busy || !selectedUserId} onClick={onAddSelectedUser}>
                         Aggiungi utente al gruppo
                     </FDButton>
                 </div>
@@ -73,48 +115,30 @@ export function GroupInspectorPanel({ group, memberships, grants, users, selecte
                     {memberships.length === 0 ? (
                         <p className="text-sm font-semibold nex-access-muted">Nessun membro diretto.</p>
                     ) : memberships.map((membership) => (
-                        <div className="flex items-center gap-3 rounded-2xl border nex-access-border nex-access-subtle p-3" key={membership._id}>
-                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full nex-access-info-soft text-sm font-black nex-access-info-text">{membership.user?.nome?.[0] ?? "U"}</span>
+                        <div className="flex min-w-0 flex-wrap items-center gap-2 rounded-xl nex-access-subtle p-3" key={membership._id}>
+                            <button type="button" className="ab-member-profile-link nex-access-focus flex min-w-0 flex-1 items-center gap-2 rounded-xl text-left" aria-label={`Apri profilo ${[membership.user?.nome, membership.user?.cognome].filter(Boolean).join(" ") || membership.userId}`} onClick={() => onOpenUserProfile(membership.userId)}>
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full nex-access-info-soft text-sm font-semibold nex-access-info-text">{membership.user?.nome?.[0] ?? "U"}</span>
                             <div className="min-w-0 flex-1">
-                                <strong className="block truncate text-sm">{[membership.user?.nome, membership.user?.cognome].filter(Boolean).join(" ") || membership.userId}</strong>
-                                <small className="block truncate text-xs font-semibold nex-access-muted">{membership.user?.username}</small>
+                                <strong className="block break-words text-sm font-medium">{[membership.user?.nome, membership.user?.cognome].filter(Boolean).join(" ") || membership.userId}</strong>
+                                <small className="block break-all text-xs font-medium nex-access-muted">{membership.user?.username}</small>
                             </div>
-                            <FDButton size="small" radius="xl" color="error" variant="soft" onClick={() => onRemoveMembership(membership._id)}>
+                            </button>
+                            <FDButton size="small" radius="xl" color="error" variant="soft" disabled={busy} onClick={() => onRemoveMembership(membership._id)}>
                                 Rimuovi
                             </FDButton>
                         </div>
                     ))}
                 </div>
-            </FDBox>
-
-            <FDBox variant="gradient-simple" radius="2xl" pad="md" border>
-                <h3 className="text-sm font-black uppercase tracking-[0.18em] nex-access-muted">Grants diretti</h3>
-                <div className="mt-3 grid gap-2">
-                    {grants.length === 0 ? (
-                        <p className="text-sm font-semibold nex-access-muted">Nessun grant diretto.</p>
-                    ) : grants.map((grant) => (
-                        <div className="rounded-2xl border nex-access-border nex-access-subtle p-3" key={grant._id}>
-                            <div className="flex items-center justify-between gap-3">
-                                <span className={`rounded-full px-2.5 py-1 text-xs font-black ${grant.effect === "ALLOW" ? "nex-access-success-soft nex-access-success-text" : "nex-access-danger-soft nex-access-danger-text"}`}>{grant.effect}</span>
-                                <FDButton size="small" radius="xl" color="error" variant="ghost" onClick={() => onRemoveGrant(grant._id)}>
-                                    Rimuovi
-                                </FDButton>
-                            </div>
-                            <code className="mt-3 block truncate rounded-xl nex-access-surface px-3 py-2 text-xs font-bold nex-access-secondary">{grant.permission}</code>
-                            <small className="mt-2 block text-xs font-semibold nex-access-muted">{grant.context?.actorRoles?.length ?`Legacy actorRole: ${grant.context.actorRoles.join(",")}` : "Contesto globale gruppo"}</small>
-                        </div>
-                    ))}
-                </div>
-            </FDBox>
+            </FDBox> : <ResourceLibraryPanel resources={resources} directGrants={grants} groupId={group._id} pendingChanges={pendingChanges} busy={busy} onGrantChange={onGrantChange} onRemoveGrant={onRemoveGrant} />}
         </div>
     );
 }
 
 function Metric({ label, value }: { label: string; value: number }) {
     return (
-        <FDBox variant="gradient-simple" radius="2xl" pad="sm" border className="text-center">
-            <strong className="block text-xl font-black tracking-tight">{value}</strong>
-            <span className="text-[0.65rem] font-black uppercase tracking-[0.14em] nex-access-muted">{label}</span>
+        <FDBox radius="2xl" pad="sm" border className="min-w-0 text-center nex-access-subtle">
+            <strong className="block text-lg font-semibold tabular-nums">{value}</strong>
+            <span className="text-xs font-medium nex-access-muted">{label}</span>
         </FDBox>
     );
 }

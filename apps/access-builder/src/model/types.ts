@@ -173,6 +173,8 @@ export interface AccessGroup {
   status: GroupStatus;
   kind: GroupKind;
   managerUserId?: ObjectIdString | null;
+  systemProtected?: boolean;
+  meta?: Record<string, unknown>;
   parentGroupIds?: ObjectIdString[];
   membersCount?: number;
   grantsCount?: number;
@@ -343,6 +345,7 @@ export interface PendingChange {
   type:
     | "GROUP_CREATE"
     | "GROUP_UPDATE"
+    | "GROUP_DELETE"
     | "EDGE_CREATE"
     | "EDGE_DELETE"
     | "MEMBERSHIP_ADD"

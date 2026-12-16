@@ -8,12 +8,15 @@ import {
     useState,
     type MouseEvent as ReactMouseEvent,
     type PointerEvent as ReactPointerEvent,
-    type WheelEvent as ReactWheelEvent,
 } from "react";
-import { MdClose, MdDragIndicator, MdLinkOff, MdSwapHoriz, MdOutlinePushPin } from "react-icons/md";
-import { FDBox } from "@nex/fd-ui";
-import type { AccessGroup, CanvasPoint, GroupEdge, GroupMembership, ObjectIdString, UserSummary } from "../model/types";
+import { MdClose, MdDragIndicator, MdLinkOff, MdSwapHoriz, MdAccountTree, MdDeleteOutline, MdTune, MdLock, MdLockOpen } from "react-icons/md";
+import { FDBox, FDConfirmationDialog, FDIconButton, FDInput, FDButton } from "@nex/fd-ui";
+import type { AccessGroup, CanvasPoint, GroupEdge, GroupMembership, ObjectIdString, PermissionGrant, UserSummary } from "../model/types";
+import { GraphMinimap } from "./GraphMinimap";
+import { semanticZoom, graphFocus, visibleGraphIds, hierarchicalLayout, fitGraph, usableGraphViewport, type GraphCommand } from "../engine/canvas/semanticGraph";
 import { normalizeCanvasPoint } from "../engine/canvas/layout";
+import { isGraphMarqueeGesture, isGraphSelectionModifier, selectIntersecting, selectionRect, type GraphRect } from "../engine/canvas/graphInteraction";
+import { groupDeletionPlan, isSystemProtectedGroup, type GroupPropertiesPatch } from "../engine/groupLifecycle";
 
 export type CanvasMode = "move" | "connect" | "delete-link" | "multi-select";
 
@@ -22,15 +25,23 @@ interface Props {
     edges: GroupEdge[];
     memberships: GroupMembership[];
     users: UserSummary[];
+    grants: PermissionGrant[];
+    busy: boolean;
+    onGroupSelection: (ids: string[]) => void;
+    onDeleteGroups: (ids: string[]) => boolean;
+    onUpdateGroup: (id: string, patch: GroupPropertiesPatch) => string | null;
     selectedGroupId: ObjectIdString | null;
     selectedUserId?: ObjectIdString | null;
     mode: CanvasMode;
     zoom: number;
     showUsers: boolean;
     viewportResetSignal?: number;
+    command?: GraphCommand | null;
     onZoomChange: (zoom: number) => void;
     onSelectGroup: (id: ObjectIdString) => void;
+    onOpenGroupProperties?: (id: ObjectIdString) => void;
     onSelectUser?: (id: ObjectIdString) => void;
+    onOpenUserProfile?: (id: ObjectIdString, groupId: ObjectIdString) => void;
     onCreateEdge: (parentGroupId: ObjectIdString, childGroupId: ObjectIdString) => void;
     onDeleteEdge: (edgeId: ObjectIdString) => void;
     onRemoveMembership: (membershipId: ObjectIdString) => void;
@@ -61,6 +72,18 @@ interface DragState {
 interface CanvasMember {
     membership: GroupMembership;
     user: UserSummary;
+}
+
+interface SecondaryGesture {
+    pointerId: number;
+    kind: "marquee" | "move" | "toggle";
+    start: Point;
+    previous: string[];
+    base: string[];
+    ids: string[];
+    nodes: { id: string; rect: GraphRect }[];
+    positions: Record<string, Point>;
+    moved: boolean;
 }
 
 interface UserDragState {
@@ -126,7 +149,7 @@ const userNodeGap = 12;
 const userBranchGap = 72;
 const userBranchTop = 12;
 const connectorGap = 3;
-const minZoom = 0.35;
+const minZoom = 0.25;
 const maxZoom = 2.25;
 
 const kindLabel: Record<string, string> = {
@@ -268,15 +291,23 @@ export function OrganizationCanvas({
     edges,
     memberships,
     users,
+    grants,
+    busy,
+    onGroupSelection,
+    onDeleteGroups,
+    onUpdateGroup,
     selectedGroupId,
     selectedUserId = null,
     mode,
     zoom,
     showUsers,
     viewportResetSignal = 0,
+    command,
     onZoomChange,
     onSelectGroup,
+    onOpenGroupProperties,
     onSelectUser,
+    onOpenUserProfile,
     onCreateEdge,
     onDeleteEdge,
     onRemoveMembership,
@@ -284,12 +315,21 @@ export function OrganizationCanvas({
     layoutPositions,
     onLayoutPositionsChange,
 }: Props) {
+    const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+    const commandRef = useRef<number | null>(null);
     const [positions, setPositions] = useState<Record<string, Point>>({});
     const [nodeSizes, setNodeSizes] = useState<Record<string, { width: number; height: number }>>({});
     const [linkSourceId, setLinkSourceId] = useState<ObjectIdString | null>(null);
     const [userLinkSource, setUserLinkSource] = useState<UserLinkSource | null>(null);
     const [userDropTargetGroupId, setUserDropTargetGroupId] = useState<ObjectIdString | null>(null);
     const [multiSelectedIds, setMultiSelectedIds] = useState<Set<ObjectIdString>>(() => new Set());
+    const secondaryRef = useRef<SecondaryGesture | null>(null);
+    const [marquee, setMarquee] = useState<GraphRect | null>(null);
+    const [actionAnchor, setActionAnchor] = useState<Point | null>(null);
+    const [actionPosition, setActionPosition] = useState<Point>({ x: 8, y: 8 });
+    const actionBarRef = useRef<HTMLDivElement | null>(null);
+    const [actionRequest, setActionRequest] = useState<{ kind: "delete" | "detach"; ids: string[]; edgeIds: string[] } | null>(null);
+    const [actionError, setActionError] = useState<string | null>(null);
     const [pan, setPan] = useState<Point>({ x: 0, y: 0 });
 
     const viewportRef = useRef<HTMLElement | null>(null);
@@ -311,6 +351,47 @@ export function OrganizationCanvas({
     const nodeResizeObserverRefs = useRef<Map<string, ResizeObserver>>(new Map());
     const pathElementRefs = useRef<Map<string, SVGPathElement>>(new Map());
     const canvasClickRef = useRef<CanvasClickState | null>(null);
+    const links = useMemo(() => edges.map(e => ({ id: e._id, from: e.parentGroupId, to: e.childGroupId })), [edges]);
+    const visibleIds = useMemo(() => visibleGraphIds(groups.map(g => g._id), links, collapsed), [groups, links, collapsed]);
+    const focusedIds = useMemo(() => multiSelectedIds.size ? [...multiSelectedIds] : selectedGroupId ? [selectedGroupId] : [], [multiSelectedIds, selectedGroupId]);
+    const focus = useMemo(() => graphFocus(focusedIds, links), [focusedIds, links]);
+    const tier = semanticZoom(zoom);
+    const mapNodes = useMemo(() => groups.map((g, index) => ({
+        id: g._id, ...(positions[g._id] ?? computeInitialPosition(g,index,edges)), ...(nodeSizes[g._id] ?? { width: fallbackNodeWidth, height: fallbackNodeHeight }), tone: "group",
+    })).filter(g => visibleIds.has(g.id)), [groups, visibleIds, edges, positions, nodeSizes]);
+    const isGestureActive = () => !!(secondaryRef.current || dragRef.current || userDragRef.current || panGestureRef.current || pinchRef.current);
+    const centerAt = (point: Point) => {
+        if (!viewportRef.current || isGestureActive()) return;
+        const v = usableGraphViewport(viewportRef.current);
+        const next = { x: v.x + v.width/2 - point.x*zoom, y: v.height/2 - point.y*zoom };
+        panRef.current = next; setPan(next); setActionAnchor(null);
+    };
+    const fit = (nodes = mapNodes) => {
+        if (!viewportRef.current || isGestureActive()) return;
+        const next = fitGraph(nodes, usableGraphViewport(viewportRef.current));
+        if (next) { panRef.current = next.pan; setPan(next.pan); onZoomChange(next.zoom); setActionAnchor(null); }
+    };
+    useEffect(() => {
+        if (!command || commandRef.current === command.sequence || busy || actionRequest || isGestureActive()) return;
+        if (command.kind === "focus" && command.id && !visibleIds.has(command.id)) {
+            if (collapsed.size) { setCollapsed(new Set()); return; }
+        }
+        commandRef.current = command.sequence;
+        if (command.kind === "focus" && command.id) { setMultiSelectedIds(new Set()); setActionAnchor(null); }
+        if (command.kind === "layout") {
+            const maxHeight = Math.max(124, ...Object.values(nodeSizes).map(size => size.height));
+            const next = hierarchicalLayout(groups.map(g => g._id), links, showUsers ? 690 : 390, maxHeight + 48);
+            positionsRef.current = next; setPositions(next); onLayoutPositionsChange?.(next);
+            fit(mapNodes.map(n => ({ ...n, ...next[n.id] })));
+        } else if (command.kind === "fit") fit();
+        else if (command.kind === "focus") fit(mapNodes.filter(n => command.id ? n.id === command.id : focus.nodes.has(n.id)));
+        else if (command.kind === "collapse" && focusedIds.length === 1) {
+            const id = focusedIds[0];
+            if (!links.some(l => l.from === id)) return;
+            setCollapsed(old => { const next = new Set(old); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+        }
+    }, [command, busy, actionRequest, groups, links, mapNodes, focus, focusedIds, visibleIds, collapsed, nodeSizes]);
+
 
     useEffect(() => {
         setPositions((current) => {
@@ -364,6 +445,7 @@ export function OrganizationCanvas({
     }, [viewportResetSignal]);
 
     useEffect(() => {
+        if (mode === "connect" || mode === "delete-link") setActionAnchor(null);
         if (mode !== "connect") {
             setLinkSourceId(null);
             setUserLinkSource(null);
@@ -608,7 +690,176 @@ export function OrganizationCanvas({
         setPositions({ ...positionsRef.current });
     }, [applyNodePositions]);
 
+    const clientPoint = (event: { clientX: number; clientY: number }): Point => {
+        const rect = viewportRef.current?.getBoundingClientRect();
+        return { x: event.clientX - (rect?.left ?? 0), y: event.clientY - (rect?.top ?? 0) };
+    };
+
+    const finishSelection = (ids: string[], point: Point | null) => {
+        const valid = [...new Set(ids)].filter(id => groups.some(group => group._id === id));
+        setMultiSelectedIds(new Set(valid));
+        setActionAnchor(valid.length ? point : null);
+        setActionError(null);
+        onGroupSelection(valid);
+    };
+
+    const beginSecondary = (event: ReactPointerEvent<HTMLElement>, groupId?: string) => {
+        if (busy || actionRequest || secondaryRef.current || dragRef.current || userDragRef.current || panGestureRef.current || pinchRef.current || activePointersRef.current.size) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const viewport = viewportRef.current;
+        if (!viewport) return;
+        const start = clientPoint(event);
+        const previous = [...multiSelectedIds];
+        const current = previous.length ? previous : selectedGroupId ? [selectedGroupId] : [];
+        const additive = isGraphSelectionModifier(event);
+        const ids = groupId ? (additive ? (current.includes(groupId) ? current.filter(id => id !== groupId) : [...current, groupId]) : current.includes(groupId) ? current : [groupId]) : [];
+        const kind = groupId ? additive ? "toggle" : "move" : "marquee";
+        const viewportRect = viewport.getBoundingClientRect();
+        const nodes = kind === "marquee" ? groups.flatMap(group => {
+            // Measure the actual card, never its attached member branch.
+            const element = nodeElementRefs.current.get(group._id)?.querySelector<HTMLElement>("[data-access-group-card]");
+            if (!element) return [];
+            const rect = element.getBoundingClientRect();
+            return [{ id: group._id, rect: { left: rect.left - viewportRect.left, right: rect.right - viewportRect.left, top: rect.top - viewportRect.top, bottom: rect.bottom - viewportRect.top } }];
+        }) : [];
+        const startPositions: Record<string, Point> = {};
+        if (kind === "move") for (const id of ids) {
+            const group = groups.find(item => item._id === id);
+            if (group) startPositions[id] = positionsRef.current[id] ?? positions[id] ?? computeInitialPosition(group, groups.indexOf(group), edges);
+        }
+        secondaryRef.current = { pointerId: event.pointerId, kind, start, previous, base: additive ? current : [], ids, nodes, positions: startPositions, moved: false };
+        setActionAnchor(null);
+        setActionError(null);
+        if (kind === "marquee") {
+            setMarquee(selectionRect(start, start));
+            setMultiSelectedIds(new Set(additive ? current : []));
+        } else setMultiSelectedIds(new Set(ids));
+        viewport.focus({ preventScroll: true });
+        viewport.setPointerCapture(event.pointerId);
+    };
+
+    const moveSecondary = (event: ReactPointerEvent<HTMLElement>) => {
+        const gesture = secondaryRef.current;
+        if (!gesture || gesture.pointerId !== event.pointerId) return;
+        event.preventDefault();
+        const point = clientPoint(event);
+        const dx = point.x - gesture.start.x, dy = point.y - gesture.start.y;
+        if (Math.hypot(dx, dy) >= 4) gesture.moved = true;
+        if (gesture.kind === "marquee") {
+            const rect = selectionRect(gesture.start, point);
+            setMarquee(rect);
+            if (gesture.moved) setMultiSelectedIds(new Set(selectIntersecting(rect, gesture.nodes, gesture.base)));
+        } else if (gesture.kind === "move" && gesture.moved) {
+            // Clamp the whole selection as a unit, preserving relative spacing.
+            const positions = Object.entries(gesture.positions);
+            const offsetX = Math.max(dx / zoom, 24 - Math.min(...positions.map(([, p]) => p.x)));
+            const offsetY = Math.max(dy / zoom, 24 - Math.min(...positions.map(([, p]) => p.y)));
+            scheduleDomPositionCommit(positions.map(([id, p]) => ({ id, x: p.x + offsetX, y: p.y + offsetY })));
+        }
+    };
+
+    const endSecondary = (pointerId: number, cancelled: boolean, point?: Point) => {
+        const gesture = secondaryRef.current;
+        if (!gesture || gesture.pointerId !== pointerId) return;
+        secondaryRef.current = null;
+        setMarquee(null);
+        if (cancelled) {
+            if (gesture.kind === "move") {
+                scheduleDomPositionCommit(Object.entries(gesture.positions).map(([id, p]) => ({ id, ...p })));
+                flushPendingPosition();
+            }
+            setMultiSelectedIds(new Set(gesture.previous));
+        } else {
+            const end = point ?? gesture.start;
+            const ids = gesture.kind === "marquee" ? (gesture.moved ? selectIntersecting(selectionRect(gesture.start, end), gesture.nodes, gesture.base) : gesture.base) : gesture.ids;
+            if (gesture.kind === "move" && gesture.moved) {
+                flushPendingPosition();
+                onLayoutPositionsChange?.({ ...positionsRef.current });
+            }
+            finishSelection(ids, end);
+        }
+        const viewport = viewportRef.current;
+        if (viewport?.hasPointerCapture(pointerId)) viewport.releasePointerCapture(pointerId);
+    };
+
+    // Close stale selections when the selected group changes from outside the canvas.
+    useEffect(() => {
+        if (selectedGroupId && !multiSelectedIds.has(selectedGroupId)) {
+            setMultiSelectedIds(new Set());
+            setActionAnchor(null);
+        }
+    }, [selectedGroupId]);
+    useEffect(() => {
+        const existing = new Set(groups.map(g => g._id));
+        setMultiSelectedIds(current => {
+            const valid = [...current].filter(id => existing.has(id));
+            return valid.length === current.size ? current : new Set(valid);
+        });
+    }, [groups]);
+
+    useLayoutEffect(() => {
+        if (!actionAnchor || !actionBarRef.current || !viewportRef.current) return;
+        const viewport = viewportRef.current, bar = actionBarRef.current;
+        const place = () => {
+            const bounds = viewport.getBoundingClientRect();
+            let left = 8, right = bounds.width - 8;
+            viewport.parentElement?.querySelectorAll<HTMLElement>("[data-graph-overlay]").forEach(panel => {
+                const rect = panel.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                if (panel.dataset.graphOverlay === "left") left = Math.max(left, rect.right - bounds.left + 8);
+                else right = Math.min(right, rect.left - bounds.left - 8);
+            });
+            const available = right - left;
+            bar.style.maxWidth = `${Math.max(1, available > 0 ? available : bounds.width - 16)}px`;
+            const width = bar.offsetWidth, height = bar.offsetHeight;
+            const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(value, Math.max(low, high)));
+            const x = available >= width ? clamp(actionAnchor.x - width / 2, left, right - width) : clamp(actionAnchor.x - width / 2, 8, bounds.width - width - 8);
+            let y = clamp(actionAnchor.y - height - 12, 8, bounds.height - height - 8);
+            const topbar = viewport.parentElement?.querySelector<HTMLElement>("[data-graph-topbar]")?.getBoundingClientRect();
+            if (topbar && x + bounds.left < topbar.right && x + bounds.left + width > topbar.left && y + bounds.top < topbar.bottom && y + bounds.top + height > topbar.top) y = clamp(topbar.bottom - bounds.top + 8, 8, bounds.height - height - 8);
+            setActionPosition(current => current.x === x && current.y === y ? current : { x, y });
+        };
+        place();
+        const resize = new ResizeObserver(place);
+        resize.observe(viewport); resize.observe(bar);
+        const mutation = new MutationObserver(place);
+        if (viewport.parentElement) mutation.observe(viewport.parentElement, { childList: true, attributes: true, attributeFilter: ["class"] });
+        return () => { resize.disconnect(); mutation.disconnect(); };
+    }, [actionAnchor, multiSelectedIds.size]);
+
+    const selectionIds = [...multiSelectedIds].filter(id => groups.some(g => g._id === id));
+    const deletionPlan = groupDeletionPlan({ groups, edges, memberships, grants }, selectionIds);
+    const parentEdges = edges.filter(edge => selectionIds.includes(edge.childGroupId));
+    const confirmedDeletionPlan = actionRequest?.kind === "delete" ? groupDeletionPlan({ groups, edges, memberships, grants }, actionRequest.ids) : null;
+    const requestGroupAction = (kind: "delete" | "detach") => {
+        if (busy || !selectionIds.length || (kind === "delete" && deletionPlan.reason) || (kind === "detach" && !parentEdges.length)) return;
+        setActionError(null);
+        setActionRequest({ kind, ids: selectionIds, edgeIds: parentEdges.map(e => e._id) });
+    };
+    const confirmGroupAction = () => {
+        if (!actionRequest || busy) return;
+        if (actionRequest.kind === "delete") {
+            if (!onDeleteGroups(actionRequest.ids)) {
+                setActionRequest(null);
+                setActionError("Eliminazione non disponibile: verifica lo snapshot, i gruppi protetti o un conflitto di revisione.");
+                return;
+            }
+            finishSelection([], null);
+        } else {
+            const current = edges.filter(edge => actionRequest.edgeIds.includes(edge._id) && actionRequest.ids.includes(edge.childGroupId));
+            if (current.length !== actionRequest.edgeIds.length) {
+                setActionRequest(null);
+                setActionError("I collegamenti sono cambiati: selezionali di nuovo.");
+                return;
+            }
+            for (const edge of current) onDeleteEdge(edge._id);
+        }
+        setActionRequest(null);
+    };
+
     const onPointerMove = (event: ReactPointerEvent<HTMLElement>) => {
+        if (secondaryRef.current) { moveSecondary(event); return; }
         if (activePointersRef.current.has(event.pointerId)) {
             activePointersRef.current.set(event.pointerId, { clientX: event.clientX, clientY: event.clientY });
         }
@@ -696,6 +947,13 @@ export function OrganizationCanvas({
     };
 
     const stopGesture = (event: ReactPointerEvent<HTMLElement>) => {
+        if (secondaryRef.current) {
+            if (secondaryRef.current.pointerId === event.pointerId) {
+                if (event.type !== "pointercancel") moveSecondary(event);
+                endSecondary(event.pointerId, event.type === "pointercancel", clientPoint(event));
+            }
+            return;
+        }
         activePointersRef.current.delete(event.pointerId);
 
         if (pinchRef.current && activePointersRef.current.size < 2) {
@@ -717,7 +975,7 @@ export function OrganizationCanvas({
         const panGesture = panGestureRef.current;
         if (panGesture?.pointerId === event.pointerId) {
             if (!panGesture.hasMoved && multiSelectedIds.size > 0) {
-                setMultiSelectedIds(new Set());
+                finishSelection([], null);
             }
             panGestureRef.current = null;
         }
@@ -725,7 +983,7 @@ export function OrganizationCanvas({
         const canvasClick = canvasClickRef.current;
         if (canvasClick?.pointerId === event.pointerId) {
             if (!canvasClick.hasMoved && multiSelectedIds.size > 0) {
-                setMultiSelectedIds(new Set());
+                finishSelection([], null);
             }
             canvasClickRef.current = null;
         }
@@ -779,7 +1037,10 @@ export function OrganizationCanvas({
     };
 
     const startDrag = (event: ReactPointerEvent<HTMLButtonElement>, group: AccessGroup) => {
+        if (busy || actionRequest || secondaryRef.current) return;
+        if (isGraphMarqueeGesture(event) || (event.button === 0 && isGraphSelectionModifier(event))) { beginSecondary(event, group._id); return; }
         if (event.button !== 0 || mode !== "move") return;
+        setActionAnchor(null);
 
         const selectedIds = multiSelectedIds.has(group._id) && multiSelectedIds.size > 1
             ? Array.from(multiSelectedIds)
@@ -813,10 +1074,13 @@ export function OrganizationCanvas({
     };
 
     const startUserDrag = (event: ReactPointerEvent<HTMLElement>, member: CanvasMember) => {
+        if (busy || actionRequest || secondaryRef.current) return;
         if (event.button !== 0 || mode !== "move") return;
 
         event.preventDefault();
         event.stopPropagation();
+        setActionAnchor(null);
+        setMultiSelectedIds(new Set());
         event.currentTarget.style.transition = "none";
         event.currentTarget.style.willChange = "transform";
         onSelectUser?.(member.user._id);
@@ -836,8 +1100,14 @@ export function OrganizationCanvas({
     };
 
     const startCanvasGesture = (event: ReactPointerEvent<HTMLElement>) => {
-        const target = event.target as HTMLElement | null;
+        if (busy || actionRequest || secondaryRef.current) return;
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target || !viewportRef.current?.contains(target)) return;
         const isInteractiveTarget = Boolean(target?.closest('[data-canvas-interactive="true"]'));
+        if (isGraphMarqueeGesture(event)) {
+            if (!isInteractiveTarget) beginSecondary(event);
+            return;
+        }
         const isPrimaryOrMiddle = event.button === 0 || event.button === 1;
 
         if (!isPrimaryOrMiddle || (isInteractiveTarget && event.button !== 1)) return;
@@ -882,15 +1152,28 @@ export function OrganizationCanvas({
         };
     };
 
-    const handleWheel = (event: ReactWheelEvent<HTMLElement>) => {
+    const handleWheel = (event: WheelEvent) => {
+        if (!event.cancelable || actionRequest || secondaryRef.current || dragRef.current || userDragRef.current || panGestureRef.current) return;
         event.preventDefault();
         const multiplier = event.ctrlKey || event.metaKey ? 0.008 : 0.0018;
         const zoomFactor = Math.exp(-event.deltaY * multiplier);
         applyZoomAtClientPoint(zoom * zoomFactor, event.clientX, event.clientY);
     };
 
+    useLayoutEffect(() => {
+        const viewport = viewportRef.current;
+        if (!viewport) return;
+        const listener = (event: WheelEvent) => {
+            const target = event.target;
+            if (!(target instanceof Element) || !viewport.contains(target) || target.closest(".ab-graph-actions")) return;
+            handleWheel(event);
+        };
+        viewport.addEventListener("wheel", listener, { passive: false });
+        return () => viewport.removeEventListener("wheel", listener);
+    }, [zoom, onZoomChange, actionRequest, applyZoomAtClientPoint]);
+
     const handleNodeClick = (groupId: ObjectIdString) => {
-        if (suppressClickRef.current) return;
+        if (suppressClickRef.current || busy || actionRequest || secondaryRef.current) return;
 
         if (mode === "connect") {
             if (userLinkSource) {
@@ -918,17 +1201,18 @@ export function OrganizationCanvas({
         }
 
         if (mode === "multi-select") {
-            setMultiSelectedIds((current) => {
-                const next = new Set(current);
-                if (next.has(groupId)) next.delete(groupId);
-                else next.add(groupId);
-                return next;
-            });
-            onSelectGroup(groupId);
+            const next = new Set(multiSelectedIds);
+            if (next.has(groupId)) next.delete(groupId);
+            else next.add(groupId);
+            const card = nodeElementRefs.current.get(groupId)?.querySelector<HTMLElement>("[data-access-group-card]")?.getBoundingClientRect();
+            finishSelection([...next], card ? clientPoint({ clientX: card.left + card.width / 2, clientY: card.top }) : { x: 24, y: 100 });
             return;
         }
 
+        setMultiSelectedIds(new Set());
+        setActionAnchor(null);
         onSelectGroup(groupId);
+        if (mode === "move") onOpenGroupProperties?.(groupId);
     };
 
     const handleUserClick = (member: CanvasMember) => {
@@ -936,6 +1220,11 @@ export function OrganizationCanvas({
 
         onSelectUser?.(member.user._id);
         onSelectGroup(member.membership.groupId);
+
+        if (mode === "move") {
+            onOpenUserProfile?.(member.user._id, member.membership.groupId);
+            return;
+        }
 
         if (mode === "delete-link") {
             onRemoveMembership(member.membership._id);
@@ -1033,10 +1322,10 @@ export function OrganizationCanvas({
         if (mode === "delete-link") return "Clicca direttamente su una linea per rimuovere il collegamento.";
         if (mode === "multi-select") return multiSelectedIds.size > 0
             ? `${multiSelectedIds.size} blocchi selezionati. Passa a Sposta e trascina un blocco selezionato per muoverli insieme.`
-            : "Tocca o clicca i blocchi da selezionare. Tocca lo sfondo per svuotare la selezione.";
+            : "Tasto destro: selezione · Ctrl + clic: aggiungi/rimuovi · Rotellina: sposta";
         return multiSelectedIds.size > 1
             ? `${multiSelectedIds.size} blocchi selezionati: trascinane uno selezionato per muovere il gruppo. Clicca lo sfondo per annullare.`
-            : "Trascina gruppi e utenti. Rilascia un utente sopra un gruppo per spostarlo. Trascina lo sfondo per muovere la camera.";
+            : "Tasto destro: selezione · Ctrl + clic: aggiungi/rimuovi · Rotellina: sposta";
     }, [linkSourceId, mode, multiSelectedIds.size, userLinkSource]);
 
     return (
@@ -1047,11 +1336,24 @@ export function OrganizationCanvas({
                 "nex-access-canvas",
                 mode === "move" ? "cursor-grab active:cursor-grabbing" : "cursor-default",
             )}
+            data-semantic-zoom={tier}
             onPointerDown={startCanvasGesture}
             onPointerMove={onPointerMove}
             onPointerUp={stopGesture}
             onPointerCancel={stopGesture}
-            onWheel={handleWheel}
+            onLostPointerCapture={event => endSecondary(event.pointerId, true)}
+            tabIndex={0}
+            aria-label="Graph dei gruppi e utenti"
+            onContextMenu={event => {
+                const target = event.target;
+                if (target instanceof Element && viewportRef.current?.contains(target) && (!target.closest('[data-canvas-interactive="true"]') || target.closest("[data-access-group-card]"))) event.preventDefault();
+            }}
+            onKeyDown={event => {
+                if (event.key !== "Escape" || actionRequest || !(event.target instanceof Node) || !viewportRef.current?.contains(event.target)) return;
+                if (secondaryRef.current) endSecondary(secondaryRef.current.pointerId, true);
+                else if (multiSelectedIds.size) finishSelection([], null);
+                event.preventDefault();
+            }}
         >
             <div
                 className="absolute left-0 top-0 origin-top-left"
@@ -1067,12 +1369,12 @@ export function OrganizationCanvas({
                             <path d="M1,1 L1,11 L11,6 z" className={mode === "delete-link" ? "nex-access-arrow-danger" : "nex-access-arrow-neutral"} />
                         </marker>
                     </defs>
-                    {edges.map((edge) => {
+                    {edges.filter(e => visibleIds.has(e.parentGroupId) && visibleIds.has(e.childGroupId) && !collapsed.has(e.parentGroupId)).map((edge) => {
                         const connection = buildConnection(edge, positions, nodeSizes);
                         if (!connection) return null;
                         const removable = mode === "delete-link";
                         return (
-                            <g key={edge._id}>
+                            <g key={edge._id} data-relation="hierarchy" data-focused={focus.edges.has(edge._id)} data-dimmed={focusedIds.length > 0 && !focus.edges.has(edge._id) && mode === "move"}>
                                 {removable && (
                                     <path
                                         data-canvas-interactive="true"
@@ -1107,19 +1409,19 @@ export function OrganizationCanvas({
                     })}
                 </svg>
 
-                <div className="pointer-events-none absolute left-6 top-6 z-10 max-w-sm rounded-2xl border nex-access-border nex-access-surface p-4 shadow-xl backdrop-blur">
-                    <div className="text-[0.65rem] font-black uppercase tracking-[0.22em] nex-access-muted flex items-center gap-1"><MdOutlinePushPin size={20} /> Builder canvas</div>
-                    <h1 className="mt-1 text-xl font-black tracking-tight">Organigramma permessi</h1>
-                    <p className="mt-2 text-sm font-medium nex-access-secondary">{modeCopy}</p>
-                </div>
-
-                {groups.map((group) => {
+                {groups.filter(group => visibleIds.has(group._id)).map((group) => {
                     const point = positions[group._id] ?? computeInitialPosition(group, 0, edges);
                     return (
                         <GroupNode
                             key={group._id}
                             refCallback={registerNodeElement}
                             group={group}
+                            tier={tier}
+                            collapsed={collapsed.has(group._id)}
+                            dimmed={focusedIds.length > 0 && !focus.nodes.has(group._id) && mode === "move"}
+                            systemProtected={isSystemProtectedGroup(group, grants)}
+                            busy={busy}
+                            onUpdate={onUpdateGroup}
                             point={point}
                             members={membersByGroup.get(group._id) ?? []}
                             showUsers={showUsers}
@@ -1131,7 +1433,7 @@ export function OrganizationCanvas({
                             onPointerDown={startDrag}
                             onUserPointerDown={startUserDrag}
                             onClick={handleNodeClick}
-                            onUserClick={handleUserClick}
+                            onUserClick={member => { setMultiSelectedIds(new Set()); setActionAnchor(null); handleUserClick(member); }}
                             onRemoveMembership={handleRemoveUserMembership}
                             selectedUserId={selectedUserId}
                             userLinkSource={userLinkSource}
@@ -1139,13 +1441,37 @@ export function OrganizationCanvas({
                     );
                 })}
             </div>
+            <GraphMinimap nodes={mapNodes} selected={new Set(focusedIds)} viewport={viewportRef} pan={pan} zoom={zoom} onCenter={centerAt} onFit={() => fit()}/>
+            {marquee && <div className="ab-graph-marquee" style={{ left: marquee.left, top: marquee.top, width: marquee.right - marquee.left, height: marquee.bottom - marquee.top }} />}
+            {actionAnchor && selectionIds.length > 0 && <div ref={actionBarRef} className="ab-graph-actions" data-canvas-interactive="true" role="toolbar" aria-label="Azioni gruppi selezionati" style={{ left: actionPosition.x, top: actionPosition.y }} onPointerDown={event => event.stopPropagation()}>
+                <span className="ab-graph-count">{selectionIds.length} {selectionIds.length === 1 ? "gruppo" : "gruppi"}</span>
+                {selectionIds.length === 1 && <FDIconButton asMotion={false} variant="text" icon={<MdTune />} ariaLabel="Proprietà risorsa" title="Proprietà risorsa" disabled={busy} onClick={() => { setActionAnchor(null); setMultiSelectedIds(new Set()); onOpenGroupProperties?.(selectionIds[0]); }} />}
+                <FDIconButton asMotion={false} variant="text" icon={<MdLinkOff />} ariaLabel="Scollega dai parent" title="Rimuovi i collegamenti ai parent nel draft" disabled={busy || !parentEdges.length} onClick={() => requestGroupAction("detach")} />
+                <span title={deletionPlan.reason ?? "Elimina gruppi e relazioni alla pubblicazione"}><FDIconButton asMotion={false} variant="danger" icon={<MdDeleteOutline />} ariaLabel="Elimina gruppi" disabled={busy || !!deletionPlan.reason} onClick={() => requestGroupAction("delete")} /></span>
+                <FDIconButton asMotion={false} variant="text" icon={<MdClose />} ariaLabel="Deseleziona" title="Deseleziona" onClick={() => finishSelection([], null)} />
+            </div>}
+            {actionError && <div className="ab-publish-error" role="alert" data-canvas-interactive="true">{actionError}</div>}
+            <FDConfirmationDialog open={!!actionRequest} onClose={() => setActionRequest(null)} onConfirm={confirmGroupAction} confirmDisabled={busy || !!confirmedDeletionPlan?.reason} tone={actionRequest?.kind === "delete" ? "danger" : "warning"}
+                title={actionRequest?.kind === "delete" ? "Elimina gruppi" : "Scollega dai parent"} confirmText="Aggiungi al draft"
+                description={actionRequest?.kind === "delete" ? "Elimina i gruppi selezionati, tutte le loro membership, i grant diretti e i collegamenti gerarchici in entrata e in uscita. Utenti, risorse e gruppi non selezionati restano. Rimuovere anche un DENY può modificare o ampliare gli accessi effettivi." : "Rimuove soltanto i collegamenti in entrata ai gruppi selezionati. Può cambiare i permessi ereditati."}
+                details="La cancellazione è definitiva solo dopo Pubblica. Prima puoi scartare il draft.">
+                <ul className="max-h-48 overflow-auto text-sm">{groups.filter(g => actionRequest?.ids.includes(g._id)).map(g => <li key={g._id}>{g.name} · {g.key}</li>)}</ul>
+                {confirmedDeletionPlan && <p className="text-xs nex-access-muted">Relazioni nel canvas: {confirmedDeletionPlan.edges.length} · Membership visibili: {confirmedDeletionPlan.memberships.length} · Grant diretti: {confirmedDeletionPlan.grants.length}. Il server rimuove anche i record non visibili o scaduti. {confirmedDeletionPlan.reason}</p>}
+            </FDConfirmationDialog>
+            {!actionAnchor ? <div role="status" className="ab-access-mode-hint">{modeCopy}</div> : null}
         </main>
     );
 }
 
-const GroupNode = memo(function GroupNode({ refCallback, group, point, members, showUsers, selected, connectSource, multiSelected, userDropTarget, mode, onPointerDown, onUserPointerDown, onClick, onUserClick, onRemoveMembership, selectedUserId, userLinkSource }: {
+const GroupNode = memo(function GroupNode({ refCallback, group, point, members, showUsers, selected, connectSource, multiSelected, userDropTarget, mode, onPointerDown, onUserPointerDown, onClick, onUserClick, onRemoveMembership, selectedUserId, userLinkSource, systemProtected, busy, onUpdate, tier, collapsed, dimmed }: {
     refCallback: (groupId: ObjectIdString, element: HTMLDivElement | null) => void;
     group: AccessGroup;
+    systemProtected: boolean;
+    tier: ReturnType<typeof semanticZoom>;
+    collapsed: boolean;
+    dimmed: boolean;
+    busy: boolean;
+    onUpdate: (id: string, patch: GroupPropertiesPatch) => string | null;
     point: Point;
     members: CanvasMember[];
     showUsers: boolean;
@@ -1164,6 +1490,25 @@ const GroupNode = memo(function GroupNode({ refCallback, group, point, members, 
 }) {
     const cursorClass = mode === "move" ? "cursor-grab active:cursor-grabbing" : mode === "connect" ? "cursor-crosshair" : mode === "multi-select" ? "cursor-cell" : "cursor-default";
     const nodeRef = useRef<HTMLDivElement | null>(null);
+    const locked = systemProtected || Boolean(group.meta?.protected);
+    const [edit, setEdit] = useState<{ field: "name" | "key"; value: string } | null>(null);
+    const [editError, setEditError] = useState<string | null>(null);
+    const startEdit = (field: "name" | "key", event: ReactMouseEvent) => {
+        event.stopPropagation();
+        if (busy || mode !== "move" || (field === "key" && locked)) return;
+        setEditError(null);
+        setEdit({ field, value: group[field] });
+    };
+    const saveEdit = () => {
+        if (!edit || busy) return;
+        const reason = onUpdate(group._id, { [edit.field]: edit.value });
+        setEditError(reason);
+        if (!reason) setEdit(null);
+    };
+    const labelPointerDown = (event: ReactPointerEvent) => {
+        if (mode === "move" && event.button === 0 && !isGraphSelectionModifier(event)) event.stopPropagation();
+    };
+
 
     useLayoutEffect(() => {
         const element = nodeRef.current;
@@ -1179,21 +1524,19 @@ const GroupNode = memo(function GroupNode({ refCallback, group, point, members, 
     return (
         <div
             ref={nodeRef}
+            data-tone="group"
+            data-tier={tier}
+            data-dimmed={dimmed}
             data-canvas-interactive="true"
             className="absolute left-0 top-0 z-20 w-[270px] touch-none select-none will-change-transform"
             style={{ transform: `translate3d(${point.x}px, ${point.y}px, 0)` }}
         >
-            {multiSelected ? (
-                <span className="pointer-events-none absolute -right-2 -top-2 z-30 rounded-full nex-access-evolution-fill px-2.5 py-1 text-[0.62rem] font-black uppercase tracking-[0.14em] shadow-lg">
-                    Selezionato
-                </span>
-            ) : null}
             <FDBox
-                radius="2xl"
-                shadow={selected || connectSource || multiSelected ? "2xl" : "lg"}
-                border
+                asMotion={false}
+                radius="xl"
+                variant="solid"
                 className={cx(
-                    "relative z-20 nex-access-surface backdrop-blur transition-shadow",
+                    "ab-access-node-surface relative z-20 nex-access-surface",
                     selected && "nex-access-selected",
                     connectSource && "nex-access-connect",
                     multiSelected && "nex-access-multi",
@@ -1202,22 +1545,37 @@ const GroupNode = memo(function GroupNode({ refCallback, group, point, members, 
             >
                 <button
                     type="button"
+                    data-access-group-card="true"
+                    aria-label={group.name + " · " + group.key}
+                    aria-pressed={selected || multiSelected}
                     onPointerDown={(event) => onPointerDown(event, group)}
-                    onClick={() => onClick(group._id)}
+                    onClick={event => { if (!isGraphSelectionModifier(event)) onClick(group._id); }}
                     className={cx("flex w-full items-start gap-3 p-4 text-left nex-access-focus", cursorClass)}
                 >
-                    <span className={`mt-1 h-3 w-3 shrink-0 rounded-full ${kindTone[group.kind] ?? "nex-access-neutral-fill"}`} />
+                    <span className="ab-access-group-icon ab-semantic-icon"><MdAccountTree /><span className={`ab-access-kind-dot ${kindTone[group.kind] ?? "nex-access-neutral-fill"}`} /></span>
                     <span className="min-w-0 flex-1">
-                        <span className="block truncate text-base font-black tracking-tight nex-access-text">{group.name}</span>
-                        <span className="mt-0.5 block truncate text-xs font-bold uppercase tracking-[0.12em] nex-access-muted">{group.key}</span>
-                        <span className="mt-1 block truncate text-[0.68rem] font-black uppercase tracking-[0.18em] nex-access-muted">{kindLabel[group.kind] ?? group.kind}</span>
-                        <span className="mt-3 grid grid-cols-3 gap-2 text-center text-[0.68rem] font-black nex-access-muted">
+                        <span className="block truncate pr-6 text-base font-semibold tracking-tight nex-access-text" title="Doppio clic per modificare il nome" onPointerDown={labelPointerDown} onDoubleClick={event => startEdit("name", event)}>{group.name}</span>
+                        <span className="ab-semantic-detail mt-0.5 block truncate pr-6 text-xs font-medium nex-access-muted" title={locked ? "Chiave protetta" : "Doppio clic per modificare la chiave"} onPointerDown={labelPointerDown} onDoubleClick={event => startEdit("key", event)}>{group.key}</span>
+                        <span className="mt-1 flex items-center gap-1.5 text-xs font-medium nex-access-muted"><span className={`ab-graph-node-dot ${group.status === "ACTIVE" ? "nex-access-success-text" : "nex-access-danger-text"}`} />{kindLabel[group.kind] ?? group.kind} · {group.status === "ACTIVE" ? "Attivo" : "Disabilitato"}{collapsed ? " · Compresso" : ""}</span>
+                        <span className="ab-semantic-detail mt-3 grid grid-cols-3 gap-1.5 text-center text-[0.68rem] font-medium nex-access-muted">
                             <span className="rounded-xl nex-access-subtle px-2 py-1"><b className="block text-sm nex-access-text">{group.membersCount ?? members.length}</b>Membri</span>
                             <span className="rounded-xl nex-access-subtle px-2 py-1"><b className="block text-sm nex-access-text">{group.grantsCount ?? 0}</b>Grant</span>
                             <span className="rounded-xl nex-access-subtle px-2 py-1"><b className="block text-sm nex-access-text">{group.inheritedGrantsCount ?? 0}</b>Ered.</span>
                         </span>
                     </span>
                 </button>
+                <div className="absolute right-2 top-2" onPointerDown={event => event.stopPropagation()} onContextMenu={event => event.preventDefault()}>
+                    <FDIconButton asMotion={false} variant="text" icon={locked ? <MdLock /> : <MdLockOpen />} ariaLabel={locked ? "Sblocca gruppo" : "Proteggi gruppo"} title={systemProtected ? "Protezione di sistema" : locked ? "Sblocca gruppo" : "Proteggi gruppo"} disabled={busy || systemProtected} onClick={() => setEditError(onUpdate(group._id, { protected: !locked }))} />
+                </div>
+                {edit && <div className="absolute left-2 right-2 top-2 z-30" onPointerDown={event => event.stopPropagation()}><FDBox className="nex-access-surface" radius="xl" border pad="sm">
+                    <FDInput autoFocus label={edit.field === "name" ? "Nome" : "Chiave"} value={edit.value} maxLength={edit.field === "name" ? 120 : 80} onChange={event => setEdit({ ...edit, value: event.target.value })} onKeyDown={event => { event.stopPropagation(); if (event.key === "Enter") { event.preventDefault(); saveEdit(); } else if (event.key === "Escape") { setEdit(null); setEditError(null); } }} fullWidth />
+                    <div className="mt-2 flex gap-2">
+                        <FDButton size="small" variant="soft" disabled={busy} onClick={saveEdit}>Applica</FDButton>
+                        <FDButton size="small" variant="ghost" onClick={() => { setEdit(null); setEditError(null); }}>Annulla</FDButton>
+                    </div>
+                    {editError && <p role="alert" className="mt-1 text-xs nex-access-danger-text">{editError}</p>}
+                </FDBox></div>}
+                {!edit && editError && <p role="alert" className="px-3 pb-2 text-xs nex-access-danger-text">{editError}</p>}
             </FDBox>
 
             {showUsers ? (
@@ -1349,7 +1707,10 @@ const UserMemberNode = memo(function UserMemberNode({ member, mode, selected, li
     const dragEnabled = mode === "move";
 
     return (
-        <div
+        <FDBox
+            asMotion={false}
+            radius="xl"
+            variant="solid"
             data-canvas-interactive="true"
             role="button"
             tabIndex={0}
@@ -1365,11 +1726,9 @@ const UserMemberNode = memo(function UserMemberNode({ member, mode, selected, li
                 }
             }}
             className={cx(
-                "pointer-events-auto group/user relative flex h-[68px] w-[224px] touch-none select-none items-center gap-3 rounded-2xl border nex-access-surface px-3 pr-12 shadow-md backdrop-blur transition-colors duration-150 will-change-transform",
+                "pointer-events-auto group/user relative flex h-[68px] w-[224px] touch-none select-none items-center gap-3 ab-access-node-surface nex-access-surface px-3 pr-12 will-change-transform",
                 dragEnabled ? "cursor-grab active:cursor-grabbing" : mode === "connect" ? "cursor-crosshair" : mode === "delete-link" ? "cursor-pointer" : "cursor-default",
-                user.disabilitato
-                    ? "nex-access-danger-border"
-                    : "nex-access-info-border",
+                user.disabilitato && "ab-access-user-disabled",
                 selected && "nex-access-selected",
                 linkSource && "nex-access-connect",
             )}
@@ -1386,10 +1745,10 @@ const UserMemberNode = memo(function UserMemberNode({ member, mode, selected, li
                 {initials}
             </span>
             <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-black nex-access-text">
+                <span className="block truncate text-sm font-semibold nex-access-text">
                     {displayName}
                 </span>
-                <span className="mt-0.5 block truncate text-[0.68rem] font-bold uppercase tracking-[0.12em] nex-access-muted">
+                <span className="mt-0.5 block truncate text-xs font-medium nex-access-muted">
                     {getUserRoleLabel(user)}
                 </span>
                 {linkSource ? (
@@ -1419,16 +1778,16 @@ const UserMemberNode = memo(function UserMemberNode({ member, mode, selected, li
                     <MdClose />
                 </button>
             </span>
-        </div>
+        </FDBox>
     );
 });
 
 const UserOverflowNode = memo(function UserOverflowNode({ count }: { count: number }) {
     return (
-        <div className="grid h-[68px] w-[224px] place-items-center rounded-2xl border border-dashed nex-access-strong-border nex-access-surface px-3 text-center shadow-sm backdrop-blur">
+        <div className="grid h-[68px] w-[224px] place-items-center rounded-xl border border-dashed nex-access-border nex-access-surface px-3 text-center">
             <span>
-                <span className="block text-sm font-black nex-access-text">+{count} utenti</span>
-                <span className="mt-1 block text-[0.62rem] font-black uppercase tracking-[0.18em] nex-access-muted">altri membri diretti</span>
+                <span className="block text-sm font-semibold nex-access-text">+{count} utenti</span>
+                <span className="mt-1 block text-xs font-medium nex-access-muted">altri membri diretti</span>
             </span>
         </div>
     );

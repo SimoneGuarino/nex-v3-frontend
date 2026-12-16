@@ -817,11 +817,44 @@ const contracts = {
     ]
   }
 };
+// DS01 P08.1A.3C: exact inverse for the shared FDTextArea static-label correction.
+const textAreaLabelContract = {
+  "before": "5af0a0aaa35e5febd5edeb831994a17620f88149cc9ed043e60558daff74f02e",
+  "after": "fa0d85c3f2651ad49b9cfefc94152e18e0992e1cb1d2853467daff0eeca7d23a",
+  "edits": [
+    {
+      "at": 177,
+      "old": "",
+      "new": "                    {(label && !animatedLabel) && (\n                        <label\n                            htmlFor={inputId}\n                            className={`pointer-events-none select-none nex-fd-field-muted ${sizeCfg.label}`}\n                        >\n                            {label}\n                        </label>\n                    )}\n\n"
+    },
+    {
+      "at": 213,
+      "old": "\n                    {(label && !animatedLabel) && (\n                        <label\n                            htmlFor={inputId}\n                            className={`pointer-events-none select-none nex-fd-field-muted ${sizeCfg.label}`}\n                        >\n                            {label}\n                        </label>\n                    )}\n",
+      "new": ""
+    }
+  ]
+};
+function undoTextAreaLabel(f, source, strict) {
+    if (f !== "packages/fd-ui/src/components/UI/input/FDTextArea.tsx") return source;
+    const c = textAreaLabelContract;
+    if (!strict && hash(source) !== c.after) return source; // historical input, checked by the next contract
+    assert.equal(hash(source), c.after, f + " P08.1A.3C postimage drift");
+    const lines = source.match(/[^\n]*\n|[^\n]+$/g) || [];
+    for (const edit of [...c.edits].reverse()) {
+        const n = edit.new.match(/[^\n]*\n|[^\n]+$/g) || [];
+        const o = edit.old.match(/[^\n]*\n|[^\n]+$/g) || [];
+        assert.equal(lines.slice(edit.at, edit.at + n.length).join(""), edit.new, f);
+        lines.splice(edit.at, n.length, ...o);
+    }
+    const before = lines.join("");
+    assert.equal(hash(before), c.before, f + " P08.1A.3C preimage drift");
+    return before;
+}
 function undoFunctionalMotion(f, source, strict = true) {
     const normalized = source.replace(/\r\n/g, '\n');
     const c = contracts[f];
     if (!strict && c?.before !== null && c && hash(normalized) === c.before) return normalized;
-    const s = require('./fluid-notification-contract.cjs').undoFluid(f,normalized,false);
+    const s = require('./fluid-notification-contract.cjs').undoFluid(f,undoTextAreaLabel(f,normalized,strict),false);
     if (!c) return s;
     // Some historical chains have already reversed P07; accept only its exact preimage there.
     if (!strict && c.before !== null && hash(s) === c.before) return s;

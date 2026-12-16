@@ -175,6 +175,15 @@ export const FDTextArea = memo(
         return (
             <div className={`${fullWidth ? "w-full" : "w-auto"} ${containerClassName}`}>
                 <div className="relative">
+                    {(label && !animatedLabel) && (
+                        <label
+                            htmlFor={inputId}
+                            className={`pointer-events-none select-none nex-fd-field-muted ${sizeCfg.label}`}
+                        >
+                            {label}
+                        </label>
+                    )}
+
                     <MotionTextArea
                         ref={localRef}
                         id={inputId}
@@ -202,15 +211,6 @@ export const FDTextArea = memo(
                         maxLength={maxLength}
                         {...rest}
                     />
-
-                    {(label && !animatedLabel) && (
-                        <label
-                            htmlFor={inputId}
-                            className={`pointer-events-none select-none nex-fd-field-muted ${sizeCfg.label}`}
-                        >
-                            {label}
-                        </label>
-                    )}
 
                     {(label && animatedLabel) && (
                         <motion.label

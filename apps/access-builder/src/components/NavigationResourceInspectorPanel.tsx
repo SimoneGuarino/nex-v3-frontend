@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { FDBox, FDButton } from "@nex/fd-ui";
+import { FDBox, FDButton, FDCheckbox, FDConfirmationDialog, FDInput, FDSelect, type FDSelectOption } from "@nex/fd-ui";
 import { MdAdd, MdBolt, MdFolder, MdRoute } from "react-icons/md";
 import type { NavigationResource, NavigationResourceCreatePayload, NavigationResourcePatch, ResourceType, NavigationResourceIconSpec, NavigationResourceContext } from "../model/types";
+import { semanticTone } from "../engine/canvas/semanticGraph";
+import { isProtectedResource } from "../engine/canvas/graphInteraction";
 import { NAVIGATION_ICON_CATALOG, normalizeNavigationIconSpec, renderNavigationIcon } from "../engine/icons/navigationIconCatalog";
 
 interface Props {
     resources: NavigationResource[];
     selectedResource: NavigationResource | null;
-    onSelectResource: (id: string) => void;
+    onSelectRelated: (id: string) => void;
+    createOnly: boolean;
+    busy: boolean;
     onCreateResource: (payload: NavigationResourceCreatePayload) => void;
     onUpdateResource: (resourceId: string, patch: NavigationResourcePatch) => void;
     onClearParent: (resourceId: string) => void;
@@ -160,32 +164,25 @@ function normalizedCreateDraft(draft: NavigationResourceCreatePayload): Navigati
 export function NavigationResourceInspectorPanel({
     resources,
     selectedResource,
-    onSelectResource,
+    onSelectRelated,
+    createOnly,
+    busy,
     onCreateResource,
     onUpdateResource,
     onClearParent,
     onDisableResource,
 }: Props) {
-    const [query, setQuery] = useState("");
+    const [section, setSection] = useState<"general" | "menu" | "technical">("general");
     const [draft, setDraft] = useState<NavigationResourcePatch>(() => createDraftFrom(selectedResource));
     const [createOpen, setCreateOpen] = useState(false);
+    const [confirm, setConfirm] = useState<{ kind: "detach" | "disable"; id: string; key: string; parentKey: string | null } | null>(null);
     const [createDraft, setCreateDraft] = useState<NavigationResourceCreatePayload>(() => createEmptyDraft("GROUP", resources.length));
 
+    useEffect(() => { setSection("general"); }, [selectedResource?._id, createOnly]);
     useEffect(() => {
         setDraft(createDraftFrom(selectedResource));
-    }, [selectedResource?._id]);
-
-    const filteredResources = useMemo(() => {
-        const normalized = query.trim().toLowerCase();
-        return resources
-            .slice()
-            .sort((a, b) => (a.appId || "").localeCompare(b.appId || "") || (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name))
-            .filter((resource) => {
-                if (!normalized) return true;
-                return `${resource.appId} ${resource.key} ${resource.type} ${resource.name} ${resource.context?.route ?? resource.route ?? ""} ${resource.permission}`.toLowerCase().includes(normalized);
-            })
-            .slice(0, 250);
-    }, [query, resources]);
+    }, [selectedResource]);
+    useEffect(() => { if (!createOnly) setCreateOpen(false); }, [createOnly]);
 
     const selectedAppId = draft.appId ?? selectedResource?.appId ?? "legacy";
     const parentOptions = useMemo(() => resources.filter((resource) => (
@@ -201,43 +198,60 @@ export function NavigationResourceInspectorPanel({
 
     const canCreate = Boolean(createDraft.name?.trim() && (createDraft.key?.trim() || createDraft.name?.trim()));
     const canSave = Boolean(selectedResource && draft.name?.trim() && draft.key?.trim());
+    const canMutateRelation = Boolean(selectedResource && selectedResource.status === "ACTIVE" && !isProtectedResource(selectedResource));
+    const request = (kind: "detach" | "disable") => {
+        if (!selectedResource || busy || !canMutateRelation) return;
+        setConfirm({ kind, id: selectedResource._id, key: selectedResource.key, parentKey: selectedResource.parentKey ?? null });
+    };
+    const confirmChange = () => {
+        if (!confirm || busy) return;
+        if (selectedResource?._id === confirm.id && selectedResource.key === confirm.key && (selectedResource.parentKey ?? null) === confirm.parentKey && canMutateRelation) {
+            if (confirm.kind === "detach") onClearParent(confirm.id);
+            else onDisableResource(confirm.id);
+        }
+        setConfirm(null);
+    };
 
     const openCreate = (type: ResourceType) => {
+        setSection("general");
         setCreateDraft(createEmptyDraft(type, resources.length, selectedResource && canBeParent(selectedResource) ? selectedResource.key : null));
         setCreateOpen(true);
     };
 
     return (
-        <div className="flex h-full min-h-0 min-w-0 flex-col gap-4 overflow-hidden">
-            <FDBox variant="gradient-simple" radius="2xl" border pad="md">
-                <div className="flex min-w-0 flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="ab-inspector-content">
+            {createOnly && <FDBox radius="xl" border pad="sm">
+                <div className="flex min-w-0 flex-col gap-3">
                     <div className="min-w-0">
-                        <div className="text-xs font-black uppercase tracking-[0.18em] nex-access-muted">Navigation Engine</div>
+                        <div className="text-xs font-semibold nex-access-muted">Crea risorsa</div>
                         <div className="mt-1 text-sm font-bold nex-access-secondary">
-                            Crea gruppi contenitore, pannelli, azioni e sotto-gerarchie da MongoDB.
+                            Aggiungi una risorsa al draft.
                         </div>
                     </div>
                     <div className="flex min-w-0 flex-wrap gap-2">
                         <FDButton size="small" radius="xl" variant="outline" color={createOpen && createDraft.type === "GROUP" ? "primary" : "neutral"} icon={<MdFolder />} onClick={() => openCreate("GROUP")}>
                             Gruppo
                         </FDButton>
-                        <FDButton size="small" radius="xl" variant="outline" color={createOpen && createDraft.type === "PANEL" ? "primary" : "neutral"} 
+                        <FDButton size="small" radius="xl" variant="outline" color={createOpen && createDraft.type === "PANEL" ? "primary" : "neutral"}
                         icon={<MdRoute />} onClick={() => openCreate("PANEL")}>
                             Pannello
                         </FDButton>
                         <FDButton size="small" radius="xl" variant="outline" color={createOpen && createDraft.type === "ACTION" ? "primary" : "neutral"} icon={<MdBolt />} onClick={() => openCreate("ACTION")}>
                             Azione
                         </FDButton>
+                        <FDButton size="small" variant="outline" color="neutral" onClick={() => openCreate("DATA_SCOPE")}>Data scope</FDButton>
                     </div>
                 </div>
-            </FDBox>
+            </FDBox>}
 
-            {createOpen ? (
+            {createOnly && createOpen ? (
                 <FDBox variant="gradient-simple" radius="2xl" border pad="md" shadow="lg" className="min-w-0">
                     <div className="flex items-center gap-2 text-sm font-black">
                         <MdAdd /> Crea {typeLabel(createDraft.type)}
                     </div>
+                    <InspectorTabs section={section} onChange={setSection}/>
                     <ResourceForm
+                        section={section}
                         value={createDraft}
                         parentOptions={createParentOptions}
                         onChange={(patch) => setCreateDraft((current) => {
@@ -249,6 +263,7 @@ export function NavigationResourceInspectorPanel({
                             return next;
                         })}
                     />
+                    {section === "menu" && <MenuDraftPreview draft={createDraft} resources={resources} currentId="preview"/>}
                     <div className="mt-3 flex flex-wrap justify-end gap-2">
                         <FDButton size="small" radius="xl" variant="ghost" onClick={() => setCreateOpen(false)}>Annulla</FDButton>
                         <FDButton
@@ -256,7 +271,7 @@ export function NavigationResourceInspectorPanel({
                             radius="xl"
                             color="primary"
                             variant="solid"
-                            disabled={!canCreate}
+                            disabled={busy || !canCreate}
                             onClick={() => {
                                 onCreateResource(normalizedCreateDraft(createDraft));
                                 setCreateOpen(false);
@@ -269,50 +284,41 @@ export function NavigationResourceInspectorPanel({
                 </FDBox>
             ) : null}
 
-            <div className="grid min-h-0 min-w-0 flex-1 gap-4 xl:grid-cols-[minmax(220px,0.78fr)_minmax(0,1.22fr)]">
-                <FDBox variant="gradient-simple" radius="2xl" border pad="sm" className="min-h-0 min-w-0 overflow-hidden">
-                    <input
-                        value={query}
-                        onChange={(event) => setQuery(event.target.value)}
-                        placeholder="Cerca group, panel, key, permission..."
-                        className="mb-3 w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold"
-                    />
-                    <div className="flex max-h-[34dvh] min-w-0 flex-col gap-2 overflow-auto pr-1 xl:max-h-none">
-                        {filteredResources.map((resource) => (
-                            <button
-                                key={resource._id}
-                                type="button"
-                                onClick={() => onSelectResource(resource._id)}
-                                className={cx(
-                                    "min-w-0 rounded-2xl border px-3 py-2 text-left transition nex-access-focus",
-                                    selectedResource?._id === resource._id
-                                        ? "nex-access-active"
-                                        : "nex-access-border nex-access-surface nex-access-hover",
-                                )}
-                            >
-                                <div className="truncate text-sm font-black">{resource.name}</div>
-                                <div className="mt-1 truncate text-[0.65rem] font-black uppercase tracking-[0.13em] nex-access-muted">{resource.appId} · {typeLabel(resource.type)} · {resource.key}</div>
-                            </button>
-                        ))}
-                    </div>
-                </FDBox>
-
-                <FDBox variant="gradient-simple" radius="2xl" border pad="md" className="min-h-0 min-w-0 overflow-auto">
-                    {selectedResource ? (
-                        <>
-                            <div className="mb-4 min-w-0">
-                                <div className="text-xs font-black uppercase tracking-[0.18em] nex-access-muted">Inspector resource</div>
-                                <div className="mt-1 break-words text-xl font-black">{selectedResource.name}</div>
-                                <div className="mt-1 break-all text-xs font-bold nex-access-muted">{selectedResource.appId} · {selectedResource.key}</div>
+            {!createOnly && (
+                selectedResource ? (
+                    <div className="grid min-w-0 gap-3">
+                        <FDBox variant="gradient-simple" radius="2xl" border pad="md" className="min-w-0">
+                            <div className="flex items-start gap-3">
+                                <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl ab-semantic-icon text-lg" data-tone={semanticTone(selectedResource.type)}>
+                                    {renderNavigationIcon(selectedResource.context?.presentation?.icon ?? draft.context?.presentation?.icon ?? null) || (selectedResource.type === "GROUP" ? <MdFolder /> : selectedResource.type === "ACTION" ? <MdBolt /> : <MdRoute />)}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="rounded-full px-2 py-1 text-[0.65rem] font-black uppercase tracking-[0.12em] nex-access-subtle nex-access-secondary">{typeLabel(selectedResource.type)}</span>
+                                        <span className={`rounded-full px-2 py-1 text-[0.65rem] font-black uppercase tracking-[0.12em] ${selectedResource.status === "ACTIVE" ? "nex-access-success-soft nex-access-success-text" : "nex-access-subtle nex-access-muted"}`}>{selectedResource.status}</span>
+                                    </div>
+                                    <div className="mt-2 break-words text-lg font-semibold leading-6">{selectedResource.name}</div>
+                                    <div className="mt-1 break-all text-xs font-bold nex-access-muted">{selectedResource.appId} · {selectedResource.key}</div>
+                                    <div className="mt-2 break-all text-xs font-medium nex-access-secondary">{draft.context?.route || "Nessuna route runtime configurata"}</div>
+                                </div>
                             </div>
-                            <ResourceForm value={draft} parentOptions={parentOptions} onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))} />
-                            <div className="mt-4 flex flex-wrap justify-end gap-2">
+                        </FDBox>
+                        <InspectorTabs section={section} onChange={setSection}/>
+                        <ResourceForm section={section} value={draft} parentOptions={parentOptions} onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))} />
+                        {section === "general" && <FDBox radius="xl" border pad="sm">
+                            <div className="text-sm font-semibold">Risorse collegate</div>
+                            {resources.filter(r => r.appId === selectedResource.appId && (r.key === selectedResource.parentKey || r.parentKey === selectedResource.key)).map(r => <FDButton key={r._id} asMotion={false} color="neutral" size="small" variant="ghost" onClick={() => onSelectRelated(r._id)}>{r.name} · {typeLabel(r.type)}</FDButton>)}
+                            {!resources.some(r => r.appId === selectedResource.appId && (r.key === selectedResource.parentKey || r.parentKey === selectedResource.key)) && <p className="text-xs nex-access-muted">Nessun collegamento diretto.</p>}
+                        </FDBox>}
+                        {section === "menu" && <MenuDraftPreview draft={draft} resources={resources} currentId={selectedResource._id}/>}
+                        <FDBox radius="2xl" border pad="sm" className="min-w-0">
+                            <div className="flex flex-wrap justify-end gap-2">
                                 {selectedResource.parentKey ? (
-                                    <FDButton size="small" radius="xl" variant="ghost" onClick={() => onClearParent(selectedResource._id)}>
+                                    <FDButton size="small" radius="xl" variant="ghost" disabled={busy || !canMutateRelation} onClick={() => request("detach")}>
                                         Rimuovi parent
                                     </FDButton>
                                 ) : null}
-                                <FDButton size="small" radius="xl" variant="ghost" onClick={() => onDisableResource(selectedResource._id)}>
+                                <FDButton size="small" radius="xl" variant="ghost" disabled={busy || !canMutateRelation} onClick={() => request("disable")}>
                                     Disabilita
                                 </FDButton>
                                 <FDButton
@@ -320,97 +326,228 @@ export function NavigationResourceInspectorPanel({
                                     radius="xl"
                                     color="primary"
                                     variant="solid"
-                                    disabled={!canSave}
+                                    disabled={busy || !canSave}
                                     onClick={() => onUpdateResource(selectedResource._id, draft)}
                                 >
                                     Salva draft
                                 </FDButton>
                             </div>
-                        </>
-                    ) : (
-                        <div className="grid h-full min-h-[220px] place-items-center text-center text-sm font-semibold nex-access-muted">
-                            Seleziona un nodo route dal canvas o dalla lista.
-                        </div>
-                    )}
-                </FDBox>
-            </div>
+                        </FDBox>
+                    </div>
+                ) : (
+                    <FDBox radius="2xl" border pad="lg" className="grid min-h-[220px] place-items-center text-center text-sm font-semibold nex-access-muted">
+                        Seleziona un nodo route dal canvas o dalla lista.
+                    </FDBox>
+                )
+            )}
+            <FDConfirmationDialog open={!!confirm} onClose={() => setConfirm(null)} onConfirm={confirmChange} confirmDisabled={busy} tone="warning"
+                title={confirm?.kind === "detach" ? "Scollega risorsa" : "Disabilita risorsa"} confirmText="Aggiungi al draft"
+                description={`${selectedResource?.name ?? "Risorsa"}: la modifica sarà applicata soltanto alla pubblicazione. Nessuna risorsa o grant verrà eliminato.`}/>
         </div>
     );
 }
 
-function ResourceForm({ value, parentOptions, onChange }: { value: NavigationResourcePatch; parentOptions: NavigationResource[]; onChange: (patch: NavigationResourcePatch) => void }) {
+function ResourceForm({ value, parentOptions, onChange, section }: { section: InspectorSection; value: NavigationResourcePatch; parentOptions: NavigationResource[]; onChange: (patch: NavigationResourcePatch) => void }) {
+    const typeOptions: FDSelectOption<ResourceType>[] = resourceTypes.map((type) => ({ value: type, label: typeLabel(type) }));
+    const statusOptions: FDSelectOption<"ACTIVE" | "DISABLED">[] = [
+        { value: "ACTIVE", label: "ACTIVE" },
+        { value: "DISABLED", label: "DISABLED" },
+    ];
+    const parentSelectOptions: FDSelectOption<string>[] = [
+        { value: "", label: "Nessun parent" },
+        ...parentOptions.map((resource) => ({
+            value: resource.key,
+            label: `${typeLabel(resource.type)} · ${resource.name} · ${resource.key}`,
+        })),
+    ];
+
     return (
-        <div className="mt-3 grid min-w-0 gap-3 sm:grid-cols-2">
-            <Field label="Tipo">
-                <select className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold" value={value.type ?? "PANEL"} onChange={(event) => onChange({ type: event.target.value as ResourceType })}>
-                    {resourceTypes.map((type) => <option key={type} value={type}>{typeLabel(type)}</option>)}
-                </select>
-            </Field>
-            <Field label="App">
-                <input className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold" value={value.appId ?? "legacy"} onChange={(event) => onChange({ appId: event.target.value })} />
-            </Field>
-            <Field label="Nome">
-                <input className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold" value={value.name ?? ""} onChange={(event) => onChange({ name: event.target.value })} />
-            </Field>
-            <Field label="Key">
-                <input className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold" value={value.key ?? ""} onChange={(event) => onChange({ key: event.target.value })} />
-            </Field>
-            <Field label="Runtime route">
-                <input
-                    className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold"
-                    value={value.context?.route ?? ""}
-                    onChange={(event) => onChange({ context: mergeContext(value.context, { route: event.target.value }) })}
-                    placeholder={value.type === "GROUP" ? "Vuoto per gruppi contenitore" : "/legacy/..."}
-                />
-            </Field>
-            <Field label="Permission">
-                <input className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold" value={value.permission ?? ""} onChange={(event) => onChange({ permission: event.target.value })} />
-            </Field>
-            <Field label="Parent">
-                <select className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold" value={value.parentKey ?? ""} onChange={(event) => onChange({ parentKey: event.target.value || null })}>
-                    <option value="">Nessun parent</option>
-                    {parentOptions.map((resource) => <option key={resource._id} value={resource.key}>{typeLabel(resource.type)} · {resource.name} · {resource.key}</option>)}
-                </select>
-            </Field>
-            <Field label="Ordine">
-                <input type="number" className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold" value={value.order ?? 0} onChange={(event) => onChange({ order: Number(event.target.value) })} />
-            </Field>
-            <Field label="Stato">
-                <select className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold" value={value.status ?? "ACTIVE"} onChange={(event) => onChange({ status: event.target.value as "ACTIVE" | "DISABLED" })}>
-                    <option value="ACTIVE">ACTIVE</option>
-                    <option value="DISABLED">DISABLED</option>
-                </select>
-            </Field>
-            <Field label="Component key">
-                <input
-                    className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold"
-                    value={value.context?.legacy?.componentKey ?? ""}
-                    onChange={(event) => onChange({ context: mergeContext(value.context, { legacy: { componentKey: event.target.value } }) })}
-                    placeholder="Es. quotazioni"
-                />
-            </Field>
-            <Field label="Redirect">
-                <input
-                    className="w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold"
-                    value={value.context?.redirect ?? ""}
-                    onChange={(event) => onChange({ context: mergeContext(value.context, { redirect: event.target.value }) })}
-                    placeholder="https://... oppure vuoto"
-                />
-            </Field>
-            <div className="sm:col-span-2 grid gap-2 rounded-2xl border nex-access-border nex-access-surface p-3   sm:grid-cols-2 xl:grid-cols-4">
-                <BooleanOption label="Nascosto dalla side-nav" checked={value.context?.hidden === true} onChange={(checked) => onChange({ context: mergeContext(value.context, { hidden: checked }) })} />
-                <BooleanOption label="Badge Nuovo" checked={value.context?.isNew === true} onChange={(checked) => onChange({ context: mergeContext(value.context, { isNew: checked }) })} />
-                <BooleanOption label="Route di sistema" checked={value.context?.system === true} onChange={(checked) => onChange({ context: mergeContext(value.context, { system: checked }) })} />
-                <BooleanOption label="Mostra anche se vuoto" checked={value.context?.showWhenEmpty === true} onChange={(checked) => onChange({ context: mergeContext(value.context, { showWhenEmpty: checked }) })} />
-            </div>
-            <div className="sm:col-span-2">
-                <IconPicker
-                    value={value.context?.presentation?.icon ?? null}
-                    onChange={(icon) => onChange({ context: mergeContextIcon(value.context, icon) })}
-                />
-            </div>
+        <div className="grid min-w-0 gap-3">
+            {section === "general" && <FormSection title="Identità e gerarchia" description="Destinazione e posizione della risorsa nel grafo.">
+                <div className="grid min-w-0 gap-3">
+                    <FDInput
+                        label="Nome"
+                        animatedLabel={false}
+                        variant="filled"
+                        radius="xl"
+                        size="sm"
+                        fullWidth
+                        value={value.name ?? ""}
+                        onChange={(event) => onChange({ name: event.target.value })}
+                    />
+                    <FDSelect
+                        label="Tipo"
+                        animatedLabel={false}
+                        options={typeOptions}
+                        value={value.type ?? "PANEL"}
+                        onChange={(next) => onChange({ type: (next as ResourceType | null) ?? "PANEL" })}
+                        size="sm"
+                        radius="xl"
+                        fullWidth
+                    />
+                    <FDInput
+                        label="App"
+                        animatedLabel={false}
+                        variant="filled"
+                        radius="xl"
+                        size="sm"
+                        fullWidth
+                        value={value.appId ?? "legacy"}
+                        onChange={(event) => onChange({ appId: event.target.value })}
+                    />
+                    <FDSelect
+                        label="Parent"
+                        animatedLabel={false}
+                        options={parentSelectOptions}
+                        value={value.parentKey ?? ""}
+                        onChange={(next) => onChange({ parentKey: typeof next === "string" && next ? next : null })}
+                        size="sm"
+                        radius="xl"
+                        fullWidth
+                        searchable
+                    />
+                    <FDInput
+                        label="Runtime route"
+                        animatedLabel={false}
+                        variant="filled"
+                        radius="xl"
+                        size="sm"
+                        fullWidth
+                        value={value.context?.route ?? ""}
+                        onChange={(event) => onChange({ context: mergeContext(value.context, { route: event.target.value }) })}
+                        placeholder={value.type === "GROUP" ? "Vuoto per gruppi contenitore" : "/legacy/..."}
+                    />
+                    <FDSelect
+                        label="Stato"
+                        animatedLabel={false}
+                        options={statusOptions}
+                        value={value.status ?? "ACTIVE"}
+                        onChange={(next) => onChange({ status: (next as "ACTIVE" | "DISABLED" | null) ?? "ACTIVE" })}
+                        size="sm"
+                        radius="xl"
+                        fullWidth
+                    />
+                </div>
+            </FormSection>}
+            {section === "menu" && <>
+                <FormSection title="Presentazione menu" description="Ordine, visibilità e badge.">
+                    <div className="grid gap-3">
+                    <FDInput
+                        label="Ordine"
+                        animatedLabel={false}
+                        variant="filled"
+                        radius="xl"
+                        size="sm"
+                        type="number"
+                        fullWidth
+                        value={String(value.order ?? 0)}
+                        onChange={(event) => onChange({ order: Number(event.target.value) })}
+                    />
+                    <BooleanOption
+                        label="Nascosto dalla side-nav"
+                        description="La risorsa resta disponibile ma non compare nel menu principale."
+                        checked={value.context?.hidden === true}
+                        onChange={(checked) => onChange({ context: mergeContext(value.context, { hidden: checked }) })}
+                    />
+                    <BooleanOption
+                        label="Badge Nuovo"
+                        description="Evidenzia la risorsa come novità."
+                        checked={value.context?.isNew === true}
+                        onChange={(checked) => onChange({ context: mergeContext(value.context, { isNew: checked }) })}
+                    />
+                    <BooleanOption
+                        label="Mostra anche se vuoto"
+                        description="Mantiene visibile il nodo anche senza contenuti figli."
+                        checked={value.context?.showWhenEmpty === true}
+                        onChange={(checked) => onChange({ context: mergeContext(value.context, { showWhenEmpty: checked }) })}
+                    />
+                    </div>
+                </FormSection>
+                <FormSection title="Icona" description="Icona assegnata alla risorsa.">
+                    <IconPicker value={value.context?.presentation?.icon ?? null} onChange={(icon) => onChange({ context: mergeContextIcon(value.context, icon) })}/>
+                </FormSection>
+            </>}
+            {section === "technical" && <FormSection title="Contratto tecnico" description="Identificativi, capability e runtime.">
+                <div className="grid min-w-0 gap-3">
+                    <FDInput
+                        label="Key"
+                        animatedLabel={false}
+                        variant="filled"
+                        radius="xl"
+                        size="sm"
+                        fullWidth
+                        value={value.key ?? ""}
+                        onChange={(event) => onChange({ key: event.target.value })}
+                    />
+                    <FDInput
+                        label="Permission"
+                        animatedLabel={false}
+                        variant="filled"
+                        radius="xl"
+                        size="sm"
+                        fullWidth
+                        value={value.permission ?? ""}
+                        onChange={(event) => onChange({ permission: event.target.value })}
+                    />
+                    <FDInput
+                        label="Component key"
+                        animatedLabel={false}
+                        variant="filled"
+                        radius="xl"
+                        size="sm"
+                        fullWidth
+                        value={value.context?.legacy?.componentKey ?? ""}
+                        onChange={(event) => onChange({ context: mergeContext(value.context, { legacy: { componentKey: event.target.value } }) })}
+                        placeholder="Es. quotazioni"
+                    />
+                    <FDInput
+                            label="Redirect"
+                            animatedLabel={false}
+                            variant="filled"
+                            radius="xl"
+                            size="sm"
+                            fullWidth
+                            value={value.context?.redirect ?? ""}
+                            onChange={(event) => onChange({ context: mergeContext(value.context, { redirect: event.target.value }) })}
+                            placeholder="https://... oppure vuoto"
+                        />
+                    <BooleanOption
+                        label="Route di sistema"
+                        description="Segna la risorsa come parte della navigazione di sistema."
+                        checked={value.context?.system === true}
+                        onChange={(checked) => onChange({ context: mergeContext(value.context, { system: checked }) })}
+                    />
+                </div>
+            </FormSection>}
         </div>
     );
+}
+
+type InspectorSection = "general" | "menu" | "technical";
+function InspectorTabs({ section, onChange }: { section: InspectorSection; onChange: (section: InspectorSection) => void }) {
+    const sections: { id: InspectorSection; name: string }[] = [{ id: "general", name: "Generale" }, { id: "menu", name: "Menu" }, { id: "technical", name: "Tecnico" }];
+    return <div className="ab-inspector-tabs" role="group" aria-label="Sezioni della risorsa">
+        {sections.map(item => <FDButton key={item.id} asMotion={false} size="small" color={item.id === section ? "primary" : "neutral"} variant={item.id === section ? "soft" : "ghost"} aria-pressed={item.id === section} onClick={() => onChange(item.id)}>{item.name}</FDButton>)}
+    </div>;
+}
+
+function MenuDraftPreview({ draft, resources, currentId }: { draft: NavigationResourcePatch; resources: NavigationResource[]; currentId: string }) {
+    const parent = resources.find(r => r.appId === draft.appId && r.key === draft.parentKey);
+    const siblings = resources.filter(r => r._id !== currentId && r.appId === draft.appId && (r.parentKey ?? null) === (draft.parentKey ?? null) && r.status === "ACTIVE" && (r.type === "PANEL" || r.type === "GROUP") && !(r.context?.hidden ?? r.meta?.hidden));
+    const visible = (draft.type === "PANEL" || draft.type === "GROUP") && draft.status === "ACTIVE" && !draft.context?.hidden;
+    const rows = [...siblings.map(r => ({ id: r._id, name: r.name, order: r.order ?? 0, icon: r.context?.presentation?.icon ?? r.meta?.icon, isNew: r.context?.isNew ?? r.meta?.isNew })), ...(visible ? [{ id: currentId, name: draft.name || "Nuova risorsa", order: draft.order ?? 0, icon: draft.context?.presentation?.icon, isNew: draft.context?.isNew }] : [])].sort((a,b) => a.order - b.order || a.name.localeCompare(b.name));
+    return <FDBox radius="xl" border pad="sm" className="min-w-0">
+        <h3 className="text-sm font-semibold">Anteprima menu</h3>
+        <p className="text-xs nex-access-muted">Proiezione locale del draft, non una verifica dei permessi o del runtime Shell.</p>
+        <div className="ab-menu-preview">
+            {parent && <div className="text-xs font-semibold nex-access-muted">{parent.name}</div>}
+            {rows.map(row => <div key={row.id} className="ab-menu-preview-row" data-current={row.id === currentId}>
+                <span>{renderNavigationIcon(row.icon) || <MdRoute/>}</span><span className="min-w-0 flex-1 truncate">{row.name}</span>
+                {row.isNew && <span className="nex-access-info-text text-xs">Nuovo</span>}
+            </div>)}
+        </div>
+        {!visible && <p className="text-xs nex-access-muted">La risorsa non compare come voce del menu.</p>}
+    </FDBox>;
 }
 
 function IconPicker({ value, onChange }: { value: unknown; onChange: (icon: NavigationResourceIconSpec | null) => void }) {
@@ -429,11 +566,10 @@ function IconPicker({ value, onChange }: { value: unknown; onChange: (icon: Navi
     }, [normalizedQuery]);
 
     return (
-        <div className="min-w-0 rounded-2xl border nex-access-border nex-access-surface p-3">
-            <div className="mb-2 flex min-w-0 items-center justify-between gap-2">
-                <div className="min-w-0">
-                    <div className="text-[0.65rem] font-black uppercase tracking-[0.14em] nex-access-muted">Icona navigation</div>
-                    <div className="mt-0.5 truncate text-xs font-semibold nex-access-muted">Salvata in navigation_resources.context.presentation.icon</div>
+        <div className="grid min-w-0 gap-3">
+            <div className="flex min-w-0 items-start justify-between gap-2">
+                <div className="min-w-0 text-xs font-semibold nex-access-muted">
+                    Cerca e assegna l'icona della risorsa mantenendo coerenza con il catalogo condiviso.
                 </div>
                 {selected ? (
                     <button
@@ -445,13 +581,16 @@ function IconPicker({ value, onChange }: { value: unknown; onChange: (icon: Navi
                     </button>
                 ) : null}
             </div>
-            <input
+            <FDInput
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Cerca icona react-icons..."
-                className="mb-3 w-full min-w-0 rounded-2xl border nex-workspace-field px-3 py-2 text-sm font-semibold"
+                variant="filled"
+                radius="xl"
+                size="sm"
+                fullWidth
             />
-            <div className="grid max-h-[260px] grid-cols-2 gap-2 overflow-auto pr-1 sm:grid-cols-3 xl:grid-cols-4">
+            <div className="grid max-h-[260px] grid-cols-2 gap-2 overflow-auto pr-1">
                 {options.map((icon) => {
                     const key = `${icon.pack}:${icon.name}`;
                     const active = key === selectedKey;
@@ -482,25 +621,30 @@ function IconPicker({ value, onChange }: { value: unknown; onChange: (icon: Navi
     );
 }
 
-function BooleanOption({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
+function BooleanOption({ label, description, checked, onChange }: { label: string; description: string; checked: boolean; onChange: (checked: boolean) => void }) {
     return (
-        <label className="flex items-center gap-2 rounded-xl px-2 py-1 text-xs font-bold nex-access-secondary">
-            <input
-                type="checkbox"
-                checked={checked}
-                onChange={(event) => onChange(event.target.checked)}
-                className="h-4 w-4 rounded nex-access-checkbox"
-            />
-            <span>{label}</span>
-        </label>
+        <FDCheckbox
+            checked={checked}
+            onChange={onChange}
+            className="rounded-2xl"
+            label={(
+                <div className="min-w-0">
+                    <div className="text-sm font-semibold nex-access-secondary">{label}</div>
+                    <div className="mt-1 text-xs font-medium leading-5 nex-access-muted">{description}</div>
+                </div>
+            )}
+        />
     );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function FormSection({ title, description, children }: { title: string; description: string; children: ReactNode }) {
     return (
-        <label className="block min-w-0">
-            <span className="mb-1 block text-[0.65rem] font-black uppercase tracking-[0.14em] nex-access-muted">{label}</span>
+        <FDBox radius="2xl" border pad="md" className="min-w-0">
+            <div className="mb-3 min-w-0">
+                <div className="text-sm font-semibold nex-access-secondary">{title}</div>
+                <div className="mt-1 text-xs font-medium leading-5 nex-access-muted">{description}</div>
+            </div>
             {children}
-        </label>
+        </FDBox>
     );
 }

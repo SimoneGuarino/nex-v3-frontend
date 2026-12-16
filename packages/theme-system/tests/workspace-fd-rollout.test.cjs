@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const ts=require('typescript');
 const {contracts,undoRollout}=require('./fd-rollout-contract.cjs');
 const root=path.resolve(__dirname,'../../..');
-const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
+const read=f=>require('./graph-first-contract.cjs').undoGraphFirst(f,fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n'));
 const ast=(f,s)=>ts.createSourceFile(f,s,ts.ScriptTarget.Latest,true,f.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
 function load(f,modules={}){
  const exports={};const out=ts.transpileModule(read(f),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,esModuleInterop:true},reportDiagnostics:true,fileName:f});

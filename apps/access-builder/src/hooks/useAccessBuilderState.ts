@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { isAuthInvalidationError } from "@nex/shared-platform";
+import { isApiHttpError, isAuthInvalidationError } from "@nex/shared-platform";
 import { buildBuilderCanvasLayoutChange, createAccessBuilderUser, getAccessBuilderSnapshot, getAccessBuilderUserProfile, getEffectiveAccessPreview, isAccessBuilderConflictError, publishAccessBuilderChanges, updateAccessBuilderUserProfile } from "../api/accessBuilderApi";
 import type { AccessBuilderSnapshot, BuilderCanvasWorkspaceType, CanvasPoint, EffectiveAccessPreview, GrantEffect, GroupKind, NavigationResource, NavigationResourceCreatePayload, NavigationResourcePatch, ObjectIdString, PendingChange, UserCreatePayload, UserProfile, UserProfilePatch, UserSummary } from "../model/types";
 import { buildCanvasNodeLayout, getWorkspaceCanvasPositions, normalizeCanvasPositions } from "../engine/canvas/layout";
+
+import { groupDeletionPlan, removeGroupsFromSnapshot, validateGroupProperties, type GroupPropertiesPatch } from "../engine/groupLifecycle";
 
 const DEFAULT_TENANT = "Focelda";
 
@@ -140,6 +142,7 @@ function updateSnapshotWorkspaceLayout(
 
 export function useAccessBuilderState() {
     const [snapshot, setSnapshot] = useState<AccessBuilderSnapshot | null>(null);
+    const [persistedGroups, setPersistedGroups] = useState<AccessBuilderSnapshot["groups"]>([]);
     const [selectedGroupId, setSelectedGroupId] = useState<ObjectIdString | null>(null);
     const [selectedUserId, setSelectedUserId] = useState<ObjectIdString | null>(null);
     const [selectedResourceId, setSelectedResourceId] = useState<ObjectIdString | null>(null);
@@ -153,16 +156,27 @@ export function useAccessBuilderState() {
     const [isUserProfileLoading, setIsUserProfileLoading] = useState(false);
     const [isUserProfileSaving, setIsUserProfileSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [feedback, setFeedback] = useState<{ id: number; tone: "warning" | "error"; message: string }[]>([]);
+    const enqueueSnackbar = useCallback((e: unknown) => {
+        if (isAuthInvalidationError(e)) return;
+        const missing = isApiHttpError(e) && e.status === 404;
+        const message = missing ? "Utente non trovato o risorsa non più disponibile." : String((e as Error)?.message ?? e);
+        setFeedback(current => current.some(item => item.message === message) ? current : [...current, { id: Date.now() + Math.random(), tone: missing ? "warning" : "error", message }].slice(-3));
+    }, []);
+    const dismissFeedback = useCallback((id: number) => setFeedback(current => current.filter(item => item.id !== id)), []);
     const [publishConflict, setPublishConflict] = useState<Record<string, unknown> | null>(null);
+    const [publishError, setPublishError] = useState<string | null>(null);
 
-    const refreshSnapshot = useCallback(async () => {
+    const refreshSnapshot = useCallback(async (requireLive = false) => {
         setIsLoading(true);
         setError(null);
         try {
-            const data = await getAccessBuilderSnapshot(DEFAULT_TENANT);
+            const data = await getAccessBuilderSnapshot(DEFAULT_TENANT, requireLive);
             setSnapshot(data);
+            setPersistedGroups(data.groups);
             setPublishConflict(null);
-            setSelectedGroupId((current) => current ?? data.groups[0]?._id ?? null);
+            setPublishError(null);
+            setSelectedGroupId((current) => current && data.groups.some(g => g._id === current) ? current : data.groups[0]?._id ?? null);
             setSelectedUserId((current) => current ?? data.users[0]?._id ?? null);
             setSelectedResourceId((current) => current ?? data.resources[0]?._id ?? null);
         } catch (e) {
@@ -179,9 +193,11 @@ export function useAccessBuilderState() {
     }, [refreshSnapshot]);
 
     useEffect(() => {
+        setPreview(null);
+        setIsPreviewLoading(false);
         if (!selectedUserId || !snapshot) return;
 
-        if (pendingChanges.length > 0) {
+        if (pendingChanges.length > 0 && snapshot.users.some(user => user._id === selectedUserId)) {
             setIsPreviewLoading(false);
             setPreview(buildLocalPreview(snapshot, selectedUserId, selectedActorRole));
             return;
@@ -193,7 +209,7 @@ export function useAccessBuilderState() {
             .then((data) => mounted && setPreview(data))
             .catch((e) => {
                 if (mounted && !isAuthInvalidationError(e)) {
-                    setError(String((e as Error)?.message ?? e));
+                    enqueueSnackbar(e);
                 }
             })
             .finally(() => mounted && setIsPreviewLoading(false));
@@ -201,11 +217,12 @@ export function useAccessBuilderState() {
         return () => {
             mounted = false;
         };
-    }, [selectedUserId, selectedActorRole, pendingChanges.length, snapshot]);
+    }, [selectedUserId, selectedActorRole, pendingChanges.length, snapshot, enqueueSnackbar]);
 
     useEffect(() => {
+        setSelectedUserProfile(null);
+        setIsUserProfileLoading(false);
         if (!selectedUserId) {
-            setSelectedUserProfile(null);
             return;
         }
 
@@ -217,7 +234,7 @@ export function useAccessBuilderState() {
             })
             .catch((e) => {
                 if (mounted && !isAuthInvalidationError(e)) {
-                    setError(String((e as Error)?.message ?? e));
+                    enqueueSnackbar(e);
                 }
             })
             .finally(() => {
@@ -227,7 +244,7 @@ export function useAccessBuilderState() {
         return () => {
             mounted = false;
         };
-    }, [selectedUserId]);
+    }, [selectedUserId, enqueueSnackbar]);
 
     const selectedGroup = useMemo(() => snapshot?.groups.find((group) => group._id === selectedGroupId) ?? null, [snapshot, selectedGroupId]);
     const selectedGroupMemberships = useMemo(() => snapshot?.memberships.filter((m) => m.groupId === selectedGroupId) ?? [], [snapshot, selectedGroupId]);
@@ -321,11 +338,58 @@ export function useAccessBuilderState() {
         setSelectedGroupId(groupId);
     }, [addPendingChange, snapshot]);
 
+    const updateGroupProperties = useCallback((groupId: string, patch: GroupPropertiesPatch): string | null => {
+        if (!snapshot || isPublishing || publishConflict) return "Workspace non disponibile per la modifica.";
+        const group = snapshot.groups.find(g => g._id === groupId);
+        if (!group) return "Gruppo non disponibile.";
+        const normalized = { ...patch };
+        if (normalized.name !== undefined) normalized.name = normalized.name.trim();
+        if (normalized.key !== undefined) normalized.key = normalized.key.trim();
+        if (normalized.key !== undefined && normalized.key !== group.key && persistedGroups.find(g => g._id === groupId)?.meta?.protected) {
+            return "Pubblica lo sblocco prima di modificare la chiave.";
+        }
+        const reason = validateGroupProperties(group, normalized, snapshot.groups, snapshot.grants);
+        if (reason) return reason;
+        const { protected: locked, ...fields } = normalized;
+        if (!Object.entries(fields).some(([key, value]) => group[key as "name" | "key" | "description"] !== value) &&
+            (locked === undefined || Boolean(group.meta?.protected) === locked)) return null;
+        setSnapshot(current => current ? { ...current, groups: current.groups.map(g => g._id === groupId
+            ? { ...g, ...fields, ...(locked === undefined ? {} : { meta: { ...g.meta, protected: locked } }) } : g) } : current);
+        setPendingChanges(current => {
+            const draft = current.find(c => c.type === "GROUP_CREATE" && (c.payload as any)._id === groupId);
+            if (draft) return current.map(c => c.id !== draft.id ? c : { ...c, payload: { ...(c.payload as object), ...fields,
+                ...(locked === undefined ? {} : { meta: { ...(c.payload as any).meta, protected: locked } }) } });
+            const previous = current.find(c => c.type === "GROUP_UPDATE" && (c.payload as any).groupId === groupId);
+            const change = createPendingChange({ type: "GROUP_UPDATE", label: `Aggiorna gruppo ${fields.name ?? group.name}`,
+                payload: { ...((previous?.payload as object | undefined) ?? {}), tenant: DEFAULT_TENANT, groupId, ...normalized } });
+            return [...current.filter(c => c.id !== previous?.id), change];
+        });
+        return null;
+    }, [snapshot, isPublishing, publishConflict, persistedGroups]);
+
+    const deleteGroups = useCallback((groupIds: string[]): boolean => {
+        if (!snapshot || isPublishing || publishConflict || !(snapshot.builderEngine?.revision ?? snapshot.meta?.revision)) return false;
+        const plan = groupDeletionPlan(snapshot, groupIds);
+        if (plan.reason || persistedGroups.some(g => groupIds.includes(g._id) && g.meta?.protected)) return false;
+        const ids = new Set(plan.groups.map(g => g._id));
+        const previous = pendingChanges.find(change => change.type === "GROUP_DELETE");
+        const previousIds = (previous?.payload as { groupIds?: string[] } | undefined)?.groupIds ?? [];
+        const mergedIds = [...new Set([...previousIds, ...ids])];
+        if (mergedIds.length > 250) return false;
+        const positions = Object.fromEntries(Object.entries(getWorkspaceCanvasPositions(snapshot, "access")).filter(([id]) => !ids.has(id)));
+        setSnapshot(current => current ? updateSnapshotWorkspaceLayout(removeGroupsFromSnapshot(current, [...ids]), "access", positions) : current);
+        setSelectedGroupId(current => current && ids.has(current) ? null : current);
+        const change = createPendingChange({ type: "GROUP_DELETE", label: previous ? `${previous.label}, ${plan.groups.map(g => g.name).join(", ")}` : `Elimina gruppi: ${plan.groups.map(g => g.name).join(", ")}`, payload: { tenant: DEFAULT_TENANT, groupIds: mergedIds } });
+        setPendingChanges(current => [...current.filter(item => item.type !== "GROUP_DELETE"), change]);
+        return true;
+    }, [snapshot, isPublishing, publishConflict, pendingChanges, persistedGroups]);
+
     const addSelectedUserToSelectedGroup = useCallback(() => {
         if (!snapshot || !selectedGroupId || !selectedUserId) return;
         const alreadyMember = snapshot.memberships.some((membership) => membership.groupId === selectedGroupId && membership.userId === selectedUserId);
         if (alreadyMember) return;
         const user = snapshot.users.find((item) => item._id === selectedUserId);
+        if (!user || selectedUserProfile?._id !== selectedUserId) return;
         const membershipId = makeDraftId("membership");
 
         setSnapshot((current) => current ? {
@@ -342,7 +406,7 @@ export function useAccessBuilderState() {
             label: `Aggiungi ${user?.username ?? selectedUserId} al gruppo`,
             payload: { tenant: DEFAULT_TENANT, groupId: selectedGroupId, userId: selectedUserId },
         });
-    }, [addPendingChange, selectedGroupId, selectedUserId, snapshot]);
+    }, [addPendingChange, selectedGroupId, selectedUserId, selectedUserProfile, snapshot]);
 
     const removeMembership = useCallback((membershipId: ObjectIdString) => {
         if (!snapshot) return;
@@ -836,13 +900,13 @@ export function useAccessBuilderState() {
             if (isAccessBuilderConflictError(e)) {
                 setPublishConflict(e.conflict);
             } else if (!isAuthInvalidationError(e)) {
-                setError(String((e as Error)?.message ?? e));
+                enqueueSnackbar(e);
             }
             throw e;
         } finally {
             setIsUserProfileSaving(false);
         }
-    }, [selectedUserId, snapshot?.builderEngine?.revision ?? snapshot?.meta?.revision, upsertUserInSnapshot]);
+    }, [selectedUserId, snapshot?.builderEngine?.revision ?? snapshot?.meta?.revision, upsertUserInSnapshot, enqueueSnackbar]);
 
     const createUser = useCallback(async (payload: UserCreatePayload) => {
         setIsUserProfileSaving(true);
@@ -855,9 +919,8 @@ export function useAccessBuilderState() {
         } catch (e) {
             if (isAccessBuilderConflictError(e)) {
                 setPublishConflict(e.conflict);
-            } else if (!isAuthInvalidationError(e)) {
-                setError(String((e as Error)?.message ?? e));
             }
+            // The creation dialog owns recoverable request errors and retains its inputs.
             throw e;
         } finally {
             setIsUserProfileSaving(false);
@@ -874,13 +937,13 @@ export function useAccessBuilderState() {
             return profile;
         } catch (e) {
             if (!isAuthInvalidationError(e)) {
-                setError(String((e as Error)?.message ?? e));
+                enqueueSnackbar(e);
             }
             throw e;
         } finally {
             setIsUserProfileLoading(false);
         }
-    }, [selectedUserId, snapshot?.builderEngine?.revision ?? snapshot?.meta?.revision, upsertUserInSnapshot]);
+    }, [selectedUserId, snapshot?.builderEngine?.revision ?? snapshot?.meta?.revision, upsertUserInSnapshot, enqueueSnackbar]);
 
     const discardDraft = useCallback(() => {
         setPendingChanges([]);
@@ -889,17 +952,18 @@ export function useAccessBuilderState() {
 
     const publish = useCallback(async () => {
         setIsPublishing(true);
+        setPublishError(null);
         try {
             const result = await publishAccessBuilderChanges(pendingChanges, DEFAULT_TENANT, snapshot?.builderEngine?.revision ?? snapshot?.meta?.revision);
             setPendingChanges([]);
             setPublishConflict(null);
-            await refreshSnapshot();
+            await refreshSnapshot(true);
             return result;
         } catch (e) {
             if (isAccessBuilderConflictError(e)) {
                 setPublishConflict(e.conflict);
             } else if (!isAuthInvalidationError(e)) {
-                setError(String((e as Error)?.message ?? e));
+                setPublishError(String((e as Error)?.message ?? e));
             }
             throw e;
         } finally {
@@ -929,12 +993,17 @@ export function useAccessBuilderState() {
         isUserProfileLoading,
         isUserProfileSaving,
         error,
+        feedback,
+        dismissFeedback,
         publishConflict,
+        publishError,
         setSelectedGroupId,
         setSelectedResourceId,
         setSelectedUserId,
         setSelectedActorRole,
         createGroup,
+        updateGroupProperties,
+        deleteGroups,
         addSelectedUserToSelectedGroup,
         saveSelectedUserProfile,
         createUser,

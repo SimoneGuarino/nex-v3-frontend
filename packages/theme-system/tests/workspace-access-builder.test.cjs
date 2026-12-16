@@ -66,19 +66,27 @@ test('seven access consumers parse and all semantic classes resolve without fixe
 test('actual grant state calculation and labels remain distinct; graph and inspector handlers retained',()=>{
     const f=folder+'ResourceLibraryPanel.tsx';
     const src=ts.createSourceFile(f,read(f),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
-    const names=['getGrantState','stateLabel','stateTone','actionButtonClass'];
+    const names=['getGrantState','stateLabel','stateTone','permissionRows','pendingGrantPermissions'];
     const declarations=src.statements.filter(s=>ts.isFunctionDeclaration(s)&&names.includes(s.name?.text));
     assert.equal(declarations.length,names.length);
-    const {getGrantState,stateLabel,stateTone,actionButtonClass}=load(declarations.map(s=>'export '+s.getText(src)).join('\n'));
+    const {getGrantState,stateLabel,stateTone,permissionRows,pendingGrantPermissions}=load(declarations.map(s=>(s.modifiers?.some(m=>m.kind===ts.SyntaxKind.ExportKeyword)?'':'export ')+s.getText(src)).join('\n'));
     const allow={permission:'p',effect:'ALLOW'},deny={permission:'p',effect:'DENY'};
     for(const [grants,state,expected] of [[[],'NONE','subtle'],[[allow],'ALLOW','success-soft'],[[deny],'DENY','danger-soft'],[[allow,deny],'CONFLICT','warning-soft'],[[{...allow,permission:'q'}],'NONE','subtle']]) {
         assert.equal(getGrantState(grants,'p'),state); assert.ok(stateLabel(state).length); assert.match(stateTone(state),new RegExp('nex-access-'+expected));
     }
-    for(const [tone,expected] of [['allow','allow-action'],['deny','deny-action'],['neutral','none-action']]) assert.match(actionButtonClass(true,tone),new RegExp('nex-access-'+expected));
+    const rows=permissionRows([{_id:'a',permission:'p',type:'PANEL'},{_id:'b',permission:'p',type:'ACTION'},{_id:'c',permission:''}], [allow,deny,{permission:'unlisted',effect:'ALLOW'}]);
+    assert.equal(rows.length,3); assert.equal(rows[0].resources.length,2); assert.equal(rows[0].grants.length,2);
+    assert.equal(rows[1].resources.length,1); assert.equal(rows[1].grants.length,0);
+    assert.equal(rows[2].permission,'unlisted'); assert.equal(rows[2].resources.length,0); assert.equal(rows[2].grants.length,1);
+    const changes=[{type:'GRANT_ADD',payload:{principalType:'GROUP',principalId:'g',permission:'p'}},{type:'GRANT_REMOVE',payload:{principalType:'GROUP',principalId:'g',permission:'q'}},{type:'GRANT_ADD',payload:{principalType:'GROUP',principalId:'other',permission:'r'}},{type:'GROUP_UPDATE',payload:{principalType:'GROUP',principalId:'g',permission:'s'}}];
+    assert.deepEqual([...pendingGrantPermissions(changes,'g')],['p','q']);
+    assert.match(read(f),/label: "Non assegnato", effect: null/);
+    assert.match(read(f),/label: "Consenti", effect: "ALLOW"/);
+    assert.match(read(f),/label: "Nega", effect: "DENY"/);
     const org=read(files[0]), nav=read(files[1]), inspector=read(files[2]);
-    for(const p of [/onPointerDown=\{startCanvasGesture\}/,/onWheel=\{handleWheel\}/,/onDeleteEdge\(edge._id\)/,/onRemoveMembership\(event, members\[index\].membership._id\)/,/userDropTarget && "nex-access-drop"/]) assert.match(org,p);
-    for(const p of [/onClearParent\(connection.child._id\)/,/onPointerDown=\{handleBackgroundPointerDown\}/,/resource.status === "DISABLED"/]) assert.match(nav,p);
-    for(const p of [/onChange\(\{ permission: event.target.value \}\)/,/onChange\(\{ parentKey: event.target.value \|\| null \}\)/,/onChange\(event.target.checked\)/]) assert.match(inspector,p);
+    for(const p of [/onPointerDown=\{startCanvasGesture\}/,/addEventListener\("wheel", listener, \{ passive: false \}\)/,/removeEventListener\("wheel", listener\)/,/onDeleteEdge\(edge._id\)/,/onRemoveMembership\(event, members\[index\].membership._id\)/,/userDropTarget && "nex-access-drop"/]) assert.match(org,p);
+    for(const p of [/requestAction\("detach", \[connection.child._id\]\)/,/onClearParent\(r.id\)/,/onPointerDown=\{handleBackgroundPointerDown\}/,/resource.status === "DISABLED"/]) assert.match(nav,p);
+    for(const p of [/onChange\(\{ permission: event.target.value \}\)/,/onChange\(\{ parentKey: typeof next === "string" && next \? next : null \}\)/,/<FDCheckbox\s+checked=\{checked\}\s+onChange=\{onChange\}/]) assert.match(inspector,p);
     assert.match(read('packages/theme-system/src/provider.tsx'),/<GlobalStyles styles=\{workspacePresentationStyles\} \/>/);
 });
 let globalStylesPath;
@@ -88,4 +96,16 @@ test('real MUI emits shared access graph and grant presentation',{skip:!globalSt
     const markup=renderToString(React.createElement(require(globalStylesPath).default,{styles}));
     for(const sel of ['.nex-access-canvas','.nex-access-edge-danger','.nex-access-drop','.nex-access-allow-action','.nex-access-deny-action','.nex-access-checkbox:focus-visible','.nex-fd-box.nex-access-warning-border']) assert.ok(markup.includes(sel),sel);
     assert.match(markup,/stroke:var\(--nex-color-danger\)/);
+});
+
+
+test('Dedicated account creation uses only FD and shared semantic classes',()=>{
+    const f=folder+'CreateUserDialog.tsx',s=read(f);
+    const fd=load(read('packages/theme-system/src/fdPresentation.ts')).fdPresentationStyles;
+    const selectors=Object.keys(styles).concat(Object.keys(fd)).join(' ');
+    assert.equal(ts.createSourceFile(f,s,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX).parseDiagnostics.length,0);
+    assert.doesNotMatch(s,/#[0-9a-f]{6}\b|rgba?\(|dark:/i);
+    assert.doesNotMatch(s,/\b(?:bg|text|border|ring|shadow|fill|stroke|from|via|to)-(?:blue|sky|violet|purple|fuchsia|neutral|gray|slate|stone|zinc|red|green|emerald|teal|yellow|amber|rose|white|black|indigo|orange|cyan)(?:-\d+)?\b/);
+    for(const cls of new Set(s.match(/nex-(?:access|workspace|fd)-[\w-]+/g))) assert.ok(selectors.includes('.'+cls),cls);
+    assert.match(s,/from "@nex\/fd-ui"/);
 });
