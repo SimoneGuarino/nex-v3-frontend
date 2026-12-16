@@ -2,10 +2,8 @@ import React from 'react';
 import { SendLogs } from "../logs/index.js";
 import { RemoveCookie } from 'utils/cookie';
 import { enqueueSnackbar } from "components/MessageBox";
-import { UserState } from 'types/UserContext';
 import { ChangeGroupContextAPI, GroupContextOption } from 'examples/Sidenav/footer/multiRole/fetchData/changeGroupContext';
-import { setAuthToken } from 'utils/auth/authToken';
-import { broadcastLogout, clearSession, persistSessionSnapshot, readRememberMePreference } from '@nex/shared-platform';
+import { broadcastLogout, clearSession, completeSharedGroupSwitch, hydrateSharedSession } from '@nex/shared-platform';
 
 interface LogoutLogicProps {
     userContext: any | null;
@@ -44,8 +42,10 @@ export function RemoveSessions() {
     RemoveCookie({ name: "vi" });
 };
 
+let groupSwitchInFlight = false;
+
 export function ChangeSessionGroupContext({ userContext, setUserContext, abortController, groupId, loadStatus, ChangeLoadStatus }: ChangeGroupContextFuncProps) {
-    if (!userContext || !userContext.details) return;
+    if (!userContext?.token || !userContext.details) return;
     if (!groupId) {
         enqueueSnackbar("Il team selezionato non sembra essere valido.", { title: 'Ops..', type: 'error' });
         return;
@@ -57,55 +57,40 @@ export function ChangeSessionGroupContext({ userContext, setUserContext, abortCo
         return;
     }
 
-    if (loadStatus && loadStatus.new_group_context) {
+    if (groupSwitchInFlight || (loadStatus && loadStatus.new_group_context)) {
         enqueueSnackbar("Cambio team già in corso...", { title: 'Attendere', type: 'info' });
         return;
     }
 
+    const previousToken = userContext.token as string;
+    groupSwitchInFlight = true;
     if (ChangeLoadStatus) ChangeLoadStatus({ from: 'new_group_context', bool: true });
 
-    function HandleComplete(payload: { newToken: string; activeGroupId: string; activeGroupKey?: string; actorTeamKey?: string; activeGroup: GroupContextOption; groupContexts: GroupContextOption[] }) {
-        setUserContext((prev: UserState | null) => {
-            if (!prev?.details) return prev;
-
-            const nextState: UserState = {
-                ...prev,
-                token: payload.newToken,
-                details: {
-                    ...prev.details,
-                    authz: {
-                        ...(prev.details as any).authz,
-                        activeGroupId: payload.activeGroupId,
-                        activeGroupKey: payload.activeGroupKey ?? payload.actorTeamKey ?? payload.activeGroup?.key ?? null,
-                        actorTeamKey: payload.actorTeamKey ?? payload.activeGroupKey ?? payload.activeGroup?.key ?? null,
-                        activeGroup: payload.activeGroup,
-                        groupContexts: payload.groupContexts,
-                        version: `${(prev.details as any).authz?.version || 'authz'}:group:${payload.activeGroupId}:${Date.now()}`,
-                    },
-                },
-            };
-
-            persistSessionSnapshot({
-                token: payload.newToken,
-                details: nextState.details,
-                issuedAt: Date.now(),
-            }, {
-                rememberMe: readRememberMePreference(),
-            });
-
-            return nextState;
+    async function HandleComplete(payload: { newToken: string; activeGroupId: string; activeGroupKey?: string; actorTeamKey?: string; activeGroup: GroupContextOption; groupContexts: GroupContextOption[] }) {
+        const snapshot = await completeSharedGroupSwitch({
+            apiEndpoint: import.meta.env.VITE_AUTH_API_ENDPOINT ?? import.meta.env.VITE_API_AUTH ?? "",
+            previousToken,
+            newToken: payload.newToken,
+            expectedGroupId: groupId,
+            tenant: userContext.details.authz?.tenant ?? "Focelda",
+            appId: "legacy",
         });
-
-        setAuthToken(payload.newToken);
+        if (hydrateSharedSession()?.token !== snapshot.token) return;
+        // UserProvider subscribes to the same snapshot and synchronizes its bearer
+        // in a layout effect. Do not write storage from inside a React updater.
+        setUserContext((prev: any) => prev?.token === previousToken
+            ? { ...prev, token: snapshot.token, details: snapshot.details }
+            : prev);
         enqueueSnackbar(`Team attivo: ${payload.activeGroup?.name || 'selezionato'}`, { title: 'Team aggiornato', type: 'success' });
-        if (ChangeLoadStatus) ChangeLoadStatus({ from: 'new_group_context', bool: false });
     }
 
     function HandleError(errorMessage: string) {
         console.error("ChangeGroupContextAPI error:", errorMessage);
         enqueueSnackbar(errorMessage, { title: 'Errore', type: 'error' });
-        if (ChangeLoadStatus) ChangeLoadStatus({ from: 'new_group_context', bool: false });
     }
 
-    ChangeGroupContextAPI({ groupId, abortController, HandleComplete, HandleError });
+    void ChangeGroupContextAPI({ groupId, abortController, HandleComplete, HandleError }).finally(() => {
+        groupSwitchInFlight = false;
+        if (ChangeLoadStatus) ChangeLoadStatus({ from: 'new_group_context', bool: false });
+    });
 }

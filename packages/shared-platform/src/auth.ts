@@ -8,6 +8,7 @@ import {
     type SharedSessionDetails,
     readSharedSessionSnapshot,
     readRememberMePreference,
+    readToken,
     type SharedSessionSnapshot,
 } from "./session";
 
@@ -323,6 +324,84 @@ export function hydrateSharedSession(): SharedSessionSnapshot | null {
     return readSharedSessionSnapshot();
 }
 
+// A delayed hydration must never replace a newer token or resurrect a logged-out session.
+function isCurrentSessionToken(token: string): boolean {
+    return readToken() === token && readSharedSessionSnapshot()?.token === token;
+}
+
+/**
+ * Complete a successful server-side group rotation using the replacement token.
+ * The old snapshot remains coherent until the complete new snapshot is available.
+ * A failed hydration after rotation cannot safely reuse the old, revoked token.
+ */
+export async function completeSharedGroupSwitch(args: {
+    apiEndpoint: string;
+    previousToken: string;
+    newToken: string;
+    expectedGroupId: string;
+    tenant?: string;
+    appId?: string;
+}): Promise<SharedSessionSnapshot> {
+    const previous = readSharedSessionSnapshot();
+    if (!isCurrentSessionToken(args.previousToken) || !previous?.details) {
+        throw new Error("Sessione cambiata durante il cambio team.");
+    }
+    try {
+        if (!args.newToken || args.newToken === args.previousToken || !args.expectedGroupId) {
+            throw new Error("Risposta cambio team non valida.");
+        }
+        const aes = Cookies.get("aes");
+        const vi = Cookies.get("vi");
+        if (!aes || !vi) throw new Error("Sessione crittografica non disponibile.");
+        const tenant = args.tenant || readAuthzTenant(previous.details);
+        const appId = args.appId || DEFAULT_APP_ID;
+        const details = await fetchUserDetailsByToken({
+            apiEndpoint: args.apiEndpoint, token: args.newToken,
+            aes: JSON.parse(aes) as string, vi: JSON.parse(vi) as string,
+        });
+        const previousId = previous.details._id ?? previous.details.id;
+        const nextId = details._id ?? details.id;
+        if (!previousId || String(previousId) !== String(nextId) ||
+            details.authz?.activeGroupId !== args.expectedGroupId ||
+            details.authz?.tenant !== tenant) {
+            throw new Error("Identita o team non corrispondenti.");
+        }
+        const entitlements = await fetchSessionEntitlements({
+            apiEndpoint: args.apiEndpoint, token: args.newToken, tenant, appId, includeActions: true,
+        });
+        const groupKey = details.authz?.activeGroupKey ?? details.authz?.actorTeamKey;
+        if (entitlements.tenant !== tenant || entitlements.appId !== appId ||
+            entitlements.activeGroupId !== args.expectedGroupId ||
+            !groupKey || entitlements.actorTeamKey !== groupKey ||
+            !Array.isArray(entitlements.caps) || !Array.isArray(entitlements.resources) ||
+            !Array.isArray(entitlements.grants) || !Array.isArray(entitlements.denied) ||
+            !Array.isArray(entitlements.groupContexts) || !Array.isArray(entitlements.groups) ||
+            !Array.isArray(entitlements.groupIds) || !Array.isArray(entitlements.directGroupIds) ||
+            typeof entitlements.version !== "string" || !entitlements.version) {
+            throw new Error("Autorizzazioni del nuovo team non valide.");
+        }
+        if (!isCurrentSessionToken(args.previousToken)) {
+            throw new Error("Sessione cambiata durante il cambio team.");
+        }
+        const nextSnapshot: SharedSessionSnapshot = {
+            token: args.newToken,
+            details: mergeDetailsWithEntitlements(details, entitlements),
+            issuedAt: Date.now(),
+        };
+        persistSessionSnapshot(nextSnapshot, { rememberMe: readRememberMePreference() });
+        return nextSnapshot;
+    } catch (error) {
+        // Never invalidate a session that won a concurrent login/logout/rotation.
+        if (isCurrentSessionToken(args.previousToken)) {
+            invalidateSharedSession({
+                reason: "session-hydration-failed", source: "complete-shared-group-switch",
+                message: String((error as Error)?.message ?? error),
+            });
+        }
+        throw error;
+    }
+}
+
 export async function ensureHydratedSharedSession(args: {
     apiEndpoint: string;
     force?: boolean;
@@ -358,6 +437,8 @@ export async function ensureHydratedSharedSession(args: {
             includeActions: true,
         });
 
+        if (!isCurrentSessionToken(snapshot.token)) return readSharedSessionSnapshot();
+
         const nextSnapshot: SharedSessionSnapshot = {
             token: snapshot.token,
             details,
@@ -369,6 +450,7 @@ export async function ensureHydratedSharedSession(args: {
         });
         return nextSnapshot;
     } catch (error) {
+        if (!isCurrentSessionToken(snapshot.token)) return readSharedSessionSnapshot();
         console.error("[shared-platform] ensureHydratedSharedSession failed", error);
         invalidateSharedSession({
             reason: "session-hydration-failed",

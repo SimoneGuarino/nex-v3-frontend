@@ -13,7 +13,7 @@ export interface GroupContextOption {
 interface DataAPIProps {
     groupId: string;
     abortController: MutableRefObject<AbortController | null>;
-    HandleComplete: (payload: { newToken: string; activeGroupId: string; activeGroupKey?: string; actorTeamKey?: string; activeGroup: GroupContextOption; groupContexts: GroupContextOption[] }) => void;
+    HandleComplete: (payload: { newToken: string; activeGroupId: string; activeGroupKey?: string; actorTeamKey?: string; activeGroup: GroupContextOption; groupContexts: GroupContextOption[] }) => void | Promise<void>;
     HandleError: (errorMessage: string) => void;
 }
 
