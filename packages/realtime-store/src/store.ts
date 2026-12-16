@@ -4,6 +4,7 @@ export type RealtimeSnapshot = {
     session: SharedSessionSnapshot | null;
     maintenanceMode: boolean;
     usersOnline: unknown[];
+    presenceAvailable: boolean;
     notifications: unknown[];
     notificationsHydrated: boolean;
     notificationUnreadCount: number;
@@ -35,6 +36,7 @@ const initialSnapshot: RealtimeSnapshot = {
     session: null,
     maintenanceMode: false,
     usersOnline: [],
+    presenceAvailable: false,
     notifications: [],
     notificationsHydrated: false,
     notificationUnreadCount: 0,
@@ -104,6 +106,8 @@ export const realtimeStoreActions = {
             return {
                 ...prev,
                 session,
+                usersOnline: [],
+                presenceAvailable: false,
                 notifications: [],
                 notificationsHydrated: false,
                 notificationUnreadCount: 0,
@@ -114,6 +118,7 @@ export const realtimeStoreActions = {
     setConnection(channel: keyof RealtimeSnapshot["connection"], connected: boolean) {
         patchSnapshot((prev) => ({
             ...prev,
+            presenceAvailable: channel === "admin" && !connected ? false : prev.presenceAvailable,
             connection: {
                 ...prev.connection,
                 [channel]: connected,
@@ -124,7 +129,10 @@ export const realtimeStoreActions = {
         patchSnapshot((prev) => ({ ...prev, maintenanceMode, lastEventAt: Date.now() }));
     },
     setUsersOnline(usersOnline: unknown[]) {
-        patchSnapshot((prev) => ({ ...prev, usersOnline, lastEventAt: Date.now() }));
+        patchSnapshot((prev) => ({ ...prev, usersOnline, presenceAvailable: prev.connection.admin, lastEventAt: Date.now() }));
+    },
+    setPresenceUnavailable() {
+        patchSnapshot((prev) => ({ ...prev, presenceAvailable: false }));
     },
     setNotifications(notifications: unknown[]) {
         patchSnapshot((prev) => ({

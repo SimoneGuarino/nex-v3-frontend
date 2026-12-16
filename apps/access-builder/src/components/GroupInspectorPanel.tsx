@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { FDBox, FDButton, FDSelect, FDInput, FDTextArea, FDIconButton } from "@nex/fd-ui";
-import { MdAccountTree, MdLock, MdLockOpen } from "react-icons/md";
+import { MdAccountTree, MdLock, MdLockOpen, MdSwapHoriz, MdClose } from "react-icons/md";
 import { isSystemProtectedGroup, validateGroupProperties, type GroupPropertiesPatch } from "../engine/groupLifecycle";
 import { ResourceLibraryPanel } from "./ResourceLibraryPanel";
 import type { AccessGroup, GrantEffect, NavigationResource, PendingChange, GroupMembership, PermissionGrant, UserSummary } from "../model/types";
@@ -10,6 +10,7 @@ interface Props {
     allGroups: AccessGroup[];
     allGrants: PermissionGrant[];
     onUpdateGroup: (id: string, patch: GroupPropertiesPatch) => string | null;
+    membersOnly?: boolean;
     initialSection?: "members" | "permissions";
     onOpenUserProfile: (id: string) => void;
     resources: NavigationResource[];
@@ -17,16 +18,21 @@ interface Props {
     busy: boolean;
     onGrantChange: (permission: string, effect: GrantEffect | null) => void;
     memberships: GroupMembership[];
+    membershipsForUser: GroupMembership[];
     grants: PermissionGrant[];
     users: UserSummary[];
     selectedUserId: string | null;
     onSelectUser: (id: string) => void;
     onAddSelectedUser: () => void;
     onRemoveMembership: (membershipId: string) => void;
+    onMoveMembership: (membershipId: string, targetGroupId: string) => void;
     onRemoveGrant: (grantId: string) => void;
 }
 
-export function GroupInspectorPanel({ group, allGroups, allGrants, onUpdateGroup, initialSection = "permissions", onOpenUserProfile, resources, pendingChanges, busy, onGrantChange, memberships, grants, users, selectedUserId, onSelectUser, onAddSelectedUser, onRemoveMembership, onRemoveGrant }: Props) {
+export function GroupInspectorPanel({ group, allGroups, allGrants, onUpdateGroup, initialSection = "permissions", membersOnly = false, onOpenUserProfile, resources, pendingChanges, busy, onGrantChange, memberships, membershipsForUser, grants, users, selectedUserId, onSelectUser, onAddSelectedUser, onRemoveMembership, onMoveMembership, onRemoveGrant }: Props) {
+    const [moveTargets, setMoveTargets] = useState<Record<string, string>>({});
+    const [transferId, setTransferId] = useState<string | null>(null);
+    const [memberSearch, setMemberSearch] = useState("");
     const [section, setSection] = useState<"members" | "permissions">(initialSection);
     const [form, setForm] = useState({ name: group?.name ?? "", key: group?.key ?? "", description: group?.description ?? "" });
     const [propertyError, setPropertyError] = useState<string | null>(null);
@@ -50,8 +56,10 @@ export function GroupInspectorPanel({ group, allGroups, allGrants, onUpdateGroup
         label: [user.nome, user.cognome].filter(Boolean).join(" ") || user.username,
     }));
 
+    const filteredMembers = memberships.filter(m => [m.user?.nome, m.user?.cognome, m.user?.username, m.userId].join(" ").toLocaleLowerCase().includes(memberSearch.trim().toLocaleLowerCase()));
     return (
         <div className="ab-inspector-content">
+            {!membersOnly && <>
             <FDBox variant="gradient-simple" radius="2xl" pad="md" border className="min-w-0">
                 <div className="flex min-w-0 items-start gap-3">
                     <div className="ab-access-group-icon"><MdAccountTree aria-hidden="true" /></div>
@@ -85,11 +93,12 @@ export function GroupInspectorPanel({ group, allGroups, allGrants, onUpdateGroup
                 <FDButton asMotion={false} color={section === "members" ? "primary" : "neutral"} variant={section === "members" ? "soft" : "ghost"} size="small" aria-pressed={section === "members"} onClick={() => setSection("members")}>Membri</FDButton>
                 <FDButton asMotion={false} color={section === "permissions" ? "primary" : "neutral"} variant={section === "permissions" ? "soft" : "ghost"} size="small" aria-pressed={section === "permissions"} onClick={() => setSection("permissions")}>Permessi</FDButton>
             </div>
-            {section === "members" ? <FDBox radius="2xl" pad="md" border className="min-w-0">
+            </>}
+            {membersOnly || section === "members" ? <FDBox radius="2xl" pad="md" border className="min-w-0">
                 <div className="mb-3 flex items-center justify-between gap-3">
                     <div>
-                        <h3 className="text-sm font-semibold nex-access-secondary">Membri diretti</h3>
-                        <p className="mt-1 text-xs font-medium nex-access-muted">Aggiungi o rimuovi utenti dal gruppo selezionato.</p>
+                        <h3 className="text-sm font-semibold nex-access-secondary">{membersOnly ? group.name : "Membri diretti"}</h3>
+                        <p className="mt-1 text-xs font-medium nex-access-muted">Aggiungi, sposta o rimuovi utenti dal gruppo selezionato.</p>
                     </div>
                 </div>
                 <div className="mb-4 grid gap-2">
@@ -111,10 +120,11 @@ export function GroupInspectorPanel({ group, allGroups, allGrants, onUpdateGroup
                     </FDButton>
                 </div>
 
-                <div className="grid gap-2">
+                <FDInput aria-label="Cerca membro" placeholder="Cerca membro" variant="filled" size="sm" value={memberSearch} onChange={event => setMemberSearch(event.target.value)} fullWidth />
+                <div className="mt-3 grid gap-2">
                     {memberships.length === 0 ? (
                         <p className="text-sm font-semibold nex-access-muted">Nessun membro diretto.</p>
-                    ) : memberships.map((membership) => (
+                    ) : filteredMembers.length === 0 ? <p className="text-sm nex-access-muted">Nessun membro corrispondente.</p> : filteredMembers.map((membership) => (
                         <div className="flex min-w-0 flex-wrap items-center gap-2 rounded-xl nex-access-subtle p-3" key={membership._id}>
                             <button type="button" className="ab-member-profile-link nex-access-focus flex min-w-0 flex-1 items-center gap-2 rounded-xl text-left" aria-label={`Apri profilo ${[membership.user?.nome, membership.user?.cognome].filter(Boolean).join(" ") || membership.userId}`} onClick={() => onOpenUserProfile(membership.userId)}>
                             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full nex-access-info-soft text-sm font-semibold nex-access-info-text">{membership.user?.nome?.[0] ?? "U"}</span>
@@ -123,9 +133,15 @@ export function GroupInspectorPanel({ group, allGroups, allGrants, onUpdateGroup
                                 <small className="block break-all text-xs font-medium nex-access-muted">{membership.user?.username}</small>
                             </div>
                             </button>
+                            <FDIconButton asMotion={false} variant="text" icon={<MdSwapHoriz />} ariaLabel="Trasferisci membro" title="Trasferisci membro" disabled={busy} onClick={() => { setTransferId(current => current === membership._id ? null : membership._id); setMoveTargets({}); }} />
                             <FDButton size="small" radius="xl" color="error" variant="soft" disabled={busy} onClick={() => onRemoveMembership(membership._id)}>
                                 Rimuovi
                             </FDButton>
+                            {transferId === membership._id && <div className="flex w-full min-w-0 flex-wrap items-center gap-2">
+                                <FDSelect label="Sposta in gruppo" animatedLabel={false} searchable variant="filled" size="sm" value={moveTargets[membership._id] ?? null} options={allGroups.filter(g => g._id !== group._id && g.status === "ACTIVE" && !membershipsForUser.some(m => m.groupId === g._id && m.userId === membership.userId)).map(g => ({ value: g._id, label: `${g.name} (${g.key})` }))} onChange={value => setMoveTargets(current => ({ ...current, [membership._id]: typeof value === "string" ? value : "" }))} fullWidth />
+                                <FDButton size="small" variant="soft" color="primary" disabled={busy || !allGroups.some(g => g._id === moveTargets[membership._id] && g._id !== group._id && g.status === "ACTIVE" && !membershipsForUser.some(m => m.groupId === g._id && m.userId === membership.userId))} onClick={() => { onMoveMembership(membership._id, moveTargets[membership._id]); setTransferId(null); setMoveTargets({}); }}>Sposta nel draft</FDButton>
+                                <FDIconButton asMotion={false} variant="text" icon={<MdClose />} ariaLabel="Annulla trasferimento" title="Annulla" onClick={() => setTransferId(null)} />
+                            </div>}
                         </div>
                     ))}
                 </div>

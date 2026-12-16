@@ -1,6 +1,6 @@
 import { authenticatedFetch, isApiHttpError, isAuthInvalidationError } from "@nex/shared-platform";
 import { accessBuilderFixture } from "../fixtures/accessBuilderFixture";
-import type { AccessBuilderSnapshot, BuilderCanvasWorkspaceType, CanvasPoint, EffectiveAccessPreview, ObjectIdString, PendingChange, UserCreatePayload, UserProfile, UserProfilePatch } from "../model/types";
+import type { AccessBuilderSnapshot, BuilderCanvasWorkspaceType, CanvasPoint, EffectiveAccessPreview, ObjectIdString, PendingChange, UserCreatePayload, UserProfile, UserProfilePatch, UserSummary } from "../model/types";
 
 const ADMIN_BASE = normalizeBase(import.meta.env.VITE_API_ADMIN ?? "");
 const AUTH_BASE = normalizeBase(import.meta.env.VITE_AUTH_API_ENDPOINT ?? import.meta.env.VITE_API_AUTH ?? "");
@@ -105,6 +105,27 @@ export async function getAccessBuilderSnapshot(tenant = "Focelda", requireLive =
 export async function getEffectiveAccessPreview(args: { userId: ObjectIdString; actorRole: number; tenant?: string }): Promise<EffectiveAccessPreview> {
     const tenant = args.tenant ?? "Focelda";
     return requestJson<EffectiveAccessPreview>(authUrl(`/entitlements/preview?tenant=${encodeURIComponent(tenant)}&userId=${encodeURIComponent(args.userId)}&actorRole=${args.actorRole}`));
+}
+
+// Directory reads never use snapshot fixtures. Pages are bounded and strictly advance by ObjectId.
+export async function getIdentityDirectory(tenant: string, signal: AbortSignal): Promise<UserSummary[]> {
+    const users: UserSummary[] = [];
+    let after: string | null = null;
+    do {
+        const params = new URLSearchParams({ tenant });
+        if (after) params.set("after", after);
+        const page: { users: UserSummary[]; nextCursor: string | null } = await requestJson(accessUrl(`/access-builder/users/directory?${params}`), { signal });
+        if (!page || !Array.isArray(page.users) || page.users.length > 200 || !("nextCursor" in page)) throw new Error("Risposta directory non valida");
+        let previous = after ?? "";
+        for (const user of page.users) {
+            if (!user || typeof user._id !== "string" || !/^[0-9a-f]{24}$/.test(user._id) || user._id <= previous || typeof user.username !== "string") throw new Error("Pagina directory non valida");
+            previous = user._id;
+            users.push(user);
+        }
+        if (page.nextCursor !== null && (page.users.length !== 200 || page.nextCursor !== previous || page.nextCursor === after)) throw new Error("Cursore directory non valido");
+        after = page.nextCursor;
+    } while (after !== null);
+    return users;
 }
 
 export async function getAccessBuilderUserProfile(userId: ObjectIdString, tenant = "Focelda"): Promise<UserProfile> {

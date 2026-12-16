@@ -28,6 +28,7 @@ export type RealtimeEvent =
   | { type: "session-changed"; payload: SharedSessionSnapshot | null }
   | { type: "connection-state"; payload: ConnectionStatePayload }
   | { type: "maintenance-status"; payload: { maintenanceMode: boolean; raw: unknown } }
+  | { type: "presence-unavailable" }
   | { type: "users-online"; payload: unknown[] }
   | { type: "notification-batch"; payload: NotificationEventPayload[] }
   | { type: "notification-received"; payload: NotificationEventPayload }

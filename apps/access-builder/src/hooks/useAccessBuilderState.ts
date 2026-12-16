@@ -246,6 +246,16 @@ export function useAccessBuilderState() {
         };
     }, [selectedUserId, enqueueSnackbar]);
 
+    // A real directory identity can be outside the snapshot's capped user list.
+    // Register just the selected live summary so draft preview uses the same identity.
+    const registerDirectoryUser = useCallback((user: UserSummary) => {
+        setSnapshot(current => {
+            if (!current) return current;
+            const existing = current.users.find(item => item._id === user._id);
+            return { ...current, users: existing ? current.users.map(item => item._id === user._id ? { ...item, ...user } : item) : [...current.users, user] };
+        });
+    }, []);
+
     const selectedGroup = useMemo(() => snapshot?.groups.find((group) => group._id === selectedGroupId) ?? null, [snapshot, selectedGroupId]);
     const selectedGroupMemberships = useMemo(() => snapshot?.memberships.filter((m) => m.groupId === selectedGroupId) ?? [], [snapshot, selectedGroupId]);
     const selectedGroupGrants = useMemo(() => snapshot?.grants.filter((g) => g.principalType === "GROUP" && g.principalId === selectedGroupId) ?? [], [snapshot, selectedGroupId]);
@@ -995,6 +1005,8 @@ export function useAccessBuilderState() {
         error,
         feedback,
         dismissFeedback,
+        enqueueSnackbar,
+        registerDirectoryUser,
         publishConflict,
         publishError,
         setSelectedGroupId,

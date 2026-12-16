@@ -9,6 +9,7 @@ class RealtimeKernel {
     private readonly listeners = new Set<RealtimeListener>();
     private session: SharedSessionSnapshot | null = null;
     private started = false;
+    private adminToken: string | null = null;
     private forceLogoutHandler: (() => void) | null = null;
     private startedUserId: string | null = null;
 
@@ -90,11 +91,14 @@ class RealtimeKernel {
         this.adminSocket.on("connect", () => {
             this.emit({ type: "connection-state", payload: { channel: "admin", connected: true } });
             if (this.startedUserId) {
-                this.adminSocket.emit("userConnected", this.startedUserId);
                 this.adminSocket.emit("MTCStatus");
+                this.requestPresenceSnapshot();
             }
         });
         this.adminSocket.on("disconnect", () => {
+            this.emit({ type: "connection-state", payload: { channel: "admin", connected: false } });
+        });
+        this.adminSocket.on("connect_error", () => {
             this.emit({ type: "connection-state", payload: { channel: "admin", connected: false } });
         });
         this.adminSocket.on("MTCStatus", (raw: unknown) => {
@@ -104,7 +108,10 @@ class RealtimeKernel {
             });
         });
         this.adminSocket.on("usersOnline", (updatedUsers: unknown[]) => {
-            this.emit({ type: "users-online", payload: updatedUsers });
+            if (Array.isArray(updatedUsers)) this.emit({ type: "users-online", payload: updatedUsers });
+        });
+        this.adminSocket.on("presenceUnavailable", () => {
+            this.emit({ type: "presence-unavailable" });
         });
         this.adminSocket.on("userBannedStatusUpdate", (payload: unknown) => {
             this.emit({ type: "user-banned-status-update", payload });
@@ -114,6 +121,12 @@ class RealtimeKernel {
                 this.forceLogoutHandler?.();
             }
         });
+    }
+
+    requestPresenceSnapshot(): void {
+        if (this.adminSocket.connected && this.startedUserId) {
+            this.adminSocket.emit("requestPresenceSnapshot");
+        }
     }
 
     subscribe(listener: RealtimeListener): () => void {
@@ -143,17 +156,22 @@ class RealtimeKernel {
 
         this.started = true;
         this.startedUserId = nextUserId;
+        if (this.adminToken !== session.token) {
+            this.adminSocket.disconnect();
+            this.adminToken = session.token;
+            this.adminSocket.auth = { token: session.token };
+        }
         this.ensureConnected();
 
         this.userSocket.emit("userConnected", nextUserId);
-        this.adminSocket.emit("userConnected", nextUserId);
-        this.adminSocket.emit("MTCStatus");
         this.chatSocket.emit("join", { userId: nextUserId });
     }
 
     stop(): void {
         this.started = false;
         this.startedUserId = null;
+        this.adminToken = null;
+        this.adminSocket.auth = {};
         this.userSocket.disconnect();
         this.chatSocket.disconnect();
         this.adminSocket.disconnect();

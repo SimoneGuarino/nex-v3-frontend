@@ -36,3 +36,7 @@ export function useRealtimeUsersOnline() {
 export function useNotificationsHydrated() {
   return useRealtimeSelector(selectNotificationsHydrated);
 }
+
+export function useRealtimePresenceAvailable() {
+  return useRealtimeSelector(snapshot => snapshot.presenceAvailable);
+}

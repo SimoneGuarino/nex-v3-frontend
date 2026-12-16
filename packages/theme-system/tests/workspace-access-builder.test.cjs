@@ -84,7 +84,10 @@ test('actual grant state calculation and labels remain distinct; graph and inspe
     assert.match(read(f),/label: "Consenti", effect: "ALLOW"/);
     assert.match(read(f),/label: "Nega", effect: "DENY"/);
     const org=read(files[0]), nav=read(files[1]), inspector=read(files[2]);
-    for(const p of [/onPointerDown=\{startCanvasGesture\}/,/addEventListener\("wheel", listener, \{ passive: false \}\)/,/removeEventListener\("wheel", listener\)/,/onDeleteEdge\(edge._id\)/,/onRemoveMembership\(event, members\[index\].membership._id\)/,/userDropTarget && "nex-access-drop"/]) assert.match(org,p);
+    for(const p of [/onPointerDown=\{startCanvasGesture\}/,/addEventListener\("wheel", listener, \{ passive: false \}\)/,/removeEventListener\("wheel", listener\)/,/onDeleteEdge\(edge._id\)/,/onClick=\{onOpenMembers\}/,/userDropTarget && "nex-access-drop"/]) assert.match(org,p);
+    const members=read(folder+'GroupInspectorPanel.tsx');
+    assert.match(members,/onRemoveMembership\(membership._id\)/);
+    assert.match(members,/onMoveMembership\(membership._id, moveTargets\[membership._id\]\)/);
     for(const p of [/requestAction\("detach", \[connection.child._id\]\)/,/onClearParent\(r.id\)/,/onPointerDown=\{handleBackgroundPointerDown\}/,/resource.status === "DISABLED"/]) assert.match(nav,p);
     for(const p of [/onChange\(\{ permission: event.target.value \}\)/,/onChange\(\{ parentKey: typeof next === "string" && next \? next : null \}\)/,/<FDCheckbox\s+checked=\{checked\}\s+onChange=\{onChange\}/]) assert.match(inspector,p);
     assert.match(read('packages/theme-system/src/provider.tsx'),/<GlobalStyles styles=\{workspacePresentationStyles\} \/>/);

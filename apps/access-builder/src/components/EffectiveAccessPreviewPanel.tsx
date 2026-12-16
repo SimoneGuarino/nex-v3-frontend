@@ -6,6 +6,7 @@ import type { EffectiveAccessPreview, RoleOption, UserProfile, UserProfilePatch,
 import { formFromProfile, patchFromForm, type UserFormState } from "../model/userForm";
 
 interface Props {
+    identityLocked?: boolean;
     initialSection?: "profile" | "effective";
     hasDraft?: boolean;
     users: UserSummary[];
@@ -26,6 +27,7 @@ interface Props {
 }
 
 export function EffectiveAccessPreviewPanel({
+    identityLocked = false,
     initialSection = "profile",
     hasDraft = false,
     users,
@@ -78,7 +80,7 @@ export function EffectiveAccessPreviewPanel({
 
     return (
         <div className="ab-inspector-content ab-user-properties">
-            <FDSelect label="Utente" animatedLabel={false} searchable clearable={false} variant="filled" size="sm" radius="xl" value={selectedUserId ?? null} options={userOptions} onChange={(value) => typeof value === "string" && onSelectUser(value)} fullWidth />
+            {!identityLocked && <FDSelect label="Utente" animatedLabel={false} searchable clearable={false} variant="filled" size="sm" radius="xl" value={selectedUserId ?? null} options={userOptions} onChange={(value) => typeof value === "string" && onSelectUser(value)} fullWidth />}
 
             <UserHero
                 profile={selectedUserProfile}

@@ -18,7 +18,7 @@ export default function App() {
     const [userContext, setUserContext] = useContext<any>(UserContext);
 
     const { GSettingsMode, setGSettingsMode, canAccess } = useGSettingsContext();
-    const { setUsersOnline, upsertIncomingMessageFromSocket, setOverviewMessage,
+    const { upsertIncomingMessageFromSocket, setOverviewMessage,
         ViewdMessages, setPrivateMessagesData, setMessagesData, setChatLoad, CloseBlock } = useGeneralDataContext();
 
     const [controller] = useMaterialUIController();
@@ -66,7 +66,6 @@ export default function App() {
                 setUserContext={setUserContext}
                 abortController={abortController}
                 setGSettingsMode={setGSettingsMode}
-                setUsersOnline={setUsersOnline}
                 upsertIncomingMessageFromSocket={upsertIncomingMessageFromSocket}
                 ViewdMessages={ViewdMessages}
                 CloseBlock={CloseBlock}

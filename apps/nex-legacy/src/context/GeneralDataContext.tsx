@@ -3,6 +3,7 @@ import { UserContext } from 'context/UserContext';
 import { GlobalDataAPI } from './FetchData/globalDataAPI';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { getChatSocket } from '@nex/realtime-core';
+import { useRealtimeUsersOnline } from '@nex/realtime-store';
 const chatSocket = getChatSocket();
 import { LoadMessagesAPI } from 'examples/Navbars/components/chat/fetchData/loadMessages';
 import { ActionsOnRemoteBlocksAPI } from 'examples/Navbars/components/chat/fetchData/actionsOnRemoteBlocks';
@@ -167,7 +168,6 @@ export interface GeneralDataContextValue {
     setGlobalData: React.Dispatch<React.SetStateAction<GlobalData>>;
 
     usersOnline: OnlineUsers[];
-    setUsersOnline: React.Dispatch<React.SetStateAction<OnlineUsers[]>>;
 
     openChat: boolean;
     setOpenChat: React.Dispatch<React.SetStateAction<boolean>>;
@@ -286,7 +286,8 @@ export function GeneralDataProvider({ children }: ProviderProps) {
 
     // dichiarazione degli stati globali.
     const [globalData, setGlobalData] = useState<GlobalData>({ agents: [], buyers: [], pricesLists: [] });
-    const [usersOnline, setUsersOnline] = useState<OnlineUsers[]>([]);
+    // Presence may arrive before Legacy mounts; consume the shared snapshot.
+    const usersOnline = useRealtimeUsersOnline() as OnlineUsers[];
 
     // stati per il chat system
     const [openChat, setOpenChat] = useState<boolean>(false);
@@ -877,7 +878,6 @@ export function GeneralDataProvider({ children }: ProviderProps) {
         globalData,
         setGlobalData,
         usersOnline,
-        setUsersOnline,
 
         openChat,
         setOpenChat,

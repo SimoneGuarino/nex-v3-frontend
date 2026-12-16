@@ -16,7 +16,7 @@ test('Graph chrome removes the redundant selected title and uses a separate expl
     assert.match(app,/<FDBox asMotion=\{false\} radius="xl" variant="solid" role="complementary"/);
 });
 test('Graph chrome shares canvas controls across Navigation and Accessi without removing link mode',()=>{
-    assert.match(app,/workspaceMode !== "settings" \? \(\s*<CanvasActionToolbar/);
+    assert.match(app,/\(workspaceMode === "access" \|\| workspaceMode === "navigation"\) \? \(\s*<CanvasActionToolbar/);
     assert.match(app,/access=\{workspaceMode === "access"\}/);
     assert.match(app,/onChangeMode=\{setCanvasMode\}/);
     assert.match(app,/onToggleUsers=\{\(\) => setShowUsersOnCanvas/);

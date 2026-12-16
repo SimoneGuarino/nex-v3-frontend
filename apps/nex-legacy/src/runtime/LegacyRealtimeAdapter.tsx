@@ -7,7 +7,6 @@ export default function LegacyRealtimeAdapter({
     setUserContext,
     abortController,
     setGSettingsMode,
-    setUsersOnline,
     upsertIncomingMessageFromSocket,
     ViewdMessages,
     CloseBlock,
@@ -21,7 +20,6 @@ export default function LegacyRealtimeAdapter({
     setUserContext: any;
     abortController: any;
     setGSettingsMode: any;
-    setUsersOnline: any;
     upsertIncomingMessageFromSocket: any;
     ViewdMessages: any;
     CloseBlock: any;
@@ -41,9 +39,6 @@ export default function LegacyRealtimeAdapter({
                         if (prev?.Manutenzione === event.payload.maintenanceMode) return prev;
                         return { ...prev, Manutenzione: event.payload.maintenanceMode };
                     });
-                    return;
-                case "users-online":
-                    setUsersOnline(event.payload);
                     return;
                 case "user-banned-status-update": {
                     const currentUserId = userContext?.details?._id;
@@ -143,7 +138,6 @@ export default function LegacyRealtimeAdapter({
         setOverviewMessage,
         setPrivateMessagesData,
         setUserContext,
-        setUsersOnline,
         upsertIncomingMessageFromSocket,
         userContext,
     ]);

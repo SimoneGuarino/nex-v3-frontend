@@ -9,7 +9,7 @@ import {
     type MouseEvent as ReactMouseEvent,
     type PointerEvent as ReactPointerEvent,
 } from "react";
-import { MdClose, MdDragIndicator, MdLinkOff, MdSwapHoriz, MdAccountTree, MdDeleteOutline, MdTune, MdLock, MdLockOpen } from "react-icons/md";
+import { MdClose, MdLinkOff, MdAccountTree, MdDeleteOutline, MdTune, MdLock, MdLockOpen } from "react-icons/md";
 import { FDBox, FDConfirmationDialog, FDIconButton, FDInput, FDButton } from "@nex/fd-ui";
 import type { AccessGroup, CanvasPoint, GroupEdge, GroupMembership, ObjectIdString, PermissionGrant, UserSummary } from "../model/types";
 import { GraphMinimap } from "./GraphMinimap";
@@ -39,7 +39,7 @@ interface Props {
     command?: GraphCommand | null;
     onZoomChange: (zoom: number) => void;
     onSelectGroup: (id: ObjectIdString) => void;
-    onOpenGroupProperties?: (id: ObjectIdString) => void;
+    onOpenGroupProperties?: (id: ObjectIdString, section?: "members" | "permissions") => void;
     onSelectUser?: (id: ObjectIdString) => void;
     onOpenUserProfile?: (id: ObjectIdString, groupId: ObjectIdString) => void;
     onCreateEdge: (parentGroupId: ObjectIdString, childGroupId: ObjectIdString) => void;
@@ -142,13 +142,8 @@ interface ConnectionPorts {
 
 const fallbackNodeWidth = 270;
 const fallbackNodeHeight = 118;
-const maxUserNodesPerGroup = 8;
-const userNodeWidth = 224;
-const userNodeHeight = 68;
-const userNodeGap = 12;
-const userBranchGap = 72;
-const userBranchTop = 12;
 const connectorGap = 3;
+const membershipFootprint = 58;
 const minZoom = 0.25;
 const maxZoom = 2.25;
 
@@ -170,12 +165,6 @@ function getUserDisplayName(user: UserSummary) {
     return [user.nome, user.cognome].filter(Boolean).join(" ") || user.username;
 }
 
-function getUserRoleLabel(user: UserSummary) {
-    if (Array.isArray(user.desc_role)) return user.desc_role.filter(Boolean).join(", ");
-    if (user.desc_role) return user.desc_role;
-    if (Array.isArray(user.ruolo)) return user.ruolo.filter(Boolean).join(", ");
-    return user.ruolo || "Utente";
-}
 
 function cx(...classes: Array<string | false | null | undefined>) {
     return classes.filter(Boolean).join(" ");
@@ -221,7 +210,7 @@ function getCenter(rect: NodeRect): Point {
     };
 }
 
-function getConnectionPorts(from: NodeRect, to: NodeRect): ConnectionPorts {
+function getConnectionPorts(from: NodeRect, to: NodeRect, hasClusters = false): ConnectionPorts {
     const fromCenter = getCenter(from);
     const toCenter = getCenter(to);
     const dx = toCenter.x - fromCenter.x;
@@ -247,12 +236,13 @@ function getConnectionPorts(from: NodeRect, to: NodeRect): ConnectionPorts {
     }
 
     const targetIsBelow = dy >= 0;
+    const bottomX = (rect: NodeRect) => hasClusters ? rect.x + rect.width - 22 : rect.x + rect.width / 2;
     const start: Point = targetIsBelow
-        ? { x: fromCenter.x, y: from.y + from.height + connectorGap }
+        ? { x: bottomX(from), y: from.y + from.height + connectorGap }
         : { x: fromCenter.x, y: from.y - connectorGap };
     const end: Point = targetIsBelow
         ? { x: toCenter.x, y: to.y - connectorGap }
-        : { x: toCenter.x, y: to.y + to.height + connectorGap };
+        : { x: bottomX(to), y: to.y + to.height + connectorGap };
     const controlDistance = Math.max(72, Math.abs(end.y - start.y) * 0.45);
 
     return {
@@ -268,7 +258,7 @@ function buildConnectionPath(ports: ConnectionPorts): string {
     return `M ${start.x} ${start.y} C ${controlA.x} ${controlA.y}, ${controlB.x} ${controlB.y}, ${end.x} ${end.y}`;
 }
 
-function buildConnection(edge: GroupEdge, positions: Record<string, Point>, sizes: Record<string, { width: number; height: number }>) {
+function buildConnection(edge: GroupEdge, positions: Record<string, Point>, sizes: Record<string, { width: number; height: number }>, hasClusters = false) {
     const fromPosition = positions[edge.parentGroupId];
     const toPosition = positions[edge.childGroupId];
     if (!fromPosition || !toPosition) return null;
@@ -278,6 +268,7 @@ function buildConnection(edge: GroupEdge, positions: Record<string, Point>, size
     const ports = getConnectionPorts(
         { ...fromPosition, ...fromSize },
         { ...toPosition, ...toSize },
+        hasClusters,
     );
 
     return {
@@ -356,9 +347,11 @@ export function OrganizationCanvas({
     const focusedIds = useMemo(() => multiSelectedIds.size ? [...multiSelectedIds] : selectedGroupId ? [selectedGroupId] : [], [multiSelectedIds, selectedGroupId]);
     const focus = useMemo(() => graphFocus(focusedIds, links), [focusedIds, links]);
     const tier = semanticZoom(zoom);
-    const mapNodes = useMemo(() => groups.map((g, index) => ({
-        id: g._id, ...(positions[g._id] ?? computeInitialPosition(g,index,edges)), ...(nodeSizes[g._id] ?? { width: fallbackNodeWidth, height: fallbackNodeHeight }), tone: "group",
-    })).filter(g => visibleIds.has(g.id)), [groups, visibleIds, edges, positions, nodeSizes]);
+    const clusterVisible = showUsers && tier !== "overview";
+    const mapNodes = useMemo(() => groups.map((g, index) => {
+        const size = nodeSizes[g._id] ?? { width: fallbackNodeWidth, height: fallbackNodeHeight };
+        return { id: g._id, ...(positions[g._id] ?? computeInitialPosition(g,index,edges)), ...size, height: size.height + (clusterVisible ? membershipFootprint : 0), tone: "group" };
+    }).filter(g => visibleIds.has(g.id)), [groups, visibleIds, edges, positions, nodeSizes, clusterVisible]);
     const isGestureActive = () => !!(secondaryRef.current || dragRef.current || userDragRef.current || panGestureRef.current || pinchRef.current);
     const centerAt = (point: Point) => {
         if (!viewportRef.current || isGestureActive()) return;
@@ -380,7 +373,8 @@ export function OrganizationCanvas({
         if (command.kind === "focus" && command.id) { setMultiSelectedIds(new Set()); setActionAnchor(null); }
         if (command.kind === "layout") {
             const maxHeight = Math.max(124, ...Object.values(nodeSizes).map(size => size.height));
-            const next = hierarchicalLayout(groups.map(g => g._id), links, showUsers ? 690 : 390, maxHeight + 48);
+            const horizontal = hierarchicalLayout(groups.map(g => g._id), links, maxHeight + 48 + (showUsers ? membershipFootprint : 0), 390);
+            const next = Object.fromEntries(Object.entries(horizontal).map(([id, point]) => [id, { x: point.y, y: point.x }]));
             positionsRef.current = next; setPositions(next); onLayoutPositionsChange?.(next);
             fit(mapNodes.map(n => ({ ...n, ...next[n.id] })));
         } else if (command.kind === "fit") fit();
@@ -390,7 +384,7 @@ export function OrganizationCanvas({
             if (!links.some(l => l.from === id)) return;
             setCollapsed(old => { const next = new Set(old); if (next.has(id)) next.delete(id); else next.add(id); return next; });
         }
-    }, [command, busy, actionRequest, groups, links, mapNodes, focus, focusedIds, visibleIds, collapsed, nodeSizes]);
+    }, [command, busy, actionRequest, groups, links, mapNodes, focus, focusedIds, visibleIds, collapsed, nodeSizes, showUsers]);
 
 
     useEffect(() => {
@@ -474,59 +468,25 @@ export function OrganizationCanvas({
     }, []);
 
     const canvasSize = useMemo(() => {
-        const memberCountByGroup = new Map<ObjectIdString, number>();
-
-        if (showUsers) {
-            for (const membership of memberships) {
-                memberCountByGroup.set(
-                    membership.groupId,
-                    (memberCountByGroup.get(membership.groupId) ?? 0) + 1,
-                );
-            }
-        }
-
-        const maxX = Math.max(
-            1800,
-            ...groups.map((group, index) => {
-                const point = positions[group._id] ?? computeInitialPosition(group, index, edges);
-                const memberCount = memberCountByGroup.get(group._id) ?? 0;
-                const branchWidth = showUsers && memberCount > 0
-                    ? userBranchGap + userNodeWidth + 360
-                    : 520;
-                return point.x + fallbackNodeWidth + branchWidth;
-            }),
-        );
-
-        const maxY = Math.max(
-            1200,
-            ...groups.map((group, index) => {
-                const point = positions[group._id] ?? computeInitialPosition(group, index, edges);
-                const memberCount = memberCountByGroup.get(group._id) ?? 0;
-                const renderedMemberNodes = memberCount > maxUserNodesPerGroup
-                    ? maxUserNodesPerGroup + 1
-                    : memberCount;
-                const branchHeight = showUsers && renderedMemberNodes > 0
-                    ? userBranchTop + renderedMemberNodes * userNodeHeight + Math.max(0, renderedMemberNodes - 1) * userNodeGap
-                    : 0;
-                return point.y + Math.max(fallbackNodeHeight, branchHeight) + 520;
-            }),
-        );
-
-        return { width: maxX, height: maxY };
-    }, [edges, groups, memberships, positions, showUsers]);
+        const points = groups.map((group, index) => positions[group._id] ?? computeInitialPosition(group, index, edges));
+        return {
+            width: Math.max(1800, ...points.map(point => point.x + fallbackNodeWidth + 520)),
+            height: Math.max(1200, ...points.map(point => point.y + fallbackNodeHeight + 520)),
+        };
+    }, [edges, groups, positions]);
 
     const updateConnectedEdgePaths = useCallback((groupId: ObjectIdString) => {
         const currentPositions = positionsRef.current;
         const currentSizes = nodeSizesRef.current;
         for (const edge of edges) {
             if (edge.parentGroupId !== groupId && edge.childGroupId !== groupId) continue;
-            const connection = buildConnection(edge, currentPositions, currentSizes);
+            const connection = buildConnection(edge, currentPositions, currentSizes, clusterVisible);
             const pathElement = pathElementRefs.current.get(edge._id);
             if (connection && pathElement) {
                 pathElement.setAttribute("d", connection.path);
             }
         }
-    }, [edges]);
+    }, [edges, clusterVisible]);
 
     const applyNodePositions = useCallback((nextPositions: PendingPosition[]) => {
         const touchedGroupIds = new Set<ObjectIdString>();
@@ -1317,7 +1277,7 @@ export function OrganizationCanvas({
     const modeCopy = useMemo(() => {
         if (mode === "connect") {
             if (userLinkSource) return "Seleziona il gruppo di destinazione per spostare l’utente.";
-            return linkSourceId ? "Seleziona il gruppo di destinazione per creare il collegamento." : "Seleziona un gruppo sorgente oppure un utente da ricollegare.";
+            return linkSourceId ? "Seleziona il gruppo di destinazione per creare il collegamento." : "Seleziona un gruppo sorgente.";
         }
         if (mode === "delete-link") return "Clicca direttamente su una linea per rimuovere il collegamento.";
         if (mode === "multi-select") return multiSelectedIds.size > 0
@@ -1370,7 +1330,7 @@ export function OrganizationCanvas({
                         </marker>
                     </defs>
                     {edges.filter(e => visibleIds.has(e.parentGroupId) && visibleIds.has(e.childGroupId) && !collapsed.has(e.parentGroupId)).map((edge) => {
-                        const connection = buildConnection(edge, positions, nodeSizes);
+                        const connection = buildConnection(edge, positions, nodeSizes, clusterVisible);
                         if (!connection) return null;
                         const removable = mode === "delete-link";
                         return (
@@ -1425,6 +1385,8 @@ export function OrganizationCanvas({
                             point={point}
                             members={membersByGroup.get(group._id) ?? []}
                             showUsers={showUsers}
+                            memberCount={memberships.filter(m => m.groupId === group._id).length}
+                            onOpenMembers={() => { setMultiSelectedIds(new Set()); setActionAnchor(null); onOpenGroupProperties?.(group._id, "members"); }}
                             selected={selectedGroupId === group._id}
                             connectSource={linkSourceId === group._id}
                             multiSelected={multiSelectedIds.has(group._id)}
@@ -1463,7 +1425,7 @@ export function OrganizationCanvas({
     );
 }
 
-const GroupNode = memo(function GroupNode({ refCallback, group, point, members, showUsers, selected, connectSource, multiSelected, userDropTarget, mode, onPointerDown, onUserPointerDown, onClick, onUserClick, onRemoveMembership, selectedUserId, userLinkSource, systemProtected, busy, onUpdate, tier, collapsed, dimmed }: {
+const GroupNode = memo(function GroupNode({ refCallback, group, point, members, showUsers, memberCount, onOpenMembers, selected, connectSource, multiSelected, userDropTarget, mode, onPointerDown, onUserPointerDown, onClick, onUserClick, onRemoveMembership, selectedUserId, userLinkSource, systemProtected, busy, onUpdate, tier, collapsed, dimmed }: {
     refCallback: (groupId: ObjectIdString, element: HTMLDivElement | null) => void;
     group: AccessGroup;
     systemProtected: boolean;
@@ -1475,6 +1437,8 @@ const GroupNode = memo(function GroupNode({ refCallback, group, point, members, 
     point: Point;
     members: CanvasMember[];
     showUsers: boolean;
+    memberCount: number;
+    onOpenMembers: () => void;
     selected: boolean;
     connectSource: boolean;
     multiSelected: boolean;
@@ -1526,6 +1490,7 @@ const GroupNode = memo(function GroupNode({ refCallback, group, point, members, 
             ref={nodeRef}
             data-tone="group"
             data-tier={tier}
+            data-members-visible={showUsers}
             data-dimmed={dimmed}
             data-canvas-interactive="true"
             className="absolute left-0 top-0 z-20 w-[270px] touch-none select-none will-change-transform"
@@ -1557,10 +1522,8 @@ const GroupNode = memo(function GroupNode({ refCallback, group, point, members, 
                         <span className="block truncate pr-6 text-base font-semibold tracking-tight nex-access-text" title="Doppio clic per modificare il nome" onPointerDown={labelPointerDown} onDoubleClick={event => startEdit("name", event)}>{group.name}</span>
                         <span className="ab-semantic-detail mt-0.5 block truncate pr-6 text-xs font-medium nex-access-muted" title={locked ? "Chiave protetta" : "Doppio clic per modificare la chiave"} onPointerDown={labelPointerDown} onDoubleClick={event => startEdit("key", event)}>{group.key}</span>
                         <span className="mt-1 flex items-center gap-1.5 text-xs font-medium nex-access-muted"><span className={`ab-graph-node-dot ${group.status === "ACTIVE" ? "nex-access-success-text" : "nex-access-danger-text"}`} />{kindLabel[group.kind] ?? group.kind} · {group.status === "ACTIVE" ? "Attivo" : "Disabilitato"}{collapsed ? " · Compresso" : ""}</span>
-                        <span className="ab-semantic-detail mt-3 grid grid-cols-3 gap-1.5 text-center text-[0.68rem] font-medium nex-access-muted">
-                            <span className="rounded-xl nex-access-subtle px-2 py-1"><b className="block text-sm nex-access-text">{group.membersCount ?? members.length}</b>Membri</span>
-                            <span className="rounded-xl nex-access-subtle px-2 py-1"><b className="block text-sm nex-access-text">{group.grantsCount ?? 0}</b>Grant</span>
-                            <span className="rounded-xl nex-access-subtle px-2 py-1"><b className="block text-sm nex-access-text">{group.inheritedGrantsCount ?? 0}</b>Ered.</span>
+                        <span className="ab-group-metrics ab-semantic-detail mt-3 inline-flex items-center gap-2 rounded-xl nex-access-subtle px-3 py-1 text-xs font-medium nex-access-muted">
+                            <b className="text-sm nex-access-text">{group.grantsCount ?? 0}</b> Grant
                         </span>
                     </span>
                 </button>
@@ -1578,217 +1541,12 @@ const GroupNode = memo(function GroupNode({ refCallback, group, point, members, 
                 {!edit && editError && <p role="alert" className="px-3 pb-2 text-xs nex-access-danger-text">{editError}</p>}
             </FDBox>
 
-            {showUsers ? (
-                <MemberBranch
-                    groupId={group._id}
-                    members={members}
-                    mode={mode}
-                    selectedUserId={selectedUserId}
-                    userLinkSource={userLinkSource}
-                    onUserPointerDown={onUserPointerDown}
-                    onUserClick={onUserClick}
-                    onRemoveMembership={onRemoveMembership}
-                />
-            ) : null}
-        </div>
-    );
-});
-
-const MemberBranch = memo(function MemberBranch({ groupId, members, mode, selectedUserId, userLinkSource, onUserPointerDown, onUserClick, onRemoveMembership }: {
-    groupId: ObjectIdString;
-    members: CanvasMember[];
-    mode: CanvasMode;
-    selectedUserId?: ObjectIdString | null;
-    userLinkSource: UserLinkSource | null;
-    onUserPointerDown: (event: ReactPointerEvent<HTMLElement>, member: CanvasMember) => void;
-    onUserClick: (member: CanvasMember) => void;
-    onRemoveMembership: (event: ReactPointerEvent<HTMLElement> | ReactMouseEvent<HTMLElement>, membershipId: ObjectIdString) => void;
-}) {
-    if (members.length === 0) return null;
-
-    const visibleMembers = members.slice(0, maxUserNodesPerGroup);
-    const overflowCount = Math.max(0, members.length - visibleMembers.length);
-    const renderedNodeCount = visibleMembers.length + (overflowCount > 0 ? 1 : 0);
-    const branchHeight = userBranchTop + renderedNodeCount * userNodeHeight + Math.max(0, renderedNodeCount - 1) * userNodeGap;
-    const startX = fallbackNodeWidth + 6;
-    const startY = 74;
-    const endX = fallbackNodeWidth + userBranchGap;
-    const markerId = `ab-user-arrow-${groupId}`;
-
-    return (
-        <div
-            className="pointer-events-none absolute left-0 top-0 z-10"
-            style={{
-                width: fallbackNodeWidth + userBranchGap + userNodeWidth,
-                height: Math.max(branchHeight + userBranchTop, fallbackNodeHeight),
-            }}
-        >
-            <svg
-                className="absolute left-0 top-0 overflow-visible"
-                width={fallbackNodeWidth + userBranchGap + userNodeWidth}
-                height={Math.max(branchHeight + userBranchTop, fallbackNodeHeight)}
-            >
-                <defs>
-                    <marker id={markerId} viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
-                        <path d="M1,1 L1,11 L11,6 z" className={mode === "delete-link" ? "nex-access-arrow-danger" : "nex-access-arrow-info"} />
-                    </marker>
-                </defs>
-                {Array.from({ length: renderedNodeCount }).map((_, index) => {
-                    const centerY = userBranchTop + index * (userNodeHeight + userNodeGap) + userNodeHeight / 2;
-                    const controlA = startX + Math.max(36, (endX - startX) * 0.55);
-                    const controlB = endX - 34;
-                    return (
-                        <g key={index}>
-                            {mode === "delete-link" && members[index] ? (
-                                <path
-                                    data-canvas-interactive="true"
-                                    d={`M ${startX} ${startY} C ${controlA} ${startY}, ${controlB} ${centerY}, ${endX - 4} ${centerY}`}
-                                    className="pointer-events-auto cursor-pointer fill-none stroke-transparent stroke-[18]"
-                                    onClick={(event: any) => onRemoveMembership(event, members[index].membership._id)}
-                                />
-                            ) : null}
-                            <path
-                                d={`M ${startX} ${startY} C ${controlA} ${startY}, ${controlB} ${centerY}, ${endX - 4} ${centerY}`}
-                                className={cx(
-                                    "fill-none stroke-[1.8] [stroke-dasharray:5_5]",
-                                    mode === "delete-link" ? "nex-access-edge-danger" : "nex-access-edge-info",
-                                )}
-                                markerEnd={`url(#${markerId})`}
-                            />
-                        </g>
-                    );
-                })}
-            </svg>
-
-            <div
-                className="absolute flex flex-col gap-3"
-                style={{
-                    left: fallbackNodeWidth + userBranchGap,
-                    top: userBranchTop,
-                    width: userNodeWidth,
-                }}
-            >
-                {visibleMembers.map((member) => (
-                    <UserMemberNode
-                        key={member.membership._id}
-                        member={member}
-                        mode={mode}
-                        selected={selectedUserId === member.user._id}
-                        linkSource={userLinkSource?.membershipId === member.membership._id}
-                        onPointerDown={onUserPointerDown}
-                        onClick={onUserClick}
-                        onRemoveMembership={onRemoveMembership}
-                    />
-                ))}
-                {overflowCount > 0 ? <UserOverflowNode count={overflowCount} /> : null}
-            </div>
-        </div>
-    );
-});
-
-const UserMemberNode = memo(function UserMemberNode({ member, mode, selected, linkSource, onPointerDown, onClick, onRemoveMembership }: {
-    member: CanvasMember;
-    mode: CanvasMode;
-    selected: boolean;
-    linkSource: boolean;
-    onPointerDown: (event: ReactPointerEvent<HTMLElement>, member: CanvasMember) => void;
-    onClick: (member: CanvasMember) => void;
-    onRemoveMembership: (event: ReactPointerEvent<HTMLElement> | ReactMouseEvent<HTMLElement>, membershipId: ObjectIdString) => void;
-}) {
-    const { user } = member;
-    const displayName = getUserDisplayName(user);
-    const initials = displayName
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((part) => part[0]?.toUpperCase())
-        .join("") || "U";
-
-    const dragEnabled = mode === "move";
-
-    return (
-        <FDBox
-            asMotion={false}
-            radius="xl"
-            variant="solid"
-            data-canvas-interactive="true"
-            role="button"
-            tabIndex={0}
-            onPointerDown={(event) => onPointerDown(event, member)}
-            onClick={(event) => {
-                event.stopPropagation();
-                onClick(member);
-            }}
-            onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    onClick(member);
-                }
-            }}
-            className={cx(
-                "pointer-events-auto group/user relative flex h-[68px] w-[224px] touch-none select-none items-center gap-3 ab-access-node-surface nex-access-surface px-3 pr-12 will-change-transform",
-                dragEnabled ? "cursor-grab active:cursor-grabbing" : mode === "connect" ? "cursor-crosshair" : mode === "delete-link" ? "cursor-pointer" : "cursor-default",
-                user.disabilitato && "ab-access-user-disabled",
-                selected && "nex-access-selected",
-                linkSource && "nex-access-connect",
-            )}
-            title={mode === "move" ? "Trascina su un altro gruppo per spostare l’utente" : mode === "connect" ? "Seleziona questo utente, poi il gruppo destinazione" : mode === "delete-link" ? "Rimuovi l’utente da questo gruppo" : displayName}
-        >
-            <span
-                className={cx(
-                    "grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-xs font-black",
-                    user.disabilitato
-                        ? "nex-access-danger-soft nex-access-danger-text"
-                        : "nex-access-info-soft nex-access-info-text",
-                )}
-            >
-                {initials}
-            </span>
-            <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold nex-access-text">
-                    {displayName}
-                </span>
-                <span className="mt-0.5 block truncate text-xs font-medium nex-access-muted">
-                    {getUserRoleLabel(user)}
-                </span>
-                {linkSource ? (
-                    <span className="mt-1 inline-flex rounded-full nex-access-success-soft px-2 py-0.5 text-[0.56rem] font-black uppercase tracking-[0.14em] nex-access-success-text">
-                        Sorgente
-                    </span>
-                ) : user.disabilitato ? (
-                    <span className="mt-1 inline-flex rounded-full nex-access-danger-soft px-2 py-0.5 text-[0.58rem] font-black uppercase tracking-[0.14em] nex-access-danger-text">
-                        Disabilitato
-                    </span>
-                ) : null}
-            </span>
-
-            <span className="absolute right-2 top-2 flex flex-col gap-1 opacity-100 sm:opacity-0 sm:transition sm:group-hover/user:opacity-100 sm:group-focus-within/user:opacity-100">
-                <span className="grid h-7 w-7 place-items-center rounded-xl nex-access-subtle nex-access-muted" aria-hidden="true">
-                    {dragEnabled ? <MdDragIndicator /> : mode === "connect" ? <MdSwapHoriz /> : <MdLinkOff />}
-                </span>
-                <button
-                    type="button"
-                    data-canvas-interactive="true"
-                    onPointerDown={(event) => event.stopPropagation()}
-                    onClick={(event) => onRemoveMembership(event, member.membership._id)}
-                    className="grid h-7 w-7 place-items-center rounded-xl nex-access-danger-soft nex-access-danger-text transition nex-access-danger-hover nex-access-focus"
-                    aria-label={`Rimuovi ${displayName} da questo gruppo`}
-                    title="Rimuovi dal gruppo"
-                >
-                    <MdClose />
-                </button>
-            </span>
-        </FDBox>
-    );
-});
-
-const UserOverflowNode = memo(function UserOverflowNode({ count }: { count: number }) {
-    return (
-        <div className="grid h-[68px] w-[224px] place-items-center rounded-xl border border-dashed nex-access-border nex-access-surface px-3 text-center">
-            <span>
-                <span className="block text-sm font-semibold nex-access-text">+{count} utenti</span>
-                <span className="mt-1 block text-xs font-medium nex-access-muted">altri membri diretti</span>
-            </span>
+            {showUsers && tier !== "overview" && <div className="ab-membership-cluster" onPointerDown={event => event.stopPropagation()} onContextMenu={event => event.preventDefault()}>
+                <FDButton asMotion={false} size="small" variant="soft" color="neutral" onClick={onOpenMembers} title="Apri membri del gruppo" aria-label={`Membri di ${group.name}: ${memberCount}`}>
+                    <span className="ab-membership-avatars" aria-hidden="true">{members.slice(0, 3).map(member => <span key={member.membership._id}>{getUserDisplayName(member.user).split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase()}</span>)}</span>
+                    <span>{memberCount} {memberCount === 1 ? "membro" : "membri"}</span>
+                </FDButton>
+            </div>}
         </div>
     );
 });

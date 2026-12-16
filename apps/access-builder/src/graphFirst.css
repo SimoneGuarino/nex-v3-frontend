@@ -371,3 +371,60 @@
 .ab-node-port { position: absolute; top: 50%; width: 7px; height: 7px; border: 1px solid var(--ab-node-ink); background: var(--nex-color-surface); border-radius: 50%; transform: translateY(-50%); pointer-events: none; }
 .ab-node-port-left { left: -5px; }
 .ab-node-port-right { right: -5px; }
+
+/* Secondary membership attachment stays outside the group card, away from hierarchy ports. */
+.ab-membership-cluster { position: absolute; z-index: 21; left: 12px; width: 202px; top: calc(100% + 14px); display: flex; justify-content: center; }
+.ab-membership-cluster::before { content: ""; position: absolute; bottom: 100%; left: 50%; height: 14px; border-left: 1px dashed var(--nex-color-border-strong); pointer-events: none; }
+.ab-membership-cluster > button { max-width: 100%; background: var(--nex-color-surface); border: 1px solid var(--nex-color-border); }
+.ab-membership-avatars { display: inline-flex; align-items: center; margin-inline-end: 6px; }
+.ab-membership-avatars > span { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; background: var(--nex-color-surface-subtle); color: var(--nex-color-text-primary); border: 1px solid var(--nex-color-border); font-size: 9px; }
+.ab-membership-avatars > span + span { margin-inline-start: -5px; }
+
+/* Identity workspace: same full-bleed canvas and floating chrome as the other graphs. */
+.ab-identity-directory { position: absolute; inset: 0; overflow: hidden; }
+.ab-directory-avatar { width: 40px; height: 40px; display: grid; place-items: center; flex: none; border-radius: 50%; background: var(--nex-color-info-soft); color: var(--nex-color-info); font-weight: 600; }
+.ab-identity-viewport { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; background-size: 24px 24px; }
+.ab-identity-viewport:active { cursor: grabbing; }
+.ab-identity-world { position: absolute; inset: 0; transform-origin: 0 0; pointer-events: none; }
+.ab-identity-node { position: absolute; display: flex; align-items: flex-start; gap: 12px; padding: 14px; box-sizing: border-box; text-align: left; background: var(--nex-color-surface); color: var(--nex-color-text-primary); border: 1px solid var(--nex-color-border); border-radius: var(--nex-fd-panel-radius, 14px); box-shadow: inset 0 0 0 1px var(--nex-color-border), 0 3px 12px color-mix(in srgb, var(--nex-color-border-strong) 14%, transparent); pointer-events: auto; cursor: pointer; }
+.ab-identity-node[data-match="false"] { opacity: .25; }
+.ab-identity-node[data-selected="true"] { border-color: var(--nex-color-accent); opacity: 1; }
+.ab-identity-copy { display: flex; flex-direction: column; min-width: 0; gap: 4px; }
+.ab-identity-copy > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ab-identity-copy small { color: var(--nex-color-text-muted); font-size: 12px; }
+.ab-identity-node[data-tier="structure"] .ab-identity-detail, .ab-identity-node[data-tier="overview"] .ab-identity-copy { display: none; }
+.ab-identity-node[data-tier="overview"] { align-items: center; justify-content: center; }
+.ab-identity-controls { position: absolute; bottom: 12px; left: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; border-radius: var(--nex-radius-surface); font-size: 12px; }
+.ab-identity-viewport .ab-graph-minimap { right: 12px !important; bottom: 12px; }
+.ab-identity-message { padding: 100px 16px 16px; color: var(--nex-color-text-secondary); }
+.ab-directory-workspace.ab-group-inspector-open .ab-identity-directory { right: var(--ab-inspector-width); }
+.ab-directory-workspace.ab-group-inspector-open .ab-topbar-region { right: calc(var(--ab-inspector-width) + 12px); }
+
+.ab-identity-floating-tools { position: absolute; z-index: 31; top: 12px; left: 12px; display: grid; gap: 8px; max-width: calc(100% - 24px); }
+.ab-identity-tool-row, .ab-identity-account-tools { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--nex-fd-panel-radius, 14px); width: fit-content; }
+.ab-identity-search { display: flex; align-items: center; gap: 4px; width: min(280px, 55vw); }
+.ab-identity-filter-panel { display: grid; gap: 10px; padding: 12px; width: min(280px, 80vw); max-height: calc(100vh - 180px); overflow: auto; border-radius: var(--nex-fd-panel-radius, 14px); }
+.ab-identity-account-tools { position: absolute; top: 12px; right: 12px; z-index: 31; }
+.ab-identity-account-count { font-size: 11px; color: var(--nex-color-text-muted); padding-inline: 6px; }
+.ab-identity-controls { border-radius: var(--nex-fd-panel-radius, 14px); }
+.ab-directory-workspace.ab-group-inspector-open .ab-identity-account-count { display: none; }
+@media (max-width: 1350px) { .ab-identity-account-count { display: none; } }
+@media (max-width: 1100px) { .ab-identity-floating-tools, .ab-identity-account-tools { top: 76px; } }
+@media (max-width: 700px) { .ab-identity-floating-tools, .ab-identity-account-tools { top: 116px; } .ab-directory-workspace.ab-group-inspector-open .ab-identity-directory { right: 0; } }
+
+.ab-identity-node .ab-directory-avatar { position: relative; }
+.ab-identity-presence-dot { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; box-sizing: border-box; border: 2px solid var(--nex-color-surface); border-radius: 50%; background: var(--nex-color-text-secondary); }
+.ab-identity-node[data-presence="online"] .ab-identity-presence-dot { background: var(--nex-color-success); }
+.ab-identity-node[data-presence="unknown"] .ab-identity-presence-dot { background: var(--nex-color-surface); border-color: var(--nex-color-text-secondary); }
+.ab-identity-node[data-presence="disabled"] .ab-identity-presence-dot { background: var(--nex-color-border-strong); }
+
+/* Identity presence regions share world coordinates, not viewport overlays. */
+.ab-identity-directory [data-tone="online"] { --ab-node-ink: var(--nex-color-success); --ab-node-tint: var(--nex-color-success-soft); }
+.ab-identity-directory [data-tone="offline"] { --ab-node-ink: var(--nex-color-text-secondary); --ab-node-tint: var(--nex-color-surface-subtle); }
+.ab-identity-directory [data-tone="unknown"] { --ab-node-ink: var(--nex-color-text-muted); --ab-node-tint: var(--nex-color-surface-subtle); }
+.ab-identity-directory [data-tone="disabled"] { --ab-node-ink: var(--nex-color-danger); --ab-node-tint: var(--nex-color-danger-soft); }
+.ab-identity-region { position: absolute; box-sizing: border-box; border: 1.5px dashed var(--ab-node-ink); border-radius: var(--nex-fd-panel-radius, 14px); background: color-mix(in srgb, var(--ab-node-tint) 48%, transparent); pointer-events: none; }
+.ab-identity-region-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 48px; padding-inline: 24px; color: var(--ab-node-ink); font-size: 15px; }
+.ab-identity-region-header strong { color: var(--nex-color-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ab-identity-region-header span { font-size: .85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ab-minimap-region { fill: var(--ab-node-tint); fill-opacity: .55; stroke: var(--ab-node-ink); stroke-width: .8; stroke-dasharray: 2 2; }

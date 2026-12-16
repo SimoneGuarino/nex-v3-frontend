@@ -25,6 +25,9 @@ function onRealtimeEvent(event: RealtimeEvent): void {
     case "maintenance-status":
       realtimeStoreActions.setMaintenanceMode(event.payload.maintenanceMode);
       return;
+    case "presence-unavailable":
+      realtimeStoreActions.setPresenceUnavailable();
+      return;
     case "users-online":
       realtimeStoreActions.setUsersOnline(event.payload);
       return;
@@ -68,6 +71,9 @@ export function bindRealtimeStoreToKernel(): () => void {
 
   realtimeStoreActions.hydrateSession(readSharedSessionSnapshot());
   const unlistenKernel = kernel.subscribe(onRealtimeEvent);
+  // The kernel may already be connected before this consumer subscribes.
+  realtimeStoreActions.setConnection("admin", kernel.adminSocket.connected);
+  kernel.requestPresenceSnapshot();
   const unlistenSession = subscribeSessionSnapshot((snapshot) => {
     realtimeStoreActions.hydrateSession(snapshot);
     kernel.start(snapshot);

@@ -19,6 +19,7 @@ import {
 } from "react-icons/md";
 import { CreateUserDialog } from "./components/CreateUserDialog";
 import { EffectiveAccessPreviewPanel } from "./components/EffectiveAccessPreviewPanel";
+import { IdentityDirectory } from "./components/IdentityDirectory";
 import { GroupInspectorPanel } from "./components/GroupInspectorPanel";
 import { GroupTreePanel } from "./components/GroupTreePanel";
 import {
@@ -33,7 +34,7 @@ import type { GraphCommand } from "./engine/canvas/semanticGraph";
 import { useAccessBuilderState } from "./hooks/useAccessBuilderState";
 import "./graphFirst.css";
 
-type WorkspaceMode = "access" | "navigation" | "settings";
+type WorkspaceMode = "access" | "navigation" | "users" | "settings";
 type PanelKey = "preview" | "draft";
 
 type PanelMeta = {
@@ -67,9 +68,11 @@ function App() {
     const [groupInitialSection, setGroupInitialSection] = useState<"members" | "permissions">("permissions");
     const [userProfileRequest, setUserProfileRequest] = useState(0);
     const [createUserOpen, setCreateUserOpen] = useState(false);
+    const [directoryVersion, setDirectoryVersion] = useState(0);
     const openUserProfile = (id: string, groupId: string | null = null) => {
         state.setSelectedUserId(id);
-        if (groupId) state.setSelectedGroupId(groupId);
+        if (workspaceMode === "users") state.setSelectedGroupId(null);
+        else if (groupId) state.setSelectedGroupId(groupId);
         setUserProfileRequest(value => value + 1);
         setGroupPropertiesOpen(false);
         setActivePanel("preview");
@@ -199,7 +202,7 @@ function App() {
     const activeMeta = activePanel === "draft" ? panelMeta.draft : null;
 
     return (
-        <div className={cx("relative h-dvh w-screen overflow-hidden nex-workspace-canvas ab-workspace", workspaceMode === "navigation" && "ab-route-workspace", workspaceMode === "access" && "ab-access-workspace", ((workspaceMode === "navigation" && explorerOpen) || (workspaceMode === "access" && accessExplorerOpen)) && "ab-explorer-open", workspaceMode === "access" && ((groupPropertiesOpen && !!state.selectedGroup) || activePanel === "preview") && "ab-group-inspector-open")}>
+        <div className={cx("relative h-dvh w-screen overflow-hidden nex-workspace-canvas ab-workspace", workspaceMode === "navigation" && "ab-route-workspace", workspaceMode === "access" && "ab-access-workspace", workspaceMode === "users" && "ab-directory-workspace", ((workspaceMode === "navigation" && explorerOpen) || (workspaceMode === "access" && accessExplorerOpen)) && "ab-explorer-open", (workspaceMode === "access" || workspaceMode === "users") && ((groupPropertiesOpen && !!state.selectedGroup) || activePanel === "preview") && "ab-group-inspector-open")}>
             <div className="fixed bottom-4 right-4 z-[100] flex max-w-[calc(100vw-32px)] flex-col gap-2 pointer-events-none">
                 {state.feedback.map(item => <ContextualSnackbar key={item.id} item={item} onDismiss={state.dismissFeedback} />)}
             </div>
@@ -265,6 +268,16 @@ function App() {
                     layoutPositions={state.routeCanvasPositions}
                     onLayoutPositionsChange={state.recordNavigationLayoutPositions}
                 />
+            ) : workspaceMode === "users" ? (
+                <IdentityDirectory
+                    snapshot={state.snapshot}
+                    selectedUserId={activePanel === "preview" ? state.selectedUserId : null}
+                    busy={state.isUserProfileSaving || state.isPublishing}
+                    refreshVersion={directoryVersion}
+                    onError={state.enqueueSnackbar}
+                    onCreateUser={openCreateUser}
+                    onOpenUser={user => { state.registerDirectoryUser(user); openUserProfile(user._id); }}
+                />
             ) : (
                 <div className="absolute inset-0 grid place-items-center nex-workspace-canvas">
                     <FDBox radius="2xl" border shadow="xl" pad="lg" className="w-[min(560px,calc(100vw-2rem))] text-center">
@@ -286,8 +299,9 @@ function App() {
             <div className="ab-topbar-region">
                 <FDBox radius="xl" variant="solid" pad="xs" role="toolbar" aria-label="Sezioni Access Builder" data-graph-topbar="true" className="ab-workspace-topbar ab-chrome-surface">
                     <div className="flex min-w-0 flex-wrap items-center justify-center gap-1">
-                    <WorkspaceButton active={workspaceMode === "access"} icon={<MdAccountTree />} label="Accessi" onClick={() => { if (workspaceMode === "access") return; resetAccessDocks(); setGraphCommand(null); setWorkspaceMode("access"); setCanvasMode("move"); setActivePanel(null); }} />
+                    <WorkspaceButton active={workspaceMode === "access"} icon={<MdAccountTree />} label="Organizzazione" onClick={() => { if (workspaceMode === "access") return; resetAccessDocks(); setGraphCommand(null); setWorkspaceMode("access"); setCanvasMode("move"); setActivePanel(null); }} />
                     <WorkspaceButton active={workspaceMode === "navigation"} icon={<MdAltRoute />} label="Navigazione" onClick={() => { if (workspaceMode === "navigation") return; resetAccessDocks(); setGraphCommand(null); setWorkspaceMode("navigation"); setActivePanel(null); setPropertiesOpen(false); setCreationMode(false); setExplorerOpen(false); setRouteSelection([]); setExplorerRequest(null); state.setSelectedResourceId(null); setCanvasMode("move"); }} />
+                    <WorkspaceButton active={workspaceMode === "users"} icon={<MdPeople />} label="Utenti" onClick={() => { if (workspaceMode === "users") return; resetAccessDocks(); setGraphCommand(null); setActivePanel(null); state.setSelectedGroupId(null); state.setSelectedUserId(null); setWorkspaceMode("users"); }} />
                     <WorkspaceButton active={workspaceMode === "settings"} icon={<MdTune />} label="Config" onClick={() => { resetAccessDocks(); setGraphCommand(null); setWorkspaceMode("settings"); setCanvasMode("move"); setActivePanel(null); }} />
                     <span className="ab-toolbar-divider" aria-hidden="true" />
                     <ToolbarButton
@@ -316,7 +330,7 @@ function App() {
                 </FDBox>
             </div>
 
-            {workspaceMode !== "settings" ? (
+            {(workspaceMode === "access" || workspaceMode === "navigation") ? (
                 <CanvasActionToolbar
                     mode={canvasMode}
                     access={workspaceMode === "access"}
@@ -332,7 +346,7 @@ function App() {
                 />
             ) : null}
 
-            {workspaceMode !== "settings" ? (
+            {(workspaceMode === "access" || workspaceMode === "navigation") ? (
                 <CanvasZoomToolbar
                     zoom={canvasZoom}
                     onZoomIn={() => setCanvasZoom((value) => clampZoom(value * 1.12))}
@@ -377,10 +391,11 @@ function App() {
                 </GraphOverlay>
             ) : null}
             {workspaceMode === "access" && groupPropertiesOpen && !!state.selectedGroup ? (
-                <GraphOverlay title="Proprietà risorsa" side="right" onClose={() => setGroupPropertiesOpen(false)}>
+                <GraphOverlay title={groupInitialSection === "members" ? "Membri del gruppo" : "Proprietà risorsa"} side="right" onClose={() => setGroupPropertiesOpen(false)}>
                     <GroupInspectorPanel
                         key={`${state.selectedGroup?._id}:${groupInitialSection}`}
                         initialSection={groupInitialSection}
+                        membersOnly={groupInitialSection === "members"}
                         group={state.selectedGroup}
                         allGroups={state.snapshot.groups}
                         allGrants={state.snapshot.grants}
@@ -390,6 +405,7 @@ function App() {
                         busy={state.isPublishing}
                         onGrantChange={state.setResourceGrantForSelectedGroup}
                         memberships={state.selectedGroupMemberships}
+                        membershipsForUser={state.snapshot.memberships}
                         grants={state.selectedGroupGrants}
                         users={state.snapshot.users}
                         selectedUserId={state.selectedUserId}
@@ -397,14 +413,21 @@ function App() {
                         onOpenUserProfile={id => openUserProfile(id, state.selectedGroupId)}
                         onAddSelectedUser={state.addSelectedUserToSelectedGroup}
                         onRemoveMembership={state.removeMembership}
+                        onMoveMembership={state.moveMembershipToGroup}
                         onRemoveGrant={state.removeGrant}
                     />
                 </GraphOverlay>
             ) : null}
-            {workspaceMode === "access" && activePanel === "preview" ? (
-                <GraphOverlay title="Proprietà risorsa" side="right" onClose={() => setActivePanel(null)}>
+            {(workspaceMode === "access" || workspaceMode === "users") && activePanel === "preview" ? (
+                <GraphOverlay title={workspaceMode === "users" ? "Profilo utente" : "Proprietà risorsa"} side="right" onClose={() => setActivePanel(null)}>
+                        {workspaceMode === "users" && <FDBox variant="solid" radius="xl" border pad="md" className="mb-3">
+                            <h3 className="text-sm font-semibold">Gruppi diretti (draft corrente)</h3>
+                            <div className="ab-directory-groups mt-2">{state.snapshot.groups.filter(group => state.snapshot.memberships.some(m => m.userId === state.selectedUserId && m.groupId === group._id)).map(group => <span className="ab-directory-group" key={group._id}>{group.name}</span>)}</div>
+                            {!state.snapshot.groups.some(group => state.snapshot.memberships.some(m => m.userId === state.selectedUserId && m.groupId === group._id)) && <p className="text-xs nex-access-muted mt-2">Nessun gruppo diretto.</p>}
+                        </FDBox>}
                         <EffectiveAccessPreviewPanel
                             key={`${state.selectedUserId ?? "none"}:${userProfileRequest}`}
+                            identityLocked={workspaceMode === "users"}
                             hasDraft={state.pendingChanges.length > 0}
                             users={state.snapshot.users}
                             roles={state.snapshot.roles}
@@ -417,20 +440,20 @@ function App() {
                             isUserProfileSaving={state.isUserProfileSaving}
                             onSelectUser={state.setSelectedUserId}
                             onSelectActorRole={state.setSelectedActorRole}
-                            onSaveUserProfile={state.saveSelectedUserProfile}
+                            onSaveUserProfile={async patch => { const profile = await state.saveSelectedUserProfile(patch); if (profile) setDirectoryVersion(value => value + 1); return profile; }}
                             onRefreshUserProfile={state.refreshSelectedUserProfile}
-                            selectedGroupName={state.selectedGroup?.name}
+                            selectedGroupName={workspaceMode === "users" ? null : state.selectedGroup?.name}
                             onAddSelectedUserToSelectedGroup={state.addSelectedUserToSelectedGroup}
                         />
                 </GraphOverlay>
             ) : null}
-            {workspaceMode === "access" && createUserOpen ? (
+            {(workspaceMode === "access" || workspaceMode === "users") && createUserOpen ? (
                 <CreateUserDialog
                     roles={state.snapshot.roles}
                     defaultRole={state.selectedActorRole}
                     onCreate={state.createUser}
                     onClose={() => setCreateUserOpen(false)}
-                    onCreated={profile => { setCreateUserOpen(false); openUserProfile(profile._id); }}
+                    onCreated={profile => { setCreateUserOpen(false); setDirectoryVersion(value => value + 1); openUserProfile(profile._id); }}
                 />
             ) : null}
             {activePanel === "draft" && activeMeta ? (
@@ -554,8 +577,8 @@ function CanvasActionToolbar({
             <IconButton
                 active={showUsers}
                 icon={<MdPeople />}
-                label="Utenti"
-                title="Mostra utenti come nodi collegati"
+                label="Mostra utenti"
+                title="Mostra membri nei gruppi"
                 onClick={onToggleUsers}
             />
             <IconButton icon={<MdPersonAdd />} label="Nuovo utente" title="Crea un nuovo utente" onClick={onCreateUser} />

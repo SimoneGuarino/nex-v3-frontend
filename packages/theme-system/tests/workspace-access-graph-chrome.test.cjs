@@ -34,7 +34,9 @@ test('Access Explorer uses the shared dock, FD controls and original selection a
 });
 test('Access nodes keep geometry and selection, membership, link and layout handlers; contextual mode guidance is unscaled',()=>{
     assert.doesNotMatch(org,/Builder canvas|Organigramma permessi/);
-    for(const pattern of [/w-\[270px\]/,/h-\[68px\] w-\[224px\]/,/ab-access-node-surface/,/selected && "nex-access-selected"/,/connectSource && "nex-access-connect"/,/multiSelected && "nex-access-multi"/,/userDropTarget && "nex-access-drop"/,/onPointerDown\(event, group\)/,/onPointerDown\(event, member\)/,/onRemoveMembership\(event, member.membership._id\)/,/onMoveMembership\(/,/onCreateEdge\(/,/onDeleteEdge\(/,/onLayoutPositionsChange\?\./,/role="status" className="ab-access-mode-hint"/])assert.match(org,pattern);
+    for(const pattern of [/w-\[270px\]/,/ab-access-node-surface/,/selected && "nex-access-selected"/,/connectSource && "nex-access-connect"/,/multiSelected && "nex-access-multi"/,/userDropTarget && "nex-access-drop"/,/onPointerDown\(event, group\)/,/onClick=\{onOpenMembers\}/,/onCreateEdge\(/,/onDeleteEdge\(/,/onLayoutPositionsChange\?\./,/role="status" className="ab-access-mode-hint"/])assert.match(org,pattern);
+    assert.doesNotMatch(org,/<UserMemberNode|<MemberBranch/);
+    assert.match(read('components/GroupInspectorPanel.tsx'),/onMoveMembership\(membership._id, moveTargets\[membership._id\]\)/);
     assert.match(app,/className="ab-chrome-surface ab-access-tools"/);
     assert.match(css,/\.ab-workspace \.ab-access-node-surface\s*\{[^}]*border: 0;/);
     for(const [f,s] of [['App.tsx',app],['OrganizationCanvas.tsx',org],['GroupTreePanel.tsx',tree]])assert.equal(ts.createSourceFile(f,s,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX).parseDiagnostics.length,0,f);
@@ -48,7 +50,7 @@ test('Access graph exact inverse chains into the previous hash-pinned Graph Chro
 
 test('Access group properties uses the right dock, contextual selection and unified permission controls',()=>{
     const inspector=read('components/GroupInspectorPanel.tsx'), library=read('components/ResourceLibraryPanel.tsx');
-    assert.match(app,/workspaceMode === "access" && groupPropertiesOpen && !!state.selectedGroup \? \(\s*<GraphOverlay title="Proprietà risorsa" side="right"/);
+    assert.match(app,/workspaceMode === "access" && groupPropertiesOpen && !!state.selectedGroup \? \(\s*<GraphOverlay title=\{groupInitialSection === "members" \? "Membri del gruppo" : "Proprietà risorsa"\} side="right"/);
     assert.doesNotMatch(app,/label="Proprietà risorsa"|label="Inspector"|label="Risorse"|<ResourceLibraryPanel/);
     assert.match(app,/onOpenGroupProperties=\{openGroupProperties\}/);assert.match(app,/onSelectGroup=\{id => \{ openGroupProperties\(id\); sendGraphCommand\("focus", id\); \}\}/);
     assert.match(org,/if \(mode === "move"\) onOpenGroupProperties\?\.\(groupId\)/);
@@ -75,7 +77,7 @@ test('User profile opens only from a move-mode click, keeping connect and unlink
 });
 test('User properties share the right dock and member rows open profiles without changing memberships',()=>{
     const group=read('components/GroupInspectorPanel.tsx'), profile=read('components/EffectiveAccessPreviewPanel.tsx');
-    assert.match(app,/workspaceMode === "access" && activePanel === "preview" \? \(\s*<GraphOverlay title="Proprietà risorsa" side="right"/);
+    assert.match(app,/\(workspaceMode === "access" \|\| workspaceMode === "users"\) && activePanel === "preview" \? \(\s*<GraphOverlay title=\{workspaceMode === "users" \? "Profilo utente" : "Proprietà risorsa"\} side="right"/);
     assert.match(app,/onOpenUserProfile=\{openUserProfile\}/);
     assert.match(app,/onOpenUserProfile=\{id => openUserProfile\(id, state.selectedGroupId\)\}/);
     assert.doesNotMatch(app,/onBackToGroup|returnToGroupId|label="Preview"/);
@@ -105,7 +107,7 @@ test('User directory and independent creation dialog remain reachable without Pr
     assert.match(app,/onCreateUser=\{openCreateUser\}/);
     assert.match(app,/onOpenUserProfile=\{id => openUserProfile\(id\)\}/);
     assert.match(app,/onCreate=\{state.createUser\}/);
-    assert.match(app,/onCreated=\{profile => \{ setCreateUserOpen\(false\); openUserProfile\(profile._id\); \}\}/);
+    assert.match(app,/onCreated=\{profile => \{ setCreateUserOpen\(false\); setDirectoryVersion\(value => value \+ 1\); openUserProfile\(profile._id\); \}\}/);
     assert.match(tree,/directory === "users"/);assert.match(tree,/onOpenUserProfile\(user._id\)/);assert.match(tree,/onClick=\{onCreateUser\}>Nuovo utente/);
     assert.match(create,/<FDDialog open onClose=\{close\} title="Crea utente"/);
     assert.doesNotMatch(create,/UserProfileForm|EffectiveAccessPreviewPanel|UserHero/);
