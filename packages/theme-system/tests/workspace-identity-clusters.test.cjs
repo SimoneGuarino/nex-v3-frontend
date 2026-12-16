@@ -76,7 +76,7 @@ test("canvas renders world regions, uses bounds in fit/minimap, and preserves pr
     assert.match(view,/ab-identity-world[^]*?regions\.map[^]*?allRows\.map/);
     assert.match(view,/GraphMinimap nodes=\{nodes\} regions=\{regions\}/);
     assert.match(view,/fitGraph\(onlyMatches \? nodes\.filter[^]*?: regions/);
-    assert.match(view,/onClick=\{\(\) => onOpenUser\(user\)\}/);
+    assert.match(view,/onClick=\{event => selectIdentity\(user, event.detail\)\}/);
     assert.match(view,/presenceFilter === "all" \|\| identityPresence/);
     assert.match(view,/setFrozenPresence\(null\)/);
     assert.match(minimap,/graphBounds\(\[\.\.\.regions, \.\.\.nodes\]\)/);

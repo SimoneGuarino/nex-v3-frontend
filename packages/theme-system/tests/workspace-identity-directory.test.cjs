@@ -45,7 +45,8 @@ test('directory reuses shared profile/create workflow, clears group context and 
  assert.match(app,/state.registerDirectoryUser\(user\); openUserProfile\(user._id\)/);
  assert.match(app,/if \(workspaceMode === "users"\) state.setSelectedGroupId\(null\)/);
  assert.match(app,/identityLocked=\{workspaceMode === "users"\}/);
- assert.match(app,/\{workspaceMode === "users" && <FDBox[^]*?<\/FDBox>\}\s*<EffectiveAccessPreviewPanel/);
+ assert.match(app,/directGroups=\{identityDirectGroups\(state.snapshot, state.selectedUserId\)\}/);
+ assert.doesNotMatch(app,/Gruppi diretti \(draft corrente\)|ab-directory-groups/);
  assert.match(app,/selectedGroupName=\{workspaceMode === "users" \? null/);
  assert.match(hook,/\[\.\.\.current.users, user\]/);
  assert.match(profile,/!identityLocked && <FDSelect/);

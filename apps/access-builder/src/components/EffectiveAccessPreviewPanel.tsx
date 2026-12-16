@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { FDBox, FDButton, FDInput, FDSelect, FDSkeleton, FDSwitch, FDTextArea } from "@nex/fd-ui";
-import { MdRefresh, MdSave } from "react-icons/md";
-import type { EffectiveAccessPreview, RoleOption, UserProfile, UserProfilePatch, UserSummary } from "../model/types";
+import { MdAccountTree, MdRefresh, MdSave } from "react-icons/md";
+import type { AccessGroup, EffectiveAccessPreview, RoleOption, UserProfile, UserProfilePatch, UserSummary } from "../model/types";
 
 import { formFromProfile, patchFromForm, type UserFormState } from "../model/userForm";
 
 interface Props {
     identityLocked?: boolean;
-    initialSection?: "profile" | "effective";
+    directGroups: readonly AccessGroup[];
+    initialSection?: "profile" | "effective" | "groups";
     hasDraft?: boolean;
     users: UserSummary[];
     roles: RoleOption[];
@@ -28,6 +29,7 @@ interface Props {
 
 export function EffectiveAccessPreviewPanel({
     identityLocked = false,
+    directGroups,
     initialSection = "profile",
     hasDraft = false,
     users,
@@ -46,7 +48,7 @@ export function EffectiveAccessPreviewPanel({
     selectedGroupName,
     onAddSelectedUserToSelectedGroup,
 }: Props) {
-    const [section, setSection] = useState<"profile" | "effective">(initialSection);
+    const [section, setSection] = useState<"profile" | "effective" | "groups">(initialSection);
     const [form, setForm] = useState<UserFormState>(() => formFromProfile(selectedUserProfile, selectedActorRole));
     const [localError, setLocalError] = useState<string | null>(null);
 
@@ -94,6 +96,7 @@ export function EffectiveAccessPreviewPanel({
             <div className="ab-properties-sections" role="group" aria-label="Sezioni proprietà utente">
                 <FDButton asMotion={false} color={section === "profile" ? "primary" : "neutral"} variant={section === "profile" ? "soft" : "ghost"} size="small" aria-pressed={section === "profile"} onClick={() => setSection("profile")}>Profilo</FDButton>
                 <FDButton asMotion={false} color={section === "effective" ? "primary" : "neutral"} variant={section === "effective" ? "soft" : "ghost"} size="small" aria-pressed={section === "effective"} onClick={() => setSection("effective")}>Accessi effettivi</FDButton>
+                <FDButton asMotion={false} color={section === "groups" ? "primary" : "neutral"} variant={section === "groups" ? "soft" : "ghost"} size="small" aria-pressed={section === "groups"} onClick={() => setSection("groups")}>Gruppi diretti</FDButton>
             </div>
 
             {localError ? (
@@ -120,7 +123,7 @@ export function EffectiveAccessPreviewPanel({
                         onChange={setForm}
                     />
                 )}
-            </FDBox> : <div className="grid min-w-0 gap-3">
+            </FDBox> : section === "groups" ? <DirectGroupsPanel groups={directGroups} /> : <div className="grid min-w-0 gap-3">
                 <FDSelect label="Ruolo della simulazione (actorRole)" animatedLabel={false} variant="filled" size="sm" radius="xl" clearable={false} value={selectedActorRole} options={roleOptions} onChange={(value) => typeof value === "number" && onSelectActorRole(value)} fullWidth />
                 {hasDraft ? <p className="text-xs nex-access-muted">Simulazione locale con le modifiche in draft. Non rappresenta ancora gli accessi pubblicati.</p> : null}
             {isLoading ? (
@@ -159,6 +162,34 @@ export function EffectiveAccessPreviewPanel({
             )}
             </div>}
         </div>
+    );
+}
+
+function DirectGroupsPanel({ groups }: { groups: readonly AccessGroup[] }) {
+    return (
+        <FDBox radius="2xl" pad="md" border>
+            <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold nex-access-secondary">Gruppi diretti</h3>
+                <span className="rounded-full nex-access-subtle px-2 py-1 text-xs font-semibold nex-access-secondary">{groups.length}</span>
+            </div>
+            <p className="mt-1 text-xs nex-access-muted">Appartenenze dirette nel draft corrente, senza gruppi ereditati.</p>
+            {groups.length === 0 ? <p className="mt-3 text-sm nex-access-muted">Nessun gruppo diretto.</p> : (
+                <ul className="mt-3 grid min-w-0 gap-2">
+                    {groups.map(group => (
+                        <li key={group._id}>
+                            <FDBox radius="xl" pad="sm" border className="flex min-w-0 items-center gap-3">
+                                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg nex-access-subtle nex-access-secondary" aria-hidden="true"><MdAccountTree /></span>
+                                <div className="min-w-0 flex-1">
+                                    <div className="break-words text-sm font-semibold">{group.name}</div>
+                                    <div className="break-all text-xs nex-access-muted">{group.key}</div>
+                                </div>
+                                {group.status === "DISABLED" && <StatusBadge danger>Disabilitato</StatusBadge>}
+                            </FDBox>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </FDBox>
     );
 }
 

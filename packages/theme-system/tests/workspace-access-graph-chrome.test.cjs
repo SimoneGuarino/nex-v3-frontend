@@ -50,7 +50,7 @@ test('Access graph exact inverse chains into the previous hash-pinned Graph Chro
 
 test('Access group properties uses the right dock, contextual selection and unified permission controls',()=>{
     const inspector=read('components/GroupInspectorPanel.tsx'), library=read('components/ResourceLibraryPanel.tsx');
-    assert.match(app,/workspaceMode === "access" && groupPropertiesOpen && !!state.selectedGroup \? \(\s*<GraphOverlay title=\{groupInitialSection === "members" \? "Membri del gruppo" : "Proprietà risorsa"\} side="right"/);
+    assert.match(app,/\(workspaceMode === "access" \|\| workspaceMode === "users"\) && groupPropertiesOpen && !!state.selectedGroup \? \(\s*<GraphOverlay title=\{groupInitialSection === "members" \? "Membri del gruppo" : "Proprietà risorsa"\} side="right"/);
     assert.doesNotMatch(app,/label="Proprietà risorsa"|label="Inspector"|label="Risorse"|<ResourceLibraryPanel/);
     assert.match(app,/onOpenGroupProperties=\{openGroupProperties\}/);assert.match(app,/onSelectGroup=\{id => \{ openGroupProperties\(id\); sendGraphCommand\("focus", id\); \}\}/);
     assert.match(org,/if \(mode === "move"\) onOpenGroupProperties\?\.\(groupId\)/);

@@ -648,8 +648,30 @@ function undoIdentityDirectorySyntax(source){
     }
     const result=lines.join("");assert.equal(hash(result),IdentityDirectorySyntaxContract.before);return result;
 }
+const IdentityGraphContract = {"before": "fe0defc76299965a84a8efa64f0013f67575e3e769e9b42c2ff16507466bc1ea", "after": "a64ac698e4882cf2847af30b616a3b370501d7b1b55e00c01f0e2c8b0d144011", "edits": [{"at": 138, "old": "        if (workspaceMode === \"access\") resetAccessDocks();\n", "new": "        if (workspaceMode === \"access\" || workspaceMode === \"users\") resetAccessDocks();\n"}, {"at": 279, "old": "", "new": "                    selectedGroupId={groupPropertiesOpen ? state.selectedGroupId : null}\n                    onOpenGroup={(id, user) => { state.registerDirectoryUser(user); state.setSelectedUserId(user._id); openGroupProperties(id); }}\n                    onGraphModeChange={() => { resetAccessDocks(); setActivePanel(null); state.setSelectedGroupId(null); state.setSelectedUserId(null); }}\n"}, {"at": 395, "old": "            {workspaceMode === \"access\" && groupPropertiesOpen && !!state.selectedGroup ? (\n", "new": "            {(workspaceMode === \"access\" || workspaceMode === \"users\") && groupPropertiesOpen && !!state.selectedGroup ? (\n"}]};
+function undoIdentityGraph(source){
+    const s=source.replace(/\r\n/g,"\n"); assert.equal(hash(s),IdentityGraphContract.after,'Identity Graph App postimage drift');
+    const lines=s.match(/[^\n]*\n|[^\n]+$/g)||[];
+    for(const edit of [...IdentityGraphContract.edits].reverse()){
+        const n=edit.new.match(/[^\n]*\n|[^\n]+$/g)||[],o=edit.old.match(/[^\n]*\n|[^\n]+$/g)||[];
+        assert.equal(lines.slice(edit.at,edit.at+n.length).join(""),edit.new);
+        lines.splice(edit.at,n.length,...o);
+    }
+    const result=lines.join("");assert.equal(hash(result),IdentityGraphContract.before);return result;
+}
+const IdentityDirectGroupsContract = {"before": "a64ac698e4882cf2847af30b616a3b370501d7b1b55e00c01f0e2c8b0d144011", "after": "6fce3468748dfcc1d7db096ef80468e87e828452232de918757187aa4d49227e", "edits": [{"at": 22, "old": "", "new": "import { identityDirectGroups } from \"./engine/identityGraph\";\n"}, {"at": 426, "old": "                        {workspaceMode === \"users\" && <FDBox variant=\"solid\" radius=\"xl\" border pad=\"md\" className=\"mb-3\">\n                            <h3 className=\"text-sm font-semibold\">Gruppi diretti (draft corrente)</h3>\n                            <div className=\"ab-directory-groups mt-2\">{state.snapshot.groups.filter(group => state.snapshot.memberships.some(m => m.userId === state.selectedUserId && m.groupId === group._id)).map(group => <span className=\"ab-directory-group\" key={group._id}>{group.name}</span>)}</div>\n                            {!state.snapshot.groups.some(group => state.snapshot.memberships.some(m => m.userId === state.selectedUserId && m.groupId === group._id)) && <p className=\"text-xs nex-access-muted mt-2\">Nessun gruppo diretto.</p>}\n                        </FDBox>}\n", "new": ""}, {"at": 429, "old": "", "new": "                            directGroups={identityDirectGroups(state.snapshot, state.selectedUserId)}\n"}]};
+function undoIdentityDirectGroups(source){
+    const s=source.replace(/\r\n/g,"\n"); assert.equal(hash(s),IdentityDirectGroupsContract.after,'Identity direct groups App postimage drift');
+    const lines=s.match(/[^\n]*\n|[^\n]+$/g)||[];
+    for(const edit of [...IdentityDirectGroupsContract.edits].reverse()){
+        const n=edit.new.match(/[^\n]*\n|[^\n]+$/g)||[],o=edit.old.match(/[^\n]*\n|[^\n]+$/g)||[];
+        assert.equal(lines.slice(edit.at,edit.at+n.length).join(""),edit.new);
+        lines.splice(edit.at,n.length,...o);
+    }
+    const result=lines.join("");assert.equal(hash(result),IdentityDirectGroupsContract.before);return result;
+}
 function undoAccessGraphChrome(f,source){
-    const s=f==='apps/access-builder/src/App.tsx'?undoInspectorDock(undoUnifiedProperties(undoUserDock(undoCreateUser(undoGroupLifecycle(undoGroupProperties(undoSemanticWorkspace(undoContextualError(undoOrganization(undoMembershipTransfer(undoMembershipExperience(undoIdentityDirectory(undoIdentityDirectorySyntax(source))))))))))))):source.replace(/\r\n/g,'\n');
+    const s=f==='apps/access-builder/src/App.tsx'?undoInspectorDock(undoUnifiedProperties(undoUserDock(undoCreateUser(undoGroupLifecycle(undoGroupProperties(undoSemanticWorkspace(undoContextualError(undoOrganization(undoMembershipTransfer(undoMembershipExperience(undoIdentityDirectory(undoIdentityDirectorySyntax(undoIdentityGraph(undoIdentityDirectGroups(source))))))))))))))):source.replace(/\r\n/g,'\n');
     if(f!=='apps/access-builder/src/App.tsx')return s;
     assert.equal(hash(s),contract.after,'Access graph chrome App postimage drift');
     const lines=s.match(/[^\n]*\n|[^\n]+$/g)||[];

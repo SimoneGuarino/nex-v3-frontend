@@ -226,6 +226,8 @@
     border-radius: var(--nex-fd-control-radius, 9px);
     background: var(--nex-color-surface-subtle);
 }
+.ab-user-properties .ab-properties-sections { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ab-user-properties .ab-properties-sections button { min-width: 0; white-space: normal; }
 .ab-permission-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px; }
 .ab-permission-actions button { min-width: 0; white-space: normal; }
 .ab-permission-library summary { cursor: pointer; }
@@ -413,6 +415,7 @@
 @media (max-width: 700px) { .ab-identity-floating-tools, .ab-identity-account-tools { top: 116px; } .ab-directory-workspace.ab-group-inspector-open .ab-identity-directory { right: 0; } }
 
 .ab-identity-node .ab-directory-avatar { position: relative; }
+.ab-identity-avatar-image { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; pointer-events: none; }
 .ab-identity-presence-dot { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; box-sizing: border-box; border: 2px solid var(--nex-color-surface); border-radius: 50%; background: var(--nex-color-text-secondary); }
 .ab-identity-node[data-presence="online"] .ab-identity-presence-dot { background: var(--nex-color-success); }
 .ab-identity-node[data-presence="unknown"] .ab-identity-presence-dot { background: var(--nex-color-surface); border-color: var(--nex-color-text-secondary); }
@@ -428,3 +431,23 @@
 .ab-identity-region-header strong { color: var(--nex-color-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ab-identity-region-header span { font-size: .85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ab-minimap-region { fill: var(--ab-node-tint); fill-opacity: .55; stroke: var(--ab-node-ink); stroke-width: .8; stroke-dasharray: 2 2; }
+
+/* Identity Graph uses the same world transform, semantic tokens and canvas chrome. */
+.ab-identity-graph-links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ab-identity-graph-links path { fill: none; stroke: var(--nex-color-info); stroke-width: 2; }
+.ab-identity-graph-links path[data-relation="hierarchy"] { stroke: var(--nex-color-border-strong); stroke-dasharray: 6 5; }
+.ab-identity-graph-links path[data-focused="true"] { stroke: var(--nex-color-accent); stroke-width: 3; }
+.ab-identity-graph-links path[data-invalid="true"] { stroke: var(--nex-color-danger); stroke-dasharray: 3 4; }
+.ab-identity-graph-node[data-direct="true"] { border-inline-start: 4px solid var(--nex-color-info); }
+.ab-identity-graph-node[data-disabled="true"] { border-style: dashed; }
+.ab-identity-graph-node .ab-identity-copy { gap: 3px; }
+.ab-identity-graph-node .ab-identity-copy > * { line-height: 16px; }
+.ab-identity-group-icon { border-radius: var(--nex-radius-control); font-size: 20px; }
+.ab-identity-graph-lock { position: absolute; right: 8px; bottom: 8px; color: var(--nex-color-text-muted); }
+.ab-identity-graph-heading { max-width: min(320px, 85vw); }
+.ab-identity-graph-heading strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.ab-identity-graph-summary { display: grid; gap: 5px; width: fit-content; max-width: min(260px, 80vw); padding: 8px 12px; border-radius: var(--nex-fd-panel-radius, 14px); font-size: 11px; color: var(--nex-color-text-secondary); }
+.ab-identity-graph-summary small { color: var(--nex-color-text-muted); font-size: inherit; }
+.ab-identity-graph-key { display: flex; align-items: center; gap: 6px; }
+.ab-identity-graph-key i { width: 20px; border-top: 2px solid var(--nex-color-info); }
+.ab-identity-graph-key i[data-hierarchy="true"] { border-top: 2px dashed var(--nex-color-border-strong); }

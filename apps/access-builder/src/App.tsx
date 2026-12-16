@@ -20,6 +20,7 @@ import {
 import { CreateUserDialog } from "./components/CreateUserDialog";
 import { EffectiveAccessPreviewPanel } from "./components/EffectiveAccessPreviewPanel";
 import { IdentityDirectory } from "./components/IdentityDirectory";
+import { identityDirectGroups } from "./engine/identityGraph";
 import { GroupInspectorPanel } from "./components/GroupInspectorPanel";
 import { GroupTreePanel } from "./components/GroupTreePanel";
 import {
@@ -136,7 +137,7 @@ function App() {
 
     const togglePanel = (key: "draft") => {
         if (workspaceMode === "navigation") { setExplorerOpen(false); setPropertiesOpen(false); }
-        if (workspaceMode === "access") resetAccessDocks();
+        if (workspaceMode === "access" || workspaceMode === "users") resetAccessDocks();
         setActivePanel(current => current === key ? null : key);
     };
     const openCreateUser = () => {
@@ -277,6 +278,9 @@ function App() {
                     onError={state.enqueueSnackbar}
                     onCreateUser={openCreateUser}
                     onOpenUser={user => { state.registerDirectoryUser(user); openUserProfile(user._id); }}
+                    selectedGroupId={groupPropertiesOpen ? state.selectedGroupId : null}
+                    onOpenGroup={(id, user) => { state.registerDirectoryUser(user); state.setSelectedUserId(user._id); openGroupProperties(id); }}
+                    onGraphModeChange={() => { resetAccessDocks(); setActivePanel(null); state.setSelectedGroupId(null); state.setSelectedUserId(null); }}
                 />
             ) : (
                 <div className="absolute inset-0 grid place-items-center nex-workspace-canvas">
@@ -390,7 +394,7 @@ function App() {
                     />
                 </GraphOverlay>
             ) : null}
-            {workspaceMode === "access" && groupPropertiesOpen && !!state.selectedGroup ? (
+            {(workspaceMode === "access" || workspaceMode === "users") && groupPropertiesOpen && !!state.selectedGroup ? (
                 <GraphOverlay title={groupInitialSection === "members" ? "Membri del gruppo" : "Proprietà risorsa"} side="right" onClose={() => setGroupPropertiesOpen(false)}>
                     <GroupInspectorPanel
                         key={`${state.selectedGroup?._id}:${groupInitialSection}`}
@@ -420,14 +424,10 @@ function App() {
             ) : null}
             {(workspaceMode === "access" || workspaceMode === "users") && activePanel === "preview" ? (
                 <GraphOverlay title={workspaceMode === "users" ? "Profilo utente" : "Proprietà risorsa"} side="right" onClose={() => setActivePanel(null)}>
-                        {workspaceMode === "users" && <FDBox variant="solid" radius="xl" border pad="md" className="mb-3">
-                            <h3 className="text-sm font-semibold">Gruppi diretti (draft corrente)</h3>
-                            <div className="ab-directory-groups mt-2">{state.snapshot.groups.filter(group => state.snapshot.memberships.some(m => m.userId === state.selectedUserId && m.groupId === group._id)).map(group => <span className="ab-directory-group" key={group._id}>{group.name}</span>)}</div>
-                            {!state.snapshot.groups.some(group => state.snapshot.memberships.some(m => m.userId === state.selectedUserId && m.groupId === group._id)) && <p className="text-xs nex-access-muted mt-2">Nessun gruppo diretto.</p>}
-                        </FDBox>}
                         <EffectiveAccessPreviewPanel
                             key={`${state.selectedUserId ?? "none"}:${userProfileRequest}`}
                             identityLocked={workspaceMode === "users"}
+                            directGroups={identityDirectGroups(state.snapshot, state.selectedUserId)}
                             hasDraft={state.pendingChanges.length > 0}
                             users={state.snapshot.users}
                             roles={state.snapshot.roles}

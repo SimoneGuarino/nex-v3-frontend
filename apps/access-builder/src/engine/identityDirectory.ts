@@ -44,3 +44,11 @@ export function identityGraphLayout(users: readonly UserSummary[]) {
     const columns = Math.max(1, Math.ceil(Math.sqrt(users.length * 0.65)));
     return users.map((user, i) => ({ id: user._id, x: (i % columns) * 292, y: Math.floor(i / columns) * 144, width: 264, height: 116, tone: "panel" }));
 }
+
+/** The directory carries only a stored avatar path, never an arbitrary external image URL. */
+export function identityAvatarSource(base: string | undefined, avatar: string | null | undefined): string | null {
+    const root = typeof base === "string" ? base.trim() : "";
+    const path = typeof avatar === "string" ? avatar.trim() : "";
+    if (!root || !path || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(path) || /[\\\u0000-\u001f\u007f]/.test(path)) return null;
+    return root.replace(/\/+$/, "") + "/" + path.replace(/^\/+/, "");
+}
