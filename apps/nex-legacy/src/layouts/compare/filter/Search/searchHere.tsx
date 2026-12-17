@@ -23,6 +23,7 @@ import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import { useMaterialUIController } from "context/index";
 import { enqueueSnackbar } from "components/MessageBox";
 import { FDBox } from "@nex/fd-ui";
+import { getAuthToken } from "utils/auth/authToken";
 
 type SearchHereProps = {
     hintsBoxActive: boolean;
@@ -109,8 +110,8 @@ function SearchHere({
                 fetch(`${import.meta.env.VITE_API_PRODUCTS}search`, {
                     signal: abortController.current!.signal,
                     method: "POST",
-                    headers: { "Content-Type": "application/JSON" },
-                    body: JSON.stringify({ tk: userContext?.token, sstr: handleSearchText }),
+                    headers: { "Content-Type": "application/json", Authorization: `Bearer ${getAuthToken() ?? ""}` },
+                    body: JSON.stringify({ sstr: handleSearchText }),
                 })
                     .then((response) => {
                         if (!response.ok) throw new Error(String(response.status));

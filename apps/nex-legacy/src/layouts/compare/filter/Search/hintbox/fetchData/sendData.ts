@@ -42,7 +42,7 @@ export async function SendData<S extends HasDatiState>(
         const data = await FetchData<SearchRetResponse>(
             url,
             'POST',
-            { tk: userContext.token, pid: e_id, da: e_da },
+            { pid: e_id, da: e_da },
             abortController
         );
 

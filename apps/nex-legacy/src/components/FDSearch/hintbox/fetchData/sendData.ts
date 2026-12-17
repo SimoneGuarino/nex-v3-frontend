@@ -37,7 +37,7 @@ export async function SendData(
         const data = (await FetchData(
             endpoint,
             "POST",
-            { tk: userContext.token, pid: e_id },
+            { pid: e_id },
             abortController as any
         )) as unknown as Record<string, any>;
 
