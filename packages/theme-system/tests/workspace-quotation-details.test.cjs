@@ -1,3 +1,4 @@
+const {undoQuotationResidual}=require("./quotation-residual-group-native-contract.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -43,7 +44,7 @@ const contracts={
   "apps/nex-legacy/src/layouts/quotazioni/types/quotations.ts": "a1fd46ea57e27c223522a217a534911c68249061cacfce4d724cfc436534a215"
 };
 function fingerprint(file,body) {
- body=body.replace(/\r\n/g,'\n');
+ body=undoQuotationResidual(file,body);
  // P02.3e.3c.2b: preserve the historical fingerprint for this dormant presentation span.
  // Exact new text and the disabled block are guarded by the residual details test.
  if(file.endsWith('/cards/quotation.tsx')) body=body.replace('className="text-[11px] uppercase tracking-[0.16em] nex-op-secondary">Dettagli extra:','className="text-[11px] uppercase tracking-[0.16em] text-neutral-400">Dettagli extra:');

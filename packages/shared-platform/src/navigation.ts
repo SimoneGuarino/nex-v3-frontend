@@ -50,3 +50,27 @@ export function navigateToPath(path: string, options?: { replace?: boolean }): v
 export function navigateToApp(appId: NexAppId, options?: { replace?: boolean }): void {
   navigateToPath(getAppRoute(appId), options);
 }
+
+// Cross-MFE, synchronous and cancelable; listener exists only while Access Builder is mounted.
+const ACCESS_RETURN_REQUEST = "nex:access-builder:return-request";
+
+export function registerAccessBuilderReturnGuard(pendingCount: number, busy: boolean): () => void {
+  if (typeof window === "undefined") return () => {};
+  const guard = (event: Event) => {
+    if (busy) {
+      event.preventDefault();
+      window.alert("Attendi il completamento del salvataggio prima di tornare a NEX.");
+    } else if (pendingCount > 0 && !window.confirm("Ci sono modifiche draft non pubblicate. Tornando a NEX verranno perse. Vuoi continuare?")) {
+      event.preventDefault();
+    }
+  };
+  window.addEventListener(ACCESS_RETURN_REQUEST, guard);
+  return () => window.removeEventListener(ACCESS_RETURN_REQUEST, guard);
+}
+
+export function requestReturnToNex(): void {
+  if (typeof window === "undefined" || resolveLoadingApp(window.location.pathname) !== "access-builder") return;
+  if (window.dispatchEvent(new Event(ACCESS_RETURN_REQUEST, { cancelable: true }))) {
+    navigateToApp("legacy");
+  }
+}

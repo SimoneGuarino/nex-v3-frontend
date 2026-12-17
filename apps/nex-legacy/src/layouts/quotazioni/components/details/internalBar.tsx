@@ -19,6 +19,7 @@ import { MdSearch, MdFilterList, MdUpload } from 'react-icons/md';
 import { VscTarget } from "react-icons/vsc";
 import { useTour } from "tour/TourProvider";
 import { useUserContext } from "context/UserContext";
+import { resolveQuotationDetailMode } from "authz/policies/quotationDetailAccess";
 
 const MdSearchIcon = MdSearch as React.FC<{ size?: number; className?: string }>;
 const MdFilterListIcon = MdFilterList as React.FC<{ size?: number; className?: string }>;
@@ -58,10 +59,10 @@ const HeaderBar: React.FC<FiltersProps> = ({
     // LOCK INTERACTION 
     // ——————————————————————————————————————————————————————————
     const { isOpen, index: tourIndex } = useTour();
-    const [userContext] = useUserContext() as any;
-    const ruolo = userContext.details.ruolo as string;
-    const isCad = ruolo === "Commerciale" || ruolo === "Admin" || ruolo === "Dev";
-    const isBuyer = ruolo === "Buyer";
+    const [userContext] = useUserContext();
+    const mode = resolveQuotationDetailMode(userContext);
+    const isCad = mode === "AGENT" || mode === "ADMIN";
+    const isBuyer = mode === "BUYER";
 
     const lockInteractions =
         isOpen && ((isCad && tourIndex === 35) || (isBuyer && tourIndex === 18));

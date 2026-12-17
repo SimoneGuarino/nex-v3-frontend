@@ -140,7 +140,7 @@ const contracts = {
   }
 };
 function undoNavigationRefinement(f, source, strict = true) {
-    const s = source.replace(/\r\n/g, '\n');
+    const s = require("./app-launcher-contract.cjs").undoAppLauncher(f, source, false);
     const c = contracts[f]; if (!c) return s;
     // Some historical chains have already reversed P08.0; accept only its exact preimage there.
     if (!strict && c.before !== null && hash(s) === c.before) return s;

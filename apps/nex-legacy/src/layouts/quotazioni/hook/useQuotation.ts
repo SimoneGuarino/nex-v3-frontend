@@ -103,8 +103,8 @@ export function useQuotation() {
     /**
      * Security-aware cache namespace.
      *
-     * Le cache Quotazioni sono module-scoped e sopravvivono al role switch.
-     * La chiave deve quindi includere almeno identità + ruolo attivo + versione AuthZ
+     * Le cache Quotazioni sono module-scoped e sopravvivono al group switch.
+     * La chiave deve quindi includere almeno identità + gruppo attivo + versione AuthZ
      * + codici operativi, altrimenti una ricerca fatta come Admin potrebbe essere
      * riutilizzata dopo lo switch a Buyer senza interrogare nuovamente il backend.
      */
@@ -113,10 +113,10 @@ export function useQuotation() {
         String(userState?.details?.authz?.tenant ?? ""),
         String(userState?.details?.authz?.activeGroupId ?? ""),
         [...(userState?.details?.authz?.caps ?? [])].sort(),
-        String(userState?.details?.ruolo ?? ""),
         String(userState?.details?.authz?.version ?? ""),
         String(userState?.details?.codici?.buyer ?? ""),
         String(userState?.details?.codici?.agente ?? ""),
+        [...(userState?.details?.codici?.ulterioriAgente ?? [])].sort(),
     ]);
 
     const [storedSnapshot] = useState(() => getQuotationListSnapshot());
@@ -330,7 +330,7 @@ export function useQuotation() {
     const buildFetchKey = useCallback(
         (filters?: GetOwnQtsFilters) => {
             // La chiave include sia il security scope sia tutti i filtri server-driven.
-            // Cambiare ruolo/capability/codice operativo produce quindi un namespace
+            // Cambiare gruppo/capability/codice operativo produce quindi un namespace
             // differente anche se i filtri UI sono identici.
             return JSON.stringify({
                 securityScope: cacheScopeKey,
@@ -377,7 +377,7 @@ export function useQuotation() {
         // Hard boundary tra due actor scope nello stesso SPA runtime.
         // Non cancelliamo le LRU globali perché sono già namespaced; azzeriamo però
         // lo stato visibile e le request in-flight per non mostrare nemmeno
-        // temporaneamente risultati appartenenti al ruolo precedente.
+        // temporaneamente risultati appartenenti al gruppo precedente.
         initialAbortRef.current?.abort();
         moreAbortRef.current?.abort();
         stopAdvancedSearch();

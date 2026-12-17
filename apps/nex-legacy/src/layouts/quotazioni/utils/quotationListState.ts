@@ -4,7 +4,8 @@ import type { QuotationVisibilityMode } from "../types/quotations";
 type QuotationOwnerLike = {
   details?: {
     _id?: unknown;
-    ruolo?: unknown;
+    authz?: { tenant?: unknown; activeGroupId?: unknown; caps?: unknown } | null;
+    codici?: { buyer?: unknown; agente?: unknown; ulterioriAgente?: unknown } | null;
   } | null;
 } | null;
 
@@ -17,12 +18,22 @@ export type QuotationListSnapshot = {
 /**
  * Identifica il contesto funzionale della workspace Quotazioni.
  *
- * Cambiando utente o ruolo, la workspace deve ripartire dallo stato iniziale.
+ * Cambiando identità, tenant, gruppo, capability o codici operativi, la workspace deve ripartire dallo stato iniziale.
  * Non include token o versione AuthZ perché il rinnovo della sessione non deve
- * azzerare i filtri se il ruolo operativo resta invariato.
+ * azzerare i filtri se il perimetro operativo resta invariato.
  */
 export function buildQuotationWorkspaceKey(userState: QuotationOwnerLike): string {
-  return [String(userState?.details?._id ?? ""), String(userState?.details?.ruolo ?? "")].join("|");
+  const details = userState?.details;
+  const sorted = (value: unknown) => Array.isArray(value) ? [...new Set(value.filter((x): x is string => typeof x === "string"))].sort() : [];
+  return JSON.stringify([
+    String(details?._id ?? ""),
+    String(details?.authz?.tenant ?? ""),
+    String(details?.authz?.activeGroupId ?? ""),
+    sorted(details?.authz?.caps),
+    String(details?.codici?.buyer ?? ""),
+    String(details?.codici?.agente ?? ""),
+    sorted(details?.codici?.ulterioriAgente),
+  ]);
 }
 
 /**

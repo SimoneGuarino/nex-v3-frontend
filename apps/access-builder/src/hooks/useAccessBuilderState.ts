@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { isApiHttpError, isAuthInvalidationError } from "@nex/shared-platform";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { isApiHttpError, isAuthInvalidationError, registerAccessBuilderReturnGuard } from "@nex/shared-platform";
 import { buildBuilderCanvasLayoutChange, createAccessBuilderUser, getAccessBuilderSnapshot, getAccessBuilderUserProfile, getEffectiveAccessPreview, isAccessBuilderConflictError, publishAccessBuilderChanges, updateAccessBuilderUserProfile } from "../api/accessBuilderApi";
 import type { AccessBuilderSnapshot, BuilderCanvasWorkspaceType, CanvasPoint, EffectiveAccessPreview, GrantEffect, GroupKind, NavigationResource, NavigationResourceCreatePayload, NavigationResourcePatch, ObjectIdString, PendingChange, UserCreatePayload, UserProfile, UserProfilePatch, UserSummary } from "../model/types";
 import { buildCanvasNodeLayout, getWorkspaceCanvasPositions, normalizeCanvasPositions } from "../engine/canvas/layout";
@@ -155,6 +155,9 @@ export function useAccessBuilderState() {
     const [isPublishing, setIsPublishing] = useState(false);
     const [isUserProfileLoading, setIsUserProfileLoading] = useState(false);
     const [isUserProfileSaving, setIsUserProfileSaving] = useState(false);
+    // Only the explicit Shell return action is guarded. Do not change draft or publish semantics.
+    useLayoutEffect(() => registerAccessBuilderReturnGuard(pendingChanges.length, isPublishing || isUserProfileSaving),
+        [pendingChanges.length, isPublishing, isUserProfileSaving]);
     const [error, setError] = useState<string | null>(null);
     const [feedback, setFeedback] = useState<{ id: number; tone: "warning" | "error"; message: string }[]>([]);
     const enqueueSnackbar = useCallback((e: unknown) => {

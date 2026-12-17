@@ -100,7 +100,22 @@ const contracts={
 function undoCommandCenter(f,source) {
  const c=contracts[f];
  if(!c) return source.replace(/\r\n/g,'\n');
- const body=require('./navigation-refinement-contract.cjs').undoNavigationRefinement(f,source,false);
+ // ac2d2fa: reverse only the exact consolidated Presence Foundation delta.
+ if(f==='apps/nex-legacy/src/App.tsx') {
+  source=source.replace(/\r\n/g,'\n');
+  if(hash(source)==='0c7b8b35913f7bb1e668d71b94d6b3c6761ce4e44196ef1eb9d258972beb9290') {
+   const edits=[
+    ['const { upsertIncomingMessageFromSocket, setOverviewMessage,','const { setUsersOnline, upsertIncomingMessageFromSocket, setOverviewMessage,'],
+    ['                setGSettingsMode={setGSettingsMode}\n                upsertIncomingMessageFromSocket=', '                setGSettingsMode={setGSettingsMode}\n                setUsersOnline={setUsersOnline}\n                upsertIncomingMessageFromSocket=']
+   ];
+   for(const [current,previous] of edits) {
+    assert.equal(source.split(current).length,2,`${f}: Presence delta mismatch`);
+    source=source.replace(current,previous);
+   }
+   assert.equal(hash(source),c.afterSha256,`${f}: Presence preimage drift`);
+  }
+ }
+ const body=require('./navigation-refinement-contract.cjs').undoNavigationRefinement(f,require('./access-builder-return-contract.cjs').undoAccessBuilderReturn(f,source,false),false);
  assert.equal(hash(body),c.afterSha256,`${f}: P06 candidate drift`);
  let result=body;
  for(const e of [...c.edits].sort((a,b)=>b.offset-a.offset)){

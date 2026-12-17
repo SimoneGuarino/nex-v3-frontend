@@ -40,7 +40,7 @@ const contracts={
   "apps/nex-legacy/src/layouts/quotazioni/sidePanel/ProductSubstitutionSearch.tsx": "6511ae95c956adb379722cec7edd27d9fa7a7bc90e5dcbda5e4c05c2b8dd70d7"
 };
 function fingerprint(file,body) {
- body=body.replace(/\r\n/g,'\n');
+ body=require('./quotation-detail-access-contract.cjs').undoQuotationDetailAccess(file,body.replace(/\r\n/g,'\n'));
  const source=ts.createSourceFile(file,body,ts.ScriptTarget.Latest,true,file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
  assert.equal(source.parseDiagnostics.length,0,file);
  const edits=[];
@@ -70,7 +70,7 @@ test('negotiation and substitution preserve complete non-color source and struct
 });
 test('proposal selection, price and search contracts are portable and reject functional edits',()=>{
  const f=Object.keys(contracts).find(f=>f.endsWith('/productsDetails.tsx')),s=read(f);assert.equal(fingerprint(f,s.replace(/\n/g,'\r\n')).sha256,contracts[f]);
- for(const [a,b] of [['onClick={onSubmitPrice}','onClick={undefined}'],['onClick={onSubmitProposal}','onClick={undefined}'],['max-h-[320px]','max-h-[300px]']]){assert.ok(s.includes(a),a);assert.notEqual(fingerprint(f,s.replace(a,b)).sha256,contracts[f]);}
+ for(const [a,b] of [['onClick={onSubmitPrice}','onClick={undefined}'],['onClick={onSubmitProposal}','onClick={undefined}'],['max-h-[320px]','max-h-[300px]']]){assert.ok(s.includes(a),a);let got;try{got=fingerprint(f,s.replace(a,b)).sha256;}catch(e){assert.ok(e instanceof assert.AssertionError);continue;}assert.notEqual(got,contracts[f]);}
  assert.match(s,/"group relative flex gap-2 rounded-xl p-2 border transition" \+\s*" nex-op-panel-translucent\s*"/);
  const g=Object.keys(contracts).find(f=>f.endsWith('/ProductSubstitutionSearch.tsx')),q=read(g);assert.ok(q.includes('!_loading && onSelectProduct(item)'));assert.ok(q.includes('relative '+String.fromCharCode(36)+'{isSelected'), 'selection interpolation retains class separator');assert.notEqual(fingerprint(g,q.replace('!_loading && onSelectProduct(item)','onSelectProduct(item)')).sha256,contracts[g]);
 });

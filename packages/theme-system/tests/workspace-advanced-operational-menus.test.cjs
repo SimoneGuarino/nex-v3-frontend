@@ -1,3 +1,5 @@
+const {undoQuotationResidual}=require("./quotation-residual-group-native-contract.cjs");
+const {undoQuotationKpiChanges}=require("./quotation-kpi-group-native-contract.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -117,7 +119,7 @@ test('five advanced menus become adaptive and portable JSX contracts are preserv
     for(const [f,expected] of Object.entries(contract)) {
         const s=read(f),src=ts.createSourceFile(f,s,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
         assert.equal(src.parseDiagnostics.length,0,f);
-        assert.deepEqual(operational(src),expected,f);
+        assert.deepEqual(operational(ts.createSourceFile(f,undoQuotationKpiChanges(f,require("./quotation-detail-access-contract.cjs").undoQuotationDetailAccess(f,undoQuotationResidual(f,s))),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX)),expected,f);
         if(parents.includes(f)) {
             assert.equal((s.match(/panelPresentation="adaptive"/g)||[]).length,1,f);
             assert.doesNotMatch(s,/panelPresentation="legacy-dark"/,f);

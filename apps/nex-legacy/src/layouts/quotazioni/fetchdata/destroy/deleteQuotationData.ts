@@ -1,5 +1,6 @@
 // src/layouts/quotazioni/fetchdata/agent/deleteQuotationData.ts
 import { FetchData } from "examples/Fetch";
+import { canSubmitQuotationCommercialMutation } from "authz/policies/quotationMutation";
 import { Stato } from "layouts/quotazioni/types/quotations";
 import type { MutableRefObject } from "react";
 import type { UserState } from "types/UserContext";
@@ -15,30 +16,6 @@ export interface DeleteQuotationDataProps {
     HandleError: (errorMessage: string) => void;
     ChangeLoadStatus?: (args: { from: string; bool: boolean }) => void;
 }
-
-const norm = (s?: string) =>
-    String(s ?? "")
-        .normalize("NFD")
-        // @ts-ignore unicode property escapes
-        .replace(/\p{Diacritic}/gu, "")
-        .trim()
-        .toLowerCase();
-
-const AGENT_ROLE_NAMES = new Set(["commerciale", "agente", "agent"].map(norm));
-
-const isAgent = (user?: UserState | null): boolean => {
-    const details: any = user?.details ?? {};
-    if (AGENT_ROLE_NAMES.has(norm(details?.ruolo))) return true;
-
-    const mr = details?.multiRuolo;
-    if (Array.isArray(mr)) {
-        for (const entry of mr) {
-            if (typeof entry === "string" && AGENT_ROLE_NAMES.has(norm(entry))) return true;
-            if (entry && typeof entry === "object" && AGENT_ROLE_NAMES.has(norm(entry.ruolo))) return true;
-        }
-    }
-    return false;
-};
 
 const getAgenteId = (user?: UserState | null, override?: string) => {
     if (override && override.trim()) return override.trim();
@@ -67,8 +44,8 @@ export async function deleteQuotationData({
     try {
         ChangeLoadStatus?.({ from: FROM, bool: true });
 
-        if (!isAgent(user)) {
-            HandleError("permesso negato: l’utente non ha il ruolo agente (Commerciale).");
+        if (!canSubmitQuotationCommercialMutation(user)) {
+            HandleError("Permesso negato: il gruppo attivo non è autorizzato a questa operazione sulle quotazioni.");
             return;
         }
 

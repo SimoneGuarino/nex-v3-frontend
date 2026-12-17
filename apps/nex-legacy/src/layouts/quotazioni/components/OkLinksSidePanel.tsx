@@ -12,6 +12,7 @@ import { FiRefreshCw } from "react-icons/fi";
 import { FDBackdrop } from "@nex/fd-ui";
 import { useTour } from "tour/TourProvider";
 import { useUserContext } from "context/UserContext";
+import { resolveQuotationDetailMode } from "authz/policies/quotationDetailAccess";
 
 
 // ——————————————————————————————————————————————————————————
@@ -162,10 +163,10 @@ export const OkLinksSidePanel: React.FC<OkLinksSidePanelProps> = ({
     // LOCK INTERACTION 
     // ——————————————————————————————————————————————————————————
     const { isOpen, index: tourIndex } = useTour();
-    const [userContext] = useUserContext() as any;
-    const ruolo = userContext.details.ruolo as string;
-    const isCad = ruolo === "Commerciale" || ruolo === "Admin" || ruolo === "Dev";
-    const isBuyer = ruolo === "Buyer";
+    const [userContext] = useUserContext();
+    const mode = resolveQuotationDetailMode(userContext);
+    const isCad = mode === "AGENT" || mode === "ADMIN";
+    const isBuyer = mode === "BUYER";
 
     const lockInteractions =
         isOpen && ((isCad && (tourIndex === 82)) || (isBuyer && (tourIndex === 50)));

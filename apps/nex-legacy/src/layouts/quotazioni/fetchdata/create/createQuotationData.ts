@@ -7,6 +7,7 @@
  */
 
 import { FetchData } from "examples/Fetch";
+import { canSubmitQuotationCommercialMutation } from "authz/policies/quotationMutation";
 import { filterTypeOptions } from "layouts/quotazioni/types/quotations";
 import type { MutableRefObject } from "react";
 import type { UserState } from "types/UserContext";
@@ -33,30 +34,6 @@ export interface CreateQuotationDataProps {
 // ——————————————————————————————————————————————————————————
 // HELPERS
 // ——————————————————————————————————————————————————————————
-const norm = (s?: string) =>
-    String(s ?? "")
-        .normalize("NFD")
-        // @ts-ignore unicode property escapes
-        .replace(/\p{Diacritic}/gu, "")
-        .trim()
-        .toLowerCase();
-
-const AGENT_ROLE_NAMES = new Set(["commerciale", "agente", "agent"].map(norm));
-
-const isAgent = (user?: UserState | null): boolean => {
-    const details: any = user?.details ?? {};
-    if (AGENT_ROLE_NAMES.has(norm(details?.ruolo))) return true;
-
-    const mr = details?.multiRuolo;
-    if (Array.isArray(mr)) {
-        for (const entry of mr) {
-            if (typeof entry === "string" && AGENT_ROLE_NAMES.has(norm(entry))) return true;
-            if (entry && typeof entry === "object" && AGENT_ROLE_NAMES.has(norm(entry.ruolo))) return true;
-        }
-    }
-    return false;
-};
-
 const isValidTipologia = (t: unknown): t is Tipologia =>
     typeof t === "string" && filterTypeOptions.includes(t);
 
@@ -112,9 +89,9 @@ export async function createQuotationData({
             extra: payload.extraForm
         };
 
-        // controllo ruolo
-        if (!isAgent(user)) {
-            HandleError("permesso negato: l’utente non ha il ruolo agente (Commerciale).");
+        // Preflight PEX del gruppo attivo; il backend verifica anche ownership e stato.
+        if (!canSubmitQuotationCommercialMutation(user)) {
+            HandleError("Permesso negato: il gruppo attivo non è autorizzato a questa operazione sulle quotazioni.");
             return;
         };
 

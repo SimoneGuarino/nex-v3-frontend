@@ -1,3 +1,5 @@
+const {undoQuotationResidual}=require("./quotation-residual-group-native-contract.cjs");
+const {undoDelegationChanges}=require("./quotation-delegations-group-native-contract.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -44,7 +46,7 @@ const contracts={
   "apps/nex-legacy/src/layouts/quotazioni/types/quotations.ts": "6c6643f3b069143ed81229dc287ec14f49dfba552eeb14cfe37f2f459708edbf"
 };
 function fingerprint(file,body) {
- body=body.replace(/\r\n/g,'\n');
+ body=undoDelegationChanges(file,undoQuotationResidual(file,body));
  const source=ts.createSourceFile(file,body,ts.ScriptTarget.Latest,true,file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
  assert.equal(source.parseDiagnostics.length,0,file);
  const edits=[];

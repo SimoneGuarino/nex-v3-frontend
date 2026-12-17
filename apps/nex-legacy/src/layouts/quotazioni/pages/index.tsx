@@ -320,6 +320,7 @@ function QuotazioniWorkspace() {
     const isCommercialRole = isAuthzReady && hasCap(CAPS.QUOTAZIONI_AGENT_MODE);
     const isBuyerMode = isAuthzReady && hasCap(CAPS.QUOTAZIONI_BUYER_MODE);
     const isAgent = isAdminDevLifecycle || isCommercialRole;
+    const kpiMode = isAdminDevLifecycle ? "ADMIN" : isCommercialRole ? "AGENT" : isBuyerMode ? "BUYER" : null;
     const tourPersona = resolveQuotationTourPersona(hasCap);
     const isAgentManager = isCommercialRole && hasCap(CAPS.QUOTAZIONI_MANAGER_AGENT);
 
@@ -1351,8 +1352,13 @@ function QuotazioniWorkspace() {
                     />
                     <div className={view === "main" ? "contents" : "hidden"}>
                         <>
-                            {visibilityMode === "OPERATIONAL" && (
-                                <StatsPanel userDetails={userDetails} filters={statsFilters} />
+                            {visibilityMode === "OPERATIONAL" && kpiMode && userDetails?.authz?.activeGroupId && (
+                                <StatsPanel
+                                    key={JSON.stringify([actorId, userDetails.authz.activeGroupId, kpiMode, userDetails.authz.version, userDetails.authz.caps])}
+                                    userId={actorId}
+                                    mode={kpiMode}
+                                    filters={statsFilters}
+                                />
                             )}
 
                             {!loading.general_data ? (

@@ -1,4 +1,5 @@
 import { FetchData } from "examples/Fetch";
+import { canSubmitQuotationCommercialMutation } from "authz/policies/quotationMutation";
 import type { MutableRefObject } from "react";
 import type { UserState } from "types/UserContext";
 import type { CartProductDTO, ContropropostaDTO, ProductEventDTO } from "../../types/qts_product";
@@ -142,30 +143,6 @@ type DeleteCommercialAlternativeSuggestionAPIParams = {
 // ——————————————————————————————————————————————————————————
 // UTILS
 // ——————————————————————————————————————————————————————————
-const norm = (s?: string) =>
-    String(s ?? "")
-        .normalize("NFD")
-        // @ts-ignore unicode property escapes
-        .replace(/\p{Diacritic}/gu, "")
-        .trim()
-        .toLowerCase();
-
-const AGENT_ROLE_NAMES = new Set(["commerciale", "agente", "agent"].map(norm));
-
-const isAgent = (user?: UserState | null): boolean => {
-    const details: any = user?.details ?? {};
-    if (AGENT_ROLE_NAMES.has(norm(details?.ruolo))) return true;
-
-    const mr = details?.multiRuolo;
-    if (Array.isArray(mr)) {
-        for (const entry of mr) {
-            if (typeof entry === "string" && AGENT_ROLE_NAMES.has(norm(entry))) return true;
-            if (entry && typeof entry === "object" && AGENT_ROLE_NAMES.has(norm(entry.ruolo))) return true;
-        }
-    }
-    return false;
-};
-
 const isObjectId = (v: unknown): v is string =>
     typeof v === "string" && /^[0-9a-fA-F]{24}$/.test(v.trim());
 
@@ -208,9 +185,9 @@ export async function AddProductsToCartAPI({
         ChangeLoadStatus?.({ from: FROM, bool: true });
         const errors: string[] = [];
 
-        // ruolo
-        if (!isAgent(user)) {
-            HandleError("permesso negato: l’utente non ha il ruolo agente (Commerciale).");
+        // Preflight PEX del gruppo attivo.
+        if (!canSubmitQuotationCommercialMutation(user)) {
+            HandleError("Permesso negato: il gruppo attivo non è autorizzato a questa operazione sulle quotazioni.");
             return;
         };
 
@@ -289,9 +266,9 @@ export async function DeleteProductsToCartAPI({
         ChangeLoadStatus?.({ from: FROM, bool: true });
         const errors: string[] = [];
 
-        // ruolo
-        if (!isAgent(user)) {
-            HandleError("permesso negato: l’utente non ha il ruolo agente (Commerciale).");
+        // Preflight PEX del gruppo attivo.
+        if (!canSubmitQuotationCommercialMutation(user)) {
+            HandleError("Permesso negato: il gruppo attivo non è autorizzato a questa operazione sulle quotazioni.");
             return;
         };
 

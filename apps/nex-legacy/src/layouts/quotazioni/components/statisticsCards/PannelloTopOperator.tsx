@@ -23,7 +23,7 @@ const FaRegChartBarIcon = FaRegChartBar as React.FC<{ size?: number; className?:
 // ——————————————————————————————————————————————————————————
 interface PannelloTopOperatorProps {
     mese: string;
-    userDetails?: any;
+    canSwitch: boolean;
     showAgent: boolean;
     onToggleAgent: () => void;
     showChart: boolean;
@@ -45,7 +45,7 @@ const fmtPct = (n: any) => `${Math.round(Number(n ?? 0))}%`;
 // ——————————————————————————————————————————————————————————
 export function PannelloTopOperator({
     mese,
-    userDetails,
+    canSwitch,
     showAgent,
     onToggleAgent,
     showChart,
@@ -55,11 +55,6 @@ export function PannelloTopOperator({
     loading,
 }: PannelloTopOperatorProps) {
     const [topN, setTopN] = useState<number>(10);
-
-    const canSwitch =
-        userDetails?.ruolo === "Dev" ||
-        userDetails?.ruolo === "Admin" ||
-        userDetails?.ruolo === "Amministrativo";
 
     const totalValue = Number(kpi?.totalValue ?? 0);
     const trend = (kpi?.trendPct ?? null) as number | null;
@@ -103,11 +98,7 @@ export function PannelloTopOperator({
             <div className="flex items-center justify-between">
                 <h1 className="text-sm">
                     {" "}
-                    {userDetails?.ruolo === "Buyer"
-                        ? `Top Agent (${mese})`
-                        : userDetails?.ruolo === "Commerciale"
-                            ? `${showAgent ? "Top Agent" : "Top Buyer"} (${mese})`
-                            : `${showAgent ? "Top Agent" : "Top Buyer"} (${mese})`}
+                    {`${showAgent ? "Top Agent" : "Top Buyer"} (${mese})`}
                 </h1>
 
                 <div className="flex items-center gap-1">

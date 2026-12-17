@@ -1,5 +1,6 @@
 //src\tour\useSectionTour.tsx
-import { useEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo } from "react";
+import { useLocation } from "react-router-dom";
 import { useTour } from "./TourProvider";
 import { getStepsFor, TourKey, Role } from "./tours";
 import { useAuthz } from "authz/useAuthz";
@@ -18,6 +19,7 @@ export function useSectionTour({
     actions?: { [stepIndex: number]: (currStep?: number, skip?: (to: number) => void) => void };
 }) {
     const tour = useTour();
+    const { pathname } = useLocation();
     const { hasCap } = useAuthz();
 
     const steps: any = useMemo(() => (stepsOverride ?? getStepsFor(keys, user.role, hasCap)).filter(s => !s.requiredCap || hasCap(s.requiredCap)).map(s => ({
@@ -41,21 +43,25 @@ export function useSectionTour({
         tour.startIfNeeded({ id, version, user, steps, keys, autoStart, autoStartDelay, actions });
     }, [id, version, user.id, user.role, steps, autoStart, autoStartDelay, actions]);
 
-    //per tasto reset tour globale su navbar
-    if (typeof window !== "undefined") {
+    // The navbar also uses React Router's pathname, relative to the Legacy
+    // basename. Never compare it with window.location.pathname (/legacy/...).
+    useLayoutEffect(() => {
+        if (typeof window === "undefined" || !steps.length) return;
         const w = window as any;
-
-        w.__fdCurrentTourRestart = () => {
-            // resetta lo stato "visto" di questo tour
+        const restart = () => {
             tour.reset(id, version, user.id);
-            // e lo riapre subito dall'inizio
             tour.open({ id, version, user, steps, actions, keys });
         };
+        w.__fdCurrentTourRestart = restart;
+        w.__fdCurrentTourPath = pathname;
 
-        // salviamo anche la pagina su cui questo tour è stato registrato
-        w.__fdCurrentTourPath = window.location.pathname;
-    }
-    //
+        return () => {
+            // A newer section may already own the bridge.
+            if (w.__fdCurrentTourRestart !== restart) return;
+            delete w.__fdCurrentTourRestart;
+            delete w.__fdCurrentTourPath;
+        };
+    }, [pathname, id, version, user.id, user.role, steps, actions, keys, tour.reset, tour.open]);
 
     return {
         start: () => tour.open({ id, version, user, steps, keys, actions: actions }),

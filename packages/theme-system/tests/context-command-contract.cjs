@@ -1,3 +1,5 @@
+const {undoQuotationResidual}=require("./quotation-residual-group-native-contract.cjs");
+const {undoQuotationKpiChanges}=require("./quotation-kpi-group-native-contract.cjs");
 const assert=require('node:assert/strict'),crypto=require('node:crypto');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const contracts={
@@ -189,7 +191,7 @@ const contracts={
   }
 };
 function undoContextCommands(f,source){
- const body=source.replace(/\r\n/g,'\n'),c=contracts[f];if(!c)return body;
+ const body=undoQuotationKpiChanges(f,undoQuotationResidual(f,source)),c=contracts[f];if(!c)return body;
  assert.equal(hash(body),c.afterSha256,`${f}: P06.3 candidate drift`);
  let result=body;
  for(const e of [...c.edits].sort((a,b)=>b.offset-a.offset)){

@@ -77,7 +77,8 @@ import { DuplicateQuotationModal } from "../components/details/DuplicateQuotatio
 import QuotationCard from "../components/details/tables/QuotationCard";
 import { enqueueSnackbar } from "components/MessageBox";
 import placeholder from "assets/images/placeholder/av5c8336583e291842624.webp";
-import { CheckRole } from "utils/checkRole";
+import { resolveQuotationDetailMode, canBuyerOperateDetailRow } from "authz/policies/quotationDetailAccess";
+import { resolveQuotationTourPersona } from "../tour/viewerPersona";
 import { OkLinksSidePanel } from "../components/OkLinksSidePanel";
 import { FDSkeletonLayout, FDSkeletonPresets, FDSkeletonSwitch } from "@nex/fd-ui";
 import { useExitTourMockDetails } from "../tour/useExitTourMockDetails";
@@ -94,8 +95,8 @@ import { useQuotazioniDetailsTourRuntime } from "../tour/useQuotazioniDetailsTou
 
 //tour
 import { useTour } from "tour/TourProvider";
-import type { Role } from "tour/types";
 import { useAuthz } from "authz/useAuthz";
+import { useUserContext } from "context/UserContext";
 import { CAPS } from "authz/caps";
 
 import { useQuotationWorkflowExit } from "../hook/useQuotationWorkflowExit";
@@ -245,12 +246,11 @@ function formatBuyerDelegationPerson(
  *
  * Il componente è solo presentazionale: la presenza del notice non concede alcuna autorizzazione.
  */
-const BuyerDelegationNotice: React.FC<{ row: any; userState: any }> = ({ row, userState }) => {
-    const isBuyerActor = userState?.details?.ruolo === CheckRole(2);
+const BuyerDelegationNotice: React.FC<{ row: any; isBuyerActor: boolean }> = ({ row, isBuyerActor }) => {
     const activeContext = row?.buyerWorkContext;
     const delegatedAction = getBuyerDelegationLastAction(row);
     const isActiveBuyerDelegation = Boolean(
-        isBuyerActor && activeContext?.mode === "DELEGATED" && activeContext?.delegation
+        isBuyerActor && activeContext?.canOperate === true && activeContext?.mode === "DELEGATED" && activeContext?.delegation
     );
 
     const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
@@ -341,6 +341,15 @@ const BuyerDelegationNotice: React.FC<{ row: any; userState: any }> = ({ row, us
 // MAIN COMPONENTS
 // ——————————————————————————————————————————————————————————
 export function QuotationDetails() {
+    const [session] = useUserContext();
+    const details = session?.details;
+    // Unmount previous rows, draft inputs and in-flight work on authority changes.
+    const contextKey = JSON.stringify([details?._id, details?.authz?.tenant,
+        details?.authz?.activeGroupId, details?.authz?.caps]);
+    return <QuotationDetailsContext key={contextKey} />;
+}
+
+function QuotationDetailsContext() {
     useQuotationWorkflowExit();
     const navigate = useNavigate();
     const { hasCap, isReady: isAuthzReady } = useAuthz();
@@ -544,12 +553,15 @@ export function QuotationDetails() {
     // Non registriamo `useSectionTour` nel dettaglio: in questo modo evitiamo che
     // il restart del tour venga ancorato alla route dettaglio e riparta dallo step 0.
     const { isOpen, index: tourIndex, activeStepSelector } = useTour();
-    const ruolo = (userState?.details?.ruolo as string) ?? "";
-    const { isCad, isBuyer, lockInteractions, shouldDisableTourSendNoteButton } =
+    const actorMode = resolveQuotationDetailMode(isAuthzReady ? userState : null);
+    const isBuyer = actorMode === "BUYER";
+    const isAgent = actorMode === "AGENT";
+    const tourPersona = resolveQuotationTourPersona(cap => actorMode !== "NONE" && hasCap(cap));
+    const { isCad, lockInteractions, shouldDisableTourSendNoteButton } =
         computeQuotazioniDetailsTourUiFlags({
             isTourOpen: isOpen,
             tourIndex,
-            role: ruolo,
+            role: tourPersona,
         });
 
     // Step specifico del pannello filtri prodotti nel tour dettaglio quotazione.
@@ -671,10 +683,10 @@ export function QuotationDetails() {
     const runTourCadAsPanelSeedSearch = useCallback(() => {
         runTourCadAsPanelSeedSearchRuntime({
             quotationId,
-            viewerRole: (userState?.details?.ruolo as string) ?? "",
+            viewerRole: tourPersona,
             searchDebounced,
         });
-    }, [quotationId, userState?.details?.ruolo, searchDebounced]);
+    }, [quotationId, tourPersona, searchDebounced]);
 
     /**
      * Reset selezione sostituzione per il tour buyer quando l'utente torna indietro.
@@ -716,7 +728,7 @@ export function QuotationDetails() {
         isTourOpen: isOpen,
         tourIndex,
         activeStepSelector,
-        role: (userState?.details?.ruolo as Role) ?? "Tester",
+        role: tourPersona,
         setOpenFilters,
         setOpenSearch,
         setOpenCustomersDetails,
@@ -812,45 +824,12 @@ export function QuotationDetails() {
         });
     }, [cart, canReadAllPreviousConditions, canReadPreviousConditions, currentBuyerCode]);
 
-    /**
-     * Compatibility adapter per il pannello prodotto legacy.
-     *
-     * `ProductsDetails` abilita storicamente le azioni Buyer confrontando
-     * `product.codice_buyer` con `userState.details.codici.buyer`.
-     * Per una riga delegata non alteriamo né il prodotto né il contesto utente
-     * globale: passiamo soltanto al pannello una view locale in cui il codice
-     * buyer operativo coincide con il titolare della riga, ma esclusivamente
-     * quando il backend ha restituito `buyerWorkContext.canOperate=true`.
-     *
-     * L'autorizzazione definitiva resta comunque server-side.
-     */
-    const productPanelUserState = useMemo(() => {
-        const buyerContext = (openProductQtsSettings as any)?.buyerWorkContext;
-        if (
-            !userState ||
-            userState?.details?.ruolo !== CheckRole(2) ||
-            buyerContext?.mode !== "DELEGATED" ||
-            buyerContext?.canOperate !== true
-        ) {
-            return userState;
-        }
-
-        const assignedBuyerCode = String(
-            buyerContext?.assignedBuyerCode ?? openProductQtsSettings?.codice_buyer ?? ""
-        ).trim();
-        if (!assignedBuyerCode) return userState;
-
-        return {
-            ...userState,
-            details: {
-                ...userState.details,
-                codici: {
-                    ...(userState.details?.codici ?? {}),
-                    buyer: assignedBuyerCode,
-                },
-            },
-        };
-    }, [openProductQtsSettings, userState]);
+    // Il codice operativo e la delega sono autorizzazioni della riga, non ruoli utente.
+    const buyerCanOperate = canBuyerOperateDetailRow(
+        actorMode,
+        openProductQtsSettings,
+        currentBuyerCode,
+    );
 
     const reopenConditionSummary = useMemo(() => {
         let total = 0;
@@ -1489,7 +1468,7 @@ export function QuotationDetails() {
                                     fetchQuotationOkLinks={fetchQuotationOkLinks}
                                     loading={loading}
                                     setLoading={setLoading}
-                                    isAgent={(userState && userState?.details?.ruolo == CheckRole(3)) ?? false}
+                                    isAgent={isAgent}
                                 />
                             </div>
                             <div data-tour="quotazioni-cart-card">
@@ -1724,18 +1703,17 @@ export function QuotationDetails() {
                 setCustomRecent={setRecentSearch}
             />
 
-            <BuyerDelegationNotice row={openProductQtsSettings} userState={userState} />
+            <BuyerDelegationNotice row={openProductQtsSettings} isBuyerActor={isBuyer} />
 
             <ProductsDetails
                 open={!!openProductQtsSettings}
                 onClose={() => setOpenProductQtsSettings(null)}
                 product={openProductQtsSettings as CartProductDTO | TextRequestCartDTO}
                 qtsState={qts?.stato ?? null}
-                isBuyer={(userState && userState?.details?.ruolo == CheckRole(2)) ?? false}
-                isAgent={(userState && userState?.details?.ruolo == CheckRole(3)) ?? false}
-                CheckAdminDev={CheckAdminDev}
-                /* Stato dell'utente */
-                userState={productPanelUserState}
+                isBuyer={isBuyer}
+                isAgent={isAgent}
+                CheckAdminDev={actorMode === "ADMIN"}
+                buyerCanOperate={buyerCanOperate}
                 onOpenSubstitutionSearch={() => {
                     searchDebounced("");
                 }}

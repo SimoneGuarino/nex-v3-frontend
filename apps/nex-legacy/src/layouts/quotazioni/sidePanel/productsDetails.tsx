@@ -39,7 +39,7 @@ import { FDButton } from "@nex/fd-ui";
 import { FDIconButton } from "@nex/fd-ui";
 import { FDDate } from "@nex/fd-ui";
 import { useExpiryCountdown } from "../hook/useQuotationClosureGate";
-import { UserState } from "types/UserContext";
+import { resolveQuotationProductActions } from "authz/policies/quotationDetailAccess";
 import { formatISODate, toLocalDateTimeInputValue } from "utils/date/getDate";
 import { CapitalizeFirstLetter } from "utils/string/capitalize";
 import { CategoryIndex, normalizeKey } from "../hook/useDetailsQuotation";
@@ -67,7 +67,7 @@ type ProductsDetailsProps = {
     open: boolean;
     onClose: () => void;
     product: CartProductDTO | TextRequestCartDTO;
-    /** true se Buyer/Admin/Dev (CheckAdminDev) */
+    /** Modalita Buyer del contesto attivo. */
     isBuyer: boolean;
     /** true se Agent */
     isAgent: boolean;
@@ -153,7 +153,7 @@ type ProductsDetailsProps = {
     onSelectCounterProposal: (proposalId: string) => void;
     /** Stato che definisce un ulteriore condizione di blocco per interagire con il prodotto */
     locked?: boolean;
-    userState?: UserState | null;
+    buyerCanOperate: boolean;
     CheckAdminDev: boolean;
     /** Lock pannello principale guidato dal tour. */
     tourProductPanelLock?: boolean;
@@ -2087,7 +2087,7 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
     onAutoOpenProductDetailsHandled,
     onSelectCounterProposal,
     locked,
-    userState,
+    buyerCanOperate,
     CheckAdminDev,
     categoryIndex,
     tourProductPanelLock = false,
@@ -2319,27 +2319,10 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
     const hasActiveProposal = controproposte.length > 0;
 
     const stato = product?.quotazione?.stato ?? "ATTESA_VALUTAZIONE";
-    /** Definisce lo stato di lock della quotazione quando la quotazione assume questi stati esplicitati */
-    const isQtsLockedState = ['OK', 'KO', 'VALIDAZIONE', 'BOZZA'].includes(qtsState ?? '');
-    const isBuyerFlowState =
-        stato === "ATTESA_VALUTAZIONE" ||
-        stato === "CONTROPROPOSTA_RICHIESTA" ||
-        stato === "ATTESA_APPROVAZIONE" ||
-        stato === "CONTROPROPOSTA_INVIATA";
-
-
-    /**
-     * Mostra le azioni del buyer quando:
-     - la quotazione è in uno stato di flusso buyer (ATTESA_VALUTAZIONE, CONTROPROPOSTA_RICHIESTA, ATTESA_APPROVAZIONE, CONTROPROPOSTA_INVIATA)
-     - l'utente è un buyer con lo stesso codice buyer o un admin/dev
-     - e non è in stato di blocco (es. APPROVATA, VALIDAZIONE, RIFIUTATA, BOZZA)
-     */
-    const showBuyerActions = !locked && !isAgent && (CheckAdminDev || (
-        (product && !!userState?.details?.codici?.buyer && product.codice_buyer === userState.details.codici.buyer && isBuyer)
-    )) && isBuyerFlowState && !isQtsLockedState;
-
-    const showAgentActions = (CheckAdminDev || isAgent) && !locked && !isBuyer && !isQtsLockedState;
-    const ruoloLabel = isBuyer ? "Buyer / Admin / Dev" : "Commerciale";
+    const { showBuyerActions, showAgentActions, canWriteNote, modeLabel } = resolveQuotationProductActions({
+        isBuyer, isAgent, isAdmin: CheckAdminDev, buyerCanOperate,
+        locked: Boolean(locked), quotationState: qtsState, productState: stato,
+    });
     const lastEvent = (product?.eventi ?? [])
         .slice()
         .sort((a, b) => a.timestamp.localeCompare(b.timestamp))
@@ -2660,11 +2643,11 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
                                     </div>}
                                 >
                                     <div className="flex flex-col h-full gap-4">
-                                        {/* chip ruolo */}
+                                        {/* Modalita operativa corrente */}
                                         <div className="flex items-center justify-between mb-1">
                                             <span className="inline-flex items-center gap-1 rounded-full nex-op-panel-surface border nex-op-border px-2 py-[3px] text-[10px] nex-op-secondary shadow-sm">
                                                 <span className="w-1.5 h-1.5 rounded-full nex-op-status-bar-info" />
-                                                {ruoloLabel}
+                                                {modeLabel}
                                             </span>
                                         </div>
 
@@ -2720,7 +2703,7 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
                                         {!isTextRequest && RenderResumeCommercialAlternativesSection()}
 
                                         {/* NOTE ACTION-PHASE */}
-                                        {((![
+                                        {(canWriteNote && (![
                                             "CONTROPROPOSTA_RIFIUTATA",
                                             "CONTROPROPOSTA_ACCETTATA",
                                             "VALUTAZIONE_COMPLETATA",
@@ -2739,7 +2722,7 @@ export const ProductsDetails: React.FC<ProductsDetailsProps> = ({
                                                         Inserisci una Nota
                                                     </p>
                                                     <label className="text-[11px] nex-op-muted">
-                                                        Note per il commerciale (opzionale)
+                                                        {isAgent ? "Note per il buyer (opzionale)" : "Note per il commerciale (opzionale)"}
                                                     </label>
                                                     <textarea
                                                         value={currentProposalNote ?? ""}

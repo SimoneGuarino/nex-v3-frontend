@@ -42,3 +42,5 @@ export type { FDSharePanelProps, ShareResult, FetchUsersFn } from "./components/
 export { default as FDConfirmationDialog, type FDConfirmationTone } from "./components/UI/box/FDConfirmationDialog";
 
 export { default as FDSnackbar, type FDSnackbarProps, type FDSnackbarTone } from "./components/UI/feedback/FDSnackbar";
+
+export { default as FDAppLauncher, type FDAppLauncherProps } from "./components/UI/menu/FDAppLauncher";

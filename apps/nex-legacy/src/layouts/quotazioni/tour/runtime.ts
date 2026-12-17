@@ -2,7 +2,6 @@
 import type { CartProductDTO, ProductDoc, TextRequestCartDTO } from "../types/qts_product";
 import type { QuotazioneDTO } from "../types/quotations";
 import type { ClosureDraft } from "../types/closure";
-import { getRolesMappedByIndex } from "utils/ruoli/index";
 import {
     TOUR_STATIC_PRODUCT,
     TOUR_STATIC_SUBSTITUTION_PRODUCT,
@@ -139,29 +138,13 @@ export function hydrateTourQuotationDetailsState({
 
 /**
  * Determina se il viewer corrente appartiene al gruppo CAD
- * (Commerciale/Admin/Dev), anche quando il ruolo arriva come indice numerico.
+ * (Commerciale/Admin/Dev), usando esclusivamente la persona del tutorial derivata dai PEX.
  *
  * - il comportamento richiesto Ã¨ limitato a CAD;
  * - centralizziamo qui la regola per evitare condizioni duplicate nei componenti.
  */
 function isCommercialAdminDevViewer(viewerRole?: string | null): boolean {
-    const roleRaw = String(viewerRole ?? "").trim();
-    const roleNorm = roleRaw.toLowerCase();
-
-    if (
-        roleNorm === "commerciale" ||
-        roleNorm === "admin" ||
-        roleNorm === "dev"
-    ) {
-        return true;
-    }
-
-    if (/^\d+$/.test(roleRaw)) {
-        const mapped = String(getRolesMappedByIndex()[roleRaw] ?? "").trim().toLowerCase();
-        return mapped === "commerciale" || mapped === "admin" || mapped === "dev";
-    }
-
-    return false;
+    return viewerRole === "Commerciale" || viewerRole === "Admin" || viewerRole === "Dev";
 }
 
 /**

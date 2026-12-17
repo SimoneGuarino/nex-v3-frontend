@@ -37,7 +37,7 @@ import {
 
 import { Chat } from "./components/chat";
 import { useGeneralDataContext } from "context/GeneralDataContext";
-import { FDIconButton, FDButton, ContextMenu } from "@nex/fd-ui";
+import { FDIconButton, FDButton, ContextMenu, FDAppLauncher } from "@nex/fd-ui";
 import { UserInfo } from "./components/userInfo";
 import { ChangeSessionGroupContext } from "classes/log-out";
 import { OnlineUsers } from "examples/Navbars/components/usersOnline";
@@ -51,11 +51,12 @@ import MDBox from "components/MDBox";
 import { useLocation } from "react-router-dom";
 import TourModal from "tour/components/UI/TourModal";
 import { MdOutlineExplore as MdOutlineExploreRaw } from "react-icons/md";
-import { clearSession, getAnchorRectFromElement, navigateToApp, toggleGlobalPanel } from "@nex/shared-platform";
+import { clearSession, getAnchorRectFromElement, navigateToApp, navigateToPath, toggleGlobalPanel } from "@nex/shared-platform";
 import { useNexTheme } from "@nex/theme-system";
 import { useAuthz } from "authz/useAuthz";
 import { CAPS } from "authz/caps";
 import { useResponsiveSidebar } from "../Sidenav/useResponsiveSidebar";
+import { canLaunchAccessBuilder } from "../Sidenav/appLauncherAccess";
 import { activeTrail } from "../Sidenav/navigationModel";
 import "../Sidenav/adaptiveNavigation.css";
 
@@ -478,6 +479,7 @@ const DashboardNavbar: FC<DashboardNavbarProps> = ({
             >
                 <div className="nex-adaptive-topbar-leading">
                     {hasSidebar && isMobile && <FDIconButton asMotion={false} icon={<SidebarIcon size={20}/>} variant="text" aria-label={sidebarOpen ? 'Chiudi navigazione' : 'Apri navigazione'} dataTooltipId="btn-sidenav-icon-tooltip" dataTooltipContent="Navigazione" onClick={handleMobileSidebar} />}
+                    <FDAppLauncher active="legacy" onSwitch={canLaunchAccessBuilder(navigationRoutes) ? () => navigateToPath("/access-builder") : undefined} />
                     <div className="nex-adaptive-breadcrumb" aria-label="Percorso corrente" title={breadcrumb.map(node => node.name).join(' / ')}>
                         <span>Workspace</span>{breadcrumb.map((node, index) => <React.Fragment key={node.key}><span aria-hidden="true">/</span>{index === breadcrumb.length - 1 ? <strong>{node.name}</strong> : <span>{node.name}</span>}</React.Fragment>)}
                     </div>

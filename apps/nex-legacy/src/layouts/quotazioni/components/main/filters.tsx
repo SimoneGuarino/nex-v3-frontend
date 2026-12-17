@@ -5,6 +5,7 @@ import { FDInput } from "@nex/fd-ui";
 import { FDButton } from "@nex/fd-ui";
 import { filterStateOptions, filterTypeOptions } from "layouts/quotazioni/types/quotations";
 import { useUserContext } from "context/UserContext";
+import { resolveQuotationDetailMode } from "authz/policies/quotationDetailAccess";
 import { useTour } from "tour/TourProvider";
 import { RiArrowGoBackLine } from "react-icons/ri";
 import { FiRotateCcw } from "react-icons/fi";
@@ -82,13 +83,13 @@ const Filters: React.FC<FiltersProps> = ({
     setOpenSearch,
     closeFilters
 }) => {
-    const [userContext] = useUserContext() as any;
-    const ruolo = userContext.details.ruolo as string;
+    const [userContext] = useUserContext();
+    const mode = resolveQuotationDetailMode(userContext);
     //Lock interazioni menu filtri durante il tour (differenziato per ruolo)
     const { isOpen, index: tourIndex } = useTour();
 
-    const isCad = ruolo === "Commerciale" || ruolo === "Admin" || ruolo === "Dev";
-    const isBuyer = ruolo === "Buyer";
+    const isCad = mode === "AGENT" || mode === "ADMIN";
+    const isBuyer = mode === "BUYER";
 
     const lockInteractions =
         isOpen &&
@@ -275,7 +276,7 @@ const Filters: React.FC<FiltersProps> = ({
             </div>
 
             {/* filtri agente/buyer */}
-            {ruolo === "Buyer" ? (
+            {mode === "BUYER" ? (
                 // filtro commerciali per buyers
                 <div>
                     <div className="flex items-center justify-between text-xs mb-1">
@@ -295,7 +296,7 @@ const Filters: React.FC<FiltersProps> = ({
                         menuMaxHeight={240}
                     />
                 </div>
-            ) : ruolo === "Commerciale" ? (
+            ) : mode === "AGENT" ? (
                 // filtro buyers per commerciali
                 <div>
                     <div className="flex items-center justify-between text-xs mb-1">
@@ -316,8 +317,8 @@ const Filters: React.FC<FiltersProps> = ({
                         menuPlacement="bottom-start"
                     />
                 </div>
-            ) : (
-                // filtro commerciale e buyers per altri ruoli
+            ) : mode === "ADMIN" ? (
+                // Entrambi i filtri per la modalità amministrativa
                 <>
                     <div>
                         <div className="flex items-center justify-between text-xs mb-1">
@@ -358,7 +359,7 @@ const Filters: React.FC<FiltersProps> = ({
                         />
                     </div>
                 </>
-            )}
+            ) : null}
 
             <AnalyticsFilterAccordion
                 id="analytics-filters-agenti"

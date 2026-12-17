@@ -8,7 +8,7 @@
  * - esegue un pre-check locale degli overlap per prevenire errori evidenti prima del submit.
  *
  * Sicurezza: filtri, overlap e candidati lato FE migliorano l'esperienza ma NON sono enforcement. Orders valida
- * nuovamente principalType, capability, ruoli, intervalli, catene e concorrenza prima della persistenza.
+ * nuovamente principalType, capability, appartenenze effettive, intervalli, catene e concorrenza prima della persistenza.
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -24,7 +24,7 @@ import {
 } from "react-icons/md";
 
 import { enqueueSnackbar } from "components/MessageBox";
-import { useGeneralDataContext } from "context/GeneralDataContext";
+import { useUserContext } from "context/UserContext";
 import { FDDialog } from "@nex/fd-ui";
 import { FDButton } from "@nex/fd-ui";
 import { FDDate } from "@nex/fd-ui";
@@ -178,7 +178,17 @@ function matchesDelegationSearch(delegation: UserDelegationDTO, rawSearch: strin
     return searchable.includes(search);
 }
 
-export default function DelegationManagerDialog({
+export default function DelegationManagerDialog(props: Props) {
+    const [userState] = useUserContext();
+    const details = userState?.details;
+    if (!details?.authz?.activeGroupId || !props.allowedPrincipalTypes?.length) return null;
+    return <DelegationManagerDialogContent
+        key={JSON.stringify([details._id, details.authz.tenant, details.authz.activeGroupId, props.allowedPrincipalTypes])}
+        {...props}
+    />;
+}
+
+function DelegationManagerDialogContent({
     open,
     onClose,
     allowedPrincipalTypes = ["AGENT"],
@@ -208,11 +218,6 @@ export default function DelegationManagerDialog({
         overlapLabel: "Commerciale",
         preview: (delegate: string, principal: string) => `${delegate} potrà creare e lavorare solo le nuove Quotazioni nate durante questa sostituzione. Clienti, ownership e KPI resteranno attribuiti a ${principal}.`,
     }, [isBuyerDelegation]);
-
-    // Per le deleghe Buyer riutilizziamo la stessa fonte canonica già usata
-    // dal resto del modulo Quotazioni per assegnazioni/avatar buyer. In questo
-    // modo il dialog non costruisce una seconda anagrafica potenzialmente divergente.
-    const { globalData } = useGeneralDataContext();
 
     const abortRef = useRef<AbortController | null>(null);
     const [loading, setLoading] = useState(false);
@@ -257,8 +262,11 @@ export default function DelegationManagerDialog({
         const controller = new AbortController();
         abortRef.current = controller;
         setLoading(true);
+        setCandidates([]);
+        setDelegations([]);
         try {
             const response = await getQuotationDelegations(principalType, controller);
+            if (controller.signal.aborted) return;
             setDelegations(Array.isArray(response?.data) ? response.data : []);
             setCandidates(Array.isArray(response?.candidates) ? response.candidates : []);
         } catch (error: any) {
@@ -291,43 +299,8 @@ export default function DelegationManagerDialog({
         return () => abortRef.current?.abort();
     }, [load, open, resetForm]);
 
-    const canonicalBuyerCandidates = useMemo<DelegationCandidate[]>(() => {
-        if (!isBuyerDelegation) return [];
-
-        const byUserId = new Map<string, DelegationCandidate>();
-        for (const buyer of globalData?.buyers ?? []) {
-            const userId = String(buyer?._id ?? "").trim();
-            const buyerCode = String(buyer?.codici?.buyer ?? "").trim().toUpperCase();
-            if (!userId || !buyerCode) continue;
-
-            const displayName = [buyer?.nome, buyer?.cognome].filter(Boolean).join(" ").trim()
-                || String(buyer?.username ?? userId);
-
-            byUserId.set(userId, {
-                userId,
-                displayName,
-                username: buyer?.username ?? null,
-                code: buyerCode,
-                buyerCode,
-            });
-        }
-
-        return Array.from(byUserId.values())
-            .sort((a, b) => a.displayName.localeCompare(b.displayName, "it"));
-    }, [globalData?.buyers, isBuyerDelegation]);
-
-    /**
-     * Per BUYER l'anagrafica globale resta la fonte dei dati visuali, ma il set finale
-     * viene intersecato con i candidati validati da Orders. In questo modo UI e backend
-     * condividono esattamente la stessa definizione di "Buyer operativo" e non è possibile
-     * selezionare un utente che il server rifiuterà al submit.
-     */
-    const effectiveCandidates = useMemo<DelegationCandidate[]>(() => {
-        if (!isBuyerDelegation) return candidates;
-
-        const serverCandidateIds = new Set(candidates.map((candidate) => candidate.userId));
-        return canonicalBuyerCandidates.filter((candidate) => serverCandidateIds.has(candidate.userId));
-    }, [candidates, canonicalBuyerCandidates, isBuyerDelegation]);
+    // Orders is the sole authority for the candidate set and operative codes.
+    const effectiveCandidates = candidates;
 
     /**
      * Un codice Buyer può essere condiviso da più persone. Le righe Quotazioni però

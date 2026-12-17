@@ -447,7 +447,7 @@ const contracts = {
   }
 };
 function undoFluid(f,source,strict=true){
- const s=source.replace(/\r\n/g,'\n'),c=contracts[f];if(!c)return s;
+ const s=require('./app-launcher-contract.cjs').undoAppLauncher(f,source,false),c=contracts[f];if(!c)return s;
  if(!strict&&c.before!==null&&hash(s)===c.before)return s;
  assert.equal(hash(s),c.after,f+' P08.0B postimage drift');
  const lines=s.match(/[^\n]*\n|[^\n]+$/g)||[];

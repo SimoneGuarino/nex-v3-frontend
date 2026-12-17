@@ -77,6 +77,18 @@ export function permissionRows(resources: NavigationResource[], grants: Permissi
         ensure(id, resource.permission).resources.push(resource);
     }
     for (const grant of grants) ensure(`permission:${grant.permission}`, grant.permission).grants.push(grant);
+    // Prefer the active, visible menu resource as the label of a shared permission.
+    // The complete alias set remains in the same row, with one grant control.
+    for (const row of rows.values()) {
+        row.resources.sort((a, b) => {
+            const priority = (resource: NavigationResource) =>
+                (resource.status === "ACTIVE" ? 0 : 2) +
+                ((resource.context?.hidden ?? resource.meta?.hidden) ? 1 : 0);
+            return priority(a) - priority(b)
+                || String(a.name ?? "").localeCompare(String(b.name ?? ""), "it")
+                || a._id.localeCompare(b._id);
+        });
+    }
     return [...rows.values()];
 }
 
@@ -156,11 +168,16 @@ export function ResourceLibraryPanel({ resources, directGrants, groupId, pending
                                 <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg text-lg ${main ? resourceTone[main.type] : "nex-access-subtle nex-access-secondary"}`}>{resourceIcon(main?.type)}</span>
                                 <div className="min-w-0 flex-1">
                                     <h4 className="break-words text-sm font-semibold">{main?.name ?? row.permission}</h4>
-                                    <div className="mt-1 text-xs nex-access-muted">{main ? resourceLabel(main.type) : "Permesso fuori catalogo"}{main?.status === "DISABLED" ? " · Risorsa disabilitata" : ""}</div>
+                                    <div className="mt-1 text-xs nex-access-muted">{main ? resourceLabel(main.type) : "Permesso fuori catalogo"}{main?.status === "DISABLED" ? " · Risorsa disabilitata" : ""}{(main?.context?.hidden ?? main?.meta?.hidden) ? " · Nascosta dal menu" : ""}</div>
                                     {row.permission ? <code className="mt-1 block break-all text-xs nex-access-secondary">{row.permission}</code> : <p className="mt-1 text-xs nex-access-muted">Nessuna permission: non assegnabile.</p>}
                                 </div>
                             </div>
-                            {row.resources.length > 1 ? <details className="mt-2 text-xs nex-access-muted"><summary>Condiviso da {row.resources.length} risorse</summary><ul className="mt-1 grid gap-1">{row.resources.map(resource => <li className="break-words" key={resource._id}>{resource.name} · {resourceLabel(resource.type)}</li>)}</ul></details> : null}
+                            {row.resources.length > 1 ? <div className="mt-2 text-xs nex-access-muted">
+                                <p>Condiviso da {row.resources.length} risorse · Stesso permesso anche per:</p>
+                                <ul className="mt-1 grid gap-1">
+                                    {row.resources.slice(1).map(resource => <li className="break-words" key={resource._id}>{resource.name} · {resourceLabel(resource.type)}{(resource.context?.hidden ?? resource.meta?.hidden) ? " · Nascosta dal menu" : ""}{resource.status === "DISABLED" ? " · Disabilitata" : ""}</li>)}
+                                </ul>
+                            </div> : null}
                             {row.permission ? <div className="mt-2 flex flex-wrap items-center gap-1"><span className={`rounded-md px-2 py-1 text-xs font-medium ${stateTone(state)}`}>{stateLabel(state)}</span>{conditional ? <span className="text-xs nex-access-muted">Con condizioni</span> : null}</div> : null}
                             {assignable ? <div className="ab-permission-actions" role="group" aria-label={`Assegnazione diretta: ${row.permission}`}>
                                 {([{ label: "Non assegnato", effect: null, target: "NONE", color: "neutral" }, { label: "Consenti", effect: "ALLOW", target: "ALLOW", color: "success" }, { label: "Nega", effect: "DENY", target: "DENY", color: "error" }] as const).map(option => <FDButton key={option.target} asMotion={false} size="xs" radius="lg" color={option.color} variant={state === option.target ? "soft" : "ghost"} aria-pressed={state === option.target} disabled={busy || conditional || pending || state === option.target} onClick={() => onGrantChange(row.permission, option.effect)}>{option.label}</FDButton>)}

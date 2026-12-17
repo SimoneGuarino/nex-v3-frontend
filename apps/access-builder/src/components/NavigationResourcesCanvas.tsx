@@ -787,16 +787,25 @@ export function NavigationResourcesCanvas({
             >
                 <svg className="pointer-events-none absolute inset-0 overflow-visible" width={canvasSize.width} height={canvasSize.height}>
                     <defs>
-                        <marker id="nav-resource-arrow" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
-                            <path d="M1,1 L1,11 L11,6 z" className={mode === "delete-link" ? "nex-access-arrow-danger" : "nex-access-arrow-neutral"} />
+                        <marker id="nav-resource-arrow" viewBox="0 0 12 12" markerWidth="14" markerHeight="14" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+                            <path d="M1,1 L1,11 L11,6 z" className="nex-access-arrow-neutral" />
+                        </marker>
+                        <marker id="nav-resource-arrow-focused" viewBox="0 0 12 12" markerWidth="18" markerHeight="18" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+                            <path d="M1,1 L1,11 L11,6 z" className="ab-hierarchy-arrow-focused" />
+                        </marker>
+                        <marker id="nav-resource-arrow-danger" viewBox="0 0 12 12" markerWidth="14" markerHeight="14" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+                            <path d="M1,1 L1,11 L11,6 z" className="nex-access-arrow-danger" />
                         </marker>
                     </defs>
                     {connectionTopology.filter(c => visibleIds.has(c.parentId) && visibleIds.has(c.childId) && !collapsed.has(c.parentId)).map((connection) => {
                         const parentPoint = positions[connection.parentId];
                         const childPoint = positions[connection.childId];
                         const path = parentPoint && childPoint ? buildPath(parentPoint, childPoint) : "";
+                        const invalid = connection.parentId === connection.childId || !canBeParent(connection.parent);
+                        const danger = invalid || mode === "delete-link";
+                        const focused = focus.edges.has(connection.id);
                         return (
-                            <g key={connection.id} data-edge-tone={semanticTone(connection.child.type)} data-relation={connection.parentId === connection.childId || !canBeParent(connection.parent) ? "invalid" : connection.child.type === "ACTION" || connection.child.type === "DATA_SCOPE" ? "capability" : "hierarchy"} data-focused={focus.edges.has(connection.id)} data-dimmed={selection.hasSelection && !focus.edges.has(connection.id) && selectionMode}>
+                            <g key={connection.id} data-edge-tone={semanticTone(connection.child.type)} data-relation={invalid ? "invalid" : connection.child.type === "ACTION" || connection.child.type === "DATA_SCOPE" ? "capability" : "hierarchy"} data-focused={focused && !danger} data-dimmed={selection.hasSelection && !focused && selectionMode}>
                                 {mode === "delete-link" ? (
                                     <path
                                         ref={(element) => {
@@ -819,11 +828,11 @@ export function NavigationResourcesCanvas({
                                     }}
                                     d={path}
                                     className={cx(
-                                        "fill-none stroke-[2.2]",
+                                        "fill-none stroke-[2.2] ab-hierarchy-flow",
                                         connection.child.type === "ACTION" || connection.child.type === "DATA_SCOPE" ? "nex-access-edge-info" : "nex-access-edge-neutral",
-                                        mode === "delete-link" && "nex-access-edge-danger",
+                                        danger && "nex-access-edge-danger",
                                     )}
-                                    markerEnd="url(#nav-resource-arrow)"
+                                    markerEnd={danger ? "url(#nav-resource-arrow-danger)" : focused ? "url(#nav-resource-arrow-focused)" : "url(#nav-resource-arrow)"}
                                 />
                             </g>
                         );

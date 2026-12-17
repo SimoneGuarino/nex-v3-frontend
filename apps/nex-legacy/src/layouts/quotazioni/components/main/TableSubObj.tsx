@@ -19,6 +19,7 @@ import { UserAvatar } from "examples/Navbars/components/userInfo";
 import { useGeneralDataContext } from "context/GeneralDataContext";
 import { useTour } from "tour/TourProvider";
 import { useUserContext } from "context/UserContext";
+import { resolveQuotationDetailMode } from "authz/policies/quotationDetailAccess";
 import MDTypography from "components/MDTypography";
 
 
@@ -336,12 +337,12 @@ const TableSubObj: React.FC<TableSubObjProps> = ({
     setData,
 }) => {
     //Lock interazioni tabella quotazioni durante il tour (differenziato per ruolo) [qui isBuyer è già definito sopra]
-    const [userContext] = useUserContext() as any;
-    const ruolo = userContext.details.ruolo as string;
+    const [userContext] = useUserContext();
+    const mode = resolveQuotationDetailMode(userContext);
     //Lock interazioni menu filtri durante il tour (differenziato per ruolo)
     const { isOpen, index: tourIndex } = useTour();
 
-    const isCad = ruolo === "Commerciale" || ruolo === "Admin" || ruolo === "Dev";
+    const isCad = mode === "AGENT" || mode === "ADMIN";
 
     const lockInteractions = isOpen && ((isCad && tourIndex === 13) || (isBuyer && tourIndex === 8));
     //

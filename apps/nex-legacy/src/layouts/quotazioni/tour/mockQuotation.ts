@@ -5,7 +5,6 @@ import type { CartProductDTO, ProductDoc, TextRequestCartDTO } from "layouts/quo
 import type { CustomerFullPayload } from "components/UI/panels/customersPanel/types";
 import type { QuotationOkLinkItemDTO } from "layouts/quotazioni/fetchdata/get/getQuotationOkLinks";
 import type { Role } from "tour/types";
-import { getRolesMappedByIndex } from "utils/ruoli/index";
 
 // --------------------------------------------------
 // CONSTANTS
@@ -162,21 +161,10 @@ export function isTourMockQuotationId(value: unknown): boolean {
 /**
  * Rilevazione Buyer robusta per il runtime tour.
  * Mostriamo il mock prodotto SOLO al Buyer:
- * - ruolo testuale "Buyer"
- * - ruolo numerico che mappa a "Buyer" (da REACT_APP_ROLES)
+ * - persona tutorial "Buyer" derivata dai PEX
  */
 export function isBuyerViewer(viewerRole?: string | null): boolean {
-    const roleRaw = String(viewerRole ?? "").trim();
-    const roleNorm = roleRaw.toLowerCase();
-
-    if (roleNorm === "buyer" || roleNorm.includes("buyer")) return true;
-
-    if (/^\d+$/.test(roleRaw)) {
-        const label = String(getRolesMappedByIndex()[roleRaw] ?? "").trim().toLowerCase();
-        return label === "buyer" || label.includes("buyer");
-    }
-
-    return false;
+    return viewerRole === "Buyer";
 }
 
 // --------------------------------------------------

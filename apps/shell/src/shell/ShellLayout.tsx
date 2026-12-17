@@ -5,6 +5,7 @@ import {
     getAnchorRectFromElement,
     toggleGlobalPanel,
     requestCommandCenter,
+    requestReturnToNex,
 } from "@nex/shared-platform";
 import {
     useChatUnreadCount,
@@ -13,7 +14,7 @@ import {
     useRealtimeMaintenanceMode,
     // useRealtimeSession,
 } from "@nex/realtime-store";
-import { FDIconButton } from "@nex/fd-ui";
+import { FDAppLauncher, FDIconButton } from "@nex/fd-ui";
 
 import nexLogo from "../assets/login/logo_nex_transp.webp";
 import nexLogoWhite from "../assets/login/logo_nex_transp_white.webp";
@@ -88,7 +89,7 @@ function HeaderAction({ label, count, icon, onClick }: { label: string; count?: 
     );
 }
 
-function ShellHeader({ chromeMode, label }: { chromeMode: ShellChromeMode; label: string }) {
+function ShellHeader({ chromeMode, label, isAccessBuilder }: { chromeMode: ShellChromeMode; label: string; isAccessBuilder: boolean }) {
     const connection = useRealtimeConnection();
     const maintenanceMode = useRealtimeMaintenanceMode();
     const notificationUnreadCount = useNotificationUnreadCount();
@@ -106,7 +107,9 @@ function ShellHeader({ chromeMode, label }: { chromeMode: ShellChromeMode; label
             <div className="nex-shell-adaptive-leading">
                 <img src={darkMode ? nexLogoWhite : nexLogo} alt="Nex Logo" className="nex-shell-adaptive-logo" />
 
-                <span className="nex-shell-adaptive-label">{label}</span>
+                {isAccessBuilder ? (
+                    <FDAppLauncher active="access" onSwitch={requestReturnToNex} />
+                ) : <span className="nex-shell-adaptive-label">{label}</span>}
                 <div className="nex-shell-adaptive-status" aria-label="Stato connessioni">
                     <StatusPill online={connection.user} label="User" />
                     <StatusPill online={connection.chat} label="Chat" />
@@ -155,7 +158,7 @@ export default function ShellLayout({ children }: Props) {
                     ))}
                 </aside>
             ) : null}
-            {chromeMode !== "hidden" ? <ShellHeader chromeMode={chromeMode} label={activeMicrofrontend?.label ?? "Workspace"} /> : null}
+            {chromeMode !== "hidden" ? <ShellHeader chromeMode={chromeMode} label={activeMicrofrontend?.label ?? "Workspace"} isAccessBuilder={activeMicrofrontend?.name === MICROFRONTENDS.access.name} /> : null}
             <main className="nex-shell-adaptive-content nex-workspace-canvas">
                 {children}
             </main>

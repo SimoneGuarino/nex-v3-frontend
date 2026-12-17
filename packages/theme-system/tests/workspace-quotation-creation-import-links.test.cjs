@@ -1,3 +1,4 @@
+const {undoQuotationResidual}=require("./quotation-residual-group-native-contract.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -34,7 +35,7 @@ function literals(f,body){
  visit(src);return found;
 }
 function hash(s){return crypto.createHash('sha256').update(s).digest('hex')}
-function fingerprint(f,body,changes,side){body=body.replace(/\r\n/g,'\n');const nodes=literals(f,body),edits=[];for(const c of changes){const n=nodes[c.i];assert.ok(n,`${f}: missing literal ${c.i}`);assert.equal(n.kind,c.kind);assert.equal(n.raw,c[side],`${f}: literal ${c.i}`);edits.push([n.start,n.end,`<presentation:${c.i}>`]);}for(const [a,b,v] of edits.sort((x,y)=>y[0]-x[0]))body=body.slice(0,a)+v+body.slice(b);return hash(body);}
+function fingerprint(f,body,changes,side){body=undoQuotationResidual(f,body);const nodes=literals(f,body),edits=[];for(const c of changes){const n=nodes[c.i];assert.ok(n,`${f}: missing literal ${c.i}`);assert.equal(n.kind,c.kind);assert.equal(n.raw,c[side],`${f}: literal ${c.i}`);edits.push([n.start,n.end,`<presentation:${c.i}>`]);}for(const [a,b,v] of edits.sort((x,y)=>y[0]-x[0]))body=body.slice(0,a)+v+body.slice(b);return hash(body);}
 
 const contracts = {
   "apps/nex-legacy/src/layouts/quotazioni/components/createQuotation.tsx": {

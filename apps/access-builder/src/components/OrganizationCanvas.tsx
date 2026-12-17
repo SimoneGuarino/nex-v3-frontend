@@ -1277,7 +1277,7 @@ export function OrganizationCanvas({
     const modeCopy = useMemo(() => {
         if (mode === "connect") {
             if (userLinkSource) return "Seleziona il gruppo di destinazione per spostare l’utente.";
-            return linkSourceId ? "Seleziona il gruppo di destinazione per creare il collegamento." : "Seleziona un gruppo sorgente.";
+            return linkSourceId ? "2. Seleziona il sottogruppo (figlio)." : "1. Seleziona il gruppo genitore.";
         }
         if (mode === "delete-link") return "Clicca direttamente su una linea per rimuovere il collegamento.";
         if (mode === "multi-select") return multiSelectedIds.size > 0
@@ -1285,8 +1285,10 @@ export function OrganizationCanvas({
             : "Tasto destro: selezione · Ctrl + clic: aggiungi/rimuovi · Rotellina: sposta";
         return multiSelectedIds.size > 1
             ? `${multiSelectedIds.size} blocchi selezionati: trascinane uno selezionato per muovere il gruppo. Clicca lo sfondo per annullare.`
-            : "Tasto destro: selezione · Ctrl + clic: aggiungi/rimuovi · Rotellina: sposta";
-    }, [linkSourceId, mode, multiSelectedIds.size, userLinkSource]);
+            : focusedIds.length === 1
+                ? "Direzione delle frecce: genitore → sottogruppo · Ctrl + clic: aggiungi/rimuovi"
+                : "Tasto destro: selezione · Ctrl + clic: aggiungi/rimuovi · Rotellina: sposta";
+    }, [focusedIds.length, linkSourceId, mode, multiSelectedIds.size, userLinkSource]);
 
     return (
         <main
@@ -1325,16 +1327,20 @@ export function OrganizationCanvas({
             >
                 <svg className={cx("absolute inset-0 z-0", mode === "delete-link" ? "pointer-events-auto" : "pointer-events-none")} width={canvasSize.width} height={canvasSize.height} aria-hidden="true">
                     <defs>
-                        <marker id="ab-arrow" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+                        <marker id="ab-organization-arrow" viewBox="0 0 12 12" markerWidth="14" markerHeight="14" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse">
                             <path d="M1,1 L1,11 L11,6 z" className={mode === "delete-link" ? "nex-access-arrow-danger" : "nex-access-arrow-neutral"} />
+                        </marker>
+                        <marker id="ab-organization-arrow-focused" viewBox="0 0 12 12" markerWidth="18" markerHeight="18" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+                            <path d="M1,1 L1,11 L11,6 z" className="ab-hierarchy-arrow-focused" />
                         </marker>
                     </defs>
                     {edges.filter(e => visibleIds.has(e.parentGroupId) && visibleIds.has(e.childGroupId) && !collapsed.has(e.parentGroupId)).map((edge) => {
                         const connection = buildConnection(edge, positions, nodeSizes, clusterVisible);
                         if (!connection) return null;
                         const removable = mode === "delete-link";
+                        const focused = focus.edges.has(edge._id);
                         return (
-                            <g key={edge._id} data-relation="hierarchy" data-focused={focus.edges.has(edge._id)} data-dimmed={focusedIds.length > 0 && !focus.edges.has(edge._id) && mode === "move"}>
+                            <g key={edge._id} data-relation="hierarchy" data-focused={focused} data-dimmed={focusedIds.length > 0 && !focused && mode === "move"}>
                                 {removable && (
                                     <path
                                         data-canvas-interactive="true"
@@ -1350,19 +1356,10 @@ export function OrganizationCanvas({
                                     ref={(element) => registerPathElement(edge._id, element)}
                                     d={connection.path}
                                     className={cx(
-                                        "fill-none stroke-2",
+                                        "fill-none stroke-2 ab-hierarchy-flow",
                                         removable ? "nex-access-edge-danger" : "nex-access-edge-neutral",
                                     )}
-                                    markerEnd="url(#ab-arrow)"
-                                />
-                                <circle
-                                    cx={connection.ports.end.x}
-                                    cy={connection.ports.end.y}
-                                    r={4}
-                                    className={cx(
-                                        "stroke-2",
-                                        removable ? "nex-access-arrow-danger nex-access-edge-danger" : "nex-access-arrow-neutral nex-access-edge-neutral",
-                                    )}
+                                    markerEnd={focused && !removable ? "url(#ab-organization-arrow-focused)" : "url(#ab-organization-arrow)"}
                                 />
                             </g>
                         );

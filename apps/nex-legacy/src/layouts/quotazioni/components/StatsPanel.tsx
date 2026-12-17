@@ -40,7 +40,8 @@ const getMonthName = (): string => {
 };
 
 interface StatsPanelProps {
-    userDetails?: any;
+    userId: string;
+    mode: "ADMIN" | "AGENT" | "BUYER";
 
     /**
      * Filtri realmente applicati alla lista.
@@ -49,11 +50,10 @@ interface StatsPanelProps {
     filters: KpiCommonQuery;
 }
 
-export function StatsPanel({ userDetails, filters }: StatsPanelProps) {
+export function StatsPanel({ userId, mode, filters }: StatsPanelProps) {
     const mese = getMonthName();
 
-    const userKey: string | undefined = userDetails?.id ?? userDetails?._id;
-    const ruolo: string = String(userDetails?.ruolo ?? "").trim();
+    const userKey = userId;
 
     const [isStatsPanelCollapsed, setIsStatsPanelCollapsed] = useState<boolean>(false);
     const [showAgent, setShowAgent] = useState<boolean>(false);
@@ -102,9 +102,10 @@ export function StatsPanel({ userDetails, filters }: StatsPanelProps) {
     const toggleAgentView = () => setShowAgent((prev) => !prev);
 
     const resolvedTopOperatorView = useMemo<"agent" | "buyer">(() => {
-        if (ruolo === "Buyer") return "agent";
+        if (mode === "BUYER") return "agent";
+        if (mode === "AGENT") return "buyer";
         return showAgent ? "agent" : "buyer";
-    }, [ruolo, showAgent]);
+    }, [mode, showAgent]);
 
     // 1) KPI quotazioni
     useEffect(() => {
@@ -357,8 +358,8 @@ export function StatsPanel({ userDetails, filters }: StatsPanelProps) {
 
                         <PannelloTopOperator
                             mese={mese}
-                            userDetails={userDetails}
-                            showAgent={showAgent}
+                            canSwitch={mode === "ADMIN"}
+                            showAgent={resolvedTopOperatorView === "agent"}
                             onToggleAgent={toggleAgentView}
                             showChart={showTopChart}
                             onShowChart={() => setShowTopChart(true)}
