@@ -1,5 +1,6 @@
 // src\layouts\compare\virtualziedTable\fetchData\distList.ts
 import { FetchData } from 'examples/Fetch';
+import { captureCompareRead } from './readLifetime';
 import { enqueueSnackbar } from 'components/MessageBox';
 
 interface UserContext {
@@ -58,23 +59,19 @@ export async function DistsListAPI({
         return;
     }
 
-    return new Promise(async (resolve, reject) => {
-        if (!userContext.token) {
-            console.error('User token is missing');
-            return enqueueSnackbar('Sembra che tu non sia loggato, perfavore effettua il login.', {
-                title: 'Ops..',
-                type: 'error',
-            });
-        }
+    const { controller, isCurrent } = captureCompareRead(abortController);
+    if (!isCurrent()) return;
 
+    return new Promise(async (resolve, reject) => {
         try {
             const res: any = await FetchData(
                 `${import.meta.env.VITE_API_PRODUCTS}distributors/list`,
                 'GET',
                 null,
-                abortController
+                controller
             );
 
+            if (!isCurrent()) return resolve(undefined);
             if (!res || Object.keys(res).length === 0) {
                 ChangeLoadStatus({ from: 'table', bool: false });
                 return resolve(undefined);
@@ -172,7 +169,7 @@ export async function DistsListAPI({
 
             return resolve(finalCopy);
         } catch (errorState: any) {
-            if (errorState?.name === 'AbortError') return;
+            if (!isCurrent() || errorState?.name === 'AbortError') return resolve(undefined);
             let error_ = '';
             const error: string | { [key: string]: string } | undefined = errorState?.message;
             console.error(errorState);

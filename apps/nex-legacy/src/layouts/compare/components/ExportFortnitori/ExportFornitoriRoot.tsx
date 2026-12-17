@@ -27,7 +27,7 @@ const StyledDialog = styled(Dialog)<{ ownerState: ExportRootProps["ownerState"] 
                 borderRadius: theme.spacing(2),
                 padding: theme.spacing(2),
                 backgroundColor: bg,
-                boxShadow: theme.shadows[10],
+                boxShadow: "var(--nex-panel-shadow)",
 
                 // ❌ via minWidth fissa che rompe su mobile
                 // minWidth: 500,

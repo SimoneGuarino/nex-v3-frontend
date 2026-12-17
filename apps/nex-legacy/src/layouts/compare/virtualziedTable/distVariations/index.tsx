@@ -92,7 +92,7 @@ export const DistVariations: React.FC<DistVariationsProps> = ({ status, onClose,
 
 
     return <Backdrop open={status} sx={{ zIndex: (theme: any) => theme.zIndex.drawer }}>
-        <Card className="w-11/12 h-[90vh] max-w-6xl p-4 nex-op-commercial-card-subtle rounded-xl shadow-md overflow-hidden" data-tour="comp-variaz-2">
+        <Card className="w-11/12 h-[90vh] max-w-6xl p-4 nex-op-commercial-card-subtle rounded-xl shadow-md nex-workspace-shadow-color overflow-hidden" data-tour="comp-variaz-2">
             {lockInteractions && (
                 <div
                     aria-hidden="true"

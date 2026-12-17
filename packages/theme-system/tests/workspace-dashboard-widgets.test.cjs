@@ -96,7 +96,13 @@ test('eight widgets parse; no fixed UI color utilities; non-presentation JSX att
         assert.doesNotMatch(s,/\b(?:bg|text|border|ring|shadow|from|via|to|fill|stroke|accent)-(?:blue|sky|violet|purple|fuchsia|neutral|gray|grey|slate|stone|zinc|red|green|emerald|teal|yellow|amber|rose|white|black|indigo|orange|cyan)(?:-\d+)?\b/,f);
         assert.doesNotMatch(s,/dark:/,f);
         for(const cls of new Set(s.match(/nex-(?:legacy|workspace|widget)-[\w-]+/g))) assert.ok(selectors.has('.'+cls),`${f}: ${cls}`);
-        assert.deepEqual(operational(src),expected,f);
+        // GN-02.3B.R03: only the two KPI destinations are intentionally changed.
+        const baseline = f.endsWith('/CompareStatsWidget.tsx')
+            ? ts.createSourceFile(f, s
+                .replace('disp=1&dfcat=0&dfval=0")}', 'skip=0&disp=1&dfcat=0&dfval=0.1")}')
+                .replace('disp=1&dfcat=1&dfval=-0.1")}', 'skip=0&disp=1&dfcat=0&dfval=-0.1")}'), ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX)
+            : src;
+        assert.deepEqual(operational(baseline),expected,f);
     }
 });
 test('saved drawing and calendar colors remain compatible; Fido state mapping and chart data retained',()=>{

@@ -1,5 +1,6 @@
 //src\layouts\compare\virtualziedTable\fetchData\InfiniteScrollAPI.ts
 import { FetchData } from 'examples/Fetch';
+import { captureCompareRead } from './readLifetime';
 
 interface UserContext {
     details?: {
@@ -20,6 +21,8 @@ interface InfiniteScrollAPIProps {
 export function InfiniteScrollAPI({ userContext, abortController, setData, params, offset, buyerTarget }
     : InfiniteScrollAPIProps): Promise<any> {
 
+    const { controller, isCurrent } = captureCompareRead(abortController);
+    if (!isCurrent()) return Promise.resolve(false);
     let bodyToSend: any = {};
     if(userContext){
         bodyToSend.of = offset;
@@ -31,13 +34,15 @@ export function InfiniteScrollAPI({ userContext, abortController, setData, param
 
     return new Promise((resolve, reject) => {
         FetchData(`${import.meta.env.VITE_API_PRODUCTS}table?${params}`, 'POST', bodyToSend,
-            abortController).then(async (res: any) => {
+            controller).then(async (res: any) => {
+                if (!isCurrent()) return resolve(false);
                 setData((prev: any) => {
-                    return { ...prev, dati: [...prev.dati, ...res.data] }
+                    return isCurrent() ? { ...prev, dati: [...prev.dati, ...res.data] } : prev;
                 });
                 resolve(true);
             }).catch((error: any) => {
-                reject(error.message.msg);
+                if (!isCurrent()) return resolve(false);
+                reject(error?.message?.msg ?? error?.message ?? error);
             })
     });
 }

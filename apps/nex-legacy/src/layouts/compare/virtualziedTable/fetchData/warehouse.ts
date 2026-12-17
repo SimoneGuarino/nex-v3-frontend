@@ -1,3 +1,4 @@
+import { captureCompareRead } from "./readLifetime";
 // src/layouts/compare/virtualziedTable/fetchData/warehouse.ts
 import { FetchData } from "examples/Fetch";
 import type { Dispatch, SetStateAction, MutableRefObject } from "react";
@@ -54,20 +55,24 @@ export async function WarehouseData({
             ? `${import.meta.env.VITE_API_PRODUCTS}tabletotal`
             : `${import.meta.env.VITE_API_PRODUCTS}tabletotal?${query}`;
 
+    const { controller, isCurrent } = captureCompareRead(abortController);
+    if (!isCurrent()) return;
+
     try {
         const res = await FetchData<WarehouseResponse>(link, "POST",
             {
                 byid: buyerTarget,
                 __dist: queryColumns,
             },
-            abortController
+            controller
         );
+        if (!isCurrent()) return;
 
-        setSearchDataContext((prev) => ({
+        setSearchDataContext((prev) => isCurrent() ? ({
             ...prev,
             warehouseToT: res.warehouseToT,
             dataLength: res.totalfound,
-        }));
+        }) : prev);
 
         if (setLastDateDist) {
             const lastRetrieve = res.lastRetrieve;
@@ -92,6 +97,7 @@ export async function WarehouseData({
 
         };
     } catch (error) {
+        if (!isCurrent()) return;
         console.error(error);
     }
 }

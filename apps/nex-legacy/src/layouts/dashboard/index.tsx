@@ -31,6 +31,8 @@ import FidiStatusWidget from "./widgets/FidiStatusWidget";
 import WelcomeBackWidget from "./widgets/WelcomeBackWidget";
 import CompareStatsWidget from "./widgets/CompareStatsWidget";
 import { useUserContext } from "context/UserContext";
+import { useAuthz } from "authz/useAuthz";
+import { compareScopeKey } from "../compare/scope";
 import { parseRolesEnv } from "utils/data/getNestedProperty";
 import OrderFBWidget from "./widgets/OrderFBWidget";
 import { useSectionTour } from "tour/useSectionTour";
@@ -136,7 +138,7 @@ export const WIDGETS: WidgetDef[] = [
     { id: "notes", title: "BlockNote", component: () => <NotesWidget />, minH: "min-h-[380px]", minCols: 3, minRows: 13 },
     { id: "fidi-status", title: "Stato dei Fidi", component: () => <FidiStatusWidget timeframeLabel="(ultimi 7gg)" />, minH: "min-h-[380px]", minCols: 4, minRows: 8, roles: [0, 1] },
     { id: "calendar", title: "Calendario", component: () => <CalendarWidget />, minH: "min-h-[360px]", minCols: 4, minRows: 10, },
-    { id: "compare", title: "Comparatore", component: () => <CompareStatsWidget />, minH: "min-h-[360px]", minCols: 4, minRows: 6, roles: [0, 1, 2] },
+    { id: "compare", title: "Comparatore", component: () => <CompareStatsWidget />, minH: "min-h-[360px]", minCols: 4, minRows: 6 },
     { id: "order-fb", title: "Ordini FB", component: () => <OrderFBWidget />, minH: "min-h-[160px]", minCols: 3, minRows: 5, roles: [0, 1, 3] },
     //{ id: "stock-target", title: "Andamento Buyers", component: () => <StocksTargetWidget />, minH: "min-h-[160px]", minCols: 8, minRows: 8, roles: [0, 1] },
     { id: "release-notes", title: "Novità e aggiornamenti", component: () => <ReleaseNotesWidget />, minH: "min-h-[320px]", minCols: 4, minRows: 7, },
@@ -231,6 +233,8 @@ function useResponsiveCols(ref: React.RefObject<HTMLElement>, baseCols: number, 
 // ==========================
 export default function SmartDashboard() {
     const [userContext] = useUserContext();
+    const { hasCap } = useAuthz();
+    const compareAllowed = compareScopeKey(userContext, hasCap) !== null;
     const [openLatestNotes, setOpenLatestNotes] = React.useState(false);
 
     const openLatest = React.useCallback(() => setOpenLatestNotes(true), []);
@@ -260,10 +264,13 @@ export default function SmartDashboard() {
 
     const currentRole: RoleName | null = normalizeRoleName(userContext?.details?.authz?.activeGroup?.name);
 
-    // Lista widget permessi per il ruolo
+    // Only Compare is group-native in this tranche. Other widgets retain their policy.
+    const canUseDashboardWidget = React.useCallback((def: WidgetDef) =>
+        def.id === "compare" ? compareAllowed : canUseWidget(def, currentRole),
+        [compareAllowed, currentRole]);
     const allowedWidgets = React.useMemo(
-        () => WIDGETS.filter(w => canUseWidget(w, currentRole)),
-        [currentRole]
+        () => WIDGETS.filter(canUseDashboardWidget),
+        [canUseDashboardWidget]
     );
 
     const [activePatternId, setActivePatternId] = React.useState(PATTERNS[0].id);
@@ -297,6 +304,13 @@ export default function SmartDashboard() {
     const [selectedToPlace, setSelectedToPlace] = React.useState<WidgetId | null>(null);
     // selezione di un widget esistente (mobile move)
     const [selectedToMove, setSelectedToMove] = React.useState<{ wid: WidgetId; srcIndex: number } | null>(null);
+
+    React.useEffect(() => {
+        if (compareAllowed) return;
+        setSelectedToPlace(prev => prev === "compare" ? null : prev);
+        setSelectedToMove(prev => prev?.wid === "compare" ? null : prev);
+        setDraggingWidget(prev => prev === "compare" ? null : prev);
+    }, [compareAllowed]);
 
     const gridRef = React.useRef<HTMLDivElement>(null);
     const baseCols = custom.cols ?? 12;
@@ -374,6 +388,8 @@ export default function SmartDashboard() {
             for (let i = 0; i < next.length; i++) {
                 const wid = next[i];
                 if (!wid) continue;
+                // Keep the Compare placement when access is temporarily unavailable.
+                if (wid === "compare") continue;
                 const def = WIDGETS.find(w => w.id === wid);
                 if (!def || !canUseWidget(def, currentRole)) {
                     next[i] = null;
@@ -426,7 +442,7 @@ export default function SmartDashboard() {
 
     // ========== Drag handlers ==========
     const onDragStart = (e: React.DragEvent, wid: WidgetId, source: "grid" | "palette" = "grid") => {
-        if (locked) return;
+        if (locked || (wid === "compare" && !compareAllowed)) return;
         setDraggingWidget(wid);
         // usa un mime type custom per evitare interferenze
         try { e.dataTransfer.setData("text/x-widget-id", wid); } catch { }
@@ -461,7 +477,7 @@ export default function SmartDashboard() {
         if (!wid) return;
 
         const def = WIDGETS.find(w => w.id === wid);
-        if (!def || !canUseWidget(def, currentRole)) {
+        if (!def || !canUseDashboardWidget(def)) {
             // opzionale: toast/tooltip "Widget non disponibile per il tuo ruolo"
             return;
         }
@@ -515,7 +531,7 @@ export default function SmartDashboard() {
     const renderWidget = (wid: WidgetId | null) => {
         if (!wid) return null;
         const def = WIDGETS.find((w) => w.id === wid)!;
-        if (!canUseWidget(def, currentRole)) {
+        if (!def || !canUseDashboardWidget(def)) {
             return null;
         }
 
@@ -559,6 +575,7 @@ export default function SmartDashboard() {
     const tryPlaceHere = (slotId: SlotId) => {
         // MOVE di un widget esistente (mobile)
         if (selectedToMove) {
+            if (selectedToMove.wid === "compare" && !compareAllowed) return;
             setWidgetOrder(prev => {
                 const next = padOrder(prev, activePattern.slots.length);
                 const destIndex = activePattern.slots.findIndex(s => s.id === slotId);
@@ -580,6 +597,7 @@ export default function SmartDashboard() {
 
         // PLACE dalla palette (già esistente)
         if (selectedToPlace) {
+            if (selectedToPlace === "compare" && !compareAllowed) return;
             setWidgetOrder(prev => {
                 const next = padOrder(prev, activePattern.slots.length);
                 const destIndex = activePattern.slots.findIndex(s => s.id === slotId);
@@ -641,7 +659,8 @@ export default function SmartDashboard() {
                         >
                             {activePattern.slots.map((slot: SlotDef, i: number) => {
                                 const isHovered = hoveredSlot === slot.id;
-                                const widgetId = slotToWidget[slot.id] ?? null;
+                                const savedWidgetId = slotToWidget[slot.id] ?? null;
+                                const widgetId = savedWidgetId === "compare" && !compareAllowed ? null : savedWidgetId;
                                 const isSelectedToMove = !!selectedToMove && selectedToMove.wid === widgetId; // evidenzia se è il widget selezionato per lo spostamento
                                 const highlightAsTarget = !isLgUp && !locked && !widgetId && (selectedToPlace || selectedToMove);
 
@@ -781,7 +800,7 @@ export default function SmartDashboard() {
                     onPatternChange
                 }}
                 resetLayout={resetLayout}
-                onPickForMobile={(id: any) => { setSelectedToPlace(id as any); setDrawerOpen(false); }}
+                onPickForMobile={(id: any) => { if (id === "compare" && !compareAllowed) return; setSelectedToPlace(id as any); setDrawerOpen(false); }}
 
             />
             <Tooltip id="general-dashboard-tooltip" place="bottom" className="max-w-[15vw] min-w-[150px] !text-xs text-center z-50 !rounded-md" />

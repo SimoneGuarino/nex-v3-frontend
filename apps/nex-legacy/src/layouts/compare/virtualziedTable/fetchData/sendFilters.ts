@@ -1,3 +1,4 @@
+import { captureCompareRead } from "./readLifetime";
 import type { MutableRefObject, Dispatch, SetStateAction } from 'react';
 import { RetriveSupplierFromCookies } from 'utils/retriveSupplierFromCookies';
 import { FetchData } from 'examples/Fetch';
@@ -49,6 +50,13 @@ export async function SendFilters<S extends SearchDataShape>({
     const base = import.meta.env.VITE_API_PRODUCTS ?? '';
     const url = `${base}table?${query}`;
 
+    if ("current" in abortController) {
+        abortController.current?.abort();
+        abortController.current = new AbortController();
+    }
+    const { controller, isCurrent } = captureCompareRead(abortController);
+    if (!isCurrent()) return;
+
     try {
         const res = await FetchData<SendFiltersResponse>(url, 'POST',
             {
@@ -56,14 +64,15 @@ export async function SendFilters<S extends SearchDataShape>({
                 of: offset.current,
                 __dist: RetriveSupplierFromCookies('stored_settings'),
             },
-            abortController
+            controller
         );
+        if (!isCurrent()) return;
 
-        setSearchDataContext((prev) => ({
+        setSearchDataContext((prev) => isCurrent() ? ({
             ...prev,
             dati: res.data,
             dataLength: res.dataLength,
-        }));
+        }) : prev);
 
         setPanelMode(0);
         offset.current++;
@@ -81,12 +90,13 @@ export async function SendFilters<S extends SearchDataShape>({
             WarehouseRetriveData(params);
         }
     } catch (error) {
+        if (!isCurrent()) return;
         console.error(error);
         enqueueSnackbar(
             'Sembra che ci sia stato un problema con il retrive dei Dati, perfavore contatta un tecnico.',
             { title: 'Ops..', type: 'error' }
         );
     } finally {
-        ChangeLoadStatus({ from: 'table', bool: false });
+        if (isCurrent()) ChangeLoadStatus({ from: 'table', bool: false });
     };
 };

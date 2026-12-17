@@ -308,7 +308,7 @@ function SearchHere({
                           absolute left-0 right-0 mt-2 z-[100000]
                           w-full max-w-full
                           max-h-[60vh] overflow-y-auto
-                          rounded-md shadow-lg
+                          rounded-md shadow-lg nex-workspace-shadow-color
                           border nex-op-border
                         "
                     >

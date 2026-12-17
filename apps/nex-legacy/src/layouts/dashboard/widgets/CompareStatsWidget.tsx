@@ -1,11 +1,13 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     FiTrendingUp, FiTrendingDown, FiShuffle, FiUserCheck, FiRefreshCcw, FiAlertTriangle
 } from "react-icons/fi";
-// Se nel tuo progetto esiste:
-import { UserContext } from "context/UserContext"; // <-- usa il tuo
-import { ProductsToEditAPI } from "../fetchData/CompareData";
+import { useUserContext } from "context/UserContext";
+import { useAuthz } from "authz/useAuthz";
+import { CAPS } from "authz/caps";
+import { compareScopeKey } from "../../compare/scope";
+import { ProductsToEditAPI, type CompareStats } from "../fetchData/CompareData";
 import { FDBox } from "@nex/fd-ui";
 import { useNavigate } from "react-router-dom";
 
@@ -15,13 +17,6 @@ const FiShuffleIcon = FiShuffle as React.FC<{ className?: string }>;
 const FiUserCheckIcon = FiUserCheck as React.FC<{ className?: string }>;
 const FiRefreshCcwIcon = FiRefreshCcw as React.FC<{ className?: string }>;
 const FiAlertTriangleIcon = FiAlertTriangle as React.FC<{ className?: string }>;
-
-type CompareStats = {
-    highter: number;   // Focelda più ALTO
-    lower: number;     // Focelda più BASSO
-    exclution: number; // Totale esclusi
-    totale: number;    // Totale assegnati
-};
 
 type Props = {
     // opzionale: override dei link
@@ -37,56 +32,43 @@ type Props = {
 const nf = new Intl.NumberFormat("it-IT");
 
 function useCompareStats() {
-    const [userContext] = React.useContext<any>(UserContext) ?? [];
     const [data, setData] = React.useState<CompareStats | null>(null);
-    const [loading, setLoading] = React.useState<boolean>(false);
+    const [loading, setLoading] = React.useState(true);
     const [error, setError] = React.useState<string | null>(null);
-
-    // Teniamo l'ultimo fetch attivo per abortire quello precedente
     const acRef = React.useRef<AbortController | null>(null);
-    const mountedRef = React.useRef(true);
-
-    React.useEffect(() => {
-        mountedRef.current = true;
-        return () => { mountedRef.current = false; };
-    }, []);
 
     const refetch = React.useCallback(() => {
-        if (loading) return; // evita refetch multipli
-        // abortisce eventuale richiesta precedente
-        acRef.current?.abort();
+        // The ref, not a stale loading closure, is the in-flight lock.
+        if (acRef.current) return;
         const ac = new AbortController();
         acRef.current = ac;
-
         setLoading(true);
         setError(null);
-
-        ProductsToEditAPI({
-            abortController: { current: ac },
-            HandleComplete: (res: CompareStats) => {
-                if (ac.signal.aborted || !mountedRef.current) return; // no-op se abort/unmount
-                const mapped: CompareStats = {
-                    highter: res.highter ?? 0,
-                    lower: res.lower ?? 0,
-                    exclution: res.exclution ?? 0,
-                    totale: res.totale ?? 0,
-                };
-                setData(mapped);
+        void ProductsToEditAPI({
+            signal: ac.signal,
+            isCurrent: () => acRef.current === ac,
+            HandleComplete: res => {
+                if (acRef.current !== ac) return;
+                setData(res);
                 setLoading(false);
+                acRef.current = null;
             },
-            HandleError: (msg: string) => {
-                if (ac.signal.aborted || !mountedRef.current) return;
+            HandleError: msg => {
+                if (acRef.current !== ac) return;
+                // Never retain potentially revoked values after a failed refresh.
+                setData(null);
                 setError(msg);
                 setLoading(false);
+                acRef.current = null;
             },
         });
-    }, [userContext]);
+    }, []);
 
-    // Auto-fetch al mount / al cambio utente
     React.useEffect(() => {
         refetch();
         return () => {
             acRef.current?.abort();
+            acRef.current = null;
         };
     }, [refetch]);
 
@@ -112,7 +94,7 @@ const Stat: React.FC<{
     }[accent];
 
     const content = (
-        <div className={`rounded-2xl border ${acc} p-3 shadow-sm backdrop-blur h-full`}>
+        <div className={`rounded-2xl border ${acc} p-3 shadow-sm nex-workspace-shadow-color backdrop-blur h-full`}>
             <div className="flex items-center gap-2 text-xs nex-widget-subtitle flex-wrap">
                 <span className="nex-workspace-secondary">{title}</span>
                 {/* <span className="opacity-60">·</span> */}
@@ -143,7 +125,7 @@ const ErrorState: React.FC<{ message: string; onRetry: () => void; loading: bool
         <div className="flex items-center gap-2">
             <FiAlertTriangleIcon className="shrink-0" />
             <div className="flex-1">
-                <p className="font-medium">Impossibile caricare i dati FB</p>
+                <p className="font-medium">Impossibile caricare i dati del Comparatore</p>
                 <p className="text-xs">{message}</p>
             </div>
             <button
@@ -157,45 +139,34 @@ const ErrorState: React.FC<{ message: string; onRetry: () => void; loading: bool
     </div>
 );
 
-/** Widget principale */
-const CompareStatsWidget: React.FC<Props> = ({ links }) => {
+/** Render gate is also inside the widget, including AnimatePresence exit. */
+const CompareStatsWidget: React.FC<Props> = props => {
+    const [userContext] = useUserContext();
+    const { hasCap } = useAuthz();
+    const scope = compareScopeKey(userContext, hasCap);
+    const [sessionLifetime, setSessionLifetime] = React.useState({ token: userContext?.token, epoch: 0 });
+    if (sessionLifetime.token !== userContext?.token) {
+        setSessionLifetime({ token: userContext?.token, epoch: sessionLifetime.epoch + 1 });
+    }
+    if (!scope) return null;
+    return React.createElement(ScopedCompareStatsWidget, {
+        ...props,
+        key: JSON.stringify([scope, sessionLifetime.epoch]),
+        ownBuyer: hasCap(CAPS.COMPARATORE_BUYER_MODE),
+    });
+};
+
+const ScopedCompareStatsWidget: React.FC<Props & { ownBuyer: boolean }> = ({ links, ownBuyer }) => {
     const { data, loading, error, refetch } = useCompareStats();
 
-    // UserContext serve per capire se l'utente (admin) ha anche un buyerCode.
-    // In quel caso, quando entra nel comparatore *dal widget*, vogliamo inizializzare la tabella
-    // filtrando sui prodotti del suo buyer (via parametro `byid` in URL).
-    const [userContext] = React.useContext<any>(UserContext) ?? [];
-
-    // `byid` in URL deve essere scritto SOLO dal widget.
-    // Serve esclusivamente a inizializzare il comparatore con il filtro buyer al primo ingresso.
-    // L'utente può rimuovere la limitazione tramite "Reset tabella", che toglie `byid` dall'URL e ricarica globale.
-    // Nota: i "filtri admin" NON devono scrivere `byid` nell'URL (impersonificazione temporanea UI).
-    const buildCompareHref = React.useCallback(
-        (rawHref: string) => {
-            const url = new URL(rawHref, window.location.origin);
-
-            // Coerenza con quanto fatto nel comparatore:
-            // "entra come buyer dai widget" SOLO se l'utente ha buyerCode
-            // (vale per buyer role=2 e per admin/dev con buyerCode).
-            const buyerCode =
-                userContext?.details?.buyerCode ??
-                userContext?.details?.codici?.buyer ??
-                null;
-
-            if (buyerCode) {
-                url.searchParams.set("widget", "true");
-            }
-
-            return url.pathname + url.search;
-        },
-        [
-            userContext?.details?._id,
-            userContext?.details?.id,
-            userContext?.details?.buyerCode,
-            userContext?.details?.codici?.buyer,
-        ]
-    );
-
+    // Default dashboard statistics and navigation both use OWN_BUYER or GENERAL.
+    // A caller-supplied link cannot introduce a buyer selector.
+    const buildCompareHref = (rawHref: string) => {
+        const url = new URL(rawHref, window.location.origin);
+        url.searchParams.delete("widget");
+        url.searchParams.delete("byid");
+        return url.pathname + url.search;
+    };
 
     return (
         <FDBox
@@ -209,7 +180,7 @@ const CompareStatsWidget: React.FC<Props> = ({ links }) => {
             {!error && <div className="mb-3 flex items-center justify-between">
                 <div>
                     <div className="text-sm font-semibold nex-workspace-text">Articoli da Modificare</div>
-                    <div className="text-xs nex-widget-subtitle">Panoramica per buyer</div>
+                    <div className="text-xs nex-widget-subtitle">{ownBuyer ? "Panoramica per buyer" : "Panoramica generale · esclusioni personali"}</div>
                 </div>
                 <button
                     onClick={refetch}
@@ -237,7 +208,7 @@ const CompareStatsWidget: React.FC<Props> = ({ links }) => {
                     value={data?.highter}
                     icon={<FiTrendingUpIcon />}
                     accent="emerald"
-                    href={buildCompareHref(links?.highter ?? "/acquisti/comparatore?skip=0&disp=1&dfcat=0&dfval=0.1")}
+                    href={buildCompareHref(links?.highter ?? "/acquisti/comparatore?disp=1&dfcat=0&dfval=0")}
                     loading={loading || !data}
                 />
                 <Stat
@@ -246,7 +217,7 @@ const CompareStatsWidget: React.FC<Props> = ({ links }) => {
                     value={data?.lower}
                     icon={<FiTrendingDownIcon />}
                     accent="amber"
-                    href={buildCompareHref(links?.lower ?? "/acquisti/comparatore?skip=0&disp=1&dfcat=0&dfval=-0.1")}
+                    href={buildCompareHref(links?.lower ?? "/acquisti/comparatore?disp=1&dfcat=1&dfval=-0.1")}
                     loading={loading || !data}
                 />
                 <Stat

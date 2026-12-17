@@ -116,7 +116,7 @@ interface VirtualizedTableProps {
 export function VirtualizedTable(props: VirtualizedTableProps) {
     const { variationData, setVariationData, data, setData, dataTotal, totWarehouse, panelMode, lastDateDist: lastDateDistProp } = props;
     const { distList, setDistList } = props;
-    const { offset, infiniteScroll } = props;
+    const { infiniteScroll } = props;
     const { loadStatus, ChangeLoadStatus, abortController } = props;
     const { UpdateTablePrice, AssaignURLParametsToState } = props;
     const { variationPanel, setVariationPanel, impTableStatus, setImpTableStatus } = props;
@@ -342,21 +342,22 @@ export function VirtualizedTable(props: VirtualizedTableProps) {
         });
     }, [columns, lockExclude, canExclude, ChooseItemStatus]);
 
-    async function getDistColumns(): Promise<Column[] | void> {
+    async function getDistColumns(catalogController: AbortController): Promise<Column[] | void> {
         ChangeLoadStatus({ from: 'distList', bool: true });
-        return DistsListAPI({ userContext, abortController, columns, ChangeLoadStatus, setDistList, setLastUpdates: setLastUpdatesFetched });
+        return DistsListAPI({ userContext, abortController: catalogController, columns, ChangeLoadStatus, setDistList, setLastUpdates: setLastUpdatesFetched });
     }
 
     useEffect(() => {
-        getDistColumns()
+        const catalogController = new AbortController();
+        getDistColumns(catalogController)
             .then((col_updated: Column[] | void) => {
-                setColumns((col_updated || columns));
+                if (!catalogController.signal.aborted) setColumns((col_updated || columns));
             })
             .finally(() => {
-                ChangeLoadStatus({ from: 'distList', bool: false });
+                if (!catalogController.signal.aborted) ChangeLoadStatus({ from: 'distList', bool: false });
             })
             .catch((errorState: any) => {
-                if (errorState.name !== 'AbortError') {
+                if (!catalogController.signal.aborted && errorState?.name !== 'AbortError') {
                     let error_ = "";
                     const error: string | { [key: string]: string } | undefined = errorState?.message;
                     if (error) {
@@ -374,6 +375,7 @@ export function VirtualizedTable(props: VirtualizedTableProps) {
             });
 
         return () => {
+            catalogController.abort();
             setData([]);
             setColumns([]);
             setDistList([]);
@@ -489,7 +491,6 @@ export function VirtualizedTable(props: VirtualizedTableProps) {
                     lastDateDist={mergedLastDateDist}
                     infiniteScroll={{
                         func: infiniteScroll,
-                        offset: offset,
                     }}
                     footerSettings={{
                         showColSettings: true,

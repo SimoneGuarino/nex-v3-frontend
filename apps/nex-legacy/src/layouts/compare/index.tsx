@@ -1,14 +1,15 @@
 import React, {
     useContext,
     useEffect,
+    useLayoutEffect,
     useState,
     useRef,
     useCallback,
     Fragment,
 } from "react";
-import { SearchDataContext } from "context/SearchDataContext";
+import { SearchDataContext, SearchDataProvider } from "context/SearchDataContext";
 
-import { ComposeFilters } from "./filter/composeFilters";
+import { ComposeFilters, ReadCompareURLFilters } from "./filter/composeFilters";
 import { UserContext } from "context/UserContext";
 import { useAuthz } from "authz/useAuthz";
 import { CAPS } from "authz/caps";
@@ -50,7 +51,8 @@ import { ContextMenu } from "@nex/fd-ui";
 import { AiOutlineInfoCircle } from "react-icons/ai";
 import { FDBox } from "@nex/fd-ui";
 import { useSectionTour } from "tour/useSectionTour";
-import { Role } from "tour/types";
+import { useTour } from "tour/TourProvider";
+import { compareScopeKey, resolveCompareTourPersona } from "./scope";
 import { Variation } from "./virtualziedTable/distVariations";
 import { Buyer, useGeneralDataContext } from "context/GeneralDataContext";
 import { UserState } from "types/UserContext";
@@ -76,6 +78,35 @@ export type SearchDataContextLike = {
 type PriceListOption = { codice?: string | number; descrizione: string };
 
 // ---------------------------------------------------------
+
+function CompareScopeBoundary() {
+    const [userContext] = useContext(UserContext)!;
+    const { hasCap } = useAuthz();
+    const scope = compareScopeKey(userContext, hasCap);
+    const previousScope = useRef(scope);
+    const [sessionLifetime, setSessionLifetime] = useState({ token: userContext?.token, epoch: 0 });
+    if (sessionLifetime.token !== userContext?.token) {
+        setSessionLifetime({ token: userContext?.token, epoch: sessionLifetime.epoch + 1 });
+    }
+
+    useLayoutEffect(() => {
+        if (previousScope.current !== null && previousScope.current !== scope) {
+            // A navigation hint from the old active group must not be replayed.
+            const url = new URL(window.location.href);
+            if (url.searchParams.has("widget") || url.searchParams.has("byid")) {
+                url.searchParams.delete("widget");
+                url.searchParams.delete("byid");
+                window.history.replaceState(window.history.state, "", url.toString());
+            }
+        }
+        previousScope.current = scope;
+    }, [scope]);
+
+    if (!scope) return null;
+    // Do not share Compare rows, categories or selections with other routes.
+    // Key changes also retire the in-flight child callbacks and local UI state.
+    return <SearchDataProvider key={JSON.stringify([scope, sessionLifetime.epoch])}><Tables /></SearchDataProvider>;
+}
 
 function Tables() {
     // 1) contesti
@@ -110,6 +141,8 @@ function Tables() {
         setBuyerTarget,
         priceFilter,
         setPriceFilter,
+        zeroPriceFilterActive,
+        setZeroPriceFilterActive,
         DispWithout0,
         setDispWithout0,
         dfValue,
@@ -194,6 +227,14 @@ function Tables() {
     const [distList, setDistList] = useState<string[]>([]);
 
     const abortController = useRef<AbortController | null>(null);
+    useLayoutEffect(() => () => abortController.current?.abort(), []);
+
+    const { activeKey, close: closeTour } = useTour();
+    const activeTourRef = useRef(activeKey);
+    activeTourRef.current = activeKey;
+    useLayoutEffect(() => () => {
+        if (activeTourRef.current === "comparator") closeTour();
+    }, [closeTour]);
     const offset = useRef<number>(0);
 
     const [openLatestNotes, setOpenLatestNotes] = useState(false);
@@ -207,7 +248,7 @@ function Tables() {
     const tour = useSectionTour({
         id: "nex_v2_comparator",
         version: "2.0.0",
-        user: { id: userContext?.details?.id ?? "", role: (userContext?.details?.ruolo as Role) ?? "Tester" },
+        user: { id: userContext?.details?._id ?? userContext?.details?.id ?? "", role: resolveCompareTourPersona(hasCap) },
         keys: "comparator",
         actions: {
             5: () => { setFilterPanelStatus(false) },
@@ -279,7 +320,7 @@ function Tables() {
         UpdateTablePrice(query, { reset: true });
         return () => cancelRequest();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [userContext?.details]);
+    }, [userContext?.details, userContext?.token]);
 
     useEffect(() => {
         // se nel url è contenuto il parametro widget, popola il filtro admin
@@ -325,25 +366,15 @@ function Tables() {
     };
 
     function AssaignURLParametsToState(): string {
-        const searchParams = new URLSearchParams(window.location.search);
-        const composeQuery: string[] = [];
-
-        for (const [key, value] of searchParams.entries()) {
-            composeQuery.push(`${key}=${value}`);
-        }
-
-        if (composeQuery.length < 1) {
-            composeQuery.push("disp=1");
-        }
-
-        composeQuery.forEach((e) => {
-            const [key, val] = e.split("=");
-            if (key === "dfval" || key === "dfcat") {
-                setPriceFilter(parseFloat(val));
-            }
-        });
-
-        return composeQuery.filter(Boolean).join("&");
+        const filters = ReadCompareURLFilters(window.location.search);
+        setPriceFilter(filters.priceFilter);
+        setZeroPriceFilterActive(filters.zeroPriceFilterActive);
+        setdfValue(filters.dfValue);
+        setDispWithout0(filters.DispWithout0);
+        setNoteWith(filters.noteWith);
+        setCodicePromo(filters.codicePromo);
+        setCodiceListino(filters.codiceListino);
+        return filters.query;
     };
 
     const ResetFilters = (filtersToReset: string[]) => {
@@ -361,6 +392,7 @@ function Tables() {
             categorySelected: obj?.setCategorySelected ? null : (categorySelected as any),
             subcategorySelected: obj?.setSubCategorySelected ? null : (subcategorySelected as any),
             priceFilter: obj?.setPriceFilter ? 0 : priceFilter,
+            zeroPriceFilterActive: !obj?.setPriceFilter && zeroPriceFilterActive,
             DispWithout0: obj?.setDispWithout0 ? false : DispWithout0,
             dfValue,
             noteWith: obj?.setNoteWith ? false : noteWith,
@@ -401,6 +433,7 @@ function Tables() {
      */
     const UpdateTablePrice = useCallback((query: string, opts?: { reset?: boolean }) => {
         offset.current = 0;
+        abortController.current?.abort();
         abortController.current = new AbortController();
         ChangeLoadStatus({ from: "table", bool: true });
 
@@ -539,20 +572,27 @@ function Tables() {
             categorySelected,
             subcategorySelected,
             priceFilter,
+            zeroPriceFilterActive,
             DispWithout0,
             dfValue,
             noteWith,
             familySelected
         });
 
+        const controller = abortController.current;
         return InfiniteScrollAPI({
             abortController,
             setData: setSearchDataContext as any,
             params,
             offset: offset.current,
             userContext: (userContext as unknown) as { token: string; details?: any | null },
-            buyerTarget: buyerTarget ?? null,
-        } as any);
+            buyerTarget: buyerTarget?._id ?? null,
+        } as any).then(loaded => {
+            if (loaded && controller && abortController.current === controller && !controller.signal.aborted) {
+                offset.current++;
+            }
+            return loaded;
+        });
     };
 
     // 6) azioni confrontatore
@@ -953,6 +993,7 @@ function Tables() {
                         noteWith={noteWith}
                         setNoteWith={setNoteWith}
                         priceFilter={priceFilter}
+                        zeroPriceFilterActive={zeroPriceFilterActive}
                         setPriceFilter={setPriceFilter}
                         buyerTarget={buyerTarget}
                         dfValue={dfValue}
@@ -967,4 +1008,4 @@ function Tables() {
     );
 }
 
-export default Tables;
+export default CompareScopeBoundary;

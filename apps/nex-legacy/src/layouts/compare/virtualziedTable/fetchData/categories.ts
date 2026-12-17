@@ -1,3 +1,4 @@
+import { captureCompareRead } from "./readLifetime";
 // src/layouts/compare/virtualziedTable/fetchData/categories.ts
 import { FetchData } from "examples/Fetch";
 import type { Dispatch, SetStateAction, MutableRefObject } from "react";
@@ -160,26 +161,31 @@ export async function CategoriesData({
     void buyerTarget;
     void queryColumns;
 
+    const { controller, isCurrent } = captureCompareRead(abortController);
+    if (!isCurrent()) return;
+
     try {
         const res = await FetchData<CategoriesResponse>(
             `${import.meta.env.VITE_API_PRODUCTS}v2/tableCategories`,
             "GET",
             null,
-            abortController
+            controller
         );
+        if (!isCurrent()) return;
 
         const categoriesTree = normalizeBrands(Array.isArray(res) ? res : []);
         const categories = buildLegacyCategories(categoriesTree);
 
-        setSearchDataContext((prev) => ({
+        setSearchDataContext((prev) => isCurrent() ? ({
             ...prev,
             categoryTree: categoriesTree,
             categories,
             brand: categoriesTree,
-        }));
+        }) : prev);
     } catch (error) {
+        if (!isCurrent()) return;
         console.error(error);
     } finally {
-        if (ChangeLoadStatus) ChangeLoadStatus({ from: "categories", bool: false });
+        if (isCurrent() && ChangeLoadStatus) ChangeLoadStatus({ from: "categories", bool: false });
     }
 }

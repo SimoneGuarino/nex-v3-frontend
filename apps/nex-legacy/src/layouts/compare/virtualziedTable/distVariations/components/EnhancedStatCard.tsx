@@ -104,7 +104,7 @@ export const EnhancedStatCard: React.FC<EnhancedStatCardProps> = ({
 
     return (
         <Card
-            className="relative border-l-4 max-w-sm nex-op-commercial-card rounded-xl shadow hover:shadow-md transition-shadow !p-6"
+            className="relative border-l-4 max-w-sm nex-op-commercial-card rounded-xl shadow nex-workspace-shadow-color hover:shadow-md transition-shadow !p-6"
             sx={{ borderColor }}
         >
                 <Box component="div"  className="flex items-center justify-between">

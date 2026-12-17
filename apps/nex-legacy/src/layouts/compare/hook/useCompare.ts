@@ -1,6 +1,6 @@
 
 import { type FilterChip } from "@nex/fd-ui";
-import { MutableRefObject, useEffect, useRef, useState } from "react";
+import { MutableRefObject, useCallback, useEffect, useRef, useState } from "react";
 import { BrandNode, BrandPrefixNode, FamilyNode, GroupNode, LineNode } from "../types/types";
 import { useAuthz } from "authz/useAuthz";
 import { CAPS } from "authz/caps";
@@ -21,7 +21,12 @@ export function useCompare() {
     const [subcategorySelected, setSubCategorySelected] = useState<Nullable<GroupNode>>(null);
     const [familySelected, setFamilySelected] = useState<Nullable<FamilyNode>>(null);
     const [selectedBuyer, setBuyerTarget] = useState<Nullable<Buyer>>(null);
-    const [priceFilter, setPriceFilter] = useState<number>(0);
+    const [priceFilter, setPriceFilterValue] = useState<number>(0);
+    const [zeroPriceFilterActive, setZeroPriceFilterActive] = useState(false);
+    const setPriceFilter = useCallback((value: number | ((previous: number) => number)) => {
+        setZeroPriceFilterActive(false);
+        setPriceFilterValue(value);
+    }, []);
     const [DispWithout0, setDispWithout0] = useState<boolean>(true);
     const [dfValue, setdfValue] = useState<boolean>(false);
     const [panelMode, setPanelMode] = useState<number>(0);
@@ -44,7 +49,7 @@ export function useCompare() {
         ...(familySelected ? [{ key: "famiglia", value: `Famiglia: ${familySelected.descrizioneFamiglia}`, onRemove: () => setFamilySelected(null) }] : []),
 
         ...(buyerTarget ? [{ key: "buyerTarget", value: `Impersonificazione del buyer: ${buyerTarget.nome + " " + buyerTarget.cognome}`, onRemove: () => setBuyerTarget(null) }] : []),
-        ...(priceFilter ? [{ key: "priceFilter", value: `Filtro prezzo: ${priceFilter}`, onRemove: () => setPriceFilter(0) }] : []),
+        ...((priceFilter !== 0 || zeroPriceFilterActive) ? [{ key: "priceFilter", value: `Filtro prezzo: ${zeroPriceFilterActive ? ">" : ""}${priceFilter} ${dfValue ? "€" : "%"}`, onRemove: () => setPriceFilter(0) }] : []),
         ...(DispWithout0 ? [{ key: "dispWithout0", value: `Disponibilità maggiore di zero`, onRemove: () => setDispWithout0(false) }] : []),
         ...(noteWith ? [{ key: "noteWith", value: `Note presenti`, onRemove: () => setNoteWith(false) }] : []),
     ];
@@ -69,6 +74,8 @@ export function useCompare() {
         setBuyerTarget,
         priceFilter,
         setPriceFilter,
+        zeroPriceFilterActive,
+        setZeroPriceFilterActive,
         DispWithout0,
         setDispWithout0,
         dfValue,

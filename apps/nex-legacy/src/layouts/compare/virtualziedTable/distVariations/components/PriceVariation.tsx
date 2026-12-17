@@ -29,7 +29,7 @@ export const PriceVariationCard: React.FC<PriceVariationCardProps> = ({ data }) 
                 positive={true}
                 borderColorKey="warning"
                 sparkData={[single?.prezzo || 0, single?.prezzo || 0]}
-                sparkColor={theme.palette.grey[400]}
+                sparkColor="var(--nex-color-text-muted)"
                 subtitle={<SubtitleNode positive={true} pct={0} desc="dato unico" />}
                 extra={
                     <Box component="div" className="py-2 text-center">

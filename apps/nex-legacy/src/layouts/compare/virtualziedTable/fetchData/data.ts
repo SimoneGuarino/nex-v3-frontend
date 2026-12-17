@@ -1,3 +1,4 @@
+import { captureCompareRead } from "./readLifetime";
 // src/layouts/compare/virtualziedTable/fetchData/data.ts
 import { RetriveSupplierFromCookies } from "utils/retriveSupplierFromCookies";
 import { FetchData } from "examples/Fetch";
@@ -27,7 +28,7 @@ type SearchDataShape = {
 };
 
 // callback per arricchire colonne/warehouse dopo la tabella
-type WarehouseRetriveFn = ({ queryColumns, query }: { queryColumns: { Name: string }[]; query: string; buyerIDTarget?: string | null }) => void;
+type WarehouseRetriveFn = ({ queryColumns, query }: { queryColumns: { Name: string }[]; query: string; opt?: { buyerFilterValue?: string } }) => void;
 
 // risposta attesa dall’endpoint table
 type TableResponse = {
@@ -50,15 +51,19 @@ export async function DataRetrive({ buyerTarget, query, offset, abortController,
         bodyToSend.byid = buyerTarget;
     }
 
+    const { controller, isCurrent } = captureCompareRead(abortController);
+    if (!isCurrent()) return;
+
     try {
         const res = await FetchData<TableResponse>(
             `${import.meta.env.VITE_API_PRODUCTS}table?${query}`,
             "POST",
             bodyToSend,
-            abortController
+            controller
         );
+        if (!isCurrent()) return;
 
-        setSearchDataContext((prev) => ({ ...prev, dati: res.data }));
+        setSearchDataContext((prev) => isCurrent() ? ({ ...prev, dati: res.data }) : prev);
         setImpTableStatus(false);
 
         // 0 => Compare && 1 => Exclude (modalità pannello)
@@ -74,9 +79,10 @@ export async function DataRetrive({ buyerTarget, query, offset, abortController,
         WarehouseRetriveData({
             queryColumns: RetriveSupplierFromCookies("stored_settings"),
             query,
-            buyerIDTarget: buyerTarget, // <-- usa lo stesso buyer della tabella
+            opt: buyerTarget ? { buyerFilterValue: buyerTarget } : undefined,
         });
     } catch (error) {
+        if (!isCurrent()) return;
         console.error(error);
         setErr(true);
     }

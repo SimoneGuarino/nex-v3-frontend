@@ -113,6 +113,7 @@ type FiltersPanelProps = {
     noteWith: any;
     setNoteWith: any;
     priceFilter: any;
+    zeroPriceFilterActive: boolean;
     setPriceFilter: any;
     dfValue: any;
     setdfValue: any;
@@ -382,6 +383,7 @@ function Filter({
     noteWith,
     setNoteWith,
     priceFilter,
+    zeroPriceFilterActive,
     setPriceFilter,
     buyerTarget,
     dfValue,
@@ -697,6 +699,7 @@ function Filter({
             subcategorySelected,
             familySelected,
             priceFilter,
+            zeroPriceFilterActive,
             DispWithout0,
             dfValue,
             noteWith,
@@ -930,6 +933,11 @@ function Filter({
                             />
                         </div>
                     </div>
+                    {zeroPriceFilterActive && (
+                        <FDButton size="small" variant="outline" color="dark" onClick={() => setPriceFilter(0)}>
+                            Rimuovi filtro prezzo &gt; 0 {dfValue ? "€" : "%"}
+                        </FDButton>
+                    )}
 
                 </div>
 
