@@ -10,6 +10,8 @@ import { SearchDataContext } from "context/SearchDataContext";
 
 import { ComposeFilters } from "./filter/composeFilters";
 import { UserContext } from "context/UserContext";
+import { useAuthz } from "authz/useAuthz";
+import { CAPS } from "authz/caps";
 
 //  components
 import Loader from "../../Loader";
@@ -118,6 +120,19 @@ function Tables() {
         setdfValue
     } = useCompare();
 
+    const { hasCap } = useAuthz();
+    const canExportTableCsv = hasCap(CAPS.COMPARATORE_VIEW) &&
+        (hasCap(CAPS.COMPARATORE_BUYER_MODE) || hasCap(CAPS.COMPARATORE_ADMIN_FILTERS_VIEW));
+    const csvScopeKey = JSON.stringify([userContext?.details?.authz?.activeGroupId,
+        buyerTarget?._id, canExportTableCsv, hasCap(CAPS.COMPARATORE_BUYER_MODE),
+        hasCap(CAPS.COMPARATORE_BUYER_IMPERSONATE)]);
+    const csvScopeRef = useRef(csvScopeKey);
+    csvScopeRef.current = csvScopeKey;
+    useEffect(() => {
+        csvScopeRef.current = csvScopeKey;
+        return () => { csvScopeRef.current = ""; };
+    }, [csvScopeKey]);
+
     // 2) stati locali
     const [variationData, setVariationData] = React.useState<Variation[]>([]); //contenitore dati variazioni per pannello distVariation
     const [codicePromo, setCodicePromo] = useState<string | null>(null);
@@ -127,6 +142,21 @@ function Tables() {
     });
     const [lastDateDist, setLastDateDist] = useState<Record<string, unknown>>({});
     const [progressUpload, setProgressUpload] = useState<number>(0);
+    const csvUploadRef = useRef<AbortController | null>(null);
+    const uploadVisibleColumnsRef = useRef<string[] | null>(null);
+    const onUploadVisibleColumnsChange = useCallback((labels: string[] | null) => {
+        uploadVisibleColumnsRef.current = labels;
+    }, []);
+    const canUploadCsv = canExportTableCsv;
+
+    useEffect(() => {
+        setProgressUpload(0);
+
+        return () => {
+            csvUploadRef.current?.abort();
+            csvUploadRef.current = null;
+        };
+    }, [csvScopeKey]);
     // Lista dei progressi di caricamento dei vari componenti
     const [loadStatus, setLoadStatus] = React.useState<{ [key: string]: any }>({
         table: true,
@@ -148,7 +178,18 @@ function Tables() {
     const [visibilityPanel, setVisibilityPanel] = useState<boolean>(false);
 
     const [downloadModalOpen, setDownloadModalOpen] = useState(false);
+    const supplierExportRef = useRef<AbortController | null>(null);
+    const canExportSupplierList = canExportTableCsv;
+    useEffect(() => {
+        setLoading(false);
+        setDownloadModalOpen(false);
+        return () => {
+            supplierExportRef.current?.abort();
+            supplierExportRef.current = null;
+        };
+    }, [csvScopeKey]);
     const [confrontatoreModalOpen, setConfrontatoreModalOpen] = useState(false);
+    useEffect(() => { setConfrontatoreModalOpen(false); }, [csvScopeKey]);
 
     const [distList, setDistList] = useState<string[]>([]);
 
@@ -323,7 +364,9 @@ function Tables() {
             DispWithout0: obj?.setDispWithout0 ? false : DispWithout0,
             dfValue,
             noteWith: obj?.setNoteWith ? false : noteWith,
-            familySelected: obj?.setFamilySelected ? null : familySelected
+            familySelected: obj?.setFamilySelected ? null : familySelected,
+            codicePromo: from === "csv" ? codicePromo : undefined,
+            codiceListino: from === "csv" ? codiceListino : undefined
         });
 
         if (from === "csv") {
@@ -335,8 +378,13 @@ function Tables() {
     };
 
     const onSelectCSV: React.ChangeEventHandler<HTMLInputElement> = (e) => {
+        if (!canUploadCsv || csvUploadRef.current) return;
+
         const file = e.target.files?.[0];
-        if (!file || (file.type !== "text/csv" && file.type !== "application/vnd.ms-excel")) {
+        e.currentTarget.value = "";
+
+        if (!file) return;
+        if (!/\.csv$/i.test(file.name)) {
             enqueueSnackbar("Per favore inserisci un file CSV.", {
                 title: "Ops..",
                 type: "error",
@@ -345,10 +393,7 @@ function Tables() {
         }
         const formData = new FormData();
         formData.append("csvFile", file);
-        if (userContext?.token) formData.append("tk", userContext.token);
-        setProgressUpload(20);
-        CSVUpload(formData);
-        e.currentTarget.value = "";
+        void CSVUpload(formData);
     };
 
     /**
@@ -413,16 +458,37 @@ function Tables() {
 
     /** Funzione per l'upload del file CSV nel comparatore */
     const CSVUpload = useCallback(
-        (formData: FormData) => {
-            // CSVUploadRequest richiede una ref come abortController
-            CSVUploadRequest(
-                (userContext as unknown) as { token: string; details?: any | null },
-                abortController,
-                formData,
-                setProgressUpload
-            );
+        async (formData: FormData) => {
+            if (!canUploadCsv ||
+                csvUploadRef.current ||
+                csvScopeRef.current !== csvScopeKey) return;
+
+            const ac = new AbortController();
+            csvUploadRef.current = ac;
+
+            const isCurrent = () =>
+                csvScopeRef.current === csvScopeKey &&
+                csvUploadRef.current === ac;
+
+            setProgressUpload(20);
+
+            try {
+                await CSVUploadRequest({
+                    formData,
+                    visibleColumns: uploadVisibleColumnsRef.current,
+                    distributorNames: distList,
+                    signal: ac.signal,
+                    isCurrent,
+                    setProgress: setProgressUpload,
+                });
+            } finally {
+                if (csvUploadRef.current === ac) {
+                    csvUploadRef.current = null;
+                    setProgressUpload(0);
+                }
+            }
         },
-        [userContext]
+        [canUploadCsv, csvScopeKey, distList]
     );
 
     const SendFiltersAPI_TAG = useCallback(
@@ -450,14 +516,18 @@ function Tables() {
     // viene chiamata da composeFiltersFunc
     const CSVRequest = useCallback(
         (query: string) => {
+            if (!canExportTableCsv) return;
+            const widget = new URLSearchParams(window.location.search).get("widget");
+            const csvQuery = widget && !buyerTarget ? [query, "widget=true"].filter(Boolean).join("&") : query;
             CSVDataRequest(
-                (userContext as unknown) as { token: string; details?: any | null },
+                userContext,
                 buyerTarget?._id ?? null,
                 abortController,
-                query
+                csvQuery,
+                () => csvScopeRef.current === csvScopeKey
             );
         },
-        [userContext, buyerTarget]
+        [userContext, buyerTarget, canExportTableCsv, csvScopeKey]
     );
 
     // funzione che viene chiamata dallo scroll della tabella virtualizzata
@@ -487,6 +557,7 @@ function Tables() {
 
     // 6) azioni confrontatore
     const openConfrontatoreDialog = () => {
+        if (!canExportTableCsv) return;
         if (!distList || distList.length === 0) {
             enqueueSnackbar("Nessun fornitore disponibile per l’esportazione.", {
                 title: "Info",
@@ -504,6 +575,7 @@ function Tables() {
     const contextMenuDownload = [
         {
             title: "Scarica CSV tabella",
+            disabled: !canExportTableCsv,
             icon: icon_download(),
             "data-tour": "comp-select-download-menu-tab-1",
             //onClick: () => composeFiltersFunc("csv", null),
@@ -518,12 +590,14 @@ function Tables() {
         },
         {
             title: "Scarica listino fornitore",
+            disabled: !canExportSupplierList,
             icon: icon_download(),
             "data-tour": "comp-select-download-menu-tab-2",
-            onClick: () => setDownloadModalOpen(true),
+            onClick: () => { if (canExportSupplierList) setDownloadModalOpen(true); },
         },
         {
             title: "Esporta confrontatore (CSV/Excel)",
+            disabled: !canExportTableCsv,
             icon: icon_download(),
             "data-tour": "comp-select-download-menu-tab-3",
             onClick: () => openConfrontatoreDialog(),
@@ -689,6 +763,7 @@ function Tables() {
                                     <form encType="multipart/form-data" method="post">
                                         <Button
                                             component="label"
+                                            disabled={!canUploadCsv}
                                             data-tooltip-id="general-compare-tooltip"
                                             data-tour="comp-upload-csv"
                                             data-tooltip-content="Carica CSV"
@@ -703,7 +778,8 @@ function Tables() {
                                             <input
                                                 onChange={onSelectCSV}
                                                 hidden
-                                                accept="file/*"
+                                                accept=".csv,text/csv,application/vnd.ms-excel"
+                                                disabled={!canUploadCsv}
                                                 type="file"
                                                 name="csvFile"
                                             />
@@ -722,6 +798,7 @@ function Tables() {
                             data={searchDataContext?.dati ?? []}
                             setData={setSearchDataContext as any}
                             panelMode={panelMode}
+                            buyerTargetId={buyerTarget?._id ?? null}
                             dataTotal={searchDataContext?.dataLength ?? 0}
                             totWarehouse={
                                 Number(Number(searchDataContext?.warehouseToT ?? 0).toFixed(2)).toLocaleString("it-IT") + "€"
@@ -735,6 +812,7 @@ function Tables() {
                             variationPanel={variationPanel}
                             setVariationPanel={setVariationPanel}
                             offset={offset}
+                            onVisibleColumnsChange={onUploadVisibleColumnsChange}
                             distList={distList as string[]}
                             setDistList={setDistList as React.Dispatch<React.SetStateAction<string[]>>}
                             ChangeLoadStatus={ChangeLoadStatus}
@@ -775,34 +853,50 @@ function Tables() {
 
             {/* dialog: scarica listino fornitore */}
             <ExportFornitori
+                key={"supplier-export:" + csvScopeKey}
                 darkMode={darkMode}
                 open={downloadModalOpen}
                 //onClose={() => setDownloadModalOpen(false)}
                 onClose={(_e?: any, reason?: CloseReason) => {
                     if (shouldIgnoreClose(reason)) return;
+                    supplierExportRef.current?.abort();
+                    supplierExportRef.current = null;
+                    setLoading(false);
                     setDownloadModalOpen(false);
                 }}
                 onSubmit={async (value1, value2) => {
+                    if (!canExportSupplierList || lockDownloadListino || supplierExportRef.current) return;
+                    const ac = new AbortController();
+                    supplierExportRef.current = ac;
+                    const isCurrent = () => csvScopeRef.current === csvScopeKey && supplierExportRef.current === ac;
                     setLoading(true);
                     try {
                         await DownloadDistFileAPI({
                             nome: value1,
                             formato: value2.toLowerCase() as "csv" | "xlsx",
-                            userContext: userContext as any,
+                            signal: ac.signal,
+                            isCurrent,
                         });
                     } finally {
-                        setLoading(false);
-                        setDownloadModalOpen(false);
+                        // UI cleanup belongs to the request owner, even if its scope is no longer current.
+                        if (supplierExportRef.current === ac) {
+                            supplierExportRef.current = null;
+                            setLoading(false);
+                            setDownloadModalOpen(false);
+                        }
                     }
                 }}
                 loading={loading}
                 options1={distList.length > 0 ? distList : ["Nessun fornitore trovato"]}
                 options2={["CSV", "XLSX"]}
-                disabled={lockDownloadListino}
+                disabled={lockDownloadListino || !canExportSupplierList}
             />
 
             {/* nuovo dialog separato: esportazione confrontatore */}
             <ExportConfrontatore
+                key={"advanced-export:" + csvScopeKey}
+                buyerTargetId={buyerTarget?._id ?? null}
+                isCurrent={() => csvScopeRef.current === csvScopeKey}
                 open={confrontatoreModalOpen}
                 //onClose={() => setConfrontatoreModalOpen(false)}
                 onClose={(_e?: any, reason?: CloseReason) => {
@@ -812,7 +906,7 @@ function Tables() {
                 distList={distList}
                 userContext={userContext as any}
                 darkMode={darkMode}
-                disabled={lockDownloadConfrontatore}
+                disabled={lockDownloadConfrontatore || !canExportTableCsv}
             />
 
             <ContextMenu

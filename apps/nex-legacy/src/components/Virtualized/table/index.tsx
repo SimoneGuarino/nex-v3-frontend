@@ -1,5 +1,5 @@
 // src/components/Virtualized/table/index.tsx
-import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useState, useCallback, useMemo, useRef } from 'react';
 
 import './ScrollSync.css';
 
@@ -202,6 +202,7 @@ interface VirtualizedTableProps {
     /** allineato a HeaderVirtualized: solo epoch ms */
     lastDateDist?: Record<string, number>;
     cookie?: string;
+    onVisibleColumnsChange?: (labels: string[] | null) => void;
     results?: number;
     tableType?: string;
     height?: number | string;
@@ -266,6 +267,7 @@ export const TableVirtualized: React.FC<VirtualizedTableProps> = ({
     setColumns: propSetColumns,
     tableName,
     cookie,
+    onVisibleColumnsChange,
     tableType,
     height,
     loadStatus,
@@ -337,6 +339,13 @@ export const TableVirtualized: React.FC<VirtualizedTableProps> = ({
     const [visibleColumns, setVisibleColumns] = useState(setCookie()
         || columns.map((column: any) => column.label));
     const defaultColumnOrder = useMemo(() => columns.map((column: any) => column.label), [columns]);
+
+    // Optional consumer: report the actual rendered column order, not persisted preferences.
+    useLayoutEffect(() => {
+        if (!onVisibleColumnsChange) return;
+        onVisibleColumnsChange(defaultColumnOrder.filter((label: string) => visibleColumns.includes(label)));
+        return () => onVisibleColumnsChange(null);
+    }, [defaultColumnOrder, visibleColumns, onVisibleColumnsChange]);
 
     useEffect(() => {
         const normalizedTableName = `${tableName ?? ''}`.trim();

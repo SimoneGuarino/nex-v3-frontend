@@ -2,6 +2,8 @@ import React, { useState, useMemo, useCallback, useEffect, memo, useRef } from "
 import FilterSelect, { CompareFilterOption } from "./FilterSelect";
 
 import { useUserContext } from "context/UserContext";
+import { useAuthz } from "authz/useAuthz";
+import { CAPS } from "authz/caps";
 import { useSearchData } from "context/SearchDataContext";
 
 import { SendFilters } from "../virtualziedTable/fetchData/sendFilters";
@@ -392,6 +394,11 @@ function Filter({
         React.Dispatch<React.SetStateAction<SearchDataContextLike>>
     ];
     const [userContext] = useUserContext();
+    const { hasCap } = useAuthz();
+    const canReadExclusions = hasCap(CAPS.COMPARATORE_VIEW) &&
+        (hasCap(CAPS.COMPARATORE_BUYER_MODE) || hasCap(CAPS.COMPARATORE_ADMIN_FILTERS_VIEW));
+    const exclusionBuyerRef = useRef(buyerTarget?._id ?? null);
+    exclusionBuyerRef.current = buyerTarget?._id ?? null;
     const { globalData } = useGeneralDataContext();
 
     const [, setdfvalue] = useState<DFValueLocalState>({
@@ -745,9 +752,10 @@ function Filter({
         [userContext, buyerTarget, setPanelMode, setSearchDataContext, offset]);
 
     const ExcludeElementsAPI = useCallback(async () => {
+        if (!canReadExclusions) return;
         ChangeFilterPanelStatus();
         ChangeLoadStatus({ from: "table", bool: true });
-        setPanelMode(1);
+        const selected = buyerTarget?._id ?? null;
 
         try {
             await ExcludeElements(
@@ -755,7 +763,8 @@ function Filter({
                 userContext!,
                 buyerTarget?._id ?? null,
                 abortController,
-                setPanelMode
+                setPanelMode,
+                () => exclusionBuyerRef.current === selected
             );
         } catch (e) {
             // opzionale: notifica errore
@@ -768,6 +777,7 @@ function Filter({
         setPanelMode,
         setSearchDataContext,
         ChangeLoadStatus,
+        canReadExclusions,
     ]);
 
 
@@ -951,7 +961,7 @@ function Filter({
                                 Visualizza tutti i prodotti esclusi dalla lista
                             </p>
                         </span>
-                        <FDButton variant="outline" color="primary" size="small" onClick={ExcludeElementsAPI} dataTooltipId="general-compare-tooltip" dataTooltipContent="Per tornare alla visualizzazione normale basterà eseguire Applica Filtri">
+                        <FDButton variant="outline" color="primary" size="small" disabled={!canReadExclusions} onClick={ExcludeElementsAPI} dataTooltipId="general-compare-tooltip" dataTooltipContent="Per tornare alla visualizzazione normale basterà eseguire Applica Filtri">
                             Visualizza Esclusi
                         </FDButton>
                     </div>

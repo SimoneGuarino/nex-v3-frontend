@@ -103,6 +103,9 @@ export const CAPS = {
     /**
      * Comparatore
      */
+    COMPARATORE_VIEW: "ui.panel.comparatore.view",
+    COMPARATORE_BUYER_MODE: "legacy.comparatore.buyer_mode",
+    COMPARATORE_COMMENTS_MODERATE: "legacy.comparatore.comments.moderate",
     COMPARATORE_ADMIN_FILTERS_VIEW: "legacy.comparatore.admin_filters.view",
     COMPARATORE_BUYER_IMPERSONATE: "legacy.comparatore.buyer_impersonate",
 

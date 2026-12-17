@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useMemo, useCallback, useContext, useRef } from 'react';
 
 import { UserContext } from "context/UserContext";
+import { useAuthz } from "authz/useAuthz";
+import { CAPS } from "authz/caps";
 import { ReintegrateItem } from './fetchData/actions/reintegrateItem';
 import { ExcludeItem } from './fetchData/actions/excludeItem';
 
@@ -27,7 +29,6 @@ import { FDIconButton } from '@nex/fd-ui';
 const LuMessagesSquareIcon = LuMessagesSquare  as React.FC<{ size?: number }>;
 const IoIosCloseIcon = IoMdClose as React.FC<{ size?: number }>;
 const GoGraphIcon = GoGraph as React.FC<{ size?: number }>;
-let localPanelMode = 0;
 
 
 // ——————————————————————————————————————————————————————————
@@ -84,6 +85,7 @@ interface VirtualizedTableProps {
     dataTotal: number;
     totWarehouse?: any;
     panelMode: number;
+    buyerTargetId?: string | null;
     lastDateDist?: Record<string, unknown>; // mappa ultimo aggiornamento, normalizzata localmente
     distList: string[];
     setDistList: React.Dispatch<React.SetStateAction<string[]>>;
@@ -102,6 +104,7 @@ interface VirtualizedTableProps {
     loadStatus: { [key: string]: boolean };
     ChangeLoadStatus: (params: { from: string; bool: boolean }) => void;
     registerCommentsClose?: (fn: () => void) => void;
+    onVisibleColumnsChange?: (labels: string[] | null) => void;
     variationData: Variation[];
     setVariationData: (prev: Variation[]) => void;
 };
@@ -126,17 +129,22 @@ export function VirtualizedTable(props: VirtualizedTableProps) {
     const { isOpen: tourIsOpen, index: tourIndex } = useTour();
     const lockExclude = tourIsOpen && tourIndex === 20;
 
-    useEffect(() => {
-        localPanelMode = panelMode;
-    }, [panelMode]);
-
+    const { hasCap } = useAuthz();
+    const canExclude = hasCap(CAPS.COMPARATORE_VIEW) &&
+        (hasCap(CAPS.COMPARATORE_BUYER_MODE) || hasCap(CAPS.COMPARATORE_ADMIN_FILTERS_VIEW));
+    const selectedBuyer = props.buyerTargetId ?? null;
+    const scopeKey = JSON.stringify([userContext?.details?.authz?.activeGroupId, selectedBuyer, panelMode, canExclude]);
+    const scopeRef = useRef(scopeKey);
+    scopeRef.current = scopeKey;
     const ChooseItemStatus = useCallback((itemId: any, alldata: any) => {
-        if (localPanelMode !== 0) {
-            ReintegrateItem(alldata, setData, userContext, abortController, itemId);
+        if (!canExclude || lockExclude) return;
+        const isCurrent = () => scopeRef.current === scopeKey;
+        if (panelMode !== 0) {
+            ReintegrateItem(alldata, setData, userContext, abortController, itemId, selectedBuyer, isCurrent);
         } else {
-            ExcludeItem(alldata, setData, userContext, abortController, itemId);
+            ExcludeItem(alldata, setData, userContext, abortController, itemId, selectedBuyer, isCurrent);
         }
-    }, [panelMode, data, setData, userContext, abortController]);
+    }, [panelMode, selectedBuyer, canExclude, lockExclude, scopeKey, setData, userContext, abortController]);
 
     const IteamInspectVariation = useCallback((itemIndex: any, alldata: any) => {
         setItemInspect(alldata[itemIndex]);
@@ -322,19 +330,17 @@ export function VirtualizedTable(props: VirtualizedTableProps) {
     });
 
     const columnsWithLock = useMemo(() => {
-        if (!lockExclude) return columns;
-
         return columns.map(col => {
             if (!Array.isArray(col.fieldToTake)) return col;
 
             const fieldToTake = col.fieldToTake.map(f => {
-                if (f.key === 'Exclude') return { ...f, loadState: true };
+                if (f.key === 'Exclude') return { ...f, funcAction: ChooseItemStatus, loadState: lockExclude || !canExclude };
                 return f;
             });
 
             return { ...col, fieldToTake };
         });
-    }, [columns, lockExclude]);
+    }, [columns, lockExclude, canExclude, ChooseItemStatus]);
 
     async function getDistColumns(): Promise<Column[] | void> {
         ChangeLoadStatus({ from: 'distList', bool: true });
@@ -479,6 +485,7 @@ export function VirtualizedTable(props: VirtualizedTableProps) {
                     results={dataTotal}
                     loadStatus={loadStatus.table}
                     cookie='stored_settings'
+                    onVisibleColumnsChange={props.onVisibleColumnsChange}
                     lastDateDist={mergedLastDateDist}
                     infiniteScroll={{
                         func: infiniteScroll,
@@ -510,6 +517,7 @@ export function VirtualizedTable(props: VirtualizedTableProps) {
 
                 <ContextMenu panelPresentation="adaptive"
                     openFor={commentsOpen}
+                    ignoreOutsideClickSelectors={['[data-fd-select-portal="true"]', ".nex-compare-comment-actions-portal"]}
                     pos={commentsPosRef as React.RefObject<HTMLElement | null>}
                     onClose={() => handleCloseMenu()}
                     placement="bottom-start"

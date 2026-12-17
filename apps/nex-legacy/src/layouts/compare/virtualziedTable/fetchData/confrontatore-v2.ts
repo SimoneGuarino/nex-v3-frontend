@@ -1,4 +1,5 @@
 // src/layouts/compare/virtualziedTable/fetchData/confrontatore-v2.ts
+import { getAuthToken } from "utils/auth/authToken";
 import { enqueueSnackbar } from "components/MessageBox";
 import { FetchFileData } from "examples/Fetch/FetchFileDataV2";
 
@@ -8,6 +9,9 @@ type DaysWindow = 7 | 14 | 30;
 
 export interface ConfrontatoreExportV2Props {
     suppliers: string[];
+    buyerTargetId?: string | null;
+    widget?: boolean;
+    isCurrent?: () => boolean;
     format: FormatFE;
     rangeDays?: DaysWindow;
     onStatus?: (s: {
@@ -146,15 +150,16 @@ async function pollJobStatusV2(params: {
     onStatus?: ConfrontatoreExportV2Props["onStatus"];
     baseIntervalMs: number;
     signal?: AbortSignal;
+    assertCurrent: () => void;
 }): Promise<StatusResponse> {
-    const { baseUrl, jobId, days, onStatus, baseIntervalMs, signal } = params;
+    const { baseUrl, jobId, days, onStatus, baseIntervalMs, signal, assertCurrent } = params;
     const statusUrl = `${baseUrl}confrontatore-v2/export/jobs/${jobId}`;
 
     let last: StatusResponse = { jobId, status: "pending", writtenRows: 0 };
     let lastRows = 0;
 
     while (true) {
-        if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+        assertCurrent();
 
         const res = await FetchFileData<StatusResponse>(statusUrl, {
             method: "GET",
@@ -166,6 +171,7 @@ async function pollJobStatusV2(params: {
             },
         });
 
+        assertCurrent();
         if (res.kind !== "json") {
             throw new Error("Risposta inattesa: atteso JSON sullo status");
         }
@@ -207,6 +213,9 @@ async function pollJobStatusV2(params: {
 
 export async function DownloadConfrontatoreFileV2({
     suppliers,
+    buyerTargetId = null,
+    widget = false,
+    isCurrent = () => true,
     format,
     rangeDays,
     onStatus,
@@ -231,11 +240,16 @@ export async function DownloadConfrontatoreFileV2({
         return;
     }
 
+    const token = getAuthToken();
+    if (!token || !isCurrent() || signal?.aborted) return;
+    const assertCurrent = () => {
+        if (signal?.aborted || getAuthToken() !== token || !isCurrent()) throw new DOMException("Aborted", "AbortError");
+    };
     const baseUrl = buildBaseUrl();
     let jobId: string | null = null;
 
     try {
-        if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+        assertCurrent();
 
         // 1) CREATE JOB
         const createUrl = `${baseUrl}confrontatore-v2/export/${ext}`;
@@ -249,7 +263,7 @@ export async function DownloadConfrontatoreFileV2({
                 "x-range-days": String(days),
                 "x-days-window": String(days),
             },
-            body: JSON.stringify({ suppliers: deduped }),
+            body: JSON.stringify({ suppliers: deduped, byid: buyerTargetId, widget }),
         });
 
         if (createRes.kind !== "json") {
@@ -259,6 +273,7 @@ export async function DownloadConfrontatoreFileV2({
         const createPayload = createRes.json || ({} as any);
         jobId = (createPayload.jobId as string | undefined) ?? null;
 
+        assertCurrent();
         if (!jobId) {
             enqueueSnackbar("Risposta inattesa dal server (jobId mancante).", {
                 title: "Errore",
@@ -284,6 +299,7 @@ export async function DownloadConfrontatoreFileV2({
             onStatus,
             baseIntervalMs,
             signal,
+            assertCurrent,
         });
 
         if (finalStatus.status === "error") {
@@ -294,14 +310,14 @@ export async function DownloadConfrontatoreFileV2({
             return;
         }
 
-        if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+        assertCurrent();
 
         // 3) DOWNLOAD
         const downloadUrl = `${baseUrl}confrontatore-v2/export/jobs/${jobId}?download=1`;
 
         // Race safe: riprova qualche volta se torna 202 JSON
         for (let attempts = 0; attempts < 10; attempts++) {
-            if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+            assertCurrent();
 
             const dlRes = await FetchFileData<StatusResponse>(downloadUrl, {
                 method: "GET",
@@ -316,6 +332,7 @@ export async function DownloadConfrontatoreFileV2({
                 },
             });
 
+            assertCurrent();
             if (dlRes.kind === "blob") {
                 const fileName = dlRes.filename || buildFallbackName(ext);
                 triggerBlobDownload(dlRes.blob, fileName);
@@ -359,8 +376,8 @@ export async function DownloadConfrontatoreFileV2({
         });
     } catch (err: any) {
         // Se abort, prova a cancellare job lato server
-        if (err?.name === "AbortError" && jobId) {
-            await cancelJob(baseUrl, jobId);
+        if (err?.name === "AbortError" || signal?.aborted || getAuthToken() !== token || !isCurrent()) {
+            if (jobId && getAuthToken() === token) await cancelJob(baseUrl, jobId);
             return;
         }
 

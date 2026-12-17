@@ -1,12 +1,9 @@
 import { FetchData } from '../../../../../examples/Fetch';
 
-export function RemoveNote(comment, row, itemId, userContext, abortController) {
-    if(userContext.details === undefined){return;}
-    FetchData(import.meta.env.VITE_API_PRODUCTS + 'notes/delete/note', 'POST', {
-        tk: userContext.token,
-        _idProduct: row._id,
-        _idTemp: comment[itemId].tempId,
-        username: userContext.details?.username,
-    }, abortController).then(_ => {
-    }).catch(error => console.error(error))
+export function RemoveNote(comment, row, abortController) {
+    return FetchData(import.meta.env.VITE_API_PRODUCTS + 'notes/delete/note', 'POST', {
+        _idProduct: row?._id,
+        _idNote: comment?._id,
+        _idTemp: comment?.tempId,
+    }, abortController);
 }

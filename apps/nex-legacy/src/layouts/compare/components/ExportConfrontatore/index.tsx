@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect, useRef } from "react";
 import ExportConfrontatoreRoot, { ExportConfrontatoreRootProps } from "layouts/compare/components/ExportConfrontatore/ExportConfrontatoreRoot";
 import { MenuItem, Select, FormControl, InputLabel, LinearProgress, OutlinedInput, IconButton, Tooltip } from "@mui/material";
 
+import { getAuthToken } from "utils/auth/authToken";
 import { DownloadConfrontatoreFileV2 } from "layouts/compare/virtualziedTable/fetchData/confrontatore-v2";
 import { Tag } from "components/Tag/Tag";
 import { FDBox } from "@nex/fd-ui";
@@ -21,6 +22,8 @@ type ExportConfrontatoreProps = {
     onClose?: () => void;
     distList: string[];
     userContext: { token: string };
+    buyerTargetId: string | null;
+    isCurrent: () => boolean;
     darkMode: boolean;
     pollIntervalMs?: number;
     disabled?: boolean;
@@ -33,7 +36,8 @@ const ExportConfrontatore = ({
     open = false,
     onClose,
     distList,
-    userContext,
+    buyerTargetId,
+    isCurrent,
     darkMode,
     pollIntervalMs = 6000,
     disabled = false,
@@ -110,7 +114,7 @@ const ExportConfrontatore = ({
     const handleSubmit = async () => {
         if (disabled) return;
         if (!selectedSuppliers.length || !selectedFormat) return;
-        if (!userContext?.token) return;
+        if (!getAuthToken() || !isCurrent()) return;
 
         setExportLoading(true);
         setJobStatus("pending");
@@ -127,7 +131,11 @@ const ExportConfrontatore = ({
                 suppliers: selectedSuppliers,
                 format: fmt,
                 rangeDays: selectedRangeDays,
+                buyerTargetId,
+                widget: !buyerTargetId && Boolean(new URLSearchParams(window.location.search).get("widget")),
+                isCurrent,
                 onStatus: ({ status, writtenRows }) => {
+                    if (abortRef.current !== ac || ac.signal.aborted || !isCurrent()) return;
                     setJobStatus(status as JobStatus);
                     setWrittenRows(Number(writtenRows || 0));
                 },
@@ -136,12 +144,14 @@ const ExportConfrontatore = ({
             });
 
             // se non è stato abortato, chiudi normalmente
-            if (!ac.signal.aborted) handleClose(true);
+            if (!ac.signal.aborted && isCurrent() && abortRef.current === ac) handleClose(true);
         } catch {
             // error già gestito/notificato dalla fetch
         } finally {
-            setExportLoading(false);
-            if (abortRef.current === ac) abortRef.current = null;
+            if (abortRef.current === ac) {
+                abortRef.current = null;
+                if (isCurrent()) setExportLoading(false);
+            }
         }
     };
 

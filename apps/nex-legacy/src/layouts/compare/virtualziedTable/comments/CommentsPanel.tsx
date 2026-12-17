@@ -5,7 +5,11 @@ import { AddNote } from "../fetchData/actions/addNote";
 import { RemoveNote } from "../fetchData/actions/removeNote";
 import { FDButton } from "@nex/fd-ui";
 import { FDIconButton } from "@nex/fd-ui";
-import { getRolesMappedByLabel, Notifications } from "utils/index";
+import { Notifications } from "utils/index";
+import { useAuthz } from "authz/useAuthz";
+import { CAPS } from "authz/caps";
+import { getAuthToken } from "utils/auth/authToken";
+import { enqueueSnackbar } from "components/MessageBox";
 import { BodyNotificationsProps } from "utils/notifications/notifications";
 import { ContextMenu } from "@nex/fd-ui";
 
@@ -23,6 +27,7 @@ const IoIosMoreIcon = IoIosMore as React.FC<{ size?: number; className?: string 
 // TYPES & INTERFACE
 // ——————————————————————————————————————————————————————————
 type CommentEntry = {
+    _id?: string;
     tempId?: string;
     username?: string;
     firstName?: string;
@@ -115,9 +120,17 @@ export function CommentsPanel({
     abortController?: React.MutableRefObject<AbortController | undefined>;
 }) {
     const [userContext] = useContext<any>(UserContext);
+    const { hasCap } = useAuthz();
+    const hasView = hasCap(CAPS.COMPARATORE_VIEW);
+    const ownMode = hasCap(CAPS.COMPARATORE_BUYER_MODE);
+    const generalMode = hasCap(CAPS.COMPARATORE_ADMIN_FILTERS_VIEW);
+    const canPost = row?.commentAccess !== false && hasView && (ownMode || generalMode) && Boolean(userContext?.details?.authz?.activeGroupId);
+    const moderate = !ownMode && hasCap(CAPS.COMPARATORE_COMMENTS_MODERATE);
+    const pending = useRef(false);
+    const [busy, setBusy] = useState(false);
     const [text, setText] = useState(""); //stato per settare il testo da aggiungere come commento
     const [comments, setComments] = useState<CommentEntry[]>(() => normalizeComments(row?.Comments)); //stato per passare la lista di commenti
-    const [moreSettings, setMoreSettings] = useState<number | boolean>(false); //stato per aprire il menu contestuale
+    const [moreSettings, setMoreSettings] = useState<CommentEntry | null>(null); // commento selezionato, non posizione nella lista
 
     const settingsPosRef = useRef<HTMLElement | null>(null); //ref per posizionare il menu contestuale
     const taRef = useRef<HTMLTextAreaElement | null>(null);
@@ -139,9 +152,8 @@ export function CommentsPanel({
      * @returns 
      */
     const canDelete = (c: CommentEntry) => {
-        const role = userContext?.details?.ruolo;
         const me = userContext?.details?.username;
-        return role === "Admin" || role === "Dev" || (me && c.username && me === c.username);
+        return Boolean(canPost && (c._id || c.tempId) && (moderate || (me && c.username === me)));
     };
 
     /**
@@ -252,82 +264,68 @@ export function CommentsPanel({
      * generateUniqueString 
      * @returns 
      */
-    const onSend = () => {
-        const postText = text.trim();
-        if (!postText) return;
-
-        const uniqueString = generateUniqueString(10);
-
-        // 1) salva commento (come prima)
-        AddNote(uniqueString, row, postText, userContext, abortController);
-
-        const entry: CommentEntry = {
-            tempId: uniqueString,
-            username: userContext?.details?.username,
-            firstName: userContext?.details?.nome,
-            lastName: userContext?.details?.cognome,
-            userImage: userContext?.details?.imageProfile ?? userContext?.details?.userImage,
-            text: postText,
-            datePublish: Date.now(),
-        };
-
-        // 2) aggiorna UI subito (optimistic)
-        setComments((prev) => [entry, ...(prev ?? [])]);
-        if (!Array.isArray(row.Comments)) row.Comments = [];
-        row.Comments.unshift(entry);
-
-        // 3) invia notifica buyer + admin/dev
-        if([0,1].includes(parseInt(getRolesMappedByLabel()[userContext.details.ruolo]) ?? -1)){
-            sendCommentNotification(postText);
-        }
-
-        // 4) reset input
-        setText("");
-        requestAnimationFrame(resetTextareaHeight);
-    };
-
-    /**
-     * elimina il commento
-     * @param commentIndexInSorted 
-     * @returns 
-     */
-    const onRemove = (commentIndexInSorted: number) => {
-        const target = sorted[commentIndexInSorted];
-        if (!target) return;
-        // chiude il menu
-        setMoreSettings(false);
-
-        const raw = Array.isArray(row?.Comments) ? row.Comments : [];
-        const idxInRow = raw.findIndex(
-            (x: any) =>
-                (target.tempId && x?.tempId === target.tempId) ||
-                (!target.tempId &&
-                    x?.text === target.text &&
-                    x?.datePublish === target.datePublish &&
-                    x?.username === target.username)
-        );
-
-        RemoveNote(comments, row, idxInRow >= 0 ? idxInRow : commentIndexInSorted, userContext, abortController);
-
-        // notifica eliminazione (stessa logica: fire-and-forget)
-        // sendCommentDeletedNotification(target);
-
-        setComments((prev) => {
-            const copy = [...(prev ?? [])];
-            const idx = copy.findIndex(
-                (x) =>
-                    (target.tempId && x?.tempId === target.tempId) ||
-                    (!target.tempId &&
-                        x?.text === target.text &&
-                        x?.datePublish === target.datePublish &&
-                        x?.username === target.username)
-            );
-            if (idx >= 0) copy.splice(idx, 1);
-            return copy;
+    const showError = (error: any) => {
+        if (error?.name === "AbortError") return;
+        enqueueSnackbar(error?.message?.msg ?? "Operazione sul commento non riuscita.", {
+            title: "Ops..", type: "error",
         });
-
-        if (idxInRow >= 0) row.Comments.splice(idxInRow, 1);  
     };
+
+    const sameNote = (a: CommentEntry, b: CommentEntry) =>
+        a._id && b._id ? a._id === b._id : Boolean(a.tempId && a.tempId === b.tempId && a.username === b.username);
+
+    const onSend = async () => {
+        const postText = text.trim();
+        const token = getAuthToken();
+        if (!postText || !token || !canPost || pending.current) return;
+        pending.current = true;
+        setBusy(true);
+        try {
+            const result = await AddNote(generateUniqueString(10), row, postText, abortController);
+            if (getAuthToken() !== token) return;
+            if (result?.status !== true || !result.note) throw new Error("Risposta non valida");
+            const entry: CommentEntry = result.note;
+            setComments(prev => [entry, ...prev]);
+            if (!Array.isArray(row.Comments)) row.Comments = [];
+            row.Comments.unshift(entry);
+            // Preserve the administrative notification behavior after successful persistence.
+            if (generalMode && !ownMode) sendCommentNotification(postText);
+            setText(prev => prev.trim() === postText ? "" : prev);
+            requestAnimationFrame(resetTextareaHeight);
+        } catch (error) {
+            if (getAuthToken() === token) showError(error);
+        } finally {
+            pending.current = false;
+            setBusy(false);
+        }
+    };
+
+    const onRemove = async (target: CommentEntry | null) => {
+        const token = getAuthToken();
+        setMoreSettings(null);
+        if (!target || !token || !canDelete(target) || pending.current) return;
+        pending.current = true;
+        setBusy(true);
+        try {
+            const result = await RemoveNote(target, row, abortController);
+            if (getAuthToken() !== token) return;
+            if (result?.status !== true) throw new Error("Risposta non valida");
+            setComments(prev => prev.filter(c => !sameNote(c, target)));
+            if (Array.isArray(row.Comments)) {
+                const idx = row.Comments.findIndex((c: CommentEntry) => sameNote(c, target));
+                if (idx >= 0) row.Comments.splice(idx, 1);
+            }
+        } catch (error) {
+            if (getAuthToken() === token) showError(error);
+        } finally {
+            pending.current = false;
+            setBusy(false);
+        }
+    };
+
+    if (row?.commentAccess === false) {
+        return <div className="p-3 text-sm nex-op-muted" role="status">Commenti non disponibili per questo prodotto.</div>;
+    }
 
     return (
         <div className="min-w-[350px] w-auto max-w-[400px] flex flex-col max-h-[500px] overflow-y-auto p-2">
@@ -353,7 +351,7 @@ export function CommentsPanel({
                     ].join(" ")}
                 />
 
-                <FDIconButton icon={<SendIcon />} className="h-full" variant="primary"  size="medium" rounded="xs" onClick={onSend} />
+                <FDIconButton icon={<SendIcon />} className="h-full" variant="primary"  size="medium" rounded="xs" disabled={!canPost || busy || !text.trim()} onClick={onSend} />
             </div>
 
             {/* lista commenti */}
@@ -366,7 +364,7 @@ export function CommentsPanel({
 
                         return (
                             <div
-                                key={c.tempId ?? `${c.username ?? "u"}-${i}`}
+                                key={c._id ?? c.tempId ?? `${c.username ?? "u"}-${i}`}
                                 className="flex gap-3 items-center"
                             >
                                 <UserAvatar name={c.firstName} cognome={c.lastName} size={7} textSize="xs" />
@@ -380,7 +378,7 @@ export function CommentsPanel({
                                             {canDelete(c) && (<div onClick={(e) => settingsPosRef.current = e.currentTarget}>
                                                 <FDIconButton
                                                     icon={<IoIosMoreIcon className="nex-op-muted" />}
-                                                    onClick={() => setMoreSettings(i)}
+                                                    onClick={() => setMoreSettings(c)}
                                                     size="small"
                                                     variant="text"
                                                 /></div>
@@ -397,14 +395,15 @@ export function CommentsPanel({
             </div>
 
             <ContextMenu
-                openFor={typeof moreSettings == "number"}
+                openFor={Boolean(moreSettings)}
+                className="nex-compare-comment-actions-portal"
                 pos={settingsPosRef as React.RefObject<HTMLElement | null>}
-                onClose={() => setMoreSettings(false)}
+                onClose={() => setMoreSettings(null)}
                 placement="bottom-start"
                 stopMouseDownPropagation
                 panel={
                     <FDButton variant="ghost" color="dark"
-                        icon={<IoTrashOutlineIcon />} onClick={() =>  onRemove(moreSettings as number)}>
+                        icon={<IoTrashOutlineIcon />} disabled={busy || !moreSettings || !canDelete(moreSettings)} onClick={() => onRemove(moreSettings)}>
                         Elimina commento
                     </FDButton>
                 }

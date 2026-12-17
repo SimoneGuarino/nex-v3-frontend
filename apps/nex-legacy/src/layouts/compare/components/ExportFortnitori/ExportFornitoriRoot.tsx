@@ -69,6 +69,9 @@ const StyledDialog = styled(Dialog)<{ ownerState: ExportRootProps["ownerState"] 
 export default function ExportRoot({ children, open, onClose, ownerState }: ExportRootProps) {
     const { loading } = ownerState || {};
 
+    // Remove the modal portal on close instead of retaining a loading dialog during exit.
+    if (!open) return null;
+
     return (
         <StyledDialog
             open={open}

@@ -1,110 +1,117 @@
-// src/layouts/compare/virtualziedTable/fetchData/CSVUpload.ts
-import { RetriveSupplierFromCookies } from "utils/retriveSupplierFromCookies";
-import { FetchFileData } from "examples/Fetch/FetchFileDataV2";
+import { authenticatedFetch } from "@nex/shared-platform";
+import { getAuthToken } from "utils/auth/authToken";
 import { enqueueSnackbar } from "components/MessageBox";
-import type { Dispatch, SetStateAction, MutableRefObject } from "react";
 
-type UserContextLike = {
-    token?: string;
-    details?: { username?: string } | null | undefined;
-} | null;
-
-type SupplierFilter = { Name: string };
-
-type UploadResponseJson = { csv?: string }; // se il server legacy tornasse ancora JSON
+type UploadOptions = {
+    formData: FormData;
+    visibleColumns: readonly string[] | null;
+    distributorNames: readonly string[];
+    signal: AbortSignal;
+    isCurrent: () => boolean;
+    setProgress: (progress: number) => void;
+};
 
 function triggerDownload(blob: Blob, filename: string) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-}
-
-export async function CSVUploadRequest(
-    userContext: UserContextLike,
-    // 👇 deve essere una ref, come richiesto da FetchFileData
-    abortController: MutableRefObject<AbortController | null>,
-    formData: FormData,
-    setProgressUpload: Dispatch<SetStateAction<number>>
-): Promise<void> {
-    if (userContext?.details === undefined) return;
-
-    const __dist: SupplierFilter[] = RetriveSupplierFromCookies("stored_settings");
-    if (__dist && __dist.length > 0) {
-        formData.append("__dist", JSON.stringify(__dist));
-    }
-
-    const handleDownloadCsv = async (path: string, fileName: string) => {
-        const pathClean = path.startsWith("/") ? path.slice(1) : path;
-        const fileUrl = `${import.meta.env.VITE_API_PRODUCTS}${pathClean}`;
-
-        try {
-            const response = await fetch(fileUrl);
-            const blob = await response.blob();
-
-            const csvFileUrl = URL.createObjectURL(blob);
-            setProgressUpload(100);
-
-            const downloadLink = document.createElement("a");
-            downloadLink.href = csvFileUrl;
-            downloadLink.setAttribute("download", fileName);
-            document.body.appendChild(downloadLink);
-            downloadLink.click();
-            document.body.removeChild(downloadLink);
-
-            setTimeout(() => setProgressUpload(0), 1500);
-        } catch (error) {
-            console.error("Errore durante il download del file:", error);
-        }
-    };
 
     try {
-        setProgressUpload(30);
-        const endpointUrl = `${import.meta.env.VITE_API_PRODUCTS}upload/csv`;
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+    } finally {
+        a.remove();
+        URL.revokeObjectURL(url);
+    }
+}
 
-        const result = await FetchFileData<UploadResponseJson>(endpointUrl, {
-            method: "POST",
-            body: formData,
-            responseType: "auto", // prova blob, altrimenti json
-            // credentials: "include", // se usi sessioni/cookie cross-site
+export async function CSVUploadRequest({
+    formData,
+    visibleColumns,
+    distributorNames,
+    signal,
+    isCurrent,
+    setProgress,
+}: UploadOptions): Promise<void> {
+    const token = getAuthToken();
+    const current = () =>
+        !signal.aborted &&
+        getAuthToken() === token &&
+        isCurrent();
+
+    if (!current()) return;
+
+    try {
+        if (!token) throw new Error("Sessione non disponibile.");
+
+        const file = formData.get("csvFile");
+
+        if (!(file instanceof File)) {
+            throw new Error("File CSV mancante.");
+        }
+
+        const body = new FormData();
+        body.set("csvFile", file);
+
+        if (!visibleColumns || !distributorNames.length) {
+            throw new Error("Colonne fornitori non ancora disponibili.");
+        }
+        const configured = new Set(distributorNames);
+        const suppliers = [...new Set(visibleColumns.filter(label => configured.has(label)))]
+            .map(Name => ({ Name }));
+        if (!suppliers.length) throw new Error("Selezionare almeno un fornitore visibile.");
+        body.set("__dist", JSON.stringify(suppliers));
+
+        setProgress(30);
+
+        const response = await authenticatedFetch(
+            import.meta.env.VITE_API_PRODUCTS + "upload/csv",
+            {
+                method: "POST",
+                body,
+                signal,
+                headers: {
+                    Authorization: "Bearer " + token,
+                },
+            },
+            {
+                source: "compare-csv-upload",
+                invalidateOnAuthFailure: false,
+            }
+        );
+
+        if (!current()) return;
+
+        if (!/^text\/csv(?:;|$)/i.test(
+            response.headers.get("Content-Type") ?? ""
+        )) {
+            throw new Error("Risposta CSV non valida.");
+        }
+
+        const blob = await response.blob();
+
+        if (!current()) return;
+
+        const disposition = response.headers.get("Content-Disposition");
+
+        const filename =
+            disposition?.match(/filename="([^"]+)"/i)?.[1] ||
+            file.name.replace(/\.csv$/i, "") + "_elaborato.csv";
+
+        setProgress(100);
+        triggerDownload(blob, filename);
+
+        enqueueSnackbar("CSV elaborato scaricato", {
+            title: "OK",
+            type: "success",
         });
-        if(result) setProgressUpload(100);
+    } catch (error: any) {
+        if (!current() || error?.name === "AbortError") return;
 
-        // CSV diretto
-        if (result.kind === "blob") {
-            const fileFromForm = formData.get("csvFile") as File | null;
-            const suggested =
-                result.filename ||
-                (fileFromForm ? fileFromForm.name.replace(/\.csv$/i, "") : "export") + "_elaborato.csv";
-            triggerDownload(result.blob, suggested);
-            setProgressUpload(0);
-            enqueueSnackbar("CSV elaborato scaricato", { title: "OK", type: "success" });
-            return;
-        }
-
-        // JSON (compat)
-        if (result.kind === "json" && result.json?.csv) {
-            const fileName = result.json.csv.split("/").pop() || "export.csv";
-            await handleDownloadCsv(result.json.csv, fileName);
-            setProgressUpload(0);
-            enqueueSnackbar("CSV elaborato scaricato", { title: "OK", type: "success" });
-            return;
-        }
-
-        // Altrimenti errore
-        throw new Error("Risposta inattesa (né CSV né JSON { csv }).");
-    } catch (error) {
-        console.error(error);
-        setProgressUpload(0);
-        if (error instanceof Error) {
-            enqueueSnackbar(error.message, { title: "Errore", type: "error" });
-        } else {
-            enqueueSnackbar("C'è stato un errore sconosciuto durante la fase di upload del file CSV, contatta il supporto.", 
-                { title: "Errore", type: "error" });
-        }
+        enqueueSnackbar(
+            error?.message || "Errore durante l'elaborazione del CSV.",
+            { title: "Errore", type: "error" }
+        );
     }
 }

@@ -1,6 +1,7 @@
 // src/layouts/compare/filter/Search/hintbox/fetchData/sendData.ts
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { FetchData } from 'examples/Fetch';
+import { getAuthToken } from 'utils/auth/authToken';
 
 // ---------------------- tipi locali utili ----------------------
 
@@ -33,7 +34,11 @@ export async function SendData<S extends HasDatiState>(
     setHintBoxActive: Dispatch<SetStateAction<boolean>>,
     setInfiniteSCrollAnim: Dispatch<SetStateAction<boolean>>
 ): Promise<void> {
-    if (userContext.details === undefined) return;
+    const token = getAuthToken();
+    if (userContext.details === undefined || !token) {
+        setInfiniteSCrollAnim(false);
+        return;
+    }
 
     const base = import.meta.env.VITE_API_PRODUCTS ?? '';
     const url = `${base}search/ret`;
@@ -46,6 +51,8 @@ export async function SendData<S extends HasDatiState>(
             abortController
         );
 
+        if (getAuthToken() !== token) return;
+
         const Obj = {
             ...data,
             Descrizione: { Corta: data?.Descrizione }, // mantengo il mapping originale
@@ -53,6 +60,7 @@ export async function SendData<S extends HasDatiState>(
         };
 
         setSearchDataContext((oldValues) => {
+            if (getAuthToken() !== token) return oldValues;
             const current = Array.isArray(oldValues?.dati) ? oldValues.dati : [];
             return { ...oldValues, dati: [Obj, ...current] } as S;
         });
