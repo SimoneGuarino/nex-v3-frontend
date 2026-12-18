@@ -1,9 +1,9 @@
+import { useBuyerAssistantRequest } from "../requestContext";
 import React, { useEffect, useState } from "react"
 import { GetQueueListAPI, queueElement } from "../fetchData/queueList";
 import { FDBox } from "@nex/fd-ui";
 import { FaRegClock } from "react-icons/fa";
 import { BsBoxes } from "react-icons/bs";
-import { useMaterialUIController } from "context";
 import { LuCalendarClock } from "react-icons/lu"
 import { formatISODate } from "utils/date/getDate";
 import { GeneralError } from "components/NoData/generalError";
@@ -16,11 +16,10 @@ const CalendarClockIcon = LuCalendarClock as React.FC<{ size?: number, className
 const TelescopeIcon = SiOpentelemetry as React.FC<{ size?: number, className?: string }>
 
 export function QueueListDialog() {
+    const requestContext = useBuyerAssistantRequest();
     const [, setQueueLoading] = useState(false)
     const [queueList, setQueueList] = useState<queueElement[]>([])
     const [avgTime, setAvgTime] = useState<number | null>(null)
-    const [controller] = useMaterialUIController()
-    const darkMode = controller.darkMode
 
     useEffect(() => {
         let cancelled = false;
@@ -44,7 +43,7 @@ export function QueueListDialog() {
 
         };
 
-        GetQueueListAPI({
+        GetQueueListAPI(requestContext, {
             abortController: ac,
             setData: setData,
             ChangeLoadStatus,
@@ -98,8 +97,8 @@ export function QueueListDialog() {
                             key={`${e.prefisso_brand}-${e.data_prenotazione}-${index}`}
                             pad="sm"
                             radius="lg"
-                            className="flex flex-col gap-2 border-b"
-                            color={darkMode ? "neutral" : "light"}
+                            className="flex flex-col gap-2 border-b nex-op-border"
+                            color="light"
                         >
                             <div className="flex items-center gap-1">
                                 <span className={`flex items-center justify-center aspect-square w-[1.5rem] h-[1.5rem] rounded-full text-sm font-semibold ${index === 0 ? "nex-op-pill-ok" : "nex-op-pill-warn"}`}>{`${index + 1}`}</span>

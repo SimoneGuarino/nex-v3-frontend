@@ -1,4 +1,4 @@
-﻿import { useContext, useEffect, useState } from "react";
+﻿import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 //componenti
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import { GeneralError } from "components/NoData/generalError";
@@ -6,6 +6,10 @@ import ErrorIMG from "assets/images/5203299_trasparent.webp";
 import Topbar from "./components/Topbar";
 import TablePanel from "./components/TablePanel";
 //context
+import { useUserContext } from "context/UserContext";
+import { useAuthz } from "authz/useAuthz";
+import { buyerAssistantScopeKey, resolveBuyerAssistantPolicy } from "./scope";
+import { BuyerAssistantRequest } from "./requestContext";
 import { AIContext } from "context/AIContext";
 //utils
 import { downloadCsvFromRows } from "utils/exportCsv";
@@ -17,6 +21,30 @@ import { useBuyerAssistant } from "./hook/useBuyerAssistant";
 // MAIN COMPONENT
 // ——————————————————————————————————————————————————————————
 export function BuyerAssistant() {
+    const [user] = useUserContext();
+    const { hasCap } = useAuthz();
+    const scope = buyerAssistantScopeKey(user, hasCap);
+    const [sessionLifetime, setSessionLifetime] = useState({ token: user?.token, epoch: 0 });
+    if (sessionLifetime.token !== user?.token) {
+        setSessionLifetime({ token: user?.token, epoch: sessionLifetime.epoch + 1 });
+    }
+    if (!scope || !user?.token) return null;
+    return <ScopedBuyerAssistant key={JSON.stringify([scope, sessionLifetime.epoch])} scope={scope} token={user.token} />;
+}
+
+function ScopedBuyerAssistant({ scope, token }: { scope: string; token: string }) {
+    const lifetime = useRef({ active: true });
+    useLayoutEffect(() => {
+        lifetime.current.active = true;
+        return () => { lifetime.current.active = false; };
+    }, []);
+    const context = useMemo(() => ({ scope, token, lifetime: lifetime.current }), [scope, token]);
+    return <BuyerAssistantRequest.Provider value={context}><BuyerAssistantWorkspace /></BuyerAssistantRequest.Provider>;
+}
+
+function BuyerAssistantWorkspace() {
+    const { hasCap } = useAuthz();
+    const { canOpenAI } = resolveBuyerAssistantPolicy(hasCap);
     const { setOpen } = useContext(AIContext); //setopen del AIContext per aprire il pannello AI appena si entra in pagina
     const {
         tableData, setTableData,
@@ -39,8 +67,8 @@ export function BuyerAssistant() {
     // ——————————————————————————————————————————————————————————
     useEffect(() => {
         // apre il pannello AI all'ingresso
-        setOpen(true);
-    }, []);
+        setOpen(canOpenAI);
+    }, [canOpenAI, setOpen]);
 
     /**
      * handleDownloadTableCsv

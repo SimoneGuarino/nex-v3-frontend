@@ -1,4 +1,5 @@
-import { FetchData } from "examples/Fetch";
+import { BuyerAssistantFetch, isBuyerAssistantCurrent } from "./transport";
+import type { BuyerAssistantRequestContext } from "../scope";
 import { enqueueSnackbar } from "components/MessageBox";
 import { GeneralAPIProps } from "../types/types";
 
@@ -88,7 +89,7 @@ type MakeReservationAPIProps = GeneralAPIProps & {
  * @param setLoading - optional loading setter
  * @returns Promise<void>
  */
-export async function MakeReservationAPI({
+export async function MakeReservationAPI(context: BuyerAssistantRequestContext, {
     abortController,
     payload,
     onSuccess,
@@ -100,7 +101,8 @@ export async function MakeReservationAPI({
 
         const url = `${import.meta.env.VITE_API_PRODUCTS}noPromo/prenota`;
       
-        const res = await FetchData<ReservationResponse>(url, "POST", payload, abortController);
+        const res = await BuyerAssistantFetch<ReservationResponse>(context, url, "POST", payload, abortController);
+        if (!isBuyerAssistantCurrent(context, abortController)) return;
 
         if (res && res.success) {
             const { totalInserted, totalUpdated, totalSkipped, productsFound } = res.data;
@@ -122,7 +124,7 @@ export async function MakeReservationAPI({
             });
         }
     } catch (error: any) {
-        if (error?.name === "AbortError") return;
+        if (error?.name === "AbortError" || !isBuyerAssistantCurrent(context, abortController)) return;
 
         let errorMsg = "Errore durante la prenotazione.";
 
@@ -142,6 +144,6 @@ export async function MakeReservationAPI({
 
         onError?.(error);
     } finally {
-        setLoading?.(false);
+        if (isBuyerAssistantCurrent(context, abortController)) setLoading?.(false);
     }
 }

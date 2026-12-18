@@ -1,5 +1,6 @@
 import { enqueueSnackbar } from "components/MessageBox";
-import { FetchData } from "examples/Fetch";
+import { BuyerAssistantFetch, isBuyerAssistantCurrent } from "./transport";
+import type { BuyerAssistantRequestContext } from "../scope";
 
 export interface queueElement {
     quantita: number;
@@ -23,15 +24,16 @@ export interface queueListResponse {
  * @param setData - callback per impostare i dati
  * @param ChangeLoadStatus - callback per aggiornare lo stato di loading
  */
-export function GetQueueListAPI({ abortController, setData, ChangeLoadStatus }: {
+export function GetQueueListAPI(context: BuyerAssistantRequestContext, { abortController, setData, ChangeLoadStatus }: {
     abortController: any,
     setData: (prev: queueListResponse) => void,
     ChangeLoadStatus: ({ from, bool }: { from: string, bool: boolean }) => void;
 }): void {
 
 
-    FetchData(`${import.meta.env.VITE_API_PRODUCTS}noPromo/lista-attesa`, "GET", null, abortController)
+    BuyerAssistantFetch<any>(context, `${import.meta.env.VITE_API_PRODUCTS}noPromo/lista-attesa`, "GET", null, abortController)
         .then((res: any) => {
+            if (!isBuyerAssistantCurrent(context, abortController)) return;
             if (res && res.success) {
                 const rows = Array.isArray(res.data)
                     ? res.data
@@ -60,11 +62,11 @@ export function GetQueueListAPI({ abortController, setData, ChangeLoadStatus }: 
                     avgTime: null
                 });
             };
-            ChangeLoadStatus({ from: 'queue-list', bool: false });
+            if (isBuyerAssistantCurrent(context, abortController)) ChangeLoadStatus({ from: 'queue-list', bool: false });
         })
         .catch((errorState: any) => {
-            ChangeLoadStatus({ from: 'queue-list', bool: false });
-            if (errorState.name !== 'AbortError') {
+            if (isBuyerAssistantCurrent(context, abortController)) ChangeLoadStatus({ from: 'queue-list', bool: false });
+            if (errorState.name !== 'AbortError' && isBuyerAssistantCurrent(context, abortController)) {
                 let error_ = "";
                 const error: string | { [key: string]: string } | undefined = errorState?.message;
                 console.error(errorState);

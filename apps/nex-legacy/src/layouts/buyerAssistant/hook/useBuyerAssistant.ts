@@ -1,8 +1,8 @@
+import { useBuyerAssistantRequest } from "../requestContext";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BuyerAssistantFiltersProps } from "../types/types";
 import { NoPromoDataAPI } from "../fetchData/noPromoData";
 import { FormatDateString } from "utils/date/getDate";
-import { useUserContext } from "context/UserContext";
 
 
 // ——————————————————————————————————————————————————————————
@@ -41,7 +41,7 @@ function normalizeSpecialColumns(rows: any[]): any[] {
 
 
 export function useBuyerAssistant() {
-    const [userContext] = useUserContext();// User context
+    const requestContext = useBuyerAssistantRequest();
 
     const [tableData, setTableData] = useState<any[]>([]); //state per i dati da mostrare in pagina
     const [tableTotalData, setTableTotalData] = useState<number>(0); //state per i dati da mostrare in pagina
@@ -99,9 +99,12 @@ export function useBuyerAssistant() {
      * @returns SearchResponse
      */
     const runSearch = useCallback(async () => {
+        tableAbortRef.current.abort();
+        const request = new AbortController();
+        tableAbortRef.current = request;
         handleResetSearch();
-        await NoPromoDataAPI({
-            abortController: tableAbortRef.current,
+        await NoPromoDataAPI(requestContext, {
+            abortController: request,
             offset,
             setHeaders,
             setData: (fetchedData) => {
@@ -118,7 +121,7 @@ export function useBuyerAssistant() {
             },
             filters,
         });
-    }, [filters]);
+    }, [filters, requestContext]);
 
 
     // ——————————————————————————————————————————————————————————
@@ -133,15 +136,13 @@ export function useBuyerAssistant() {
             tableAbortRef.current = new AbortController();
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [userContext]);
+    }, [requestContext]);
 
 
     // ——————————————————————————————————————————————————————————
     // RETURN HOOK
     // ——————————————————————————————————————————————————————————
     return {
-        userContext,
-
         tableData, setTableData,
         tableTotalData,
         header,

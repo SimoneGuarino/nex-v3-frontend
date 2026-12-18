@@ -1,3 +1,4 @@
+import { useBuyerAssistantRequest } from "../requestContext";
 import { useEffect, useRef, useState } from "react";
 //UI
 import { FDBox } from "@nex/fd-ui";
@@ -104,6 +105,7 @@ export function Topbar({
     canDownloadTableXlsx = true,
     runSearch,
 }: TopbarProps) {
+    const requestContext = useBuyerAssistantRequest();
     const [openFilters, setOpenFilters] = useState(false)//stato apertura menù filtri
     const filterBtnRef = useRef<HTMLButtonElement | null>(null);//ref pulsante filtri 
 
@@ -120,18 +122,15 @@ export function Topbar({
     const [brandsLoading, setBrandsLoading] = useState<boolean>(true);//stato di loading di categories
     const [mysqlFilters, setMysqlFilters] = useState<NoPromoMysqlFilters>({ flag_gest: [], buyer: [], rag_prod: [] }); //state per popolare i filtri recuperati da mysql (flag, buyer, raggruppamento)
     const [mysqlFiltersLoading, setMysqlFiltersLoading] = useState<boolean>(true); //stato di loading dei filtri recuperati da mysql (flag, buyer, raggruppamento)
-    const fetchInitialized = useRef(false);
+    const glossaryAbort = useRef<AbortController | null>(null);
 
     const [lastUpdate, setLastUpdate] = useState<lastUpdateResponse>({ success: false, dataAggiornamentoGestioneScorte: "N.D.", dataAggiornamentoAS: "N.D." });
     const [lastUpadteWarning, setLastUpdateWarning] = useState(false)
 
     const [openQueueDialog, setOpenQueueDialog] = useState(false);
 
-    // Fetch categorie una sola volta
+    // Fetch metadata per workspace scope
     useEffect(() => {
-        if (fetchInitialized.current) return;
-        fetchInitialized.current = true;
-
         let cancelled = false;
         const ac = new AbortController();
 
@@ -151,13 +150,13 @@ export function Topbar({
             }
         };
 
-        GetCategoriesAPI({
+        GetCategoriesAPI(requestContext, {
             abortController: ac,
             setData,
             ChangeLoadStatus,
         });
 
-        GetNoPromoMysqlFiltersAPI({
+        GetNoPromoMysqlFiltersAPI(requestContext, {
             abortController: ac,
             setData: setMysqlFilters,
             ChangeLoadStatus: ({ bool }) => {
@@ -167,7 +166,7 @@ export function Topbar({
             },
         });
 
-        GetLastUpdateAPI({
+        GetLastUpdateAPI(requestContext, {
             abortController: ac,
             setData: setLastUpdate,
             ChangeLoadStatus: () => undefined,
@@ -176,6 +175,7 @@ export function Topbar({
         return () => {
             cancelled = true;
             ac.abort();
+            glossaryAbort.current?.abort();
         };
 
     }, []);
@@ -202,7 +202,7 @@ export function Topbar({
     const handleDownloadGlossario = async (format: "csv" | "xlsx") => {
         if (downloadingGlossario) return;
         setDownloadingGlossario(true);
-        await ExportGlossarioAPI({ format });
+        await ExportGlossarioAPI(requestContext, { format, abortRef: glossaryAbort });
         setDownloadingGlossario(false);
         setOpenDownload(false);
     };

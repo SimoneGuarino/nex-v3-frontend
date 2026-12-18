@@ -1,4 +1,5 @@
-import { FetchData } from "examples/Fetch";
+import { BuyerAssistantFetch, isBuyerAssistantCurrent } from "./transport";
+import type { BuyerAssistantRequestContext } from "../scope";
 import { enqueueSnackbar } from "components/MessageBox";
 import { BsgItem, GeneralAPIProps } from "../types/types";
 
@@ -48,7 +49,7 @@ type UpdateBsgResponse = {
  * @param setLoading - optional setter to toggle loading state
  * @returns Promise<void>
  */
-export async function GetBsgAPI({
+export async function GetBsgAPI(context: BuyerAssistantRequestContext, {
     abortController,
     setData,
     setLoading,
@@ -58,7 +59,8 @@ export async function GetBsgAPI({
 
         const url = `${import.meta.env.VITE_API_PRODUCTS}noPromo/bsg`;
 
-        const res = await FetchData<BsgResponse>(url, "GET", null, abortController);
+        const res = await BuyerAssistantFetch<BsgResponse>(context, url, "GET", null, abortController);
+        if (!isBuyerAssistantCurrent(context, abortController)) return;
 
         if (res?.success && Array.isArray(res.data)) {
             setData(res.data);
@@ -66,7 +68,7 @@ export async function GetBsgAPI({
             setData([]);
         }
     } catch (error: any) {
-        if (error?.name === "AbortError") return;
+        if (error?.name === "AbortError" || !isBuyerAssistantCurrent(context, abortController)) return;
 
         const status = error?.status;
         let msg = "Errore nel recuperare le BSG.";
@@ -82,7 +84,7 @@ export async function GetBsgAPI({
         enqueueSnackbar(msg, { title: "Errore", type: "error" });
         setData([]);
     } finally {
-        setLoading?.(false);
+        if (isBuyerAssistantCurrent(context, abortController)) setLoading?.(false);
     }
 };
 
@@ -95,7 +97,7 @@ export async function GetBsgAPI({
  * @param setLoading - optional loading setter
  * @returns Promise<void>
  */
-export async function CreateBsgAPI({
+export async function CreateBsgAPI(context: BuyerAssistantRequestContext, {
     abortController,
     payload,
     onSuccess,
@@ -107,7 +109,8 @@ export async function CreateBsgAPI({
 
         const url = `${import.meta.env.VITE_API_PRODUCTS}noPromo/bsg`;
 
-        const res = await FetchData<CreateBsgResponse>(url, "POST", payload, abortController);
+        const res = await BuyerAssistantFetch<CreateBsgResponse>(context, url, "POST", payload, abortController);
+        if (!isBuyerAssistantCurrent(context, abortController)) return;
 
         if (res?.success && res.data) {
             enqueueSnackbar("BSG creato con successo", { title: "Successo", type: "success" });
@@ -116,7 +119,7 @@ export async function CreateBsgAPI({
             throw { message: res?.message || "Errore nella creazione del BSG" };
         }
     } catch (error: any) {
-        if (error?.name === "AbortError") return;
+        if (error?.name === "AbortError" || !isBuyerAssistantCurrent(context, abortController)) return;
 
         const status = error?.status;
         let msg = "Errore nella creazione del BSG.";
@@ -134,7 +137,7 @@ export async function CreateBsgAPI({
         enqueueSnackbar(msg, { title: "Errore", type: "error" });
         onError?.(error);
     } finally {
-        setLoading?.(false);
+        if (isBuyerAssistantCurrent(context, abortController)) setLoading?.(false);
     }
 };
 
@@ -147,7 +150,7 @@ export async function CreateBsgAPI({
  * @param setLoading - optional loading setter
  * @returns Promise<void>
  */
-export async function UpdateBsgAPI({
+export async function UpdateBsgAPI(context: BuyerAssistantRequestContext, {
     abortController,
     payload,
     onSuccess,
@@ -159,7 +162,8 @@ export async function UpdateBsgAPI({
 
         const url = `${import.meta.env.VITE_API_PRODUCTS}noPromo/bsg`;
 
-        const res = await FetchData<UpdateBsgResponse>(url, "PATCH", payload, abortController);
+        const res = await BuyerAssistantFetch<UpdateBsgResponse>(context, url, "PATCH", payload, abortController);
+        if (!isBuyerAssistantCurrent(context, abortController)) return;
 
         if (res?.success && res.data) {
             enqueueSnackbar("BSG aggiornato con successo", { title: "Successo", type: "success" });
@@ -168,7 +172,7 @@ export async function UpdateBsgAPI({
             throw { message: res?.message || "Errore nell'aggiornamento del BSG" };
         }
     } catch (error: any) {
-        if (error?.name === "AbortError") return;
+        if (error?.name === "AbortError" || !isBuyerAssistantCurrent(context, abortController)) return;
 
         const status = error?.status;
         let msg = "Errore nell'aggiornamento del BSG.";
@@ -186,6 +190,6 @@ export async function UpdateBsgAPI({
         enqueueSnackbar(msg, { title: "Errore", type: "error" });
         onError?.(error);
     } finally {
-        setLoading?.(false);
+        if (isBuyerAssistantCurrent(context, abortController)) setLoading?.(false);
     }
 };

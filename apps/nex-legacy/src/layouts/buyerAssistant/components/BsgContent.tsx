@@ -1,3 +1,4 @@
+import { useBuyerAssistantRequest } from "../requestContext";
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 //UI
@@ -187,10 +188,13 @@ const FornitoreGroup: React.FC<FornitoreGroupProps> = ({ codice, items, expanded
 // MAIN COMPONENT
 // ——————————————————————————————————————————————————————————
 const BsgContent: React.FC<BsgContentProps> = ({ open, brands = [], brandsLoading = false }) => {
+    const requestContext = useBuyerAssistantRequest();
     const [bsgData, setBsgData] = useState<BsgItem[]>([]);//state per la lista dei bsg 
     const [loading, setLoading] = useState(false);// State di loading dei bsg
     const [expandedKey, setExpandedKey] = useState<string | null>(null);// State con la key del bsg da espandere
     const abortRef = useRef<AbortController>(new AbortController());// abort controller per cancellare le chiamate
+    const mutationRef = useRef<AbortController | null>(null);
+    useEffect(() => () => mutationRef.current?.abort(), []);
     const fetchedRef = useRef(false); //evita chiamate ripetute
     const [dialogOpen, setDialogOpen] = useState(false);//state per aprire il pannello dei bsg
     const [editTarget, setEditTarget] = useState<BsgItem | null>(null); //state per prendere l'elemento da modificare
@@ -201,12 +205,11 @@ const BsgContent: React.FC<BsgContentProps> = ({ open, brands = [], brandsLoadin
     // Fetch al primo open
     useEffect(() => {
         if (!open || fetchedRef.current) return;
-        fetchedRef.current = true;
 
         abortRef.current = new AbortController();
-        GetBsgAPI({
+        GetBsgAPI(requestContext, {
             abortController: abortRef.current,
-            setData: setBsgData,
+            setData: rows => { fetchedRef.current = true; setBsgData(rows); },
             setLoading,
         });
 
@@ -219,9 +222,9 @@ const BsgContent: React.FC<BsgContentProps> = ({ open, brands = [], brandsLoadin
         abortRef.current.abort();
         abortRef.current = new AbortController();
         setExpandedKey(null);
-        GetBsgAPI({
+        GetBsgAPI(requestContext, {
             abortController: abortRef.current,
-            setData: setBsgData,
+            setData: rows => { fetchedRef.current = true; setBsgData(rows); },
             setLoading,
         });
     };
@@ -248,11 +251,13 @@ const BsgContent: React.FC<BsgContentProps> = ({ open, brands = [], brandsLoadin
 
     // Conferma dialog (create o edit)
     const handleDialogConfirm = (data: BsgItem) => {
+        mutationRef.current?.abort();
         const ac = new AbortController();
+        mutationRef.current = ac;
 
         if (editTarget) {
             // PATCH — aggiorna solo bsg_testo
-            UpdateBsgAPI({
+            UpdateBsgAPI(requestContext, {
                 abortController: ac,
                 payload: data,
                 setLoading: setDialogLoading,
@@ -271,7 +276,7 @@ const BsgContent: React.FC<BsgContentProps> = ({ open, brands = [], brandsLoadin
             });
         } else {
             // POST — crea nuovo
-            CreateBsgAPI({
+            CreateBsgAPI(requestContext, {
                 abortController: ac,
                 payload: data,
                 setLoading: setDialogLoading,

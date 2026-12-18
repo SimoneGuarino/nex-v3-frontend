@@ -1,5 +1,6 @@
 import { enqueueSnackbar } from "components/MessageBox";
-import { FetchData } from "examples/Fetch";
+import { BuyerAssistantFetch, isBuyerAssistantCurrent } from "./transport";
+import type { BuyerAssistantRequestContext } from "../scope";
 
 
 // ——————————————————————————————————————————————————————————
@@ -21,28 +22,29 @@ export interface NoPromoMysqlFilters {
  * @param setData - callback per impostare i dati
  * @param ChangeLoadStatus - callback per aggiornare lo stato di loading
  */
-export function GetCategoriesAPI({ abortController, setData, ChangeLoadStatus }: {
+export function GetCategoriesAPI(context: BuyerAssistantRequestContext, { abortController, setData, ChangeLoadStatus }: {
     abortController: any,
     setData: (prev: any) => void,
     ChangeLoadStatus: ({ from, bool }: { from: string, bool: boolean }) => void;
 }): void {
 
-    FetchData(`${import.meta.env.VITE_API_STOCKS}swot/categories`, "GET", null, abortController)
+    BuyerAssistantFetch<any>(context, `${import.meta.env.VITE_API_STOCKS}swot/categories`, "GET", null, abortController)
         .then((res: any) => {
+            if (!isBuyerAssistantCurrent(context, abortController)) return;
             if (res && Array.isArray(res) && res.length > 0) {
                 setData(res);
             };
-            ChangeLoadStatus({ from: 'categories', bool: false });
+            if (isBuyerAssistantCurrent(context, abortController)) ChangeLoadStatus({ from: 'categories', bool: false });
         })
         .catch((errorState: any) => {
-            ChangeLoadStatus({ from: 'categories', bool: false });
-            if (errorState.name !== 'AbortError') {
+            if (isBuyerAssistantCurrent(context, abortController)) ChangeLoadStatus({ from: 'categories', bool: false });
+            if (errorState.name !== 'AbortError' && isBuyerAssistantCurrent(context, abortController)) {
                 let error_ = "";
                 const error: string | { [key: string]: string } | undefined = errorState?.message;
                 console.error(errorState);
                 if (error) {
                     if (typeof error === 'string') {
-                        error_ = (error as any).message;
+                        error_ = error;
                     } else if (error !== undefined && error?.msg) {
                         error_ = error.msg;
                     };
@@ -67,14 +69,15 @@ export function GetCategoriesAPI({ abortController, setData, ChangeLoadStatus }:
  * @param setData - callback che riceve NoPromoMysqlFilters
  * @param ChangeLoadStatus - callback per aggiornare loading
  */
-export function GetNoPromoMysqlFiltersAPI({ abortController, setData, ChangeLoadStatus }: {
+export function GetNoPromoMysqlFiltersAPI(context: BuyerAssistantRequestContext, { abortController, setData, ChangeLoadStatus }: {
     abortController: any,
     setData: (data: NoPromoMysqlFilters) => void,
     ChangeLoadStatus: ({ from, bool }: { from: string, bool: boolean }) => void;
 }): void {
 
-    FetchData(`${import.meta.env.VITE_API_PRODUCTS}noPromo/filtri`, "GET", null, abortController)
+    BuyerAssistantFetch<any>(context, `${import.meta.env.VITE_API_PRODUCTS}noPromo/filtri`, "GET", null, abortController)
         .then((res: any) => {
+            if (!isBuyerAssistantCurrent(context, abortController)) return;
             if (res && res.success && res.data) {
                 setData({
                     flag_gest: Array.isArray(res.data.flag_gest) ? res.data.flag_gest : [],
@@ -82,17 +85,17 @@ export function GetNoPromoMysqlFiltersAPI({ abortController, setData, ChangeLoad
                     rag_prod: Array.isArray(res.data.rag_prod) ? res.data.rag_prod : [],
                 });
             }
-            ChangeLoadStatus({ from: 'mysqlFilters', bool: false });
+            if (isBuyerAssistantCurrent(context, abortController)) ChangeLoadStatus({ from: 'mysqlFilters', bool: false });
         })
         .catch((errorState: any) => {
-            ChangeLoadStatus({ from: 'mysqlFilters', bool: false });
-            if (errorState.name !== 'AbortError') {
+            if (isBuyerAssistantCurrent(context, abortController)) ChangeLoadStatus({ from: 'mysqlFilters', bool: false });
+            if (errorState.name !== 'AbortError' && isBuyerAssistantCurrent(context, abortController)) {
                 let error_ = "";
                 const error: string | { [key: string]: string } | undefined = errorState?.message;
                 console.error(errorState);
                 if (error) {
                     if (typeof error === 'string') {
-                        error_ = (error as any).message;
+                        error_ = error;
                     } else if (error !== undefined && error?.msg) {
                         error_ = error.msg;
                     }

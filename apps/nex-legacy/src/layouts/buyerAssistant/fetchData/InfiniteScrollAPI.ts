@@ -1,4 +1,5 @@
-import { FetchData } from 'examples/Fetch';
+import { BuyerAssistantFetch, assertBuyerAssistantCurrent } from "./transport";
+import type { BuyerAssistantRequestContext } from "../scope";
 import { BuyerAssistantFiltersProps } from '../types/types';
 
 
@@ -20,20 +21,21 @@ interface InfiniteScrollAPIProps {
  * @param filters - optional filters to apply
  * @returns Promise that resolves on success or rejects with error
  */
-export function InfiniteScrollAPI({
+export function InfiniteScrollAPI(context: BuyerAssistantRequestContext, {
     abortController,
     setData,
     offset,
     filters = {}
 }: InfiniteScrollAPIProps): Promise<any> {
     return new Promise((resolve, reject) => {
-        FetchData(
+        BuyerAssistantFetch<any>(context,
             `${import.meta.env.VITE_API_PRODUCTS}noPromo/lista?ofs=${offset}`,
             'POST',
             filters,
             abortController
         )
             .then(async (res) => {
+                assertBuyerAssistantCurrent(context, abortController);
                 if (!Array.isArray(res.data)) {
                     console.error("⚠️ La risposta non è un array:", res.data);
                     return reject("Dati non validi");
@@ -43,7 +45,7 @@ export function InfiniteScrollAPI({
                 resolve(true);
             })
             .catch((error: any) => {
-                reject(error.message?.msg || error.message || "Errore sconosciuto");
+                reject(error?.name === "AbortError" ? error : error.message?.msg || error.message || "Errore sconosciuto");
             });
     });
 }

@@ -1,5 +1,6 @@
 import { enqueueSnackbar } from "components/MessageBox";
-import { FetchData } from "examples/Fetch";
+import { BuyerAssistantFetch, isBuyerAssistantCurrent } from "./transport";
+import type { BuyerAssistantRequestContext } from "../scope";
 
 export interface lastUpdateResponse {
     success: boolean
@@ -16,15 +17,16 @@ export interface lastUpdateResponse {
  * @param setData - callback per impostare i dati
  * @param ChangeLoadStatus - callback per aggiornare lo stato di loading
  */
-export function GetLastUpdateAPI({ abortController, setData, ChangeLoadStatus }: {
+export function GetLastUpdateAPI(context: BuyerAssistantRequestContext, { abortController, setData, ChangeLoadStatus }: {
     abortController: any,
     setData: (prev: lastUpdateResponse) => void,
     ChangeLoadStatus: ({ from, bool }: { from: string, bool: boolean }) => void;
 }): void {
 
 
-    FetchData(`${import.meta.env.VITE_API_PRODUCTS}noPromo/ultima-modifica`, "GET", null, abortController)
+    BuyerAssistantFetch<any>(context, `${import.meta.env.VITE_API_PRODUCTS}noPromo/ultima-modifica`, "GET", null, abortController)
         .then((res: any) => {
+            if (!isBuyerAssistantCurrent(context, abortController)) return;
             if (res && res.success) {
                 const dataAggiornamentoGestioneScorte = res.data.dataAggiornamentoGestioneScorte
                 const dataAggiornamentoAS = res.dataAs.dataAggiornamentoAS
@@ -40,11 +42,11 @@ export function GetLastUpdateAPI({ abortController, setData, ChangeLoadStatus }:
                     dataAggiornamentoAS
                 });
             };
-            ChangeLoadStatus({ from: 'last-update', bool: false });
+            if (isBuyerAssistantCurrent(context, abortController)) ChangeLoadStatus({ from: 'last-update', bool: false });
         })
         .catch((errorState: any) => {
-            ChangeLoadStatus({ from: 'last-update', bool: false });
-            if (errorState.name !== 'AbortError') {
+            if (isBuyerAssistantCurrent(context, abortController)) ChangeLoadStatus({ from: 'last-update', bool: false });
+            if (errorState.name !== 'AbortError' && isBuyerAssistantCurrent(context, abortController)) {
                 let error_ = "";
                 const error: string | { [key: string]: string } | undefined = errorState?.message;
                 console.error(errorState);

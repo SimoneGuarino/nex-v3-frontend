@@ -28,6 +28,9 @@ export const CAPS = {
      * AI / assistant
      */
     BUYER_ASSISTANT_USE: "legacy.buyer_assistant.use",
+    BUYER_ASSISTANT_VIEW: "ui.panel.buyer_assistant.view",
+    BUYER_ASSISTANT_BUYER_MODE: "legacy.buyer_assistant.buyer_mode",
+    BUYER_ASSISTANT_GENERAL_MODE: "legacy.buyer_assistant.general_mode",
 
     /**
      * Clienti / situazione fidi

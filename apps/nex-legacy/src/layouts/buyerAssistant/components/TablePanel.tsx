@@ -1,3 +1,4 @@
+import { useBuyerAssistantRequest } from "../requestContext";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 //componenti
 import { TableVirtualized } from "components/Virtualized/table";
@@ -79,34 +80,20 @@ function renderFlagGest({ elm }: { elm: any }): JSX.Element | null {
     const val = elm?.flag_gest ?? null;
     const s = val == null ? "" : String(val).trim();
 
-    const getDotColor = (v: string): string | null => {
-        switch (v) {
-            case "1": return "#ff0000";   // rosso
-            case "2": return "#ff00ff";   // magenta
-            case "3": return "#0066ff";   // blu
-            case "4": return "#30d5c8";   // turchese
-            case "5": return "#ffd700";   // giallo
-            case "E":
-            case "e": return "#00b050";   // verde
-            case "7": return "#ffffff";   // bianco
-            default: return null;
-        }
-    };
-
-    const color = getDotColor(s);
-    if (!color || s === "") return <span />;
+    const flag = s.toUpperCase();
+    if (!["1", "2", "3", "4", "5", "E", "7"].includes(flag)) return <span />;
 
     return (
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <span
+                className="nex-op-buyer-flag"
+                data-flag={flag}
                 style={{
                     width: 20,
                     height: 20,
                     borderRadius: "50%",
                     display: "inline-block",
                     marginRight: 6,
-                    backgroundColor: color,
-                    border: color === "#ffffff" ? "1px solid var(--nex-color-border-strong)" : undefined,
                 }}
             />
             <span className="nex-op-text">{s}</span>
@@ -138,10 +125,15 @@ function applySpecialColumnRules(cols: Column[]): Column[] {
 // MAIN COMPONENT
 // ——————————————————————————————————————————————————————————
 export default function TablePanel({ tableData, setTableData, tableTotalData, filters, onExportSnapshotChange, loading }: TablePanelProps) {
+    const requestContext = useBuyerAssistantRequest();
     const [columns, setColumns] = useState<Column[]>([]); //state per settare le colonne
 
     const offset = useRef<number>(0);
     const abortRef = useRef(new AbortController());
+    useEffect(() => {
+        abortRef.current = new AbortController();
+        return () => abortRef.current.abort();
+    }, []);
 
     /**
      * setter delle colonne con regole specifiche per UI (ad esempio truncate, flag gest etch..)
@@ -163,7 +155,7 @@ export default function TablePanel({ tableData, setTableData, tableTotalData, fi
      * @returns Promise resolving when the page is loaded (or rejecting on error)
      */
     const infiniteScroll = () => {
-        return InfiniteScrollAPI({
+        return InfiniteScrollAPI(requestContext, {
             abortController: abortRef.current,
             setData: (updater) => {
                 setTableData((prev) => {

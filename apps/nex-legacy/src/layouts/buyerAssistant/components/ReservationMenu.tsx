@@ -1,3 +1,4 @@
+import { useBuyerAssistantRequest } from "../requestContext";
 import * as React from "react";
 // UI
 import { FDButton } from "@nex/fd-ui";
@@ -14,7 +15,8 @@ import { BrandDoc, PROFONDITA_OPTIONS } from "../types/types";
 // utils
 import { safeArray } from "../utils/utils";
 //context
-import { useUserContext } from "context/UserContext";
+import { useAuthz } from "authz/useAuthz";
+import { resolveBuyerAssistantPolicy } from "../scope";
 
 // ——————————————————————————————————————————————————————————
 // ICONS
@@ -231,14 +233,9 @@ export function ReservationMenu({
   onClose,
   onSuccess,
 }: ReservationMenuProps) {
-  // Recupera l'utente autenticato.
-  const [userState] = useUserContext();
-
-  // Normalizza il ruolo perché nel frontend può essere rappresentato come stringa.
-  const normalizedUserRole = String(userState?.details?.ruolo ?? "").toLowerCase();
-
-  // Supporta sia nomi testuali sia eventuali codici numerici.
-  const isAdminOrDev = ["admin", "dev", "0", "1"].includes(normalizedUserRole);
+    const requestContext = useBuyerAssistantRequest();
+  const { hasCap } = useAuthz();
+  const { general: canSelectBuyer } = resolveBuyerAssistantPolicy(hasCap);
 
   // Brand selezionati nella modalità "Prenota per brand". Almeno un brand è obbligatorio.
   const [selectedBrands, setSelectedBrands] = React.useState<BrandFilters[]>([]);
@@ -284,6 +281,7 @@ export function ReservationMenu({
 
   // Annulla la richiesta se il componente viene smontato
   React.useEffect(() => {
+    abortRef.current = new AbortController();
     return () => {
       abortRef.current.abort();
     };
@@ -553,10 +551,10 @@ export function ReservationMenu({
 
     const hasValidDepth = profondita === 1 || profondita === 2;
 
-    const hasValidBuyerSelection = !isAdminOrDev || buyerSelection !== null;
+    const hasValidBuyerSelection = !canSelectBuyer || buyerSelection !== null;
 
     return hasValidReservationFilters && hasValidDepth && hasValidBuyerSelection;
-  }, [mode, selectedBrands, selectedLines, selectedGroupings, profondita, isAdminOrDev, buyerSelection]);
+  }, [mode, selectedBrands, selectedLines, selectedGroupings, profondita, canSelectBuyer, buyerSelection]);
 
   // Riporta il menu allo stato iniziale.
   const handleReset = React.useCallback(() => {
@@ -582,7 +580,7 @@ export function ReservationMenu({
       orizz_temporale: profondita!,
 
       // Se admin/dev seleziona "Tutti i buyer", il campo buyer non viene inviato.
-      ...(isAdminOrDev && buyerSelection && buyerSelection !== ALL_BUYERS_VALUE
+      ...(canSelectBuyer && buyerSelection && buyerSelection !== ALL_BUYERS_VALUE
         ? {
             buyer: buyerSelection,
           }
@@ -639,7 +637,7 @@ export function ReservationMenu({
     }
 
      // Invia al backend il payload della modalità selezionata.
-    MakeReservationAPI({
+    MakeReservationAPI(requestContext, {
       abortController: abortRef.current,
       payload,
       setLoading,
@@ -657,7 +655,8 @@ export function ReservationMenu({
     selectedLines,
     selectedGroupings,
     profondita,
-    isAdminOrDev,
+    canSelectBuyer,
+    requestContext,
     buyerSelection,
     handleReset,
     onSuccess,
@@ -682,7 +681,7 @@ export function ReservationMenu({
           </>
         )}{" "}
         Seleziona poi la profondità dell'elaborazione.
-        {isAdminOrDev
+        {canSelectBuyer
           ? " Scegli inoltre se effettuare la prenotazione a nome di un buyer specifico o meno"
           : ""}
       </div>
@@ -959,7 +958,7 @@ export function ReservationMenu({
         />
 
         {/* Codice buyer solo per admin/dev comune a tutte le modalità*/}
-        {isAdminOrDev ? (
+        {canSelectBuyer ? (
           <div className="flex flex-col gap-1">
             <SelectField<string>
               label="Buyer"

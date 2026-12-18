@@ -1,5 +1,7 @@
 import { enqueueSnackbar } from "components/MessageBox";
-import { FetchFileData, type AbortRef } from "examples/Fetch/FetchFileDataV2";
+import type { AbortRef } from "examples/Fetch/FetchFileDataV2";
+import { BuyerAssistantGlossary, assertBuyerAssistantCurrent, isBuyerAssistantCurrent } from "./transport";
+import type { BuyerAssistantRequestContext } from "../scope";
 
 
 // ——————————————————————————————————————————————————————————
@@ -29,7 +31,7 @@ interface ExportGlossarioProps {
  * @returns Promise<boolean> - true on success, false on failure/abort
  * Endpoint: POST /noPromo/exportGlossario?format=csv|xlsx
  */
-export function ExportGlossarioAPI({
+export function ExportGlossarioAPI(context: BuyerAssistantRequestContext, {
     format = "csv",
     abortRef,
     ChangeLoadStatus,
@@ -40,23 +42,12 @@ export function ExportGlossarioAPI({
 
     ChangeLoadStatus?.({ from, bool: true });
 
-    return FetchFileData(url, {
-        method: "POST",
-        body: JSON.stringify({ format }),
-        headers: {
-            "Content-Type": "application/json",
-        },
-        abortRef,
-        responseType: "blob",
-    })
+    abortRef?.current?.abort();
+    const request = new AbortController();
+    if (abortRef) abortRef.current = request;
+    return BuyerAssistantGlossary(context, url, format, request)
         .then((res) => {
-            if (res.kind !== "blob") {
-                const msg =
-                    ((res as any)?.json?.msg as string) ||
-                    "Risposta inattesa dal server durante l'export glossario.";
-                throw new Error(msg);
-            }
-
+            assertBuyerAssistantCurrent(context, request);
             const fallbackName = `buyer-assistant-glossario.${format}`;
             const filename = res.filename || fallbackName;
             const blobUrl = window.URL.createObjectURL(res.blob);
@@ -72,7 +63,7 @@ export function ExportGlossarioAPI({
             return true;
         })
         .catch((error: any) => {
-            if (error?.name === "AbortError") {
+            if (error?.name === "AbortError" || !isBuyerAssistantCurrent(context, request)) {
                 return false;
             }
 
@@ -85,6 +76,6 @@ export function ExportGlossarioAPI({
             return false;
         })
         .finally(() => {
-            ChangeLoadStatus?.({ from, bool: false });
+            if (isBuyerAssistantCurrent(context, request)) ChangeLoadStatus?.({ from, bool: false });
         });
 };

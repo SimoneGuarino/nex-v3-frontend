@@ -1,4 +1,5 @@
-import { FetchData } from 'examples/Fetch';
+import { BuyerAssistantFetch, isBuyerAssistantCurrent } from "./transport";
+import type { BuyerAssistantRequestContext } from "../scope";
 import { enqueueSnackbar } from 'components/MessageBox';
 import { RefObject } from 'react';
 import { BuyerAssistantFiltersProps } from '../types/types';
@@ -33,7 +34,7 @@ interface NoPromoAPIProps {
  * @param ChangeLoadStatus - callback to toggle loading states
  * @param filters - optional filters applied to the query
  */
-export async function NoPromoDataAPI({
+export async function NoPromoDataAPI(context: BuyerAssistantRequestContext, {
     abortController,
     offset,
     setData,
@@ -49,12 +50,13 @@ export async function NoPromoDataAPI({
         const baseUrl = `${import.meta.env.VITE_API_PRODUCTS}noPromo/lista`;
 
         // 1. FETCH DATI PAGINATI
-        const paginatedRes = await FetchData(
+        const paginatedRes = await BuyerAssistantFetch<any>(context,
             `${baseUrl}?ofs=${offset.current}`,
             'POST',
             filters,
             abortController
         );
+        if (!isBuyerAssistantCurrent(context, abortController)) return;
 
         if (paginatedRes && paginatedRes.success && Array.isArray(paginatedRes.data)) {
             setData(paginatedRes.data);
@@ -77,12 +79,13 @@ export async function NoPromoDataAPI({
         };
 
         // 2. FETCH CONTEGGIO TOTALE (una sola volta se vuoi ottimizzare)
-        const countRes = await FetchData(
+        const countRes = await BuyerAssistantFetch<any>(context,
             `${baseUrl}?countOnly=true`,
             'POST',
             filters,
             abortController
         );
+        if (!isBuyerAssistantCurrent(context, abortController)) return;
 
         if (countRes && countRes.success && typeof countRes.total === 'number') {
             setTotalData(countRes.total);
@@ -90,14 +93,14 @@ export async function NoPromoDataAPI({
 
     } catch (error: any) {
         console.error("❌ Errore completo:", JSON.stringify(error, null, 2));
-        if (error.name !== 'AbortError') {
+        if (error?.name !== 'AbortError' && isBuyerAssistantCurrent(context, abortController)) {
             enqueueSnackbar(error.message || "Errore durante il recupero dei dati no-promo.", {
                 title: 'Errore',
                 type: 'error',
             });
+            setErr(true);
         }
-        setErr(true);
     } finally {
-        ChangeLoadStatus({ from: 'noPromo', bool: false });
+        if (isBuyerAssistantCurrent(context, abortController)) ChangeLoadStatus({ from: 'noPromo', bool: false });
     };
 };

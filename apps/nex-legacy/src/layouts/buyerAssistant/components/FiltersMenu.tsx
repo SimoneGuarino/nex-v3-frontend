@@ -10,7 +10,8 @@ import { FDInput } from "@nex/fd-ui";
 import { NoPromoMysqlFilters } from "../fetchData/filters";
 
 // context
-import { useUserContext } from "context/UserContext";
+import { useAuthz } from "authz/useAuthz";
+import { resolveBuyerAssistantPolicy } from "../scope";
 
 // types
 import { BrandDoc, BuyerAssistantFiltersProps } from "../types/types";
@@ -198,8 +199,8 @@ export function FiltersMenu({
     setFilters,
     runSearch
 }: FiltersMenuProps) {
-    const [userState] = useUserContext();
-    const isAdminOrDev = ["admin", "dev"].includes(String(userState?.details?.ruolo || "").toLowerCase());
+    const { hasCap } = useAuthz();
+    const { general: canSelectBuyer } = resolveBuyerAssistantPolicy(hasCap);
 
     const { brand, prefisso, linea, gruppo, famiglia, flagGest, ragProd, buyer, denomBreve } =
         filters as BuyerAssistantFiltersProps;
@@ -519,7 +520,7 @@ export function FiltersMenu({
                 />
             </div>
 
-            {isAdminOrDev ? (
+            {canSelectBuyer ? (
                 <div className="w-full">
                     <SelectField
                         label="Buyer"
