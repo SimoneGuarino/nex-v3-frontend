@@ -12,6 +12,10 @@ import { HiOutlineDocumentText } from "react-icons/hi2";
 import { FiTruck } from "react-icons/fi";
 import { BiNote } from "react-icons/bi";
 import { useTour } from "tour/TourProvider";
+import { useLegacyNavigationRoutes } from "runtime/navigation/useLegacyNavigationRoutes";
+import legacyRouteRegistry from "runtime/navigation/legacyRouteRegistry";
+import { hasCustomerShortcutRoute } from "../scope";
+import { CUSTOMER_MENU_TOUR_TARGET } from "../tour";
 
 import { ContextMenu } from "@nex/fd-ui";
 import { FDIconButton } from "@nex/fd-ui";
@@ -78,6 +82,12 @@ export function useCustomerOptionsMenu({
     onNavigateToCustomerView,
 }: UseCustomerOptionsMenuArgs) {
     const navigate = useNavigate();
+    const navigation = useLegacyNavigationRoutes({ registry: legacyRouteRegistry, userDetails: userContext?.details });
+    const canOpenRoute = useCallback((path: string) =>
+        !navigation.loading && !navigation.error && !navigation.failedClosed &&
+        hasCustomerShortcutRoute(navigation.routes, path),
+        [navigation]
+    );
 
     const optionBtnRef = useRef<HTMLElement | null>(null);
     const [openOption, setOpenOption] = useState<string | null>(null);
@@ -116,10 +126,12 @@ export function useCustomerOptionsMenu({
     }, [setCustomerOptionsMenuOpen]);
 
     //tour
-    const { isOpen: isTourOpen, index: tourIndex, activeKeys } = useTour();
+    const { isOpen: isTourOpen, activeStepSelector, activeKeys } = useTour();
     const isClientiCustomerMenuTour =
-        isTourOpen &&
-        !!activeKeys?.includes("clienti") && tourIndex >= 4 && tourIndex <= 15;
+        isTourOpen && !!activeKeys?.includes("clienti") && activeStepSelector === CUSTOMER_MENU_TOUR_TARGET;
+    React.useEffect(() => {
+        if (!isClientiCustomerMenuTour && !customerOptionsMenuOpen) closeOptionsMenu();
+    }, [isClientiCustomerMenuTour, customerOptionsMenuOpen, closeOptionsMenu]);
 
     //funzione per ignorare la chiusura dei menu contestuali durante il tour
     type CloseReason = "clickAway" | "escapeKeyDown" | "backdropClick" | "itemClick";
@@ -245,7 +257,7 @@ export function useCustomerOptionsMenu({
                 onClick: () => openBackordersDetailsFor(customerPayload),
             });
 
-        buttons.push({
+        if (canOpenRoute("/logistica/trackings")) buttons.push({
             title: "Trackings",
             icon: FiTruck({}),
             disabled: isClientiCustomerMenuTour,
@@ -262,7 +274,7 @@ export function useCustomerOptionsMenu({
             },
         })
 
-        buttons.push({
+        if (canOpenRoute("/contabilita/fatturati")) buttons.push({
             title: "Fatturato",
             icon: LuChartNoAxesCombined({}),
             disabled: isClientiCustomerMenuTour,
@@ -278,7 +290,7 @@ export function useCustomerOptionsMenu({
             },
         });
 
-        buttons.push({
+        if (canOpenRoute("/contabilita/preventivi")) buttons.push({
             title: "Preventivi",
             icon: HiOutlineDocumentText({}),
             disabled: isClientiCustomerMenuTour,
@@ -292,7 +304,7 @@ export function useCustomerOptionsMenu({
             },
         });
 
-        buttons.push({
+        if (canOpenRoute("/contabilita/acquisti_clienti")) buttons.push({
             title: "Acquisti cliente",
             icon: HiOutlineDocumentText({}),
             disabled: isClientiCustomerMenuTour,
@@ -344,6 +356,7 @@ export function useCustomerOptionsMenu({
         openBackordersDetailsFor,
         openAddressesFor,
         closeOptionsMenu,
+        canOpenRoute,
         isClientiCustomerMenuTour,
     ]);
 

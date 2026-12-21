@@ -158,7 +158,7 @@ class Permission {
                                 'fb_cnr', 'administration', 'ordini', 'acquisti', 'commerciale', 'logistica', 'tesis', 'ins_of_fb',
                                 'fido_cliente', 'documentiPDF', 'contabilita', 'stock_fine_anno', "prodotti", 'consumabili_g&g',
                                 'conf_obiettivi_stocks', 'confg_obiettivi_stocks', 'newsletter',
-                                'configuratori', 'fornitori', 'anagraficaClienti', 'drive', "cloud", 'mailUp_logs', 'gruppi_mailUp', 'newsletter', '404',
+                                'configuratori', 'fornitori', 'drive', "cloud", 'mailUp_logs', 'gruppi_mailUp', 'newsletter', '404',
                                 "gestione_resi", 'web', 'correlati_automatici', 'correlati_manuali', 'correlati_regole_salvate', /*"queries_as400"*/,
                                 'Gestionesell', 'swot', 'correlazione_categorie_distributori', 'file_sellout', "sellout", 'resi', 'movimenti',
                                 /*"fatturati", 'clienti', "listini_promo", "procedure", 'lsd', */ "quotazioni", "dettagli_quotazione"];
@@ -211,7 +211,7 @@ class Permission {
                             break;
 
                         case 'Marketing':
-                            routeAllowed = ['dashboard', 'sign_in', 'profile', 'marketing', 'newsletters', 'anagraficaClienti', 'mailUp_logs',
+                            routeAllowed = ['dashboard', 'sign_in', 'profile', 'marketing', 'newsletters', 'mailUp_logs',
                                 'gruppi_mailUp', 'drive', "cloud", '404', "web", /*"queries_as400",*/ 'correlati_automatici', 'correlati_manuali',
                                 'correlati_regole_salvate', 'file_sellout', "sellout", /*'lsd', "procedure",*/];
 

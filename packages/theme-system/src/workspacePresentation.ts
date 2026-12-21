@@ -19,6 +19,8 @@ export const workspacePresentationStyles = {
     ".nex-workspace-border": { borderColor: border },
     // Opt-in color authority for structural Tailwind shadow utilities.
     ".nex-workspace-shadow-color": { "--tw-shadow-color": `color-mix(in srgb, ${css("--nex-overlay-backdrop")} 45%, transparent)` },
+    // Customer workspaces opt in to semantic shadow color; Tailwind v4 retains the shadow geometry.
+    ".nex-workspace-customer-chromatic :is(.shadow, .shadow-xs, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl)": { "--tw-shadow-color": `color-mix(in srgb, ${css("--nex-overlay-backdrop")} 45%, transparent)` },
     ".nex-workspace-divider": { backgroundColor: border },
     ".nex-workspace-muted": { color: css("--nex-color-text-muted") },
     ".nex-workspace-secondary": { color: css("--nex-color-text-secondary") },

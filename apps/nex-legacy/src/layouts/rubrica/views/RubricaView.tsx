@@ -143,7 +143,7 @@ export function RubricaView({
         };
 
         void LoadRubricaAPI({
-            abortLike: abortRef,
+            abortLike: controller,
             q: searchQuery || "",
             offset: 0,
             limit: PAGE_SIZE,
@@ -155,6 +155,9 @@ export function RubricaView({
 
     const loadMore = useCallback(async (): Promise<boolean> => {
         if (selectedItem || !hasMore || loadingMore) return false;
+
+        const controller = abortRef.current;
+        if (!controller || controller.signal.aborted) return false;
 
         const pageIndex = nextPageIndexRef.current;
         const offset = pageIndex * PAGE_SIZE;
@@ -189,7 +192,7 @@ export function RubricaView({
         };
 
         await LoadRubricaAPI({
-            abortLike: abortRef,
+            abortLike: controller,
             q: searchQuery || "",
             offset,
             limit: PAGE_SIZE,

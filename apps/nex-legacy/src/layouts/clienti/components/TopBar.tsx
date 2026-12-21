@@ -18,6 +18,7 @@ import { ContextMenu } from "@nex/fd-ui";
 import { FDSelect } from "@nex/fd-ui";
 import { ChangeLoadStatusArgs, LoadStatus } from "../types/load";
 import { useTour } from "tour/TourProvider";
+import { isCustomerFilterTourStep } from "../tour";
 
 const IoSearchIcon = IoSearch as React.FC<{ size?: number; className?: string }>;
 const MdFilterListIcon = MdFilterList as React.FC<{ size?: number; className?: string }>;
@@ -138,7 +139,7 @@ const Topbar: React.FC<TopbarProps> = ({
     const exportBtnRef = useRef<HTMLDivElement | null>(null);
     const [exportOpen, setExportOpen] = useState(false);
     useEffect(() => { setExportOpen(false); }, [view]);
-    const abortController = useRef<AbortController | null>(null); //abort per chiamate filtri/opzioni (getFilters)
+    // Each filters request owns its controller; never reuse an aborted signal.
 
     //opzioni tipo ricerca fido
     const searchTypeOptions = [
@@ -150,7 +151,8 @@ const Topbar: React.FC<TopbarProps> = ({
 
     /* TOUR SYSTEM */
     //const per blocco interazioni durante gli step del tour
-    const { isOpen } = useTour();
+    const { isOpen, activeKeys, activeStepSelector } = useTour();
+    const lockFilterMenu = isOpen && !!activeKeys?.includes("clienti") && isCustomerFilterTourStep(activeStepSelector);
 
 
     // ——————————————————————————————————————————————————————————
@@ -161,17 +163,19 @@ const Topbar: React.FC<TopbarProps> = ({
         if (!auth?.token) return;
 
         setLoadingFilters(true);
-
+        const controller = new AbortController();
         getFilters({
             userContext: auth,
-            abortController,
+            abortController: controller,
             setData: (opts) => {
+                if (controller.signal.aborted) return;
                 setFiltersOptions(opts);
                 setLoadingFilters(false);
             },
-            setErr: () => setLoadingFilters(false),
+            setErr: () => { if (!controller.signal.aborted) setLoadingFilters(false); },
             ChangeLoadStatus: () => { },
         });
+        return () => controller.abort();
     }, [auth?.token]);
 
 
@@ -307,7 +311,13 @@ const Topbar: React.FC<TopbarProps> = ({
     const handleCompanySelectChange = (selected: any) => {
         const raw =
             typeof selected === "number" ? selected : selected?.value ?? selected?.id ?? 0;
-        patchCommon({ companySelected: Number(raw) });
+        const nextCompany = Number(raw);
+        if (nextCompany !== common.companySelected && view === "anagrafica") {
+            setCustomerOptions([]);
+            patchCommon({ companySelected: nextCompany, clientFilterCodes: [] });
+        } else {
+            patchCommon({ companySelected: nextCompany });
+        }
     }; //cambio company (cmp) via select
 
     const handleAgentChange = (selected: unknown) => {
@@ -377,7 +387,7 @@ const Topbar: React.FC<TopbarProps> = ({
     //funzione per ignorare la chiusura dei menu contestuali durante il tour    
     type CloseReason = "clickAway" | "escapeKeyDown" | "backdropClick" | "itemClick";
     const shouldIgnoreClose = (reason?: CloseReason) => {
-        if (!isOpen) return false;
+        if (!lockFilterMenu) return false;
         // se chiudo da codice (no reason) → NON bloccare
         if (!reason) return false;
         // durante il tour: ignora solo click fuori ed ESC
@@ -519,8 +529,7 @@ const Topbar: React.FC<TopbarProps> = ({
                 openFor={extraActionsOpen}
                 pos={extraActionsBtnRef}
                 className="!w-[280px] !max-w-[calc(100vw-24px)]"
-                onClose={(_e?: any, reason?: CloseReason) => {
-                    if (shouldIgnoreClose(reason)) return;
+                onClose={() => {
                     setExtraActionsOpen(false);
                 }}
                 placement="bottom-end"
@@ -550,6 +559,8 @@ const Topbar: React.FC<TopbarProps> = ({
                 - filtri Fido visibili solo se view === "fido"
                 - filtri comuni condivisi da tutte le view */}
             <FiltersMenu
+                searchContext={view === "anagrafica" ? "customers_panel_anagrafica" : "customers_panel"}
+                companySelected={common.companySelected ?? 0}
                 open={filtersOpen}
                 anchorRef={filterBtnRef}
                 //onClose={() => setFiltersOpen(false)}

@@ -30,6 +30,7 @@ type CustomerNotesGroupsProps = {
     loadingMore: boolean;
     canDeleteNoteRow: (row: any) => boolean;
     canEditNote: (row: any) => boolean;
+    canCreateNote: boolean;
     onOpenCreateDialog: (customerCode?: string) => void;
     onOpenDiscussion: (row: any) => void;
     onOpenDeleteNoteDialog: (row: any) => void;
@@ -45,6 +46,7 @@ export const CustomerNotesGroups: React.FC<CustomerNotesGroupsProps> = ({
     loadingMore,
     canDeleteNoteRow,
     canEditNote,
+    canCreateNote,
     onOpenCreateDialog,
     onOpenDiscussion,
     onOpenDeleteNoteDialog,
@@ -58,7 +60,7 @@ export const CustomerNotesGroups: React.FC<CustomerNotesGroupsProps> = ({
                     Nessuna nota trovata con i filtri correnti
                 </p>
                 <p className="mt-1 text-sm nex-op-secondary">
-                    Prova a cambiare ricerca/scope o crea una nuova nota.
+                    {canCreateNote ? "Prova a cambiare ricerca/scope o crea una nuova nota." : "Prova a cambiare ricerca/scope."}
                 </p>
             </div>
         );

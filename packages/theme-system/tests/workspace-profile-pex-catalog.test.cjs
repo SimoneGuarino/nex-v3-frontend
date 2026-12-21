@@ -1,0 +1,40 @@
+"use strict";
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const src=path.resolve(__dirname,"../../../apps/access-builder/src");
+const catalog=fs.readFileSync(path.join(src,"components/ResourceLibraryPanel.tsx"),"utf8");
+const app=fs.readFileSync(path.join(src,"App.tsx"),"utf8");
+const strip=require("node:module").stripTypeScriptTypes || (source=>require("typescript").transpileModule(source,{compilerOptions:{target:7}}).outputText);
+const rowSource=catalog.slice(catalog.indexOf("export function permissionRows("),catalog.indexOf("function resourceLabel("));
+const permissionRows=vm.runInNewContext(strip(rowSource.replace("export function","function"))+"\npermissionRows;");
+const plain=value=>JSON.parse(JSON.stringify(value));
+const p="customers.profile.read.all";
+const resources=[{_id:"a",permission:p,type:"DATA_SCOPE",status:"ACTIVE"},{_id:"b",permission:p,type:"ACTION",status:"DISABLED"},{_id:"c",permission:"customers.profile.external.assignment.manage.all",type:"ACTION",status:"ACTIVE"}];
+const groupA=[{permission:p,effect:"ALLOW"},{permission:"retired.unregistered",effect:"DENY"}];
+const groupB=[{permission:p,effect:"DENY"}];
+test("same registered catalog regardless of selected group's direct grants or absence of grants",()=>{
+    const keys=grants=>plain(permissionRows(resources,grants,true).map(row=>row.id));
+    assert.deepEqual(keys(groupA),keys(groupB));
+    assert.deepEqual(keys(groupA),keys([]));
+    assert.equal(keys(groupA).length,2);
+    assert.equal(permissionRows(resources,groupA,true)[0].grants[0].effect,"ALLOW");
+    assert.equal(permissionRows(resources,groupB,true)[0].grants[0].effect,"DENY");
+    assert.equal(permissionRows(resources,[],true)[0].grants.length,0);
+});
+test("orphaned grants remain visible in Assigned, aliases compact and no resource is mutated",()=>{
+    const before=JSON.stringify(resources);
+    const rows=permissionRows(resources,groupA);
+    assert.equal(rows.length,3);
+    assert.equal(rows[0].resources.length,2);
+    assert.equal(rows[2].permission,"retired.unregistered");
+    assert.equal(rows[2].resources.length,0);
+    assert.equal(rows[2].grants[0].effect,"DENY");
+    assert.equal(JSON.stringify(resources),before);
+});
+test("inspector uses the tenant snapshot, catalog count uses only registered rows",()=>{
+    assert.match(app,/<GroupInspectorPanel[\s\S]*?resources=\{state\.snapshot\.resources\}/);
+    assert.match(catalog,/permissionRows\(resources, directGrants, true\)/);
+    assert.match(catalog,/showAll \? catalogRows : rows/);
+    assert.match(catalog,/showAll \? catalogRows\.length : visibleAssigned\.length/);
+});

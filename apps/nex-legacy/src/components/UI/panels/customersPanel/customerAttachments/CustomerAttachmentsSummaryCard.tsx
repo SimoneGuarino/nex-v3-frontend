@@ -65,7 +65,7 @@ export const CustomerAttachmentsSummaryCard: React.FC<Props> = ({ data, loading,
 // Feedback distinti per loading, errore e disponibilità; il totale è server-side.
 
     return (
-        <SectionContainer className="overflow-hidden nex-op-panel-info-border" dataTour="scheda-cliente-allegati">
+        <SectionContainer className="min-w-0 overflow-hidden nex-op-panel-info-border" dataTour="scheda-cliente-allegati">
             <SectionHeader
                 title="Allegati cliente"
                 description="Documenti e file collegati alla scheda cliente"
@@ -90,8 +90,8 @@ export const CustomerAttachmentsSummaryCard: React.FC<Props> = ({ data, loading,
                         </button>
                     </div>
                 ) : ready ? (
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex min-w-0 flex-1 basis-52 items-center gap-3">
                             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl nex-op-panel-info-bg nex-op-info">
                                 {count ? <FiFolder size={21} aria-hidden="true" /> : <FiPaperclip size={21} aria-hidden="true" />}
                             </span>

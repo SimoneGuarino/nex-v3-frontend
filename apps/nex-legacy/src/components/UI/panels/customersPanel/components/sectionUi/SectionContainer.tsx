@@ -27,7 +27,7 @@ export const SectionContainer: React.FC<SectionContainerProps> = ({
     clickableClassName = "cursor-pointer nex-op-hover transition",
 }) => {
     const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-        if (!clickable) return;
+        if (!clickable || event.target !== event.currentTarget) return;
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
         onActivate?.();

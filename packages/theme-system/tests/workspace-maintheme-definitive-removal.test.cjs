@@ -6,7 +6,8 @@ const ts=require('typescript');
 const root=path.resolve(__dirname,'../../..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
 const retirementHistory=require('./administration-retirement-history.json');
-function readHistorical(f){const s=read(f),entry=retirementHistory.replaced[f];if(!entry)return s;assert.equal(crypto.createHash('sha256').update(s).digest('hex'),entry.afterSha256,f+' approved retirement successor');return entry.before;}
+const {undoCustomerRegistryRetirement}=require('./customer-registry-retirement-contract.cjs');
+function readHistorical(f){const s=f.endsWith("/legacyRouteRegistry.ts")?undoCustomerRegistryRetirement(read(f)):read(f),entry=retirementHistory.replaced[f];if(!entry)return s;assert.equal(crypto.createHash('sha256').update(s).digest('hex'),entry.afterSha256,f+' approved retirement successor');return entry.before;}
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function load(f,dependencies={}){const exports={};const out=ts.transpileModule(read(f),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.React},reportDiagnostics:true});assert.equal(out.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0,f);vm.runInNewContext(out.outputText,{exports,require:n=>{assert.ok(Object.hasOwn(dependencies,n),n);return dependencies[n];}});return exports;}
 const theme='packages/theme-system/src/';
@@ -644,26 +645,6 @@ const contracts = {
         "offset": 26021,
         "before": "                    right: 10, height: '95%', zIndex: 1, backgroundColor: `${darkMode ? palette.grey[800] : '#fff'}`\n",
         "after": "                    right: 10, height: '95%', zIndex: 1, backgroundColor: \"var(--nex-color-surface-overlay)\"\n"
-      }
-    ]
-  },
-  "apps/nex-legacy/src/layouts/marketing/anagrafica/index.tsx": {
-    "beforeSha256": "100240eab3c836e39b1b92d7f69f101122e7fa9835a78337806d1b3026480048",
-    "edits": [
-      {
-        "offset": 2974,
-        "before": "  // const palette = MainTheme().palette;\n",
-        "after": ""
-      },
-      {
-        "offset": 4448,
-        "before": "  // const palette = MainTheme().palette;\n",
-        "after": ""
-      },
-      {
-        "offset": 5999,
-        "before": "  // const palette = MainTheme().palette;\n",
-        "after": ""
       }
     ]
   },

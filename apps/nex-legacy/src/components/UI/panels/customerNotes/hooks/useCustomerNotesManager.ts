@@ -3,6 +3,8 @@
  * include:     fetch lista, filtri locali, create/update/delete, gestione discussione, permessi.
  */
 import React from "react";
+import { useAuthz } from "authz/useAuthz";
+import { resolveCustomerNotesPermissions, canCreateCustomerNoteType, canMutateCustomerNoteType, resolveCreateNoteType } from "authz/policies/customerNotes";
 import { type FDSelectOption } from "@nex/fd-ui";
 import { enqueueSnackbar } from "components/MessageBox";
 import SendLogs from "logs";
@@ -44,10 +46,6 @@ import {
     extractNoteTypeCode,
     extractNoteTypeLabel,
     isAdministrativeNote,
-    isAdministrativeRole,
-    isAdministrativeTypeCode,
-    isAdminRole,
-    isDevRole,
     isEntryOwnedByRequester,
     isMongoNote,
     mergeDetailInDiscussion,
@@ -127,6 +125,7 @@ export function useCustomerNotesManager({
     const [deletingChangeLoading, setDeletingChangeLoading] = React.useState(false);
 
     /** Offset corrente server-side usato dalla paginazione incrementale lista. */
+    const mountedRef = React.useRef(true);
     const offsetRef = React.useRef(0);
     const cursorRef = React.useRef<NotesFederatedCursor | null>(null);
     /** Controller ultimo fetch lista (prima pagina o pagine successive). */
@@ -147,12 +146,10 @@ export function useCustomerNotesManager({
         total: false,
     });
 
-    /** Derivazione permessi ruolo utente corrente. */
-    const role = userContext?.details?.ruolo;
-    const canDeleteAsDev = React.useMemo(() => isDevRole(role), [role]);
-    const canManageAdministrativeNotes = React.useMemo(
-        () => isDevRole(role) || isAdminRole(role) || isAdministrativeRole(role),
-        [role]
+    const { hasCap, isReady } = useAuthz();
+    const permissions = React.useMemo(
+        () => resolveCustomerNotesPermissions(hasCap, isReady),
+        [hasCap, isReady]
     );
     const requesterIdentityKeys = React.useMemo(
         () => buildRequesterIdentityKeys(userContext),
@@ -251,7 +248,7 @@ export function useCustomerNotesManager({
                 setPagination,
             });
 
-            if (firstLoad) {
+            if (firstLoad && mountedRef.current) {
                 await getTotals({
                     userContext,
                     abortController: listAbortRef,
@@ -319,7 +316,9 @@ export function useCustomerNotesManager({
 
     /** Cleanup centralizzato: abort di tutte le request pendenti allo smontaggio. */
     React.useEffect(() => {
+        mountedRef.current = true;
         return () => {
+            mountedRef.current = false;
             listAbortRef.current?.abort();
             noteTypesAbortRef.current?.abort();
             detailAbortRef.current?.abort();
@@ -329,10 +328,10 @@ export function useCustomerNotesManager({
         };
     }, []);
 
-    /** Regola permessi cancellazione nota intera (owner o dev; solo note mongo). */
+    /** Cancellazione: note Mongo, tipologia consentita, proprietario o moderatore. */
     const canDeleteNoteRow = React.useCallback((row: any): boolean => {
-        if (!isMongoNote(row)) return false;
-        if (canDeleteAsDev) return true;
+        if (!isMongoNote(row) || !canMutateCustomerNoteType(permissions, extractNoteTypeCode(row))) return false;
+        if (permissions.moderate) return true;
 
         const ownerCandidates = [
             row?.OWNER_USER_ID,
@@ -349,27 +348,18 @@ export function useCustomerNotesManager({
             .filter((value) => value.length > 0);
 
         return ownerCandidates.some((value) => requesterIdentityKeys.has(value));
-    }, [canDeleteAsDev, requesterIdentityKeys]);
+    }, [permissions, requesterIdentityKeys]);
 
-    /** Regola permessi cancellazione singola entry storico (owner entry o dev). */
-    const canDeleteHistoryEntry = React.useCallback((entry: any): boolean => {
-        if (canDeleteAsDev) return true;
-        return isEntryOwnedByRequester(entry, requesterIdentityKeys);
-    }, [canDeleteAsDev, requesterIdentityKeys]);
-
-    /** Regola edit nota: note amministrative modificabili solo da ruoli autorizzati. */
-    const canEditNote = React.useCallback((row: any): boolean => {
-        if (!isMongoNote(row)) return false;
-        if (!isAdministrativeNote(row)) return true;
-        return canManageAdministrativeNotes;
-    }, [canManageAdministrativeNotes]);
-
-    /** Regola edit discussione basata su tipologia nota attualmente aperta. */
-    const canEditDiscussion = React.useMemo(() => {
-        if (!discussion) return false;
-        if (!isAdministrativeTypeCode(discussion.noteTypeCode)) return true;
-        return canManageAdministrativeNotes;
-    }, [canManageAdministrativeNotes, discussion]);
+    const canEditNote = React.useCallback((row: any): boolean =>
+        isMongoNote(row) && canMutateCustomerNoteType(permissions, extractNoteTypeCode(row)),
+        [permissions]
+    );
+    const canEditDiscussion = Boolean(discussion?.noteId) &&
+        canMutateCustomerNoteType(permissions, discussion?.noteTypeCode);
+    const canDeleteHistoryEntry = React.useCallback((entry: any): boolean =>
+        canEditDiscussion && Boolean(entry) && (permissions.moderate || isEntryOwnedByRequester(entry, requesterIdentityKeys)),
+        [canEditDiscussion, permissions, requesterIdentityKeys]
+    );
 
     /** Filtraggio locale full-text + scope commerciale/amministrativo. */
     const filteredRows = React.useMemo(() => {
@@ -486,7 +476,7 @@ export function useCustomerNotesManager({
 
                 const params = new URLSearchParams({
                     query,
-                    context: "quotations",
+                    context: "customers_panel",
                     limit: "20",
                 });
 
@@ -496,7 +486,7 @@ export function useCustomerNotesManager({
                     ChangeLoadStatus: () => { },
                 });
 
-                if (!items) return;
+                if (!items || abortController.signal.aborted) return;
 
                 setSearchedCustomerCodeOptions((prev) => {
                     const byCode = new Map<string, FDSelectOption<string>>();
@@ -563,6 +553,7 @@ export function useCustomerNotesManager({
     /** Apre il dialog create inizializzando stato form e codice cliente preferito. */
     const openCreateDialog = React.useCallback(
         (customerCode?: string) => {
+            if (!permissions.canCreate) return;
             const preferredCode = asDigitString(customerCode);
             const firstAvailableCode = baseCustomerCodeOptions[0]?.value;
 
@@ -571,9 +562,10 @@ export function useCustomerNotesManager({
             setSearchedCustomerCodeOptions([]);
             setCreateNoteText("");
             setCreateNoteType("");
+            setNoteTypeOptions(EMPTY_NOTE_TYPE_OPTIONS);
             setCreateDialogOpen(true);
         },
-        [baseCustomerCodeOptions]
+        [baseCustomerCodeOptions, permissions.canCreate]
     );
 
     /** Chiude il dialog create interrompendo eventuali save in corso. */
@@ -585,9 +577,9 @@ export function useCustomerNotesManager({
         setCreateDialogOpen(false);
     }, [createNoteLoading]);
 
-    /** Carica tipologie nota all'apertura dialog e applica filtro permessi AMMI. */
+    /** Catalogo tipologie filtrato per capability, come il backend. */
     React.useEffect(() => {
-        if (!createDialogOpen) return;
+        if (!createDialogOpen || !permissions.canCreate) return;
 
         noteTypesAbortRef.current?.abort();
         const abortController = new AbortController();
@@ -608,40 +600,25 @@ export function useCustomerNotesManager({
                             : type.code,
                 }));
 
-                const filtered = canManageAdministrativeNotes
-                    ? options
-                    : options.filter((option) => normalizeText(option.value).toUpperCase() !== "AMMI");
-
+                if (abortController.signal.aborted) return;
+                const filtered = options.filter((option) => canCreateCustomerNoteType(permissions, option.value));
                 setNoteTypeOptions([EMPTY_NOTE_TYPE_OPTIONS[0], ...filtered]);
-
-                if (
-                    !canManageAdministrativeNotes &&
-                    normalizeText(createNoteType).toUpperCase() === "AMMI"
-                ) {
-                    setCreateNoteType("");
-                }
+                setCreateNoteType(current => filtered.some(option => option.value === current) ? current : "");
             })
             .catch((error: any) => {
-                if (error?.name === "AbortError") return;
+                if (abortController.signal.aborted || error?.name === "AbortError") return;
                 console.error(error);
                 setNoteTypeOptions(EMPTY_NOTE_TYPE_OPTIONS);
-                enqueueSnackbar("Tipologie nota non disponibili: salvataggio senza tipologia.", {
-                    title: "Attenzione",
-                    type: "warning",
-                });
+                enqueueSnackbar("Tipologie nota non disponibili.", { title: "Attenzione", type: "warning" });
             })
             .finally(() => {
-                if (noteTypesAbortRef.current === abortController) {
+                if (noteTypesAbortRef.current === abortController && !abortController.signal.aborted) {
                     noteTypesAbortRef.current = null;
+                    setLoadingNoteTypes(false);
                 }
-                setLoadingNoteTypes(false);
             });
-    }, [
-        canManageAdministrativeNotes,
-        createDialogOpen,
-        createNoteType,
-        queryBody?.cmp,
-    ]);
+        return () => abortController.abort();
+    }, [permissions, createDialogOpen, queryBody?.cmp]);
 
     /** Valida e crea una nuova nota cliente, poi refresha la lista. */
     const handleCreateNote = React.useCallback(async () => {
@@ -665,9 +642,9 @@ export function useCustomerNotesManager({
             return;
         }
 
-        const noteType = normalizeText(createNoteType);
-        if (isAdministrativeTypeCode(noteType) && !canManageAdministrativeNotes) {
-            enqueueSnackbar("Non puoi creare note amministrative", {
+        const noteType = resolveCreateNoteType(permissions, createNoteType);
+        if (!noteType) {
+            enqueueSnackbar("Seleziona una tipologia nota autorizzata", {
                 title: "Permessi",
                 type: "warning",
             });
@@ -691,6 +668,7 @@ export function useCustomerNotesManager({
                 silentErrorToast: false,
             });
 
+            if (abortController.signal.aborted) return;
             enqueueSnackbar("Nota creata con successo", {
                 title: "OK",
                 type: "success",
@@ -720,7 +698,7 @@ export function useCustomerNotesManager({
             }
         }
     }, [
-        canManageAdministrativeNotes,
+        permissions,
         createCustomerCode,
         createNoteLoading,
         createNoteText,
@@ -822,6 +800,7 @@ export function useCustomerNotesManager({
                 silentErrorToast: false,
             });
 
+            if (abortController.signal.aborted) return;
             enqueueSnackbar("Modifica aggiunta con successo", {
                 title: "OK",
                 type: "success",
@@ -894,6 +873,9 @@ export function useCustomerNotesManager({
     /** Elimina la nota selezionata, sincronizzando lista e discussione aperta. */
     const handleDeleteNote = React.useCallback(async () => {
         if (deletingNoteLoading || !deletingNote?.noteId) return;
+        const row = discussion?.noteId === deletingNote.noteId ? discussion.sourceRow :
+            rows.find(item => extractNoteId(item) === deletingNote.noteId);
+        if (!row || !canDeleteNoteRow(row)) return;
 
         deleteNoteAbortRef.current?.abort();
         const abortController = new AbortController();
@@ -909,6 +891,7 @@ export function useCustomerNotesManager({
                 body: mutationBody,
             });
 
+            if (abortController.signal.aborted) return;
             enqueueSnackbar("Nota eliminata con successo", {
                 title: "OK",
                 type: "success",
@@ -941,7 +924,9 @@ export function useCustomerNotesManager({
     }, [
         deletingNote,
         deletingNoteLoading,
-        discussion?.noteId,
+        discussion,
+        rows,
+        canDeleteNoteRow,
         fetchFirstPage,
         mutationBody,
         userContext?.token,
@@ -952,7 +937,7 @@ export function useCustomerNotesManager({
         (entry: any, historyIndex: number) => {
             if (!discussion?.noteId || !discussion?.customerCode) return;
             if (!canDeleteHistoryEntry(entry)) {
-                enqueueSnackbar("Puoi eliminare solo modifiche create da te (o sei dev)", {
+                enqueueSnackbar("Non sei autorizzato ad eliminare questa modifica", {
                     title: "Permessi",
                     type: "warning",
                 });
@@ -982,6 +967,8 @@ export function useCustomerNotesManager({
     const handleDeleteChange = React.useCallback(async () => {
         if (!deletingChange?.noteId || !Number.isInteger(deletingChange?.historyIndex)) return;
         if (deletingChangeLoading) return;
+        if (discussion?.noteId !== deletingChange.noteId ||
+            !canDeleteHistoryEntry(discussion.history[deletingChange.historyIndex])) return;
 
         deleteChangeAbortRef.current?.abort();
         const abortController = new AbortController();
@@ -998,6 +985,7 @@ export function useCustomerNotesManager({
                 body: mutationBody,
             });
 
+            if (abortController.signal.aborted) return;
             const responseHistory = extractHistoryRows(response?.item);
 
             setDiscussion((prev) => {
@@ -1045,6 +1033,8 @@ export function useCustomerNotesManager({
     }, [
         deletingChange,
         deletingChangeLoading,
+        discussion,
+        canDeleteHistoryEntry,
         fetchFirstPage,
         mutationBody,
         userContext?.token,
@@ -1095,7 +1085,8 @@ export function useCustomerNotesManager({
         deletingChange,
         deletingChangeLoading,
 
-        canManageAdministrativeNotes,
+        canCreateNote: permissions.canCreate,
+        canSaveCreateNote: Boolean(resolveCreateNoteType(permissions, createNoteType)),
         canDeleteNoteRow,
         canDeleteHistoryEntry,
         canEditNote,

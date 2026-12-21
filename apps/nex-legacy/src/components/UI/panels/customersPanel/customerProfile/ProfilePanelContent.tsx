@@ -5,12 +5,14 @@ import { newRequestId } from "./utils";
 import { loadExternalProfileData } from "./limitedLoader";
 import type { AnyRecord, CustomerAccessContext } from "../types";
 import type { CustomerProfileSummary } from "./types";
+import type { CustomerProfileWorkspaceTab } from "./workspaceAccess";
 
 import { loadFullProfile, type ProfileData } from "./fullProfileLoader";
 
 type Props = {
     customerCode: string;
     accessContext: CustomerAccessContext;
+    initialTab?: CustomerProfileWorkspaceTab;
     anagrafica?: AnyRecord | null;
     creditsProfile?: AnyRecord | null;
     creditSafe?: AnyRecord | null;
@@ -18,7 +20,7 @@ type Props = {
     onSummaryChange?: (code: string, summary: CustomerProfileSummary) => void;
 };
 
-export const ProfilePanelContent: React.FC<Props> = ({ customerCode, accessContext, anagrafica, creditsProfile, creditSafe, customerSnapshot, onSummaryChange }) => {
+export const ProfilePanelContent: React.FC<Props> = ({ customerCode, accessContext, initialTab = "INTERVIEW", anagrafica, creditsProfile, creditSafe, customerSnapshot, onSummaryChange }) => {
     const [data, setData] = React.useState<ProfileData | null>(null);
     const [error, setError] = React.useState("");
     const [revision, retry] = React.useReducer((n: number) => n + 1, 0);
@@ -82,7 +84,7 @@ export const ProfilePanelContent: React.FC<Props> = ({ customerCode, accessConte
         internalProfile={internal} internalOptions={data.customerProfileInternalOptions}
         externalProfile={external} externalOptions={data.customerProfileExternalOptions}
         externalAssignment={data.customerProfileExternalAssignment} summary={data.customerProfileSummary}
-        initialTab={externalOnly ? "EXTERNAL" : "INTERVIEW"}
+        initialTab={externalOnly ? "EXTERNAL" : initialTab}
         onSaveInternal={internal?.access?.canWriteInternal === true ? (profile, expectedVersion, confirmation) => mutate(abortController => api.putInternalCustomerProfile({customerCode, profile, expectedVersion, registrationPotentialConfirmation: confirmation, requestId: newRequestId("customer-profile-internal"), abortController})) : undefined}
         onLifecycleInternal={internal?.access?.canWriteInternal === true ? (action, expectedVersion, reason) => mutate(abortController => api.postInternalCustomerProfileLifecycle({customerCode, action, expectedVersion, reason, requestId: newRequestId("customer-profile-lifecycle"), abortController})) : undefined}
         onReloadInternal={internal?.access?.canRead === true ? async () => reload(active()).then(result => result.customerProfileInternal).catch(() => null) : undefined}

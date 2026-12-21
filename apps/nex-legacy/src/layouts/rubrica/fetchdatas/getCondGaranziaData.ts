@@ -1,9 +1,6 @@
 // src\layouts\rubrica\fetchdatas\getCondGaranziaData.ts
 
 import { FetchData } from "examples/Fetch";
-import { MutableRefObject } from "react";
-
-type AbortLike = AbortController | MutableRefObject<AbortController | null>;
 
 const BASE = (import.meta.env.VITE_API_REGISTRY || "").replace(/\/+$/, "");
 
@@ -48,7 +45,7 @@ export async function LoadCondGaranziaAPI({
     q,
     onComplete,
 }: {
-    abortLike: AbortLike;
+    abortLike: AbortController;
     baseUrl?: string;
     offset?: number;
     q?: string;
@@ -73,8 +70,12 @@ export async function LoadCondGaranziaAPI({
 
         const data = await FetchData<CondGaranziaResponse>(url, "GET", null, abortLike);
 
+        if (abortLike.signal.aborted) return null;
         onComplete(data);
     } catch (err) {
-
+        if (abortLike.signal.aborted || (err as Error)?.name === "AbortError") return null;
+        console.error("[Rubrica list request]", err);
+        onComplete(null);
+        return null;
     }
 }

@@ -45,10 +45,11 @@ import { enqueueSnackbar } from 'components/MessageBox';
 import { PopupInfo } from 'components/PopupInfo';
 import { icon_info } from 'config/icons.js';
 
-const ConvertModule = require('classes/convert');
+import ConvertModule from "../../../classes/convert.js";
+import sanitizeModule from "../../../classes/sanitize.js";
+
 const Convert = new ConvertModule();
 //Modulo per sanificare gli elementi in input
-const sanitizeModule = require("../../../classes/sanitize.js");
 const Sanitize = new sanitizeModule();
 
 function FidoCliente() {

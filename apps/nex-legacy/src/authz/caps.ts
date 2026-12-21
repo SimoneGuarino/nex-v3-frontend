@@ -14,6 +14,10 @@ export const CAPS = {
     CUSTOMERS_SEARCH_ALL: "customers.search.all",
     CUSTOMERS_SEARCH_OWN_AGENTS: "customers.search.own_agents",
     CUSTOMERS_FIDO_READ: "customers.fido.read",
+    CUSTOMER_NOTES_COMMERCIAL_WRITE: "customers.notes.commercial.write",
+    CUSTOMER_NOTES_ADMIN_WRITE: "customers.notes.administrative.write",
+    CUSTOMER_NOTES_MODERATE: "notes.moderate",
+    CUSTOMER_NOTES_READ_ALL: "customers.notes.read.all",
 
     /**
      * Legacy context-specific customer search usage
@@ -56,6 +60,7 @@ export const CAPS = {
     /**
      * SWOT
      */
+    SWOT_PURCHASES_VIEW: "ui.panel.acquisti_swot.view",
     SWOT_MANAGE: "legacy.swot.manage",
 
     /**
@@ -100,6 +105,9 @@ export const CAPS = {
     /**
      * Contribuzione
      */
+    CONTRIBUZIONE_VIEW: "ui.panel.contribuzione.view",
+    CONTRIBUZIONE_BUYER_MODE: "legacy.contribuzione.buyer_mode",
+    CONTRIBUZIONE_ADMIN_FILTERS_VIEW: "legacy.contribuzione.admin_filters.view",
     CONTRIBUZIONE_MANAGE: "legacy.contribuzione.manage",
     CONTRIBUZIONE_BUYER_IMPERSONATE: "legacy.contribuzione.buyer_impersonate",
 

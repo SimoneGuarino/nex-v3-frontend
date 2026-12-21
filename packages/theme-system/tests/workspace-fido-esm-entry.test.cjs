@@ -1,0 +1,30 @@
+"use strict";
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs"),path=require("node:path");
+const root=path.resolve(__dirname,"../../..");
+const legacy=path.join(root,"apps/nex-legacy/src");
+const entry=path.join(legacy,"layouts/fido/customerProfile/index.js");
+const read=p=>fs.readFileSync(p,"utf8");
+test("both retained lazy Fido routes resolve the ESM entry, with no browser require",()=>{
+    const registry=read(path.join(legacy,"runtime/navigation/legacyRouteRegistry.ts"));
+    assert.match(registry,/lazyDefault\(\(\) => import\("layouts\/fido\/customerProfile"\)\)/);
+    assert.match(registry,/key: "fido_cliente", component: FidoCliente/);
+    assert.match(registry,/key: "fido_cliente_by_id", component: FidoCliente/);
+    const s=read(entry);
+    assert.doesNotMatch(s,/\brequire\s*\(/);
+    assert.match(s,/import ConvertModule from "\.\.\/\.\.\/\.\.\/classes\/convert\.js"/);
+    assert.match(s,/import sanitizeModule from "\.\.\/\.\.\/\.\.\/classes\/sanitize\.js"/);
+    assert.match(s,/const Convert = new ConvertModule\(\)/);
+    assert.match(s,/const Sanitize = new sanitizeModule\(\)/);
+});
+test("the imported modules expose the same constructors and methods",async()=>{
+    const dir=path.dirname(entry);
+    const esm=async rel=>import("data:text/javascript;base64,"+Buffer.from(read(path.resolve(dir,rel))).toString("base64"));
+    const {default:Convert}=await esm("../../../classes/convert.js");
+    const {default:Sanitize}=await esm("../../../classes/sanitize.js");
+    assert.equal(typeof new Convert().euro,"function");
+    assert.equal(typeof new Convert().date,"function");
+    assert.equal(new Convert().euro(100).Success,true);
+    assert.equal(typeof new Sanitize().string,"function");
+});

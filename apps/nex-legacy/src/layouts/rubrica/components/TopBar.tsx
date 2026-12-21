@@ -4,7 +4,6 @@ import { FDButton } from "@nex/fd-ui";
 import { FDIconButton } from "@nex/fd-ui";
 import { RiResetRightFill } from "react-icons/ri";
 import { MdSearch } from "react-icons/md";
-import { useTour } from "tour/TourProvider";
 
 const SearchIcon = MdSearch as React.FC<{ size?: number; className?: string }>;
 const ResetIcon = RiResetRightFill as React.FC<{ size?: number; className?: string }>;
@@ -60,7 +59,7 @@ export function TopBar({ activeTab, onTabChange, onResetClick, searchOpen, setSe
 
     return (
         <FDBox fullWidth radius="lg" pad="md" className="mb-4">
-            <div className="w-full flex items-center justify-between">
+            <div className="w-full flex items-center justify-between" data-tour="rubrica-welcome">
                 <div className="flex gap-2 items-center">
                     {/* {lockInteractions && (
                         <div
@@ -75,13 +74,13 @@ export function TopBar({ activeTab, onTabChange, onResetClick, searchOpen, setSe
                         />
                     )} */}
 
-                    <FDButton {...getTabStyle(activeTab === "rubrica")} size="small" radius="md" data-tour="rubrica-tabella" onClick={() => onTabChange("rubrica")}>
+                    <FDButton {...getTabStyle(activeTab === "rubrica")} size="small" radius="md" dataTour="rubrica-tabella" onClick={() => onTabChange("rubrica")}>
                         Rubrica
                     </FDButton>
 
                     <FDButton
                         {...getTabStyle(activeTab === "paymentMethods")}
-                        data-tour="rubrica-metodi-pagamento"
+                        dataTour="rubrica-metodi-pagamento"
                         size="small"
                         radius="md"
                         onClick={() => onTabChange("paymentMethods")}
@@ -89,14 +88,14 @@ export function TopBar({ activeTab, onTabChange, onResetClick, searchOpen, setSe
                         Metodi di Pagamento
                     </FDButton>
 
-                    <FDButton {...getTabStyle(activeTab === "garanzia")} size="small" radius="md" data-tour="rubrica-condizioni-garanzia" onClick={() => onTabChange("garanzia")}>
+                    <FDButton {...getTabStyle(activeTab === "garanzia")} size="small" radius="md" dataTour="rubrica-condizioni-garanzia" onClick={() => onTabChange("garanzia")}>
                         Condizioni di Garanzia
                     </FDButton>
 
                     <FDButton
                         {...getTabStyle(activeTab === "microsettori")}
                         size="small"
-                        data-tour="rubrica-microsettori"
+                        dataTour="rubrica-microsettori"
                         radius="md"
                         onClick={() => onTabChange("microsettori")}
                     >

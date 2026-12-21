@@ -7,6 +7,8 @@ import { saveProfilazione } from "./fetchdata";
 import { resolvePanelScope } from "./customerProfile/resolvePanelScope";
 import { projectExternalCustomerSnapshot } from "./customerProfile/access";
 import { ProfilePanelContent } from "./customerProfile/ProfilePanelContent";
+import type { CustomerProfileWorkspaceTab } from "./customerProfile/workspaceAccess";
+import { CustomerProfileSummaryCard } from "./customerProfile/CustomerProfileSummaryCard";
 import { CustomerAttachmentsSummaryCard } from "./customerAttachments/CustomerAttachmentsSummaryCard";
 import { CustomerAttachmentsPanel } from "./customerAttachments/CustomerAttachmentsPanel";
 import { useCustomerAttachmentsOverview } from "./customerAttachments/useCustomerAttachmentsOverview";
@@ -68,6 +70,7 @@ const FullCustomersPanel: React.FC<CustomersPanelProps> = ({
 }) => {
     const navigate = useNavigate();
     const open = Boolean(openFor);
+    const [profileInitialTab, setProfileInitialTab] = React.useState<CustomerProfileWorkspaceTab>("INTERVIEW");
 
     /**
      * Nota:
@@ -232,7 +235,7 @@ const FullCustomersPanel: React.FC<CustomersPanelProps> = ({
                     >
                         <div data-tour="scheda-cliente"
                             className={cn(
-                                "relative h-full w-full ml-auto pointer-events-none",
+                                "relative h-full w-full ml-auto pointer-events-none nex-workspace-customer-chromatic",
                                 "transition-[max-width] duration-300 ease-[cubic-bezier(0.22,0.61,0.36,1)]",
                                 secondaryOpen ? "max-w-6xl" : sizeClassName
                             )}
@@ -286,14 +289,23 @@ const FullCustomersPanel: React.FC<CustomersPanelProps> = ({
                                         creditsYears={creditsYears}
                                         profilazioneReport={profilazioneReport}
                                         showLegacyProfile={Boolean(tourMockPayload)}
+                                        attachmentsSummaryCard={!tourMockPayload ? (
+                                            <CustomerAttachmentsSummaryCard {...attachmentsOverview} onOpen={() => openDetails("attachments")} onRetry={attachmentsOverview.refresh} />
+                                        ) : null}
+                                        profileSummaryCard={!tourMockPayload ? (
+                                            <CustomerProfileSummaryCard
+                                                customerCode={String(cliente).trim()}
+                                                detailsOpen={secondaryOpen && activeSection === "profilazione"}
+                                                onOpen={() => { setProfileInitialTab("INTERNAL"); openDetails("profilazione"); }}
+                                                onOpenInterview={() => { setProfileInitialTab("INTERVIEW"); openDetails("profilazione"); }}
+                                            />
+                                        ) : null}
                                         onOpenDetails={openDetails}
                                         onStatementChange={handleStatementChange}
+                                        trailingAction={!tourMockPayload && agentRequest && userPanel?.available && !loading && !hasErr && !lockBodyInteractions ? (
+                                            <SectionActionButton onClick={() => {closeSecondary();userPanel.openUserPanel(agentRequest);}}>Scheda agente · {anagrafica?.CODICE_AGENTE}</SectionActionButton>
+                                        ) : null}
                                     />
-                                    {!tourMockPayload && <div className="flex flex-col gap-3 mt-3">
-                                        {agentRequest && userPanel?.available && !loading && !hasErr && !lockBodyInteractions && <SectionActionButton onClick={() => {closeSecondary();userPanel.openUserPanel(agentRequest);}}>Scheda agente · {anagrafica?.CODICE_AGENTE}</SectionActionButton>}
-                                        <SectionActionButton onClick={() => openDetails("profilazione")}>Profilazione clienti</SectionActionButton>
-                                        <CustomerAttachmentsSummaryCard {...attachmentsOverview} onOpen={() => openDetails("attachments")} onRetry={attachmentsOverview.refresh} />
-                                    </div>}
                                 </SidePanelShell>
                             </div>
 
@@ -321,7 +333,7 @@ const FullCustomersPanel: React.FC<CustomersPanelProps> = ({
                                             bodyClassName={detailsMeta.bodyClassName}
                                         >
                                             {activeSection === "profilazione" && !tourMockPayload ? (
-                                                <ProfilePanelContent customerCode={String(cliente).trim()} accessContext="OWN" anagrafica={anagrafica} creditsProfile={creditsProfile} creditSafe={data.creditSafe} onSummaryChange={onCustomerProfileSummaryChange} />
+                                                <ProfilePanelContent customerCode={String(cliente).trim()} accessContext="OWN" initialTab={profileInitialTab} anagrafica={anagrafica} creditsProfile={creditsProfile} creditSafe={data.creditSafe} onSummaryChange={onCustomerProfileSummaryChange} />
                                             ) : activeSection === "attachments" && !tourMockPayload ? (
                                                 <CustomerAttachmentsPanel customerCode={String(cliente).trim()} onChanged={attachmentsOverview.refresh} />
                                             ) : <CustomersPanelDetailsContent
@@ -379,7 +391,7 @@ const ScopedCustomersPanel: React.FC<CustomersPanelProps> = (props) => {
     if (props.tourMockPayload || scope === "OWN") return <FullCustomersPanel {...props} />;
     return <>
         <div className={cn("fixed inset-0 nex-op-portfolio-backdrop", props.zIndexClassName ?? "z-20")} onClick={props.closeOnBackdrop === false ? undefined : props.onClose} />
-        <div role="dialog" aria-modal="true" className={cn("fixed inset-y-0 right-0 w-full max-w-6xl", props.zIndexClassName ?? "z-20", props.className ?? "")}>
+        <div role="dialog" aria-modal="true" className={cn("fixed inset-y-0 right-0 w-full max-w-6xl nex-workspace-customer-chromatic", props.zIndexClassName ?? "z-20", props.className ?? "")}>
             <SidePanelShell title={`Cliente ${code}`} onClose={props.onClose} bodyScrollable={false}>
                 {error ? <p className="p-4 text-sm">{error}</p> : scope === "PROFILE_EXTERNAL" ?
                     <ProfilePanelContent customerCode={code} accessContext="PROFILE_EXTERNAL" customerSnapshot={props.customerSnapshot} onSummaryChange={props.onCustomerProfileSummaryChange} /> :

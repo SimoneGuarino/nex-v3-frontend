@@ -12,9 +12,9 @@ import { MdOutlinePercent } from "react-icons/md";
 import { FDButton } from "@nex/fd-ui";
 import { FDSelect } from "@nex/fd-ui";
 import { SearchCustomersAPI } from "../fetchData/V2/serchCustomers";
-import { enqueueSnackbar } from "components/MessageBox";
 import { CustomerOption } from "../types/view";
 import { useTour } from "tour/TourProvider";
+import { isCustomerFilterTourStep } from "../tour";
 
 // ——————————————————————————————————————————————————————————
 // CONSTANTS & ICONS
@@ -49,6 +49,8 @@ type MultiFilterConfig = {
 };
 
 interface FiltersMenuProps {
+    searchContext: "customers_panel" | "customers_panel_anagrafica";
+    companySelected: number;
     open: boolean; //apertura menu
     anchorRef: React.RefObject<HTMLDivElement>; //anchor per il ContextMenu
     onClose: () => void; //chiusura menu
@@ -155,6 +157,8 @@ function renderField(args: {
  * @returns
  */
 const FiltersMenu: React.FC<FiltersMenuProps> = ({
+    searchContext,
+    companySelected,
     open,
     anchorRef,
     onClose,
@@ -316,49 +320,54 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
     */
     React.useEffect(() => {
         const q = customerSearch.trim();
+        // Keep only explicit selections while a new query is pending.
+        setCustomerOptions([...clientFilterCodes]);
+        setCustomerLoading(false);
+        if (!open || q.length < 2) return;
 
         const controller = new AbortController();
         const timer = setTimeout(async () => {
+            if (controller.signal.aborted) return;
             try {
                 setCustomerLoading(true);
                 const params = new URLSearchParams({
                     query: q,
-                    context: "customers_panel",
+                    context: searchContext,
                     limit: "20",
                 });
-
+                if (searchContext === "customers_panel_anagrafica") params.set("cmp", String(companySelected));
                 const items = await SearchCustomersAPI({
                     abortController: controller,
                     params: params.toString(),
                     ChangeLoadStatus: () => { },
                 });
-                if (!items) { enqueueSnackbar("Errore nel recupero dei clienti.", { title: 'Ops..', type: 'error' }); return; }
-
-                //aggiorna lo stato delle opzioni clienti con i risultati evitando duplicati
+                if (controller.signal.aborted || !items) return;
                 setCustomerOptions(prev => {
-                    const newItems = items.filter(item => !prev.some(prevItem => prevItem.codiceCliente === item.codiceCliente));
-                    return [...prev, ...newItems];
+                    if (controller.signal.aborted) return prev;
+                    const distinct = new Map(clientFilterCodes.map(item => [item.codiceCliente, item]));
+                    for (const item of items) if (!distinct.has(item.codiceCliente)) distinct.set(item.codiceCliente, item);
+                    return [...distinct.values()];
                 });
             } catch (err: any) {
-                if (err.name !== "AbortError") {
+                if (!controller.signal.aborted && err?.name !== "AbortError") {
                     console.error("quick-details fetch error", err);
                 }
             } finally {
-                setCustomerLoading(false);
+                if (!controller.signal.aborted) setCustomerLoading(false);
             }
-        }, 300); // debounce 300ms
+        }, 300);
 
         return () => {
             clearTimeout(timer);
             controller.abort();
         };
-    }, [customerSearch, clientFilterCodes]);
+    }, [open, customerSearch, clientFilterCodes, searchContext, companySelected, setCustomerOptions]);
 
 
     /* TOUR SYSTEM */
     //const per blocco interazioni durante gli step del tour
-    const { isOpen, index: tourIndex } = useTour();
-    const lockInteractions = isOpen && tourIndex >= 17 && tourIndex <= 20;
+    const { isOpen, activeKeys, activeStepSelector } = useTour();
+    const lockInteractions = isOpen && !!activeKeys?.includes("clienti") && isCustomerFilterTourStep(activeStepSelector);
 
     const businessFilters = React.useMemo<MultiFilterConfig[]>(
         () => [
@@ -672,7 +681,7 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                             {!loadingFilters ? (
                                 <>
                                     <hr className="nex-op-border w-[95%] mx-auto mt-3" />
-                                    <div data-tour="fatturati-topbar-filter-admin">
+                                    <div data-tour="clienti-topbar-filter-admin">
                                         <span className="text-lg">Admin</span>
 
                                         <div className="flex flex-col w-full">

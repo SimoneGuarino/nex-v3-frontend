@@ -41,6 +41,9 @@ export type CustomersPanelSummaryContentProps = {
     creditsYears: AnyRecord | null;
     profilazioneReport: AnyRecord | null;
     showLegacyProfile?: boolean;
+    profileSummaryCard?: React.ReactNode;
+    attachmentsSummaryCard?: React.ReactNode;
+    trailingAction?: React.ReactNode;
     onOpenDetails: (section: DetailsSection) => void;
     onStatementChange?: (
         updater: (prev: CustomerStatementPayload | null) => CustomerStatementPayload | null
@@ -59,6 +62,9 @@ export const CustomersPanelSummaryContent: React.FC<CustomersPanelSummaryContent
     creditsYears,
     profilazioneReport,
     showLegacyProfile = true,
+    profileSummaryCard = null,
+    attachmentsSummaryCard = null,
+    trailingAction = null,
     onOpenDetails,
     onStatementChange,
 }) => {
@@ -100,17 +106,22 @@ export const CustomersPanelSummaryContent: React.FC<CustomersPanelSummaryContent
                 />
             ) : null,
         },
+        {
+            key: "attachments",
+            loading: false,
+            content: attachmentsSummaryCard,
+        },
         {   //profilazione
             key: "profilazione",
             loading: showLegacyProfile && loadingStates.profilazione,
-            content: showLegacyProfile && canShowSection("profilazione") ? (
+            content: showLegacyProfile ? (canShowSection("profilazione") ? (
                 <Profilazione
                     mode="summary"
                     report={profilazioneReport}
                     customerCode={customerCode}
                     onOpenDetails={() => onOpenDetails("profilazione")}
                 />
-            ) : null,
+            ) : null) : profileSummaryCard,
         },
         {   //fido
             key: "fido",
@@ -229,7 +240,7 @@ export const CustomersPanelSummaryContent: React.FC<CustomersPanelSummaryContent
     const visibleSectionsCount = sections.filter((section) => !section.loading && Boolean(section.content)).length;
 
     return (
-        <div className="h-full w-full flex flex-col gap-3">
+        <div className="grid w-full min-w-0 grid-cols-1 content-start gap-3" data-customer-summary-grid>
             {sections.map((section) =>
                 section.loading ? (
                     <CustomersPanelSectionSkeleton key={`${section.key}-loading`} />
@@ -237,6 +248,8 @@ export const CustomersPanelSummaryContent: React.FC<CustomersPanelSummaryContent
                     <React.Fragment key={section.key}>{section.content}</React.Fragment>
                 ) : null
             )}
+
+            {trailingAction}
 
             {!loading && !hasErr && !hasSectionsLoading && visibleSectionsCount === 0 && (
                 <div className="rounded-2xl border nex-op-border nex-op-panel-subtle px-4 py-3">

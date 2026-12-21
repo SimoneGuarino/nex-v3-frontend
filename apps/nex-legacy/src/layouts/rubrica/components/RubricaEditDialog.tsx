@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { FiBriefcase, FiEdit3, FiInfo, FiLock, FiMail, FiPhone, FiRotateCcw, FiSave, FiUser, FiX } from "react-icons/fi";
 import { FDDialog } from "@nex/fd-ui";
@@ -111,6 +111,7 @@ export default function RubricaEditDialog({ open, item, onClose, onSaved }: Rubr
     const [saving, setSaving] = useState(false);
     const [loadError, setLoadError] = useState<string | null>(null);
     const abortRef = useRef<AbortController | null>(null);
+    const saveAbortRef = useRef<AbortController | null>(null);
 
     const loadContext = useCallback(async () => {
         if (!open || !item?.id) return;
@@ -119,14 +120,17 @@ export default function RubricaEditDialog({ open, item, onClose, onSaved }: Rubr
         abortRef.current = controller;
         setLoading(true);
         setLoadError(null);
+        setContext(null);
+        setDraft(null);
 
         try {
             const next = await GetRubricaEditContextAPI(item.id, controller);
+            if (controller.signal.aborted) return;
             setContext(next);
             setDraft(initDraft(next));
             setResetFields(new Set());
         } catch (error: any) {
-            if (error?.name === "AbortError") return;
+            if (controller.signal.aborted || error?.name === "AbortError") return;
             const message = error?.message || "Impossibile caricare i dati del contatto.";
             setLoadError(message);
             enqueueSnackbar(message, { title: "Rubrica", type: "error" });
@@ -135,9 +139,14 @@ export default function RubricaEditDialog({ open, item, onClose, onSaved }: Rubr
         }
     }, [item?.id, open]);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
+        setSaving(false);
         if (open) void loadContext();
-        return () => abortRef.current?.abort();
+        return () => {
+            abortRef.current?.abort();
+            saveAbortRef.current?.abort();
+            saveAbortRef.current = null;
+        };
     }, [open, loadContext]);
 
     const mutation = useMemo(() => {
@@ -192,7 +201,9 @@ export default function RubricaEditDialog({ open, item, onClose, onSaved }: Rubr
     }, [context, resetFields]);
 
     const handleSave = useCallback(async () => {
-        if (!context || !item?.id || !mutation.dirty || saving) return;
+        if (!context || !item?.id || !mutation.dirty || saving || saveAbortRef.current) return;
+        const controller = new AbortController();
+        saveAbortRef.current = controller;
         setSaving(true);
 
         try {
@@ -200,7 +211,8 @@ export default function RubricaEditDialog({ open, item, onClose, onSaved }: Rubr
                 expectedVersion: context.version,
                 changes: mutation.changes,
                 resetFields: mutation.resets,
-            });
+            }, controller);
+            if (controller.signal.aborted) return;
 
             onSaved(result.item);
             enqueueSnackbar(
@@ -214,7 +226,7 @@ export default function RubricaEditDialog({ open, item, onClose, onSaved }: Rubr
             );
             onClose();
         } catch (error: any) {
-            if (error?.name === "AbortError") return;
+            if (controller.signal.aborted || error?.name === "AbortError") return;
 
             if (error instanceof RubricaApiError && error.status === 409) {
                 enqueueSnackbar(
@@ -230,7 +242,10 @@ export default function RubricaEditDialog({ open, item, onClose, onSaved }: Rubr
                 type: "error",
             });
         } finally {
-            setSaving(false);
+            if (saveAbortRef.current === controller) {
+                saveAbortRef.current = null;
+                if (!controller.signal.aborted) setSaving(false);
+            }
         }
     }, [context, item?.id, loadContext, mutation, onClose, onSaved, saving]);
 

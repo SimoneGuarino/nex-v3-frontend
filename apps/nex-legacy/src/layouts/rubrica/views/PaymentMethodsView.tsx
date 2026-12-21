@@ -100,7 +100,7 @@ export function PaymentMethodsView({
         };
 
         LoadPaymentMethodsAPI({
-            abortLike: abortRef,
+            abortLike: controller,
             q: searchQuery || "",
             offset: 0,
             onComplete: handleComplete,
@@ -111,6 +111,9 @@ export function PaymentMethodsView({
 
     const loadMore = useCallback(async (): Promise<boolean> => {
         if (selectedItem || !hasMore) return false;
+
+        const controller = abortRef.current;
+        if (!controller || controller.signal.aborted) return false;
 
         const pageIndex = nextPageIndexRef.current;
         const offset = pageIndex * PAGE_SIZE;
@@ -146,7 +149,7 @@ export function PaymentMethodsView({
         };
 
         await LoadPaymentMethodsAPI({
-            abortLike: abortRef,
+            abortLike: controller,
             q: searchQuery || "",
             offset,
             onComplete: handleComplete,

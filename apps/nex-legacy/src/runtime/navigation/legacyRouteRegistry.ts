@@ -42,7 +42,6 @@ const Promozioni = lazyDefault(() => import("layouts/promozioni"));
 const MailUpLogs = lazyDefault(() => import("layouts/logs/mailUpLogs/index"));
 const NewsletterClienti = lazyNamed(() => import("layouts/marketing/newsletters/index"), "NewsletterClienti");
 const GruppiMailUpClienti = lazyNamed(() => import("layouts/marketing/gruppi-mailUp/index"), "GruppiMailUpClienti");
-const AnagraficaClienti = lazyNamed(() => import("layouts/marketing/anagrafica/index"), "AnagraficaClienti");
 const CustomersSituation = lazyDefault(() => import("layouts/clienti"));
 const RegoleSalvate = lazyDefault(() => import("layouts/php/regole_salvate"));
 const GestioneResi = lazyDefault(() => import("layouts/php/gestione_resi"));
@@ -92,7 +91,6 @@ export const legacyRouteRegistry: LegacyRouteRegistry = [
     { key: "mailUp_logs", component: MailUpLogs },
     { key: "newsletters", component: NewsletterClienti },
     { key: "gruppi_mailUp", component: GruppiMailUpClienti },
-    { key: "anagraficaClienti", component: AnagraficaClienti },
 
     { key: "logistica", component: PageNotFound },
     { key: "pesiVolumi", component: PesiVolumi },

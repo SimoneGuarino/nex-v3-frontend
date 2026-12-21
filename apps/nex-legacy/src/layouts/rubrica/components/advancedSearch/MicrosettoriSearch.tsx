@@ -14,6 +14,7 @@ const RECENT_LIMIT = 10;
 // ——————————————————————————————————————————————————————————
 interface MicrosettoriSearchProps {
     open: boolean;
+    recentScope?: string;
     onClose: () => void;
 
     query: string;
@@ -36,15 +37,16 @@ interface MicrosettoriSearchProps {
  */
 function commitSearchIfNeeded(
     q: string,
-    setRecent: React.Dispatch<React.SetStateAction<string[]>>
+    setRecent: React.Dispatch<React.SetStateAction<string[]>>,
+    cookieName?: string
 ) {
     const t = q.trim();
-    if (!t) return;
+    if (!t || !cookieName) return;
 
     setRecent((prev) => {
         const without = prev.filter((x) => x.toLowerCase() !== t.toLowerCase());
         const next = [t, ...without].slice(0, RECENT_LIMIT);
-        writeRecent(RECENT_COOKIE, next);
+        writeRecent(cookieName, next);
         return next;
     });
 }
@@ -89,10 +91,12 @@ export default function MicrosettoriSearch({
     results,
     loading,
     onPick,
+    recentScope,
 }: MicrosettoriSearchProps) {
     const [recent, setRecent] = useState<string[]>([]); //recenti personalizzati (gestiti anche via cookie)
 
-    const handleCommitSearch = useCallback((q: string) => commitSearchIfNeeded(q, setRecent), []);
+    const cookieName = recentScope ? RECENT_COOKIE + "_" + recentScope : undefined;
+    const handleCommitSearch = useCallback((q: string) => commitSearchIfNeeded(q, setRecent, cookieName), [cookieName]);
 
     const items = useMemo(() => buildItems(results), [results]);
 
@@ -112,8 +116,8 @@ export default function MicrosettoriSearch({
                 onPick(it.payload);
             }}
             recentSearch={{
-                enabled: true,
-                cookieName: RECENT_COOKIE,
+                enabled: Boolean(cookieName),
+                cookieName,
                 limit: RECENT_LIMIT,
             }}
             id_tooltip="rubrica-search-tooltip"

@@ -2,6 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),vm=require('node:vm');
 const ts=require('typescript');
 const history=require('./administration-retirement-history.json');
+const {undoCustomerRegistryRetirement}=require('./customer-registry-retirement-contract.cjs');
 const root=path.resolve(__dirname,'../../..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
@@ -15,7 +16,7 @@ test('P08.0C exact eight retired sources absent, historical inline fixtures inta
  for(const app of ['nex-legacy','shell','access-builder','survey-builder']){const dir=path.join(root,'apps',app,'src');if(fs.existsSync(dir))walk(dir);}
 });
 test('P08.0C registry removes exactly four dedicated lines and retains MailUp and user management',()=>{
- const prior=history.replaced[registry].before,current=read(registry);assert.equal(sha(current),history.replaced[registry].afterSha256);
+ const prior=history.replaced[registry].before,current=undoCustomerRegistryRetirement(read(registry));assert.equal(sha(current),history.replaced[registry].afterSha256);
  assert.equal(current,prior.split(/(?<=\n)/).filter(l=>!/(const OCFLogs =|const ProductsLogs =|\{ key: "logs_prodotti",|\{ key: "ocf_logs",)/.test(l)).join(''));
  assert.match(current,/key: "user_management", component: UserManagement/);assert.match(current,/key: "mailUp_logs", component: MailUpLogs/);
 });

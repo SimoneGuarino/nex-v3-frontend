@@ -24,6 +24,7 @@ type CustomerNotesHeaderProps = {
     onSortPresetChange: (value: SortPresetValue) => void;
     onScopeFilterChange: (value: NotesScopeFilter) => void;
     onRefresh: (firstLoad?: boolean) => void;
+    canCreateNote: boolean;
     onOpenCreateDialog: () => void;
 };
 
@@ -42,6 +43,7 @@ export const CustomerNotesHeader: React.FC<CustomerNotesHeaderProps> = ({
     onSortPresetChange,
     onScopeFilterChange,
     onRefresh,
+    canCreateNote,
     onOpenCreateDialog,
 }) => {
     /** Controlla l'espansione della sezione filtri/metriche avanzate. */
@@ -81,16 +83,18 @@ export const CustomerNotesHeader: React.FC<CustomerNotesHeaderProps> = ({
                         >
                             Aggiorna
                         </FDButton>
-                        <FDButton
-                            variant="solid"
-                            color="primary"
-                            size="small"
-                            radius="md"
-                            rightIcon={IoAddOutline({})}
-                            onClick={onOpenCreateDialog}
-                        >
-                            Nuova nota
-                        </FDButton>
+                        {canCreateNote && (
+                            <FDButton
+                                variant="solid"
+                                color="primary"
+                                size="small"
+                                radius="md"
+                                rightIcon={IoAddOutline({})}
+                                onClick={onOpenCreateDialog}
+                            >
+                                Nuova nota
+                            </FDButton>
+                        )}
                     </div>
                 </div>
                 {expand && (

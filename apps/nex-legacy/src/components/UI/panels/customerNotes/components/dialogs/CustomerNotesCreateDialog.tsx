@@ -16,7 +16,7 @@ type CustomerNotesCreateDialogProps = {
     noteType: string;
     noteText: string;
     loadingNoteTypes: boolean;
-    canManageAdministrativeNotes: boolean;
+    canSaveNoteType: boolean;
     onClose: () => void;
     onSave: () => void;
     onCustomerCodeChange: (value: string) => void;
@@ -36,7 +36,7 @@ export const CustomerNotesCreateDialog: React.FC<CustomerNotesCreateDialogProps>
     noteType,
     noteText,
     loadingNoteTypes,
-    canManageAdministrativeNotes,
+    canSaveNoteType,
     onClose,
     onSave,
     onCustomerCodeChange,
@@ -67,7 +67,7 @@ export const CustomerNotesCreateDialog: React.FC<CustomerNotesCreateDialogProps>
                         loading={loading}
                         onClick={onSave}
                         /** Salvataggio abilitato solo con cliente valido e testo non vuoto. */
-                        disabled={!asDigitString(customerCode) || !normalizeText(noteText)}
+                        disabled={!canSaveNoteType || loadingNoteTypes || !asDigitString(customerCode) || !normalizeText(noteText)}
                     >
                         Salva nota
                     </FDButton>

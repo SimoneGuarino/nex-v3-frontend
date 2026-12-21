@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import TopBar, { type RubricaTabKey } from "./components/TopBar";
 
@@ -32,7 +32,11 @@ import { Tooltip } from "react-tooltip";
 import { viewsRegistry, type ViewDefinition } from "./views/registry";
 import { useSectionTour } from "tour/useSectionTour";
 import { useUserContext } from "context/UserContext";
-import { Role } from "tour/types";
+import { useTour } from "tour/TourProvider";
+import { useAuthz } from "authz/useAuthz";
+import { CAPS } from "authz/caps";
+import { rubricaHistoryScope, rubricaScopeKey } from "./scope";
+import { buildRubricaTourSteps, buildRubricaTourActions } from "./tour";
 
 // ——————————————————————————————————————————————————————————
 // TYPES
@@ -97,11 +101,11 @@ function normalizeQuery(q: string): string {
 function runSearchByMode(params: {
     mode: RubricaTabKey;
     q: string;
-    abortRef: React.MutableRefObject<AbortController | null>;
+    controller: AbortController;
     setLoading: (v: boolean) => void;
     setResultsForMode: (mode: RubricaTabKey, items: unknown[]) => void;
 }) {
-    const { mode, q, abortRef, setLoading, setResultsForMode } = params;
+    const { mode, q, controller, setLoading, setResultsForMode } = params;
 
     // Flag UI: search panel mostra loader mentre arriva la risposta
     setLoading(true);
@@ -110,11 +114,12 @@ function runSearchByMode(params: {
     switch (mode) {
         case "rubrica":
             LoadRubricaAPI({
-                abortLike: abortRef,
+                abortLike: controller,
                 q,
                 offset: 0,
                 limit: 50,
                 onComplete: (data: RubricaResponse | null) => {
+                    if (controller.signal.aborted) return;
                     setLoading(false);
                     setResultsForMode("rubrica", Array.isArray(data?.items) ? data!.items : []);
                 },
@@ -123,10 +128,11 @@ function runSearchByMode(params: {
 
         case "paymentMethods":
             LoadPaymentMethodsAPI({
-                abortLike: abortRef,
+                abortLike: controller,
                 q,
                 offset: 0,
                 onComplete: (data: PaymentMethodsResponse | null) => {
+                    if (controller.signal.aborted) return;
                     setLoading(false);
                     setResultsForMode("paymentMethods", Array.isArray(data?.items) ? data!.items : []);
                 },
@@ -135,10 +141,11 @@ function runSearchByMode(params: {
 
         case "microsettori":
             LoadMicrosettoriAPI({
-                abortLike: abortRef,
+                abortLike: controller,
                 q,
                 offset: 0,
                 onComplete: (data: MicrosettoriResponse | null) => {
+                    if (controller.signal.aborted) return;
                     setLoading(false);
                     setResultsForMode("microsettori", Array.isArray(data?.items) ? data!.items : []);
                 },
@@ -147,10 +154,11 @@ function runSearchByMode(params: {
 
         case "garanzia":
             LoadCondGaranziaAPI({
-                abortLike: abortRef,
+                abortLike: controller,
                 q,
                 offset: 0,
                 onComplete: (data: CondGaranziaResponse | null) => {
+                    if (controller.signal.aborted) return;
                     setLoading(false);
                     setResultsForMode("garanzia", Array.isArray(data?.items) ? data!.items : []);
                 },
@@ -205,6 +213,27 @@ const ViewHost: React.FC<{
 // MAIN COMPONENT
 // ——————————————————————————————————————————————————————————
 export function Rubrica() {
+    const [userContext] = useUserContext();
+    const details = userContext?.details;
+    const authz = details?.authz;
+    const account = details?._id ?? details?.id;
+    const scopeKey = rubricaScopeKey(authz?.tenant, account, authz?.activeGroupId, authz?.version, authz?.caps ?? []);
+    const recentScope = rubricaHistoryScope(authz?.tenant, account, authz?.activeGroupId);
+    const { isOpen, activeKeys, close } = useTour();
+    const previousScope = useRef(scopeKey);
+    const activeRubricaTour = useRef(false);
+    activeRubricaTour.current = isOpen && !!activeKeys?.includes("rubrica");
+    useLayoutEffect(() => {
+        if (previousScope.current !== scopeKey && activeRubricaTour.current) close();
+        previousScope.current = scopeKey;
+    }, [scopeKey, close]);
+    useLayoutEffect(() => () => {
+        if (activeRubricaTour.current) close();
+    }, [close]);
+    return <ScopedRubrica key={scopeKey} recentScope={recentScope} />;
+}
+
+function ScopedRubrica({ recentScope }: { recentScope?: string }) {
     // ——————————————————————————————————————————————
     // UI STATE (tab / modali)
     // ——————————————————————————————————————————————
@@ -247,37 +276,6 @@ export function Rubrica() {
      * È migliore del remount dell’intero pannello: reset esplicito e tracciabile.
      */
     const [resetToken, setResetToken] = useState<number>(0);
-
-    /**
-     * AbortController per le chiamate di search (quando l’utente digita o cambia tab).
-     * Invariante: prima di avviare una search nuova, abortiamo la precedente.
-     */
-    const searchAbortRef = useRef<AbortController | null>(null);
-
-    // CALLBACKS
-    // ——————————————————————————————————————————————
-    // User + Tour
-    // ——————————————————————————————————————————————
-    const [userContext] = useUserContext() as any;
-    const tour = useSectionTour({
-        id: "nex_v2_rubrica",
-        version: "2.0.0",
-        user: {
-            id: userContext?.details?._id ?? "",
-            role: (userContext?.details?.ruolo as Role) ?? "Tester",
-        },
-        keys: "rubrica",
-        actions: {
-            // 1: () => setColSettingsOpen(false),
-            // 2: () => setColSettingsOpen(true),
-            // 3: () => setColSettingsOpen(false),
-            5: () => setSearchOpen(false),
-            6: () => setSearchOpen(true),
-            7: () => setSearchOpen(true),
-            8: () => setSearchOpen(false),
-        },
-    });
-
 
     // ——————————————————————————————————————————————
     // DERIVED HELPERS (stable)
@@ -370,107 +368,37 @@ export function Rubrica() {
     );
 
 
-    // ——————————————————————————————————————————————
-    // EFFECT: search fetch (sync esterna)
-    // ——————————————————————————————————————————————
-    /**
-     * Effect unico per la search “as-you-type” con debounce.
-     *
-     * Disciplina:
-     * - Questo effect gestisce SOLO la sincronizzazione con il mondo esterno (fetch + abort + loading + risultati).
-     * - La logica applicativa/orchestrazione (reset totale, cambio tab, apertura/chiusura modale, pick item)
-     *   vive esclusivamente nei "command handlers" (event → command → state).
-     *
-     * Comportamento:
-     * - Debounce 300ms: la fetch parte solo quando l’utente smette di digitare per ~300ms, evitando spam al backend.
-     * - Query vuota: nessuna fetch; pulizia dei risultati della tab corrente e abort di eventuali richieste in-flight.
-     * - Race-safe: prima di avviare una nuova fetch, abortiamo sempre la precedente.
-     *
-     * Nota:
-     * - Il cleanup cancella il timer del debounce; non abortiamo aggressivamente in cleanup per non troncare
-     *   richieste “buone” già partite (abortiamo invece prima di una nuova fetch o quando la query diventa vuota/si chiude).
-     */
+    const [userContext] = useUserContext();
+    const { hasCap, isReady } = useAuthz();
+    const canEdit = isReady && hasCap(CAPS.RUBRICA_EDIT);
+    const steps = useMemo(() => buildRubricaTourSteps(canEdit), [canEdit]);
+    const actions = useMemo(() => buildRubricaTourActions(steps, { changeTab, setSearchOpen }), [steps, changeTab]);
+    useSectionTour({
+        id: "nex_v2_rubrica",
+        version: "3.0.0",
+        user: { id: userContext?.details?._id ?? "", role: "Tester" },
+        keys: "rubrica",
+        steps,
+        actions,
+    });
 
     useEffect(() => {
-        /**
-         * Debounce timer id.
-         * Nota: usiamo `ReturnType<typeof setTimeout>` per essere compatibili
-         * sia in ambiente browser che Node typings.
-         */
-        let debounceTimer: ReturnType<typeof setTimeout> | null = null;
-
-        // Se la modale non è aperta, nessuna fetch e nessun timer.
-        if (!searchOpen) {
-            // Best effort: se esisteva una request in flight, abortiamola.
-            if (searchAbortRef.current) {
-                searchAbortRef.current.abort();
-                searchAbortRef.current = null;
-            }
-            return;
-        }
-
         const q = normalizeQuery(searchQuery);
-
-        // Query vuota: puliamo risultati per la tab corrente e stop.
-        // (No fetch; UX pulita)
-        if (!q) {
-            // Se stava caricando per una query precedente, qui vogliamo azzerare l'UI.
+        setResultsForMode(mode, []);
+        if (!searchOpen || !q) {
             setSearchLoading(false);
-
-            // Abort della request precedente (se presente) per evitare callback tardive.
-            if (searchAbortRef.current) {
-                searchAbortRef.current.abort();
-                searchAbortRef.current = null;
-            }
-
-            // Reset risultati SOLO della tab corrente.
-            setResultsByMode((prev) => ({ ...prev, [mode]: [] } as ResultsByMode));
             return;
         }
-
-        /**
-         * Debounce 300ms:
-         * - se l'utente continua a digitare, il cleanup cancella il timer
-         * - la fetch parte solo quando la digitazione si "ferma" per 300ms
-         */
-        debounceTimer = setTimeout(() => {
-            // Abort di qualunque richiesta precedente (race-safe)
-            if (searchAbortRef.current) {
-                searchAbortRef.current.abort();
-            }
-
-            const ctrl = new AbortController();
-            searchAbortRef.current = ctrl;
-
-            // Esegui ricerca per tab corrente
-            runSearchByMode({
-                mode,
-                q,
-                abortRef: searchAbortRef,
-                setLoading: setSearchLoading,
-                setResultsForMode,
-            });
+        const controller = new AbortController();
+        setSearchLoading(true);
+        const timer = setTimeout(() => {
+            runSearchByMode({ mode, q, controller, setLoading: setSearchLoading, setResultsForMode });
         }, 300);
-
-        /**
-         * Cleanup:
-         * - cancella il timer se l'utente continua a scrivere / cambia tab / chiude modale
-         * - abortisce anche l'eventuale request già partita, se preferisci comportamento aggressivo
-         *
-         * Nota: qui abortiamo SOLO se la request è partita.
-         * Il timer cancellato impedisce l'avvio di nuove chiamate.
-         */
         return () => {
-            if (debounceTimer) {
-                clearTimeout(debounceTimer);
-            }
-            // Importante: NON abortiamo sempre qui, altrimenti potresti troncare request
-            // partita correttamente mentre l'utente non sta più digitando.
-            // L'abort "giusto" viene fatto prima di avviare una nuova request (sopra),
-            // oppure quando q diventa vuota / searchOpen chiude (rami sopra).
+            clearTimeout(timer);
+            controller.abort();
         };
     }, [searchOpen, searchQuery, mode, setResultsForMode]);
-
 
     // ——————————————————————————————————————————————
     // Render helpers: config per search panels
@@ -545,6 +473,7 @@ export function Rubrica() {
             {searchPanels.map(({ key, isOpen, Component, results, onPick }) => (
                 <Component
                     key={key}
+                    recentScope={recentScope}
                     open={isOpen}
                     onClose={closeSearch}
                     query={searchQuery}

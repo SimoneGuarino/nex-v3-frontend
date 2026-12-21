@@ -65,7 +65,7 @@ interface PermissionRow {
 
 // A grant targets a permission, not an individual navigation resource. Keep aliases
 // together and preserve permissions that do not have a navigation catalog entry.
-export function permissionRows(resources: NavigationResource[], grants: PermissionGrant[]): PermissionRow[] {
+export function permissionRows(resources: NavigationResource[], grants: PermissionGrant[], registeredOnly = false): PermissionRow[] {
     const rows = new Map<string, PermissionRow>();
     const ensure = (id: string, permission: string) => {
         let row = rows.get(id);
@@ -76,7 +76,12 @@ export function permissionRows(resources: NavigationResource[], grants: Permissi
         const id = resource.permission ? `permission:${resource.permission}` : `resource:${resource._id}`;
         ensure(id, resource.permission).resources.push(resource);
     }
-    for (const grant of grants) ensure(`permission:${grant.permission}`, grant.permission).grants.push(grant);
+    for (const grant of grants) {
+        const id = `permission:${grant.permission}`;
+        // Unregistered historical grants are manageable in Assigned, not catalog resources.
+        if (registeredOnly && !rows.has(id)) continue;
+        ensure(id, grant.permission).grants.push(grant);
+    }
     // Prefer the active, visible menu resource as the label of a shared permission.
     // The complete alias set remains in the same row, with one grant control.
     for (const row of rows.values()) {
@@ -125,12 +130,13 @@ export function ResourceLibraryPanel({ resources, directGrants, groupId, pending
     const normalizedQuery = query.trim().toLowerCase();
     const pendingPermissions = useMemo(() => pendingGrantPermissions(pendingChanges, groupId), [pendingChanges, groupId]);
     const rows = useMemo(() => permissionRows(resources, directGrants), [resources, directGrants]);
-    const filtered = useMemo(() => rows.filter((row) => {
+    const catalogRows = useMemo(() => permissionRows(resources, directGrants, true), [resources, directGrants]);
+    const filtered = useMemo(() => (showAll ? catalogRows : rows).filter((row) => {
         if (!showAll && !row.grants.length && !pendingPermissions.has(row.permission)) return false;
         if (type !== "ALL" && !row.resources.some((resource) => resource.type === type)) return false;
         if (!normalizedQuery) return true;
         return [row.permission, ...row.resources.map(resource => `${resource.name} ${resource.key} ${resource.context?.route ?? resource.route ?? ""}`)].join(" ").toLowerCase().includes(normalizedQuery);
-    }), [normalizedQuery, rows, type, showAll, pendingPermissions]);
+    }), [normalizedQuery, rows, catalogRows, type, showAll, pendingPermissions]);
     const assigned = rows.filter(row => row.grants.length > 0);
     const visibleAssigned = rows.filter(row => row.grants.length > 0 || pendingPermissions.has(row.permission));
     const allowed = assigned.filter(row => getGrantState(row.grants, row.permission) === "ALLOW").length;
@@ -154,9 +160,9 @@ export function ResourceLibraryPanel({ resources, directGrants, groupId, pending
             </div>
             <FDInput aria-label="Cerca permesso" variant="filled" size="sm" radius="xl" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cerca pannello, PEX, permission…" clearable fullWidth />
             <FDSelect label="Tipo risorsa" animatedLabel={false} variant="filled" size="sm" radius="xl" value={type} options={typeOptions} onChange={(value) => setType((value as ResourceFilter | null) ?? "ALL")} clearable={false} fullWidth />
-            <p className="text-xs nex-access-muted" aria-live="polite">{filtered.length} / {showAll ? rows.length : visibleAssigned.length} voci · Le modifiche confluiscono nel draft.</p>
+            <p className="text-xs nex-access-muted" aria-live="polite">{filtered.length} / {showAll ? catalogRows.length : visibleAssigned.length} voci · Le modifiche confluiscono nel draft.</p>
             <div className="grid min-w-0 gap-2">
-                {filtered.length === 0 ? <p className="rounded-xl nex-access-subtle p-3 text-xs nex-access-muted">Nessun permesso trovato. Apri Catalogo per assegnare una risorsa.</p> : filtered.map(row => {
+                {filtered.length === 0 ? <p className="rounded-xl nex-access-subtle p-3 text-xs nex-access-muted">{showAll ? "Nessuna risorsa nel catalogo corrisponde ai filtri." : "Nessun permesso trovato. Apri Catalogo per assegnare una risorsa."}</p> : filtered.map(row => {
                     const state = getGrantState(row.grants, row.permission);
                     const main = row.resources[0];
                     const assignable = Boolean(row.permission && main);

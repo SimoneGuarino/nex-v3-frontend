@@ -2,7 +2,6 @@
  * descrizione: Utility di dominio per modulo note cliente.
  * include:     normalizzazione payload, regole ruolo/permessi, mapping discussione/storico.
  */
-import { CheckRoleAdmin } from "utils/checkAdminPermissions";
 import type { DiscussionState, SortDirection, SortField, SortPresetValue } from "./types";
 
 /** Normalizza un valore in stringa trimmata; fallback `""`. */
@@ -347,60 +346,10 @@ export const truncateText = (value: string, maxLength = 180): string => {
     return `${value.slice(0, maxLength - 3)}...`;
 };
 
-/** Normalizza il nome ruolo in lowercase. */
-const roleName = (roleInput: unknown): string => normalizeText(roleInput).toLowerCase();
-
-/** Determina se il ruolo ha privilegi DEV (incluso mapping numerico legacy). */
-export const isDevRole = (roleInput: unknown): boolean => {
-    const normalizedRole = roleName(roleInput);
-    if (!normalizedRole) return false;
-    if (normalizedRole === "dev" || normalizedRole === "developer") return true;
-    const asNumber = Number(normalizedRole);
-    if (Number.isFinite(asNumber) && asNumber === 0) return true;
-    return CheckRoleAdmin({ role: normalizeText(roleInput), rolesToCheck: [0] });
-};
-
-/** Determina se il ruolo ha privilegi ADMIN (incluso mapping numerico legacy). */
-export const isAdminRole = (roleInput: unknown): boolean => {
-    const normalizedRole = roleName(roleInput);
-    if (!normalizedRole) return false;
-    if (normalizedRole === "admin") return true;
-    const asNumber = Number(normalizedRole);
-    if (Number.isFinite(asNumber) && asNumber === 1) return true;
-    return CheckRoleAdmin({ role: normalizeText(roleInput), rolesToCheck: [1] });
-};
-
-/** Verifica ruoli amministrativi basati su descrizione testuale. */
-export const isAdministrativeRole = (roleInput: unknown): boolean => {
-    const normalizedRole = roleName(roleInput);
-    return normalizedRole.includes("amministrativ");
-};
-
-/** Costruisce il set identita del richiedente per confronti ownership resilienti. */
+/** Ownership uses the authenticated account ID, never display labels or group names. */
 export const buildRequesterIdentityKeys = (userContextInput: any): Set<string> => {
-    const keys = new Set<string>();
-    /** Inserisce nel set solo identita normalizzate non vuote. */
-    const add = (value: unknown) => {
-        const normalized = normalizeIdentity(value);
-        if (normalized) keys.add(normalized);
-    };
-
-    const userContextSafe = userContextInput ?? {};
-    const details = userContextSafe?.details ?? {};
-    const claims = userContextSafe?.claims ?? userContextSafe?.user?.claims ?? {};
-    const security = userContextSafe?.security ?? {};
-
-    add(claims?._id);
-    add(claims?.username);
-    add(security?._id);
-    add(security?.username);
-    add(details?._id);
-    add(details?.username);
-    add(details?.nome);
-    add(details?.cognome);
-    add(`${normalizeText(details?.nome)} ${normalizeText(details?.cognome)}`.trim());
-
-    return keys;
+    const id = normalizeIdentity(userContextInput?.details?._id ?? userContextInput?.details?.id);
+    return /^[a-f0-9]{24}$/.test(id) ? new Set([id]) : new Set<string>();
 };
 
 /** Converte il preset UI di sorting nei campi payload richiesti dall'API lista note. */

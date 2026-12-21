@@ -16,7 +16,8 @@ import { exportReportNoteClientiCSV } from "./fetchData/reportProfilazione/noteC
 import { ChangeLoadStatusArgs, LoadStatus } from "./types/load";
 import { useSectionTour } from "tour/useSectionTour";
 import { useTour } from "tour/TourProvider";
-import { Role } from "tour/types";
+import { canSelectCustomerAgents, scopeCustomerFilters } from "./scope";
+import { buildCustomerTourSteps, buildCustomerTourActions } from "./tour";
 import { CAPS } from "authz/caps";
 import { useAuthz } from "authz/useAuthz";
 
@@ -148,6 +149,25 @@ const ViewHost: React.FC<ViewHostProps> = React.memo(
  * @returns
  */
 const CustomersSituation: React.FC = () => {
+    const [userContext] = useUserContext();
+    const details = userContext?.details;
+    const authz = details?.authz;
+    const scopeKey = JSON.stringify([authz?.tenant, details?._id ?? details?.id, authz?.activeGroupId, authz?.version]);
+    const { isOpen, activeKeys, close } = useTour();
+    const previousScope = React.useRef(scopeKey);
+    const activeCustomerTour = React.useRef(false);
+    activeCustomerTour.current = isOpen && !!activeKeys?.includes("clienti");
+    React.useLayoutEffect(() => {
+        if (previousScope.current !== scopeKey && activeCustomerTour.current) close();
+        previousScope.current = scopeKey;
+    }, [scopeKey, close]);
+    React.useLayoutEffect(() => () => {
+        if (activeCustomerTour.current) close();
+    }, [close]);
+    return <ScopedCustomersSituation key={scopeKey} />;
+};
+
+const ScopedCustomersSituation: React.FC = () => {
     const [userContext] = useUserContext(); //contesto utente loggato
     const { hasCap, isReady: authzReady } = useAuthz();
     const canManageExternalAssignments = authzReady
@@ -214,6 +234,7 @@ const CustomersSituation: React.FC = () => {
 
     // ref per l'AbortController dell'export file
     const exportAbortRef = React.useRef<AbortController | null>(null); //abort export CSV
+    React.useEffect(() => () => { exportAbortRef.current?.abort(); }, []);
 
     // filter menu state (controllato dal parent per il tour)
     const [filtersOpen, setFiltersOpen] = useState(false); //apertura menu filtri
@@ -221,17 +242,9 @@ const CustomersSituation: React.FC = () => {
     const { isOpen, activeKeys } = useTour();
     const isClientiTourOpen = isOpen && !!activeKeys?.includes("clienti");
 
-    // Scope di ricerca governato dalle capability effettive della view.
-    const customerScopeByView: Partial<Record<ViewId, string>> = {
-        anagrafica: CAPS.LEGACY_CUSTOMERS_READ_ALL,
-        fido: CAPS.LEGACY_CUSTOMERS_FIDO_READ_ALL,
-        backorders: CAPS.LEGACY_CUSTOMERS_ORDERS_READ_ALL,
-    };
-    const viewScopeCap = customerScopeByView[view];
-    const canSelectAgents = Boolean(authzReady && (
-        (viewScopeCap && hasCap(viewScopeCap)) ||
-        (view === "anagrafica" && hasCap(CAPS.CUSTOMER_ANAGRAFICA_READ_ALL))
-    ));
+    const canSelectAgentsForView = React.useCallback((target: ViewId) =>
+        canSelectCustomerAgents(target, hasCap, authzReady), [hasCap, authzReady]);
+    const canSelectAgents = canSelectAgentsForView(view);
 
     const currentDef = viewsRegistry.find((v) => v.id === view)! as ViewDefinition<any>; //definizione view corrente (registry)
 
@@ -246,15 +259,17 @@ const CustomersSituation: React.FC = () => {
             if (isClientiTourOpen && nextView === view) return; //durante il toursystem clienti evita il remount della view quando si clicca la tab già attiva, per impedire remount e perdere focus/selector dello step.
             if (nextView !== "anagrafica") setExternalAssignmentModeActive(false);
             setView(nextView);
+            const nextCommon = scopeCustomerFilters(common, canSelectAgentsForView(nextView));
+            setCommon(nextCommon);
 
             const extraForView = extraByView[nextView];
             setSearchParams({
                 view: nextView,
-                common,
+                common: nextCommon,
                 extra: extraForView,
             });
         },
-        [isClientiTourOpen, view, common, extraByView]
+        [isClientiTourOpen, view, common, extraByView, canSelectAgentsForView]
     );
 
     /**
@@ -279,12 +294,14 @@ const CustomersSituation: React.FC = () => {
         }));
 
         // aggiorno i params usati dalle view per la fetch (APPLICATI)
+        const scopedCommon = scopeCustomerFilters(common, canSelectAgents);
+        setCommon(scopedCommon);
         setSearchParams({
             view,
-            common,
+            common: scopedCommon,
             extra: nextExtra,
         });
-    }, [view, common, extraByView, fidoTypes]);
+    }, [view, common, extraByView, fidoTypes, canSelectAgents]);
 
     /**
      * Click su "Scarica CSV":
@@ -302,7 +319,8 @@ const CustomersSituation: React.FC = () => {
         const extraAll = extraByViewRef.current;
         const fidoSearch = fidoTypesRef.current;
 
-        const commonBody = buildCommonBodyFromFilters(kind === "profiling" && view === "anagrafica" ? searchParams.common : c);
+        const commonBody = buildCommonBodyFromFilters(scopeCustomerFilters(
+            kind === "profiling" && view === "anagrafica" ? searchParams.common : c, canSelectAgents));
         if (kind === "profiling" && view === "anagrafica") Object.assign(commonBody, anagraficaExportSort.current);
 
         switch (view) {
@@ -378,7 +396,7 @@ const CustomersSituation: React.FC = () => {
                 console.warn(`Export CSV non ancora implementato per la view "${view}"`);
                 break;
         }
-    }, [view, userContext, searchParams.common]);
+    }, [view, userContext, searchParams.common, canSelectAgents]);
 
     /**
      * Navigazione cross-view su cliente:
@@ -393,7 +411,7 @@ const CustomersSituation: React.FC = () => {
 
             // common aggiornato con filtro cliente
             const nextCommon: CommonFilters = {
-                ...prevCommon,
+                ...scopeCustomerFilters(prevCommon, canSelectAgentsForView(targetView)),
                 clientFilterCodes: [{
                     codiceCliente: customer.codice,
                     ragioneSociale: customer.denominazione || ""
@@ -443,14 +461,14 @@ const CustomersSituation: React.FC = () => {
                 common: nextCommon,
                 extra: nextExtra,
             });
-        }, []
+        }, [canSelectAgentsForView]
     );
 
 
     const content = !userContext?.details ? (
         <GeneralError img={ErrorIMG} />
     ) : (
-        <div className="h-full flex flex-col gap-2">
+        <div className="h-full flex flex-col gap-2" data-tour="clienti-welcome">
             <Topbar
                 filtersOpen={filtersOpen}
                 setFiltersOpen={setFiltersOpen}
@@ -490,33 +508,31 @@ const CustomersSituation: React.FC = () => {
         </div>
     );
 
-    //tour-system
-    const role = (userContext?.details?.ruolo as Role) ?? "Tester";
-    const isAuthorized = role === "Admin" || role === "Dev";
-    const resetFiltersStep = isAuthorized ? 20 : 19;
-    const closeFiltersStep = isAuthorized ? 21 : 20;
-
-
-    const tour = useSectionTour({
-        id: 'nex_v2_clienti',
-        version: '2.0.0',
-        user: {
-            id: userContext?.details?._id ?? '',
-            role: (userContext?.details?.ruolo as Role) ?? 'Tester',
-        },
-        keys: 'clienti',
-        actions: {
-            4: () => { setCustomerOptionsMenuOpen(false) },
-            5: () => { setCustomerOptionsMenuOpen(true) },
-            15: () => { setCustomerOptionsMenuOpen(false) },
-            16: () => { setFiltersOpen(false) },
-            17: () => { setFiltersOpen(true) },
-            18: () => { setFiltersOpen(true) },
-            19: () => { setFiltersOpen(true) },
-            [resetFiltersStep]: () => setFiltersOpen(true),
-            [closeFiltersStep]: () => setFiltersOpen(false),
-        }
+    // Tour follows the actual Anagrafica capability, independent of legacy role.
+    const steps = React.useMemo(() => buildCustomerTourSteps(canSelectAgentsForView("anagrafica")), [canSelectAgentsForView]);
+    const changeViewRef = React.useRef(handleChangeView);
+    changeViewRef.current = handleChangeView;
+    const actions = React.useMemo(() => buildCustomerTourActions(steps, {
+        showAnagrafica: () => changeViewRef.current("anagrafica"),
+        showBackorders: () => changeViewRef.current("backorders"),
+        setFiltersOpen,
+        closeCustomerMenu: () => setCustomerOptionsMenuOpen(false),
+    }), [steps]);
+    useSectionTour({
+        id: "nex_v2_clienti",
+        version: "3.0.0",
+        // Role is only a neutral compatibility value for the existing Tour API.
+        user: { id: userContext?.details?._id ?? userContext?.details?.id ?? "", role: "Tester" },
+        keys: "clienti",
+        steps,
+        actions,
     });
+    React.useEffect(() => {
+        if (!isClientiTourOpen) {
+            setFiltersOpen(false);
+            setCustomerOptionsMenuOpen(false);
+        }
+    }, [isClientiTourOpen]);
     return (
         <DashboardLayout>
             {content}

@@ -21,7 +21,14 @@ const cn = (...values: Array<string | false | null | undefined>) =>
 /**
  * Hub unico per note cliente: ricerca, creazione, discussione e cancellazioni.
  */
-export const CustomerNotesManager: React.FC<CustomerNotesManagerProps> = ({
+export const CustomerNotesManager: React.FC<CustomerNotesManagerProps> = (props) => {
+    const details = props.userContext?.details;
+    const authz = details?.authz;
+    const scopeKey = JSON.stringify([authz?.tenant, details?._id ?? details?.id, authz?.activeGroupId, authz?.version, [...(authz?.caps ?? [])].sort()]);
+    return <ScopedCustomerNotesManager key={scopeKey} {...props} />;
+};
+
+const ScopedCustomerNotesManager: React.FC<CustomerNotesManagerProps> = ({
     userContext,
     queryBody,
     changeLoadStatus = NOOP_CHANGE_LOAD_STATUS,
@@ -93,7 +100,7 @@ export const CustomerNotesManager: React.FC<CustomerNotesManagerProps> = ({
     }, [detectedCustomerLabel, onCustomerLabelChange]);
 
     return (
-        <div className={cn("relative flex h-full min-h-0 flex-col", className)}>
+        <div className={cn("relative flex h-full min-h-0 flex-col nex-workspace-customer-chromatic", className)}>
             <div
                 className={cn(
                     "flex h-full min-h-0 flex-col transition-[transform,opacity,filter] duration-300 ease-[cubic-bezier(0.22,0.61,0.36,1)]",
@@ -116,6 +123,7 @@ export const CustomerNotesManager: React.FC<CustomerNotesManagerProps> = ({
                     onSortPresetChange={manager.setSortPreset}
                     onScopeFilterChange={manager.setScopeFilter}
                     onRefresh={manager.fetchFirstPage}
+                    canCreateNote={manager.canCreateNote}
                     onOpenCreateDialog={() => manager.openCreateDialog()}
                 />
 
@@ -127,6 +135,7 @@ export const CustomerNotesManager: React.FC<CustomerNotesManagerProps> = ({
                     loadingMore={manager.loadingMore}
                     canDeleteNoteRow={manager.canDeleteNoteRow}
                     canEditNote={manager.canEditNote}
+                    canCreateNote={manager.canCreateNote}
                     onOpenCreateDialog={manager.openCreateDialog}
                     onOpenDiscussion={manager.openDiscussion}
                     onOpenDeleteNoteDialog={manager.openDeleteNoteDialog}
@@ -157,7 +166,7 @@ export const CustomerNotesManager: React.FC<CustomerNotesManagerProps> = ({
             />
 
             <CustomerNotesCreateDialog
-                open={manager.createDialogOpen}
+                open={manager.createDialogOpen && manager.canCreateNote}
                 loading={manager.createNoteLoading}
                 customerCodeOptions={manager.customerCodeOptions}
                 customerCode={manager.createCustomerCode}
@@ -166,7 +175,7 @@ export const CustomerNotesManager: React.FC<CustomerNotesManagerProps> = ({
                 noteType={manager.createNoteType}
                 noteText={manager.createNoteText}
                 loadingNoteTypes={manager.loadingNoteTypes}
-                canManageAdministrativeNotes={manager.canManageAdministrativeNotes}
+                canSaveNoteType={manager.canSaveCreateNote}
                 onClose={manager.closeCreateDialog}
                 onSave={manager.handleCreateNote}
                 onCustomerCodeChange={manager.setCreateCustomerCode}

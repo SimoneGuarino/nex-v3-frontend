@@ -32,7 +32,7 @@ export async function SearchCustomersAPI({
         return res.items;
     } catch (err: unknown) {
         const e = err as { name?: string; message?: any };
-        if (e?.name !== "AbortError") {
+        if (!abortController.signal.aborted && e?.name !== "AbortError") {
             const backendMsg =
                 typeof e?.message === "string"
                     ? e.message

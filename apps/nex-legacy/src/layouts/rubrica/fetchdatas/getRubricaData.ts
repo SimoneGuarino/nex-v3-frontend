@@ -1,9 +1,6 @@
 // src/layouts/rubrica/fetchdatas/getRubricaData.ts
 
 import { FetchData } from "examples/Fetch";
-import { MutableRefObject } from "react";
-
-type AbortLike = AbortController | MutableRefObject<AbortController | null>;
 
 const BASE = (import.meta.env.VITE_API_REGISTRY || "").replace(/\/+$/, "");
 
@@ -61,7 +58,7 @@ export async function LoadRubricaAPI({
     q,
     onComplete,
 }: {
-    abortLike: AbortLike;
+    abortLike: AbortController;
     baseUrl?: string;
     offset?: number;
     limit?: number;
@@ -81,11 +78,12 @@ export async function LoadRubricaAPI({
 
         const url = `${baseUrl}/lsd/rubrica/list?${params.toString()}`;
         const data = await FetchData<RubricaResponse>(url, "GET", null, abortLike);
+        if (abortLike.signal.aborted) return null;
         onComplete(data);
         return data;
-    } catch (err: any) {
-        if (err?.name === "AbortError") return null;
-        console.error("[LoadRubricaAPI]", err);
+    } catch (err) {
+        if (abortLike.signal.aborted || (err as Error)?.name === "AbortError") return null;
+        console.error("[Rubrica list request]", err);
         onComplete(null);
         return null;
     }

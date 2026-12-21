@@ -72,6 +72,7 @@ function closureRequirementLabels(
 }
 
 function completionLabel(value: number | null | undefined): string {
+    if (value == null) return "—";
     const normalized = normalizePercentage(value);
     return normalized == null ? "—" : `${normalized}%`;
 }
@@ -675,9 +676,9 @@ export const ProfilazioneNex: React.FC<{
                     }
                 />
                 <div className="p-4 space-y-3">
-                    <div className="grid grid-cols-2 gap-2">
-                        <SectionBlock title="Interna">
-                            <div className="flex items-center justify-between gap-3">
+                    <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+                        <SectionBlock title="Interna" className="min-w-0">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
                                 <SectionPill tone={profileStatusTone(internalSummary?.status)}>
                                     {profileStatusLabel(internalSummary?.status)}
                                 </SectionPill>
@@ -689,8 +690,8 @@ export const ProfilazioneNex: React.FC<{
                                 </div>
                             </div>
                         </SectionBlock>
-                        <SectionBlock title="Esterna">
-                            <div className="flex items-center justify-between gap-3">
+                        <SectionBlock title="Esterna" className="min-w-0">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
                                 <SectionPill tone={(summary?.external?.applicable || (summary?.external?.version ?? 0) > 0) ? profileStatusTone(summary?.external?.status) : "neutral"}>
                                     {(summary?.external?.applicable || (summary?.external?.version ?? 0) > 0) ? profileStatusLabel(summary?.external?.status) : "Non assegnata"}
                                 </SectionPill>
@@ -700,7 +701,7 @@ export const ProfilazioneNex: React.FC<{
                             </div>
                         </SectionBlock>
                         {showInterviewSummary && (
-                            <SectionBlock title="Intervista" className="col-span-2">
+                            <SectionBlock title="Intervista" className="min-w-0 sm:col-span-2">
                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                     <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-center gap-2">
