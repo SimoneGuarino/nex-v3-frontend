@@ -1,4 +1,4 @@
-import {
+import type {
     FidoRequestDTO,
     ChronologyRecordDTO,
     AllowedFidoRequestStatus,
@@ -14,7 +14,7 @@ interface BuildChronologyRecordParams {
 
 interface AppendChronologyLocallyParams {
     setFidoRequestList: React.Dispatch<React.SetStateAction<FidoRequestDTO[]>>;
-    rowSelected: number | null;
+    requestId: string;
     buildUpdate: (item: FidoRequestDTO) => {
         record: ChronologyRecordDTO;
         patch?: Partial<FidoRequestDTO>;
@@ -54,11 +54,12 @@ export function buildChronologyRecord({
  */
 export function appendChronologyLocally({
     setFidoRequestList,
-    rowSelected,
+    requestId,
     buildUpdate,
 }: AppendChronologyLocallyParams): void {
     setFidoRequestList((previous) => {
-        if (rowSelected === null) return previous;
+        const rowSelected = previous.findIndex(item => item._id === requestId);
+        if (rowSelected < 0) return previous;
         const copy = [...previous];
         const item = copy[rowSelected];
         if (!item) return previous;

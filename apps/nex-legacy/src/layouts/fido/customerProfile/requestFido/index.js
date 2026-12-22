@@ -52,6 +52,7 @@ import { UserContext } from "context/UserContext";
 import MDTypography from "components/MDTypography";
 import FoceldaLogo from '../../../../components/FoceldaLogo';
 
+import { isFidoSessionCurrent } from "layouts/fido/shared/fidoTransport";
 import { SendFidoRequestAPI } from '../fetch/actions/sendFidoRequest';
 
 //@mui Components
@@ -66,6 +67,7 @@ import CheckBoxOutlinedIcon from '@mui/icons-material/CheckBoxOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { Notifications } from 'utils/index';
+import { enqueueSnackbar } from 'components/MessageBox';
 import { useMaterialUIController } from 'context/index';
 
 import { icon_add, icon_info } from 'config/icons';
@@ -103,7 +105,7 @@ NumericFormatCustom.propTypes = {
     onChange: PropTypes.func.isRequired,
 };
 
-function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisabled = false, closeDisabled = false, tourOpen = false, }) {
+function RequestFido({ open, handleClose, onCommitted, canCreate, data, paymentsMethodList, contentDisabled = false, closeDisabled = false, tourOpen = false, }) {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
 
@@ -113,6 +115,9 @@ function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisab
     const [userContext, setUserContext] = useContext(UserContext);
     // Abort il panding del fetch all server
     const abortController = useRef(null);
+    const sending = useRef(false);
+    const [submitting, setSubmitting] = useState(false);
+    React.useEffect(() => () => abortController.current?.abort(), []);
     const socketNTIF = React.useRef(null);
     const isOpen = Boolean(open && data);
 
@@ -317,7 +322,13 @@ function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisab
     };
 
 
-    const SendFidoRequest = useCallback(() => {
+    const SendFidoRequest = useCallback(async () => {
+        if (!canCreate || sending.current || !isFidoSessionCurrent(userContext)) return;
+        sending.current = true;
+        setSubmitting(true);
+        try {
+        const committed = await SendFidoRequestAPI(userContext, abortController, userASW, () => {});
+        if (!committed || !isFidoSessionCurrent(userContext)) return;
         const body_ = {
             desc: `<p>E' stata fatta una richiesta fido da parte del commerciale <em>${userContext.details.nome + " " + userContext.details.cognome
                 }</em> per il cliente: 
@@ -332,10 +343,17 @@ function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisab
             usersTargetStatus: "Tutti",
         }
 
-        Notifications({ socketRefSend: socketNTIF, _id: userContext.details._id, body: body_, userToken: userContext.token });
-
-        SendFidoRequestAPI(userContext, abortController, userASW, handleClose);
-    }, [userASW])
+        try {
+            await Notifications({ socketRefSend: socketNTIF, _id: userContext.details._id, body: body_, userToken: userContext.token });
+        } catch {
+            enqueueSnackbar("Richiesta salvata; notifica non confermata.", { type: "warning" });
+        }
+        if (isFidoSessionCurrent(userContext)) onCommitted?.();
+        } finally {
+            sending.current = false;
+            setSubmitting(false);
+        }
+    }, [userASW, userContext, canCreate, onCommitted])
 
 
     /**
@@ -588,7 +606,7 @@ function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisab
                 go Back
             </Button>
             <Button size="large"
-                disabled={activeKey == (main.length - 1) ? checkAllQsCompleted() : false}
+                disabled={submitting || !canCreate || (activeKey == (main.length - 1) ? checkAllQsCompleted() : false)}
                 variant='contained'
                 color='primary'
                 onClick={() => activeKey < (main.length - 1) ?
@@ -742,7 +760,7 @@ function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisab
     return (
         <Backdrop
             sx={{ color: 'var(--nex-color-text-primary)', zIndex: (theme) => theme.zIndex.drawer + 1 }}
-            open={isOpen} onClick={(e) => { if (e.target !== e.currentTarget) return; if (closeDisabled) return; handleClose(); }}
+            open={isOpen} onClick={(e) => { if (e.target !== e.currentTarget) return; if (closeDisabled || sending.current) return; handleClose(); }}
         >
             {isOpen && (
                 <Card elevation={0} sx={{ padding: 2, borderRadius: 7, height: '80%', width: '80%', maxWidth: 1400 }} data-tour="fido-request-panel">
@@ -755,7 +773,7 @@ function RequestFido({ open, handleClose, data, paymentsMethodList, contentDisab
                             {GenNavBar()}
                             {GenBody()}
                         </Stack>
-                        <IconButton data-tour="fido-request-panel-close" aria-label="add" size="medium" sx={{ position: 'absolute', zIndex: 1, color: 'var(--nex-color-text-secondary)' }} disabled={closeDisabled} onClick={() => handleClose()} >
+                        <IconButton data-tour="fido-request-panel-close" aria-label="add" size="medium" sx={{ position: 'absolute', zIndex: 1, color: 'var(--nex-color-text-secondary)' }} disabled={closeDisabled || submitting} onClick={() => { if (!sending.current) handleClose(); }} >
                             <CloseRoundedIcon />
                         </IconButton>
                     </Stack>

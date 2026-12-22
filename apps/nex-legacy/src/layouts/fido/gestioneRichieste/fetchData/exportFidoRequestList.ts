@@ -1,7 +1,8 @@
 import type { MutableRefObject } from "react";
 import { enqueueSnackbar } from "components/MessageBox";
 import { downloadFile } from "utils/dwdFile";
-import { getAuthToken } from "utils/auth/authToken";
+import { fidoResponse, isFidoSessionCurrent } from "layouts/fido/shared/fidoTransport";
+import type { UserState } from "types/UserContext";
 import type { SearchParams } from "./getFilteredFidoRequestList";
 
 // ——————————————————————————————————————————————————————————
@@ -11,6 +12,7 @@ import type { SearchParams } from "./getFilteredFidoRequestList";
 export type FidoRequestListExportFormat = "XLSX" | "CSV";
 
 interface ExportFidoRequestListParams {
+    userContext: UserState | null;
     filters: SearchParams;
     format: FidoRequestListExportFormat;
     abortController: MutableRefObject<AbortController | null>;
@@ -31,17 +33,6 @@ function parseFilename(contentDisposition: string | null): string | null {
     return match ? decodeURIComponent(match[1]) : null;
 }
 
-async function readErrorMessage(response: Response): Promise<string> {
-    try {
-        const payload = await response.json();
-        if (payload && typeof payload.msg === "string") return payload.msg;
-    } catch {
-        // La risposta potrebbe non essere JSON: si usa il fallback HTTP.
-    }
-
-    return `Errore durante l'esportazione (${response.status} ${response.statusText})`;
-}
-
 // ——————————————————————————————————————————————————————————
 // FETCH
 // ——————————————————————————————————————————————————————————
@@ -52,11 +43,11 @@ async function readErrorMessage(response: Response): Promise<string> {
  * dai soli record già materializzati nel browser.
  */
 export async function exportFidoRequestList({
+    userContext,
     filters,
     format,
     abortController,
 }: ExportFidoRequestListParams): Promise<void> {
-    abortController.current = new AbortController();
 
     try {
         const headers: Record<string, string> = {
@@ -66,25 +57,12 @@ export async function exportFidoRequestList({
                     : "text/csv",
             "Content-Type": "application/json",
         };
-        const token = getAuthToken();
-        if (token) headers.Authorization = `Bearer ${token}`;
-
-        const response = await fetch(`${import.meta.env.VITE_API_CUSTOMERSFIDO}fido-requests/export`, {
-            method: "POST",
-            headers,
-            body: JSON.stringify({ filters, format }),
-            signal: abortController.current.signal,
-        });
-
-        if (!response.ok) {
-            throw new Error(await readErrorMessage(response));
-        }
-
-        const blob = await response.blob();
-        const filename =
-            parseFilename(response.headers.get("Content-Disposition")) || fallbackFilename(format);
-
-        await downloadFile(blob, filename);
+        const result = await fidoResponse(userContext, `${import.meta.env.VITE_API_CUSTOMERSFIDO}fido-requests/export`,
+            "POST", { filters, format }, abortController, async response => ({
+                blob: await response.blob(),
+                filename: parseFilename(response.headers.get("Content-Disposition")) || fallbackFilename(format),
+            }), headers) as { blob: Blob; filename: string };
+        if (isFidoSessionCurrent(userContext)) await downloadFile(result.blob, result.filename);
     } catch (error: unknown) {
         if (error instanceof DOMException && error.name === "AbortError") return;
         console.error("[exportFidoRequestList] error:", error);

@@ -1,4 +1,4 @@
-import { FetchData } from "../../../../examples/Fetch";
+import { fidoJson } from "layouts/fido/shared/fidoTransport";
 import {
     BaseFidoFetchParams,
     UpdateFidoRequestPropertyResponse,
@@ -56,7 +56,7 @@ export async function updateFidoRequestProperty({
     const currentUser = userContext.details;
 
     try {
-        await FetchData<UpdateFidoRequestPropertyResponse>(
+        await fidoJson<UpdateFidoRequestPropertyResponse>(userContext, 
             import.meta.env.VITE_API_CUSTOMERSFIDO + "fido-requests/" + elementSelected._id,
             "PATCH",
             {
@@ -67,7 +67,7 @@ export async function updateFidoRequestProperty({
 
         appendChronologyLocally({
             setFidoRequestList,
-            rowSelected,
+            requestId: elementSelected._id,
             buildUpdate: (item) => ({
                 record: buildChronologyRecord({
                     stato: item.Stato,

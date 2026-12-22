@@ -1,5 +1,5 @@
 import { enqueueSnackbar } from "components/MessageBox";
-import { FetchData } from "../../../../../examples/Fetch";
+import { fidoJson, isFidoSessionCurrent } from "layouts/fido/shared/fidoTransport";
 
 /**
  * Invia una nuova richiesta fido compilata dal cliente nel wizard.
@@ -15,24 +15,26 @@ export async function SendFidoRequestAPI(userContext, abortController, userASW, 
             title: "Ops..",
             type: "error",
         });
-        return;
+        return false;
     }
 
     try {
-        const res = await FetchData(
+        const res = await fidoJson(userContext, 
             import.meta.env.VITE_API_CUSTOMERSFIDO + "rgis-fdo",
             "POST",
             { usawr: userASW },
             abortController
         );
 
+        if (!isFidoSessionCurrent(userContext)) return false;
         handleClose();
         enqueueSnackbar(res.msg, {
             title: "Fido",
             type: "success",
         });
+        return true;
     } catch (error) {
-        if (error?.name === "AbortError") return;
+        if (error?.name === "AbortError") return false;
 
         console.error("[SendFidoRequestAPI] error:", error);
         const backendMsg =
@@ -44,5 +46,6 @@ export async function SendFidoRequestAPI(userContext, abortController, userASW, 
             title: "Ops..",
             type: "error",
         });
+        return false;
     }
 }

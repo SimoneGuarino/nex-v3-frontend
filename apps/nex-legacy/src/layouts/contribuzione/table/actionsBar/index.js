@@ -10,7 +10,6 @@ import { icon_close, icon_delete, icon_eurSymbol, icon_percent, icon_saveMoney }
 import { icon_save } from 'config/icons';
 import { FDIconButton } from "@nex/fd-ui";
 import { icon_multiFunction } from 'config/icons';
-import { CheckAdminPermissions } from 'utils/checkAdminPermissions';
 
 import { useMaterialUIController } from 'context/index';
 
@@ -19,7 +18,7 @@ import { useMaterialUIController } from 'context/index';
 export function ActionsBar({ selectedFile, MakeEmptySelection, numFileSelected,
 Temp_HandleChange, temp_param, SetParamOnBlock, DelContributionOnBlock,
 ribassoVisibility, ChangeRIBVisibility, marginVisibility, ChangeMARGVisibility, ChangeRibassoType__temp,
-contributionsList, setTemp_param, userContext, buyerTarget}) {
+contributionsList, setTemp_param, canUseBudgetControls}) {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
     const trasparent = "transparent";
@@ -50,8 +49,7 @@ contributionsList, setTemp_param, userContext, buyerTarget}) {
         return elmToReturn;
     }, [marginVisibility, selectedFile, temp_param]);
     
-    const CheckAdmin = CheckAdminPermissions({userRole: userContext.details.ruolo, 
-        permissions: userContext.details.permissions, panelToCheck: 'contribuzione', where: 0});
+
 
 
 
@@ -67,7 +65,7 @@ contributionsList, setTemp_param, userContext, buyerTarget}) {
 
             <Divider orientation='vertical' sx={{ height: 60, width: "1px" }} />
 
-            {(!CheckAdmin || (CheckAdmin && buyerTarget)) && <React.Fragment><Stack direction='row' alignItems='center' gap={1}>
+            {canUseBudgetControls && <React.Fragment><Stack direction='row' alignItems='center' gap={1}>
                 {genIconButton('Cancella Contribuzione dai blocchi selezionati', 'IconButton',
                     <React.Fragment>{icon_saveMoney()}{icon_delete()}</React.Fragment>, () => DelContributionOnBlock(), null,
                     "md")}

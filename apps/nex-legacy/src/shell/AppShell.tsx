@@ -1,6 +1,5 @@
 import { Tooltip } from "react-tooltip";
 import Sidenav from "examples/Sidenav/Sidebar";
-import ReqFidoStatus from "examples/ReqFidoStatus";
 import DashboardNavbar from "examples/Navbars";
 import AILayout from "layouts/AI";
 import { ResetWelcomePassword } from "layouts/authentication/reset-password";
@@ -40,10 +39,6 @@ export default function AppShell({
                         navigationLoading={navigationLoading}
                         navigationError={navigationError}
                     />
-                    {window.location.href
-                        .split("/")
-                    [window.location.href.split("/").length - 1]?.toLowerCase() ===
-                        "fido_cliente" && <ReqFidoStatus />}
                 </>
             )}
             <DashboardNavbar

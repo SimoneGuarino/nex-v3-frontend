@@ -1,4 +1,4 @@
-import { FetchData } from "examples/Fetch";
+import { fidoJson } from "layouts/fido/shared/fidoTransport";
 import {
     BaseFidoFetchParams,
     FidoListStateSetters,
@@ -52,7 +52,7 @@ export async function getFilteredFidoRequestList({
     if (!requireUserDetails(userContext)) return;
 
     try {
-        const res = await FetchData<GetFilteredFidoRequestListResponse>(
+        const res = await fidoJson<GetFilteredFidoRequestListResponse>(userContext, 
             `${import.meta.env.VITE_API_CUSTOMERSFIDO}fido-requests/search`,
             "POST",
             {

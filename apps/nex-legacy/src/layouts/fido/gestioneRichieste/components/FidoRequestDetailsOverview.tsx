@@ -1,3 +1,4 @@
+import { isFidoSessionCurrent } from "layouts/fido/shared/fidoTransport";
 import { Fragment, useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -62,6 +63,7 @@ interface FidoRequestDetailsOverviewProps {
     listOfRequestStatus: Record<AllowedFidoRequestStatus, string>;
     chronoPanelStatus: boolean;
     userContext: UserState | null;
+    canManage: boolean;
     CheckLUGotTheST: (dataElement: FidoRequestDTO, user: UserState | null) => boolean;
     TaskAssignment: () => void;
     ChangeStatus: (statusID: AllowedFidoRequestStatus) => void;
@@ -97,6 +99,7 @@ export function FidoRequestDetailsOverview({
     listOfRequestStatus,
     chronoPanelStatus,
     userContext,
+    canManage,
     CheckLUGotTheST,
     TaskAssignment,
     ChangeStatus,
@@ -133,7 +136,7 @@ export function FidoRequestDetailsOverview({
         field: string,
         originalValue: unknown
     ) => {
-        if (rowSelected === null) return;
+        if (!canManage || !isFidoSessionCurrent(userContext) || rowSelected === null || !CheckLUGotTheST(data[rowSelected], userContext)) return;
         switch (action) {
             case "edit":
                 setEditMode(field);
@@ -143,8 +146,8 @@ export function FidoRequestDetailsOverview({
                 const editedValue = editChanges[field];
                 if (editedValue && editedValue !== String(originalValue)) {
                     const normalizedValue = editedValue.replace(",", ".");
-                    const parsedValue = parseFloat(normalizedValue);
-                    if (isNaN(parsedValue)) {
+                    const parsedValue = Number(normalizedValue);
+                    if (!/^\d+(?:\.\d+)?$/.test(normalizedValue) || !Number.isFinite(parsedValue) || parsedValue > Number.MAX_SAFE_INTEGER) {
                         enqueueSnackbar(`Il valore inserito per "${field}" non è un numero valido.`, { title: "Ops..", variant: "error" });
                         break;
                     }
@@ -153,7 +156,7 @@ export function FidoRequestDetailsOverview({
                         userContext,
                         abortController,
                         elementSelected: data[rowSelected],
-                        editChanges: { ...editChanges, [field]: normalizedValue },
+                        editChanges: { [field]: normalizedValue },
                         setFidoRequestList: setData,
                         rowSelected,
                         field,
@@ -288,7 +291,7 @@ export function FidoRequestDetailsOverview({
     const renderRequestedCredit = (value: unknown) => {
         if (rowSelected === null) return;
         const key = "FidoRichiesto";
-        const canEdit = CheckLUGotTheST(data[rowSelected], userContext);
+        const canEdit = canManage && CheckLUGotTheST(data[rowSelected], userContext);
         return (
             <FDBox variant="ghost" className="space-y-2">
                 <FDBox variant="ghost" className="flex items-center justify-between gap-3">
@@ -442,6 +445,7 @@ export function FidoRequestDetailsOverview({
     }, [rowSelected]);
 
     const CreateChat = async () => {
+        if (!canManage || !isFidoSessionCurrent(userContext)) return;
         if (rowSelected == null) return;
         const row = data?.[rowSelected];
         if (!row) {
@@ -483,7 +487,7 @@ export function FidoRequestDetailsOverview({
     };
 
     const genActionButton = () => {
-        if (rowSelected == null) return;
+        if (!canManage || !isFidoSessionCurrent(userContext) || rowSelected == null) return;
         switch (data[rowSelected]?.Stato) {
             case 0:
                 return (
@@ -581,8 +585,8 @@ export function FidoRequestDetailsOverview({
                                         <span data-tour="dettagli-header-chat">
                                             <FDIconButton
                                                 icon={<FiMessageSquare />}
-                                                onClick={lockChat ? undefined : CreateChat}
-                                                disabled={lockChat}
+                                                onClick={lockChat || !canManage ? undefined : CreateChat}
+                                                disabled={lockChat || !canManage}
                                                 dataTooltipId="general-fido-tooltip"
                                                 dataTooltipContent="Chatta con il richiedente della richiesta"
                                             />

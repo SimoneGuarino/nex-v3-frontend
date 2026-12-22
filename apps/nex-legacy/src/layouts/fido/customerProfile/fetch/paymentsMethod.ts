@@ -1,22 +1,14 @@
-import { FetchData } from 'examples/Fetch';
+import { fidoJson } from "layouts/fido/shared/fidoTransport";
 
-interface UserContext {
-    details?: {
-        username: string;
-    };
-    token: string;
-}
+import type { UserState } from "types/UserContext";
 
 export function PaymentsMethodAPI({userContext, abortController, setData} : 
-    {userContext: UserContext, abortController: any; setData: (prev: any) => void}): void {
-    if (userContext.details === undefined) { return; }
+    {userContext: UserState | null, abortController: any; setData: (prev: any) => void}): void {
+    if (!userContext?.details) { return; }
 
-    let bodyToSend: any = {};
-    if(userContext){
-        bodyToSend.tk = userContext.token;
-    }
+    const bodyToSend = {};
 
-    FetchData(`${import.meta.env.VITE_API_CUSTOMERSFIDO}gt-pymt`, 'POST', bodyToSend, 
+    fidoJson(userContext, `${import.meta.env.VITE_API_CUSTOMERSFIDO}gt-pymt`, 'POST', bodyToSend, 
     abortController).then(async (res: any) => {
         setData(res.pym)
     }).catch((error: any) => {

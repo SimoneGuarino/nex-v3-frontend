@@ -24,12 +24,12 @@ type defaultStylesType = {
 interface TopBarProps {
     data: DataOverviewProps | null;
     tableData: DataOverviewProps[] | null;
-    tabActived: { key: number, roleRef: number, prop_key: 'acquisto' | 'vendita', label: string };
+    tabActived: { key: number, prop_key: 'acquisto' | 'vendita', label: string };
     currentUser: User | null;
     defaultStyles: defaultStylesType;
     loadStatus: { [key: string]: any };
     userList: User[];
-    CheckAdminDev: boolean;
+    canManage: boolean;
     setData: React.Dispatch<React.SetStateAction<null | DataOverviewProps>>;
     setTableData: React.Dispatch<React.SetStateAction<DataOverviewProps[] | null>>;
     setBackUpTableData: React.Dispatch<React.SetStateAction<DataOverviewProps[] | null>>;
@@ -53,17 +53,18 @@ interface TopBarProps {
  * @param ChangeLoadStatus - Funzione per cambiare lo stato di caricamento
  * @param categoryData - Dati delle categorie per l'obiettivo
  * @param userList - Lista degli utenti disponibili
- * @param CheckAdminDev - Flag per verificare se l'utente ha permessi di amministratore
+ * @param canManage - Flag per verificare se l'utente ha permessi di amministratore
  * @param setObjectiveDialog - Funzione per aprire/chiudere il dialog degli obiettivi
  * @param setData - Funzione per impostare i dati di overview
  * @param setTableData - Funzione per impostare i dati della tabella
  * @returns JSX.Element
  */
 const TopBar: React.FC<TopBarProps> = ({
-    data, tabActived, currentUser, defaultStyles, loadStatus, userList, CheckAdminDev,
+    data, tabActived, currentUser, defaultStyles, loadStatus, userList, canManage,
     setObjectiveDialog, setCurrentUser, onExport, changeTab, setData, setTableData, ChangeLoadStatus, setBackUpTableData, CreateOverviewData
 }) => {
     const abortController = React.useRef<AbortController | null>(null);
+    React.useEffect(() => () => abortController.current?.abort(), []);
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
@@ -97,6 +98,7 @@ const TopBar: React.FC<TopBarProps> = ({
     };
     // Funzione per cambiare l'utente corrente
     const handleUserSwitch = (user: User | null) => {
+        if (!canManage || loadStatus.objective || loadStatus.uploadContract || loadStatus.delete || loadStatus.download) return;
         if (!user) {
             return enqueueSnackbar("Utente non trovato", {
                 title: 'Ops..',
@@ -104,6 +106,13 @@ const TopBar: React.FC<TopBarProps> = ({
             });
         };
 
+        abortController.current?.abort();
+        const request = new AbortController();
+        abortController.current = request;
+        setData(null);
+        setTableData(null);
+        setBackUpTableData(null);
+        setObjectiveDialog(false);
         setCurrentUser(user);
         handleMenuClose();
 
@@ -112,12 +121,12 @@ const TopBar: React.FC<TopBarProps> = ({
 
         //TODO: Quando avviene lo switch dell'utente, ricaricare i dati della tabella e del overview
         GetTableDataAPI({
-            abortController,
+            abortController: request,
             userId: user._id,
-            setOverviewData: setData,
-            setTableData,
-            setBackUpTableData,
-            ChangeLoadStatus
+            setOverviewData: value => { if (!request.signal.aborted) setData(value); },
+            setTableData: value => { if (!request.signal.aborted) setTableData(value); },
+            setBackUpTableData: value => { if (!request.signal.aborted) setBackUpTableData(value); },
+            ChangeLoadStatus: change => { if (!request.signal.aborted) ChangeLoadStatus(change); }
         });
     };
 
@@ -183,7 +192,7 @@ const TopBar: React.FC<TopBarProps> = ({
                 {/* DESTRA */}
                 <div className="flex flex-row items-center gap-2">
                     {/* Objective */}
-                    {CheckAdminDev && (<>
+                    {canManage && (<>
                         {currentUser && <Fragment>
                             {!(!data?.brand || !data?.linea || !data?.gruppo || !data?.famiglia) &&<Button
                                 onClick={() => setObjectiveDialog(true)}

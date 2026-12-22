@@ -1,4 +1,4 @@
-import { FetchData } from "examples/Fetch";
+import { fidoJson } from "layouts/fido/shared/fidoTransport";
 import { CreateAndDownloadExcel } from "utils/dwdFile";
 import { BaseFidoFetchParams, ExportExcelIndicatorsResponse } from "../types/fidoRequestTypes";
 import { handleFidoFetchError } from "../utils/fidoFetchErrorHandler";
@@ -26,7 +26,7 @@ export async function exportExcelIndicators({
 }: ExportExcelIndicatorsParams): Promise<void> {
     if (!requireUserDetails(userContext)) return;
     try {
-        const res = await FetchData<ExportExcelIndicatorsResponse>(
+        const res = await fidoJson<ExportExcelIndicatorsResponse>(userContext, 
             `${import.meta.env.VITE_API_CUSTOMERSFIDO}fido-indicators/export`,
             "GET",
             null,

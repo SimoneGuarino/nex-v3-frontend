@@ -45,6 +45,7 @@ function CheckLUGotTheST(dataElement: FidoRequestDTO, user: UserState | null): b
 }
 
 interface VirtuosoGridVIProps {
+    canManage: boolean;
     setData: React.Dispatch<React.SetStateAction<FidoRequestDTO[]>>;
     abortController: React.MutableRefObject<AbortController | null>;
     CreateChat: ({ item }: { item: FidoRequestDTO }) => Promise<void>;
@@ -74,6 +75,7 @@ export function VirtuosoGridVI({
     chronoPanelStatus,
     data,
     listOfRequestStatus,
+    canManage,
     TakeRequest,
     ChangeStatusDB,
     ChangeItemChrono,
@@ -169,12 +171,12 @@ export function VirtuosoGridVI({
      * function focused on task assignment
      */
     function TaskAssignment() {
-        if (rowSelected === null || userContext === null || userContext.details === undefined) return;
+        if (!canManage || rowSelected === null || userContext === null || userContext.details === undefined) return;
         TakeRequest(data[rowSelected]);
     }
 
     function ChangeStatus(statusID: AllowedFidoRequestStatus) {
-        if (statusID === 1) return; // "in lavorazione" per ora non consentito
+        if (!canManage || statusID === 1) return; // "in lavorazione" per ora non consentito
         if (rowSelected === null) return;
         ChangeStatusDB(data[rowSelected], statusID);
     }
@@ -196,6 +198,7 @@ export function VirtuosoGridVI({
                             rowSelected={rowSelected}
                             listOfRequestStatus={listOfRequestStatus}
                             ChangeItemChrono={ChangeItemChrono}
+                            canManage={canManage}
                             CreateChat={CreateChat}
                             openOverview={openOverview}
                             lockCrono={lockCrono}
@@ -231,6 +234,7 @@ export function VirtuosoGridVI({
                 setStatusBox={setStatusBox}
                 listOfRequestStatus={listOfRequestStatus}
                 userContext={userContext}
+                canManage={canManage}
                 CheckLUGotTheST={CheckLUGotTheST}
                 TaskAssignment={TaskAssignment}
                 ChangeStatus={ChangeStatus}

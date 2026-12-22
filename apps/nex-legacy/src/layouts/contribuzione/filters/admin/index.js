@@ -1,53 +1,33 @@
-import { useState, memo, useRef, useEffect, useContext} from 'react';
-
-import { UserContext } from "../../../../context/UserContext";
-
+import { useState, memo, useEffect } from 'react';
 import Stack from '@mui/material/Stack';
 import VirtualizedBuyerFilter from './virtualizedBuyerFilter';
 import MDTypography from "components/MDTypography";
 import Divider from '@mui/material/Divider';
-import { CheckAdminPermissions } from 'utils/checkAdminPermissions';
-import { BuyersAPI } from './fetchData/buyers';
+import { readContributionBuyers, isContributionCurrent } from '../../table/fetchData/api';
+import { enqueueSnackbar } from 'components/MessageBox';
 
-function AdminFilter(props){
-    const {
-        buyerTarget,
-        setBuyerTarget,
-    } = props;
-    const [userContext , setUserContext] = useContext(UserContext);
+function AdminFilter({ buyerTarget, setBuyerTarget, canSelectBudgetBuyer, requestContext }) {
     const [data, setData] = useState([]);
-    const CheckAdminDev = CheckAdminPermissions({userRole: userContext.details.ruolo, 
-        permissions: userContext.details.permissions, panelToCheck: 'contribuzione', where: 0})
-    // Abort il panding del fetch all server
-    const abortController = useRef(null);
-
-    const cancelRequest = () => {
-        if (abortController.current) {
-            abortController.current.abort();
-        }
-    };
-
     useEffect(() => {
-        if (!userContext.details) { return; }
-        // Abort Controller per il fetch
-        abortController.current = new AbortController();
+        if (!canSelectBudgetBuyer) return;
+        const request = new AbortController();
+        readContributionBuyers(requestContext, request).then(rows => {
+            if (isContributionCurrent(requestContext, request)) setData(rows);
+        }).catch(error => {
+            if (isContributionCurrent(requestContext, request))
+                enqueueSnackbar(error?.message || "Impossibile recuperare i buyer.", { title: "Errore Contribuzione", type: "error" });
+        });
+        return () => request.abort();
+    }, [requestContext, canSelectBudgetBuyer]);
 
-        if(!CheckAdminDev){ return };
-
-        BuyersAPI({userContext, abortController, setData})
-
-        return cancelRequest;
-    }, [userContext.details]);
-
+    if (!canSelectBudgetBuyer) return null;
     return (
-        CheckAdminDev ?
-            <Stack sx={{width:'inherit', p: 2}}>
-                <Divider style={{ background: 'var(--nex-color-border)', width: '100%' }} />
-                <MDTypography variant="h6" sx={{mb: 1}}>Filtri per Admin</MDTypography>
-                <VirtualizedBuyerFilter data={data} buyerTarget={buyerTarget} setBuyerTarget={setBuyerTarget} />
-            </Stack>
-        : null
-    )
+        <Stack sx={{width:'inherit', p: 2}}>
+            <Divider style={{ background: 'var(--nex-color-border)', width: '100%' }} />
+            <MDTypography variant="h6" sx={{mb: 1}}>Seleziona buyer</MDTypography>
+            <VirtualizedBuyerFilter data={data} buyerTarget={buyerTarget} setBuyerTarget={setBuyerTarget} />
+        </Stack>
+    );
 }
 
 export default memo(AdminFilter);

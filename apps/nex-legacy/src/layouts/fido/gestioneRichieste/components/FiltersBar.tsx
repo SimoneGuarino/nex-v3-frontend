@@ -33,6 +33,7 @@ import { UserState } from "types/UserContext";
 
 interface FiltersBarProps {
     userContext: UserState | null;
+    canIndicators: boolean;
     totalNumber: number;
     euroTotal: number;
     setData: React.Dispatch<React.SetStateAction<FidoRequestDTO[]>>;
@@ -44,6 +45,7 @@ const FILTER_LABEL_SURFACE_CLASS = "nex-op-finance-filter-label";
 
 export const FiltersBar: FC<FiltersBarProps> = ({
     userContext,
+    canIndicators,
     totalNumber = 0,
     euroTotal = 0,
     setData,
@@ -159,14 +161,14 @@ export const FiltersBar: FC<FiltersBarProps> = ({
     const downloadButtonRef = useRef<HTMLDivElement | null>(null);
 
     const downloadIndicators = useCallback(async () => {
-        if (downloadLoading) return;
+        if (!canIndicators || downloadLoading) return;
         setDownloadLoading(true);
         try {
             await exportExcelIndicators({ userContext, abortController });
         } finally {
             setDownloadLoading(false);
         }
-    }, [abortController, downloadLoading, userContext]);
+    }, [abortController, downloadLoading, userContext, canIndicators]);
 
     const downloadList = useCallback(
         async (format: FidoRequestListExportFormat) => {
@@ -175,6 +177,7 @@ export const FiltersBar: FC<FiltersBarProps> = ({
             setDownloadMenuOpen(false);
             try {
                 await exportFidoRequestList({
+                    userContext,
                     filters: appliedSearchParam,
                     format,
                     abortController,
@@ -183,7 +186,7 @@ export const FiltersBar: FC<FiltersBarProps> = ({
                 setDownloadLoading(false);
             }
         },
-        [abortController, appliedSearchParam, downloadLoading, totalNumber]
+        [abortController, appliedSearchParam, downloadLoading, totalNumber, userContext]
     );
 
     // helpers per costruire le options (mantengo value = indice; '' = Nessuno)
@@ -223,14 +226,14 @@ export const FiltersBar: FC<FiltersBarProps> = ({
 
     const downloadMenuButtons = useMemo(
         () => [
-            {
+            ...(canIndicators ? [{
                 title: "Excel indicatori",
                 disabled: downloadLoading,
                 onClick: () => {
                     void downloadIndicators();
                 },
                 action: true,
-            },
+            }] : []),
             {
                 title: "Elementi in elenco",
                 disabled: downloadLoading || totalNumber === 0,
@@ -271,7 +274,7 @@ export const FiltersBar: FC<FiltersBarProps> = ({
                 ],
             },
         ],
-        [downloadIndicators, downloadList, downloadLoading, totalNumber]
+        [downloadIndicators, downloadList, downloadLoading, totalNumber, canIndicators]
     );
 
     return (

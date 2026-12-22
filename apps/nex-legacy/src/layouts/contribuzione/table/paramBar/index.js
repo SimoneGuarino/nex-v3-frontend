@@ -20,7 +20,7 @@ import { icon_quantity } from 'config/icons';
 export function ParamBar({ paramState, setParamState, distList__, visibleColumns, 
 setVisibleColumns, toggleColumnVisibility,
 grindView, setGrindView, ChangeBOIMPPanleVisibility,
-ChangeStatusFilters, ChangeRibassoType, FilterByQuantity }) {
+ChangeStatusFilters, ChangeRibassoType, FilterByQuantity, canExport, exportDisabled }) {
 
     const HandleChange = (e, key) => {
         const filterValue = e.trim();
@@ -63,10 +63,10 @@ ChangeStatusFilters, ChangeRibassoType, FilterByQuantity }) {
             style={{ padding: '2px 15px', borderRadius: 15 }}
             justifyContent='flex-end' alignItems='center'>
             <Stack direction='row' mr='auto' gap={2}>
-                <FDIconButton onClick={() => ChangeBOIMPPanleVisibility()}
+                {canExport && <FDIconButton disabled={exportDisabled} onClick={() => ChangeBOIMPPanleVisibility()}
                     dataTooltipId="general-compare-tooltip"
                     dataTooltipContent="Scarica il BOIMP in formato Excel"
-                    ariaLabel="Scarica BOIMP in Excel" icon={icon_fileDownload({ width: 35 })} />
+                    ariaLabel="Scarica BOIMP in Excel" icon={icon_fileDownload({ width: 35 })} />}
                 <SwtichView />
             </Stack>
 

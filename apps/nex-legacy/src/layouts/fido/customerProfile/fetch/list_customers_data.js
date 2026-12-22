@@ -1,10 +1,10 @@
 import { enqueueSnackbar } from 'components/MessageBox';
-import { FetchData } from '../../../../examples/Fetch';
+import { fidoJson } from "layouts/fido/shared/fidoTransport";
 
 export function ListCustomers(userContext, abortController, setListOfCustomers, setReqCustomersDataStatus) {
     if(userContext.details === undefined){return;}
-    FetchData(import.meta.env.VITE_API_CUSTOMERSFIDO + 'gt-ctm', 'POST', {
-        tk: userContext.token,
+    fidoJson(userContext, import.meta.env.VITE_API_CUSTOMERSFIDO + 'gt-ctm', 'POST', {
+
     }, abortController).then(res => {
         setReqCustomersDataStatus(false);
         setListOfCustomers(() => res);

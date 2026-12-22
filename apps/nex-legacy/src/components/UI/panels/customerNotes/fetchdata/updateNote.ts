@@ -17,7 +17,7 @@ export type UpdateCustomerNoteParams = {
 
 /** Normalizza base URL API garantendo slash finale. */
 function apiBase(): string {
-    const base = import.meta.env.VITE_API_API_CUSTOMERSFIDO || "";
+    const base = import.meta.env.VITE_API_CUSTOMERSFIDO || "";
     return base.endsWith("/") ? base : `${base}/`;
 }
 

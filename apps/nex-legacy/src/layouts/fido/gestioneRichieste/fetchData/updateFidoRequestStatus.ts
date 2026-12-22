@@ -1,5 +1,5 @@
 import { enqueueSnackbar } from "components/MessageBox";
-import { FetchData } from "../../../../examples/Fetch";
+import { fidoJson, isFidoSessionCurrent } from "layouts/fido/shared/fidoTransport";
 import {
     BaseFidoFetchParams,
     FidoListStateSetters,
@@ -59,7 +59,7 @@ export async function updateFidoRequestStatus({
     const currentUser = userContext.details;
 
     try {
-        await FetchData<UpdateFidoRequestStatusResponse>(
+        await fidoJson<UpdateFidoRequestStatusResponse>(userContext, 
             import.meta.env.VITE_API_CUSTOMERSFIDO +
             "fido-requests/" +
             fidoRequestSelected._id +
@@ -74,7 +74,7 @@ export async function updateFidoRequestStatus({
 
         appendChronologyLocally({
             setFidoRequestList,
-            rowSelected,
+            requestId: fidoRequestSelected._id,
             buildUpdate: (item) => ({
                 record: buildChronologyRecord({
                     stato: newStatus,
@@ -108,7 +108,7 @@ export async function updateFidoRequestStatus({
         setLoadState(false);
     }
     try {
-        await finalAction?.();
+        if (isFidoSessionCurrent(userContext) && !abortController.current?.signal.aborted) await finalAction?.();
     } catch (error: unknown) {
         console.error("Fido: stato salvato, azione successiva fallita", error);
         enqueueSnackbar("Stato salvato; alcune azioni successive non sono riuscite.", { type: "error" });

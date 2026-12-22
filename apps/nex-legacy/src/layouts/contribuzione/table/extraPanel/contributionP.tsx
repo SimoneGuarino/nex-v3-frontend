@@ -264,7 +264,6 @@ interface ContributionPProps {
     HandleFlipWarehouseType: () => void;
 
     avabileContributionsList: Array<object>;
-    setAvaibleContributionsList: (prev: any) => void;
 
     companyList: Array<object>;
     setCompanyList: (prev: any) => void;
@@ -275,7 +274,7 @@ interface ContributionPProps {
     SortWholeData: (index: number | null, indexPromo: number | null, contributionChanged: boolean, contributionNewSelected: any) => void;
 }
 export const ContributionP: React.FC<ContributionPProps> = ({ status, ChangeStatusContributionP,
-    contribution_selected, setcontribution_selected, avabileContributionsList, setAvaibleContributionsList,
+    contribution_selected, setcontribution_selected, avabileContributionsList,
     company_selected, setCompany_selected, companyList, setCompanyList, loadState, SortWholeData }) => {
 
     const AddElementToList = (index: any) => {

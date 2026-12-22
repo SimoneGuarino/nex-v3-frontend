@@ -1,5 +1,5 @@
 import { enqueueSnackbar } from 'components/MessageBox';
-import { FetchData } from '../../../../examples/Fetch';
+import { fidoJson } from "layouts/fido/shared/fidoTransport";
 
 function normalizeCreditsResponse(res) {
     // supporta sia payload "puro" sia { ok, data }
@@ -35,8 +35,8 @@ export function CustomerData(
 ) {
     if (userContext.details === undefined) return;
 
-    FetchData(import.meta.env.VITE_API_CUSTOMERSFIDO + 'gt-cpd', 'POST', {
-        tk: userContext.token,
+    fidoJson(userContext, import.meta.env.VITE_API_CUSTOMERSFIDO + 'gt-cpd', 'POST', {
+
         ctm: customerCode,
     }, abortController)
         .then(res => {
@@ -50,6 +50,8 @@ export function CustomerData(
         })
         .catch(error => {
             if (error.name !== 'AbortError') {
+                setLoadStatus(false);
+                setReqCustomersDataStatus(false);
                 console.error(error);
                 let error_ = "Sembra che non è stato possibile trovare i dati, perfavore contatta un tecnico.";
                 if (error && (error?.msg || error?.message)) error_ = (error.msg || error.message);

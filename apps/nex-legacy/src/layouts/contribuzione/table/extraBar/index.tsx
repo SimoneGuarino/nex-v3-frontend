@@ -6,6 +6,7 @@ import React from 'react';
 import { TagWarehouses } from './tag';
 import { ContributionOnBar } from './components/contribution_comp';
 import { Tag } from 'components/Tag/Tag';
+import { FDButton } from '@nex/fd-ui';
 
 
 
@@ -27,6 +28,12 @@ interface ExtraBarProps {
     ChangeStatusContributionP: () => void;
     contribution_company_selected: string[];
     contributionsList: any;
+    generalBudgetScope: boolean;
+    canSelectBudgetBuyer: boolean;
+    buyerSelected: boolean;
+    budgetCount: number;
+    budgetProductsLoading: boolean;
+    budgetStatus: string;
 }
 
 
@@ -50,7 +57,8 @@ const promoIndexToText = ['Misti (in Promo e Non)', 'in Promo', 'non in Promo']
 
 export const ExtraBar: React.FC<ExtraBarProps> = ({ totalOfData, ChangeAllCheckedState, selecteAllFilter,
 ChangeStatusTagP, warehouses_selected, sortFiltersIndex, sortFilterList, SwapSortData, promoFilterIndex, 
-PromoFilter, ChangeStatusContributionP, contribution_selected, contribution_company_selected, contributionsList}) => {
+PromoFilter, ChangeStatusContributionP, contribution_selected, contribution_company_selected, contributionsList,
+generalBudgetScope, canSelectBudgetBuyer, buyerSelected, budgetCount, budgetProductsLoading, budgetStatus}) => {
 
 
 
@@ -86,10 +94,19 @@ PromoFilter, ChangeStatusContributionP, contribution_selected, contribution_comp
             <TagWarehouses ChangeStatusTagP={ChangeStatusTagP} warehouses_selected={warehouses_selected}/>
 
             <Divider orientation='vertical' sx={{ backgroundColor: 'var(--nex-color-border)', height: 25 }} />
-            {(contributionsList && contributionsList.length > 0) ? <ContributionOnBar ChangeStatusPanel={ChangeStatusContributionP} contribution_selected={contribution_selected} 
-            contribution_company_selected={contribution_company_selected} /> :
-            <Tag text="L'utente non ha contribuzioni"
-            icon={icon_reportProblem({ width: 20, height: 20, color: "var(--nex-color-info)"})}/>}
+            {canSelectBudgetBuyer && !buyerSelected ?
+                <FDButton asMotion={false} type="button" size="xs" variant="soft" onClick={ChangeStatusContributionP}>
+                    Seleziona buyer{budgetStatus === "error" ? ' (budget non disponibili)' : budgetCount > 0 ? ` (${budgetCount} budget)` : ''}
+                </FDButton> :
+                generalBudgetScope && !canSelectBudgetBuyer ?
+                    <Tag text={`Consultazione generale${budgetStatus === "error" ? ' · budget non disponibili' : budgetCount > 0 ? ` · ${budgetCount} budget` : ''}`} /> :
+                    budgetProductsLoading || budgetStatus === "loading" ? <Tag text="Caricamento prodotti e budget" /> :
+                    budgetStatus === "error" ? <Tag text="Budget non disponibili: riprova" /> :
+                        (contributionsList && contributionsList.length > 0) ?
+                            <ContributionOnBar ChangeStatusPanel={ChangeStatusContributionP}
+                                contribution_selected={contribution_selected} contribution_company_selected={contribution_company_selected} /> :
+                            <Tag text={buyerSelected ? "Il buyer selezionato non ha contribuzioni" : "L'utente non ha contribuzioni"}
+                                icon={icon_reportProblem({ width: 20, height: 20, color: "var(--nex-color-info)"})}/>}
 
             <Stack direction='row' sx={{ backgroundColor: "var(--nex-color-info-soft)", color: "var(--nex-color-info)", p: 1, borderRadius: 2 }} alignItems='center' gap={0.5} ml='auto'>
                 {icon_quantity({ color: "var(--nex-color-info)" })}

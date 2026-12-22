@@ -31,7 +31,7 @@ export function Filters(props) {
         setSubCategorySelected,
         typeSelected,
         setTypeSelected,
-        contributionsPersonalList,
+        canSelectBudgetBuyer, requestContext,
     } = props;
     const { searchDataContext } = props;
     const { filterOpen, ChangeStatusFilters, composeFiltersFunc, loadState } = props;
@@ -147,7 +147,8 @@ export function Filters(props) {
             <MDTypography fontSize='0.765em' mb={3}>
                 {icon_info()} Seleziona un brand o una categoria in modo da far apparire gli altri box correlati.</MDTypography>
             {filterRender}
-            <AdminFilter buyerTarget={buyerTarget} setBuyerTarget={setBuyerTarget}/>
+            <AdminFilter buyerTarget={buyerTarget} setBuyerTarget={setBuyerTarget}
+                canSelectBudgetBuyer={canSelectBudgetBuyer} requestContext={requestContext}/>
             <Button disabled={loadState} onClick={() => composeFiltersFunc()} 
             sx={{marginTop: 'auto', marginLeft: 'auto', color: 'var(--nex-color-accent-contrast)', marginBottom: 2}}  variant="contained">
                 Cerca

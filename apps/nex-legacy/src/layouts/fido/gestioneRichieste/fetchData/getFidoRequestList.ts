@@ -1,5 +1,5 @@
 import { BaseFidoFetchParams, FidoListStateSetters } from "../types/fidoRequestTypes";
-import { FetchData } from "examples/Fetch";
+import { fidoJson } from "layouts/fido/shared/fidoTransport";
 import { FidoRequestDTO } from "../types/fidoRequestTypes";
 import { handleFidoFetchError } from "../utils/fidoFetchErrorHandler";
 import { requireUserDetails } from "../utils/fidoUserGuards";
@@ -33,7 +33,7 @@ export async function getFidoRequestList({
     try {
         setLoadState(true);
 
-        const res = await FetchData<FidoRequestDTO[]>(
+        const res = await fidoJson<FidoRequestDTO[]>(userContext, 
             import.meta.env.VITE_API_CUSTOMERSFIDO + "fido-requests",
             "GET",
             null,

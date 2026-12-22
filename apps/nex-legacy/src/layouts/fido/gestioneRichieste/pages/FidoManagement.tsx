@@ -1,3 +1,6 @@
+import { FidoSessionGate } from "layouts/fido/shared/FidoSessionGate";
+import type { FidoAuthority } from "authz/policies/fido";
+import { isFidoSessionCurrent } from "layouts/fido/shared/fidoTransport";
 import { useContext, useState, useMemo, useRef, useEffect, useCallback, FC } from "react";
 
 //@internal components
@@ -29,7 +32,9 @@ import {
 import { useFidoRequestStatusList } from "layouts/fido/shared/hooks/useFidoRequestStatusList";
 import { requireUserDetails } from "../utils/fidoUserGuards";
 
-const FidoManagement: FC<{}> = () => {
+const FidoManagement: FC<{}> = () => <FidoSessionGate kind="queue">{(authority, key) => <FidoManagementScoped key={key} authority={authority} />}</FidoSessionGate>;
+
+const FidoManagementScoped: FC<{authority: FidoAuthority}> = ({ authority }) => {
     const {
         createChatBlock,
         DeleteBlock,
@@ -83,6 +88,7 @@ const FidoManagement: FC<{}> = () => {
     };
 
     const CreateChat = async ({ item }: { item: FidoRequestDTO }) => {
+        if (!authority.manage || !isFidoSessionCurrent(userContext)) return;
         if (!item) {
             enqueueSnackbar(
                 "Sembra che ci sia stato un problema nella creazione della chat, perfavore contatta l'assistenza.",
@@ -272,6 +278,7 @@ const FidoManagement: FC<{}> = () => {
     }, []);
 
     const TakeRequest = useCallback((e: FidoRequestDTO) => {
+            if (!authority.manage || !isFidoSessionCurrent(userContext) || !e || e.Stato !== 0 || loadActionState) return;
             takeChargeOfFidoRequest({
                 userContext,
                 abortController,
@@ -280,12 +287,13 @@ const FidoManagement: FC<{}> = () => {
                 setFidoRequestList,
                 setLoadState: setLoadActionState,
                 rowSelected,
-                ActionOnBlock: () => {},
+                ActionOnBlock,
             });
         },
-    [rowSelected, userContext, abortController, ActionOnBlock]);
+    [rowSelected, userContext, abortController, ActionOnBlock, authority.manage, loadActionState]);
 
     const ChangeStatusDB = (e: FidoRequestDTO, statusID: AllowedFidoRequestStatus) => {
+        if (!authority.manage || !isFidoSessionCurrent(userContext) || !e || loadActionState) return;
         setItemInIspection((_) => {
             return { e: e, statusID: statusID };
         });
@@ -293,6 +301,7 @@ const FidoManagement: FC<{}> = () => {
     };
 
     const ChangeStatusRequest = () => {
+        if (!authority.manage || !isFidoSessionCurrent(userContext) || loadActionState) return;
         if (itemInIspection) {
             if (!requireUserDetails(userContext) || !userContext.token) return;
             const currentUser = userContext.details;
@@ -309,6 +318,7 @@ const FidoManagement: FC<{}> = () => {
                 setLoadState: setLoadActionState,
                 closeCommentPanel: CommentsVisibilityOff,
                 finalAction: async () => {
+                    if (!isFidoSessionCurrent(userContext)) return;
                     //se stai per disimpegnare la richiesta modifica il blocco della chat
                     if (itemInIspection.statusID == 0) {
                         ActionOnBlock({ data: { idb: itemInIspection.e._id }, tp: 2 });
@@ -363,7 +373,8 @@ const FidoManagement: FC<{}> = () => {
         <DashboardLayout>
             <FiltersBar
                 userContext={userContext}
-                setData={setFidoRequestList}
+                canIndicators={authority.indicators}
+                setData={next => { setRowSelected(null); setStatusBox(false); CommentsVisibilityOff(); setFidoRequestList(next); }}
                 setLoadState={setLoadState}
                 totalNumber={fidoRequestList.length}
                 euroTotal={euroTotal}
@@ -371,6 +382,7 @@ const FidoManagement: FC<{}> = () => {
             {!loadState ? (
                 fidoRequestList.length > 0 ? (
                     <VirtuosoGridVI
+                        canManage={authority.manage}
                         setData={setFidoRequestList}
                         abortController={abortController}
                         data={fidoRequestList}
@@ -400,14 +412,14 @@ const FidoManagement: FC<{}> = () => {
                     <Skeleton variant="rounded" sx={{ mt: 2 }} height="100%" />
                 </Fade>
             )}
-            <NotePanel
+            {authority.manage && <NotePanel
                 status={commentsPanelStatus}
                 ChangePanelStatus={CommentsVisibilityOff}
                 ChangeComments={ChangeComments}
                 handleComments={handleComments}
                 Send={ChangeStatusRequest}
                 onSendLoad={loadActionState}
-            />
+            />}
             {itemChronoToView && (
                 <ChronologyPanel
                     status={chronoPanelStatus}

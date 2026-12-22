@@ -455,6 +455,7 @@ const contracts = {
   }
 };
 function undoAdaptive(f,source) {
+ source=require("./fido-gn061c-historical.cjs").undoFidoGN061C(f,source);
  const c=contracts[f];
  const input=c?require('./functional-motion-contract.cjs').undoFunctionalMotion(f,require('./navigation-refinement-contract.cjs').undoNavigationRefinement(f,source,false),false):source;
  const body=undoLightPassage(f,undoCommandCenter(f,input));

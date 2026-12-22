@@ -1,4 +1,4 @@
-import { FetchData } from "examples/Fetch";
+import { fidoJson } from "layouts/fido/shared/fidoTransport";
 import { BaseFidoFetchParams, FidoRequestFilterOptions } from "../types/fidoRequestTypes";
 import { handleFidoFetchError } from "../utils/fidoFetchErrorHandler";
 import { requireUserDetails } from "../utils/fidoUserGuards";
@@ -34,7 +34,7 @@ export async function getFidoRequestFilterOptions({
 }: GetFidoRequestFilterOptionsParams): Promise<void> {
     if (!requireUserDetails(userContext)) return;
     try {
-        const filterOptions = await FetchData<FidoRequestFilterOptions>(
+        const filterOptions = await fidoJson<FidoRequestFilterOptions>(userContext, 
             `${import.meta.env.VITE_API_CUSTOMERSFIDO}fido-requests/filter-options`,
             "GET",
             null,

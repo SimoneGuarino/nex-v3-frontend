@@ -22,7 +22,7 @@ import { useSectionTour } from 'tour/useSectionTour';
 
 
 
-export function FiltersFido({ abortController, setFidoStatusPanel,
+export function FiltersFido({ setFidoStatusPanel,
     saerchStatus, setListOfCustomers, handleOpenReqFido, handleCloseReqFido, cancelMainRequest,
     data, setCustomerData,
     CustomerDataAPI,
@@ -35,6 +35,8 @@ export function FiltersFido({ abortController, setFidoStatusPanel,
     setRequestPanelContentDisabled,
     setRequestPanelCloseDisabled,
     hasPendingFido,
+    canCreate,
+    canHistory,
     setTourOpen,
 }) {
     const [controller, dispatch] = useMaterialUIController();
@@ -50,6 +52,7 @@ export function FiltersFido({ abortController, setFidoStatusPanel,
     const [info, setInfo] = React.useState(true);
     const handleChangeinfo = (event) => setInfo(false);
     //per abort controller
+    const abortController = React.useRef(null);
     const cancelRequest = () => {
         if (abortController.current) {
             abortController.current.abort();
@@ -241,15 +244,15 @@ export function FiltersFido({ abortController, setFidoStatusPanel,
                                                 cancelMainRequest(); setCustomersSelected(null); setCustomerData(null)
                                             }} />
 
-                                        <Stack direction='row' data-tour="fido-open-status">
+                                        {canHistory && <Stack direction='row' data-tour="fido-open-status">
                                             <GenIconButton tooltip_content="Status dei Fidi richiesti" type='IconButton'
-                                                icon={icon_extraPanel()} func={() => setFidoStatusPanel(true)} /></Stack>
+                                                icon={icon_extraPanel()} func={() => setFidoStatusPanel(true)} /></Stack>}
 
-                                        {!reqCustomersDataStatus ?
+                                        {canCreate && (!reqCustomersDataStatus ?
                                             <Stack direction='row' data-tour="fido-open-request">
                                                 <GenIconButton tooltip_content="Richiedi un fido per questo Cliente" type='IconButton'
                                                     icon={icon_request()} func={() => handleOpenReqFido()} /> </Stack> : <Fragment><Divider sx={{ height: 28, m: 0.5 }} orientation="vertical" />
-                                                <Skeleton sx={{ width: 30, height: 50 }} /></Fragment>}
+                                                <Skeleton sx={{ width: 30, height: 50 }} /></Fragment>)}
 
                                         <GenIconButton tooltip_content="Esegui la Ricerca" type='LoadingButton'
                                             icon={icon_search({

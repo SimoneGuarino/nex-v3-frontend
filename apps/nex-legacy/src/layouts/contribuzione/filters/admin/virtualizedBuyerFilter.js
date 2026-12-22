@@ -1,4 +1,4 @@
-import React, { useState, memo, useMemo, useCallback, useEffect } from 'react';
+import React, { memo, useMemo, useCallback, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -127,27 +127,10 @@ function Virtualize(props) {
     //const { setSubCategorySelected, setCategorySelected, setBrandSelected, setBrandPrefix } = props;
     const { data, setBuyerTarget, buyerTarget} = props;
 
-    //const [value, setValue] = useState(data.find(elm => elm.firstName === existValue));
-
-    const [OPTIONS, setOptions] = useState([]);
-
-    useEffect(() => {
-        if (data) {
-            const options = data.map(elm => elm.name)
-                .sort((a, b) => a.toUpperCase().localeCompare(b.toUpperCase()))
-            setOptions(options);
-        }
-    }, [data]);
+    const OPTIONS = useMemo(() => [...data].sort((a, b) => a.name.localeCompare(b.name)), [data]);
 
     const handleChange = (event, newValue) => {
-        //setValue(newValue);
-        
-        if(newValue === null){
-            setBuyerTarget(() => null);
-        }else{
-            const value_id = data.findIndex(elm => (elm.name) === newValue);
-            setBuyerTarget(() => data[value_id]);
-        }
+        setBuyerTarget(newValue);
     };
 
     const Render = () => (
@@ -159,13 +142,15 @@ function Virtualize(props) {
         }}>
             <Autocomplete
                 id="virtualize-demo"
-                value={buyerTarget ? buyerTarget?.name : null}
+                value={buyerTarget ?? null}
+                getOptionLabel={option => option.name}
+                isOptionEqualToValue={(option, value) => option._id === value._id}
                 disableListWrap
                 PopperComponent={StyledPopper}
                 ListboxComponent={ListboxComponent}
                 options={OPTIONS}
                 renderInput={(params) => <TextField placeholder='buyers' {...params} sx={{cursor:"pointer"}} size="small"  />}
-                renderOption={(props, option, state) => [props, option, state.index]}
+                renderOption={(props, option, state) => [{ ...props, key: option._id }, option.name, state.index]}
                 renderGroup={(params) => params}
                 onChange={handleChange}
             />

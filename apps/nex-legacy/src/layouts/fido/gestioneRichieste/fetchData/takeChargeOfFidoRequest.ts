@@ -1,4 +1,4 @@
-import { FetchData } from "../../../../examples/Fetch";
+import { fidoJson, isFidoSessionCurrent } from "layouts/fido/shared/fidoTransport";
 import {
     BaseFidoFetchParams,
     FidoListStateSetters,
@@ -56,7 +56,7 @@ export async function takeChargeOfFidoRequest({
     try {
         setLoadState(true);
 
-        await FetchData<TakeChargeOfFidoRequestResponse>(
+        await fidoJson<TakeChargeOfFidoRequestResponse>(userContext, 
             import.meta.env.VITE_API_CUSTOMERSFIDO +
             "fido-requests/" +
             elementSelected._id +
@@ -68,7 +68,7 @@ export async function takeChargeOfFidoRequest({
 
         appendChronologyLocally({
             setFidoRequestList,
-            rowSelected,
+            requestId: elementSelected._id,
             buildUpdate: () => ({
                 record: buildChronologyRecord({ stato: 1, statoPrecedente: 0, currentUser }),
                 patch: {
@@ -80,6 +80,10 @@ export async function takeChargeOfFidoRequest({
                 },
             }),
         });
+        if (isFidoSessionCurrent(userContext)) {
+            try { await ActionOnBlock({ data: { idb: elementSelected._id }, tp: 1 }); }
+            catch { enqueueSnackbar("Presa in carico salvata; chat non aggiornata.", { type: "warning" }); }
+        }
     } catch (error: unknown) {
         const status = (error as { status?: number })?.status;
 
@@ -103,6 +107,5 @@ export async function takeChargeOfFidoRequest({
         }
     } finally {
         setLoadState(false);
-        await ActionOnBlock({ data: { idb: elementSelected._id }, tp: 1 });
     };
 };

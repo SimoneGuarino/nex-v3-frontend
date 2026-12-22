@@ -8,7 +8,20 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
 const history=require('./administration-retirement-history.json');
 const fbHistory=require('./fb-solicitations-retirement-history.json');
 const sbloccoHistory=require('./sblocco-ordini-ds01-history.json');
-const readHistorical=f=>Object.hasOwn(sbloccoHistory,f)?sbloccoHistory[f]:Object.hasOwn(fbHistory,f)?fbHistory[f]:Object.hasOwn(history.historicalInline,f)?history.historicalInline[f]:read(f);
+// Historical inline contracts validate exact approved GN transitions, not arbitrary drift.
+const crypto=require('node:crypto');
+const priorTransitions=require('./financial-gn-transition-history.json');
+const inlineTransitions=require('./inline-gn-transition-history.json');
+const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
+function exactHistorical(f,source){
+ const entry=inlineTransitions[f]??priorTransitions[f];
+ if(!entry)return source;
+ const s=source.replace(/\r\n/g,'\n');
+ assert.equal(hash(entry.historicalSource),entry.historicalSha256,f+': GN historical integrity');
+ assert.ok([entry.historicalSha256,entry.approvedLiveSha256].includes(hash(s)),f+': unregistered GN transition');
+ return entry.historicalSource;
+}
+const readHistorical=f=>Object.hasOwn(sbloccoHistory,f)?sbloccoHistory[f]:Object.hasOwn(fbHistory,f)?fbHistory[f]:Object.hasOwn(history.historicalInline,f)?history.historicalInline[f]:exactHistorical(f,read(f));
 const file=suffix=>{const a=Object.keys(contracts).filter(f=>f.endsWith(suffix));assert.equal(a.length,1,suffix);return a[0];};
 function parse(f,s){const ast=ts.createSourceFile(f,s,ts.ScriptTarget.Latest,true,/\.tsx?$/.test(f)?(f.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS):ts.ScriptKind.JSX);assert.equal(ast.parseDiagnostics.length,0,f);return ast;}
 function load(f){const exports={};const out=ts.transpileModule(read(f),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.React},reportDiagnostics:true,fileName:f});assert.equal(out.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0,f);vm.runInNewContext(out.outputText,{exports,require:n=>{throw Error('Unexpected dependency '+n)}});return exports;}
@@ -19,7 +32,24 @@ const structural=/(?<![\w-])(?:p[trblxyse]?|m[trblxyse]?|gap(?:-[xy])?|w|h|min-[
 function refs(ast){const a=[];function visit(n){if((ts.isImportDeclaration(n)||ts.isExportDeclaration(n))&&n.moduleSpecifier&&ts.isStringLiteral(n.moduleSpecifier))a.push(n.moduleSpecifier.text);if(ts.isCallExpression(n)&&((ts.isIdentifier(n.expression)&&n.expression.text==='require')||n.expression.kind===ts.SyntaxKind.ImportKeyword)&&n.arguments.length===1&&ts.isStringLiteral(n.arguments[0]))a.push(n.arguments[0].text);ts.forEachChild(n,visit);}visit(ast);return a;}
 test('all inline presentation sources retain exact reversible preimages, module wiring and structural utility sequences',()=>{
  assert.equal(Object.keys(contracts).length,67);
- for(const [f,c] of Object.entries(contracts)){const s=readHistorical(f),before=undoInline(f,s);assert.equal(undoInline(f,s.replace(/\n/g,'\r\n')),before);assert.deepEqual(refs(parse(f,require('./functional-motion-contract.cjs').undoFunctionalMotion(f,s))),refs(parse(f,before)),f);assert.deepEqual([...s.matchAll(structural)].map(x=>x[0]),[...before.matchAll(structural)].map(x=>x[0]),f);assert.doesNotMatch(s,/\b(?:MainTheme|MainColors|getLegacyConsumerPalette|settingsTheme|legacyConsumerPalette)\b/,f);}
+ const failures=[];
+ for(const [f,c] of Object.entries(contracts)){
+  try{const s=readHistorical(f),before=undoInline(f,s);assert.equal(undoInline(f,s.replace(/\n/g,'\r\n')),before);assert.deepEqual(refs(parse(f,require('./functional-motion-contract.cjs').undoFunctionalMotion(f,s))),refs(parse(f,before)),f);assert.deepEqual([...s.matchAll(structural)].map(x=>x[0]),[...before.matchAll(structural)].map(x=>x[0]),f);assert.doesNotMatch(s,/\b(?:MainTheme|MainColors|getLegacyConsumerPalette|settingsTheme|legacyConsumerPalette)\b/,f);}
+  catch(error){
+   let liveHash;try{liveHash=hash(read(f));}catch{liveHash='unavailable';}
+   failures.push({path:f,liveSha256:liveHash,message:error.message});
+  }
+ }
+ assert.equal(failures.length,0,JSON.stringify(failures,null,2));
+});
+test('exact registered inline transitions reject arbitrary future drift',()=>{
+ for(const [f,entry] of Object.entries({...priorTransitions,...inlineTransitions})){
+  if(!Object.hasOwn(contracts,f))continue;
+  const live=read(f);
+  assert.equal(exactHistorical(f,live),entry.historicalSource);
+  assert.equal(exactHistorical(f,entry.historicalSource),entry.historicalSource);
+  assert.throws(()=>exactHistorical(f,live+'\n// unregistered change'),/unregistered GN transition/);
+ }
 });
 test('inline presentation mutation guards reject data, operational predicates, event and geometry changes',()=>{
  const mutations=[['/customerProfile/style.js','width: 400','width: 401'],['/generateFidoRequestStatusColor.ts','case 2:','case 7:'],['/FDSearch/searchHere.tsx','elmSelected === index','elmSelected !== index'],['/BlockView_Card.js','advicedPrice.result ?','!advicedPrice.result ?'],['/PerformanceComparison.tsx','dataKey="current"','dataKey="previous"'],['/requestFido/index.js','SendFidoRequest()','setActiveKey(0)'],['/ordini/sendEmail/index.js','SendEmailToAgent(1)','SendEmailToAgent(0)'],['/spinner.tsx','getFunctionalMotionSpec("spin", reducedMotion).duration','getFunctionalMotionSpec("spin", false).duration']];
@@ -28,7 +58,22 @@ test('inline presentation mutation guards reject data, operational predicates, e
 test('chart series, rating taxonomy, status predicates and caller-supplied colors remain explicit',()=>{
  const perf=read(file('/PerformanceComparison.tsx'));assert.match(perf,/dataKey="current"[^>]+stroke="var\(--nex-color-info\)"/);assert.match(perf,/dataKey="previous"[^>]+stroke="var\(--nex-color-text-secondary\)"/);assert.match(perf,/labelFormatter=\{/);assert.match(perf,/contentStyle=\{\{backgroundColor:"var\(--nex-color-surface-overlay\)"/);
  const nav=read(file('/requestFido/index.js'));assert.match(nav,/activeKey == index \?\s*\{[^}]+backgroundColor: 'var\(--nex-color-accent-soft\)'/);assert.match(nav,/checkTabComplete\(data.key, data.keyRegrupInObj\)/);
- const flags=read(file('/buyerAssistant/components/TablePanel.tsx'));assert.match(flags,/case "7": return "#ffffff"/);assert.match(flags,/color === "#ffffff" \? "1px solid var\(--nex-color-border-strong\)"/);
+ const flagFile=file('/buyerAssistant/components/TablePanel.tsx'),flags=read(flagFile);
+ // Preserve both the historical taxonomy and the live centralized ERP category palette.
+ assert.match(exactHistorical(flagFile,flags),/case "7": return "#ffffff"/);
+ assert.match(exactHistorical(flagFile,flags),/color === "#ffffff" \? "1px solid var\(--nex-color-border-strong\)"/);
+ assert.match(flags,/className="nex-op-buyer-flag"\s+data-flag=\{flag\}/);
+ assert.match(flags,/const flag = s\.toUpperCase\(\)/);
+ assert.match(flags,/if \(!\["1", "2", "3", "4", "5", "E", "7"\]\.includes\(flag\)\) return <span \/>/);
+ assert.doesNotMatch(flags,/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/i);
+ const palette=load('packages/theme-system/src/operationalSharedPresentation.ts').operationalSharedStyles['@layer components'];
+ const expected={"1":"#ff0000","2":"#ff00ff","3":"#0066ff","4":"#30d5c8","5":"#ffd700","E":"#00b050","7":"#ffffff"};
+ for(const [flag,color] of Object.entries(expected)){
+  const rule=palette[`.nex-op-buyer-flag[data-flag='${flag}']`];
+  assert.equal(rule.backgroundColor,color,flag);
+  assert.equal(rule.border,flag==="7"?"1px solid var(--nex-color-border-strong)":undefined,flag);
+ }
+ assert.equal(Object.keys(palette).filter(k=>k.startsWith(".nex-op-buyer-flag[")).length,7);
  const logo=['/FoceldaLogo/index.js','/FoceldaLogo/index.tsx'];for(const f of logo){assert.match(read(file(f)),/background \|\| 'var\(--nex-color-surface-subtle\)'/);}
  assert.match(read(file('/spinner.tsx')), /color = "var\(--nex-color-accent\)"/);assert.match(read(file('/spinner.tsx')), /stroke=\{color\}/);
  assert.match(read(file('/minLoader.js')), /color \? color : "var\(--nex-color-text-muted\)"/);

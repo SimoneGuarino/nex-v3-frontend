@@ -8,7 +8,7 @@ import { CookiesStoredSettings, CookiesSaveSettings } from '../../../classes/coo
 import { CalcPercent } from 'utils';
 import { DwdBOIMP } from './extraPanel/dwdBOIMP';
 import { Filters } from '../filters';
-import { SendFilters } from './fetchData/sendFilters';
+import { readContributionWorkspace, readContributionProducts, isContributionCurrent } from './fetchData/api';
 import MinLoader from 'minLoader';
 import { ExtraBar } from './extraBar/index.tsx';
 import { WarehousesPanel } from './extraPanel/warehousesPanel';
@@ -20,7 +20,7 @@ import { FiltersToSend } from '../filtersToSend';
 import { DetailsDist } from './extraPanel/detailsDist';
 import { PickLowest } from 'utils';
 import { ContributionP } from './extraPanel/contributionP';
-import { CheckAdminPermissions } from 'utils/checkAdminPermissions';
+import { visibleContributionBudgets } from './visibleContributionBudgets';
 import { enqueueSnackbar } from 'components/MessageBox';
 
 
@@ -36,7 +36,6 @@ function setCookie(AssignAllDist) {
     }
 };
 
-let warehouses_list = []; //variabile dei magazzini.
 //Filtra i magazzini in modo tale da avere un array di mag. univoci
 //tenendo conto che il magazino per essere inserito deve avere almeno 1 disponibilità
 const UniqueWarehouses = (data) => {
@@ -79,20 +78,20 @@ function CalcDisp(element, warehouses_selected) {
     return element.Disponibilita.Totali;
 }
 
-export function Contribuzione({ userContext, abortController, extraData, dataOrigin_, setDataOrigin_,
-    FetchBOIMP, cookieNameColumns, onDownload, setOnDownload, ChangeBOIMPPanleVisibility,
-    BOIMPPanelVisibility, contributionsPersonalList, contributionsList, setContributionsList,
-    contributionsList_BaseData,
-    contributionsCompanyList, setContributionsCompanyList }) {
+export function Contribuzione({ requestContext, policy, metadata, setMetadata, dataOrigin_, setDataOrigin_,
+    FetchBOIMP, cookieNameColumns, onDownload, ChangeBOIMPPanleVisibility, CancelBOIMP,
+    BOIMPPanelVisibility, contributionsCompanyList, setContributionsCompanyList }) {
     //Parametri
     const [brandSelected, setBrandSelected] = React.useState(null);
     const [brandPrefix, setBrandPrefix] = React.useState(null);
     const [categorySelected, setCategorySelected] = React.useState(null);
-    const [buyerTarget, setBuyerTarget] = React.useState(userContext.details.role === 'Buyer' && Boolean(userContext.details?.CodiceBuyer) ? {
-        name: userContext.details.nome + " " + userContext.details.cognome,
-        value: userContext.details.codiceBuyer,
-        _id: userContext.details._id
-    } : null);
+    const [selectedBuyer, setSelectedBuyer] = React.useState(null);
+    const { ownBudgetScope, generalBudgetScope, canSelectBudgetBuyer, canExport } = policy;
+    const buyerTarget = canSelectBudgetBuyer ? selectedBuyer : null;
+    const { categories: extraData, budgetState } = metadata;
+    const contributionsList = React.useMemo(() => visibleContributionBudgets(
+        budgetState, ownBudgetScope, canSelectBudgetBuyer, buyerTarget?._id
+    ), [budgetState, ownBudgetScope, canSelectBudgetBuyer, buyerTarget?._id]);
     const [subcategorySelected, setSubCategorySelected] = React.useState(null);
     const [typeSelected, setTypeSelected] = React.useState(null);
 
@@ -109,7 +108,7 @@ export function Contribuzione({ userContext, abortController, extraData, dataOri
     const [dataFiltred__, setDataFiltred__] = React.useState(sortedData);
 
     //assegna alla variabile la lista dei magazzini trovati.
-    warehouses_list = UniqueWarehouses(data);
+    const warehouses_list = React.useMemo(() => UniqueWarehouses(data), [data]);
 
     const [statusTagP, setStatusTagP] = React.useState(false);
     const ChangeStatusTagP = () => setStatusTagP(!statusTagP);
@@ -121,6 +120,8 @@ export function Contribuzione({ userContext, abortController, extraData, dataOri
     const [loadState, setLoadState] = React.useState(false);
     const [filterOpen, setFilterOpen] = React.useState(false);
     const ChangeStatusFilters = () => setFilterOpen(!filterOpen);
+    const filterRequest = React.useRef(null);
+    React.useLayoutEffect(() => () => filterRequest.current?.abort(), [requestContext]);
 
     //se il Cookie non esiste ne crea uno con le attuali colonne disponibili.
     const distList__ = React.useRef([]);
@@ -223,36 +224,41 @@ export function Contribuzione({ userContext, abortController, extraData, dataOri
 
     const [statusContributionP, setStatusContributionP] = React.useState(false);
     const ChangeStatusContributionP = () => {
-        const AdminDev = CheckAdminPermissions({
-            userRole: userContext.details.ruolo,
-            permissions: userContext.details.permissions, panelToCheck: 'contribuzione', where: 0
-        });
-        if (AdminDev && !buyerTarget) {
-            enqueueSnackbar('Perfavore, seleziona prima un buyer in modo da accedere alle sue contribuzioni', {
-                title: 'Ops..',
-                type: 'warning',
-            });
-            return ChangeStatusFilters()
+        if (statusContributionP) return setStatusContributionP(false);
+        if (canSelectBudgetBuyer && !buyerTarget) {
+            return setFilterOpen(true);
         }
+        if (loadState || contributionsList.length === 0) return;
         setStatusContributionP(!statusContributionP)
     };
 
 
-    //Intercetta il cambiamento per filtrare la lista delle contribuzioni
-    React.useEffect(() => {
-        if (!buyerTarget) { return };
-        if (contribution_selected !== null || Object.keys(contribution_selected).length > 0) {
-            setContribution_selected({});
-        }
-        composeFiltersFunc();
-        if (contributionsPersonalList.current && contributionsPersonalList.current.length > 0) {
-            setContributionsList(_ => {
-                const copy = [...contributionsPersonalList.current];
-                const copy_ = copy.filter(e => e.codBuyer === buyerTarget.value);
-                return copy_;
-            })
-        }
-    }, [buyerTarget]);
+    // The own-buyer scope is resolved by the server; only an explicit selector changes buyer.
+    const handleBuyerChange = (nextBuyer) => {
+        if (!canSelectBudgetBuyer || (nextBuyer?._id ?? null) === (buyerTarget?._id ?? null)) return;
+        setSelectedBuyer(nextBuyer);
+        CancelBOIMP();
+        ResetWarehousesSelected();
+        setContributionsCompanyList([]);
+        setProductExpandedDist(null);
+        setDetailsDistPanelVisibility(false);
+        setBrandSelected(null);
+        setBrandPrefix(null);
+        setCategorySelected(null);
+        setSubCategorySelected(null);
+        setContribution_selected({});
+        prevContributionRef.current = null;
+        setContribution_company_selected([]);
+        setStatusContributionP(false);
+        setSelectedFile([]);
+        setTemp_param(prev => ({ ...prev, contribution: "" }));
+        // Do not display or operate on products from the previous buyer while loading.
+        setDataOrigin_([]);
+        setData([]);
+        setSortedData([]);
+        setDataFiltred__([]);
+        composeFiltersFunc(nextBuyer, true);
+    };
 
 
     //filtra per almeno 1 dei Dist__ selezionati,
@@ -726,13 +732,13 @@ export function Contribuzione({ userContext, abortController, extraData, dataOri
      * @param { * } promo String | nome della promo
      */
     const ReqDwdBOIMP = (promo, contributionCode) => {
+        if (!canExport || loadState || onDownload || dataFiltred__.length === 0) return;
         if (!promo || promo == "") { 
             return enqueueSnackbar('Perfavore, inserisci un codice promo valido di 4 caratteri.', {
                 title: 'Codice Promo non valido',
                 type: 'warning',
             });
         };
-        setOnDownload(true);
         const arrayElaborated = [];
         for (let i = 0; i < dataFiltred__.length; i++) {
             const e = dataFiltred__[i];
@@ -745,6 +751,7 @@ export function Contribuzione({ userContext, abortController, extraData, dataOri
             if (WhichCheckedTake) {
                 if (advisedFunc.dispo >= paramState.minQuantity) {
                     const Obj = {
+                        productId: String(e._id),
                         XCDESC: e.CodiceProduttore,
                         XCDOFF: promo,
                         XPZOF1: parseFloat(price.toFixed(2)),
@@ -769,8 +776,10 @@ export function Contribuzione({ userContext, abortController, extraData, dataOri
         };
         //DOIT: Definire le proprietà da inserire nel arrayElaborated che servono effettivamente per il BOIMP,
         //inviare gli effettivi dati al back.
-        FetchBOIMP(arrayElaborated);
-        setOnDownload(false);
+        if (arrayElaborated.length === 0) {
+            return enqueueSnackbar("Nessun prodotto selezionato per il BOIMP.", { title: "BOIMP", type: "warning" });
+        }
+        FetchBOIMP(arrayElaborated, buyerTarget?._id ?? null);
     };
 
     //salva lo stato di check all'interno dell'array
@@ -825,24 +834,55 @@ export function Contribuzione({ userContext, abortController, extraData, dataOri
     * @param {*} query stringa calcolata dalla funzione composeFiltersFunc per il calcolo di tutti 
     * i filtri presenti inseriti dall'utente.
     */
-    const SendFiltersAPI_TAG = React.useCallback((query) => {
-        SendFilters(setSortedData, userContext, query, abortController, setLoadState, setData,
-            FilterArrayByWarehouseFilter, ResetWarehousesSelected, buyerTarget, ResetMarginFilters,
-            visibleColumns, setDataOrigin_, cookieNameColumns);
-    }, [data, userContext.details, abortController.current,
-        warehouses_selected, buyerTarget, visibleColumns, dataOrigin_]);
+    const SendFiltersAPI_TAG = async (query, target, refreshMetadata) => {
+        filterRequest.current?.abort();
+        const request = new AbortController();
+        filterRequest.current = request;
+        const buyerId = target?._id ?? null;
+        if (refreshMetadata) {
+            setMetadata({ categories: { brand: [], categories: [] },
+                budgetState: { buyerId, rows: [], status: "loading" } });
+        }
+        try {
+            const result = refreshMetadata
+                ? await readContributionWorkspace(requestContext, request, buyerId, query, cookieNameColumns)
+                : { products: await readContributionProducts(requestContext, request, buyerId, query, cookieNameColumns) };
+            if (!isContributionCurrent(requestContext, request)) return;
+            if (refreshMetadata) setMetadata({ categories: result.categories, budgetState: result.budgetState });
+            const rows = result.products;
+            const visible = visibleColumns.length > 0 ? rows.filter(e =>
+                Object.keys(e.Fornitori).some(key => visibleColumns.includes(key) &&
+                    (e.Fornitori[key].Prezzo > 0 || e.Fornitori[key].PrezzoListino > 0) &&
+                    e.Fornitori[key].Disponibili > 0)) : rows;
+            setDataOrigin_(rows);
+            ResetWarehousesSelected();
+            setSortedData(visible);
+            setData(visible);
+            ResetMarginFilters();
+        } catch (error) {
+            if (!isContributionCurrent(requestContext, request)) return;
+            if (refreshMetadata) {
+                setMetadata({ categories: { brand: [], categories: [] },
+                    budgetState: { buyerId, rows: [], status: "error" } });
+            }
+            enqueueSnackbar(error?.message || "Impossibile recuperare i dati Contribuzione.", { title: "Errore Contribuzione", type: "error" });
+        } finally {
+            if (isContributionCurrent(requestContext, request)) setLoadState(false);
+        }
+    };
 
-    const composeFiltersFunc = () => {
+    const composeFiltersFunc = (target = buyerTarget, buyerChanged = false) => {
+        const refreshMetadata = buyerChanged || budgetState.status !== "ready";
         setLoadState(true);
         const query = FiltersToSend({
-            brandSelected: brandSelected, categorySelected: categorySelected,
-            subcategorySelected: subcategorySelected, DispWithout0: true, dfValue: null,
+            brandSelected: buyerChanged ? null : brandSelected, categorySelected: buyerChanged ? null : categorySelected,
+            subcategorySelected: buyerChanged ? null : subcategorySelected, DispWithout0: true, dfValue: null,
             typeSelected: typeSelected
         });
 
         if (query) {
-            ChangeStatusFilters();
-            SendFiltersAPI_TAG(query)
+            setFilterOpen(false);
+            SendFiltersAPI_TAG(query, target, refreshMetadata)
         }
     };
 
@@ -939,9 +979,13 @@ export function Contribuzione({ userContext, abortController, extraData, dataOri
             promoFilterIndex={promoFilterIndex} PromoFilter={PromoFilter} contribution_selected={contribution_selected}
             contribution_company_selected={contribution_company_selected} ChangeStatusContributionP={ChangeStatusContributionP}
             contributionsList={contributionsList}
+            generalBudgetScope={generalBudgetScope} canSelectBudgetBuyer={canSelectBudgetBuyer}
+            buyerSelected={Boolean(buyerTarget)} budgetCount={budgetState.rows.length}
+            budgetProductsLoading={loadState} budgetStatus={budgetState.status}
         />
 
-        <Filters buyerTarget={buyerTarget} setBuyerTarget={setBuyerTarget}
+        <Filters buyerTarget={buyerTarget} setBuyerTarget={handleBuyerChange}
+            canSelectBudgetBuyer={canSelectBudgetBuyer} requestContext={requestContext}
             categorySelected={categorySelected} setCategorySelected={setCategorySelected}
             subcategorySelected={subcategorySelected} setSubCategorySelected={setSubCategorySelected}
             brandPrefix={brandPrefix} setBrandPrefix={setBrandPrefix}
@@ -956,6 +1000,7 @@ export function Contribuzione({ userContext, abortController, extraData, dataOri
             toggleColumnVisibility={toggleColumnVisibility}
             grindView={grindView} setGrindView={setGrindView}
             ChangeBOIMPPanleVisibility={ChangeBOIMPPanleVisibility} ChangeStatusFilters={ChangeStatusFilters}
+            canExport={canExport} exportDisabled={loadState || onDownload || dataFiltred__.length === 0}
             sortedData={dataFiltred__} ChangeRibassoType={ChangeRibassoType} />
 
         <ActionsBar selectedFile={selectedFile} MakeEmptySelection={MakeEmptySelection}
@@ -963,24 +1008,25 @@ export function Contribuzione({ userContext, abortController, extraData, dataOri
             SetParamOnBlock={SetParamOnBlock} marginVisibility={marginVisibility} ChangeMARGVisibility={ChangeMARGVisibility}
             ribassoVisibility={ribassoVisibility} ChangeRIBVisibility={ChangeRIBVisibility}
             ChangeRibassoType__temp={ChangeRibassoType__temp} paramState={paramState} DelContributionOnBlock={DelContributionOnBlock}
-            contributionsList={contributionsList} setTemp_param={setTemp_param} userContext={userContext}
-            buyerTarget={buyerTarget} />
+            contributionsList={contributionsList} setTemp_param={setTemp_param}
+            canUseBudgetControls={!loadState && (ownBudgetScope || Boolean(canSelectBudgetBuyer && buyerTarget))} />
 
         {loadState && <Stack alignItems='center' justifyContent='center' sx={{ height: '100%' }} gap={2}>
             <MinLoader sx={{ width: 25, height: 25 }} /></Stack>}
 
-        {dataFiltred__.length > 0 ? <VirtuosoGridVI data={dataFiltred__} setData={setSortedData}
+        {!loadState && (dataFiltred__.length > 0 ? <VirtuosoGridVI data={dataFiltred__} setData={setSortedData}
             handleClick={handleClick} selectedFile={selectedFile} setSelectedFile={setSelectedFile}
             param={paramState} grindView={grindView} AdvisedPrice={AdvisedPrice} PickLowest={PickLowest}
             SaveCheckedBlockonElement={SaveCheckedBlockonElement} HandleProductExpandedDist={HandleProductExpandedDist}
             ChangeDetailsDistPanelVisibility={ChangeDetailsDistPanelVisibility} Contribuzione={Contribuzione}
             ReduceEuroContributions={ReduceEuroContributions} setContribution_selected={setContribution_selected} />
-            : <Stack><NoData img={missingDataWEBP} height={60} /></Stack>}
+            : <Stack><NoData img={missingDataWEBP} height={60} /></Stack>)}
 
     </Stack>
-        <DwdBOIMP ReqDwdBOIMP={ReqDwdBOIMP} BOIMPPanelVisibility={BOIMPPanelVisibility}
-            ChangeBOIMPPanleVisibility={ChangeBOIMPPanleVisibility} onDownload={onDownload} 
-            contribution_selected={contribution_selected}/>
+        {canExport && BOIMPPanelVisibility && <DwdBOIMP key={buyerTarget?._id ?? "default"}
+            ReqDwdBOIMP={ReqDwdBOIMP} BOIMPPanelVisibility={BOIMPPanelVisibility}
+            ChangeBOIMPPanleVisibility={ChangeBOIMPPanleVisibility} onDownload={onDownload}
+            contribution_selected={contribution_selected}/>}
         <WarehousesPanel status={statusTagP} ChangeStatusTagP={ChangeStatusTagP} warehouses_selected={warehouses_selected}
             setWarehouses_selected={setWarehouses_selected} warehouses_list={warehouses_list} noDataWEBP={noDataWEBP}
             warehousesFilterType={warehousesFilterType} HandleFlipWarehouseType={HandleFlipWarehouseType} />
@@ -989,7 +1035,7 @@ export function Contribuzione({ userContext, abortController, extraData, dataOri
             warehouses_list={warehouses_list} noDataWEBP={noDataWEBP} loadState={loadState}
 
             contribution_selected={contribution_selected} setcontribution_selected={setContribution_selected}
-            avabileContributionsList={contributionsList} setAvaibleContributionsList={setContributionsList}
+            avabileContributionsList={contributionsList}
 
             company_selected={contribution_company_selected} setCompany_selected={setContribution_company_selected}
             companyList={contributionsCompanyList} setCompanyList={setContributionsCompanyList}

@@ -1,5 +1,4 @@
 import { Stack } from "@mui/material";
-import { useMaterialUIController } from "context/index";
 
 import OverView from "./components/overview";
 import React, { useEffect, useState } from "react";
@@ -11,7 +10,8 @@ import { User, UserContextTypes } from "types/user";
 import { GetCategoriesAPI } from "./fetchData/get/getCategories";
 import { GetUsersAPI } from "./fetchData/get/getUsers";
 import { Tooltip } from "react-tooltip";
-import { CheckAdminPermissions } from "utils/checkAdminPermissions";
+import { useAuthz } from "authz/useAuthz";
+import { resolveSwotPolicy, swotScopeKey } from "./scope";
 import { enqueueSnackbar } from "components/MessageBox";
 import { SaveObjectiveAPI } from "./fetchData/post/saveObjective";
 import ObjectiveDialog from "./components/ObjectiveDialog";
@@ -36,7 +36,6 @@ export type TabTypeProps = {
     key: number;
     label: string;
     prop_key: 'acquisto' | 'vendita';
-    roleRef: number; // Riferimento al ruolo per il tab
 }
 
 export const tabType: TabTypeProps[] = [
@@ -44,13 +43,11 @@ export const tabType: TabTypeProps[] = [
         key: 0,
         label: "PURCHASES",
         prop_key: "acquisto",
-        roleRef: 2,
     },
     {
         key: 1,
         label: "SALES",
         prop_key: "vendita",
-        roleRef: 3,
     },
 ];
 
@@ -98,21 +95,20 @@ export interface DataOverviewProps {
     }
 }
 
-const SwotDashboard: React.FC<{}> = () => {
-    // Abort il panding del fetch all server
+const SwotDashboard: React.FC = () => {
+    const [user] = React.useContext<UserContextTypes | any>(UserContext);
+    const { hasCap } = useAuthz();
+    const scope = swotScopeKey(user, hasCap);
+    const [lifetime, setLifetime] = useState({ token: user?.token, epoch: 0 });
+    if (lifetime.token !== user?.token) setLifetime({ token: user?.token, epoch: lifetime.epoch + 1 });
+    if (!scope || !user?.token) return null;
+    return <SwotWorkspace key={JSON.stringify([scope, lifetime.epoch])} scope={scope}
+        canManage={resolveSwotPolicy(hasCap).canManage} />;
+};
+
+const SwotWorkspace: React.FC<{ scope: string; canManage: boolean }> = ({ scope, canManage }) => {
     const abortController = React.useRef<AbortController | null>(null);
-    const [userContext, setUserContext] = React.useContext<UserContextTypes | any>(UserContext);
-
-    const CheckAdminDev = CheckAdminPermissions({
-        userRole: userContext.details.ruolo,
-        rolesToCheck: [0, 1],
-        permissions: userContext.details.permissions,
-        panelToCheck: "swot",
-        where: 0,
-    });
-
-    const [controller, dispatch] = useMaterialUIController();
-    const { darkMode } = controller;
+    const [userContext] = React.useContext<UserContextTypes | any>(UserContext);
 
     // Stato per il tab attivo
     // Questo stato gestisce quale tab è attivo nella dashboard SWOT
@@ -200,7 +196,7 @@ const SwotDashboard: React.FC<{}> = () => {
         overview: false,
         table: false,
         categories: false, // Per il caricamento delle categorie
-        users: true, // Per il caricamento dei dati degli utenti
+        users: canManage, // Per il caricamento dei dati degli utenti
         download: false,
         objective: false,
         uploadContract: false,
@@ -233,18 +229,19 @@ const SwotDashboard: React.FC<{}> = () => {
         console.log("Exporting data in format:", format);
 
         try {
-            await DataAPI(userContext, abortController, utenteId, format);
+            await DataAPI(userContext, abortController, utenteId, format, scope);
         } catch (error) {
             console.error("Errore durante l'esportazione:", error);
         } finally {
             ChangeLoadStatus({ from: 'download', bool: false });;
         }
-    }, [userContext, abortController]);
+    }, [userContext, abortController, scope]);
 
     //operazioni iniziali.
     useEffect(() => {
         if (userContext.details === undefined) { return; }
-        GetUsersAPI({
+        abortController.current = new AbortController();
+        if (canManage) GetUsersAPI({
             abortController,
             setData: setUserList,
             ChangeLoadStatus
@@ -256,7 +253,8 @@ const SwotDashboard: React.FC<{}> = () => {
             ChangeLoadStatus
         });
 
-        if (!CheckAdminDev) {
+        if (!canManage) {
+            setCurrentUser(userContext.details);
             //TODO: Quando avviene lo switch dell'utente, ricaricare i dati della tabella e del overview
             GetTableDataAPI({
                 abortController,
@@ -271,11 +269,12 @@ const SwotDashboard: React.FC<{}> = () => {
         return () => {
             cancelRequest();
         }
-    }, [userContext.details]);
+    }, [scope]);
 
 
     // Funzione per gestire l'invio dell'obiettivo
     const handleObjectiveSubmit = async (payload: FormObjectiveValues): Promise<boolean> => {
+        if (!canManage) return false;
         return await new Promise<boolean>((resolve, reject) => {
             if (loadStatus.objective || !currentUser) {
                 enqueueSnackbar("E' presente già una richiesta al server in fase di elaborazione.", {
@@ -387,6 +386,7 @@ const SwotDashboard: React.FC<{}> = () => {
     // Questa funzione verifica se l'utente corrente è selezionato e se i dati sono disponibili
     // Se l'utente non è selezionato, mostra un messaggio di avviso
     const openObjectiveDialog = (quarterIndex: number) => {
+        if (!canManage) return;
         //Verifica se è stato selezionato un elemento della tabella
         if (!data || !data.linea || !data.gruppo || !data.famiglia || !data.brand) {
             // Se i dati sono disponibili, imposta i valori predefiniti per l'obiettivo
@@ -460,7 +460,7 @@ const SwotDashboard: React.FC<{}> = () => {
                     userList={userList}
                     currentUser={currentUser} setCurrentUser={setCurrentUser}
                     ChangeLoadStatus={ChangeLoadStatus}
-                    CheckAdminDev={CheckAdminDev}
+                    canManage={canManage}
                     setBackUpTableData={setBackUpTableData}
                     CreateOverviewData={CreateOverviewData} />
                 <OverView
@@ -470,7 +470,8 @@ const SwotDashboard: React.FC<{}> = () => {
                     loadStatus={loadStatus}
                     ChangeLoadStatus={ChangeLoadStatus}
                     currentUser={currentUser}
-                    CheckAdminDev={CheckAdminDev}
+                    scope={scope} token={userContext.token}
+                    canManage={canManage}
                     openObjectiveDialog={openObjectiveDialog}
                     backUpTableData={backUpTableData}
                     CreateOverviewData={CreateOverviewData}

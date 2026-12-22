@@ -1,6 +1,5 @@
 import { enqueueSnackbar } from "components/MessageBox";
-import { FetchFileExcel } from "examples/Fetch/FetchFileExcel";
-import { downloadFile } from "utils/dwdFile";
+import { downloadSwotFile } from "./download";
 
 interface UserContext {
     details?: {
@@ -13,20 +12,21 @@ export async function DataAPI(
     userContext: UserContext,
     abortController: any,
     utenteId: string,
-    format: "xlsx" | "csv"
+    format: "xlsx" | "csv", scope: string
 ): Promise<void> {
     if (!userContext?.details) return;
 
     try {
-        const res = await FetchFileExcel(`${import.meta.env.VITE_API_STOCKS}swot/export/${utenteId}`, "POST",{ format }, abortController);
-        if (res) {
+        {
             const fileName =
                 "Report_" +
                 utenteId +
                 "_" +
                 new Date().toLocaleDateString().split("/").join("_") +
                 `.${format}`;
-            await downloadFile(res, fileName);
+            await downloadSwotFile(`${import.meta.env.VITE_API_STOCKS}swot/export/${encodeURIComponent(utenteId)}?format=${format}`,
+                fileName, userContext.token, scope, abortController.current ??= new AbortController(), "POST",
+                format === "csv" ? "text/csv" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         }
     } catch (error: any) {
         if (error.name !== "AbortError") {

@@ -1,145 +1,113 @@
-import React, { useContext, useEffect, useState, useRef, useCallback, Fragment } from "react";
-import { SearchDataContext } from "../../context/SearchDataContext";
-
+import React, { useContext, useEffect, useLayoutEffect, useState, useRef, useMemo, Fragment } from "react";
 import { UserContext } from "../../context/UserContext";
-
-
-// @mui material components
+import { useAuthz } from "authz/useAuthz";
+import { contributionScopeKey, resolveContributionPolicy } from "./scope";
+import { readContributionWorkspace, requestContributionBOIMP, isContributionCurrent } from "./table/fetchData/api";
+import { CreateAndDownloadExcel } from "utils";
+import { enqueueSnackbar } from "components/MessageBox";
 import Grid from "@mui/material/Grid";
-
-//  components
-import Loader from "../../Loader";
-
-//  Layouts components
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
-
-//Sistema logico per il fetch dei relativi dati
-import { DataRetrive } from './table/fetchData/data';
-
 import { Tooltip } from "react-tooltip";
 import { Contribuzione } from "./table";
-import { ReqBOIMP_API } from "./table/fetchData/actions/reqBOIMP";
-import { CategoriesData } from "./table/fetchData/categories";
 import ErrorIMG from 'assets/images/5203299_trasparent.webp';
 import { GeneralError } from "components/NoData/generalError";
-import { ContributionAPI } from "./table/fetchData/contributions";
 import { Fade, Skeleton, Stack } from "@mui/material";
-import { useMaterialUIController } from "context/index";
-
-
 
 const cookieNameColumns = "contribuzione_settings";
 
-function Tables() {
-    const [controller, dispatch] = useMaterialUIController();
-    const { darkMode } = controller;
+function ContributionScopeBoundary() {
+    const [userContext] = useContext(UserContext);
+    const { hasCap } = useAuthz();
+    const scope = contributionScopeKey(userContext, hasCap);
+    const policy = resolveContributionPolicy(hasCap);
+    const token = userContext?.token;
+    const [sessionLifetime, setSessionLifetime] = useState({ token, epoch: 0 });
+    if (sessionLifetime.token !== token) {
+        setSessionLifetime({ token, epoch: sessionLifetime.epoch + 1 });
+    }
+    const requestContext = useMemo(() => ({ token, scope }), [token, scope]);
+    if (!scope) return null;
+    // The full workspace owns its rows, metadata, filters and pending requests.
+    return <Tables key={JSON.stringify([scope, sessionLifetime.epoch])} requestContext={requestContext} policy={policy} />;
+}
 
-    const [userContext, setUserContext] = useContext(UserContext);
-
-    //variabile di stato che definisce in fase di caricamento o meno del CSV inviato al server 
-    //const [progressUpload, setProgressUpload] = useState(0);
-
-    //___________________Dati relativi al compare/search
-    const [searchDataContext, setSearchDataContext] = useContext(SearchDataContext);
-    const [data_, setData] = React.useState([]);
-    const [extraData, setExtraData] = React.useState({});
-
+function Tables({ requestContext, policy }) {
+    const [products, setProducts] = useState([]);
+    const [metadata, setMetadata] = useState({ categories: { brand: [], categories: [] },
+        budgetState: { buyerId: null, rows: [], status: "loading" } });
     const [mainLoad, setMainLoad] = useState(true);
-    const handleMainLoadChange = () => {
-        if (mainLoad) {
-            setMainLoad(false)
-        }
-    };
-
-    //Errore Fetch iniziale (Emoji Error)
     const [err, setErr] = useState(false);
-    const ChangeErrorStatus = () => setErr(!err);
-
-    // Abort il panding del fetch all server
-    const abortController = useRef(null);
-    const cancelRequest = () => {
-        if (abortController.current) {
-            abortController.current.abort();
-            abortController.current = null; // Reset after abort
-        }
-    };
-
-    //dopo aver effutato la richiesta delle colonne difinisci uno stato di caricamento che non permette il click di altri
-    //elementi nel'impostazioni tabella.
-    const [impTableStatus, setImpTableStatus] = useState(false);
-
-    const [BOIMPPanelVisibility, setBOIMPPanelVisibility] = React.useState(false);
-    const ChangeBOIMPPanleVisibility = () => setBOIMPPanelVisibility(!BOIMPPanelVisibility);
-    const [onDownload, setOnDownload] = React.useState(false);
-
-    const [contributionsList_Base, setContributionsList_Base] = React.useState([]);
-    const contributionsPersonalList = React.useRef(null);
-    const [contributionsList, setContributionsList] = React.useState([]); //personale del buyer o la lista delle contrib. buyers
-    const [contributionsCompanyList, setContributionsCompanyList] = React.useState([]); //aziendale.
-
+    const [BOIMPPanelVisibility, setBOIMPPanelVisibility] = useState(false);
+    const [onDownload, setOnDownload] = useState(false);
+    const exportRequest = useRef(null);
+    const [contributionsCompanyList, setContributionsCompanyList] = useState([]);
 
     useEffect(() => {
-        if (userContext.details === undefined) { return; }
-
-        // Inizializza un nuovo AbortController
-        abortController.current = new AbortController();
-
-        // Effettua tutte le chiamate con lo stesso AbortController
-        ContributionAPI({
-            userContext,
-            abortController,
-            contributionsPersonalList,
-            setContributionsList_Base,
+        const request = new AbortController();
+        readContributionWorkspace(requestContext, request, null, "disp=1", cookieNameColumns).then(result => {
+            if (!isContributionCurrent(requestContext, request)) return;
+            setProducts(result.products);
+            setMetadata({ categories: result.categories, budgetState: result.budgetState });
+            setMainLoad(false);
+        }).catch(error => {
+            if (!isContributionCurrent(requestContext, request)) return;
+            console.error(error);
+            setErr(true);
+            request.abort();
         });
+        return () => request.abort();
+    }, [requestContext]);
+    useLayoutEffect(() => () => {
+        exportRequest.current?.abort();
+        exportRequest.current = null;
+    }, [requestContext]);
 
-        CategoriesRetriveData();
-        UpdateTablePrice(null, null);
-
-        return () => {
-            if (abortController.current) {
-                abortController.current.abort();
-                abortController.current = null; // Resetta per nuove richieste
+    const CancelBOIMP = () => {
+        exportRequest.current?.abort();
+        exportRequest.current = null;
+        setOnDownload(false);
+        setBOIMPPanelVisibility(false);
+    };
+    const ChangeBOIMPPanleVisibility = () => {
+        if (BOIMPPanelVisibility) return CancelBOIMP();
+        if (policy.canExport) setBOIMPPanelVisibility(true);
+    };
+    const FetchBOIMP = async (data, buyerId) => {
+        if (!policy.canExport || (buyerId && !policy.canSelectBudgetBuyer) ||
+            exportRequest.current || !data.length) return;
+        const request = new AbortController();
+        if (!isContributionCurrent(requestContext, request)) return;
+        exportRequest.current = request;
+        setOnDownload(true);
+        try {
+            const result = await requestContributionBOIMP(requestContext, request, buyerId, data);
+            if (!isContributionCurrent(requestContext, request)) return;
+            await CreateAndDownloadExcel(result, 'BOIMP');
+            if (isContributionCurrent(requestContext, request)) setBOIMPPanelVisibility(false);
+        } catch (error) {
+            if (!isContributionCurrent(requestContext, request)) return;
+            enqueueSnackbar(error?.message || "Impossibile scaricare il BOIMP.", { title: "Errore BOIMP", type: "error" });
+        } finally {
+            if (exportRequest.current === request) {
+                exportRequest.current = null;
+                if (isContributionCurrent(requestContext, request)) setOnDownload(false);
             }
-        };
-    }, [userContext.details]);
-
-
-    const UpdateTablePrice = useCallback((columns, query) => {
-        DataRetrive(setSearchDataContext, userContext, handleMainLoadChange, abortController,
-            setImpTableStatus, query, ChangeErrorStatus, cookieNameColumns);
-    }, [userContext.details, abortController, setSearchDataContext, searchDataContext]);
-
-    const CategoriesRetriveData = useCallback((queryColumns) => {
-        CategoriesData(setExtraData, userContext, setMainLoad, abortController, queryColumns, cookieNameColumns);
-    }, [userContext.details, abortController, setSearchDataContext, searchDataContext]);
-
-    const FetchBOIMP = (data) => {
-        ReqBOIMP_API(userContext, abortController, data, ChangeBOIMPPanleVisibility)
+        }
     };
 
-
-
-    return userContext.details === null ? (
-        "Error Loading User details"
-    ) : !userContext.details ? (
-        <div>
-            <Loader />
-        </div>
-    ) : (
+    return (
         <Fragment>
             <DashboardLayout>
                 <Grid item xs={12} style={{ height: '100%', overflow: "hidden" }}>
                     {!err ?
                         !mainLoad ?
-                            <Contribuzione userContext={userContext} abortController={abortController}
-                                dataOrigin_={searchDataContext} setDataOrigin_={setSearchDataContext} FetchBOIMP={FetchBOIMP}
-                                ChangeBOIMPPanleVisibility={ChangeBOIMPPanleVisibility} onDownload={onDownload}
-                                setOnDownload={setOnDownload} BOIMPPanelVisibility={BOIMPPanelVisibility} extraData={extraData}
-                                cookieNameColumns={cookieNameColumns} contributionsPersonalList={contributionsPersonalList}
-                                contributionsList={contributionsList} setContributionsList={setContributionsList}
-                                contributionsList_BaseData={contributionsList_Base} contributionsCompanyList={contributionsCompanyList}
-                                setContributionsCompanyList={setContributionsCompanyList}
-                                loadState={mainLoad} setLoadState={setMainLoad} />
+                            <Contribuzione requestContext={requestContext} policy={policy}
+                                dataOrigin_={products} setDataOrigin_={setProducts} FetchBOIMP={FetchBOIMP}
+                                ChangeBOIMPPanleVisibility={ChangeBOIMPPanleVisibility} CancelBOIMP={CancelBOIMP}
+                                onDownload={onDownload} BOIMPPanelVisibility={BOIMPPanelVisibility}
+                                metadata={metadata} setMetadata={setMetadata} cookieNameColumns={cookieNameColumns}
+                                contributionsCompanyList={contributionsCompanyList}
+                                setContributionsCompanyList={setContributionsCompanyList} />
 
 
                             : <Fade in={true}>
@@ -171,4 +139,4 @@ function Tables() {
     );
 }
 
-export default React.memo(Tables)
+export default React.memo(ContributionScopeBoundary)

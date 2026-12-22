@@ -6,10 +6,13 @@ import Loader from "../../../Loader.js";
 import './fidoCliente.css';
 import { style_main, style_rounded } from './style.js';
 
+import { FidoSessionGate } from "layouts/fido/shared/FidoSessionGate";
+import { isFidoSessionCurrent } from "layouts/fido/shared/fidoTransport";
 import { CustomerData } from './fetch/data.js';
 import { FatturatoData } from './fetch/fatturato_data.js';
 import { RequestFido } from './requestFido';
 import { general_structure_box, elements_structure_data } from './main_structure_data';
+import { activeFidoIndex, fidoCompanyKey, hasIotFido, selectCompanyData, isFidoRecord, fidoAmount, fidoProgress } from './companySelection.js';
 
 //  Layouts components
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
@@ -53,6 +56,10 @@ const Convert = new ConvertModule();
 const Sanitize = new sanitizeModule();
 
 function FidoCliente() {
+    return <FidoSessionGate kind="read">{(authority, key) => <FidoClienteScoped key={key} authority={authority} />}</FidoSessionGate>;
+}
+
+function FidoClienteScoped({ authority }) {
     const [controller, dispatch] = useMaterialUIController();
     const { darkMode } = controller;
 
@@ -67,18 +74,17 @@ function FidoCliente() {
 
     //stato del backdrop apertura/chiusura per la richiesta fido/extrafido.
     const [openReqFido, setOpenReqFido] = useState(false);
-    const handleClose = () => { setOpenReqFido(false); }
+    const handleClose = () => { setOpenReqFido(false); };
+    const handleCommitted = () => { handleClose(); if (customersSelected) CustomerDataAPI(customersSelected); };
     const handleOpen = () => {
+        if (!authority.create || !isFidoSessionCurrent(userContext) || laodStatus) return;
         console.log('[FidoCliente] handleOpen CLICK', {
             hasData: !!data,
             canOpenRequest,
             statoUltimoFido: data?.statoUltimoFido,
         });
 
-        if (!data) {
-            setOpenReqFido(true);
-            return;
-        }
+        if (!data) return;
 
         // se NON è apribile, avvisa e NON aprire
         if (!canOpenRequest) {
@@ -97,16 +103,16 @@ function FidoCliente() {
 
     const [listOfCustomers, setListOfCustomers] = useState([]);
 
-    const [FidoActived, setFidoActived] = useState(1);
+    const [requestedFido, setFidoActived] = useState(1);
     const [data, setData] = useState(null);
+    const FidoActived = activeFidoIndex(data, requestedFido);
     const canOpenRequest = React.useMemo(() => {
         const s = data?.statoUltimoFido;
         if (!data) return false;
-        if (!('statoUltimoFido' in data)) return true;
         const pending = s === 0 || s === 1 || data.richiestaFidoInCorso === true;
         return !pending;
     }, [data]);
-    const hasPendingFido = !!(data && ("statoUltimoFido" in data) && [0, 1].includes(data.statoUltimoFido));
+    const hasPendingFido = !!(data && (data.richiestaFidoInCorso === true || [0, 1].includes(data.statoUltimoFido)));
     const [generalStructureBox, setGeneralStructureBox] = useState(general_structure_box(FidoActived));
 
     //definisce lo stato del pannello fidiStatus
@@ -114,6 +120,7 @@ function FidoCliente() {
 
     // Abort il panding del fetch all server
     const abortController = React.useRef(null);
+    const paymentsController = React.useRef(null);
     const cancelRequest = () => {
         if (abortController.current) {
             abortController.current.abort();
@@ -127,12 +134,16 @@ function FidoCliente() {
     const [paymentsMethodList, setPaymentsMethodList] = useState([]);
 
     const CustomerDataAPI = useCallback((cselected) => {
+        cancelRequest();
+        setOpenReqFido(false);
+        setData(null);
         setLoadStatus(true);
-        if (cselected === undefined) { return; };
+        setFidoActived(1);
+        if (!cselected) { setLoadStatus(false); return; };
 
         //sanificazione del dato e successivo check del processo.
         const codClienteSANITIZED = Sanitize.string(cselected.CodiceCliente);
-        if (!codClienteSANITIZED.Success) { return; }
+        if (!codClienteSANITIZED.Success) { setLoadStatus(false); return; }
 
         CustomerData(userContext, abortController, setData, FatturatoDataAPI, codClienteSANITIZED.Data,
             setLoadStatus, setReqCustomersDataStatus)
@@ -144,10 +155,12 @@ function FidoCliente() {
     }, [userContext.details, abortController.current, listOfCustomers]);
 
     const Payments = useCallback(() => {
-        PaymentsMethodAPI({ userContext, abortController, setData: setPaymentsMethodList })
-    }, [userContext.details, abortController.current, listOfCustomers]);
+        if (!authority.create || !isFidoSessionCurrent(userContext)) return;
+        PaymentsMethodAPI({ userContext, abortController: paymentsController, setData: setPaymentsMethodList })
+    }, [userContext, authority.create]);
 
     const setFidoStatusPanelSafe = React.useCallback((next) => {
+        if (!authority.history) return;
         setFidoStatusPanel(prev => {
             const value = typeof next === 'function' ? next(prev) : next;
             if (value === false) {
@@ -156,11 +169,13 @@ function FidoCliente() {
             }
             return value;
         });
-    }, []);
+    }, [authority.history]);
+
+    React.useEffect(() => () => { abortController.current?.abort(); paymentsController.current?.abort(); }, []);
 
     const dynamicBox = useCallback((BoxElement, index) => {
         //Aggiunge le parti in maniera dinamica se è presenta la prorpietà autoAdd = true
-        if (!laodStatus && data != null && BoxElement.autoAdd) {
+        if (!laodStatus && isFidoRecord(data?.[BoxElement.from]) && BoxElement.autoAdd) {
             //controlla il numero di oggetti presenti all'interno dei dati in quella specifica proprietà e poi fai la comprazione
             //con la lunghezza delle parti definitai di default in general_structure_box. se è piu bassa allora genera la parte se no non la generare.
             const numberOfObjects = Object.keys(data[BoxElement.from]).filter(key => typeof data[BoxElement.from][key] === 'object' && data[BoxElement.from][key] != null).length;
@@ -256,7 +271,7 @@ function FidoCliente() {
             return__ = <Stack sx={{ ...BoxPart.sx }}>{arr}</Stack>;
         } else {
             if (BoxPart.from) {
-                return__ = generateBlock(data[BoxElement.from][BoxPart.from], 'autoAdd')
+                return__ = generateBlock(data?.[BoxElement.from]?.[BoxPart.from], 'autoAdd')
             } else {
                 return__ = <Stack sx={BoxPart.sx}>
                     {elements_structure_data(data, FidoActived).filter(elm => elm.block === block && elm.part === BoxPart.key).map((e, index) => (
@@ -275,10 +290,8 @@ function FidoCliente() {
      */
     const generatePart = useCallback((BoxElement) => {
         //Condizione dedicata al capire se l'elemento ha una direzione definita oppure deve prendere gli elementi dentro all'elemeneto from
-        const object = BoxElement.to ?
-            data[BoxElement.from][Object.keys(data[BoxElement.from])[FidoActived]][BoxElement.to]
-            :
-            data[BoxElement.from][Object.keys(data[BoxElement.from])[FidoActived]];
+        const company = selectCompanyData(data, BoxElement.from, FidoActived);
+        const object = BoxElement.to ? company?.[BoxElement.to] : company;
 
         return <Grid key={JSON.stringify(BoxElement)} container item
             xs={BoxElement.directionPart ?
@@ -288,7 +301,9 @@ function FidoCliente() {
             lg={BoxElement.directionPart ?
                 (12 / BoxElement?.part?.length) : 12}
             justifyContent='center' gap={0.2} >
-            {generateBlock(object, null, BoxElement)}
+            {isFidoRecord(object)
+                ? generateBlock(object, null, BoxElement)
+                : <MDTypography sx={{ color: 'var(--nex-color-text-muted)', p: 2 }}>Dati non disponibili</MDTypography>}
         </Grid>
 
     }, [data, FidoActived, darkMode]);
@@ -300,7 +315,7 @@ function FidoCliente() {
     const generateBlock = useCallback((BoxPart, type, BoxElement) => {
         //array che contiene gli effettivi elementi.
         const elmArray = [];
-
+        if (!isFidoRecord(BoxPart)) return elmArray;
         for (const key in BoxPart) {
             const Box = BoxPart[key];
             //controlla se tutti gli elementi presentano almeno uno di questi stati
@@ -545,21 +560,23 @@ function FidoCliente() {
                 </Stack>
                 break;
             case 'ProgressCharts':
-                //e.varSwitch fa riferimento alla variabile data in input scritta nel elemento
-                const selectPositionData = data[selectFrom][Object.keys(data[selectFrom])[e.varSwitch]];
+                const selectPositionData = selectCompanyData(data, selectFrom, e.varSwitch);
+                const residual = fidoAmount(selectPositionData?.[e.values[0]]);
+                const total = fidoAmount(selectPositionData?.[e.values[1]]);
+                const percent = fidoProgress(residual, total);
                 component = <Stack key={index} gap={2} alignItems={'center'} sx={e.sx}>
                     <MDTypography component="h3" sx={e.labelsx}>
-                        {"Fido Residuo " + Object.keys(data[selectFrom])[e.varSwitch]}
+                        {"Fido Residuo " + fidoCompanyKey(data, e.varSwitch)}
                     </MDTypography>
                     <Stack direction='row' gap={e.gap} sx={{ height: '100%' }}>
-                        <ProgressCharts percent={((selectPositionData[e.values[0]] / selectPositionData[e.values[1]]) * 100)} icon={<AttachMoneyIcon />} />
-                        <MDTypography component="h3" sx={e.keysx} style={selectPositionData[e.values[0]] < 0 ? { color: 'var(--nex-color-danger)' } : {}}>
-                            {Convert.euro(selectPositionData[e.values[0]]).Data}
+                        {percent !== null && <ProgressCharts percent={percent} icon={<AttachMoneyIcon />} />}
+                        <MDTypography component="h3" sx={e.keysx} style={residual !== null && residual < 0 ? { color: 'var(--nex-color-danger)' } : {}}>
+                            {residual === null ? 'Non disponibile' : Convert.euro(residual).Data}
                         </MDTypography>
                         <Tooltip>
                             <MDTypography component="span" sx={{ alignSelf: 'center', fontWeight: 300, marginTop: '3em' }}>
                                 <span style={{ fontSize: '0.84rem' }}>di </span>
-                                <span>{Convert.euro(selectPositionData[e.values[1]]).Data}</span>
+                                <span>{total === null ? 'Non disponibile' : Convert.euro(total).Data}</span>
                             </MDTypography>
                         </Tooltip>
                     </Stack>
@@ -582,13 +599,13 @@ function FidoCliente() {
                     years.push(year.toString());
                 };
 
-                component = data[BoxElement.from] ? <Fade key={index} in={true}>
+                const DataPropriety = selectCompanyData(data, selectFrom, FidoActived);
+                component = DataPropriety ? <Fade key={index} in={true}>
                     <Stack className='GraphFatturato' direction='row' gap={0.5}
                         sx={{ width: '100%', height: '100%', overflow: 'auto' }}>
                         {years.map((key, x) => {
                             //index del elemento all'interno dei dati ricevuti in modo tale da vedere anche l'elemento precedente
                             const indexKey = years.findIndex(target => target.key == key);
-                            const DataPropriety = data[selectFrom][Object.keys(data[selectFrom])[FidoActived]];
                             /*
                             * Calcolo differenza di fatturato dall'anno corrente (elm) a quello precedente
                             * se l'anno precendete ha come valore diverso da 0
@@ -681,7 +698,9 @@ function FidoCliente() {
                         })}
                     </Stack>
                 </Fade>
-                    : generateSkeleton(3, index)
+                    : data?.[selectFrom]
+                        ? <MDTypography key={index} sx={{ color: 'var(--nex-color-text-muted)', p: 2 }}>Fatturato non disponibile</MDTypography>
+                        : generateSkeleton(3, index)
 
                 break;
             case 'switch':
@@ -698,13 +717,13 @@ function FidoCliente() {
                     >
                         Focelda
                     </MDTypography>
-                    <MDTypography onClick={() => setFidoActived(0)} component="h3"
+                    {hasIotFido(data) && <MDTypography onClick={() => setFidoActived(0)} component="h3"
                         style={{ fontWeight: 500, cursor: 'pointer', fontSize: "0.86rem", padding: 10, minWidth: '6rem', textAlign: 'center', transition: 'color 300ms ease-in, background-color 150ms ease-in' }}
                         sx={FidoActived == 0 ? { color: "var(--nex-color-accent-contrast)", backgroundColor: "var(--nex-color-accent)", borderRadius: "8px 8px 0 0" } :
                             { color: "var(--nex-color-text-secondary)", backgroundColor: "var(--nex-color-surface-subtle)", borderRadius: "8px 8px 0 0" }}
                     >
                         IOT
-                    </MDTypography>
+                    </MDTypography>}
                 </Stack>
                 break;
             default:
@@ -761,18 +780,22 @@ function FidoCliente() {
                 setRequestPanelCloseDisabled={setRequestPanelCloseDisabled}
                 hasPendingFido={hasPendingFido}
                 canOpenRequest={canOpenRequest}
+                canCreate={authority.create}
+                canHistory={authority.history}
                 setTourOpen={setTourOpen}
             />
-            {!reqCustomersDataStatus && (data && "statoUltimoFido" in data && [0, 1].includes(data.statoUltimoFido)) &&
+            {!reqCustomersDataStatus && hasPendingFido &&
                 <Fade in={true} timeout={1000}><Stack className='css-width-100'><PopupInfo body='Questo fido è gia stato richiesto ed è in fase di Elaborazione o Attesa.' title='Stato del Fido Richiesto'
                     icon={icon_info({ color: 'var(--nex-color-warning)' })} sx={{ mt: 2 }}
                     close={false} theme='info' /></Stack></Fade>}
 
             {customersSelected && <Fragment>
-                {(openReqFido && data && (!('statoUltimoFido' in data) || ![0, 1].includes(data.statoUltimoFido))) && (
+                {(authority.create && openReqFido && data && canOpenRequest) && (
                     <RequestFido
                         open={openReqFido}
                         handleClose={handleClose}
+                        onCommitted={handleCommitted}
+                        canCreate={authority.create}
                         data={data}
                         paymentsMethodList={paymentsMethodList}
                         contentDisabled={requestPanelContentDisabled}
@@ -787,8 +810,8 @@ function FidoCliente() {
                 </MDBox>
             </Fragment>}
 
-            <StatusRequestedFidi userContext={userContext} fidoStatusPanel={fidoStatusPanel}
-                setFidoStatusPanel={setFidoStatusPanelSafe} contentDisabled={statusPanelContentDisabled} closeDisabled={statusPanelCloseDisabled} tourOpen={tourOpen} />
+            {authority.history && fidoStatusPanel && <StatusRequestedFidi userContext={userContext} fidoStatusPanel={fidoStatusPanel}
+                setFidoStatusPanel={setFidoStatusPanelSafe} contentDisabled={statusPanelContentDisabled} closeDisabled={statusPanelCloseDisabled} tourOpen={tourOpen} />}
             <Tooltip id="general-actionBar-tooltip" place="bottom" style={{
                 maxWidth: "15vw", minWidth: 150, fontSize: '0.87rem',
                 textAlign: 'center', zIndex: 9999,

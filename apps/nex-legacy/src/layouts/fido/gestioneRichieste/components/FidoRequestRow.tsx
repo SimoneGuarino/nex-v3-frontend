@@ -24,6 +24,7 @@ interface FidoRequestRowProps {
     rowSelected: number | null;
     listOfRequestStatus: Record<AllowedFidoRequestStatus, string>;
     ChangeItemChrono: (item: FidoRequestDTO) => void;
+    canManage: boolean;
     CreateChat: ({ item }: { item: FidoRequestDTO }) => Promise<void>;
     openOverview: (idx?: number | undefined) => void;
     lockCrono: boolean;
@@ -37,6 +38,7 @@ export function FidoRequestRow({
     rowSelected,
     listOfRequestStatus,
     ChangeItemChrono,
+    canManage,
     CreateChat,
     openOverview,
     lockCrono,
@@ -152,7 +154,7 @@ export function FidoRequestRow({
                     </span>
                 </Tooltip>
 
-                {[2, 3].includes(elm.Stato) && elm.messageExist && (
+                {canManage && [2, 3].includes(elm.Stato) && elm.messageExist && (
                     <FDIconButton
                         icon={icon_forum({
                             color: 'var(--nex-color-text-secondary)',

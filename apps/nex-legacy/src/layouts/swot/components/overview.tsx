@@ -17,6 +17,7 @@ import { User } from 'types/user';
 import { FDIconButton } from '@nex/fd-ui';
 import { DeleteContractAPI } from '../fetchData/delete/deleteContract';
 import { DeleteTargetAPI } from '../fetchData/delete/deleteObjective';
+import { downloadSwotFile } from "../fetchData/download";
 import QuarterStatsChart from './QuarterStatsChart';
 
 // Le chiavi dei quattro quarter
@@ -37,12 +38,13 @@ const itemVariants = {
 
 // Memoized file preview with Tailwind
 interface FilePreviewProps {
+    canManage: boolean;
     contract: Contract;
     quarterIndex: number;
     downloadFile: (file: Contract, handleLoadChange: ({ from, bool }: { from: string; bool: boolean }) => void) => void;
     deleteContract: (id: string, quarterIndex: number, handleLoadChange: ({ from, bool }: { from: string; bool: boolean }) => void) => void;
 };
-const FilePreview: React.FC<FilePreviewProps> = memo(({ contract, quarterIndex, downloadFile, deleteContract }) => {
+const FilePreview: React.FC<FilePreviewProps> = memo(({ contract, quarterIndex, downloadFile, deleteContract, canManage }) => {
     // Stati per il caricamento e le azioni
     const [loading, setLoading] = useState<{ [key: string]: any }>({
         download: false,
@@ -98,14 +100,14 @@ const FilePreview: React.FC<FilePreviewProps> = memo(({ contract, quarterIndex, 
                     }}
                     icon={icon_download()}
                 />
-                <FDIconButton
+                {canManage && <FDIconButton
                     loading={loading.delete}
                     onClick={() => {
                         handleLoadChange({ from: 'delete', bool: true });
                         deleteContract(contract._id, quarterIndex, handleLoadChange);
                     }}
                     icon={icon_delete()}
-                />
+                />}
             </div>
         </motion.div>
     );
@@ -118,7 +120,7 @@ interface QuarterBoxProps {
     value?: number | null;
     target_value?: number | null;
     contracts: Contract[];
-    CheckAdminDev: boolean;
+    canManage: boolean;
     currentUser: boolean;
     disabledDrag: boolean;
     onFilesDropped: (files: File[], quarter: number) => void;
@@ -128,7 +130,7 @@ interface QuarterBoxProps {
     openObjectiveDialog: (quarterIndex: number) => void;
 }
 const QuarterBox: React.FC<QuarterBoxProps> = memo(({
-    i, quarter, value, target_value, contracts, CheckAdminDev, currentUser, disabledDrag,
+    i, quarter, value, target_value, contracts, canManage, currentUser, disabledDrag,
     onFilesDropped, downloadFile, deleteContract, deleteTarget, openObjectiveDialog
 }) => {
     const { isOver, handlers } = useDragZone(onFilesDropped, i + 1);
@@ -162,7 +164,7 @@ const QuarterBox: React.FC<QuarterBoxProps> = memo(({
                     <div className="flex items-center gap-1 nex-op-muted text-xs">
                         {contracts?.length || 0} {icon_file()}
                     </div>
-                    {(CheckAdminDev && currentUser) && <>
+                    {(canManage && currentUser) && <>
                         {target_value && <FDIconButton
                             onClick={() => deleteTarget(i, quarter, handleLoadChange)}
                             icon={icon_delete()}
@@ -203,7 +205,7 @@ const QuarterBox: React.FC<QuarterBoxProps> = memo(({
             {/* --- LISTA CONTRATTI --- */}
             <div className="overflow-y-auto overflow-x-hidden max-h-40 !space-y-2 !pr-1 h-full">
                 {contracts && Array.isArray(contracts) && contracts?.length > 0 ? (
-                    contracts.map((c: any) => <FilePreview key={c.id || c.name} contract={c} downloadFile={downloadFile} deleteContract={deleteContract} quarterIndex={i + 1}/>)
+                    contracts.map((c: any) => <FilePreview canManage={canManage} key={c.id || c.name} contract={c} downloadFile={downloadFile} deleteContract={deleteContract} quarterIndex={i + 1}/>)
                 ) : (
                     <p className="text-center nex-op-muted text-sm font">Nessun contratto</p>
                 )}
@@ -222,12 +224,14 @@ const QuarterBox: React.FC<QuarterBoxProps> = memo(({
 
 // Main overview component with responsive grid and animations
 interface OverviewProps {
+    scope: string;
+    token: string;
     data: DataOverviewProps | null;
     tableData: DataOverviewProps[] | null;
     tabActived: TabTypeProps;
     loadStatus: Record<string, any>;
     currentUser: User | null;
-    CheckAdminDev: boolean;
+    canManage: boolean;
     backUpTableData: DataOverviewProps[] | null;
     openObjectiveDialog: (quarterIndex: number) => void;
     setData: React.Dispatch<React.SetStateAction<DataOverviewProps | null>>;
@@ -243,15 +247,20 @@ interface OverviewProps {
  * @param loadStatus - Stato di caricamento per le operazioni in corso
  * @param ChangeLoadStatus - Funzione per aggiornare lo stato di caricamento
  * @param setData - Funzione per aggiornare i dati della overview
- * @param CheckAdminDev - Flag per verificare i permessi di amministratore
+ * @param canManage - Flag per verificare i permessi di amministratore
  * @param openObjectiveDialog - Funzione per aprire il dialogo degli obiettivi
  * @returns JSX Element - La rappresentazione della overview SWOT
  */
 const Overview: React.FC<OverviewProps> = ({
-    currentUser, data, tableData, tabActived, loadStatus, CheckAdminDev, backUpTableData, 
+    currentUser, data, tableData, tabActived, loadStatus, canManage, backUpTableData, scope, token,
     ChangeLoadStatus, setData, openObjectiveDialog, setTableData, CreateOverviewData
 }) => {
     const abortController = React.useRef<AbortController | null>(null);
+    const downloads = React.useRef(new Set<AbortController>());
+    React.useEffect(() => () => {
+        downloads.current.forEach(request => request.abort());
+        abortController.current?.abort();
+    }, []);
     const [selectedQuarter, setSelectedQuarter] = useState<number | null>(null);
 
     // **Memoized array dei quarter per evitare ricalcoli inutili */
@@ -265,6 +274,7 @@ const Overview: React.FC<OverviewProps> = ({
     // Funzione per gestire il drop dei file
     // e impostare il trimestre selezionato
     const handleFilesDropped = (files: File[], quarter: number) => {
+        if (!canManage) return;
         if (!data?.brand || !data?.linea || !data?.gruppo || !data?.famiglia) {
             return enqueueSnackbar("Seleziona prima un elemento dalla tabella per poter aggiungere un contratto.", {
                 title: "Ops..",
@@ -279,6 +289,7 @@ const Overview: React.FC<OverviewProps> = ({
     // Funzione per gestire la conferma della modal
     // e inviare i file al server
     const handleModalConfirm = async () => {
+        if (!canManage) return;
         if (!files || Array.isArray(files) && files.length === 0) {
             console.warn('No files to upload');
             return enqueueSnackbar("Nessun file da caricare", {
@@ -420,34 +431,26 @@ const Overview: React.FC<OverviewProps> = ({
 
     // Funzione per scaricare un files
     // Aggiunta di un parametro opzionale per gestire il caricamento
-    const downloadFile = (file: Contract, handleLoadChange: ({ from, bool }: { from: string; bool: boolean }) => void) => {
-        if (!file._id) {
-            console.log(file);
-            console.warn("File ID is missing for download");
-            return enqueueSnackbar("Sembra che non siamo riusciti a trovare il tuo file", {
-                title: 'Ops..',
-                type: 'error',
-            });
-        };
-        const ext = file.nome.split('.').pop() || '';
-        const url = `${import.meta.env.VITE_API_STOCKS}swot/files/drive/${file._id}.${ext}`;
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = file.nome;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        enqueueSnackbar(`Download di ${file.nome} avviato`, {
-            title: 'Successo',
-            type: 'success',
-        });
-        if (handleLoadChange) {
-            handleLoadChange({ from: 'download', bool: false });
+    const downloadFile = async (file: Contract, handleLoadChange: ({ from, bool }: { from: string; bool: boolean }) => void) => {
+        const request = new AbortController();
+        downloads.current.add(request);
+        try {
+            if (!file._id) throw new Error("Contratto non trovato");
+            const ext = file.nome.split(".").pop() || "";
+            await downloadSwotFile(`${import.meta.env.VITE_API_STOCKS}swot/files/drive/${encodeURIComponent(file._id + "." + ext)}`,
+                file.nome, token, scope, request);
+            enqueueSnackbar(`Download di ${file.nome} avviato`, { title: "Successo", type: "success" });
+        } catch (error: any) {
+            if (error?.name !== "AbortError") enqueueSnackbar("Impossibile scaricare il contratto", { title: "Ops..", type: "error" });
+        } finally {
+            downloads.current.delete(request);
+            handleLoadChange({ from: "download", bool: false });
         }
     };
 
     //Funzione per cancellare un contratto
     const deleteContract = async (contractId: string, quarterIndex: number, handleLoadChange: ({ from, bool }: { from: string; bool: boolean }) => void) => {
+        if (!canManage) return;
         if (!contractId) {
             return enqueueSnackbar("Dati insufficienti per l'eliminazione del contratto", {
                 title: 'Ops..',
@@ -494,6 +497,7 @@ const Overview: React.FC<OverviewProps> = ({
 
     //Funzione per cancellare il target di un trimestre
     const deleteTarget = async (quarterIndex: number, quarter: QuarterData, handleLoadChange: ({ from, bool }: { from: string; bool: boolean }) => void) => {
+        if (!canManage) return;
         const sectionKey = tabType[tabActived.key].prop_key as SectionKey;
 
         if (!quarter || !sectionKey || !quarter[sectionKey] || !quarter[sectionKey]?.id_quarter_target) {
@@ -563,11 +567,11 @@ const Overview: React.FC<OverviewProps> = ({
                                 onFilesDropped={handleFilesDropped}
                                 downloadFile={downloadFile}
                                 deleteContract={deleteContract}
-                                CheckAdminDev={CheckAdminDev}
+                                canManage={canManage}
                                 deleteTarget={deleteTarget}
                                 openObjectiveDialog={openObjectiveDialog}
                                 currentUser={Boolean(currentUser)}
-                                disabledDrag={!data?.brand || !data?.linea || !data?.gruppo || !data?.famiglia}
+                                disabledDrag={!canManage || !data?.brand || !data?.linea || !data?.gruppo || !data?.famiglia}
                             />
                         </motion.div>
                     );
