@@ -1,66 +1,40 @@
 import { enqueueSnackbar } from 'components/MessageBox';
-import { FetchData } from 'examples/Fetch';
-import { UserState } from 'types/UserContext';
+import type { UserState } from 'types/UserContext';
+import { postSblocco, restartSbloccoRequest, searchBody, sbloccoError } from '../../api';
+import type { RequestRef, SearchParam } from '../../api';
+export type { SearchParam } from '../../api';
 
-
-interface SearchParam {
-    stato?: any;
-    com?: object;
-    dateRange?: {
-        da: any;
-        a: any;
-    } | null;
-}
-interface ChronoAPIProps {
-    userContext: UserState,
-    abortController: any;
+interface ListProps {
+    userContext: UserState;
+    abortController: RequestRef;
     searchParam?: SearchParam;
-    ofs: any;
-
-    setTableTotalData: (prev: number) => void;
-    setTableEuroTotal: (prev: number) => void;
+    ofs: { current: number };
     setErr: (prev: boolean) => void;
     setOnLoad: (prev: boolean) => void;
     setData: (prev: any) => void;
-};
+    setTableTotalData: (prev: number) => void;
+    setTableEuroTotal: (prev: number) => void;
+    onSuccess?: () => void;
+}
 
-export function ChronoAPI({ userContext, abortController, setData,
-    setErr, setOnLoad, searchParam, setTableTotalData, setTableEuroTotal, ofs }: ChronoAPIProps): void {
-    if (userContext.details === undefined) { return; }
-
-    let filters = { tk: userContext.token, ofs: 0, fsc: true };
-
-    if (searchParam) {
-        if (searchParam.stato != null) {
-            Object.assign(filters, { stato: searchParam.stato });
-        };
-        if (searchParam.dateRange) {
-            Object.assign(filters, { dateRange: searchParam.dateRange });
-        };
-    };
-
-    FetchData(`${import.meta.env.VITE_API_ORDER}fb/extbdg/gt-rq`, 'POST', filters, abortController).then(async (res: any) => {
-        setData(res.data);
-        if (res && res?.total != null) {
-            setTableTotalData(res.total);
-        };
-        if (res && res?.euroTotal !== null) {
-            setTableEuroTotal(res.euroTotal);
-        };
-        ++ofs.current;
-        setOnLoad(false);
-    }).catch((error: any) => {
-        setOnLoad(false);
-        setErr(true);
-        
-        if (error.name !== 'AbortError') {
-            console.error(error);
-            let error_ = "Sembra che ci sia stato un problema nel recuperare i dati della cronologia, perfavore contatta l'assistenza"
-            if (error && error?.msg) { error_ = error.msg; };
-            return enqueueSnackbar(error_, {
-                title: 'Ops..',
-                type: 'error',
-            });
-        };
-    });
+export function ChronoAPI({ userContext, abortController, setData, setOnLoad,
+    setTableTotalData, setTableEuroTotal, searchParam, ofs, onSuccess }: ListProps): void {
+    if (!userContext.details) return;
+    restartSbloccoRequest(abortController);
+    setOnLoad(true);
+    postSblocco('gt-rq', searchBody(searchParam ?? { stato: 0 }, 0, false, true), abortController)
+        .then(res => {
+            if (!Array.isArray(res?.data)) throw new Error("Risposta lista non valida");
+            setData(res.data);
+            setTableTotalData(res.total ?? 0);
+            setTableEuroTotal(res.euroTotal ?? 0);
+            ofs.current = 1;
+            onSuccess?.();
+            setOnLoad(false);
+        })
+        .catch(error => {
+            if (error.name === 'AbortError') return;
+            setOnLoad(false);
+            enqueueSnackbar(sbloccoError(error, "Impossibile recuperare le richieste di sblocco"), { title: 'Ops..', type: 'error' });
+        });
 }

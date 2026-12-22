@@ -1,6 +1,7 @@
 import React from "react";
 import { TableVirtualized } from "components/Virtualized/table";
 import { getData as getBackordersDetailsData } from "../fetchData/backorders/detailsData";
+import { useBackordersPages } from "../fetchData/backorders/useBackordersPages";
 import { FDDialog } from "@nex/fd-ui";
 
 
@@ -35,82 +36,12 @@ export const BackordersDetailsPanel: React.FC<BackordersDetailsPanelProps> = ({
     customerCode,
     customerLabel,
 }) => {
-    const [rows, setRows] = React.useState<any[]>([]); //righe tabella dettaglio
-    const [total, setTotal] = React.useState<number>(0); //totale record dal BE
-    const [loading, setLoading] = React.useState(false); //stato loading fetch
-    const offsetRef = React.useRef(0); //offset paging per infinite scroll
-    const abortController = React.useRef<AbortController | null>(null); //abort fetch
-
-    /**
-     * Costruisce il body per la rotta di dettaglio backorders (cmp + agentCodes + ccli).
-     * @returns
-     */
-    const makeBody = React.useCallback(() => {
-        const body: any = { cmp: companySelected };
-        if (agentCodes?.length) body.agentCodes = agentCodes;
-        if (customerCode) body.ccli = customerCode;
-        return body;
-    }, [companySelected, agentCodes, customerCode]);
-
-    /**
-     * Fetch prima pagina (quando la modale si apre).
-     * Resetta offset e righe prima di chiamare il BE.
-     * @returns
-     */
-    const fetchFirstPage = React.useCallback(async () => {
-        if (!open) return;
-        if (!userContext?.token) return;
-        if (!customerCode) return;
-
-        setLoading(true);
-        offsetRef.current = 0;
-        setRows([]);
-
-        await getBackordersDetailsData({
-            userContext,
-            abortController,
-            body: makeBody(),
-            offset: offsetRef,
-            setData: setRows,
-            setErr: () => { },
-            ChangeLoadStatus: () => { },
-            setTotal,
-        });
-
-        setLoading(false);
-    }, [open, userContext?.token, customerCode, makeBody]);
-
-    // gestione apertura/chiusura modale
-    React.useEffect(() => {
-        if (open && customerCode) {
-            fetchFirstPage();
-        } else if (!open) {
-            setRows([]);
-            setTotal(0);
-            offsetRef.current = 0;
-        }
-    }, [open, customerCode, fetchFirstPage]);
-
-    /**
-     * Infinite scroll: carica altre righe finché non raggiunge il totale.
-     * @returns Promise<boolean>
-     */
-    const infiniteScroll = React.useCallback(() => {
-        if (!userContext?.token) return Promise.resolve(false);
-        if (!open) return Promise.resolve(false);
-        if (loading || (total && rows.length >= total)) return Promise.resolve(false);
-
-        return getBackordersDetailsData({
-            userContext,
-            abortController,
-            body: makeBody(),
-            offset: offsetRef,
-            setData: setRows,
-            setErr: () => { },
-            ChangeLoadStatus: () => { },
-            setTotal,
-        }) as unknown as Promise<any>;
-    }, [userContext?.token, open, loading, total, rows.length, makeBody]);
+    const body = { cmp: companySelected ?? 0, ...(agentCodes?.length ? { agentCodes } : {}), ccli: customerCode };
+    const authz = userContext?.details?.authz;
+    const sessionKey = JSON.stringify([userContext?.details?._id ?? userContext?.details?.id, authz?.tenant, authz?.activeGroupId, authz?.version, authz?.caps, authz?.denied]);
+    const { rows, setRows, total, loading, next: infiniteScroll } = useBackordersPages(
+        getBackordersDetailsData, body, Boolean(open && customerCode && userContext?.token && authz?.activeGroupId), sessionKey
+    );
 
     if (!open) return null;
 

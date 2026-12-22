@@ -14,7 +14,6 @@ import { SendRequestAPI } from './fetchData/sendRequest';
 import { ChronoMyRequests } from './components/chrono/chronoMyRequests';
 import { Success } from 'components/Success';
 import { Comments } from '../extraPanel/comments';
-import { useMaterialUIController } from 'context/index';
 import { TipiFido } from './components/blocks/tipiFido';
 import { enqueueSnackbar } from 'components/MessageBox';
 import { CustomersOrdersTable } from './customersOrdersTable';
@@ -29,41 +28,6 @@ import { IoReturnDownBack, IoCloseOutline } from "react-icons/io5";
 // ——————————————————————————————————————————————————————————
 // TYPES & INTERFACES
 // ——————————————————————————————————————————————————————————
-interface DataClientFromManagementProps {
-    stato: 0 | 1 | 2,
-    codiceFb: number | string,
-    cliente: {
-        nome: string;
-        codice: string;
-        codiceIot: string
-        email: string;
-    };
-    creata: {
-        data: any;
-        nota: string;
-        da: {
-            _id: string;
-            username: string;
-        };
-    },
-    prodotti: {
-        ordineTotale: number;
-        dati: Array<any>;
-    }
-    fido: {
-        focelda: {
-            fatturati: object; //new
-            totale: number;
-            residuo: number;
-        }
-        iot: {
-            fatturati: object; //new
-            totale: number;
-            residuo: number;
-        }
-    };
-};
-
 interface DataClientProps {
     _id: string;
     stato: 0 | 1 | 2;
@@ -199,8 +163,6 @@ const IoCloseOutlineIcon = IoCloseOutline as React.FC<{ size?: number; className
 // COMPONENTS
 // ——————————————————————————————————————————————————————————
 const SkeletonLoad: React.FC<{}> = () => {
-    const [controller, dispatch] = useMaterialUIController();
-    const { darkMode } = controller;
 
     return <Fade in={true} timeout={400}><Stack gap={2}>
         <Stack direction='row' gap={1}>
@@ -218,14 +180,13 @@ const SkeletonLoad: React.FC<{}> = () => {
 // MAIN COMPONENT
 // ——————————————————————————————————————————————————————————
 export const UsersRequests: React.FC<UsersRequestsProps> = ({ userContext, setErr, elementToView, groupToView,
-    indexFromManagement, setDataFromManagement, dataFromManagement, checkAdminDev, commentsPanelStatus = false,
+    setDataFromManagement, dataFromManagement, checkAdminDev, commentsPanelStatus = false,
     openCommentsPanel = () => { }, closeCommentsPanel = () => { },
     isGroupedItems, searchForSingleItem,
     requestPanelStatus, openRequestPanel, closeRequestPanel, tourRegister, onFbSearchErrorDuringTour, closeManagementOverview
 }) => {
     const { DeleteBlock, CloseBlock } = useGeneralDataContext();
 
-    const socketNTIF = React.useRef(null);
     const abortController = React.useRef<AbortController | null>(null);
     const cancelRequest = () => {
         if (abortController.current) {
@@ -354,189 +315,45 @@ export const UsersRequests: React.FC<UsersRequestsProps> = ({ userContext, setEr
      * @param esito 1 | 2 => Definsce se è stato accettato o rifiutato l'elemento.
      */
     const Send = ({ tp, esito }: { tp?: 0 | 1 | 2, esito?: 1 | 2 }) => {
-        if (!userContext || !userContext.details) {
-            return enqueueSnackbar("Sembra che ci sia stato un errore interno, perfavore ricarica la pagina.", {
-                title: 'Ops..',
-                type: 'error',
-            });
-        };
-        setOnSendLoad(true);
-
+        if (!userContext?.details || onSendLoad) return;
+        const fail = (message: string) => enqueueSnackbar(message, { title: "Richiesta bloccata", type: "warning" });
         let prepareObj: any;
-        //creazione
-        if (tp === 0 || !tp && generalData) {
-            const ordineTotale = calculateProductTotals(generalData?.dati ?? []).totaleNetto;
-            //controllo sul totale dell'ordine in modo da evitare ordini con importo 0€
-            if (ordineTotale == 0) {
-                return enqueueSnackbar("Non è possibile richiedere uno sblocco se il totale ordine è uguale a zero.", {
-                    title: 'Richiesta bloccata',
-                    type: 'warning',
-                });
-            };
-
-            prepareObj = {
-                stato: 0,
-                codiceFb: generalData?.dettagli?.numeroOrdine,
-                cliente: generalData?.dettagli.cliente,
-                creata: {
-                    data: new Date(),
-                    nota: handleNote,
-                    da: {
-                        _id: userContext.details?._id,
-                        username: userContext.details?.username
-                    }
-                },
-                prodotti: {
-                    ordineTotale,
-                    dati: JSON.stringify(generalData?.dati)
-                },
-                fido: {
-                    focelda: {
-                        fatturati: generalData?.fido.focelda.fatturati,
-                        residuo: generalData?.fido.focelda.residuo,
-                        tipi: generalData?.fido.focelda.tipi,
-                        totale: generalData?.fido.focelda.totale
-                    },
-                    iot: {
-                        fatturati: generalData?.fido.iot.fatturati,
-                        residuo: generalData?.fido.iot.residuo,
-                        tipi: generalData?.fido.iot.tipi,
-                        totale: generalData?.fido.iot.totale
-                    }
-                }
-            };
-        } else if (tp === 2) { //invia richiesta gruppo
-            const fbOrderList = generalCheck ? Object.keys(generalCheck) : [];
-            if (generalCheck && fbOrderList.length > 0) {
-                const selectedRows = (generalDataOrders?.dati ?? [])
-                    .filter((x: { codice: string | number }) => fbOrderList.includes(String(x.codice)));
-                const ordineTotale = calculateSelectedFbTotals(selectedRows).totaleNetto;
-
-                //controllo sul totale dell'ordine in modo da evitare ordini con importo 0€
-                if (ordineTotale == 0) {
-                    setOnSendLoad(false);
-                    return enqueueSnackbar("Non è possibile richiedere uno sblocco se il totale ordine è uguale a zero.", {
-                        title: 'Richiesta bloccata',
-                        type: 'warning',
-                    });
-                };
-
-                prepareObj = {
-                    stato: 0,
-                    cliente: generalDataOrders?.dettagli.cliente,
-                    creata: {
-                        data: new Date(),
-                        nota: handleNote,
-                        da: {
-                            _id: userContext.details?._id,
-                            username: userContext.details?.username
-                        }
-                    },
-                    codiciFb: fbOrderList,
-                    ordiniFb: JSON.stringify(
-                        generalDataOrders?.dati
-                            .filter((x: { codice: string, data: string, totale: number }) => fbOrderList.includes(x.codice.toString()))
-                            .map((x) => ({ codice: x.codice, data: x.data, totale: x.totale,
-                                scontoIncondizionato: x.scontoIncondizionato ?? 0 }))
-                    ),
-                    fido: {
-                        focelda: {
-                            fatturati: generalDataOrders?.fido.focelda.fatturati,
-                            residuo: generalDataOrders?.fido.focelda.residuo,
-                            tipi: generalDataOrders?.fido.focelda.tipi,
-                            totale: generalDataOrders?.fido.focelda.totale
-                        },
-                        iot: {
-                            fatturati: generalDataOrders?.fido.iot.fatturati,
-                            residuo: generalDataOrders?.fido.iot.residuo,
-                            tipi: generalDataOrders?.fido.iot.tipi,
-                            totale: generalDataOrders?.fido.iot.totale
-                        }
-                    },
-                    prodotti: {
-                        ordineTotale: ordineTotale
-                    }
-                };
-
-                setGeneralDataOrders((prev: any) => {
-                    return {
-                        ...prev,
-                        dati: prev.dati.filter((x: { codice: string, checkbox: boolean }) => !x.checkbox)
-                    };
-                });
-
-                setGeneralCheck(null);
-            } else {
-                //sembra che non ci siano elementi selezionati.
-                setOnSendLoad(false);
-                return enqueueSnackbar("Prima di inviare la richiesta, perfavore seleziona uno o piu FB.", {
-                    title: 'Nessun FB selezionato',
-                    type: 'warning',
-                });
-            };
-        } else if (setDataFromManagement !== undefined && esito && indexFromManagement !== undefined && generalDataOrders) {//modifica l'esito del gruppo
-            prepareObj = {
-                stato: esito,
-                codiciFb: generalDataOrders.dettagli.codiciFb,
-                cliente: generalDataOrders.dettagli.cliente,
-                esito: {
-                    data: new Date(),
-                    nota: handleNote,
-                    da: {
-                        _id: userContext.details._id,
-                        username: userContext.details.username
-                    }
-                },
-                creata: {
-                    data: generalDataOrders.creata.data,
-                    nota: generalDataOrders.creata.nota,
-                    da: generalDataOrders.creata.da
-                }
-            };
-            setDataFromManagement((prev: DataClientFromManagementProps) => {
-                const copy = [...(prev as any)];
-                copy[indexFromManagement].stato = esito;
-                copy[indexFromManagement].esito = prepareObj.esito;
-                return copy;
-            });
-
-            CloseBlock({ idBlock: generalDataOrders._id, settings: { emit: true } });
-            DeleteBlock({ idBlock: generalDataOrders._id });
-        } else if (setDataFromManagement !== undefined && esito && indexFromManagement !== undefined && generalData) {
-            prepareObj = {
-                stato: esito,
-                codiceFb: generalData?.dettagli?.numeroOrdine,
-                cliente: generalData?.dettagli?.cliente,
-                esito: {
-                    data: new Date(),
-                    nota: handleNote,
-                    da: {
-                        _id: userContext.details?._id,
-                        username: userContext.details?.username
-                    }
-                },
-                creata: {
-                    data: generalData.creata.data,
-                    nota: generalData.creata.nota,
-                    da: generalData.creata.da
-                }
-            };
-            setDataFromManagement((prev: DataClientFromManagementProps) => {
-                const copy = [...(prev as any)];
-                copy[indexFromManagement].stato = esito;
-                copy[indexFromManagement].esito = prepareObj.esito;
-                return copy;
-            });
-
-            CloseBlock({ idBlock: generalData._id, settings: { emit: true } });
-            DeleteBlock({ idBlock: generalData._id });
-        };
-
-        //Azione nel Send
+        let selectedCodes: string[] = [];
+        const type = tp ?? 0;
+        if (type === 0) {
+            if (!generalData?.dettagli?.numeroOrdine) return fail("Seleziona un FB.");
+            if (calculateProductTotals(generalData.dati ?? []).totaleNetto === 0) return fail("Non è possibile richiedere uno sblocco se il totale ordine è uguale a zero.");
+            prepareObj = { stato: 0, codiceFb: generalData.dettagli.numeroOrdine,
+                cliente: { codice: generalData.dettagli.cliente.codice }, creata: { nota: handleNote } };
+        } else if (type === 2) {
+            selectedCodes = generalCheck ? Object.keys(generalCheck).filter(code => generalCheck[code]) : [];
+            if (!generalDataOrders || !selectedCodes.length) return fail("Prima di inviare la richiesta, seleziona uno o più FB.");
+            const selectedRows = (generalDataOrders.dati ?? []).filter((x: { codice: string | number }) => selectedCodes.includes(String(x.codice)));
+            if (calculateSelectedFbTotals(selectedRows).totaleNetto === 0) return fail("Non è possibile richiedere uno sblocco se il totale ordine è uguale a zero.");
+            prepareObj = { stato: 0, codiciFb: selectedCodes, cliente: { codice: generalDataOrders.dettagli.cliente.codice }, creata: { nota: handleNote } };
+        } else {
+            const request = generalDataOrders ?? generalData;
+            if (!checkAdminDev || !setDataFromManagement || !request?._id || (esito !== 1 && esito !== 2))
+                return fail("Richiesta non valida.");
+            prepareObj = { _id: request._id, stato: esito, esito: { nota: handleNote } };
+        }
+        setOnSendLoad(true);
         return SendRequestAPI({
-            userContext, abortController, setErr, socketNTIF, generalDataCreataDa: (generalData || generalDataOrders)?.creata?.da?.username,
-            setOnLoad: setOnSendLoad, ChangeSendPanelStatus,
-            tp: (tp || 0), objToSend: prepareObj, setHandleNote, setFBAlreadyInRequest, setSuccess
+            userContext, abortController, setErr, setOnLoad: setOnSendLoad, ChangeSendPanelStatus,
+            tp: type, objToSend: prepareObj, setHandleNote, setFBAlreadyInRequest, setSuccess,
+            onCommitted: (saved) => {
+                if (type === 2) {
+                    setGeneralDataOrders((prev: any) => prev ? { ...prev,
+                        dati: prev.dati.filter((x: { codice: string | number }) => !selectedCodes.includes(String(x.codice))) } : prev);
+                    setGeneralCheck(null);
+                } else if (type === 1 && setDataFromManagement) {
+                    // Apply the server-confirmed result by immutable ID, not by a possibly stale row index.
+                    setDataFromManagement((prev: any[]) => prev.map(row => String(row._id) === String(saved._id)
+                        ? { ...row, stato: saved.stato, esito: saved.esito } : row));
+                    CloseBlock({ idBlock: String(saved._id), settings: { emit: true } });
+                    DeleteBlock({ idBlock: String(saved._id) });
+                }
+            }
         });
     };
 
@@ -590,6 +407,8 @@ export const UsersRequests: React.FC<UsersRequestsProps> = ({ userContext, setEr
      * Funzione di ritorno alla schermata precedente.
      */
     function GoBack() {
+        if (onSendLoad) return;
+        abortController.current?.abort();
         const isValidGroup = generalDataOrders && Object.keys(generalDataOrders).length > 0;
         const isValidElement = generalData && Object.keys(generalData).length > 0;
 
@@ -604,6 +423,7 @@ export const UsersRequests: React.FC<UsersRequestsProps> = ({ userContext, setEr
             console.log("torno alla lista iniziale", isValidGroup, isValidElement, !dataFromManagement);
             setGeneralData(null);
             setGeneralDataOrders(null);
+            setGeneralCheck(null);
         };
 
         setTableData([]);
@@ -614,7 +434,7 @@ export const UsersRequests: React.FC<UsersRequestsProps> = ({ userContext, setEr
     return <FDBox
         className={`w-full h-full flex flex-col space-y-4`}
         variant="ghost"
-        color="light"
+        color="neutral"
         asMotion={true}
         style={{ position: 'relative' }}
     >
@@ -633,7 +453,7 @@ export const UsersRequests: React.FC<UsersRequestsProps> = ({ userContext, setEr
                     dataTooltipContent='Torna indietro' dataTooltipId='general-documents-tooltip'
                     className='border nex-op-panel-border-strong'
                     onClick={GoBack} icon={<IoReturnDownBackIcon size={18} />} />}
-            <FDIconButton rounded='md' variant='danger' dataTour="sblocco-modal-close"
+            <FDIconButton rounded='md' variant='text' ariaLabel="Chiudi dettaglio" dataTour="sblocco-modal-close"
                 dataTooltipContent='Chiudi' dataTooltipId='general-documents-tooltip'
                 onClick={(e) => {
                     if (checkAdminDev && tourOpen) {

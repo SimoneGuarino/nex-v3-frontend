@@ -1,5 +1,5 @@
 import React from "react";
-import { FetchData } from "examples/Fetch";
+import { fetchBackordersPage } from "layouts/clienti/fetchData/backorders/api";
 import type {
     AnyRecord,
     BackordersDetailsPayload,
@@ -7,7 +7,6 @@ import type {
     PanelMode,
 } from "../types";
 import {
-    ensureTrailingSlash,
     formatCurrencyIt,
     formatDateMaybe,
     formatNumberIt,
@@ -22,6 +21,13 @@ import {
     SectionPill,
 } from "../components/sectionUi";
 import { FaPlus } from "react-icons/fa";
+import { CustomersPanelSectionSkeleton } from "../components/CustomersPanelSectionSkeleton";
+
+// Presentation only: an outstanding quantity is a warning, an inbound quantity is information.
+function quantityTone(value: unknown, positive: "warn" | "info"): "warn" | "info" | "neutral" {
+    const quantity = Number(value);
+    return Number.isFinite(quantity) && quantity > 0 ? positive : "neutral";
+}
 
 type Group = {
     key: string;
@@ -54,7 +60,6 @@ export const Backorders: React.FC<{
     onOpenDetails?: () => void;
 }> = ({ mode, customerCode, summary, details, onOpenDetails }) => {
     const isSummary = mode === "summary";
-    const base = ensureTrailingSlash(import.meta.env.VITE_API_CUSTOMERSFIDO);
 
     const totalRows = summary?.totalRows ?? details?.total ?? 0;
     const agg = summary?.agg ?? null;
@@ -68,6 +73,7 @@ export const Backorders: React.FC<{
 
     const [loading, setLoading] = React.useState(false);
     const [hasErr, setHasErr] = React.useState(false);
+    const active = React.useRef<AbortController | null>(null);
 
     // ✅ inizializzo dallo store (precaricato)
     const [items, setItems] = React.useState<AnyRecord[]>(() => details?.items ?? []);
@@ -78,13 +84,15 @@ export const Backorders: React.FC<{
     const [view, setView] = React.useState<"list" | "item">("list");
     const [selectedKey, setSelectedKey] = React.useState<string | null>(null);
 
-    // se cambia "details" (es. riapri pannello con altro cliente) riallineo lo stato
-    React.useEffect(() => {
-        if (isSummary) return;
-        setItems(details?.items ?? []);
-        setTotal(details?.total ?? 0);
-        setOfs(details?.nextOfs ?? 0);
-    }, [isSummary, details?.items, details?.total, details?.nextOfs]);
+    // Abort on payload change, section close or group (parent keyed) remount.
+    React.useLayoutEffect(() => {
+        active.current?.abort(); active.current = null;
+        if (!isSummary) {
+            setItems(details?.items ?? []); setTotal(details?.total ?? 0); setOfs(details?.nextOfs ?? 0);
+            setLoading(false); setHasErr(false);
+        }
+        return () => { active.current?.abort(); active.current = null; };
+    }, [isSummary, details, customerCode]);
 
     const groups = React.useMemo(() => buildGroups(items), [items]);
 
@@ -94,30 +102,22 @@ export const Backorders: React.FC<{
     }, [groups, selectedKey]);
 
     async function loadPage(nextOfs: number) {
-        setLoading(true);
-        setHasErr(false);
-
+        if (!details?.requestBody || isSummary || active.current) return;
+        const controller = new AbortController();
+        active.current = controller;
+        setLoading(true); setHasErr(false);
         try {
-            const url = `${base}customers/backorders/details?ofs=${nextOfs}`;
-
-            // ✅ IMPORTANTISSIMO: il BE legge ccli -> customerCode (body) NON viene parsato
-            const payload = {
-                limit: PAGE_SIZE,
-                ccli: String(customerCode ?? "").trim(),
-            };
-
-            const res: any = await FetchData(url, "POST", payload, new AbortController());
-            const newItems = Array.isArray(res?.items) ? res.items : [];
-            const newTotal = Number(res?.total ?? 0);
-
-            setTotal(Number.isFinite(newTotal) ? newTotal : 0);
-            setItems((prev) => (nextOfs === 0 ? newItems : [...(prev || []), ...newItems]));
-            setOfs(nextOfs + newItems.length);
-        } catch (e: any) {
-            console.error(e);
-            setHasErr(true);
+            const page = await fetchBackordersPage("details", details.requestBody, nextOfs, controller.signal, PAGE_SIZE);
+            if (controller.signal.aborted || active.current !== controller) return;
+            setTotal(page.total);
+            setItems(prev => nextOfs === 0 ? page.items : [...prev, ...page.items]);
+            setOfs(page.items.length ? nextOfs + page.items.length : page.total);
+        } catch (error) {
+            if (!controller.signal.aborted && active.current === controller) {
+                console.error(error); setItems([]); setTotal(0); setOfs(0); setHasErr(true);
+            }
         } finally {
-            setLoading(false);
+            if (active.current === controller) { active.current = null; setLoading(false); }
         }
     }
 
@@ -159,8 +159,8 @@ export const Backorders: React.FC<{
 
                 <div className="p-4 space-y-3">
                     <SectionBlock contentClassName="space-y-2">
-                        <SectionKeyValue k="Quantita residua" v={residuoAgg != null ? formatNumberIt(residuoAgg) : "-"} />
-                        <SectionKeyValue k="In consegna" v={consegnaAgg != null ? formatNumberIt(consegnaAgg) : "-"} />
+                        <SectionKeyValue k="Quantita residua" v={<SectionPill tone={quantityTone(residuoAgg, "warn")}>{residuoAgg != null ? formatNumberIt(residuoAgg) : "-"}</SectionPill>} />
+                        <SectionKeyValue k="In consegna" v={<SectionPill tone={quantityTone(consegnaAgg, "info")}>{consegnaAgg != null ? formatNumberIt(consegnaAgg) : "-"}</SectionPill>} />
                         <SectionKeyValue k="Totale (aggregato)" v={totaleAgg != null ? formatCurrencyIt(totaleAgg) : "-"} />
                     </SectionBlock>
 
@@ -178,7 +178,7 @@ export const Backorders: React.FC<{
 
     // details
     return (
-        <div className="space-y-3">
+        <div className="space-y-3" aria-busy={loading}>
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                     <SectionPill tone={(totalRows || total) > 0 ? "warn" : "neutral"}>
@@ -186,8 +186,8 @@ export const Backorders: React.FC<{
                     </SectionPill>
                     {agg && (
                         <>
-                            <SectionPill>residuo: <span className="ml-1 font-semibold">{formatNumberIt(residuoAgg)}</span></SectionPill>
-                            <SectionPill>in consegna: <span className="ml-1 font-semibold">{formatNumberIt(consegnaAgg)}</span></SectionPill>
+                            <SectionPill tone={quantityTone(residuoAgg, "warn")}>residuo: <span className="ml-1 font-semibold">{formatNumberIt(residuoAgg)}</span></SectionPill>
+                            <SectionPill tone={quantityTone(consegnaAgg, "info")}>in consegna: <span className="ml-1 font-semibold">{formatNumberIt(consegnaAgg)}</span></SectionPill>
                             <SectionPill>totale: <span className="ml-1 font-semibold">{formatCurrencyIt(totaleAgg)}</span></SectionPill>
                         </>
                     )}
@@ -207,7 +207,7 @@ export const Backorders: React.FC<{
 
                     <SectionActionButton
                         onClick={() => loadPage(0)}
-                        disabled={loading}
+                        disabled={loading || !details?.requestBody}
                     >
                         <span>{loading ? "Aggiorno..." : "Ricarica"}</span>
                     </SectionActionButton>
@@ -215,26 +215,20 @@ export const Backorders: React.FC<{
             </div>
 
             {hasErr && (
-                <div className="rounded-2xl border nex-op-panel-danger-border nex-op-panel-danger-bg px-4 py-3">
+                <div role="alert" className="rounded-2xl border nex-op-panel-danger-border nex-op-panel-danger-bg px-4 py-3">
                     <p className="text-[12px] font-semibold nex-op-danger">Errore nel caricamento backorders</p>
                     <p className="mt-1 text-[11px] nex-op-danger">
-                        Controlla la console per dettagli.
+                        Riprova con Ricarica.
                     </p>
                 </div>
             )}
 
             {loading && items.length === 0 && (
-                <div className="rounded-2xl border nex-op-border nex-op-panel-translucent p-4">
-                    <div className="h-3 w-40 rounded nex-op-skeleton animate-pulse" />
-                    <div className="mt-4 space-y-2">
-                        <div className="h-2 w-full rounded nex-op-skeleton animate-pulse" />
-                        <div className="h-2 w-5/6 rounded nex-op-skeleton animate-pulse" />
-                    </div>
-                </div>
+                <CustomersPanelSectionSkeleton />
             )}
 
             {!loading && items.length === 0 && !hasErr && (
-                <div className="rounded-2xl border nex-op-border nex-op-panel-translucent p-4">
+                <div role="status" className="rounded-2xl border nex-op-border nex-op-panel-translucent p-4">
                     <p className="text-[11px] nex-op-muted">Nessun backorder trovato.</p>
                 </div>
             )}
@@ -272,7 +266,7 @@ export const Backorders: React.FC<{
                                     <SectionPill tone="neutral">
                                         righe: <span className="ml-1 font-semibold">{formatNumberIt(g.righe)}</span>
                                     </SectionPill>
-                                    <SectionPill tone={g.qtyResidua > 0 ? "warn" : "neutral"}>
+                                    <SectionPill tone={quantityTone(g.qtyResidua, "warn")}>
                                         residuo: <span className="ml-1 font-semibold">{formatNumberIt(g.qtyResidua)}</span>
                                     </SectionPill>
                                 </div>
@@ -295,7 +289,7 @@ export const Backorders: React.FC<{
                     {/* load more */}
                     <div className="flex items-center justify-center">
                         <SectionActionButton
-                            disabled={loading || (total > 0 && items.length >= total)}
+                            disabled={loading || !details?.requestBody || ofs >= total}
                             onClick={() => loadPage(ofs)}
                             className="px-4 py-2"
                         >

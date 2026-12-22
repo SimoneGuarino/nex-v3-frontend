@@ -1,5 +1,5 @@
 import { enqueueSnackbar } from 'components/MessageBox';
-import { FetchData } from 'examples/Fetch';
+import { postSblocco, sbloccoError } from '../../api';
 import { UserState } from 'types/UserContext';
 
 
@@ -13,17 +13,18 @@ interface FindOrderAPIProps {
     setErr: (prev: boolean) => void;
     setOnLoad: (prev: boolean) => void;
     setTableData: (prev: any) => void;
+    onFbSearchErrorDuringTour?: () => void;
     handleComplete?: (data: { singleData: any }) => void;
 };
 
 export function FindOrderAPI({ userContext, abortController, setGeneralData, setTableData,
-    setErr, setOnLoad, nord, only_tb_dt, handleComplete }: FindOrderAPIProps): void {
+    setErr, setOnLoad, nord, only_tb_dt, handleComplete, onFbSearchErrorDuringTour }: FindOrderAPIProps): void {
     if (userContext.details === undefined) { return; }
-    FetchData(`${import.meta.env.VITE_API_ORDER}fb/extbdg/gt-dt`, 'POST', {
-        tk: userContext.token,
+    postSblocco('gt-dt', {
         nord: nord,
         only_tb_dt: only_tb_dt,
     }, abortController).then(async (res: any) => {
+        if (!res || !Array.isArray(res.dati)) throw new Error("Risposta FB non valida");
         if (res) {
             setGeneralData(res);
             setTableData(res.dati);
@@ -33,9 +34,10 @@ export function FindOrderAPI({ userContext, abortController, setGeneralData, set
     }).catch((error: any) => {
         if (error.name !== "AbortError") {
             setOnLoad(false);
+            onFbSearchErrorDuringTour?.();
             console.error(error.name, error);
             let error_ = "Sembra che ci sia stato un problema nel trovare l'ordine, perfavore contatta l'assistenza";
-            if (error && error?.message) { error_ = error.message; };
+            error_ = sbloccoError(error, error_);
             return enqueueSnackbar(error_, {
                 title: 'Ops..',
                 type: 'error',
@@ -56,19 +58,19 @@ interface ExitinigOrderAPIProps {
 export function ExitinigOrderAPI({ userContext, abortController, setFBAlreadyInRequest,
     setErr, nord }: ExitinigOrderAPIProps): void {
     if (userContext.details === undefined) { return; }
-    FetchData(`${import.meta.env.VITE_API_ORDER}fb/extbdg/ex-rq`, 'POST', {
-        tk: userContext.token,
+    postSblocco('ex-rq', {
         fbc: nord,
     }, abortController).then(async (res: any) => {
+        if (typeof res?.exists !== "boolean") throw new Error("Risposta richiesta non valida");
         if (res) {
             setFBAlreadyInRequest(res.exists);
         };
     }).catch((error: any) => {
         if (error.name !== "AbortError") {
-            setErr(true);
+            setFBAlreadyInRequest(true);
             console.error(error);
             let error_ = "Sembra che ci sia stato un problema nel controllare l'ordine, perfavore contatta l'assistenza"
-            if (error && error?.msg) { error_ = error.msg; };
+            error_ = sbloccoError(error, error_);
             return enqueueSnackbar(error_, {
                 title: 'Ops..',
                 type: 'error',

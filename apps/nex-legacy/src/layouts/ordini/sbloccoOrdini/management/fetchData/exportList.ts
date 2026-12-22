@@ -1,7 +1,7 @@
 import type { MutableRefObject } from "react";
 import { enqueueSnackbar } from "components/MessageBox";
 import { downloadFile } from "utils/dwdFile";
-import { getAuthToken } from "utils/auth/authToken";
+import { assertSbloccoCurrent, managementFilters, restartSbloccoRequest, sbloccoResponse } from "../../api";
 import type { SearchParam } from "./tableData";
 
 export type OrdersUnlockExportFormat = "XLSX" | "CSV";
@@ -23,17 +23,6 @@ function parseFilename(contentDisposition: string | null): string | null {
     return match ? decodeURIComponent(match[1]) : null;
 }
 
-async function readErrorMessage(response: Response): Promise<string> {
-    try {
-        const payload = await response.json();
-        if (payload && typeof payload.msg === "string") return payload.msg;
-    } catch {
-        // La risposta potrebbe non essere JSON: si usa il fallback HTTP.
-    }
-
-    return `Errore durante l'esportazione (${response.status} ${response.statusText})`;
-}
-
 /**
  * Scarica dal servizio orders tutte le richieste appartenenti all'ultima
  * ricerca amministrativa applicata. Il file non dipende dai soli record
@@ -44,33 +33,14 @@ export async function ExportOrdersUnlockListAPI({
     format,
     abortController,
 }: ExportOrdersUnlockListArgs): Promise<void> {
-    abortController.current = new AbortController();
-
+    restartSbloccoRequest(abortController);
     try {
-        const headers: Record<string, string> = {
-            Accept: format === "XLSX"
-                ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                : "text/csv",
-            "Content-Type": "application/json",
-        };
-        const token = getAuthToken();
-        if (token) headers.Authorization = `Bearer ${token}`;
-
-        const response = await fetch(
-            `${import.meta.env.VITE_API_ORDER}fb/extbdg/export-list`,
-            {
-                method: "POST",
-                headers,
-                body: JSON.stringify({ filters, format }),
-                signal: abortController.current.signal,
-            },
-        );
-
-        if (!response.ok) {
-            throw new Error(await readErrorMessage(response));
-        }
-
+        const accept = format === "XLSX"
+            ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            : "text/csv";
+        const { response, signal } = await sbloccoResponse("export-list", { filters: managementFilters(filters), format }, abortController, accept);
         const blob = await response.blob();
+        assertSbloccoCurrent(signal);
         const filename = parseFilename(response.headers.get("Content-Disposition"))
             || fallbackFilename(format);
 

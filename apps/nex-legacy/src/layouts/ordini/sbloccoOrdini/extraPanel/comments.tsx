@@ -1,12 +1,12 @@
 import React from 'react';
 
-import { Avatar, Backdrop, Card, Divider, IconButton, Stack, Typography } from '@mui/material';
+import { Avatar, Backdrop, Card, Divider, Stack, Typography } from '@mui/material';
 import { PopupInfo } from 'components/PopupInfo';
+import { FDIconButton } from '@nex/fd-ui';
 import { icon_close, icon_info, icon_time } from 'config/icons';
 import { StringAvatar } from 'utils/stringToColor';
 
 import MDTypography from 'components/MDTypography';
-import { useMaterialUIController } from 'context/index';
 import { useTour } from "tour/TourProvider";
 
 interface MessageBlockProps {
@@ -17,8 +17,6 @@ interface MessageBlockProps {
     date: string;
 };
 const MessageBlock: React.FC<MessageBlockProps> = ({ username, title, message, date, direction }) => {
-    const [controller] = useMaterialUIController();
-    const { darkMode } = controller;
 
     return <Stack height='100%' width='100%' color='var(--nex-color-text-primary)' mt={1} gap={1}>
         <MDTypography variant='h6' sx={{ fontSize: '0.9rem', textAlign: direction }}>Nota da parte {title}</MDTypography>
@@ -33,7 +31,9 @@ const MessageBlock: React.FC<MessageBlockProps> = ({ username, title, message, d
                     : <MDTypography variant='body2' sx={{ fontSize: '0.9rem', textAlign: direction }}>L'utente non ha lasciato un commento</MDTypography>}
             </Stack>
             {message && <Avatar data-tooltip-content={username || 'Sistema'} data-tooltip-id='general-confg-suppliers-tooltip'
-                {...StringAvatar({ firstName: (username || 'Sistema') })} />}
+                sx={{ bgcolor: 'var(--nex-color-accent-soft)', color: 'var(--nex-color-accent-ink)' }}>
+                {StringAvatar({ firstName: (username || 'Sistema') }).children}
+            </Avatar>}
         </Stack>
     </Stack>
 }
@@ -60,8 +60,6 @@ interface CommentsProps {
     checkAdminDev?: boolean;
 };
 export const Comments: React.FC<CommentsProps> = ({ panelStatus, creata, esito, ChangePanelStatus, checkAdminDev }) => {
-    const [controller] = useMaterialUIController();
-    const { darkMode } = controller;
     //const { isOpen, index } = useTour();
     //const disableClose = isOpen && index === 8;
     const { isOpen, index: tourIndex } = useTour();
@@ -69,8 +67,8 @@ export const Comments: React.FC<CommentsProps> = ({ panelStatus, creata, esito, 
         (isOpen && checkAdminDev && tourIndex === 8) ||
         (isOpen && !checkAdminDev && tourIndex === 18);
 
-    return <Backdrop open={panelStatus} sx={{ color: 'var(--nex-color-text-primary)', zIndex: (theme: any) => theme.zIndex.drawer + 2 }}>
-        <Card sx={{ width: '40%', maxWidth: 600, height: 'fit-content', maxHeight: '70%', borderRadius: 5, p: 2, alignItems: 'center', position: 'relative', }} data-tour="sblocco-comm-2">
+    return <Backdrop open={panelStatus} sx={{ color: 'var(--nex-color-text-primary)', backgroundColor: 'var(--nex-overlay-backdrop)', zIndex: (theme: any) => theme.zIndex.drawer + 2 }}>
+        <Card sx={{ backgroundColor: 'var(--nex-color-surface-overlay)', color: 'var(--nex-color-text-primary)', width: '40%', maxWidth: 600, height: 'fit-content', maxHeight: '70%', borderRadius: 5, p: 2, alignItems: 'center', position: 'relative', }} data-tour="sblocco-comm-2">
             {lockInteractions && (
                 <div
                     aria-hidden="true"
@@ -85,19 +83,9 @@ export const Comments: React.FC<CommentsProps> = ({ panelStatus, creata, esito, 
             )}
             <Stack direction='row' width='100%' alignItems='center'>
                 <MDTypography variant='h4'>Commenti</MDTypography>
-                <IconButton sx={{
-                    ml: 'auto', backgroundColor: "var(--nex-color-danger)",
-                    "&:hover": { backgroundColor: "var(--nex-color-danger)", filter: "brightness(.9)" },
-                    '&.Mui-disabled': {
-                        opacity: 1,
-                        backgroundColor: "var(--nex-color-danger)",
-                        color: "var(--nex-color-danger-contrast)",
-                        cursor: 'default',
-                        pointerEvents: 'none',
-                    },
-                }} disabled={lockInteractions} onClick={() => ChangePanelStatus()} data-tour="sblocco-comm-close">
-                    {icon_close({ color: "var(--nex-color-danger-contrast)" })}
-                </IconButton>
+                <FDIconButton className="ml-auto" variant="text" rounded="md"
+                    ariaLabel="Chiudi commenti" disabled={lockInteractions} onClick={() => ChangePanelStatus()}
+                    data-tour="sblocco-comm-close" icon={icon_close({ color: "currentColor" })} />
             </Stack>
 
             <Divider sx={{ width: '100%', backgroundColor: 'var(--nex-color-border)' }} />

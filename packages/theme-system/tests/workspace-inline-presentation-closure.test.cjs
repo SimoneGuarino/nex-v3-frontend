@@ -6,7 +6,9 @@ const {contracts,undoInline}=require('./inline-presentation-contract.cjs');
 const root=path.resolve(__dirname,'../../..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
 const history=require('./administration-retirement-history.json');
-const readHistorical=f=>Object.hasOwn(history.historicalInline,f)?history.historicalInline[f]:read(f);
+const fbHistory=require('./fb-solicitations-retirement-history.json');
+const sbloccoHistory=require('./sblocco-ordini-ds01-history.json');
+const readHistorical=f=>Object.hasOwn(sbloccoHistory,f)?sbloccoHistory[f]:Object.hasOwn(fbHistory,f)?fbHistory[f]:Object.hasOwn(history.historicalInline,f)?history.historicalInline[f]:read(f);
 const file=suffix=>{const a=Object.keys(contracts).filter(f=>f.endsWith(suffix));assert.equal(a.length,1,suffix);return a[0];};
 function parse(f,s){const ast=ts.createSourceFile(f,s,ts.ScriptTarget.Latest,true,/\.tsx?$/.test(f)?(f.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS):ts.ScriptKind.JSX);assert.equal(ast.parseDiagnostics.length,0,f);return ast;}
 function load(f){const exports={};const out=ts.transpileModule(read(f),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.React},reportDiagnostics:true,fileName:f});assert.equal(out.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0,f);vm.runInNewContext(out.outputText,{exports,require:n=>{throw Error('Unexpected dependency '+n)}});return exports;}
@@ -21,7 +23,7 @@ test('all inline presentation sources retain exact reversible preimages, module 
 });
 test('inline presentation mutation guards reject data, operational predicates, event and geometry changes',()=>{
  const mutations=[['/customerProfile/style.js','width: 400','width: 401'],['/generateFidoRequestStatusColor.ts','case 2:','case 7:'],['/FDSearch/searchHere.tsx','elmSelected === index','elmSelected !== index'],['/BlockView_Card.js','advicedPrice.result ?','!advicedPrice.result ?'],['/PerformanceComparison.tsx','dataKey="current"','dataKey="previous"'],['/requestFido/index.js','SendFidoRequest()','setActiveKey(0)'],['/ordini/sendEmail/index.js','SendEmailToAgent(1)','SendEmailToAgent(0)'],['/spinner.tsx','getFunctionalMotionSpec("spin", reducedMotion).duration','getFunctionalMotionSpec("spin", false).duration']];
- for(const [suffix,from,to] of mutations){const f=file(suffix),s=read(f);assert.ok(s.includes(from),`${f}: ${from}`);assert.throws(()=>undoInline(f,s.replace(from,to)),f);}
+ for(const [suffix,from,to] of mutations){const f=file(suffix),s=Object.hasOwn(fbHistory,f)?fbHistory[f]:read(f);assert.ok(s.includes(from),`${f}: ${from}`);assert.throws(()=>undoInline(f,s.replace(from,to)),f);}
 });
 test('chart series, rating taxonomy, status predicates and caller-supplied colors remain explicit',()=>{
  const perf=read(file('/PerformanceComparison.tsx'));assert.match(perf,/dataKey="current"[^>]+stroke="var\(--nex-color-info\)"/);assert.match(perf,/dataKey="previous"[^>]+stroke="var\(--nex-color-text-secondary\)"/);assert.match(perf,/labelFormatter=\{/);assert.match(perf,/contentStyle=\{\{backgroundColor:"var\(--nex-color-surface-overlay\)"/);

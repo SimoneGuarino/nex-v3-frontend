@@ -1,9 +1,7 @@
 import React from 'react';
-import { Tag } from 'components/Tag/Tag';
 import { NumberToEuro } from 'utils/numberToEuro';
-import { statusList, StatusToColor } from '../../../statusToColor';
+import { SbloccoStatusTag } from '../../../statusTag';
 
-import { useMaterialUIController } from 'context/index';
 import { ConvertToItalianDate } from 'utils/italianDate';
 import { useGeneralDataContext } from 'context/GeneralDataContext';
 import { enqueueSnackbar } from 'components/MessageBox';
@@ -105,8 +103,6 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
         }
     };
 
-    const [controller, dispatch] = useMaterialUIController();
-    const { darkMode } = controller;
 
 
     /**
@@ -156,17 +152,16 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
     };
 
     const isSelected = rowSelected === index;
-    const statusColors = StatusToColor((statusList as any)[elm.stato], darkMode);
 
     const borderL = "border-l nex-op-border pl-4";
 
-    return <FDBox variant="gradient" asMotion={false} radius="2xl" onClick={handleClick} data-tour="sblocco-amm-details" data-selected={isSelected} //onClick={() => { setRowSelected(index); setOverviewStatus(true) }}
+    return <FDBox variant="solid" color="neutral" asMotion={false} radius="2xl" onClick={handleClick} data-tour="sblocco-amm-details" data-selected={isSelected} //onClick={() => { setRowSelected(index); setOverviewStatus(true) }}
         className="w-full !justify-start overflow-x-auto overflow-y-hidden 
         flex flex-row w-full items-center nex-op-text cursor-pointer gap-2
-        transition-colors nex-op-finance-row dark:border
+        transition-colors nex-op-finance-row border
         p-2">
         <div className="h-full flex flex-col items-center justify-center gap-1 min-w-[100px]">
-            <Tag text={statusList[elm.stato]} fontSize='0.7rem' color={statusColors.backgroundColor} textColor={statusColors.color} />
+            <SbloccoStatusTag state={elm.stato} />
 
             {(!elm.codiciFb || (elm.codiciFb && Array.isArray(elm.codiciFb) && elm.codiciFb.length == 0)) ?
                 <div className="flex flex-col items-center">

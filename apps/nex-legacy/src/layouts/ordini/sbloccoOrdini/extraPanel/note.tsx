@@ -69,7 +69,8 @@ export const Note: React.FC<NoteProps> = ({
                     <FDIconButton
                         disabled={disabledAll}
                         icon={IoCloseOutline({})}
-                        variant="danger"
+                        variant="text"
+                        ariaLabel="Chiudi richiesta"
                         onClick={() => (onRequestClose ? onRequestClose() : ChangeSendPanelStatus())}
                     />
                 </div>

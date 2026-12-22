@@ -1,13 +1,12 @@
+import type { SearchParam } from '../../../api';
 import React from 'react';
 
 import { icon_chrono, icon_forum, icon_note } from 'config/icons';
 import { ChronoAPI } from '../../fetchData/chronoData';
 import { GroupedVirtualized } from 'components/Virtualized/grouped';
-import { Tag } from 'components/Tag/Tag';
-import { statusList, StatusToColor } from '../../../statusToColor';
+import { SbloccoStatusTag } from '../../../statusTag';
 import { NumberToEuro } from 'utils/numberToEuro';
 import { FiltersBar } from './filters';
-import { useMaterialUIController } from 'context/index';
 
 import { InfiniteScrollAPI } from './fetchData/InfiniteScrollAPI';
 import { format } from 'date-fns';
@@ -91,8 +90,6 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
 
     const { isOpen, index: tourIndex, next } = useTour();
 
-    const [controller, dispatch] = useMaterialUIController();
-    const { darkMode } = controller;
 
     const CreateChat = async () => {
         if (!elm || !elm._id) {
@@ -154,11 +151,10 @@ export const RenderRow: React.FC<RenderRowProps> = ({ index, elm, setRowSelected
     // ——————————————————————————————————————————————————————————
     // RENDER
     // ——————————————————————————————————————————————————————————
-    const statusColors = StatusToColor((statusList as any)[elm.stato], darkMode);
-    return <div className="w-full rounded-2xl overflow-x-auto overflow-y-hidden nex-op-panel-subtle dark:border nex-op-border">
+    return <div className="w-full rounded-2xl overflow-x-auto overflow-y-hidden nex-op-panel-subtle border nex-op-border">
         <div className="flex flex-row w-full items-center px-6 py-4 nex-op-text">
             <div className="flex flex-col items-center gap-1 min-w-[100px]">
-                <Tag text={statusList[elm.stato]} fontSize='0.7rem' color={statusColors.backgroundColor} textColor={statusColors.color} />
+                <SbloccoStatusTag state={elm.stato} />
                 {(!elm.codiciFb || (elm.codiciFb && Array.isArray(elm.codiciFb) && elm.codiciFb.length == 0)) ?
                     <div className="flex flex-col items-center">
                         <p className="text-[0.7rem] font-light">Numero Fb:</p>
@@ -256,6 +252,7 @@ export const ChronoMyRequests: React.FC<ChronoMyRequestsProps> = ({
     const [onLoadFilters, seOnLoadFilters] = React.useState<boolean>(false);
 
 
+    const [appliedSearchParam, setAppliedSearchParam] = React.useState<SearchParam>({ stato: 0 });
     const [stateSelected, setStateSelected] = React.useState<string | number>(0);
     const [userSelected_Cliente, setUserSelected_Cliente] = React.useState<string | number>("");
     const [dateRangeStatus, setDateRangeStatus] = React.useState<boolean>(false);
@@ -283,16 +280,9 @@ export const ChronoMyRequests: React.FC<ChronoMyRequestsProps> = ({
     }, []);
 
     const infiniteScroll = () => {
-        const searchParam = {
-            stato: ((stateSelected as number) !== undefined && stateSelected !== "") ? stateSelected : null,
-            dateRange: dateRangeStatus ?
-                { da: new Date(dateState.da), a: new Date(dateState.a).setHours(23, 59, 59, 999) }
-                : null,
-        };
-
         return InfiniteScrollAPI({
             userContext, abortController, setData,
-            searchParam, setErr, offset: ofs.current
+            searchParam: appliedSearchParam, setErr, offset: ofs.current
         })
     };
 
@@ -303,7 +293,7 @@ export const ChronoMyRequests: React.FC<ChronoMyRequestsProps> = ({
             {icon_chrono({ width: 25, height: 25 })}
             <h2 className="text-xl font-semibold nex-op-text">Cronologia delle Richieste Effettuate</h2>
         </div>
-        <FiltersBar userContext={userContext} setData={setData} onLoadFilters={onLoadFilters} seOnLoadFilters={seOnLoadFilters}
+        <FiltersBar requestRef={abortController} onSearchApplied={setAppliedSearchParam} userContext={userContext} setData={setData} onLoadFilters={onLoadFilters} seOnLoadFilters={seOnLoadFilters}
             setTableTotalData={setTableTotalData} loadedNumberData={data.length} tableTotalData={tableTotalData} ofs={ofs}
             tableEuroTotal={tableEuroTotal} setTableEuroTotal={setTableEuroTotal}
             setErr={setErr} setOnLoadTable={setOnLoad} customersList={customersList} stateSelected={stateSelected} dateRangeStatus={dateRangeStatus} dateState={dateState}

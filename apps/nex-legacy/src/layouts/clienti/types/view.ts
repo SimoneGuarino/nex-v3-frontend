@@ -61,6 +61,7 @@ export interface ViewComponentProps<VExtra = unknown> {
 
     // facoltativi
     onSetResultsTotal?: (n: number) => void;
+    onBackordersExportSortChange?: (sort: import("../fetchData/backorders/api").BackordersSort) => void;
     onAnagraficaExportSortChange?: (sort: { sortField?: string; sortDirection?: "asc" | "desc" }) => void;
     onSetFidoTotals?: (x: { sfrs: number; sftot: number }) => void;
 

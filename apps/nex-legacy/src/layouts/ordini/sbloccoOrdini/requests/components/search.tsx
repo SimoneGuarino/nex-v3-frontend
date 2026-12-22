@@ -1,3 +1,4 @@
+import { restartSbloccoRequest } from "../../api";
 import React from 'react';
 
 import { Autocomplete, Card, Stack, TextField } from '@mui/material';
@@ -58,6 +59,7 @@ export const Search: React.FC<SearchProps> = ({
             });
         };
 
+        restartSbloccoRequest(abortController);
         setGeneralData(null);
         setTableData([]);
         setGeneralDataOrders(null);
@@ -66,13 +68,14 @@ export const Search: React.FC<SearchProps> = ({
         setOnLoad(true);
 
         if (handleOrderNumber && handleOrderNumber?.trim() !== "") {
+            setFBAlreadyInRequest(true);
             ExitinigOrderAPI({
                 userContext, abortController, setFBAlreadyInRequest,
                 setErr, nord: handleOrderNumber
             });
             return FindOrderAPI({
                 userContext, abortController, setGeneralData: setGeneralData, setTableData: setTableData,
-                setErr, setOnLoad, nord: handleOrderNumber,
+                setErr, setOnLoad, nord: handleOrderNumber, onFbSearchErrorDuringTour,
                 handleComplete: ({ singleData }) => { saveLastDetailForTour({singleData}); searchForSingleItem && (searchForSingleItem.current = true); }
             });
         } else if (customersCode && customersCode?.trim() !== "") {

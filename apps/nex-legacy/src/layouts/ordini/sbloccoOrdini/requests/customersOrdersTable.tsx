@@ -1,10 +1,10 @@
+import { restartSbloccoRequest } from "../api";
 import React from 'react';
 
 import { TableVirtualized } from 'components/Virtualized/table';
 import { Fade, Stack } from '@mui/material';
 import { icon_view } from 'config/icons';
 import { ExitinigOrderAPI, FindOrderAPI } from './fetchData/findOrder';
-import { useMaterialUIController } from 'context/index';
 
 
 
@@ -29,8 +29,6 @@ export const CustomersOrdersTable: React.FC<TableProps> = ({
     userContext, onLoad, checkAdminDev, data, abortController, setGeneralCheck,
     setGeneralData, setTableData, setOnLoad, setErr, setFBAlreadyInRequest, setData, saveLastDetailForTour
 }) => {
-    const [controller] = useMaterialUIController();
-    const { darkMode } = controller;
 
     const HandleCheckChange = ({ index, bool }: { index: number, bool: boolean }) => {
         setData((prev: any) => {
@@ -59,8 +57,10 @@ export const CustomersOrdersTable: React.FC<TableProps> = ({
     /** Cerca i dettagli del ordine FB quando la richiesta proviene da un gruppo */
     const Search = (index: number, allData: Array<{ codice: string }>) => {
         if (allData.length > 0 && index !== undefined) {
+            restartSbloccoRequest(abortController);
             setOnLoad(true);
             const elment = allData[index];
+            setFBAlreadyInRequest(true);
             ExitinigOrderAPI({
                 userContext, abortController, setFBAlreadyInRequest,
                 setErr, nord: elment.codice.toString()
@@ -83,11 +83,7 @@ export const CustomersOrdersTable: React.FC<TableProps> = ({
             key: [], fieldToTake: [
                 {
                     key: 'Exclude', type: 'button', title: 'Ispeziona FB', ariaLabel: 'escludi', dataTour: "sblocco-table", icon: icon_view({
-                        color: onLoad ?
-                            'var(--nex-color-disabled-text)'
-                            : darkMode ?
-                                'var(--nex-color-text-muted)'
-                                : false
+                        color: 'var(--nex-color-text-secondary)'
                     }),
                     loadState: onLoad,
                     funcAction: Search, onHoverColor: 'var(--nex-color-accent-soft)'

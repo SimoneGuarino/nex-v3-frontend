@@ -1,10 +1,9 @@
-import React, { useState, useCallback, useRef, ChangeEvent } from 'react';
+import React, { useState, useCallback, useRef, useEffect, ChangeEvent } from 'react';
 import { FDButton } from '@nex/fd-ui';
 import { FDBox } from '@nex/fd-ui';
 import { FDInput } from '@nex/fd-ui';
 import { FDSelect, type FDSelectOption } from '@nex/fd-ui';
-import { useUserContext } from 'context/UserContext';
-import { insertOrdineOFFB, type OrdineOFFB } from '../fetchdata';
+import { insertOrdineOFFB, isPositiveOrderInteger, type OrdineOFFB, type InsertOFFBResponse } from '../fetchdata';
 // icons
 import { IoAddOutline } from "react-icons/io5";
 
@@ -55,35 +54,39 @@ const validators: Record<keyof FormState, (value: string) => { valid: boolean; m
         };
     },
     numero: (value) => ({
-        valid: !isNaN(Number(value)) && Number(value) > 0,
-        message: 'Deve essere maggiore di zero e in formato numerico',
+        valid: isPositiveOrderInteger(value),
+        message: 'Deve essere un numero intero positivo (max 2147483647)',
     }),
     quantita: (value) => ({
-        valid: !isNaN(Number(value)) && Number(value) > 0,
-        message: 'Deve essere maggiore di zero e in formato numerico',
+        valid: isPositiveOrderInteger(value),
+        message: 'Deve essere un numero intero positivo (max 2147483647)',
     }),
     descrizione: (value) => ({
-        valid: value.length > 4 && value.length <= 100,
+        valid: value.trim().length > 4 && value.length <= 100,
         message: value.length > 100
             ? 'La richiesta non può superare 100 caratteri'
             : 'La richiesta deve contenere almeno 5 caratteri',
     }),
-    note: () => ({ valid: true, message: '' }),
+    note: (value) => ({ valid: value.length <= 4600, message: 'Le note non possono superare 4600 caratteri' }),
 };
 
-export function TesisForm() {
-    const [userContext] = useUserContext();
-    const userEmail = (userContext as any)?.details?.username ?? '';
-
+export function TesisForm({ email: userEmail, token }: { email: string; token: string }) {
     const [formState, setFormState] = useState<FormState>(() => createInitialState(userEmail));
     const [globalError, setGlobalError] = useState<string>('');
-    const [success, setSuccess] = useState(false);
+    const [outcome, setOutcome] = useState<InsertOFFBResponse | null>(null);
     const [loading, setLoading] = useState(false);
+    const [reviewRequired, setReviewRequired] = useState(false);
+    const inFlight = useRef<AbortController | null>(null);
+    const mounted = useRef(false);
 
-    const abortController = useRef<AbortController | null>(null);
+    useEffect(() => {
+        mounted.current = true;
+        return () => { mounted.current = false; inFlight.current?.abort(); };
+    }, []);
 
     /** Gestisce il cambio di un campo */
     const handleChange = useCallback((field: keyof FormState, value: string) => {
+        if (inFlight.current) return;
         const validation = validators[field](value);
         setFormState(prev => ({
             ...prev,
@@ -94,17 +97,19 @@ export function TesisForm() {
             },
         }));
         setGlobalError('');
+        setOutcome(prev => prev?.kind === 'unknown' || prev?.kind === 'forbidden' || prev?.kind === 'conflict' || prev?.kind === 'auditPending' ? prev : null);
     }, []);
 
     /** Gestisce l'invio del form */
     const handleSubmit = useCallback(async () => {
+        if (inFlight.current || reviewRequired || outcome?.kind === "forbidden") return;
         // Valida tutti i campi
         let hasErrors = false;
         const newState = { ...formState };
 
         for (const key of Object.keys(formState) as (keyof FormState)[]) {
             const validation = validators[key](formState[key].value);
-            if (!validation.valid && key !== 'note') {
+            if (!validation.valid) {
                 hasErrors = true;
                 newState[key] = {
                     ...newState[key],
@@ -122,30 +127,38 @@ export function TesisForm() {
 
         // Prepara i dati per l'invio
         const ordine: OrdineOFFB = {
-            tipo: formState.tipo.value,
-            numero: parseInt(formState.numero.value, 10),
-            quantita: parseInt(formState.quantita.value, 10),
+            tipo: formState.tipo.value as OrdineOFFB["tipo"],
+            numero: Number(formState.numero.value),
+            quantita: Number(formState.quantita.value),
             email: formState.email.value,
             descrizione: formState.descrizione.value,
             note: formState.note.value,
         };
 
+        const controller = new AbortController();
+        inFlight.current = controller; // synchronous lock before the first await
         setLoading(true);
         setGlobalError('');
-
+        setOutcome(null);
         try {
-            await insertOrdineOFFB(ordine, abortController);
-            setSuccess(true);
-            setFormState(createInitialState(userEmail));
-
-            // Nascondi il messaggio di successo dopo 5 secondi
-            setTimeout(() => setSuccess(false), 5000);
-        } catch (err: unknown) {
-            setGlobalError("Si è verificato un errore durante l'inserimento, riprova fra poco o contatta il servizio tecnico");
+            const result = await insertOrdineOFFB(ordine, controller.signal, token);
+            if (!mounted.current || controller.signal.aborted) return;
+            setOutcome(result);
+            if (result.kind === 'success' || result.kind === 'auditPending') {
+                setFormState(createInitialState(userEmail));
+            } else if (result.kind === 'unknown' || result.kind === 'conflict') {
+                setReviewRequired(true);
+            }
+        } catch {
+            if (mounted.current && !controller.signal.aborted) {
+                setOutcome({ kind: "unknown", message: "Esito non confermato. Verifica la presenza dell’ordine in Tesis prima di riprovare." });
+                setReviewRequired(true);
+            }
         } finally {
-            setLoading(false);
+            if (inFlight.current === controller) inFlight.current = null;
+            if (mounted.current && !controller.signal.aborted) setLoading(false);
         }
-    }, [formState, userEmail]);
+    }, [formState, userEmail, token, reviewRequired, outcome]);
 
     return (
         <FDBox fullWidth radius="lg" pad="sm">
@@ -157,6 +170,7 @@ export function TesisForm() {
                             Tipo di Ordine <span className="nex-op-danger">*</span>
                         </span>
                         <FDSelect
+                            disabled={loading}
                             radius="md"
                             size="sm"
                             options={tipoOptions}
@@ -171,6 +185,7 @@ export function TesisForm() {
                             Numero Ordine <span className="nex-op-danger">*</span>
                         </span>
                         <FDInput
+                            disabled={loading}
                             radius="md"
                             size="sm"
                             type="text"
@@ -185,6 +200,7 @@ export function TesisForm() {
                             Quantità <span className="nex-op-danger">*</span>
                         </span>
                         <FDInput
+                            disabled={loading}
                             radius="md"
                             size="sm"
                             type="number"
@@ -199,6 +215,7 @@ export function TesisForm() {
                             Mail apertura ticket <span className="nex-op-danger">*</span>
                         </span>
                         <FDInput
+                            disabled={loading}
                             radius="md"
                             size="sm"
                             type="email"
@@ -217,6 +234,7 @@ export function TesisForm() {
                             Richiesta <span className="nex-op-danger">*</span>
                         </span>
                         <textarea
+                            disabled={loading}
                             name="descrizione"
                             className={`border rounded-md w-full h-32 p-2 text-sm resize-none nex-op-finance-field ${formState.descrizione.error ? 'nex-op-panel-danger-border' : 'nex-op-field-border'
                                 }`}
@@ -232,6 +250,8 @@ export function TesisForm() {
                     <div className="w-full sm:w-[50%] flex flex-col gap-1">
                         <span className="text-xs ml-1.5">Note</span>
                         <textarea
+                            disabled={loading}
+                            maxLength={4600}
                             name="note"
                             className="border rounded-md w-full h-32 p-2 text-sm resize-none nex-op-finance-field nex-op-field-border"
                             value={formState.note.value}
@@ -241,13 +261,20 @@ export function TesisForm() {
                 </div>
 
                 {/* Messaggi di stato */}
-                {success && (
-                    <p className="nex-op-panel-success-text nex-op-panel-success-bg p-3 rounded-md text-sm text-center">
-                        ✓ Inserito con successo!
-                    </p>
+                {outcome && (
+                    <p role={outcome.kind === 'success' ? 'status' : 'alert'} className={
+                        outcome.kind === 'success' ? "nex-op-panel-success-text nex-op-panel-success-bg p-3 rounded-md text-sm text-center" :
+                        outcome.kind === 'auditPending' || outcome.kind === 'unknown' || outcome.kind === 'conflict' ? "nex-op-panel-warning-bg nex-op-warning p-3 rounded-md text-sm text-center" :
+                        "nex-op-danger nex-op-panel-danger-bg p-3 rounded-md text-sm text-center"
+                    }>{outcome.message}</p>
+                )}
+                {reviewRequired && (
+                    <FDButton variant="solid" color="primary" onClick={() => { setReviewRequired(false); setOutcome(null); }}>
+                        Ho verificato l’esito in Tesis
+                    </FDButton>
                 )}
                 {globalError && (
-                    <p className="nex-op-danger nex-op-panel-danger-bg p-3 rounded-md text-sm text-center">
+                    <p role="alert" className="nex-op-danger nex-op-panel-danger-bg p-3 rounded-md text-sm text-center">
                         ✕ {globalError}
                     </p>
                 )}
@@ -264,7 +291,7 @@ export function TesisForm() {
                     className="w-full sm:w-min mx-auto"
                     rightIcon={IoAddOutline({})}
                     onClick={handleSubmit}
-                    disabled={loading}
+                    disabled={loading || reviewRequired || outcome?.kind === "forbidden"}
                 >
                     {loading ? 'Inserimento...' : 'Inserisci'}
                 </FDButton>

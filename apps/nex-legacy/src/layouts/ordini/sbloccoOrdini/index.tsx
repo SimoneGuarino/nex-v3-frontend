@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { UsersRequests } from './requests';
 import { useUserContext } from 'context/UserContext';
 
@@ -7,20 +7,19 @@ import { Tooltip } from 'react-tooltip';
 import { GeneralError } from 'components/NoData/generalError';
 import DashboardLayout from 'examples/LayoutContainers/DashboardLayout';
 import ErrorIMG from 'assets/images/5203299_trasparent.webp';
-import { useAuthz } from 'authz/useAuthz';
-import { CAPS } from 'authz/caps';
+import { resolveSbloccoAccess, sbloccoTourProfile } from './access';
+import type { UserState } from 'types/UserContext';
+import { useTour } from 'tour/TourProvider';
 import { ManagementsRequests } from './management';
 
 //tour
 import { useSectionTour } from 'tour/useSectionTour';
-import { Role } from 'tour/types';
 import { useGeneralDataContext } from 'context/GeneralDataContext';
 
 type TourAction = (arg1?: any, arg2?: (to: number) => void, arg3?: boolean) => void;
 type ActionsMap = Record<number, TourAction>;
 
-const SbloccoOrdini: React.FC<{}> = () => {
-    const [userContext] = useUserContext();
+const SbloccoWorkspace: React.FC<{ userContext: UserState; canManage: boolean; userId: string }> = ({ userContext, canManage, userId }) => {
     //Errore Fetch iniziale (Emoji Error)
     const [err, setErr] = React.useState<boolean>(false);
 
@@ -35,8 +34,18 @@ const SbloccoOrdini: React.FC<{}> = () => {
         restoreLastDetail: ({ single, group, both }: { single?: boolean; group?: boolean; both?: boolean }) => void;
     } | null>(null);
 
-    const { hasCap } = useAuthz();
-    const CheckAdminDev = hasCap(CAPS.ORDINI_SBLOCCO_MANAGE);
+    const commTourSkipRef = React.useRef<((to: number) => void) | null>(null);
+    const activeTour = useTour();
+    const tourRef = React.useRef(activeTour);
+    tourRef.current = activeTour;
+    React.useEffect(() => () => {
+        commTourApiRef.current = null;
+        commTourSkipRef.current = null;
+        if (tourRef.current.activeKey === "sbloccoOrdini" || tourRef.current.activeKeys?.includes("sbloccoOrdini")) {
+            tourRef.current.close();
+            setOpenChat(false);
+        }
+    }, []);
 
     const openComments = () => setCommentsOpen(true);
     const closeComments = () => setCommentsOpen(false);
@@ -49,7 +58,6 @@ const SbloccoOrdini: React.FC<{}> = () => {
 
     //tour
     // ref per la funzione di skip del tour (esposta dal TourProvider)
-    const commTourSkipRef = React.useRef<((to: number) => void) | null>(null);
     const actionsShareTour: Record<number, (arg1?: any, arg2?: (to: number) => void, arg3?: boolean) => void> = {
         4: () => { setOverviewOpen(false) },
         5: () => { setOverviewOpen(true) },
@@ -103,8 +111,8 @@ const SbloccoOrdini: React.FC<{}> = () => {
             };
         },
         // 18: (_, skip, reqFromBack) => { if (reqFromBack) { setOverviewOpen(true); setOpenChat(false); } },
-        18: () => { console.log('STEP 18 admin'); setOverviewOpen(true); setOpenChat(false); },
-        19: () => { console.log('STEP 19 admin'); setOverviewOpen(false); setOpenChat(false); },
+        18: () => { setOverviewOpen(true); setOpenChat(false); },
+        19: () => { setOverviewOpen(false); setOpenChat(false); },
         20: () => { setOverviewOpen(true); setOpenChat(true); },
         21: () => { setOverviewOpen(false); setOpenChat(false); },
 
@@ -141,45 +149,18 @@ const SbloccoOrdini: React.FC<{}> = () => {
     };
 
     const tour = useSectionTour({
-        id: 'nex_v2_sbloccoOrdini',
-        version: '2.0.0',
+        id: canManage ? 'nex_v3_sbloccoOrdini_manage' : 'nex_v3_sbloccoOrdini_request',
+        version: '3.0.0',
         user: {
-            id: userContext?.details?._id ?? '',
-            role: (userContext?.details?.ruolo as Role) ?? 'Tester',
+            id: userId,
+            role: sbloccoTourProfile(canManage),
         },
         keys: 'sbloccoOrdini',
         /** unisci i due oggetti e dove le proprietà hanno lo stesso nome, unisci le funzioni, in actions actionsShareTour con actionsAgentTour o con actionsAdminTour in base a checkadminDev*/
-        actions: CheckAdminDev
+        actions: canManage
             ? mergeTourActions(actionsShareTour, actionsAdminTour)
             : mergeTourActions(actionsShareTour, actionsAgentTour),
-        /*actions: {
-            3: (_, skip) => { if (!CheckAdminDev && typeof skip === 'function') { commTourSkipRef.current = skip; } },
-            4: () => { setOverviewOpen(false) },
-            5: () => { setOverviewOpen(true) },
-            6: () => { setOverviewOpen(true); !CheckAdminDev && setRequestPanelOpen(false); },
-            7: () => { CheckAdminDev && setCommentsOpen(false); CheckAdminDev && setOverviewOpen(true) },
-            8: () => { CheckAdminDev && setCommentsOpen(true); CheckAdminDev && setOverviewOpen(true); !CheckAdminDev && setRequestPanelOpen(true); },
-            9: () => { CheckAdminDev && setCommentsOpen(true); CheckAdminDev && setOverviewOpen(true); },
-            10: () => { CheckAdminDev && setCommentsOpen(false); CheckAdminDev && setOverviewOpen(true); CheckAdminDev && setRequestPanelOpen(false) },
-            11: () => { setOverviewOpen(true); },
-            12: (_, skip) => {
-                if (!isGroupedItems.current && typeof skip === 'function') { return skip(13); };
-                CheckAdminDev && setOverviewOpen(true);
-                CheckAdminDev && setRequestPanelOpen(true);
-            },
-            13: () => { setOverviewOpen(true); },
 
-            //torna indietro
-            14: (_, skip) => { if (!isGroupedItems.current && typeof skip === 'function') { return skip(15); }; !CheckAdminDev && commTourApiRef.current?.restoreLastDetail?.(); },
-            15: () => { !CheckAdminDev && commTourApiRef.current?.restoreLastDetail?.(); },
-
-            17: () => { !CheckAdminDev && setCommentsOpen(false); },
-            18: () => { !CheckAdminDev && setCommentsOpen(true); },
-            19: () => { !CheckAdminDev && setCommentsOpen(true); setOverviewOpen(true); setOpenChat(false) },
-            20: () => { !CheckAdminDev && setCommentsOpen(false); setOverviewOpen(false); setOpenChat(false) },
-            21: () => { setOverviewOpen(true); setOpenChat(true) },
-            22: () => { setOverviewOpen(false); setOpenChat(false) },
-        }*/
     });
 
     if (!userContext?.details) return <GeneralError img={ErrorIMG} />;
@@ -187,15 +168,15 @@ const SbloccoOrdini: React.FC<{}> = () => {
 
     return <DashboardLayout>
         {!err ? <React.Fragment>
-            {CheckAdminDev ?
+            {canManage ?
                 <ManagementsRequests setErr={setErr} userContext={userContext}
-                    checkAdminDev={CheckAdminDev} overviewStatus={overviewOpen}
+                    checkAdminDev={canManage} overviewStatus={overviewOpen}
                     setOverviewStatus={setOverviewOpen} commentsPanelStatus={commentsOpen}
                     openCommentsPanel={openComments} closeCommentsPanel={closeComments}
                     requestPanelStatus={requestPanelOpen} openRequestPanel={openRequestPanel}
                     closeRequestPanel={closeRequestPanel} isGroupedItems={isGroupedItems} />
                 : <UsersRequests setErr={setErr} userContext={userContext}
-                    checkAdminDev={CheckAdminDev} commentsPanelStatus={commentsOpen} openCommentsPanel={openComments} closeCommentsPanel={closeComments} requestPanelStatus={requestPanelOpen}
+                    checkAdminDev={canManage} commentsPanelStatus={commentsOpen} openCommentsPanel={openComments} closeCommentsPanel={closeComments} requestPanelStatus={requestPanelOpen}
                     openRequestPanel={openRequestPanel} closeRequestPanel={closeRequestPanel}
                     isGroupedItems={isGroupedItems} searchForSingleItem={searchForSingleItem}
                     tourRegister={(api) => {
@@ -203,7 +184,7 @@ const SbloccoOrdini: React.FC<{}> = () => {
                             restoreLastDetail: api.restoreLastDetail,
                         };
                     }} onFbSearchErrorDuringTour={() => {
-                        if (CheckAdminDev) return;
+                        if (canManage) return;
                         if (!tour.isOpen) return;
                         if (!commTourSkipRef.current) return;
                         commTourSkipRef.current(1);
@@ -217,4 +198,12 @@ const SbloccoOrdini: React.FC<{}> = () => {
     </DashboardLayout>
 }
 
+function SbloccoOrdini() {
+    const [userContext] = useUserContext();
+    const access = resolveSbloccoAccess(userContext);
+    if (!access.ready) return <div role="status">Caricamento Sblocco ordini...</div>;
+    if (!access.canView || !userContext) return <div role="alert">Accesso non consentito</div>;
+    // A group/session change remounts all request, filter, selection, overview and tour state.
+    return <SbloccoWorkspace key={access.key} userContext={userContext} canManage={access.canManage} userId={access.userId} />;
+}
 export default SbloccoOrdini; 

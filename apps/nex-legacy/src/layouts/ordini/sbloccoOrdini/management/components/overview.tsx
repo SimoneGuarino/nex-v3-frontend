@@ -2,7 +2,6 @@ import React from 'react';
 import { Backdrop, IconButton, Stack } from '@mui/material';
 import { icon_close } from 'config/icons';
 import { UsersRequests } from '../../requests';
-import { useMaterialUIController } from 'context/index';
 
 import { useTour } from "tour/TourProvider";
 
@@ -122,8 +121,6 @@ export const Overview: React.FC<OverviewProps> = ({ overviewStatus, element, ind
     isGroupedItems,
     closeCommentsPanel, requestPanelStatus, openRequestPanel, closeRequestPanel
 }) => {
-    const [controller, dispatch] = useMaterialUIController();
-    const { darkMode } = controller;
 
     const isGroup = (element.codiciFb && Array.isArray(element.codiciFb) && element.codiciFb.length > 0);
 
@@ -145,9 +142,9 @@ export const Overview: React.FC<OverviewProps> = ({ overviewStatus, element, ind
     };
 
 
-    return <Backdrop open={overviewStatus} sx={{ zIndex: (theme: any) => theme.zIndex.drawer + 1 }}>
+    return <Backdrop open={overviewStatus} sx={{ backgroundColor: 'var(--nex-overlay-backdrop)', zIndex: (theme: any) => theme.zIndex.drawer + 1 }}>
         <Stack sx={{
-            backgroundColor: `var(--nex-color-surface-subtle)`, width: '90%', height: '90%', borderRadius: 5, p: 2,
+            backgroundColor: `var(--nex-color-surface-overlay)`, color: "var(--nex-color-text-primary)", width: '90%', height: '90%', borderRadius: 5, p: 2,
             alignItems: 'center', overflow: 'auto', position: 'relative'
         }}>
             <UsersRequests setErr={setErr} userContext={userContext} elementToView={!isGroup ? prepareObjToView : null}

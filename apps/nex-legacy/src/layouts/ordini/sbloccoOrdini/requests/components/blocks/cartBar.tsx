@@ -3,10 +3,8 @@ import React from 'react';
 import { Button, Card, Divider, Fade, Grid, Stack } from '@mui/material';
 import { icon_cart, icon_saveMoney } from 'config/icons';
 import { NumberToEuro } from 'utils/numberToEuro';
-import { Tag } from 'components/Tag/Tag';
-import { statusList } from 'layouts/ordini/sbloccoOrdini/statusToColor';
+import { SbloccoStatusTag } from '../../../statusTag';
 
-import { useMaterialUIController } from 'context/index';
 import MDTypography from 'components/MDTypography';
 import { VscRequestChanges } from "react-icons/vsc";
 import { useTour } from "tour/TourProvider";
@@ -32,8 +30,6 @@ interface CartBarProps {
 };
 export const CartBar: React.FC<CartBarProps> = ({ stato, residuo, totali, companyList, companyActived, checkAdminDev,
     ifFromGroup, elementSelected, FBAlreadyInRequest, ChangeSendPanelStatus }) => {
-    const [controller, dispatch] = useMaterialUIController();
-    const { darkMode } = controller;
     const { isOpen, index: tourIndex } = useTour();
     const lockInteractions =
         (isOpen && checkAdminDev && tourIndex === 17) ||
@@ -80,7 +76,7 @@ export const CartBar: React.FC<CartBarProps> = ({ stato, residuo, totali, compan
                         <p className="text-sm font-thin">Ordine Totale</p>
                         <div className="flex gap-2 items-center">
                             {totali.totaleScontoIncondizionato !== 0 && (
-                                <MDTypography variant='caption' sx={{ textDecoration: 'line-through', opacity: 0.65 }}>
+                                <MDTypography variant='caption' sx={{ textDecoration: 'line-through', color: 'var(--nex-color-text-muted)' }}>
                                     {NumberToEuro({ convert: totali.totaleLordo })}
                                 </MDTypography>
                             )}
@@ -97,11 +93,11 @@ export const CartBar: React.FC<CartBarProps> = ({ stato, residuo, totali, compan
                                 </FDButton>
                                 : <Stack alignItems='center'>
                                     <MDTypography variant='body2' sx={{ fontSize: '0.7rem', fontWeight: 600 }}>STATO</MDTypography>
-                                    <Tag text="Richiesta già in Elaborazione." fontSize='0.8rem' />
+                                    <SbloccoStatusTag processing fontSize="0.8rem" />
                                 </Stack>
                             : <Stack alignItems='center'>
                                 <MDTypography variant='body2' sx={{ fontSize: '0.7rem', fontWeight: 600 }}>STATO</MDTypography>
-                                <Tag text={statusList[stato]} fontSize='0.8rem' />
+                                <SbloccoStatusTag state={stato} fontSize="0.8rem" />
                             </Stack>}
                     </React.Fragment>
                     }

@@ -5,9 +5,7 @@ import {
     Stack, ToggleButton, ToggleButtonGroup
 } from '@mui/material';
 import { icon_people, icon_view } from 'config/icons';
-import { statusList } from 'layouts/ordini/sbloccoOrdini/statusToColor';
-import { Tag } from 'components/Tag/Tag';
-import { useMaterialUIController } from 'context/index';
+import { SbloccoStatusTag } from '../../../statusTag';
 
 import MDTypography from 'components/MDTypography';
 import { FDButton } from '@nex/fd-ui';
@@ -45,8 +43,6 @@ interface ClientDetailsProps {
 }
 export const ClientDetails: React.FC<ClientDetailsProps> = ({ data, companyActived, HandleCompanyChange,
     companyList, ChangeSendPanelStatus, checkAdminDev, FBAlreadyInRequest, ChangeCommentsPanelStatus }) => {
-    const [controller, dispatch] = useMaterialUIController();
-    const { darkMode } = controller;
     const { isOpen, index: tourIndex } = useTour();
     const lockInteractions = (isOpen && checkAdminDev && (tourIndex === 5 || tourIndex === 6)) ||
         (isOpen && !checkAdminDev && (tourIndex === 4 || tourIndex === 5));
@@ -137,11 +133,11 @@ export const ClientDetails: React.FC<ClientDetailsProps> = ({ data, companyActiv
                             </FDButton></span> :
                         <Stack alignItems='center'>
                             <MDTypography variant='body2' sx={{ fontSize: '0.7rem', fontWeight: 600 }}>STATO</MDTypography>
-                            <Tag text="Richiesta già in Elaborazione." fontSize='0.8rem' />
+                            <SbloccoStatusTag processing fontSize="0.8rem" />
                         </Stack>
                         : <Stack alignItems='center'>
                             <MDTypography variant='body2' sx={{ fontSize: '0.7rem', fontWeight: 600 }}>STATO</MDTypography>
-                            <Tag text={statusList[data.stato]} fontSize='0.8rem' />
+                            <SbloccoStatusTag state={data.stato} fontSize="0.8rem" />
                         </Stack>}
                 </Stack>
 

@@ -10,7 +10,7 @@ import type { FidoFiltersOptions } from "../fetchData/getFilters";
 
 import { MdOutlinePercent } from "react-icons/md";
 import { FDButton } from "@nex/fd-ui";
-import { FDSelect } from "@nex/fd-ui";
+import { FDSelect, FDSkeleton } from "@nex/fd-ui";
 import { SearchCustomersAPI } from "../fetchData/V2/serchCustomers";
 import { CustomerOption } from "../types/view";
 import { useTour } from "tour/TourProvider";
@@ -110,6 +110,8 @@ interface FiltersMenuProps {
     // admin / commerciali
     checkAdmin: boolean; //abilita sezione admin
     agentOptions: { value: string; label: string; codes: string[] }[]; //lista commerciali + codici effettivi
+    agentsLoading: boolean;
+    agentsError: boolean;
     agentIds: string[]; //utenti commerciali selezionati
     onAgentChange: (selected: unknown) => void; //setter multiselezione commerciali
     loadingFilters: boolean; //loading getFilters
@@ -196,6 +198,8 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
     filtersOptions,
     checkAdmin,
     agentOptions,
+    agentsLoading,
+    agentsError,
     agentIds,
     onAgentChange,
     loadingFilters,
@@ -688,6 +692,8 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                                             <span className="text-xs pl-2">Commerciale</span>
                                             <FDSelect
                                                 options={agentOptions as any}
+                                                loading={agentsLoading}
+                                                disabled={agentsLoading || agentsError}
                                                 size="sm"
                                                 radius="md"
                                                 variant="outline"
@@ -695,7 +701,7 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                                                 fullWidth
                                                 multiple
                                                 clearable
-                                                placeholder="Tutti i commerciali"
+                                                placeholder={agentsLoading ? "Caricamento commerciali..." : "Tutti i commerciali"}
                                                 value={agentIds as any}
                                                 onChange={(v: any) =>
                                                     onAgentChange(
@@ -706,13 +712,14 @@ const FiltersMenu: React.FC<FiltersMenuProps> = ({
                                                 }
                                                 searchable
                                             />
+                                            {agentsError && <span role="alert" className="text-xs nex-op-danger">Commerciali non disponibili. Riapri i filtri per riprovare.</span>}
                                         </div>
                                     </div>
                                 </>
                             ) : (
-                                <div
-                                    className={`w-72 h-11 rounded-md nex-op-skeleton animate-pulse`}
-                                />
+                                <div role="status" aria-label="Caricamento filtri commerciali">
+                                    <FDSkeleton className="w-72 max-w-full h-11 rounded-md" />
+                                </div>
                             )}
                         </>
                     )}

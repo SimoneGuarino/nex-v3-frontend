@@ -1,6 +1,6 @@
-import { useContext, useEffect, useState, useRef, useCallback, memo } from "react";
-
-import { UserContext } from "../../../context/UserContext";
+import { useState, memo } from "react";
+import { useFbAccess, useFbSessionKey } from "../useFbFilterOptions";
+import { useFbTable } from "../useFbTable";
 
 // @mui material components
 import { Grid, Card } from "@mui/material";
@@ -19,70 +19,16 @@ import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import EmojiError from "emojiError";
 
 //Sistema logico per il fetch dei relativi dati
-import { DataRetrive } from './fetchData/data';
-//import { FBSendEmail } from './fetchData/actions/fbSendEmail';
 import { Tooltip } from "react-tooltip";
 import { TableVirtualized } from "components/Virtualized/table";
-import { enqueueSnackbar } from "components/MessageBox";
 
-//Modulo per sanificare gli elementi in input
-/*const sanitizeModule = require("../../../classes/sanitize");
-const Sanitize = new sanitizeModule(); */
 
 
 function OrdiniFBCNR() {
-    const [userContext, setUserContext] = useContext(UserContext);
-    //___________________Dati relativi al compare/search
-    const [dataContext, setDataContext] = useState([]);
-    //Copia del dataset iniziale
-    const [copyDataContext, setCopyDataContext] = useState(dataContext);
-
-    const [mainLoad, setMainLoad] = useState(true);
-
-    //codiceCommerciale tiene conto del codiceAgente del soggetto selezionato per poi inviarlo come filtro
     const [codiceCommerciale, setCodiceCommerciale] = useState(null);
-    //channelsCode tiene traccia del soggetto selezionato per poi inviarlo come filtro
-    const [channelsCode, setChannelsCode] = useState();
-    //stato del bottone invio filtri per mostrare il caricamento
-    const [loadingSendFilter, setLoadingSendFilter] = useState(false);
-    // Abort il panding del fetch all server
-    const abortController = useRef(null);
-    const cancelRequest = () => {
-        if (abortController.current) {
-            abortController.current.abort();
-            abortController.current = null; // Reset after abort
-        }
-    };
-    //Errore Fetch iniziale (Emoji Error)
-    const [err, setErr] = useState(false);
-    
-    //controlla lo stato della chiamata infiniteScroll per evitare una seconda chiamata
-    const onTimeCallRef = useRef(false);
-    //tiene conto dello stato attuale dello stateHook
-    //il valore di questa variabile viene modificato in tempo reale in modo tale possa essere utilizzata
-    //nel if del infinite scroll, se viene utilizzato dataContext direttamente il valore sarà Undefined
-    const dataLengthRef = useRef(dataContext.dataLength);
-    
-    /*const sendEmailFunc = useCallback((num_fb, emailCliente) => {
-        const fbNumSANIT = Sanitize.number(num_fb)
-        if(!fbNumSANIT.Success){
-            return enqueueSnackbar('Sembra che il numero fb non sia valido, perfavore riprova tra un pò.', {
-                title: 'Ops..',
-                type: 'error',
-            });
-        }
-
-        const emailCliSANIT = Sanitize.email(emailCliente)
-        if(!emailCliSANIT.Success){
-            return enqueueSnackbar('Sembra che l'email del cliente non sia valida, perfavore riprova tra un pò.', {
-                title: 'Ops..',
-                type: 'error',
-            });
-        };
-
-        FBSendEmail(userContext, abortController, 0, copyDataContext, null, emailCliSANIT.Data)
-    },[userContext, abortController, copyDataContext]);*/
-    
+    const [channelsCode, setChannelsCode] = useState(null);
+    const { dataContext, setDataContext, mainLoad, err, load } = useFbTable("cnr");
+    const loadingSendFilter = mainLoad;
     const [columns, setColumns] = useState([
         { key: 'Num Ord', label: 'Num Ord', sort: true, sortType:'Number', type: 'default'},
 
@@ -117,47 +63,9 @@ function OrdiniFBCNR() {
 
 
 
-    useEffect(() => {
-        if(userContext.details === undefined){return;}
+    const UpdateTablePrice = () => { void load(codiceCommerciale?.codici?.agente ?? null, channelsCode); };
 
-        UpdateTablePrice();
-        
-        return () => {
-            cancelRequest();
-        }
-    }, [userContext.details]);
-
-
-    const UpdateTablePrice = useCallback(() => {
-        if(loadingSendFilter) { return enqueueSnackbar('Perfavore aspetta che la comunicazione precedente con il server, venga ultimata.', {
-            title: 'Richiesta già effetuata',
-            type: 'warning',
-        })};
-        setLoadingSendFilter(true);
-        setMainLoad(true);
-        //fa riferimento al codiceAgente/Codice Commerciale, se è admin dai la possibilità all'utente di inviare 
-        //diversi codici agente se invece l'utente è un commerciale invia solo il codice collegato all'account.
-        const selectUserCod = userContext.details.ruolo === 'Commerciale' ? userContext.details?.codici?.agente 
-            : codiceCommerciale?.codici?.agente;
-
-        return DataRetrive(setDataContext, abortController, setMainLoad, selectUserCod, 
-            copyDataContext, setCopyDataContext, channelsCode, setLoadingSendFilter, setErr)
-    },[userContext.details, abortController.current, setDataContext, setMainLoad,
-        dataContext, codiceCommerciale, channelsCode, loadingSendFilter])
-
-
-    useEffect(()=>{
-        dataLengthRef.current = dataContext.dataLength;
-    },[dataContext.dataLength])
-    
-
-    return userContext.details === null ? (
-        "Error Loading User details"
-    ) : !userContext.details ? (
-        <div>
-            <Loader />
-        </div>
-    ) : (
+    return (
         <DashboardLayout>
             <MDBox className='height100' pt={6} pb={3} translate="no">
                 <Grid className='height100' container spacing={6}>
@@ -167,8 +75,7 @@ function OrdiniFBCNR() {
                                 <MDTypography variant="h3" className="flexBasis">
                                     FB con consegna non rispettata
                                 </MDTypography>
-                                <Filters copyDataContext={copyDataContext} 
-                                    dataContext={dataContext} 
+                                <Filters
                                     codiceCommerciale={codiceCommerciale} 
                                     setCodiceCommerciale={setCodiceCommerciale} 
                                     UpdateTablePrice={UpdateTablePrice}
@@ -186,15 +93,17 @@ function OrdiniFBCNR() {
                             <Card className='height100' sx={{ marginTop: 1 }}>
                                 <TableVirtualized
                                     data={(dataContext.dati || [])}
-                                    setData={setDataContext}
+                                    whereToFindData="dati"
+                                    setData={updater => setDataContext(prev => {
+                                        const next = typeof updater === "function" ? updater(prev) : updater;
+                                        return Array.isArray(next) ? { ...prev, dati: next } : { ...prev, ...next };
+                                    })}
                                     loadStatus={mainLoad}
                                     results={(dataContext.dataLength || 0)}
-                                    totWarehouse={parseFloat(parseFloat(dataContext.warehouseToT).toFixed(2)).toLocaleString("it-IT") + "€"}
-                                    onTimeCallRef={onTimeCallRef}
-                                    abortController={abortController}
+                                    footerSettings={{ totWarehouse: dataContext.warehouseToT }}
                                     columns={columns}
                                     setColumns={setColumns}
-                                    cookieName={'stored_settings_fbCNR'}
+                                    cookie={'stored_settings_fbCNR'}
                                 />
                             </Card>
                         }
@@ -209,4 +118,12 @@ function OrdiniFBCNR() {
     );
 }
 
-export default memo(OrdiniFBCNR);
+function ScopedOrdiniFBCNR() {
+    const key = useFbSessionKey();
+    const { ready, canView } = useFbAccess("cnr");
+    if (!ready) return <Loader />;
+    if (!canView) return <div role="alert">Accesso non consentito</div>;
+    return <OrdiniFBCNR key={key} />;
+}
+
+export default memo(ScopedOrdiniFBCNR);

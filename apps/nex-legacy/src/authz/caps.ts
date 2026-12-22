@@ -88,6 +88,8 @@ export const CAPS = {
     /**
      * Ordini
      */
+    TESIS_ORDER_VIEW: "ui.panel.ins_of_fb.view",
+    TESIS_ORDER_INSERT: "legacy.tesis.ins_of_fb.insert",
     ORDINI_SBLOCCO_MANAGE: "legacy.ordini.sblocco.manage",
     ORDINI_FB_MANAGE: "legacy.ordini.fb.manage",
     ORDINI_FB_CNR_MANAGE: "legacy.ordini.fb_cnr.manage",

@@ -6,7 +6,6 @@ import { NumberToEuro } from 'utils/numberToEuro';
 import ProgressCharts from 'examples/Charts/ProgressCharts';
 import MDTypography from 'components/MDTypography';
 
-import { useMaterialUIController } from 'context/index';
 
 
 interface FidoDetailsProps {
@@ -16,8 +15,6 @@ interface FidoDetailsProps {
     companyList: string[];
 };
 export const Fido: React.FC<FidoDetailsProps> = ({ totale, residuo, companyList, companyActived }) => {
-    const [controller] = useMaterialUIController();
-    const { darkMode } = controller;
 
     return <Grow
         in={true}

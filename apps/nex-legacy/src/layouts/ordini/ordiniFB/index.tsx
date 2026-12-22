@@ -1,8 +1,8 @@
-import { useEffect, useState, useRef, useCallback, memo } from "react";
+import { useState, memo } from "react";
 
-import { useUserContext } from "../../../context/UserContext";
-import { useAuthz } from "authz/useAuthz";
-import { CAPS } from "authz/caps";
+import { useFbAccess, useFbSessionKey } from "../useFbFilterOptions";
+import type { FbAgent } from "../useFbFilterOptions";
+import { useFbTable } from "../useFbTable";
 
 //  components
 import Loader from "../../../Loader";
@@ -19,9 +19,7 @@ import { icon_update } from "config/icons";
 import EmojiError from "emojiError";
 
 //Sistema logico per il fetch dei relativi dati
-import { DataRetrive } from './fetchData/data';
 import { TableVirtualized } from "components/Virtualized/table";
-import { enqueueSnackbar } from "components/MessageBox";
 import { FDIconButton } from "@nex/fd-ui";
 
 
@@ -44,71 +42,11 @@ interface TableColumn {
     dateType?: string;
 }
 
-// Dati restituiti dal server (semplificati, poi si affina se hai l’esempio reale)
-interface FbDataResponse {
-    dataLength: number;
-    dati: any[];
-    warehouseToT: number;
-}
-
-export interface SanitizeResult<T> {
-    Success: boolean;
-    Data: T | null;
-    Message?: string;
-}
-
-interface Agent {
-    nome: string;
-    cognome: string;
-    codici: {
-        agente: string | null;
-    };
-};
-;
-
-
 function OrdiniFB() {
-    const [userContext] = useUserContext();
-    const { hasCap } = useAuthz();
-    const canManageFB = hasCap(CAPS.ORDINI_FB_MANAGE);
-
-    // stato per codiceCommerciale
-    const [codiceCommerciale, setCodiceCommerciale] = useState<Agent | null>(null);
-
-    //___________________Dati relativi al compare/search
-    // Stato per i dati
-    const [dataContext, setDataContext] = useState<FbDataResponse>({
-        dataLength: 0,
-        dati: [],
-        warehouseToT: 0,
-    });
-
-    // Stato di caricamento
-    const [mainLoad, setMainLoad] = useState<boolean>(true);
-
-    const [daySelected, setDaysSelected] = useState<string>("");
-    //stato del bottone invio filtri per mostrare il caricamento
-    const [loadingSendFilter, setLoadingSendFilter] = useState<boolean>(false);
-
-    //Errore Fetch iniziale (Emoji Error)
-    const [err, setErr] = useState<boolean>(false);
-
-    //tiene conto dello stato attuale dello stateHook
-    //il valore di questa variabile viene modificato in tempo reale in modo tale possa essere utilizzata
-    //nel if del infinite scroll, se viene utilizzato dataContext direttamente il valore sarà Undefined
-    const dataLengthRef = useRef<number>(dataContext.dataLength);
-
-    const [copyDataArray, setCopyDataArray] = useState<any[]>(dataContext.dati);
-
-    // Abort il panding del fetch all server
-    const abortController = useRef<AbortController | null>(null);
-    const cancelRequest = (): void => {
-        if (abortController.current) {
-            abortController.current.abort();
-            abortController.current = null; //Reset after abort
-        }
-    };
-
+    const [codiceCommerciale, setCodiceCommerciale] = useState<FbAgent | null>(null);
+    const [daySelected, setDaysSelected] = useState<string>("3");
+    const { dataContext, setDataContext, mainLoad, err, load } = useFbTable("expiring");
+    const loadingSendFilter = mainLoad;
     const [columns, setColumns] = useState<TableColumn[]>([
         { key: 'Num Ord', label: 'Num Ord', sort: true, sortType: 'Number', type: 'default' },
 
@@ -145,104 +83,13 @@ function OrdiniFB() {
 
         { key: 'Magazzino', label: 'Magazzino', sort: true, sortType: 'String', type: 'default', sx: { textAlign: 'left', width: '100%' }, width: 200 },
 
-        /*{ key: [], fieldToTake:[
-            {key: 'SendEmail', type: 'icons', title:'Sollecita tramite E-mail', ariaLabel:'send email', icon: <EmailIcon/>, funcAction: sendEmailFunc, onHoverColor: 'var(--nex-color-accent-soft)', sx:{alignSelf: 'center'}, condToShow:["e['Cod.Art'] === elm['Cod.Art']", "e.Prezzo === elm.Prezzo"]},
-        ], label: 'Email', type:'info', sx: {width:'100%', justifyContent: 'center'}},*/
     ]);
 
 
-    /*const sendEmailFunc = useCallback((num_fb, emailCliente) => {
-        const fbNumSANIT = Sanitize.number(num_fb)
-        if(!fbNumSANIT.Success){
-            return enqueueSnackbar('Sembra che il numero fb non sia valido, perfavore riprova tra un pò.', {
-                title: 'Ops..',
-                type: 'error',
-            });
-        }
 
-        const emailCliSANIT = Sanitize.email(emailCliente)
-        if(!emailCliSANIT.Success){
-            return enqueueSnackbar('Sembra che l'email del cliente non sia valida, perfavore riprova tra un pò.', {
-                title: 'Ops..',
-                type: 'error',
-            });
-        };
+    const UpdateTablePrice = () => { void load(codiceCommerciale?.codici?.agente ?? null, daySelected); };
 
-        FBSendEmail(userContext, abortController, 0, copyDataContext, null, emailCliSANIT.Data)
-    },[userContext, abortController, copyDataContext]);*/
-
-    const UpdateTablePrice = useCallback((): void => {
-        if (!userContext || !userContext.details) return;
-
-        if (loadingSendFilter) {
-            enqueueSnackbar(
-                'Per favore aspetta che la comunicazione precedente con il server, venga ultimata.',
-                { title: 'Richiesta già effettuata', type: 'warning' }
-            );
-            return;
-        }
-
-        setLoadingSendFilter(true);
-        setMainLoad(true);
-
-        // Assicuriamoci che abortController sia sempre inizializzato
-        cancelRequest();
-        abortController.current = new AbortController();
-
-        const selectUserCod = canManageFB
-            ? codiceCommerciale?.codici?.agente ?? null
-            : userContext.details.codici?.agente ?? null;
-        if (!canManageFB && !selectUserCod) {
-            setMainLoad(false);
-            setLoadingSendFilter(false);
-            setErr(true);
-            return;
-        }
-
-        DataRetrive(
-            setDataContext,
-            userContext,
-            abortController.current!,
-            setMainLoad,
-            selectUserCod,
-            parseInt(daySelected),
-            copyDataArray,
-            setCopyDataArray,
-            setLoadingSendFilter,
-            setErr
-        );
-
-    }, [userContext?.details, userContext?.token, canManageFB, codiceCommerciale, daySelected]); //, loadingSendFilter da aggiungere
-
-
-    useEffect(() => {
-        if (!userContext || !userContext.details) return;
-
-        UpdateTablePrice();
-
-        return () => {
-            cancelRequest();
-        }
-    }, [userContext?.details]);
-
-    useEffect(() => {
-        dataLengthRef.current = dataContext.dataLength;
-    }, [dataContext.dataLength]);
-
-    // Se il context non è ancora pronto, mostro un loader e interrompo il render
-    if (!userContext) {
-        return <div className="text-center py-4">Caricamento dati utente...</div>;
-    }
-
-
-
-    return userContext.details === null ? (
-        <div>"Error Loading User details"</div>
-    ) : !userContext.details ? (
-        <div>
-            <Loader />
-        </div>
-    ) : (
+    return (
         <DashboardLayout>
             <div className='h-full'>
                 <div className='h-full flex flex-col gap-6'>
@@ -253,14 +100,14 @@ function OrdiniFB() {
                                 FB con articoli promo in scadenza
                             </h3>
                             <div className="basis-full md:basis-auto ml-auto flex flex-wrap items-center gap-3">
-                                {userContext && <Filters
-                                    copyDataContext={dataContext.dati}
+                                <Filters
                                     codiceCommerciale={codiceCommerciale}
                                     setCodiceCommerciale={setCodiceCommerciale}
+                                    daySelected={daySelected}
                                     setDaysSelected={setDaysSelected}
                                     UpdateTablePrice={UpdateTablePrice}
                                     loadingSendFilter={loadingSendFilter}
-                                />}
+                                />
                                 <div title="Aggiorna la Tabella">
                                     <FDIconButton
                                         aria-label="update"
@@ -319,4 +166,12 @@ function OrdiniFB() {
     );
 }
 
-export default memo(OrdiniFB);
+function ScopedOrdiniFB() {
+    const key = useFbSessionKey();
+    const { ready, canView } = useFbAccess("expiring");
+    if (!ready) return <Loader />;
+    if (!canView) return <div role="alert">Accesso non consentito</div>;
+    return <OrdiniFB key={key} />;
+}
+
+export default memo(ScopedOrdiniFB);

@@ -1,5 +1,6 @@
 import { enqueueSnackbar } from "components/MessageBox";
 import { FetchData } from "examples/Fetch";
+import { fetchBackordersPage } from "layouts/clienti/fetchData/backorders/api";
 import { getPurchasesList } from "layouts/purchases/fetchData/getPurchasesList";
 import { getQuotesList } from "layouts/preventivi/fetchData/getQuotesList";
 import type {
@@ -89,8 +90,6 @@ export async function getData({
     const creditSafeUrl = `${base}ctm-cs`;
     const creditsYearsUrl = `${base}gt-cpdyrs`;
 
-    const backordersUrl = `${base}customers/backorders?ofs=0`;
-    const backordersDetailsUrl = `${base}customers/backorders/details?ofs=0`;
     const scontiBaseUrl = `${base}customers/sconti`;
 
     const BO_PAGE_SIZE = 50;
@@ -246,19 +245,10 @@ export async function getData({
             try {
                 throwIfAborted(abortController.signal);
 
+                const requestBody = { ...(body || {}), cmp: body?.cmp ?? 0, ccli: { codice: ctm } };
                 const [aggResult, detailsResult] = await Promise.allSettled([
-                    FetchData(
-                        backordersUrl,
-                        "POST",
-                        { ...(body || {}), limit: 1, ccli: { codice: ctm } },
-                        abortController
-                    ),
-                    FetchData(
-                        backordersDetailsUrl,
-                        "POST",
-                        { ...(body || {}), limit: BO_PAGE_SIZE, ccli: { codice: ctm } },
-                        abortController
-                    ),
+                    fetchBackordersPage("list", requestBody, 0, abortController.signal, 1),
+                    fetchBackordersPage("details", requestBody, 0, abortController.signal, BO_PAGE_SIZE),
                 ]);
 
                 throwIfAborted(abortController.signal);
@@ -301,6 +291,7 @@ export async function getData({
                 const normalizedDetailsTotal = Number.isFinite(detailsTotal) ? detailsTotal : 0;
                 const details: BackordersDetailsPayload | null = detailsResp
                     ? {
+                        requestBody,
                         total: normalizedDetailsTotal,
                         items: detailsItems,
                         nextOfs: detailsItems.length,
@@ -317,7 +308,7 @@ export async function getData({
                         agg: hasAgg ? agg : null,
                     }
                     : null;
-                const backordersDetails = hasDetails ? details : null;
+                const backordersDetails = details;
 
                 setData((prev: CustomerFullPayload) => ({
                     ...prev,

@@ -1,7 +1,9 @@
 import React from "react";
 import { TableVirtualized } from "components/Virtualized/table";
 import { getData as getBackordersData } from "../fetchData/backorders/getData";
-import type { ViewComponentProps, SearchParams } from "../types/view";
+import { buildBackordersBody } from "../fetchData/backorders/api";
+import { useBackordersPages } from "../fetchData/backorders/useBackordersPages";
+import type { ViewComponentProps } from "../types/view";
 import { useCustomerOptionsMenu } from "../components/useCustomerOptionsMenu";
 
 type HeaderSortPayload = {
@@ -70,24 +72,12 @@ export const BackordersView: React.FC<ViewComponentProps> = ({
     ChangeLoadStatus,
     customerOptionsMenuOpen,
     setCustomerOptionsMenuOpen,
+    onBackordersExportSortChange,
 }) => {
-    const [rows, setRows] = React.useState<any[]>([]);
-    const [total, setTotal] = React.useState<number>(0);
-    const [loading, setLoading] = React.useState(false);
     const [serverSort, setServerSort] = React.useState<HeaderSortPayload>({
         columnKey: "",
         sortDirection: 0,
     });
-
-    const offsetRef = React.useRef(0);
-    const abortController = React.useRef<AbortController | null>(null);
-
-    React.useEffect(() => {
-        return () => {
-            abortController.current?.abort();
-            abortController.current = null;
-        };
-    }, []);
 
     const { renderOptionsTrigger, optionsOverlays } = useCustomerOptionsMenu({
         currentView: "backorders",
@@ -98,31 +88,6 @@ export const BackordersView: React.FC<ViewComponentProps> = ({
         customerOptionsMenuOpen,
         setCustomerOptionsMenuOpen,
     });
-
-    const setRowsWithOptions = React.useCallback(
-        (updater: React.SetStateAction<any[]>) => {
-            setRows((prev) => {
-                const next = typeof updater === "function" ? (updater as any)(prev) : updater;
-                if (!Array.isArray(next)) return next;
-
-                return next.map((row, index) => {
-                    const codice = String(row?.CODICE_CLIENTE ?? "").trim() || "";
-                    const denominazione =
-                        String(row?.RAGIONE_SOCIALE ?? row?.RAGIONE_SOCIALE_2 ?? "").trim() || "";
-
-                    return {
-                        ...row,
-                        OPZIONI: renderOptionsTrigger({
-                            codice,
-                            denominazione,
-                            rowKey: `${codice}:${index}`,
-                        }),
-                    };
-                });
-            });
-        },
-        [renderOptionsTrigger]
-    );
 
     const columns = React.useMemo(
         () => [
@@ -209,50 +174,20 @@ export const BackordersView: React.FC<ViewComponentProps> = ({
         []
     );
 
-    const makeBody = React.useCallback(
-        (p: SearchParams<any>) => {
-            const c = p.common;
-            const body: any = {
-                cmp: c.companySelected,
-                piva: c.piva,
-                ragsoc: c.ragSoc,
-                statoCliente: c.statoCliente,
-                statoCommerciale: c.statoCommerciale,
-                microSettore: c.microSettore,
-                macroSettore: c.macroSettore,
-                canaleVendita: c.canaleVendita,
-                areaGeografica: c.areaGeografica,
-                categoriaSconto: c.categoriaSconto,
-                brand: c.brand,
-                partnership: c.partnership,
-                linee: c.linee,
-                gruppi: c.gruppi,
-                province: c.province,
-                microSettoreAgg: c.microSettoreAgg,
-                clientelaRif: c.clientelaRif,
-            };
-
-            if (c.agentCodes?.length) body.agentCodes = c.agentCodes;
-
-            if (c.customerSelected?.codice) body.ccli = c.customerSelected.codice;
-
-            if (c.clientFilterCodes?.length) {
-                body.cst = 1;
-                body.ccli = c.clientFilterCodes.map((customer) => ({
-                    codice: customer.codiceCliente,
-                }));
-            }
-
-            const normalizedSort = normalizeBackordersSort(serverSort);
-            if (normalizedSort.backordersSortField && normalizedSort.backordersSortDirection) {
-                body.backordersSortField = normalizedSort.backordersSortField;
-                body.backordersSortDirection = normalizedSort.backordersSortDirection;
-            }
-
-            return body;
-        },
-        [serverSort]
-    );
+    const sort = normalizeBackordersSort(serverSort);
+    React.useLayoutEffect(() => {
+        onBackordersExportSortChange?.(normalizeBackordersSort(serverSort));
+    }, [serverSort, onBackordersExportSortChange]);
+    const body = buildBackordersBody(params.common, sort);
+    const authz = userContext?.details?.authz;
+    const sessionKey = JSON.stringify([userContext?.details?._id ?? userContext?.details?.id, authz?.tenant, authz?.activeGroupId, authz?.version, authz?.caps, authz?.denied]);
+    const { rows, setRows, total, loading, next: infiniteScroll } = useBackordersPages(getBackordersData, body, Boolean(userContext?.token && authz?.activeGroupId), sessionKey,
+        (value, first) => ChangeLoadStatus({ from: first ? "search" : "infiniteScroll", bool: value }), params);
+    const rowsWithOptions = React.useMemo(() => rows.map((row, index) => {
+        const codice = String(row?.CODICE_CLIENTE ?? "").trim();
+        const denominazione = String(row?.RAGIONE_SOCIALE ?? row?.RAGIONE_SOCIALE_2 ?? "").trim();
+        return { ...row, OPZIONI: renderOptionsTrigger({ codice, denominazione, rowKey: `${codice}:${index}` }) };
+    }), [rows, renderOptionsTrigger]);
 
     const handleServerSortChange = React.useCallback(
         ({ columnKey, sortDirection }: HeaderSortPayload) => {
@@ -266,64 +201,11 @@ export const BackordersView: React.FC<ViewComponentProps> = ({
         []
     );
 
-    const fetchFirstPage = React.useCallback(async () => {
-        if (!userContext?.token) return;
-
-        setLoading(true);
-        offsetRef.current = 0;
-        setRows([]);
-        setTotal(0);
-
-        await getBackordersData({
-            userContext,
-            abortController,
-            body: makeBody(params),
-            offset: offsetRef,
-            setData: setRowsWithOptions,
-            setErr: () => { },
-            ChangeLoadStatus,
-            setTotal,
-        });
-
-        setLoading(false);
-    }, [userContext, params, makeBody, setRowsWithOptions, ChangeLoadStatus]);
-
-    React.useEffect(() => {
-        fetchFirstPage().catch(() => { });
-    }, [fetchFirstPage]);
-
-    const infiniteScroll = React.useCallback(() => {
-        if (!userContext?.token) return Promise.resolve(false);
-        if (loading || (total && rows.length >= total)) return Promise.resolve(false);
-
-        ChangeLoadStatus({ from: "infiniteScroll", bool: true });
-
-        return getBackordersData({
-            userContext,
-            abortController,
-            body: makeBody(params),
-            offset: offsetRef,
-            setData: setRowsWithOptions,
-            setErr: () => { },
-            ChangeLoadStatus,
-            setTotal,
-        }) as unknown as Promise<any>;
-    }, [
-        userContext,
-        params,
-        makeBody,
-        rows.length,
-        total,
-        loading,
-        setRowsWithOptions,
-        ChangeLoadStatus,
-    ]);
-
     return (
         <>
             <TableVirtualized
                 key="backordersList"
-                data={rows}
+                data={rowsWithOptions}
                 setData={setRows}
                 columns={columns}
                 setColumns={() => { }}

@@ -19,10 +19,10 @@ const Blocks: React.FC<BlocksProps> = ({ year, percent, insoluti, amount, compan
 
     return <Card elevation={1} sx={{ width: '33.3%', minWidth: 400 }}><Stack p={2} gap={2}
         sx={{
-            height: '100%', color: "var(--nex-color-text-primary)", background: "linear-gradient(17deg, var(--nex-color-surface) 33%, var(--nex-color-accent-soft) 50%)"
+            height: '100%', color: "var(--nex-color-text-primary)", backgroundColor: "var(--nex-color-surface)"
         }}>
         <Stack direction='row'>
-            <Tag text={"Fatturato " + year} fontSize='0.8rem' color="var(--nex-color-accent)" textColor="var(--nex-color-accent-contrast)" />
+            <Tag text={"Fatturato " + year} fontSize='0.8rem' color="var(--nex-color-accent-soft)" textColor="var(--nex-color-accent-ink)" />
             {percent && <Tag text={Math.round(percent) + "%"}
                 icon={percent > 0 ? icon_TrendingUp({ width: 25, height: 25, color: "var(--nex-color-success-contrast)" }) : icon_TrendingDown({ width: 25, height: 25, color: "var(--nex-color-danger-contrast)" })}
                 fontSize='0.8rem' color={percent > 0 ? "var(--nex-color-success)" : "var(--nex-color-danger)"} sx={{ ml: 'auto' }} textColor={percent > 0 ? "var(--nex-color-success-contrast)" : "var(--nex-color-danger-contrast)"} />}

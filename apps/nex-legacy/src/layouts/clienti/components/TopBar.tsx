@@ -7,7 +7,7 @@ import { IoSearch } from "react-icons/io5";
 import { MdFilterList, MdDownload } from "react-icons/md";
 import { FiMoreHorizontal, FiUserPlus, FiX } from "react-icons/fi";
 
-import { useGeneralDataContext } from "context/GeneralDataContext";
+import { useCustomerAgentOptions } from "../fetchData/useCustomerAgentOptions";
 import { UserContext } from "context/UserContext";
 
 import { getFilters, FidoFiltersOptions } from "../fetchData/getFilters";
@@ -104,7 +104,6 @@ const Topbar: React.FC<TopbarProps> = ({
     externalAssignmentModeActive,
     onExternalAssignmentModeChange,
 }) => {
-    const { globalData } = useGeneralDataContext(); //dati globali (es. lista agenti)
     const [appUser] = useContext(UserContext) as any; //fallback se userContext non arriva da props
     const auth = userContext ?? appUser; //contesto auth usato per le chiamate (token)
 
@@ -260,33 +259,11 @@ const Topbar: React.FC<TopbarProps> = ({
         };
     }, [common, isAdmin, view, fidoTypes]);
 
-    // options commerciali (admin). Ogni utente espone tutti i suoi codici agente
-    // così la selezione di una persona può tradursi in un filtro SQL IN (...) completo.
-    const agentOptions = useMemo(() => {
-        return (globalData?.agents ?? []).flatMap((agent, index) => {
-            const primaryCode = String(agent?.codici?.agente ?? "").trim().toUpperCase();
-            const additionalCodes = Array.isArray(agent?.codici?.ulterioriAgente)
-                ? agent.codici.ulterioriAgente
-                    .map((code) => String(code ?? "").trim().toUpperCase())
-                    .filter(Boolean)
-                : [];
-
-            const codes = Array.from(
-                new Set([primaryCode, ...additionalCodes].filter(Boolean))
-            );
-            if (!codes.length) return [];
-
-            const id = String(agent?._id ?? "").trim() || `agent:${primaryCode}:${index}`;
-            const fullName = [agent?.nome, agent?.cognome].filter(Boolean).join(" ").trim();
-            const displayCode = primaryCode || codes[0];
-
-            return [{
-                value: id,
-                label: fullName ? `${displayCode} - ${fullName}` : displayCode,
-                codes,
-            }];
-        });
-    }, [globalData?.agents]); //opzioni agenti per filtro admin
+    // Each view retrieves its own authorized commercial directory; never reuse bootstrap data.
+    const agentSessionKey = JSON.stringify([auth?.details?._id ?? auth?.details?.id,
+        auth?.details?.authz?.tenant, auth?.details?.authz?.activeGroupId, auth?.details?.authz?.version]);
+    const agentDirectory = useCustomerAgentOptions(view, isAdmin && filtersOpen, agentSessionKey, auth?.token);
+    const agentOptions = agentDirectory.options;
 
     const primaryTabs = useMemo(
         () => tabs.filter((t) => primaryTabsIds.includes(t.id)),
@@ -329,6 +306,7 @@ const Topbar: React.FC<TopbarProps> = ({
             .map((value) => String(value ?? "").trim())
             .filter(Boolean);
 
+        if (selectedIds.some(id => !agentOptions.some(option => option.value === id))) return;
         const selectedIdSet = new Set(selectedIds);
         const agentCodes = Array.from(
             new Set<string>(
@@ -615,6 +593,8 @@ const Topbar: React.FC<TopbarProps> = ({
                 filtersOptions={filtersOptions}
                 checkAdmin={isAdmin}
                 agentOptions={agentOptions}
+                agentsLoading={agentDirectory.loading}
+                agentsError={agentDirectory.error}
                 agentIds={common.agentIds ?? []}
                 onAgentChange={handleAgentChange}
                 loadingFilters={loadingFilters}

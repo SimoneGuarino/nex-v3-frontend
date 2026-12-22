@@ -1,3 +1,4 @@
+import { customerFilter, type RequestRef } from '../../../api';
 import React from 'react';
 
 // @external components
@@ -8,7 +9,6 @@ import {
     InputLabel, MenuItem, Select, Skeleton, Stack,
     Typography
 } from '@mui/material';
-import LoadingButton from '@mui/lab/LoadingButton';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -23,11 +23,10 @@ import { TableDataAPI, type SearchParam } from '../../fetchData/tableData';
 import { ExportOrdersUnlockListAPI, type OrdersUnlockExportFormat } from '../../fetchData/exportList';
 import { CustomersAPI } from 'layouts/ordini/sbloccoOrdini/requests/fetchData/customers';
 import { Tag } from 'components/Tag/Tag';
-import { useMaterialUIController } from 'context/index';
 
 import { useGeneralDataContext } from 'context/GeneralDataContext';
 import MDTypography from 'components/MDTypography';
-import { FDButton } from '@nex/fd-ui';
+import { FDButton, FDIconButton } from '@nex/fd-ui';
 import { ContextMenu } from '@nex/fd-ui';
 import { FDBox } from '@nex/fd-ui';
 
@@ -109,6 +108,7 @@ interface FiltersBarProps {
     setErr: (prev: boolean) => void;
     setOnLoad: (prev: boolean) => void;
     setTableEuroTotal: (prev: number) => void;
+    requestRef: RequestRef;
     appliedSearchParam: SearchParam;
     onSearchApplied: (filters: SearchParam) => void;
 };
@@ -129,13 +129,12 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
     setStateSelected,
     setTableTotalData,
     setTableEuroTotal,
+    requestRef,
     appliedSearchParam,
     onSearchApplied,
 }) => {
     const { globalData, setGlobalData } = useGeneralDataContext();
 
-    const [controller, dispatch] = useMaterialUIController();
-    const { darkMode } = controller;
 
 
     // Abort il panding del fetch all server
@@ -175,20 +174,19 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
 
     const Search = () => {
         setOnLoad(true);
-        ofs.current = 0;
 
         const searchParam: SearchParam = {
-            stato: ((stateSelected as number) !== undefined && stateSelected !== "") ? stateSelected : null,
-            amm: (arrayData.amministrativi[(userSelected_Amministrativi as number)]?._id || null),
+            stato: typeof stateSelected === "number" ? stateSelected : null,
+            amm: (arrayData.amministrativi[(userSelected_Amministrativi as number)]?.username || null),
             com: ((globalData?.agents || arrayData.commerciali)[(userSelected_Commerciali as number)]?.username || null),
-            cli: arrayData.customersFromRequest[(userSelected_Clienti as number)]?.codiceCliente?.Focelda ?? null,
+            cli: customerFilter(arrayData.customersFromRequest, userSelected_Clienti),
             dateRange: dateRangeStatus ?
                 { da: new Date(dateState.da), a: new Date(dateState.a).setHours(23, 59, 59, 999) }
                 : null,
         };
         //invia la ricerca per filtrare i parametri
         TableDataAPI({
-            userContext, abortController, setTableData: setData, setErr, setOnLoad,
+            userContext, abortController: requestRef, setTableData: setData, setErr, setOnLoad,
             setTableTotalData, setTableEuroTotal, searchParam, ofs,
             onSuccess: () => onSearchApplied(searchParam),
         });
@@ -237,7 +235,7 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
 
 
     return <Fade in={true} timeout={1000}>
-        <FDBox variant="gradient-simple" border={true} radius="md" pad="sm" fullWidth className="flex items-center gap-4 text-[0.8em]">
+        <FDBox variant="solid" color="neutral" border={true} radius="md" pad="sm" fullWidth className="flex items-center gap-4 text-[0.8em]">
             <Stack direction='row' gap={1} flexWrap='wrap' data-tour="sblocco-amm-filters-scc">
                 <GenSelect label='Stati' value={stateSelected} onChange={setStateSelected} items={[...statusList, 'tutti']} onLoadFilters={onLoadFilters} />
                 <GenSelect label='Commerciali' value={userSelected_Commerciali} propToTakeFromData={['nome', 'cognome']}
@@ -248,7 +246,7 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
             </Stack>
 
             <Stack direction='row' gap={1} alignItems='center' data-tour="sblocco-amm-filters-date">
-                <Checkbox className='checkbox-suppliers' checked={dateRangeStatus} onChange={() => ChangeDateRangeStatus()} color="secondary" />
+                <Checkbox className='checkbox-suppliers' checked={dateRangeStatus} onChange={() => ChangeDateRangeStatus()} color="primary" />
                 <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={it}>
                     <DatePicker
                         disabled={!dateRangeStatus}
@@ -310,13 +308,9 @@ export const FiltersBar: React.FC<FiltersBarProps> = ({ userContext, onLoadFilte
                         onClose={() => setDownloadMenuOpen(false)}
                     />
 
-                    <LoadingButton loading={onLoad}
-                        sx={{
-                            backgroundColor: "var(--nex-color-surface-subtle)",
-                            borderRadius: 10, minWidth: 40, padding: 0
-                        }} onClick={() => Search()}>
-                        {icon_search({ width: 25, height: 25 })}
-                    </LoadingButton>
+                    <FDIconButton loading={onLoad} variant="primary" rounded="md"
+                        ariaLabel="Cerca richieste" icon={icon_search({ width: 25, height: 25, color: "currentColor" })}
+                        onClick={() => Search()} />
                 </div>
 
             </div>

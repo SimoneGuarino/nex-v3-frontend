@@ -1,17 +1,11 @@
 import { enqueueSnackbar } from 'components/MessageBox';
-import { FetchData } from 'examples/Fetch';
+import { postSblocco, sbloccoError } from '../../api';
 
 
-interface UserContext {
-    details?: {
-        username: string;
-    };
-    token: string;
-};
+import type { UserState } from 'types/UserContext';
 interface ChronoAPIProps {
-    userContext: UserContext,
+    userContext: UserState,
     abortController: any;
-    com?: string;
 
     setErr: (prev: boolean) => void;
     setOnLoad: (prev: boolean) => void;
@@ -19,27 +13,20 @@ interface ChronoAPIProps {
 };
 
 export function CustomersAPI({ userContext, abortController, setData,
-    setErr, setOnLoad, com }: ChronoAPIProps): void {
+    setErr, setOnLoad }: ChronoAPIProps): void {
     if (userContext.details === undefined) { return; }
-    let params = { tk: userContext.token }
-
-    if (com) {
-        Object.assign(params, { com: com });
-    };
-
-    FetchData(`${import.meta.env.VITE_API_ORDER}fb/extbdg/rd-cm`, 'POST', params, abortController).then(async (res: any) => {
+    postSblocco('rd-cm', {}, abortController).then((res: any) => {
+        if (!Array.isArray(res?.cmfr) || !Array.isArray(res?.cmfs)) throw new Error("Risposta clienti non valida");
         setData((prev: any) => {
             return { ...prev, customersFromRequest: res.cmfr, customers: res.cmfs }
         });
         setOnLoad(false);
     }).catch((error: any) => {
-        setOnLoad(false);
-        setErr(true);
-        
         if (error.name !== 'AbortError') {
+            setOnLoad(false);
             console.error(error);
             let error_ = "Sembra che ci sia stato un problema nel recuperare i dati dei clienti, perfavore contatta l'assistenza"
-            if (error && error?.msg) { error_ = error.msg; };
+            error_ = sbloccoError(error, error_);
             return enqueueSnackbar(error_, {
                 title: 'Ops..',
                 type: 'error',

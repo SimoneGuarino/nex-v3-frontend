@@ -40,6 +40,7 @@ export type SectionFetchState = "idle" | "success" | "error";
 export type SectionFetchStates = Record<LoadingSection, SectionFetchState>;
 
 export type BackordersDetailsPayload = {
+    requestBody?: Record<string, any>; // exact authorized initial request; absent for mocks/legacy cached payloads
     total: number;
     items: AnyRecord[];
     nextOfs: number;

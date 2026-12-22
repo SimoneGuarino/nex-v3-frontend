@@ -1,88 +1,27 @@
-//src\layouts\ordini\ordiniFB\filter\FBFiltersVI.tsx
-import React, { useState, useEffect, memo } from 'react';
+import { memo } from "react";
+import { fbDays } from "../../fbReadContract";
 
-interface FBFiltersVIProps<T> {
-    data: T[];                   // Array di dati da filtrare
-    existValue?: T | string;     // Valore iniziale selezionato
-    setUTMTarget: (val: any) => void; // Funzione di callback quando cambia il filtro
+interface Props {
+    data: string[];
+    value: string;
+    setUTMTarget: (value: string) => void;
     minWidth?: string;
     maxWidth?: string;
     placeholder?: string;
-    type?: 'String' | 'Object' | 'Number';
-    valueToTake?: string;        // Se tipo Object, proprietà da leggere
-    valueToInsert?: string;      // Se tipo Object, proprietà da restituire
+    type?: "Number";
 }
 
-function FBFiltersVI<T extends object | string>({
-    data,
-    existValue,
-    setUTMTarget,
-    minWidth = 'w-48',
-    maxWidth = 'w-full',
-    placeholder = 'Seleziona…',
-    type = 'String',
-    valueToTake,
-    valueToInsert
-}: FBFiltersVIProps<T>) {
-    // Stato interno del valore selezionato
-    const [value, setValue] = useState<T | null>(() => {
-        if (existValue === undefined) return null;
-        return data.find(el => (typeof el === 'object' ? (el as any)[valueToTake!] : el) === existValue) || null;
-    });
-
-    // Array di opzioni da mostrare
-    const [options, setOptions] = useState<string[]>([]);
-
-    // Aggiorna le opzioni quando cambia data o tipo
-    useEffect(() => {
-        if (!data) return;
-
-        let opts: string[] = [];
-        if (type === 'String' || type === 'Number') {
-            opts = data
-                .map(el => String(el))
-                .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-        } else if (type === 'Object' && valueToTake) {
-            opts = data
-                .map(elm => String((elm as any)[valueToTake]))
-                .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-        }
-
-        setOptions(opts);
-    }, [data, type, valueToTake]);
-
-
-    // Funzione quando cambia il filtro
-    const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-        const selected = event.target.value;
-
-        setValue(selected as any);
-
-        // Aggiorna il target UTM
-        if (type === 'Object' && valueToInsert) {
-            const foundIndex = data.findIndex(elm => (elm as any)[valueToTake!] === selected);
-            setUTMTarget(foundIndex !== -1 ? (data[foundIndex] as any)[valueToInsert] : null);
-        } else {
-            setUTMTarget(selected);
-        }
-    };
-
+function FBFiltersVI({ data, value, setUTMTarget, minWidth = "w-48", maxWidth = "w-full", placeholder = "Seleziona…" }: Props) {
     return (
         <div className={`flex flex-col ${minWidth} ${maxWidth} mx-auto`}>
-            {typeof value === 'object' && (value as any).name && (
-                <span className="text-sm font-medium mb-1">{(value as any).name}</span>
-            )}
-
-            {/* Select principale */}
             <select
-                className="border nex-op-field-border rounded px-3 py-1 text-sm cursor-pointer focus:outline-none focus:ring-2 nex-op-finance-focus"
-                value={value ? String(typeof value === 'object' ? (value as any)[valueToTake!] : value) : ''}
-                onChange={handleChange}
+                className="border nex-op-finance-field nex-op-field-border rounded px-3 py-1 text-sm cursor-pointer focus:outline-none focus:ring-2 nex-op-finance-focus"
+                aria-label={placeholder}
+                value={String(fbDays(value))}
+                onChange={event => setUTMTarget(String(fbDays(event.target.value)))}
             >
                 <option value="">{placeholder}</option>
-                {options.map((opt, idx) => (
-                    <option key={idx} value={opt}>{opt}</option>
-                ))}
+                {data.map(option => <option key={option} value={option}>{option}</option>)}
             </select>
         </div>
     );

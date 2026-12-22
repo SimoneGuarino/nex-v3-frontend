@@ -1,6 +1,5 @@
 import React from 'react';
 
-import { useMaterialUIController } from 'context/index';
 
 import { Card, Grid, Grow, Stack } from '@mui/material';
 import MDTypography from 'components/MDTypography';
@@ -17,8 +16,6 @@ interface BlocksProps {
     valore: number | null;
 }
 const Blocks: React.FC<BlocksProps> = ({ index, title, esito, scadenza, valore }) => {
-    const [controller, dispatch] = useMaterialUIController();
-    const { darkMode } = controller;
 
 
     return <Card elevation={1} key={index}

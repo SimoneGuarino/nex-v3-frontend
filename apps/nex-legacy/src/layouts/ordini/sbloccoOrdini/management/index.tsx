@@ -228,7 +228,7 @@ export const ManagementsRequests: React.FC<ManagementsRequestsProps> = ({ userCo
             setDateState={setDateState} ChangeDateRangeStatus={ChangeDateRangeStatus} setStateSelected={setStateSelected}
             setArrayData={setArrayData} setTableTotalData={setTableTotalData} loadedNumberData={tableData.length} tableTotalData={tableTotalData}
             tableEuroTotal={tableEuroTotal} setTableEuroTotal={setTableEuroTotal}
-            appliedSearchParam={appliedSearchParam} onSearchApplied={setAppliedSearchParam} />
+            requestRef={abortController} appliedSearchParam={appliedSearchParam} onSearchApplied={setAppliedSearchParam} />
 
 
         <Table data={tableData} setData={setTableData} onLoad={onLoad} setErr={setErr}

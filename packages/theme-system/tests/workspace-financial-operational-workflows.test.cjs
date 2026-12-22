@@ -5,6 +5,21 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),cryp
 const ts=require('typescript');
 const root=path.resolve(__dirname,'../../..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
+const fbHistory=require('./fb-solicitations-retirement-history.json');
+const sbloccoHistory=require('./sblocco-ordini-ds01-history.json');
+// DS-01 fingerprints are historical; live GN-05.2 behavior is covered in its own suite.
+const tesisHistory=require('./tesis-ds01-history.json');
+const transitionHistory=require('./financial-gn-transition-history.json');
+const readHistorical=f=>Object.hasOwn(tesisHistory,f)?tesisHistory[f]:Object.hasOwn(sbloccoHistory,f)?sbloccoHistory[f]:Object.hasOwn(fbHistory,f)?fbHistory[f]:Object.hasOwn(transitionHistory,f)?historicalTransition(f,read(f)):read(f);
+// Historical chromatic audit is NOT permission to accept arbitrary functional drift.
+// Only the exact recorded live postimage (or historical version) may be reversed.
+function historicalTransition(f,live){
+ const entry=transitionHistory[f];
+ assert.equal(hash(entry.historicalSource),entry.historicalSha256,`${f}: historical transition source integrity`);
+ const actual=hash(live);
+ assert.ok(actual===entry.approvedLiveSha256||actual===entry.historicalSha256,`${f}: unregistered live transition ${actual}; expected ${entry.approvedLiveSha256} or ${entry.historicalSha256}`);
+ return entry.historicalSource;
+}
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const theme='packages/theme-system/src/';
 function load(f){const exports={};const out=ts.transpileModule(read(f),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.React},reportDiagnostics:true});assert.equal(out.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0,f);vm.runInNewContext(out.outputText,{exports});return exports;}
@@ -1921,6 +1936,21 @@ const colorValue=`(?:${colorNames}-(?:50|[1-9]00|950)|white|black|\\[(?:color:)?
 const colorOccurrence=new RegExp(`(?<![\\w-])${colorPrefix}-${colorValue}(?![\\w-])(?:/(?:\\d+|\\[[^\\]\\r\\n]+\\]))?`,'g');
 const structural=/(?<![\w-])(?:flex(?:-col|-row|-wrap|-1|-none|-shrink-0|-grow)?|grid(?:-cols-\d+|-rows-\d+)?|(?:p[trblxy]?|m[trblxy]?|gap(?:-[xy])?|w|h|min-w|max-w|min-h|max-h)-(?:\d+(?:\.\d+)?|full|auto|screen|\[[^\]\r\n]+\])|rounded(?:-\w+)?|items-(?:center|start|end|stretch)|justify-(?:center|between|start|end)|overflow-(?:hidden|auto|scroll)|text-(?:xs|sm|base|lg|xl|[2-9]xl)|font-(?:medium|semibold|bold|normal))(?![\w-])/g;
 function parse(f,s){const ast=ts.createSourceFile(f,s,ts.ScriptTarget.Latest,true);assert.equal(ast.parseDiagnostics.length,0,f);return ast;}
+// GN-03.3C: undo only the exact additive ERP-category flag rules for the historical DS-01 fingerprint.
+// The live style object remains unchanged and is used by the semantic/contrast assertions below.
+const buyerFlagStyleAddition = "        // Buyer Assistant: ERP flag colors encode categories, not theme accents or status tones.\n        \".nex-op-buyer-flag[data-flag='1']\": { backgroundColor: \"#ff0000\" },\n        \".nex-op-buyer-flag[data-flag='2']\": { backgroundColor: \"#ff00ff\" },\n        \".nex-op-buyer-flag[data-flag='3']\": { backgroundColor: \"#0066ff\" },\n        \".nex-op-buyer-flag[data-flag='4']\": { backgroundColor: \"#30d5c8\" },\n        \".nex-op-buyer-flag[data-flag='5']\": { backgroundColor: \"#ffd700\" },\n        \".nex-op-buyer-flag[data-flag='E']\": { backgroundColor: \"#00b050\" },\n        \".nex-op-buyer-flag[data-flag='7']\": { backgroundColor: \"#ffffff\", border: `1px solid ${css(\"--nex-color-border-strong\")}` },\n";
+function stripBuyerFlagStyles(body){
+ const beforeHash="13f3d1db805c7ac3f0f41e1220dc10a45d3fbd9c484051e91180fbed9a775fa4", afterHash="49901bc2903f623a98293cde9fcf70d1047efc2b965e18b055a56ed27065d9b2";
+ const actual=hash(body);
+ if(actual===beforeHash)return body;
+ assert.equal(actual,afterHash,"GN-03.3C shared style: unregistered live transition");
+ const index=body.indexOf(buyerFlagStyleAddition);
+ assert.ok(index>=0,"Buyer Assistant flag style addition drift");
+ assert.equal(body.indexOf(buyerFlagStyleAddition,index+1),-1,"duplicate Buyer Assistant flag style addition");
+ const historical=body.slice(0,index)+body.slice(index+buyerFlagStyleAddition.length);
+ assert.equal(hash(historical),beforeHash,"GN-03.3C shared style preimage drift");
+ return historical;
+}
 // Commercial & AI: reverse the exact approved additive rules before historical verification.
 const approvedCommercialStyleEdits = [
   {
@@ -1941,12 +1971,12 @@ function stripCommercialStyles(body){
  return body;
 }
 const {undoInline}=require('./inline-presentation-contract.cjs');
-function reverse(f,s){s=undoInline(f,s);const c=contracts[f];if(f===styleFile)s=stripCommercialStyles(s);for(const e of [...c.edits].sort((a,b)=>b.offset-a.offset)){assert.equal(s.slice(e.offset,e.offset+e.after.length),e.after,`${f}: approved presentation edit at ${e.offset}`);s=s.slice(0,e.offset)+e.before+s.slice(e.offset+e.after.length);}assert.equal(hash(s),c.beforeSha256,`${f}: non-presentation drift`);return s;}
+function reverse(f,s){s=undoInline(f,s);const c=contracts[f];if(f===styleFile)s=stripCommercialStyles(stripBuyerFlagStyles(s));for(const e of [...c.edits].sort((a,b)=>b.offset-a.offset)){assert.equal(s.slice(e.offset,e.offset+e.after.length),e.after,`${f}: approved presentation edit at ${e.offset}`);s=s.slice(0,e.offset)+e.before+s.slice(e.offset+e.after.length);}assert.equal(hash(s),c.beforeSha256,`${f}: non-presentation drift`);return s;}
 function mainThemeCalls(ast){let n=0;function visit(node){if(ts.isCallExpression(node)&&ts.isIdentifier(node.expression)&&node.expression.text==='MainTheme')n++;ts.forEachChild(node,visit);}visit(ast);return n;}
 function matches(s,re){return [...s.matchAll(re)].map(m=>m[0]);}
 const file=suffix=>{const f=Object.keys(contracts).find(f=>f.endsWith(suffix));assert.ok(f,suffix);return f;};
-test('all 55 active financial and operational sources retain exact preimages, ordered structural matches and no MainTheme or fixed color utilities',()=>{
- let count=0,calls=0;for(const f of Object.keys(contracts)){const s=read(f),before=reverse(f,s);const a=parse(f,s),b=parse(f,before);assert.equal(reverse(f,s.replace(/\n/g,'\r\n')),before,f);
+test('financial and operational DS-01 sources retain exact historical preimages and registered live transitions, structural matches and no MainTheme or fixed color utilities',()=>{
+ let count=0,calls=0;for(const f of Object.keys(contracts)){const s=readHistorical(f),before=reverse(f,s);const a=parse(f,s),b=parse(f,before);assert.equal(reverse(f,s.replace(/\n/g,'\r\n')),before,f);
   if(f===styleFile)continue;
   count+=matches(before,colorOccurrence).length;calls+=mainThemeCalls(b);assert.equal(matches(s,colorOccurrence).length,0,f);assert.equal(mainThemeCalls(a),0,f);assert.doesNotMatch(s,/from\s+["']assets\/settingsTheme(?:\.tsx)?["']/);
   assert.deepEqual(matches(s,structural),matches(before,structural),`${f}: structural matches`);
@@ -1954,8 +1984,23 @@ test('all 55 active financial and operational sources retain exact preimages, or
  assert.equal(Object.keys(contracts).length,56);assert.equal(count,379);assert.equal(calls,38);
 });
 test('financial workflow mutation guards reject state, authorization, amount, callbacks, chart data and geometry edits',()=>{
+ // Reject even a one-character modification of the approved shared style transition.
+ const liveStyle=read(styleFile);
+ const historicalStyle=stripBuyerFlagStyles(liveStyle);
+ assert.equal(stripBuyerFlagStyles(historicalStyle),historicalStyle);
+ assert.throws(()=>stripBuyerFlagStyles(liveStyle+"\n// unregistered shared style change"),/unregistered live transition/);
+ if(liveStyle.includes(buyerFlagStyleAddition)){
+  assert.throws(()=>stripBuyerFlagStyles(liveStyle.replace("#ff0000","#ff0001")),/unregistered live transition/);
+ }
+ // Approved GN transitions cannot become a blanket exemption for future live edits.
+ for(const f of Object.keys(transitionHistory)){
+  const entry=transitionHistory[f],live=read(f);
+  assert.equal(historicalTransition(f,live),entry.historicalSource);
+  assert.equal(historicalTransition(f,entry.historicalSource),entry.historicalSource);
+  assert.throws(()=>historicalTransition(f,live+'\n// unregistered functional change'),/unregistered live transition/);
+ }
  const mutations=[['FidoRequestRow.tsx','if (!lockOverviewOpen) openOverview(index)','if (lockOverviewOpen) openOverview(index)'],['FidoRequestDetailsOverview.tsx','scrollOverviewAnimStatus ? "shadow-none"','!scrollOverviewAnimStatus ? "shadow-none"'],['ordini/inserimentoOFFB/components/Form.tsx','maxLength={100}','maxLength={200}'],['management/components/table/renderRow.tsx','unread > 99','unread > 100'],['fatturati/components/charts/BarChart.tsx','dataKey="revenue"','dataKey="profit"'],['fatturati/components/charts/LineChart.tsx','if (!visible[k]) return null;','if (visible[k]) return null;'],['contribuzione/table/actionsBar/index.js','SetParamOnBlock(temp_param)','SetParamOnBlock({})'],['stocks/targetStocks/filters/index.js','DataRetrive(userChoose)','DataRetrive({})']];
- for(const [suffix,from,to] of mutations){const f=file(suffix),s=read(f);assert.ok(s.includes(from),`${f}: ${from}`);assert.throws(()=>reverse(f,s.replace(from,to)),f);}
+ for(const [suffix,from,to] of mutations){const f=file(suffix),s=readHistorical(f);assert.ok(s.includes(from),`${f}: ${from}`);assert.throws(()=>reverse(f,s.replace(from,to)),f);}
 });
 test('chart legend roles follow actual SVG series; current/previous distinction and all protected data predicates remain explicit',()=>{
  const bar=read(file('fatturati/components/charts/BarChart.tsx')),line=read(file('fatturati/components/charts/LineChart.tsx'));

@@ -10,6 +10,7 @@ import type { ViewId, CommonFilters, SearchParams, ViewDefinition, CustomerOptio
 import { Tooltip } from "react-tooltip";
 
 import { exportAnagraficaCSV } from "./fetchData/anagrafica/exportCSV";
+import { buildBackordersBody, type BackordersSort } from "./fetchData/backorders/api";
 import { exportBackordersCSV } from "./fetchData/backorders/exportCSV";
 import { exportFidoCSV } from "./fetchData/fido/exportCSV";
 import { exportReportNoteClientiCSV } from "./fetchData/reportProfilazione/noteClienti/exportCSV";
@@ -40,6 +41,7 @@ type ViewHostProps = {
     canManageExternalAssignments: boolean;
     externalAssignmentModeActive: boolean;
     onExternalAssignmentModeChange: (active: boolean) => void;
+    onBackordersExportSortChange?: (sort: BackordersSort) => void;
     onAnagraficaExportSortChange: (sort: { sortField?: string; sortDirection?: "asc" | "desc" }) => void;
 };
 
@@ -114,6 +116,7 @@ const ViewHost: React.FC<ViewHostProps> = React.memo(
         externalAssignmentModeActive,
         onExternalAssignmentModeChange,
         onAnagraficaExportSortChange,
+        onBackordersExportSortChange,
     }) => {
         const { Component } = def as any;
 
@@ -130,6 +133,7 @@ const ViewHost: React.FC<ViewHostProps> = React.memo(
                 externalAssignmentModeActive={externalAssignmentModeActive}
                 onExternalAssignmentModeChange={onExternalAssignmentModeChange}
                 onAnagraficaExportSortChange={onAnagraficaExportSortChange}
+                onBackordersExportSortChange={onBackordersExportSortChange}
             />
         );
     }
@@ -152,7 +156,7 @@ const CustomersSituation: React.FC = () => {
     const [userContext] = useUserContext();
     const details = userContext?.details;
     const authz = details?.authz;
-    const scopeKey = JSON.stringify([authz?.tenant, details?._id ?? details?.id, authz?.activeGroupId, authz?.version]);
+    const scopeKey = JSON.stringify([authz?.tenant, details?._id ?? details?.id, authz?.activeGroupId, authz?.version, authz?.caps, authz?.denied]);
     const { isOpen, activeKeys, close } = useTour();
     const previousScope = React.useRef(scopeKey);
     const activeCustomerTour = React.useRef(false);
@@ -235,6 +239,10 @@ const ScopedCustomersSituation: React.FC = () => {
     // ref per l'AbortController dell'export file
     const exportAbortRef = React.useRef<AbortController | null>(null); //abort export CSV
     React.useEffect(() => () => { exportAbortRef.current?.abort(); }, []);
+    React.useLayoutEffect(() => {
+        if (view !== "backorders") return;
+        return () => { exportAbortRef.current?.abort(); };
+    }, [view]);
 
     // filter menu state (controllato dal parent per il tour)
     const [filtersOpen, setFiltersOpen] = useState(false); //apertura menu filtri
@@ -307,6 +315,8 @@ const ScopedCustomersSituation: React.FC = () => {
      * Click su "Scarica CSV":
      * usa filtri UI correnti (common + extra) e chiama la fetch di export corretta per view.
      */
+    const backordersExportSort = React.useRef<BackordersSort>({});
+    const onBackordersExportSortChange = React.useCallback((sort: BackordersSort) => { backordersExportSort.current = sort; }, []);
     const anagraficaExportSort = React.useRef<{ sortField?: string; sortDirection?: "asc" | "desc" }>({});
     const onAnagraficaExportSortChange = React.useCallback((sort: { sortField?: string; sortDirection?: "asc" | "desc" }) => {
         anagraficaExportSort.current = sort;
@@ -339,7 +349,7 @@ const ScopedCustomersSituation: React.FC = () => {
                 exportBackordersCSV({
                     userContext,
                     abortController: exportAbortRef,
-                    body: commonBody,
+                    body: buildBackordersBody(scopeCustomerFilters(searchParams.common, canSelectAgents), backordersExportSort.current),
                     ChangeLoadStatus,
                     setErr: () => { },
                 });
@@ -504,6 +514,7 @@ const ScopedCustomersSituation: React.FC = () => {
                 externalAssignmentModeActive={externalAssignmentModeActive}
                 onExternalAssignmentModeChange={setExternalAssignmentModeActive}
                 onAnagraficaExportSortChange={onAnagraficaExportSortChange}
+                onBackordersExportSortChange={onBackordersExportSortChange}
             />
         </div>
     );
