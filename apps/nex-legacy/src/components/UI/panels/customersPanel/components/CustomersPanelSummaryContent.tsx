@@ -213,7 +213,8 @@ export const CustomersPanelSummaryContent: React.FC<CustomersPanelSummaryContent
         {   //pagamenti
             key: "payments",
             loading: loadingStates.payments,
-            content: canShowSection("payments") ? (
+            // Payments payload also tracks retries from the detail drawer. A denied initial read has no payload.
+            content: data.paymentsDetails ? (
                 <Payments
                     mode="summary"
                     customerCode={customerCode}

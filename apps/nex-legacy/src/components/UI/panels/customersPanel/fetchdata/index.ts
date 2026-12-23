@@ -11,11 +11,11 @@ import type {
     CustomerStatementPayload,
     CustomerFullPayload,
     LoadingSection,
-    PaymentsDetailsPayload,
     SectionFetchState,
     ScontiPayload,
     TrackingsDetailsPayload,
 } from "../types";
+import { readCustomerPayments, customerPaymentsFailure, customerPaymentsScope } from "../helpers/paymentsDetailAccess";
 import { createCustomerCreditReader, creditYearsRequest, projectCreditYears } from "../helpers/creditAccess";
 import { normalizeCustomerCreditSafeResponse, normalizeLegacyCreditsResponse } from "../helpers/creditSafe";
 import { buildQueryString, ensureTrailingSlash } from "../helpers/panelUtils";
@@ -93,7 +93,6 @@ export async function getData({
     const scontiBaseUrl = `${base}customers/sconti`;
 
     const BO_PAGE_SIZE = 50;
-    const PAYMENTS_PAGE_SIZE = 50;
     const TRACKINGS_PAGE_SIZE = 50;
     const QUOTES_PREVIEW_PAGE_SIZE = 5;
     const PURCHASES_PREVIEW_PAGE_SIZE = 10;
@@ -217,6 +216,7 @@ export async function getData({
             try {
                 throwIfAborted(abortController.signal);
                 const foceldaDeadlines = await fetchCustomerDeadlinesByBusiness({
+                    userContext,
                     customerCode: ctm,
                     business: "focelda",
                     abortController,
@@ -353,38 +353,20 @@ export async function getData({
             setLoadingState?.("payments", true);
             try {
                 throwIfAborted(abortController.signal);
-                const paymentsUrl = `${import.meta.env.VITE_API_STOCKS}pagamenti`;
-                const paymentsQuery = buildQueryString({
-                    ofs: 0,
-                    limit: PAYMENTS_PAGE_SIZE,
-                    ccli: ctm,
-                });
-
-                const paymentsResp = await FetchData(
-                    `${paymentsUrl}${paymentsQuery}`,
-                    "GET",
-                    undefined as any,
-                    abortController
-                );
+                const paymentsDetails = await readCustomerPayments(userContext, import.meta.env.VITE_API_STOCKS, ctm, abortController);
                 throwIfAborted(abortController.signal);
-
-                const items = Array.isArray((paymentsResp as any)?.items) ? (paymentsResp as any).items : [];
-                const total = Number((paymentsResp as any)?.total ?? 0);
-
-                const details: PaymentsDetailsPayload = {
-                    total: Number.isFinite(total) ? total : 0,
-                    items,
-                    nextOfs: items.length,
-                };
-                const hasPaymentsData = details.total > 0 || details.items.length > 0;
-                const paymentsDetails = hasPaymentsData ? details : null;
-
                 setData((prev: CustomerFullPayload) => ({ ...prev, paymentsDetails }));
                 setFetchState?.("payments", "success");
-
                 return paymentsDetails;
             } catch (e: any) {
                 if (e?.name === "AbortError") throw e;
+                const failure = customerPaymentsFailure(e);
+                const scopeKey = customerPaymentsScope(userContext, ctm);
+                if (scopeKey) {
+                    setData((prev: CustomerFullPayload) => ({
+                        ...prev, paymentsDetails: failure === "forbidden" ? null : { scopeKey, failure, total: 0, items: [], nextOfs: 0 },
+                    }));
+                }
                 warnings.push(`payments: ${errMsg(e, "errore nel recupero pagamenti")}`);
                 setFetchState?.("payments", "error");
                 return null;

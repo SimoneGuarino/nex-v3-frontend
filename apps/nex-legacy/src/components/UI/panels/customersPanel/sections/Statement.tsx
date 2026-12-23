@@ -1,7 +1,9 @@
 import React from "react";
 import { FDSwitch } from "@nex/fd-ui";
 import { enqueueSnackbar } from "components/MessageBox";
-import { FetchFileData } from "examples/Fetch/FetchFileDataV2";
+import { useUserContext } from "context/UserContext";
+import { accountingFailure, accountingFailureText, assertAccountingSession, downloadAccountingDeadlines, fetchAccountingAccess, type AccountingFailure } from "../helpers/accountingAccess";
+import { isFidoSessionCurrent } from "layouts/fido/shared/fidoTransport";
 import { FaDownload, FaPlus } from "react-icons/fa";
 import {
     SectionActionButton,
@@ -12,7 +14,6 @@ import {
     SectionPill,
 } from "../components/sectionUi";
 import {
-    buildQueryString,
     cn,
     ensureTrailingSlash,
     formatCurrencyIt,
@@ -80,15 +81,15 @@ function pickRowValue(row: CustomerStatementRow, aliases: readonly string[]): un
     return undefined;
 }
 
-function parseAmount(value: unknown): number {
+function parseAmount(value: unknown): number | undefined {
     if (typeof value === "number" && Number.isFinite(value)) return value;
     const raw = String(value ?? "").trim();
-    if (!raw) return 0;
+    if (!raw) return undefined;
     const normalized = raw.includes(",")
         ? raw.replace(/\./g, "").replace(",", ".")
         : raw;
     const numeric = Number(normalized);
-    return Number.isFinite(numeric) ? numeric : 0;
+    return Number.isFinite(numeric) ? numeric : undefined;
 }
 
 function toTableRowValues(row: CustomerStatementRow) {
@@ -116,6 +117,7 @@ function renderStatementRows({
 }) {
     return rows.map((row, index) => {
         const values = toTableRowValues(row);
+        const amount = parseAmount(values.importo);
 
         return (
             <tr
@@ -128,7 +130,7 @@ function renderStatementRows({
                 <td className="px-3 py-2 nex-op-secondary">{formatDateMaybe(values.dataDoc)}</td>
                 <td className="px-3 py-2 nex-op-secondary">{toDisplayText(values.numeroDoc)}</td>
                 <td className="px-3 py-2 text-right nex-op-secondary font-medium">
-                    {formatCurrencyIt(parseAmount(values.importo))}
+                    {amount === undefined ? "N.d." : formatCurrencyIt(amount)}
                 </td>
                 <td className="px-3 py-2 nex-op-secondary">{formatDateMaybe(values.dataScadenza)}</td>
             </tr>
@@ -210,7 +212,7 @@ const BusinessSwitch: React.FC<{
             <button
                 type="button"
                 className={cn(
-                    "px-2 py-[3px] rounded-full text-[11px] font-medium transition",
+                    "px-2 py-[3px] rounded-full text-[11px] font-medium transition nex-op-focus",
                     !isIotActive
                         ? "nex-op-shared-accent-bg nex-op-accent"
                         : "nex-op-muted nex-op-hover-text"
@@ -235,7 +237,7 @@ const BusinessSwitch: React.FC<{
             <button
                 type="button"
                 className={cn(
-                    "px-2 py-[3px] rounded-full text-[11px] font-medium transition",
+                    "px-2 py-[3px] rounded-full text-[11px] font-medium transition nex-op-focus",
                     isIotActive
                         ? "nex-op-shared-accent-bg nex-op-accent"
                         : "nex-op-muted nex-op-hover-text"
@@ -259,7 +261,7 @@ const ViewSelect: React.FC<{
         <select
             value={activeView}
             onChange={(event) => onChange(event.target.value as CustomerStatementView)}
-            className="h-8 rounded-lg border nex-op-panel-border-strong nex-op-panel-surface px-2 text-[12px] nex-op-text"
+            className="h-8 rounded-lg border nex-op-panel-border-strong nex-op-panel-surface px-2 text-[12px] nex-op-text nex-op-focus"
         >
             <option value="statement">{statementViewLabelMap.statement}</option>
             <option value="deadlines">{statementViewLabelMap.deadlines}</option>
@@ -313,6 +315,23 @@ export const Statement: React.FC<{
     onStatementChange,
 }) => {
         const isSummary = mode === "summary";
+        const [userContext] = useUserContext();
+        const authBase = import.meta.env.VITE_AUTH_API_ENDPOINT ?? import.meta.env.VITE_API_AUTH ?? "";
+        const [exportGrant, setExportGrant] = React.useState<{ user: typeof userContext; allowed: boolean } | null>(null);
+        const canExport = Boolean(!isSummary && exportGrant && exportGrant.user === userContext && exportGrant.allowed && isFidoSessionCurrent(userContext));
+        const downloadAbortRef = React.useRef<AbortController | null>(null);
+        React.useEffect(() => {
+            if (isSummary || !isFidoSessionCurrent(userContext)) return;
+            const controller = new AbortController();
+            fetchAccountingAccess(userContext, authBase, controller).then(access => {
+                if (!controller.signal.aborted && isFidoSessionCurrent(userContext))
+                    setExportGrant({ user: userContext, allowed: access.exportDeadlines });
+            }).catch(() => {
+                if (!controller.signal.aborted) setExportGrant({ user: userContext, allowed: false });
+            });
+            return () => controller.abort();
+        }, [isSummary, userContext, authBase]);
+
         // Selection is local to the panel and synced into parent statement payload.
         const [selection, setSelection] = React.useState<{
             business: CustomerStatementBusiness;
@@ -322,7 +341,7 @@ export const Statement: React.FC<{
             view: statement.activeView,
         });
         const [loadingByDataset, setLoadingByDataset] = React.useState<Record<string, boolean>>({});
-        const [unavailableByDataset, setUnavailableByDataset] = React.useState<Record<string, boolean>>({});
+        const [unavailableByDataset, setUnavailableByDataset] = React.useState<Record<string, AccountingFailure | undefined>>({});
         const [downloadLoading, setDownloadLoading] = React.useState(false);
 
         const datasetAbortRef = React.useRef<Record<string, AbortController | null>>({});
@@ -350,10 +369,17 @@ export const Statement: React.FC<{
             Object.values(datasetAbortRef.current).forEach((controller) => controller?.abort());
             datasetAbortRef.current = {};
             requestSeqByDatasetRef.current = {};
-        }, [customerCode]);
+        }, [customerCode, userContext]);
 
         const activeBusiness = selection.business;
         const activeView = selection.view;
+        React.useEffect(() => {
+            setDownloadLoading(false);
+            return () => {
+                downloadAbortRef.current?.abort();
+                downloadAbortRef.current = null;
+            };
+        }, [userContext, customerCode, activeBusiness, activeView]);
 
         const selectedPayload = React.useMemo(
             () => getDatasetPayload(statement, activeBusiness, activeView),
@@ -362,7 +388,8 @@ export const Statement: React.FC<{
         const selectedDatasetKey = buildDatasetKey(activeBusiness, activeView);
 
         const selectedLoading = Boolean(loadingByDataset[selectedDatasetKey]);
-        const selectedUnavailable = Boolean(unavailableByDataset[selectedDatasetKey]);
+        const selectedFailure = unavailableByDataset[selectedDatasetKey];
+        const selectedUnavailable = Boolean(selectedFailure);
 
         const persistSelection = React.useCallback(
             (nextBusiness: CustomerStatementBusiness, nextView: CustomerStatementView) => {
@@ -395,27 +422,28 @@ export const Statement: React.FC<{
                 view: CustomerStatementView;
                 ofs?: number;
             }) => {
-                if (!onStatementChange) return;
+                if (!onStatementChange || !isFidoSessionCurrent(userContext)) return;
 
                 const datasetKey = buildDatasetKey(business, view);
+                if (datasetAbortRef.current[datasetKey] && !datasetAbortRef.current[datasetKey]?.signal.aborted) return;
                 const requestSeq = (requestSeqByDatasetRef.current[datasetKey] ?? 0) + 1;
                 requestSeqByDatasetRef.current[datasetKey] = requestSeq;
-                datasetAbortRef.current[datasetKey]?.abort();
                 const abortController = new AbortController();
                 datasetAbortRef.current[datasetKey] = abortController;
 
                 setLoadingByDataset((prev) => ({ ...prev, [datasetKey]: true }));
-                setUnavailableByDataset((prev) => ({ ...prev, [datasetKey]: false }));
+                setUnavailableByDataset((prev) => ({ ...prev, [datasetKey]: undefined }));
 
                 try {
                     if (view === "deadlines") {
                         const payload = await fetchCustomerDeadlinesByBusiness({
+                            userContext,
                             customerCode,
                             business,
                             abortController,
                         });
 
-                        if (requestSeq !== requestSeqByDatasetRef.current[datasetKey]) return;
+                        if (requestSeq !== requestSeqByDatasetRef.current[datasetKey] || abortController.signal.aborted || !isFidoSessionCurrent(userContext)) return;
 
                         onStatementChange((prev) => {
                             if (!prev) return prev;
@@ -431,6 +459,7 @@ export const Statement: React.FC<{
                     }
 
                     const pagePayload = await fetchCustomerStatementPaginatedByBusiness({
+                        userContext,
                         customerCode,
                         business,
                         view,
@@ -439,7 +468,7 @@ export const Statement: React.FC<{
                         abortController,
                     });
 
-                    if (requestSeq !== requestSeqByDatasetRef.current[datasetKey]) return;
+                    if (requestSeq !== requestSeqByDatasetRef.current[datasetKey] || abortController.signal.aborted || !isFidoSessionCurrent(userContext)) return;
 
                     onStatementChange((prev) => {
                         if (!prev) return prev;
@@ -449,6 +478,8 @@ export const Statement: React.FC<{
                             view
                         ) as CustomerStatementDatasetPayload;
 
+                        // A shared page may be delivered to two mounted consumers.
+                        if (ofs > 0 && currentPayload.nextOfs !== ofs) return prev;
                         const mergedItems =
                             ofs === 0
                                 ? pagePayload.items
@@ -472,25 +503,31 @@ export const Statement: React.FC<{
                         return updateBusinessPayload(prev, business, nextBusinessPayload);
                     });
                 } catch (error: any) {
-                    if (requestSeq !== requestSeqByDatasetRef.current[datasetKey]) return;
+                    if (requestSeq !== requestSeqByDatasetRef.current[datasetKey] || abortController.signal.aborted || !isFidoSessionCurrent(userContext)) return;
                     if (error?.name === "AbortError") return;
                     console.error(error);
-                    setUnavailableByDataset((prev) => ({ ...prev, [datasetKey]: true }));
+                    setUnavailableByDataset((prev) => ({ ...prev, [datasetKey]: accountingFailure(error) }));
+                    // A rejected reload must not keep showing prior rows or amounts.
+                    onStatementChange(prev => {
+                        if (!prev) return prev;
+                        const payload = getBusinessPayload(prev, business);
+                        const empty = { ...getDatasetPayloadFromBusiness(payload, view), loaded: false, items: [], total: 0, nextOfs: 0, summary: null };
+                        return updateBusinessPayload(prev, business, setDatasetPayloadInBusiness(payload, view, empty));
+                    });
                 } finally {
-                    if (requestSeq === requestSeqByDatasetRef.current[datasetKey]) {
+                    if (requestSeq === requestSeqByDatasetRef.current[datasetKey] &&
+                        datasetAbortRef.current[datasetKey] === abortController) {
+                        datasetAbortRef.current[datasetKey] = null;
                         setLoadingByDataset((prev) => ({ ...prev, [datasetKey]: false }));
-                        if (datasetAbortRef.current[datasetKey] === abortController) {
-                            datasetAbortRef.current[datasetKey] = null;
-                        }
                     }
                 }
             },
-            [customerCode, onStatementChange]
+            [customerCode, onStatementChange, userContext]
         );
 
         // Auto-load the currently selected dataset when missing.
         React.useEffect(() => {
-            if (selectedPayload.loaded) return;
+            if (!isFidoSessionCurrent(userContext) || selectedPayload.loaded) return;
             if (selectedLoading) return;
             if (selectedUnavailable) return;
             void loadDataset({
@@ -505,46 +542,22 @@ export const Statement: React.FC<{
             activeBusiness,
             activeView,
             loadDataset,
+            userContext,
         ]);
 
-        // Switch business and eager-load selected view if not present.
+        // Selection changes only update state; the auto-load effect owns missing reads.
         const handleBusinessChange = React.useCallback(
             (nextBusiness: CustomerStatementBusiness) => {
-                if (nextBusiness === activeBusiness) return;
-                persistSelection(nextBusiness, activeView);
-
-                const nextBusinessCurrent = getDatasetPayload(
-                    statement,
-                    nextBusiness,
-                    activeView
-                );
-                if (!nextBusinessCurrent.loaded) {
-                    void loadDataset({
-                        business: nextBusiness,
-                        view: activeView,
-                        ofs: 0,
-                    });
-                }
+                if (nextBusiness !== activeBusiness) persistSelection(nextBusiness, activeView);
             },
-            [activeBusiness, activeView, loadDataset, persistSelection, statement]
+            [activeBusiness, activeView, persistSelection]
         );
 
-        // Switch view and fetch immediately to avoid stale preview.
         const handleViewChange = React.useCallback(
             (nextView: CustomerStatementView) => {
-                if (nextView === activeView) return;
-                persistSelection(activeBusiness, nextView);
-
-                const payload = getDatasetPayload(statement, activeBusiness, nextView);
-                if (payload.loaded) return;
-
-                void loadDataset({
-                    business: activeBusiness,
-                    view: nextView,
-                    ofs: 0,
-                });
+                if (nextView !== activeView) persistSelection(activeBusiness, nextView);
             },
-            [activeBusiness, activeView, loadDataset, persistSelection, statement]
+            [activeBusiness, activeView, persistSelection]
         );
 
         const handleLoadMore = React.useCallback(() => {
@@ -575,63 +588,37 @@ export const Statement: React.FC<{
         }, [activeBusiness, activeView, loadDataset]);
 
         const handleDownload = React.useCallback(async () => {
-            if (downloadLoading) return;
-            if (activeView !== "deadlines") return;
-
+            if (downloadLoading || !canExport || downloadAbortRef.current) return;
             const cliente = String(customerCode ?? "").trim();
-            if (!cliente) {
-                enqueueSnackbar("Numero cliente non valido", { title: "Ops..", type: "error" });
-                return;
-            }
-
-            const base = ensureTrailingSlash(import.meta.env.VITE_API_CUSTOMERSFIDO);
-            const cmp = activeBusiness === "iot" ? 1 : 0;
-            const url = `${base}customers/deadlines/export${buildQueryString({ cmp })}`;
-            const abortRef = { current: null as AbortController | null };
-
+            const controller = new AbortController();
+            downloadAbortRef.current = controller;
             setDownloadLoading(true);
             try {
-                const result = await FetchFileData(url, {
-                    method: "POST",
-                    body: JSON.stringify({ cliente }),
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    abortRef,
-                    responseType: "blob",
-                });
-
-                if (result.kind !== "blob") {
-                    enqueueSnackbar((result as any)?.json?.msg || "Non e stato possibile scaricare il file.", {
-                        title: "Ops..",
-                        type: "error",
-                    });
-                    return;
-                }
-
+                const result = await downloadAccountingDeadlines(userContext,
+                    ensureTrailingSlash(import.meta.env.VITE_API_CUSTOMERSFIDO), authBase, cliente, activeBusiness, controller);
+                assertAccountingSession(userContext, controller);
                 const blobUrl = URL.createObjectURL(result.blob);
                 const link = document.createElement("a");
                 link.href = blobUrl;
-                link.download = result.filename || `customer_statement_${businessLabelMap[activeBusiness]}.xlsx`;
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                URL.revokeObjectURL(blobUrl);
+                link.download = result.filename;
+                try { document.body.appendChild(link); link.click(); }
+                finally { link.remove(); URL.revokeObjectURL(blobUrl); }
             } catch (error: any) {
-                if (error?.name !== "AbortError") {
-                    enqueueSnackbar(error?.msg || error?.message || "Errore durante il download dello statement cliente.", {
-                        title: "Ops..",
-                        type: "error",
-                    });
+                if (error?.name !== "AbortError" && !controller.signal.aborted) {
+                    if (accountingFailure(error) === "forbidden") setExportGrant({ user: userContext, allowed: false });
+                    enqueueSnackbar(accountingFailureText(accountingFailure(error)), { title: "Download scadenze", type: "error" });
                 }
             } finally {
-                setDownloadLoading(false);
+                if (downloadAbortRef.current === controller) {
+                    downloadAbortRef.current = null;
+                    if (!controller.signal.aborted) setDownloadLoading(false);
+                }
             }
-        }, [activeBusiness, activeView, customerCode, downloadLoading]);
+        }, [activeBusiness, activeView, customerCode, downloadLoading, canExport, userContext, authBase]);
 
         const selectedShown = selectedPayload.items.length;
         const selectedTotal = selectedPayload.total;
-        const selectedHasRows = selectedPayload.loaded && selectedShown > 0;
+        const selectedHasRows = !selectedUnavailable && selectedPayload.loaded && selectedShown > 0;
         const canLoadMore =
             selectedPayload.paginated &&
             selectedPayload.loaded &&
@@ -639,22 +626,22 @@ export const Statement: React.FC<{
             !selectedLoading;
         const detailsEmptyState =
             (!selectedLoading && selectedPayload.loaded && selectedShown === 0) ||
-            (!selectedLoading && !selectedPayload.loaded && selectedUnavailable);
+            (!selectedLoading && selectedUnavailable);
         const summaryDatasetLoading =
             selectedLoading || (!selectedPayload.loaded && !selectedUnavailable);
         const summaryDatasetEmptyState =
             (!summaryDatasetLoading && selectedPayload.loaded && selectedShown === 0) ||
-            (!summaryDatasetLoading && !selectedPayload.loaded && selectedUnavailable);
+            (!summaryDatasetLoading && selectedUnavailable);
         const summaryPreviewRows = React.useMemo(
             () => selectedPayload.items.slice(0, 3),
             [selectedPayload.items]
         );
         const summaryHiddenRows = Math.max(selectedShown - summaryPreviewRows.length, 0);
         // Summary is backend-aggregated over the full dataset, not only loaded rows.
-        const selectedSummary = selectedPayload.summary;
+        const selectedSummary = selectedUnavailable ? null : selectedPayload.summary;
 
-        const saldoPartita = selectedSummary?.saldoPartita ?? 0;
-        const saldoComplessivo = selectedSummary?.saldoComplessivo ?? 0;
+        const saldoPartita = selectedSummary?.saldoPartita;
+        const saldoComplessivo = selectedSummary?.saldoComplessivo;
         const scadenzaUltimoRecord = selectedSummary?.scadenzaUltimoRecord ?? null;
         const annoUltimoRecord = selectedSummary?.annoUltimoRecord ?? null;
         const descrizioneUltimoRecord = selectedSummary?.descrizioneUltimoRecord ?? null;
@@ -663,8 +650,8 @@ export const Statement: React.FC<{
         const overviewContent = (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <SectionBlock>
-                    <SectionKeyValue k="Saldo partita" v={formatCurrencyIt(saldoPartita)} />
-                    <SectionKeyValue k="Saldo complessivo" v={formatCurrencyIt(saldoComplessivo)} />
+                    <SectionKeyValue k="Saldo partita" v={saldoPartita === undefined ? "N.d." : formatCurrencyIt(saldoPartita)} />
+                    <SectionKeyValue k="Saldo complessivo" v={saldoComplessivo === undefined ? "N.d." : formatCurrencyIt(saldoComplessivo)} />
                 </SectionBlock>
 
                 <SectionBlock>
@@ -684,7 +671,7 @@ export const Statement: React.FC<{
                         rightContent={
                             <div className="flex flex-wrap items-center justify-end gap-2">
                                 <SectionPill tone="warn">
-                                    ultima partita: <span className="ml-1 font-semibold">{formatCurrencyIt(saldoPartita)}</span>
+                                    ultima partita: <span className="ml-1 font-semibold">{saldoPartita === undefined ? "N.d." : formatCurrencyIt(saldoPartita)}</span>
                                 </SectionPill>
                                 {typeof onOpenDetails === "function" && (
                                     <SectionActionButton
@@ -716,7 +703,7 @@ export const Statement: React.FC<{
                             <SectionPill tone={selectedTotal > 0 ? "warn" : "neutral"}>
                                 {statementViewLabelMap[activeView]}:{" "}
                                 <span className="ml-1 font-semibold">
-                                    {selectedPayload.loaded
+                                    {selectedPayload.loaded && !selectedUnavailable
                                         ? selectedPayload.paginated
                                             ? `${formatNumberIt(selectedShown)}/${formatNumberIt(selectedTotal)}`
                                             : formatNumberIt(selectedTotal)
@@ -733,7 +720,7 @@ export const Statement: React.FC<{
 
                             {summaryDatasetEmptyState && (
                                 <p className="text-[11px] nex-op-muted">
-                                    {buildDatasetEmptyState(activeView, activeBusiness)}
+                                    {selectedFailure ? accountingFailureText(selectedFailure) : buildDatasetEmptyState(activeView, activeBusiness)}
                                 </p>
                             )}
 
@@ -771,7 +758,7 @@ export const Statement: React.FC<{
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                         <SectionPill tone={selectedTotal > 0 ? "warn" : "neutral"}>
-                            {selectedPayload.paginated
+                            {!selectedPayload.loaded || selectedUnavailable ? "elementi: N.d." : selectedPayload.paginated
                                 ? `elementi: ${formatNumberIt(selectedShown)}/${formatNumberIt(selectedTotal)}`
                                 : `elementi: ${formatNumberIt(selectedTotal)}`}
                         </SectionPill>
@@ -780,13 +767,13 @@ export const Statement: React.FC<{
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                        {activeView === "deadlines" && (
+                        {canExport && (
                             <SectionActionButton
                                 disabled={downloadLoading}
                                 onClick={handleDownload}
                                 rightIcon={FaDownload({})}
                             >
-                                <span>{downloadLoading ? "Scarico..." : "Download"}</span>
+                                <span>{downloadLoading ? "Scarico..." : "Scarica scadenze Excel"}</span>
                             </SectionActionButton>
                         )}
                         <SectionActionButton
@@ -813,7 +800,7 @@ export const Statement: React.FC<{
                 {detailsEmptyState && (
                     <div className="rounded-2xl border nex-op-border nex-op-panel-surface p-4">
                         <p className="text-[11px] nex-op-muted">
-                            {buildDatasetEmptyState(activeView, activeBusiness)}
+                            {selectedFailure ? accountingFailureText(selectedFailure) : buildDatasetEmptyState(activeView, activeBusiness)}
                         </p>
                     </div>
                 )}

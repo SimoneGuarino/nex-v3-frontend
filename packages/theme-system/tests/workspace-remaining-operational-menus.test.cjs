@@ -406,7 +406,19 @@ test('nine panels and four submenus become adaptive; portable JSX contracts are 
     for(const [f,expected] of Object.entries(contract)) {
         const s=read(f),src=ts.createSourceFile(f,s,ts.ScriptTarget.Latest,true,f.endsWith('.js')?ts.ScriptKind.JSX:ts.ScriptKind.TSX);
         assert.equal(src.parseDiagnostics.length,0,f);
-        assert.deepEqual(operational(ts.createSourceFile(f,historicalFinancialSource(f,historicalCommercialSource(f,historicalDocumentsSource(f,s))),ts.ScriptTarget.Latest,true,f.endsWith('.js')?ts.ScriptKind.JSX:ts.ScriptKind.TSX)),expected,f);
+        const transitions=require('./financial-gn-transition-history.json');
+        // GN-02 / GN-03 changed operational JSX after the DS-01 snapshots.
+        // Reverse only the exact approved live source, keeping the original fingerprints.
+        const commercialTransitions=require('./operational-gn-transition-history.json');
+        const entry=f.includes('/stocks/payments/') ? transitions[f] : commercialTransitions[f];
+        let historical=s;
+        if(entry){
+            const hash=v=>crypto.createHash('sha256').update(v).digest('hex');
+            assert.equal(hash(entry.historicalSource),entry.historicalSha256,f);
+            assert.ok(hash(s)===entry.approvedLiveSha256||hash(s)===entry.historicalSha256,f+': unregistered operational transition');
+            historical=entry.historicalSource;
+        }
+        assert.deepEqual(operational(ts.createSourceFile(f,historicalFinancialSource(f,historicalCommercialSource(f,historicalDocumentsSource(f,historical))),ts.ScriptTarget.Latest,true,f.endsWith('.js')?ts.ScriptKind.JSX:ts.ScriptKind.TSX)),expected,f);
         if(parents[f]) {
             assert.ok((s.match(/panelPresentation="adaptive"/g)||[]).length>=parents[f][0],f);
             assert.ok((s.match(/submenuPresentation="adaptive"/g)||[]).length>=parents[f][1],f);

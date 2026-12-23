@@ -6,7 +6,8 @@ const ts=require('typescript');
 const root=path.resolve(__dirname,'../../..');
 const {readWithCreditRetirement}=require('./credit-gn062d-retirement-contract.cjs');
 const readLive=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
-const read=f=>readWithCreditRetirement(f,readLive);
+const {historicalAccounting}=require("./accounting-gn072a-contract.cjs");
+const read=f=>historicalAccounting(f,readWithCreditRetirement(f,readLive));
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function load(f){const exports={};const source=read(f);const out=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.React},reportDiagnostics:true});assert.equal(out.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0,f);vm.runInNewContext(out.outputText,{exports});return exports;}
 const {getSemanticThemeTokens}=load('packages/theme-system/src/tokens.ts');
@@ -2174,13 +2175,26 @@ function stripCommercialStyles(body){
  return body;
 }
 const {undoInline}=require('./inline-presentation-contract.cjs');
-function reverse(f,s){s=undoInline(f,s);const c=contracts[f];if(f===palette)s=stripCommercialStyles(s);if(f===palette)s=stripFinancialStyles(s);if(f!==palette){const ast=literals(f,s);for(const e of c.edits)assert.equal(ast.get(e.offset),e.after,`${f}: approved literal at ${e.offset}`);}for(const e of [...c.edits].sort((a,b)=>b.offset-a.offset)){assert.equal(s.slice(e.offset,e.offset+e.after.length),e.after,f);s=s.slice(0,e.offset)+e.before+s.slice(e.offset+e.after.length);}assert.equal(hash(s),c.beforeSha256,`${f}: non-presentation source drift`);return s;}
+const sharedTransitions=require('./shared-operational-gn-transition-history.json');
+function historicalSharedSource(f,s){
+ s=s.replace(/\r\n/g,'\n');
+ const entry=sharedTransitions[f];if(!entry)return s;
+ assert.equal(hash(entry.historicalSource),entry.historicalSha256,f+': historical source integrity');
+ const actual=hash(s);
+ assert.ok(actual===entry.approvedIntermediateSha256||actual===entry.historicalSha256,f+': unregistered shared operational intermediate transition '+actual);
+ return entry.historicalSource;
+}
+function reverse(f,s){s=undoInline(f,historicalSharedSource(f,s));const c=contracts[f];if(f===palette)s=stripCommercialStyles(s);if(f===palette)s=stripFinancialStyles(s);if(f!==palette){const ast=literals(f,s);for(const e of c.edits)assert.equal(ast.get(e.offset),e.after,`${f}: approved literal at ${e.offset}`);}for(const e of [...c.edits].sort((a,b)=>b.offset-a.offset)){assert.equal(s.slice(e.offset,e.offset+e.after.length),e.after,f);s=s.slice(0,e.offset)+e.before+s.slice(e.offset+e.after.length);}assert.equal(hash(s),c.beforeSha256,`${f}: non-presentation source drift`);return s;}
 function structural(raw){return raw.slice(1,raw.endsWith('${')?-2:-1).split(/\s+/).filter(Boolean).filter(t=>!colorWord.test(t)&&!t.startsWith('nex-op-')&&!['bg-gradient-to-b','to-transparent','dark:via-transparent','shadow-[0_12px_28px_-18px_rgba(15,23,42,0.38)]'].includes(t));}
 test('all 20 active sources retain exact non-presentation preimages and structural utility sequences; canonical style additions are reversible',()=>{
  let count=0;
- for(const [f,c] of Object.entries(contracts)){const s=read(f),before=reverse(f,s);parse(f,s);parse(f,before);assert.equal(reverse(f,s.replace(/\n/g,'\r\n')),before,f);
+ for(const [f,c] of Object.entries(contracts)){const live=readLive(f),s=read(f),before=reverse(f,s);parse(f,live);parse(f,s);parse(f,before);assert.equal(reverse(f,s.replace(/\n/g,'\r\n')),before,f);
+  if(sharedTransitions[f]){
+   assert.throws(()=>reverse(f,s+'\n// unregistered shared operational change'),/unregistered shared operational intermediate transition/,f);
+   assert.equal(reverse(f,sharedTransitions[f].historicalSource),before,f);
+  }
   if(f===palette)continue;
-  assert.equal([...s.matchAll(colorOccurrence)].length,0,f);count+=[...before.matchAll(colorOccurrence)].length;
+  assert.equal([...live.matchAll(colorOccurrence)].length,0,f);assert.equal([...s.matchAll(colorOccurrence)].length,0,f);count+=[...before.matchAll(colorOccurrence)].length;
   const prev=literals(f,before);let delta=0;for(const e of c.edits){assert.equal(prev.get(e.offset-delta),e.before,f);assert.deepEqual(structural(e.after),structural(e.before),`${f}: ${e.before}`);delta+=e.after.length-e.before.length;}
  }
  assert.equal(count,1143);assert.equal(Object.keys(contracts).length,21);

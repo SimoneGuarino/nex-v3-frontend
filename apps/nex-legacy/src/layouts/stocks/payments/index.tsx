@@ -1,7 +1,6 @@
 import { enqueueSnackbar } from "components/MessageBox";
 // src/layouts/stocks/payments/index.tsx
 import React, {
-    useContext,
     useEffect,
     useState,
     useRef,
@@ -10,9 +9,10 @@ import React, {
     useMemo,
 } from "react";
 
-import { getUserSocket } from "@nex/realtime-core";
 
-import { UserContext } from "../../../context/UserContext";
+import type { UserState } from "types/UserContext";
+import { PaymentsSessionGate } from "./PaymentsSessionGate";
+import { isPaymentsSessionCurrent } from "./api/session";
 
 import { Tooltip } from "react-tooltip";
 
@@ -94,19 +94,6 @@ function normalizePaymentsSort(sort: HeaderSortPayload): {
 }
 
 
-type UserContextMinimal = {
-    details:
-    | undefined
-    | null
-    | {
-        _id?: string;
-        ruolo?: string | number;
-        codici?: { agente?: string | null };
-        permissions?: unknown;
-    };
-    token?: string;
-};
-
 type AbortRef = MutableRefObject<AbortController | null>;
 
 
@@ -114,13 +101,7 @@ type AbortRef = MutableRefObject<AbortController | null>;
    Componente
    ======================= */
 
-function Payments() {
-    // hooks utente / contesto
-    const [userContext] = useContext(UserContext) as [
-        UserContextMinimal,
-        React.Dispatch<React.SetStateAction<UserContextMinimal>>
-    ];
-
+function PaymentsScope({ userContext, canFilterByAgent }: { userContext: UserState; canFilterByAgent: boolean }) {
     // load status
     const [loadStatus, setLoadStatus] = useState<LoadStatus>({
         table: true,
@@ -183,6 +164,7 @@ function Payments() {
 
     // filtri scelti dall’utente
     const [userChoose, setUserChoose] = useState<UserChoose>(getDefaultUserChoose());
+    const [selectedAgent, setSelectedAgent] = useState<{ value: string; label: string } | null>(null);
     const [serverSort, setServerSort] = useState<HeaderSortPayload>({
         columnKey: "",
         sortDirection: 0,
@@ -220,12 +202,6 @@ function Payments() {
         enqueueSnackbar(message, { title: "Focelda Dashboard", type: icon === "success" || icon === "error" || icon === "info" ? icon : "warning" });
     };
 
-    // Current committed view state for the shared socket callback.
-    const paymentViewRef = useRef({ userChoose, rowCount: rows.length });
-    React.useLayoutEffect(() => {
-        paymentViewRef.current = { userChoose, rowCount: rows.length };
-    }, [userChoose, rows.length]);
-
     /* ========= Calcola filtri attivi per tooltip ========= */
     const { filtersCount, filtersTooltip } = useMemo(() => {
         const active: string[] = [];
@@ -262,7 +238,7 @@ function Payments() {
         FiltersDataAPI(
             userContext as any,
             abortController as any,
-            (res: Customer[]) => setFiltersData(res),
+            (res: Customer[]) => { if (isPaymentsSessionCurrent(userContext)) setFiltersData(res); },
             ChangeLoadStatus as any
         );
     }, [userContext, ChangeLoadStatus]);
@@ -270,7 +246,8 @@ function Payments() {
     /* ========= Fetch pagamenti (prima pagina o append) ========= */
     const fetchPaymentsPage = useCallback(
         async (opts: { reset: boolean; uc?: UserChoose; sort?: HeaderSortPayload }) => {
-            const uc = opts.uc ?? userChoose;
+            const selected = opts.uc ?? userChoose;
+            const uc = canFilterByAgent ? selected : { ...selected, acd: null };
             const sort = opts.sort ?? serverSort;
 
             ensureAbort();
@@ -295,6 +272,7 @@ function Payments() {
                     { token: userContext.token, details: userContext.details } as any,
                     abortController as any,
                     (items: PaymentRow[]) => {
+                        if (!isPaymentsSessionCurrent(userContext)) { resolve(false); return; }
                         if (opts.reset) {
                             setRows(items);
                             offsetRef.current = items.length;
@@ -315,12 +293,12 @@ function Payments() {
                     [],
                     () => { },
                     (n: number) => {
-                        setTotal(n);
+                        if (isPaymentsSessionCurrent(userContext)) setTotal(n);
                     }
                 );
             });
         },
-        [userChoose, serverSort, PAGE_SIZE, userContext.token, userContext.details, ChangeLoadStatus]
+        [userChoose, serverSort, PAGE_SIZE, userContext.token, userContext.details, ChangeLoadStatus, canFilterByAgent]
     );
 
     /* ========= Fetch prima pagina ========= */
@@ -367,35 +345,6 @@ function Payments() {
                 return false;
             });
     }, [loadStatus.table, loadStatus.infiniteScroll, total, rows.length, ChangeLoadStatus, fetchPaymentsPage]);
-
-    /* ========= Realtime socket ========= */
-    useEffect(() => {
-        const userId = userContext?.details?._id;
-        if (!userId || !userContext?.token) return;
-        const socket = getUserSocket();
-        const subscribe = () => socket.emit("paymentsUserConnected", userId);
-        const onPayments = (elements: { userID?: string; data?: PaymentRow[] }) => {
-            if (elements?.userID !== userId || !Array.isArray(elements.data) || !elements.data.length) return;
-            const incoming = elements.data;
-            const { userChoose: filters, rowCount } = paymentViewRef.current;
-            const hasRestrictiveFilters = !!filters.nmv || !!filters.acd || !!filters.ccd
-                || !!(filters.dateRange && (filters.ird || filters.erd));
-            // With an active filter or deeper pagination, don't splice unfiltered rows into the view.
-            if (!hasRestrictiveFilters && rowCount <= PAGE_SIZE) {
-                setRows((prev) => [...incoming, ...prev]);
-                offsetRef.current += incoming.length;
-                setTotal((prev) => prev + incoming.length);
-            }
-            openErrorSB("success", "Hai dei nuovi pagamenti!.");
-        };
-        socket.on("paymentsData", onPayments);
-        socket.on("connect", subscribe);
-        if (socket.connected) subscribe();
-        return () => {
-            socket.off("connect", subscribe);
-            socket.off("paymentsData", onPayments);
-        };
-    }, [userContext?.details?._id, userContext?.token]);
 
     /* ========= Fetch iniziali ========= */
     useEffect(() => {
@@ -521,7 +470,11 @@ function Payments() {
                 className="rounded-xl"
                 panel={
                     <FiltersPanel
-                        userContext={userContext as any}
+                        userContext={userContext}
+                        canFilterByAgent={canFilterByAgent}
+                        open={filterStatus}
+                        selectedAgent={selectedAgent}
+                        setSelectedAgent={setSelectedAgent}
                         filtersData={filtersData || []}
                         userChoose={userChoose}
                         setUserChoose={setUserChoose}
@@ -539,6 +492,8 @@ function Payments() {
                 id="payments-tooltip"
                 place="bottom"
                 style={{
+                    backgroundColor: "var(--nex-color-text-primary)",
+                    color: "var(--nex-color-surface)",
                     maxWidth: "15vw",
                     minWidth: 150,
                     fontSize: "0.87rem",
@@ -550,4 +505,8 @@ function Payments() {
     );
 }
 
-export default Payments;
+export default function Payments() {
+    return <PaymentsSessionGate>{(access, user, key) =>
+        <PaymentsScope key={key} userContext={user} canFilterByAgent={access.canFilterByAgent} />
+    }</PaymentsSessionGate>;
+}

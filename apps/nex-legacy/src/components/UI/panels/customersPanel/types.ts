@@ -52,6 +52,10 @@ export type BackordersSummaryPayload = {
 };
 
 export type PaymentsDetailsPayload = {
+    // Live data is scoped; untagged fixtures are reserved for the existing tour.
+    scopeKey?: string;
+    sort?: Pick<import("layouts/stocks/payments/types").UserChoose, "sortField" | "sortDirection">;
+    failure?: import("./helpers/paymentsDetailAccess").CustomerPaymentsFailure;
     total: number;
     items: PaymentRow[];
     nextOfs: number;

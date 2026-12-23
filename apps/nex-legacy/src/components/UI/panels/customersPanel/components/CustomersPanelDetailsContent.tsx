@@ -38,6 +38,7 @@ export type CustomersPanelDetailsContentProps = {
     paymentsReloadToken: number;
     onPaymentsLoadingChange?: (loading: boolean) => void;
     onPaymentsStatsChange?: (stats: PaymentsFooterStats) => void;
+    onPaymentsDataChange?: (payload: PaymentsDetailsPayload) => void;
     onSaveProfilazione?: (payload: AnyRecord) => Promise<any> | any;
     userContext?: AnyRecord | null;
     onStatementChange?: (
@@ -74,6 +75,7 @@ export const CustomersPanelDetailsContent: React.FC<CustomersPanelDetailsContent
     paymentsReloadToken,
     onPaymentsLoadingChange,
     onPaymentsStatsChange,
+    onPaymentsDataChange,
     onSaveProfilazione,
     userContext,
     onStatementChange,
@@ -131,6 +133,7 @@ export const CustomersPanelDetailsContent: React.FC<CustomersPanelDetailsContent
                     reloadToken={paymentsReloadToken}
                     onLoadingChange={onPaymentsLoadingChange}
                     onStatsChange={onPaymentsStatsChange}
+                    onDataChange={onPaymentsDataChange}
                 />
             );
         case "profilazione":

@@ -16,21 +16,21 @@ export const CustomersPanelPaymentsFooter: React.FC<CustomersPanelPaymentsFooter
             <div className="rounded-lg border nex-op-border p-3 nex-op-panel-subtle">
                 <p className="text-[11px] nex-op-secondary">Totale movimenti</p>
                 <p className="text-[14px] font-semibold nex-op-text mt-1">
-                    {stats.total}
+                    {stats.total === null ? "N.d." : stats.total}
                 </p>
             </div>
 
             <div className="rounded-lg border nex-op-border p-3 nex-op-panel-subtle">
                 <p className="text-[11px] nex-op-secondary">Pagamenti mostrati</p>
                 <p className="text-[14px] font-semibold nex-op-text mt-1">
-                    {stats.shown}
+                    {stats.shown === null ? "N.d." : stats.shown}
                 </p>
             </div>
 
             <div className="rounded-lg border nex-op-border p-3 nex-op-panel-subtle">
-                <p className="text-[11px] nex-op-secondary">Imponibile totale</p>
+                <p className="text-[11px] nex-op-secondary">Imponibile movimenti mostrati</p>
                 <p className="text-[14px] font-semibold nex-op-text mt-1">
-                    {formatCurrencyIt(stats.imponibile)}
+                    {stats.imponibile === null ? "N.d." : formatCurrencyIt(stats.imponibile)}
                 </p>
             </div>
         </div>

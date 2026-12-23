@@ -1,0 +1,55 @@
+{
+  "apps/nex-legacy/src/layouts/stocks/payments/index.tsx": {
+    "before": "92fa4c91b1d1ccc7f68e542f7beab0f351bfbf15c302c1ffd80c4aa52fdbd55f",
+    "after": "40b7b22024c0765aacd777038e2b3bb23bfd038676f810c358aedd1a2fb00752",
+    "edits": [
+      {
+        "before": "                id=\"payments-tooltip\"\n                place=\"bottom\"\n                style={{",
+        "after": "                id=\"payments-tooltip\"\n                place=\"bottom\"\n                style={{\n                    backgroundColor: \"var(--nex-color-text-primary)\",\n                    color: \"var(--nex-color-surface)\",",
+        "count": 1
+      }
+    ]
+  },
+  "apps/nex-legacy/src/layouts/stocks/payments/filters/index.tsx": {
+    "before": "d2043e0c4cd5a93c36d2e13cd8e4df90b3e605236fcd4ca0f03a6edd130f6640",
+    "after": "088dc000418b259df74daffaf61a0ff7c1d77186c5af20dfc99b022de1766eb3",
+    "edits": [
+      {
+        "before": "className=\"text-sm font-medium\">Filtri",
+        "after": "className=\"text-sm font-medium nex-op-text\">Filtri",
+        "count": 1
+      },
+      {
+        "before": "className=\"text-xs mb-3\">",
+        "after": "className=\"text-xs mb-3 nex-op-secondary\">",
+        "count": 1
+      },
+      {
+        "before": "className=\"text-xs\">",
+        "after": "className=\"text-xs nex-op-secondary\">",
+        "count": 3
+      },
+      {
+        "before": "<Skeleton sx={{ width: \"100%\", height: 100 }} />",
+        "after": "<Skeleton sx={{ width: \"100%\", height: 100, backgroundColor: \"var(--nex-color-disabled-bg)\" }} />",
+        "count": 1
+      }
+    ]
+  },
+  "apps/nex-legacy/src/components/UI/panels/customersPanel/sections/Statement.tsx": {
+    "before": "8aba909e1864f4ed25268fa10b82e1fd6e3ff0858e4923ced6db04ee676343c6",
+    "after": "c432c2eab577e5ddc09ea44dcfb4f093d2e203a59cb0fb2dda27b3f13690b8dd",
+    "edits": [
+      {
+        "before": "\"px-2 py-[3px] rounded-full text-[11px] font-medium transition\"",
+        "after": "\"px-2 py-[3px] rounded-full text-[11px] font-medium transition nex-op-focus\"",
+        "count": 2
+      },
+      {
+        "before": "nex-op-panel-surface px-2 text-[12px] nex-op-text\"",
+        "after": "nex-op-panel-surface px-2 text-[12px] nex-op-text nex-op-focus\"",
+        "count": 1
+      }
+    ]
+  }
+}

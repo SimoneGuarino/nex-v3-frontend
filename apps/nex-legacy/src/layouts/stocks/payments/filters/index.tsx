@@ -1,7 +1,9 @@
 import React from "react";
 import { Skeleton } from "@mui/material";
-import { CheckAdminPermissions } from "utils/checkAdminPermissions";
-import { useGeneralDataContext } from "context/GeneralDataContext";
+import type { UserState } from "types/UserContext";
+import { enqueueSnackbar } from "components/MessageBox";
+import { searchPaymentsAgents, buildPaymentAgentOptions, type PaymentsAgentLookupRow } from "../api/agentLookup";
+import { isPaymentsSessionCurrent } from "../api/session";
 import { FDButton } from "@nex/fd-ui";
 import { FDDate } from "@nex/fd-ui";
 import { FDSelect, type FDSelectOption } from "@nex/fd-ui";
@@ -13,21 +15,7 @@ import type { UserChoose, Customer } from "../types";
 // Customer è importato da ../types.ts ed è riesportato
 export type { Customer };
 
-type Permissions = unknown;
-type UserDetails = {
-    ruolo: string | number;
-    permissions?: Permissions;
-};
-type UserContextT = { details: UserDetails };
-
 type LoadStatus = { filters: boolean; search: boolean };
-
-type Agent = {
-    codici?: { agente?: string | null } | null;
-    nome?: string;
-    cognome?: string;
-};
-type GlobalData = { agents: Agent[] };
 
 /* Helpers conversione data */
 function isoToIt(iso?: string): string | null {
@@ -45,31 +33,54 @@ function itToIso(it?: string | null): string | undefined {
 
 export function FiltersPanel({
     userContext,
+    canFilterByAgent,
+    open,
+    selectedAgent,
+    setSelectedAgent,
     filtersData,
     userChoose,
     setUserChoose,
     loadStatus,
     onApply,
 }: {
-    userContext: UserContextT;
+    userContext: UserState;
+    canFilterByAgent: boolean;
+    open: boolean;
+    selectedAgent: { value: string; label: string } | null;
+    setSelectedAgent: React.Dispatch<React.SetStateAction<{ value: string; label: string } | null>>;
     filtersData: Customer[];
     userChoose: UserChoose;
     setUserChoose: React.Dispatch<React.SetStateAction<UserChoose>>;
     loadStatus: LoadStatus;
     onApply: () => void;
 }) {
-    const { globalData } = useGeneralDataContext() as { globalData: GlobalData };
-
-    const checkAdmin = CheckAdminPermissions({
-        userRole: String(userContext.details.ruolo),
-        permissions: userContext.details.permissions,
-        panelToCheck: "pagamenti",
-        where: 0,
-    });
-
-    // Consenti filtro agenti anche per "Amministrativo"
-    const canFilterByAgent =
-        checkAdmin || String(userContext.details.ruolo) === "Amministrativo";
+    const [agentSearch, setAgentSearch] = React.useState("");
+    const [agentRows, setAgentRows] = React.useState<PaymentsAgentLookupRow[]>([]);
+    const [agentLoading, setAgentLoading] = React.useState(false);
+    React.useEffect(() => {
+        if (!open || !canFilterByAgent || agentSearch.trim().length < 2) {
+            setAgentRows([]);
+            setAgentLoading(false);
+            return;
+        }
+        const controller = new AbortController();
+        setAgentRows([]);
+        setAgentLoading(true);
+        const timer = window.setTimeout(() => {
+            if (controller.signal.aborted || !isPaymentsSessionCurrent(userContext)) return;
+            searchPaymentsAgents(agentSearch, controller, userContext).then(items => {
+                if (!controller.signal.aborted) setAgentRows(items);
+            }).catch(error => {
+                if (controller.signal.aborted || error?.name === "AbortError") return;
+                setAgentRows([]);
+                enqueueSnackbar(error?.status === 403 ? "Ricerca agenti non autorizzata." : "Errore durante la ricerca agenti.", {
+                    title: "Ricerca agenti", type: error?.status === 403 ? "warning" : "error",
+                });
+            }).finally(() => { if (!controller.signal.aborted) setAgentLoading(false); });
+        }, 250);
+        return () => { window.clearTimeout(timer); controller.abort(); };
+    }, [open, canFilterByAgent, agentSearch, userContext]);
+    React.useEffect(() => { if (!open) setAgentSearch(""); }, [open]);
 
     const handleFilterChange = React.useCallback(
         (type: "string" | "bool", from: keyof UserChoose, e: unknown) => {
@@ -87,38 +98,17 @@ export function FiltersPanel({
         [setUserChoose]
     );
 
-    /* Opzioni AGENTI per FDSelect (normalizzate/deduplicate/ordinate) */
-    const agentOptions: FDSelectOption<string>[] = React.useMemo(() => {
-        const uniq = new Map<string, FDSelectOption<string>>();
-
-        for (const a of globalData.agents || []) {
-            const raw = a?.codici?.agente;
-            if (raw == null) continue;
-
-            const code = String(raw).trim().toUpperCase();
-            if (!code) continue;
-
-            const name = `${a.nome ?? ""} ${a.cognome ?? ""}`.trim();
-            const label = name ? `${code} - ${name}` : code;
-
-            if (!uniq.has(code)) {
-                uniq.set(code, { value: code, label });
-            }
-        }
-
-        const arr = Array.from(uniq.values());
-        arr.sort((x, y) =>
-            x.label.toUpperCase().localeCompare(y.label.toUpperCase(), "it", { sensitivity: "base" })
-        );
-        return arr;
-    }, [globalData.agents]);
+    const agentOptions = React.useMemo(() => buildPaymentAgentOptions(
+        agentRows, userChoose.acd,
+        selectedAgent?.value === userChoose.acd ? selectedAgent?.label : undefined
+    ), [agentRows, userChoose.acd, selectedAgent]);
 
     /* Opzioni CLIENTI per FDSelect (filtrate per agente se presente) */
     const clientOptions: FDSelectOption<string>[] = React.useMemo(() => {
         const selectedAgent = userChoose.acd ? String(userChoose.acd).toUpperCase() : null;
         const base = selectedAgent
             ? (filtersData || []).filter(
-                (e) => String(e.CodiceAgente).toUpperCase() === selectedAgent
+                (e) => String(e.CodiceAgente).trim().toUpperCase() === selectedAgent
             )
             : filtersData || [];
 
@@ -143,11 +133,11 @@ export function FiltersPanel({
     return (
         <div className="w-[360px] max-w-full space-y-4 p-2">
             {/* Header */}
-            <div className="text-sm font-medium">Filtri</div>
+            <div className="text-sm font-medium nex-op-text">Filtri</div>
 
             {/* titolo / descrizione */}
             <div className="mb-3" data-tour="payments-filters-mov">
-                <p className="text-xs mb-3">
+                <p className="text-xs mb-3 nex-op-secondary">
                     Cerca gli elementi per codice di movimento, con possibilità di combinare gli altri filtri per avere una ricerca più specifica.
                 </p>
                 <FDInput
@@ -162,27 +152,32 @@ export function FiltersPanel({
                 />
             </div>
 
-            {/* commerciale (solo admin e amministrativo) -> FDSelect */}
+            {/* agente: capability del gruppo attivo, ricerca remota */}
             {canFilterByAgent && (
                 <div className="mb-3 flex w-full flex-col gap-1" data-tour="payments-filters-comm">
-                    <p className="text-xs">
-                        Seleziona il commerciale di interesse o lascia vuoto per selezionarli tutti
+                    <p className="text-xs nex-op-secondary">
+                        Cerca un agente per codice, nome o cognome (almeno 2 caratteri).
                     </p>
 
                     <FDSelect
                         options={agentOptions}
                         value={userChoose.acd ? String(userChoose.acd).toUpperCase() : null}
                         onChange={(v) => {
-                            const raw = v as string | undefined;
-                            const val = raw ? raw.toUpperCase() : null;
-                            setUserChoose((prev) => ({ ...prev, acd: val }));
-                            // se cambi agente, reset cliente se non appartiene al nuovo agente
-                            if (val === null || prevClientNoLongerMatches(val, userChoose.ccd, filtersData)) {
-                                setUserChoose((prev) => ({ ...prev, ccd: null }));
-                            }
+                            const val = typeof v === "string" && v.trim() ? v.trim().toUpperCase() : null;
+                            setSelectedAgent(agentOptions.find(option => option.value === val) ?? null);
+                            setUserChoose(prev => ({
+                                ...prev,
+                                acd: val,
+                                ccd: val === null || prevClientNoLongerMatches(val, prev.ccd, filtersData) ? null : prev.ccd,
+                            }));
                         }}
+                        onSearchChange={setAgentSearch}
+                        loading={agentLoading}
                         searchable
-                        placeholder="Commerciali"
+                        clearable
+                        placeholder="Cerca agente..."
+                        virtualized={false}
+                        menuMaxHeight={320}
                         fullWidth
                         variant="outline"
                         color="dark"
@@ -195,7 +190,7 @@ export function FiltersPanel({
             {/* cliente -> FDSelect */}
             {!loadStatus.filters ? (
                 <div className="mb-3 flex w-full flex-col gap-1" data-tour="docs-filters-cust">
-                    <p className="text-xs">
+                    <p className="text-xs nex-op-secondary">
                         Seleziona il cliente di interesse o lascia vuoto per selezionarli tutti
                     </p>
 
@@ -216,12 +211,12 @@ export function FiltersPanel({
                     />
                 </div>
             ) : (
-                <Skeleton sx={{ width: "100%", height: 100 }} />
+                <Skeleton sx={{ width: "100%", height: 100, backgroundColor: "var(--nex-color-disabled-bg)" }} />
             )}
 
             {/* range date (con FDDate range) */}
             <div className="mb-3 flex w-full flex-col gap-2" data-tour="docs-filters-check">
-                <p className="text-xs">
+                <p className="text-xs nex-op-secondary">
                     Seleziona un range di date per vedere i pagamenti in quell’arco temporale, ad es. (12/07/2023 a Oggi)
                 </p>
 
@@ -274,7 +269,8 @@ export function FiltersPanel({
                     color="dark"
                     size="small"
                     dataTour="payments-filters-reset"
-                    onClick={() =>
+                    onClick={() => {
+                        setSelectedAgent(null);
                         setUserChoose((prev) => ({
                             ...prev,
                             nmv: "",
@@ -283,8 +279,8 @@ export function FiltersPanel({
                             dateRange: false,
                             ird: null,
                             erd: null,
-                        }))
-                    }
+                        }));
+                    }}
                 >
                     Reset
                 </FDButton>
@@ -308,6 +304,6 @@ function prevClientNoLongerMatches(
     const agent = String(newAgent).toUpperCase();
     const client = String(currentClient);
     return !allCustomers.some(
-        (c) => String(c.CodiceAgente).toUpperCase() === agent && String(c.CodiceCliente) === client
+        (c) => String(c.CodiceAgente).trim().toUpperCase() === agent && String(c.CodiceCliente) === client
     );
 };

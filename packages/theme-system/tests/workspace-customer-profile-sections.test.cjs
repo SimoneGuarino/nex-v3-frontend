@@ -29,6 +29,7 @@ const colorTokens=new Set(["bg-amber-50","bg-amber-50/70","bg-amber-500","bg-eme
 // GN-05.3B/C intentionally change live Backorders; retain the exact historical DS-01 source for this original fingerprint.
 // The live behavior and presentation are covered by workspace-backorders-frontend-gn053b and workspace-backorders-chromatic-gn053c.
 const backordersHistory=require("./backorders-ds01-history.json");
+const {historicalAccounting}=require("./accounting-gn072a-contract.cjs");
 const contract={
   "apps/nex-legacy/src/components/UI/panels/customersPanel/sections/ProfilazioneEsterna.tsx": {
     "changedStrings": 8,
@@ -132,7 +133,7 @@ test('customer sections preserve original migration fingerprints (Backorders his
             assert.equal(crypto.createHash('sha256').update(s).digest('hex'),creditHistory.after,file);
             assert.equal(crypto.createHash('sha256').update(creditHistory.source).digest('hex'),creditHistory.before,file);
         }
-        const historical=file===creditHistory.path?creditHistory.source:Object.prototype.hasOwnProperty.call(backordersHistory,file)?backordersHistory[file]:s;
+        const historical=file===creditHistory.path?creditHistory.source:Object.prototype.hasOwnProperty.call(backordersHistory,file)?backordersHistory[file]:historicalAccounting(file,s);
         assert.deepEqual(fingerprint(file,historical),expected,file);
         assert.doesNotMatch(s,/(?:bg|text|border)-(?:white|black|(?:neutral|rose|red|sky|emerald|amber|violet)-\d+)(?:\/\d+)?\b/);
     }

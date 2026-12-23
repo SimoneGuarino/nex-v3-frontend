@@ -22,7 +22,7 @@ import { CustomersPanelTitle } from "./components/CustomersPanelTitle";
 import { SectionActionButton } from "./components/sectionUi";
 import { useCustomersPanelController } from "./hooks/useCustomersPanelController";
 import { useCustomersPanelPaymentsState } from "./hooks/useCustomersPanelPaymentsState";
-import type { AnyRecord, CustomerStatementPayload, CustomersPanelProps } from "./types";
+import type { AnyRecord, CustomerFullPayload, CustomerStatementPayload, CustomersPanelProps, PaymentsDetailsPayload } from "./types";
 import { useCustomersPanelInteractionLock } from "./tour-system-utils/useCustomersPanelInteractionLock";
 
 import { useUserContext } from "context/UserContext";
@@ -111,6 +111,7 @@ const FullCustomersPanel: React.FC<CustomersPanelProps> = ({
         currentFooterStats,
     } = useCustomersPanelPaymentsState({
         activeSection,
+        customerCode: cliente,
         paymentsDetails: data.paymentsDetails,
     });
 
@@ -163,6 +164,10 @@ const FullCustomersPanel: React.FC<CustomersPanelProps> = ({
         },
         [cliente, setPanelData]
     );
+
+    const handlePaymentsDataChange = React.useCallback((payload: PaymentsDetailsPayload) => {
+        setPanelData((prev: CustomerFullPayload) => prev.paymentsDetails?.scopeKey === payload.scopeKey ? { ...prev, paymentsDetails: payload } : prev);
+    }, [setPanelData]);
 
     const handleStatementChange = React.useCallback(
         (updater: (prev: CustomerStatementPayload | null) => CustomerStatementPayload | null) => {
@@ -351,8 +356,9 @@ const FullCustomersPanel: React.FC<CustomersPanelProps> = ({
                                                 sconti={data.sconti}
                                                 statement={data.statement}
                                                 paymentsReloadToken={paymentsReloadToken}
-                                                onPaymentsLoadingChange={(value) => setPaymentsDetailsLoading(value)}
-                                                onPaymentsStatsChange={(stats) => setPaymentsFooterStats(stats)}
+                                                onPaymentsLoadingChange={setPaymentsDetailsLoading}
+                                                onPaymentsStatsChange={setPaymentsFooterStats}
+                                                onPaymentsDataChange={handlePaymentsDataChange}
                                                 onSaveProfilazione={handleSaveProfilazione}
                                                 userContext={(userContext ?? {}) as AnyRecord}
                                                 onStatementChange={handleStatementChange}

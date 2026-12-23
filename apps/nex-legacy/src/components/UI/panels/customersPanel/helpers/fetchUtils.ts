@@ -1,8 +1,9 @@
 // ——————————————————————————————————————————————————————————
 // HELPER FUNCTIONS
 // ——————————————————————————————————————————————————————————
-import { FetchData } from "examples/Fetch";
-import {
+import type { UserState } from "types/UserContext";
+import { accountingStatementRead } from "./accountingAccess";
+import type {
     AnyRecord,
     CustomerStatementBusiness,
     CustomerStatementBusinessPayload,
@@ -94,10 +95,12 @@ function toSummaryText(value: unknown): string | null {
 function readStatementSummaryFromResponse(response: any): CustomerStatementSummary | null {
     const raw = response?.summary;
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const validAmount = (value: unknown) => (typeof value === "number" || (typeof value === "string" && value.trim() !== "")) && Number.isFinite(Number(value));
+    if (!validAmount(raw.saldoPartita) || !validAmount(raw.saldoComplessivo)) return null;
 
     return {
-        saldoPartita: toNumberOrFallback((raw as any)?.saldoPartita, 0),
-        saldoComplessivo: toNumberOrFallback((raw as any)?.saldoComplessivo, 0),
+        saldoPartita: Number(raw.saldoPartita),
+        saldoComplessivo: Number(raw.saldoComplessivo),
         scadenzaUltimoRecord: toSummaryText((raw as any)?.scadenzaUltimoRecord),
         annoUltimoRecord: toSummaryText((raw as any)?.annoUltimoRecord),
         descrizioneUltimoRecord: toSummaryText((raw as any)?.descrizioneUltimoRecord),
@@ -133,6 +136,7 @@ function createEmptyStatementDatasetPayload(options: {
 }
 
 function toStatementDeadlinesPayload(response: any): CustomerStatementDeadlinesPayload {
+    if (!Array.isArray(response?.items)) throw new Error("Risposta scadenze non valida");
     const normalizedItems = toStatementRows(response);
     const total = readStatementTotal(response, normalizedItems.length);
 
@@ -157,6 +161,7 @@ function toStatementPaginatedPayload({
     requestedOfs: number;
     requestedLimit: number;
 }): CustomerStatementDatasetPayload {
+    if (!Array.isArray(response?.items)) throw new Error("Risposta contabile non valida");
     const items = toStatementRows(response);
     const total = readStatementTotal(response, requestedOfs + items.length);
     const nextOfs = requestedOfs + items.length;
@@ -204,10 +209,12 @@ export function createEmptyStatementBusinessPayload(): CustomerStatementBusiness
 }
 
 export async function fetchCustomerDeadlinesByBusiness({
+    userContext,
     customerCode,
     business,
     abortController,
 }: {
+    userContext: UserState | null;
     customerCode: string | number;
     business: CustomerStatementBusiness;
     abortController: AbortController;
@@ -224,11 +231,12 @@ export async function fetchCustomerDeadlinesByBusiness({
         cmp,
     })}`;
 
-    const response = await FetchData(statementUrl, "GET", undefined as any, abortController);
+    const response = await accountingStatementRead(userContext, statementUrl, abortController);
     return toStatementDeadlinesPayload(response);
 }
 
 export async function fetchCustomerStatementPaginatedByBusiness({
+    userContext,
     customerCode,
     business,
     view,
@@ -236,6 +244,7 @@ export async function fetchCustomerStatementPaginatedByBusiness({
     limit = CUSTOMER_STATEMENT_PAGE_SIZE,
     abortController,
 }: {
+    userContext: UserState | null;
     customerCode: string | number;
     business: CustomerStatementBusiness;
     view: CustomerStatementView;
@@ -268,7 +277,7 @@ export async function fetchCustomerStatementPaginatedByBusiness({
     });
 
     const url = `${base}${getStatementRoute(view)}${query}`;
-    const response = await FetchData(url, "GET", undefined as any, abortController);
+    const response = await accountingStatementRead(userContext, url, abortController);
 
     return toStatementPaginatedPayload({
         response,

@@ -3,6 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'../../..');
 const history=require('./credit-gn062d-retirement-history.json');
 const {historicalCredit,retiredPath,readWithCreditRetirement}=require('./credit-gn062d-retirement-contract.cjs');
+const {historicalAccounting}=require('./accounting-gn072a-contract.cjs');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
 const panel='apps/nex-legacy/src/components/UI/panels/customersPanel/';
@@ -11,7 +12,7 @@ test('retired Credit physical source absent and DS01 060044 exact evidence remai
  assert.equal(readWithCreditRetirement(retiredPath,()=>{throw Error('must not read live')}),history.source);
 });
 test('retired extractActm removal is a single exact reversible transition',()=>{
- const h=history.extractActm,s=read(h.path),marker='function createAbortError()';
+ const h=history.extractActm,s=historicalAccounting(h.path,read(h.path)),marker='function createAbortError()';
  assert.equal(hash(s),'30369ebeedf6ae7213a27a91ecee9ea0c7d660011bf2fcbcb2cdae7993754459');
  assert.equal(hash(s.replace(marker,h.source+marker)),'3efdd582857cc43ed896ad5904bce8be3a3de9b9f6d43cb59997a9f916b479dd');
  assert.equal(h.before,'3efdd582857cc43ed896ad5904bce8be3a3de9b9f6d43cb59997a9f916b479dd');assert.equal(h.after,'30369ebeedf6ae7213a27a91ecee9ea0c7d660011bf2fcbcb2cdae7993754459');
@@ -19,7 +20,7 @@ test('retired extractActm removal is a single exact reversible transition',()=>{
 });
 test('active credit reader, section and both entry points remain exact GN062C postimages',()=>{
  const expected={"apps/nex-legacy/src/components/UI/panels/customersPanel/fetchdata/index.ts": "35c3a11b7947f3eb19f731ba41ec29a966d7d2fc5b176a38d9467ce046407f80", "apps/nex-legacy/src/components/UI/panels/customersPanel/helpers/creditAccess.ts": "0fb13f9657089b77e8cd0519c415e6c9c4ece1fc2e7c2d07e6bc408332ef9d36", "apps/nex-legacy/src/components/UI/panels/customersPanel/sections/Credit.tsx": "6b5d9094e7245324be96429de65817effabae955d45a1510d98506a31e7845c8", "apps/nex-legacy/src/components/UI/panels/customersPanel/sections/CreditSafe.tsx": "77267377aab6e20372beddb61ac24807a4ccd52c299f5e63177a1643508949cc", "apps/nex-legacy/src/components/UI/panels/customersPanel/components/CustomersPanelSummaryContent.tsx": "a56d55ea46d21ba248f961d4204be35903826c179e3c51951db15192c34ea51b", "apps/nex-legacy/src/components/UI/panels/customersPanel/components/CustomersPanelDetailsContent.tsx": "dccb0e99ba8047806b433c213fd6e4fe2f02672d0625905dc3955779446682f8"};
- for(const [f,h] of Object.entries(expected))assert.equal(hash(read(f)),h,f);
+ for(const [f,h] of Object.entries(expected))assert.equal(hash(historicalAccounting(f,read(f))),h,f);
  for(const mode of ['Summary','Details'])
   assert.match(read(panel+'components/CustomersPanel'+mode+'Content.tsx'),/import \{ Credit \} from "\.\.\/sections\/Credit"/);
 });

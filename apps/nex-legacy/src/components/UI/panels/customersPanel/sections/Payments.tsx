@@ -1,9 +1,11 @@
 import React from "react";
-import { FetchData } from "examples/Fetch";
+import { useUserContext } from "context/UserContext";
+import { isPaymentsSessionCurrent } from "layouts/stocks/payments/api/session";
+import { CUSTOMER_PAYMENTS_PAGE_SIZE, readCustomerPayments, customerPaymentsFailure, customerPaymentsFailureText, customerPaymentsScope, type CustomerPaymentsFailure } from "../helpers/paymentsDetailAccess";
 import { TableVirtualized } from "components/Virtualized/table";
 import type { PaymentsSortDirection, PaymentsSortField } from "layouts/stocks/payments/types";
 import type { PanelMode, PaymentsDetailsPayload } from "../types";
-import { buildQueryString, cn, ensureTrailingSlash, formatCurrencyIt, formatNumberIt, toDisplayText } from "../helpers/panelUtils";
+import { cn, formatCurrencyIt, formatNumberIt, toDisplayText } from "../helpers/panelUtils";
 import {
     SectionActionButton,
     SectionContainer,
@@ -91,7 +93,7 @@ const TableHeader: React.FC<{ children: React.ReactNode; className?: string }> =
     </th>
 );
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = CUSTOMER_PAYMENTS_PAGE_SIZE;
 
 type HeaderSortPayload = {
     columnKey: string;
@@ -152,13 +154,19 @@ function normalizePaymentsSort(sort: HeaderSortPayload): {
     return {};
 }
 
+const headerSortFromDetails = (details?: PaymentsDetailsPayload | null): HeaderSortPayload => ({
+    columnKey: details?.sort?.sortField ?? "",
+    sortDirection: details?.sort?.sortDirection === "asc" ? 1 : details?.sort?.sortDirection === "desc" ? 2 : 0,
+});
+
 export type PaymentsFooterStats = {
-    total: number;
-    shown: number;
-    imponibile: number;
+    scopeKey?: string;
+    total: number | null;
+    shown: number | null;
+    imponibile: number | null;
 };
 
-export const Payments: React.FC<{
+type PaymentsProps = {
     mode: PanelMode;
     customerCode: string | number;
     details?: PaymentsDetailsPayload | null;
@@ -166,7 +174,18 @@ export const Payments: React.FC<{
     reloadToken?: number;
     onLoadingChange?: (loading: boolean) => void;
     onStatsChange?: (stats: PaymentsFooterStats) => void;
-}> = ({
+    onDataChange?: (payload: PaymentsDetailsPayload) => void;
+};
+
+export const Payments: React.FC<PaymentsProps> = (props) => {
+    const [user] = useUserContext();
+    const scopeKey = customerPaymentsScope(user, props.customerCode);
+    if (props.details && !props.details.scopeKey) return <ScopedPayments key="tour-mock" {...props} />;
+    if (!scopeKey || !props.details || props.details.scopeKey !== scopeKey) return null;
+    return <ScopedPayments key={scopeKey} {...props} />;
+};
+
+const ScopedPayments: React.FC<PaymentsProps> = ({
     mode,
     customerCode,
     details,
@@ -174,76 +193,95 @@ export const Payments: React.FC<{
     reloadToken,
     onLoadingChange,
     onStatsChange,
+    onDataChange,
 }) => {
         const isSummary = mode === "summary";
-        const base = ensureTrailingSlash(import.meta.env.VITE_API_STOCKS);
+        const [userContext] = useUserContext();
+        const scopeKey = customerPaymentsScope(userContext, customerCode) ?? undefined;
+        const base = import.meta.env.VITE_API_STOCKS;
 
         const [loading, setLoading] = React.useState(false);
         const [tableLoading, setTableLoading] = React.useState(false);
-        const [hasErr, setHasErr] = React.useState(false);
+        const [failure, setFailure] = React.useState<CustomerPaymentsFailure | undefined>(details?.failure);
+        const pending = React.useRef<AbortController | null>(null);
         const requestSeqRef = React.useRef(0);
+        const cursorRef = React.useRef(details?.nextOfs ?? 0);
 
         const [items, setItems] = React.useState(() => details?.items ?? []);
         const [total, setTotal] = React.useState(() => details?.total ?? 0);
         const [ofs, setOfs] = React.useState(() => details?.nextOfs ?? 0);
         const [tableColumns, setTableColumns] = React.useState<any[]>(() => makeDetailsColumns());
-        const [serverSort, setServerSort] = React.useState<HeaderSortPayload>({
-            columnKey: "",
-            sortDirection: 0,
-        });
+        const [serverSort, setServerSort] = React.useState<HeaderSortPayload>(() => headerSortFromDetails(details));
 
         React.useEffect(() => {
+            pending.current?.abort();
+            pending.current = null;
+            ++requestSeqRef.current;
             setItems(details?.items ?? []);
             setTotal(details?.total ?? 0);
-            setOfs(details?.nextOfs ?? 0);
-            setHasErr(false);
-        }, [details?.items, details?.total, details?.nextOfs]);
+            cursorRef.current = details?.nextOfs ?? 0;
+            setOfs(cursorRef.current);
+            setFailure(details?.failure);
+            setServerSort(headerSortFromDetails(details));
+            setLoading(false);
+            setTableLoading(false);
+            return () => {
+                ++requestSeqRef.current;
+                pending.current?.abort();
+                pending.current = null;
+            };
+        }, [details, userContext, customerCode]);
 
         const loadPage = React.useCallback(async (nextOfs: number, sort?: HeaderSortPayload): Promise<boolean> => {
-            const ccli = String(customerCode ?? "").trim();
+            // Tour payloads are intentionally offline. Only scoped live datasets can reload.
+            if (isSummary || !scopeKey || !details?.scopeKey || !isPaymentsSessionCurrent(userContext)) return false;
             const isReset = nextOfs === 0;
-            if (!ccli) return false;
-            if (!isReset && loading) return false;
-            if (nextOfs > 0 && total > 0 && nextOfs >= total) return false;
-
+            if (!isReset && (pending.current || failure || nextOfs !== cursorRef.current || nextOfs >= total)) return false;
+            if (isReset) pending.current?.abort();
+            const controller = new AbortController();
+            pending.current = controller;
             const requestSeq = ++requestSeqRef.current;
+            const isCurrent = () => requestSeq === requestSeqRef.current && pending.current === controller &&
+                !controller.signal.aborted && isPaymentsSessionCurrent(userContext);
             setLoading(true);
-            if (isReset) setTableLoading(true);
-            setHasErr(false);
-
+            if (isReset) {
+                setTableLoading(true);
+                setItems([]);
+                setTotal(0);
+                cursorRef.current = 0;
+                setOfs(0);
+            }
+            setFailure(undefined);
+            const normalizedSort = normalizePaymentsSort(sort ?? serverSort);
             try {
-                const normalizedSort = normalizePaymentsSort(sort ?? serverSort);
-                const query = buildQueryString({
-                    ofs: nextOfs,
-                    limit: PAGE_SIZE,
-                    ccli,
-                    sortField: normalizedSort.sortField,
-                    sortDirection: normalizedSort.sortDirection,
-                });
-
-                const url = `${base}pagamenti${query}`;
-                const res: any = await FetchData(url, "GET", undefined as any, new AbortController());
-                if (requestSeq !== requestSeqRef.current) return false;
-
-                const newItems = Array.isArray(res?.items) ? res.items : [];
-                const newTotal = Number(res?.total ?? 0);
-
-                setTotal(Number.isFinite(newTotal) ? newTotal : 0);
-                setItems((prev) => (isReset ? newItems : [...(prev || []), ...newItems]));
-                setOfs(nextOfs + newItems.length);
-                return newItems.length > 0;
-            } catch (e: any) {
-                if (requestSeq !== requestSeqRef.current) return false;
-                console.error(e);
-                setHasErr(true);
+                const page = await readCustomerPayments(userContext, base, customerCode, controller, nextOfs,
+                    normalizedSort);
+                if (!isCurrent()) return false;
+                setTotal(page.total);
+                setItems(prev => isReset ? page.items : [...prev, ...page.items]);
+                cursorRef.current = page.nextOfs;
+                setOfs(page.nextOfs);
+                if (isReset) onDataChange?.(page);
+                return page.items.length > 0;
+            } catch (error: any) {
+                if (!isCurrent() || error?.name === "AbortError") return false;
+                const nextFailure = customerPaymentsFailure(error);
+                setFailure(nextFailure);
+                onDataChange?.({ scopeKey, failure: nextFailure, sort: normalizedSort, total: 0, items: [], nextOfs: 0 });
+                // No prior rows/totals remain visible after a failed or revoked read.
+                setItems([]);
+                setTotal(0);
+                cursorRef.current = 0;
+                setOfs(0);
                 return false;
             } finally {
-                if (requestSeq === requestSeqRef.current) {
+                if (pending.current === controller && requestSeq === requestSeqRef.current) {
+                    pending.current = null;
                     setLoading(false);
-                    if (isReset) setTableLoading(false);
+                    setTableLoading(false);
                 }
             }
-        }, [base, customerCode, loading, total, serverSort]);
+        }, [base, customerCode, details?.scopeKey, failure, isSummary, scopeKey, serverSort, total, userContext, onDataChange]);
 
         const imponibileTotale = React.useMemo(
             () => items.reduce((sum, row) => sum + (Number(row?.IMPMO ?? 0) || 0), 0),
@@ -256,11 +294,12 @@ export const Payments: React.FC<{
 
         React.useEffect(() => {
             onStatsChange?.({
-                total,
-                shown: items.length,
-                imponibile: imponibileTotale,
+                scopeKey,
+                total: failure || tableLoading ? null : total,
+                shown: failure || tableLoading ? null : items.length,
+                imponibile: failure || tableLoading ? null : imponibileTotale,
             });
-        }, [total, items.length, imponibileTotale, onStatsChange]);
+        }, [scopeKey, failure, tableLoading, total, items.length, imponibileTotale, onStatsChange]);
 
         const prevReloadTokenRef = React.useRef<number | undefined>(reloadToken);
         React.useEffect(() => {
@@ -273,25 +312,25 @@ export const Payments: React.FC<{
 
         const handleServerSortChange = React.useCallback(
             ({ columnKey, sortDirection }: HeaderSortPayload) => {
-                setServerSort((prev) => {
-                    if (prev.columnKey === columnKey && prev.sortDirection === sortDirection) {
-                        return prev;
-                    }
-                    return { columnKey, sortDirection };
-                });
+                if (serverSort.columnKey === columnKey && serverSort.sortDirection === sortDirection) return;
+                setServerSort({ columnKey, sortDirection });
                 void loadPage(0, { columnKey, sortDirection });
             },
-            [loadPage]
+            [loadPage, serverSort]
         );
 
         if (isSummary) {
+            // The preview reads the parent payload directly; never paint prior rows after a failed reload.
+            const previewFailure = details?.failure;
+            const previewItems = details?.items ?? [];
+            const previewTotal = details?.total ?? 0;
             return (
                 <SectionContainer dataTour="scheda-cliente-pagamenti">
                     <SectionHeader
                         title="Pagamenti"
-                        description={`${formatNumberIt(total)} pagamenti totali`}
+                        description={previewFailure ? "Dati pagamenti non disponibili" : `${formatNumberIt(previewTotal)} pagamenti totali`}
                         rightContent={
-                            total > 0 ? (
+                            details ? (
                                 <SectionActionButton
                                     rightIcon={FaPlus({})}
                                     onClick={onOpenDetails}>
@@ -301,7 +340,9 @@ export const Payments: React.FC<{
                         }
                     />
 
-                    {items.length > 0 ? (
+                    {previewFailure ? (
+                        <p className="p-4 text-[12px] nex-op-danger">{customerPaymentsFailureText(previewFailure)}</p>
+                    ) : previewItems.length > 0 ? (
                         <div className="p-4">
                             <div className="overflow-x-auto">
                                 <table className="w-full text-[12px]">
@@ -314,7 +355,7 @@ export const Payments: React.FC<{
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {items.slice(0, 5).map((row, idx) => (
+                                        {previewItems.slice(0, 5).map((row, idx) => (
                                             <tr
                                                 key={`${toDisplayText(row.NUMOV)}-${toDisplayText(row.DAMOV)}-${idx}`}
                                                 className="border-b nex-op-border nex-op-hover transition"
@@ -344,12 +385,9 @@ export const Payments: React.FC<{
 
         return (
             <div className="h-full min-h-0 flex flex-col">
-                {hasErr && (
+                {failure && (
                     <div className="shrink-0 m-4 rounded-2xl border nex-op-panel-danger-border nex-op-panel-danger-bg px-4 py-3">
-                        <p className="text-[12px] font-semibold nex-op-danger">Errore nel caricamento pagamenti</p>
-                        <p className="mt-1 text-[11px] nex-op-danger">
-                            Controlla la console per dettagli.
-                        </p>
+                        <p className="text-[12px] font-semibold nex-op-danger">{customerPaymentsFailureText(failure)}</p>
                     </div>
                 )}
 
@@ -390,7 +428,7 @@ export const Payments: React.FC<{
                     </div>
                 )}
 
-                {!loading && items.length === 0 && !hasErr && (
+                {!loading && items.length === 0 && !failure && (
                     <div className="h-full flex items-center justify-center rounded-lg border nex-op-border text-center nex-op-panel-subtle">
                         <p className="text-[12px] nex-op-muted">
                             Nessun pagamento disponibile per questo cliente
