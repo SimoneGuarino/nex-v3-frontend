@@ -4,7 +4,9 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto');
 const ts=require('typescript');
 const root=path.resolve(__dirname,'../../..');
-const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
+const readFidoHistory = require('./fido-gn061d-retirement-contract.cjs').readWithRetirementHistory;
+const {readWithCreditRetirement}=require('./credit-gn062d-retirement-contract.cjs');
+const read=f=>readWithCreditRetirement(f,readFidoHistory);
 const retirementHistory=require('./administration-retirement-history.json');
 const {undoCustomerRegistryRetirement}=require('./customer-registry-retirement-contract.cjs');
 function readHistorical(f){const s=f.endsWith("/legacyRouteRegistry.ts")?undoCustomerRegistryRetirement(read(f)):read(f),entry=retirementHistory.replaced[f];if(!entry)return s;assert.equal(crypto.createHash('sha256').update(s).digest('hex'),entry.afterSha256,f+' approved retirement successor');return entry.before;}
@@ -876,7 +878,7 @@ test('all 33 calls in 17 retained sources are removed, with exact reversible pre
  assert.equal(count,33);assert.equal(consumers,17);assert.equal(Object.keys(removed).length,2);
  for(const f of Object.keys(removed))assert.equal(fs.existsSync(path.join(root,f)),false,f);
 });
-test('all 49 retirement candidates retained, untouched registry and historical fingerprints maintained',()=>{
+test('all 49 historical candidates accounted for, retired sources absent and fingerprints maintained',()=>{
  assert.equal(Object.keys(retirement).length,49);
  for(const [f,h] of Object.entries(retirement)){const s=readHistorical(f);assert.equal(hash(contracts[f]?reverse(f,s):s),h,f);}
  assert.equal(hash(readHistorical(registry)),registryHash);

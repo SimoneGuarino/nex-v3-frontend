@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { FDButton } from "@nex/fd-ui";
 import { ContextMenu } from "@nex/fd-ui";
 import type { CustomerQuickDetailsDTO } from "layouts/quotazioni/types/customers";
@@ -84,6 +84,23 @@ export function CofaceTopBar({
     canImport,
     canExport,
 }: CofaceTopBarProps) {
+    // La navbar globale è sticky nello stesso scrollport. Misuriamo il suo
+    // border-box reale: su viewport stretta può occupare più di una riga.
+    const [navbarHeight, setNavbarHeight] = useState(0);
+    useLayoutEffect(() => {
+        const navbar = document.querySelector<HTMLElement>("header.nex-adaptive-topbar");
+        if (!navbar) return;
+        const sync = () => setNavbarHeight(navbar.getBoundingClientRect().height);
+        sync();
+        const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(sync) : null;
+        observer?.observe(navbar);
+        window.addEventListener("resize", sync);
+        return () => {
+            observer?.disconnect();
+            window.removeEventListener("resize", sync);
+        };
+    }, []);
+
     // anchor imperative per i due context menu
     const filterAnchorRef = useRef<HTMLButtonElement | null>(null);
     const exportAnchorRef = useRef<HTMLButtonElement | null>(null);
@@ -123,7 +140,8 @@ export function CofaceTopBar({
                 border={true}
                 radius="md"
                 pad="sm"
-                className="sticky top-0 z-[2] mb-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between space-x-2"
+                className="sticky z-[2] mb-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between space-x-2"
+                style={{ top: navbarHeight }}
                 data-tour="quotazioni-topbar-dett"
             >
 

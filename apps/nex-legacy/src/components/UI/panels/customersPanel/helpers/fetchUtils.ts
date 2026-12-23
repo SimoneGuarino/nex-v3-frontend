@@ -28,30 +28,6 @@ export function asDigitString(v: any): string | null {
     return /^\d+$/.test(s) ? s : null;
 };
 
-export function extractActm(creditsProfile: AnyRecord | null): string | null {
-    if (!creditsProfile) return null;
-
-    const candidates = [
-        creditsProfile?.actm,
-        creditsProfile?.Anagrafica?.actm,
-
-        creditsProfile?.CodiceCliente?.IOT,
-        creditsProfile?.Anagrafica?.CodiceCliente?.IOT,
-
-        creditsProfile?.CodiceClienteIOT,
-        creditsProfile?.Anagrafica?.CodiceClienteIOT,
-
-        creditsProfile?.IOT,
-        creditsProfile?.Anagrafica?.IOT,
-    ];
-
-    for (const c of candidates) {
-        const d = asDigitString(c);
-        if (d) return d;
-    }
-    return null;
-};
-
 function createAbortError(): Error {
     try {
         return new DOMException("Operation aborted", "AbortError");

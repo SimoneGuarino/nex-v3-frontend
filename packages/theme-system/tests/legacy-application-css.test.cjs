@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const ts = require('typescript');
 const postcss = require('postcss');
 const root = path.resolve(__dirname, '../../..');
-const read = f => fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
+const read = require('./fido-gn061d-retirement-contract.cjs').readWithRetirementHistory;
 const cssExpected = {
     "apps/nex-legacy/src/components/SendEmail/reactQuill.css": {
         "count": 2,

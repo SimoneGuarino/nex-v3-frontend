@@ -1,5 +1,5 @@
-import { FetchData } from "examples/Fetch";
-import { FetchFileData, type FetchFileResult } from "examples/Fetch/FetchFileDataV2";
+import { cofaceJson, cofaceResponse } from "./session";
+import type { FetchFileResult } from "examples/Fetch/FetchFileDataV2";
 import type { CustomerQuickDetailsDTO } from "layouts/quotazioni/types/customers";
 import type {
     CofaceApiEnvelope,
@@ -132,8 +132,9 @@ function buildCustomersLookupUrl(params?: Record<string, string | number | boole
  * @returns
  */
 function normalizeApiError(error: any): CofaceApiError {
+    if (error?.name === "AbortError") return error;
     const status = typeof error?.status === "number" ? error.status : undefined;
-    const messagePayload = error?.message;
+    const messagePayload = error?.body ?? error?.message;
     const envelope = (messagePayload && typeof messagePayload === "object" ? messagePayload : null) as CofaceApiEnvelope<any> | null;
     const backendMessage =
         safeString(envelope?.error?.message) ||
@@ -721,6 +722,21 @@ export function buildUpdateClaimPayload(values: CofaceFormValues, expectedVersio
 
 // ——————————————————————————————————————————————————————————
 // API CALLS
+async function cofaceFile<T = any>(url: string, options: { method: string; body?: BodyInit; headers?: Record<string, string>; responseType: "json" | "blob"; abortController?: AbortController }): Promise<FetchFileResult<T>> {
+    try {
+        const { responseType, abortController, ...init } = options;
+        return await cofaceResponse<FetchFileResult<T>>(url, init, async response => {
+            const contentType = response.headers.get("Content-Type") || "";
+            if (responseType === "json") return { kind: "json", json: await response.json(), contentType };
+            const cd = response.headers.get("Content-Disposition") || "";
+            const match = /filename\*?=(?:UTF-8''|")?([^";]+)/i.exec(cd);
+            let filename = match?.[1] ?? null;
+            if (filename) { try { filename = decodeURIComponent(filename); } catch { /* retain raw filename */ } }
+            return { kind: "blob", blob: await response.blob(), filename, contentType };
+        }, abortController);
+    } catch (error) { throw normalizeApiError(error); }
+}
+
 // ——————————————————————————————————————————————————————————
 /**
  * Carica la prima pagina pratiche applicando filtri e sort richiesti dalla board.
@@ -744,7 +760,7 @@ export async function getClaims(args: {
     appendFilters(url.searchParams, filters);
 
     try {
-        const response = await FetchData(url.toString(), "GET", null, abortController);
+        const response = await cofaceJson(url.toString(), "GET", null, abortController);
         return normalizeClaimsPage(response);
     } catch (error) {
         throw normalizeApiError(error);
@@ -762,7 +778,7 @@ export async function getClaim(args: {
 }): Promise<CofaceClaimDetail> {
     try {
         const claimId = requireClaimId(args.claimId);
-        const response = await FetchData(
+        const response = await cofaceJson(
             buildUrl(`claims/${claimId}`).toString(),
             "GET",
             null,
@@ -784,7 +800,7 @@ export async function createClaim(args: {
     abortController?: AbortController;
 }): Promise<CofaceClaimDetail> {
     try {
-        const response = await FetchData(
+        const response = await cofaceJson(
             buildUrl("claims").toString(),
             "POST",
             buildCreateClaimPayload(args.values),
@@ -809,7 +825,7 @@ export async function updateClaim(args: {
 }): Promise<CofaceClaimDetail> {
     try {
         const claimId = requireClaimId(args.claimId);
-        const response = await FetchData(
+        const response = await cofaceJson(
             buildUrl(`claims/${claimId}`).toString(),
             "PATCH",
             buildUpdateClaimPayload(args.values, args.expectedVersion),
@@ -832,7 +848,7 @@ export async function deleteClaim(args: {
 }): Promise<void> {
     try {
         const claimId = requireClaimId(args.claimId);
-        const response = await FetchData(
+        const response = await cofaceJson(
             buildUrl(`claims/${claimId}`).toString(),
             "DELETE",
             null,
@@ -857,7 +873,7 @@ export async function getTotals(args: {
     appendFilters(url.searchParams, args.filters);
 
     try {
-        const response = await FetchData(url.toString(), "GET", null, args.abortController);
+        const response = await cofaceJson(url.toString(), "GET", null, args.abortController);
         return normalizeTotals(unwrapEnvelope<any>(response));
     } catch (error) {
         throw normalizeApiError(error);
@@ -877,7 +893,7 @@ export async function getTrends(args: {
     appendFilters(url.searchParams, args.filters);
 
     try {
-        const response = await FetchData(url.toString(), "GET", null, args.abortController);
+        const response = await cofaceJson(url.toString(), "GET", null, args.abortController);
         return normalizeTrendBuckets(unwrapEnvelope<any>(response));
     } catch (error) {
         throw normalizeApiError(error);
@@ -892,17 +908,19 @@ export async function getTrends(args: {
 export async function uploadClaimFile(args: {
     claimId: string;
     file: File;
+    abortController?: AbortController;
 }): Promise<CofaceClaimFile | null> {
     const claimId = requireClaimId(args.claimId);
     const formData = new FormData();
     formData.append("file", args.file);
 
-    const result = await FetchFileData<CofaceApiEnvelope<CofaceClaimFile>>(
+    const result = await cofaceFile<CofaceApiEnvelope<CofaceClaimFile>>(
         buildUrl(`claims/${claimId}/files`).toString(),
         {
             method: "POST",
             body: formData,
             responseType: "json",
+            abortController: args.abortController,
         }
     );
 
@@ -923,7 +941,7 @@ export async function deleteClaimFile(args: {
     try {
         const claimId = requireClaimId(args.claimId);
         const fileId = requireFileId(args.fileId);
-        const response = await FetchData(
+        const response = await cofaceJson(
             buildUrl(`claims/${claimId}/files/${fileId}`).toString(),
             "DELETE",
             null,
@@ -943,14 +961,16 @@ export async function deleteClaimFile(args: {
 export function downloadClaimFile(args: {
     claimId: string;
     fileId: string;
+    abortController?: AbortController;
 }): Promise<FetchFileResult> {
     const claimId = requireClaimId(args.claimId);
     const fileId = requireFileId(args.fileId);
-    return FetchFileData(
+    return cofaceFile(
         buildUrl(`claims/${claimId}/files/${fileId}/download`).toString(),
         {
             method: "GET",
             responseType: "blob",
+            abortController: args.abortController,
         }
     );
 }
@@ -973,12 +993,13 @@ export function exportClaims(args: {
     filters: CofaceFiltersApplied;
     sortState: CofaceSortState;
     format: "csv" | "xlsx";
+    abortController?: AbortController;
 }): Promise<FetchFileResult> {
     // Normalizza i filtri frontend nel formato atteso dal backend.
     // Esempio: competenceYears -> competenceYear.
     const filterParams = new URLSearchParams();
     appendFilters(filterParams, args.filters);
-    return FetchFileData(buildUrl("export").toString(), {
+    return cofaceFile(buildUrl("export").toString(), {
         method: "POST",
         body: JSON.stringify({
             // Inserisce nel body dell'export i filtri già normalizzati,
@@ -991,6 +1012,7 @@ export function exportClaims(args: {
             "Content-Type": "application/json",
         },
         responseType: "blob",
+        abortController: args.abortController,
     });
 }
 
@@ -1001,16 +1023,18 @@ export function exportClaims(args: {
  */
 export async function previewClaimsImport(args: {
     file: File;
+    abortController?: AbortController;
 }): Promise<CofaceImportPreview> {
     const formData = new FormData();
     formData.append("file", args.file);
 
-    const result = await FetchFileData<CofaceApiEnvelope<any>>(
+    const result = await cofaceFile<CofaceApiEnvelope<any>>(
         buildUrl("import/excel/preview").toString(),
         {
             method: "POST",
             body: formData,
             responseType: "json",
+            abortController: args.abortController,
         }
     );
 
@@ -1028,16 +1052,18 @@ export async function previewClaimsImport(args: {
  */
 export async function confirmClaimsImport(args: {
     file: File;
+    abortController?: AbortController;
 }): Promise<CofaceImportConfirmResult> {
     const formData = new FormData();
     formData.append("file", args.file);
 
-    const result = await FetchFileData<CofaceApiEnvelope<any>>(
+    const result = await cofaceFile<CofaceApiEnvelope<any>>(
         buildUrl("import/excel/confirm").toString(),
         {
             method: "POST",
             body: formData,
             responseType: "json",
+            abortController: args.abortController,
         }
     );
 
@@ -1058,7 +1084,7 @@ export async function getImportJob(args: {
     abortController?: AbortController;
 }): Promise<CofaceImportJob> {
     try {
-        const response = await FetchData(
+        const response = await cofaceJson(
             buildUrl(`import/jobs/${args.jobId}`).toString(),
             "GET",
             null,
@@ -1084,10 +1110,11 @@ export async function searchCustomersLookup(args: {
     if (query.length < 2) return [];
 
     try {
-        const response = await FetchData(
+        const response = await cofaceJson(
             buildCustomersLookupUrl({
                 query,
-                context: "quotations",
+                context: "coface",
+                modules: "basic",
                 limit: args.limit ?? 20,
             }).toString(),
             "GET",

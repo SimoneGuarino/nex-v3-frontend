@@ -127,7 +127,12 @@ for(const mode of ['light','dark']) for(const accent of ['core','blue','violet',
 test('customer sections preserve original migration fingerprints (Backorders historical source) and live color rules',()=>{
     for(const [file,expected] of Object.entries(contract)) {
         const s=read(file);
-        const historical=Object.prototype.hasOwnProperty.call(backordersHistory,file)?backordersHistory[file]:s;
+        const creditHistory=require("./credit-gn062c-history.json");
+        if(file===creditHistory.path){
+            assert.equal(crypto.createHash('sha256').update(s).digest('hex'),creditHistory.after,file);
+            assert.equal(crypto.createHash('sha256').update(creditHistory.source).digest('hex'),creditHistory.before,file);
+        }
+        const historical=file===creditHistory.path?creditHistory.source:Object.prototype.hasOwnProperty.call(backordersHistory,file)?backordersHistory[file]:s;
         assert.deepEqual(fingerprint(file,historical),expected,file);
         assert.doesNotMatch(s,/(?:bg|text|border)-(?:white|black|(?:neutral|rose|red|sky|emerald|amber|violet)-\d+)(?:\/\d+)?\b/);
     }

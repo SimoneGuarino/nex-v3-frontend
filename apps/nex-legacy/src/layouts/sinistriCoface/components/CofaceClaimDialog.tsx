@@ -1,3 +1,5 @@
+import type { UserState } from "types/UserContext";
+import { isCofaceSessionCurrent } from "../api/session";
 import React, {
     useCallback,
     useEffect,
@@ -14,6 +16,8 @@ import { FDInput } from "@nex/fd-ui";
 import { FDSelect } from "@nex/fd-ui";
 import { FDTextArea } from "@nex/fd-ui";
 import { AttachmentsForm } from "components/Upload";
+import { enqueueSnackbar } from "components/MessageBox";
+import { searchCofaceAgents, type CofaceAgentLookupRow } from "../api/agentLookup";
 import type { CustomerQuickDetailsDTO } from "layouts/quotazioni/types/customers";
 import { FiDownload, FiFolder, FiTrash2, FiX } from "react-icons/fi";
 import type {
@@ -33,6 +37,7 @@ import {
     validateCofaceForm,
 } from "../utils";
 import {
+    buildAgentLookupOptions,
     buildCustomerOptions,
     buildCustomerSelectOptions,
     getAgentNameByCode,
@@ -80,6 +85,7 @@ const CLAIM_DIALOG_TAB_TOUR_IDS: Record<ClaimDialogTabKey, string> = {
 };
 
 type CofaceClaimDialogProps = {
+    scopeUser: UserState;
     open: boolean;
     mode: CofaceFormMode;
     claim: CofaceClaimDetail | null;
@@ -87,7 +93,6 @@ type CofaceClaimDialogProps = {
     canManageAttachments: boolean;
     customerLookupOptions: CustomerQuickDetailsDTO[];
     customerLookupLoading: boolean;
-    agentLookupOptions: CofaceAgentSelectOption[];
     onCustomerLookupSearch: (value: string) => void;
     onClose: () => void;
     onSubmit: (values: CofaceFormValues) => void;
@@ -215,6 +220,7 @@ function getFirstInvalidTabKey(
  * @returns
  */
 export function CofaceClaimDialog({
+    scopeUser,
     open,
     mode,
     claim,
@@ -222,7 +228,6 @@ export function CofaceClaimDialog({
     canManageAttachments,
     customerLookupOptions,
     customerLookupLoading,
-    agentLookupOptions,
     onCustomerLookupSearch,
     onClose,
     onSubmit,
@@ -237,6 +242,36 @@ export function CofaceClaimDialog({
     // La tab attiva invece è esterna, così il tour può governarla.
     const [draft, setDraft] = useState<CofaceFormValues>(buildFormValuesFromClaim(claim));
     const [submitAttempted, setSubmitAttempted] = useState(false);
+    const [agentSearch, setAgentSearch] = useState("");
+    const [agentRows, setAgentRows] = useState<CofaceAgentLookupRow[]>([]);
+    const [agentLoading, setAgentLoading] = useState(false);
+    useEffect(() => {
+        if (!open || agentSearch.trim().length < 2) {
+            setAgentRows([]);
+            setAgentLoading(false);
+            return;
+        }
+        const controller = new AbortController();
+        setAgentRows([]);
+        setAgentLoading(true);
+        const timer = window.setTimeout(() => {
+            if (controller.signal.aborted || !isCofaceSessionCurrent(scopeUser)) return;
+            searchCofaceAgents(agentSearch, controller, scopeUser).then(items => {
+                if (!controller.signal.aborted) setAgentRows(items);
+            }).catch(error => {
+                if (controller.signal.aborted || error?.name === "AbortError") return;
+                setAgentRows([]);
+                enqueueSnackbar(error?.status === 403 ? "Ricerca agenti non autorizzata." : "Errore durante la ricerca agenti.", {
+                    title: "Ricerca agenti", type: error?.status === 403 ? "warning" : "error",
+                });
+            }).finally(() => { if (!controller.signal.aborted) setAgentLoading(false); });
+        }, 250);
+        return () => { window.clearTimeout(timer); controller.abort(); };
+    }, [open, agentSearch, scopeUser]);
+    const agentLookupOptions = useMemo(() => buildAgentLookupOptions({
+        agents: agentRows,
+        fallback: { code: draft.agentCode, name: draft.agentName },
+    }), [agentRows, draft.agentCode, draft.agentName]);
     // cache cliente e refs tab per focus management/accessibilita
     const customerCacheRef = useRef<Map<string, CustomerQuickDetailsDTO>>(new Map());
     const tabRefs = useRef<Record<ClaimDialogTabKey, HTMLButtonElement | null>>({
@@ -252,6 +287,7 @@ export function CofaceClaimDialog({
         if (!open) return;
         setDraft(buildFormValuesFromClaim(claim));
         setSubmitAttempted(false);
+        setAgentSearch("");
     }, [claim, mode, open]);
 
     /**
@@ -647,7 +683,7 @@ export function CofaceClaimDialog({
                                 <PanelCard
                                     data-tour="mod-cliente-agente"
                                     title="Cliente e agente"
-                                    description="Lookup cliente allineato ai filtri e rubrica agente derivata dai dati globali."
+                                    description="Ricerca cliente e agente nel gruppo commerciale autorizzato."
                                     badge={mode === "create" ? "Creazione" : "Modifica"}
                                 >
                                     <div className="grid grid-cols-1 gap-4">
@@ -706,6 +742,9 @@ export function CofaceClaimDialog({
                                                 options={agentLookupOptions as any}
                                                 value={draft.agentCode || undefined}
                                                 onChange={handleAgentChange}
+                                                onSearchChange={setAgentSearch}
+                                                loading={agentLoading}
+                                                placeholder="Cerca per codice, nome o cognome..."
                                                 label={
                                                     mode === "create"
                                                         ? "Codice agente *"
@@ -966,7 +1005,7 @@ export function CofaceClaimDialog({
                                                 onClickCapture={(e) => e.stopPropagation()}
                                             />
                                         )}
-                                        <AttachmentsForm
+                                        {canManageAttachments ? <AttachmentsForm
                                             selectedFile={draft.stagedFiles}
                                             setSelectedFile={setStagedFiles}
                                             showPdfSelected
@@ -985,7 +1024,7 @@ export function CofaceClaimDialog({
                                             ]}
                                             maxFileSize={20}
                                             loading={loading}
-                                        />
+                                        /> : <span>Il gruppo attivo non è autorizzato a caricare allegati.</span>}
                                     </div>
 
                                     {mode === "edit" ? (

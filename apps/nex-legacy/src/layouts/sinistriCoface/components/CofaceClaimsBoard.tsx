@@ -281,6 +281,17 @@ function ClaimCard({
                             model.customerCode ? "Scheda Cliente" : "Cliente non collegato"
                         }
                     />
+                    {!canUpdate && <FDIconButton
+                        asMotion={false}
+                        variant="outline"
+                        rounded="md"
+                        ariaLabel={`Consulta allegati pratica ${model.title}`}
+                        icon={<FiPaperclipIcon />}
+                        onClick={() => onEdit(claim)}
+                        disabled={lockInteractions}
+                        dataTooltipId="coface-general-tooltip"
+                        dataTooltipContent="Consulta allegati"
+                    />}
                     {canUpdate && <FDIconButton
                         data-tour="modifiche-button"
                         asMotion={false}

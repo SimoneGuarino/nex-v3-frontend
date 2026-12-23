@@ -17,7 +17,6 @@ export interface MaterialUIState {
     transparentNavbar: boolean;
     fixedNavbar: boolean;
     openConfigurator: boolean;
-    openReqFidoStatus: boolean;
     openFiltersCompare: boolean;
     quoteUserTarget: unknown | null; // <-- sostituisci con il tuo tipo reale
     direction: Direction;
@@ -34,7 +33,6 @@ export type MaterialUIAction =
     | { type: "FIXED_NAVBAR"; value: boolean }
     | { type: "SIDEBAR_OPEN"; value: boolean }
     | { type: "OPEN_CONFIGURATOR"; value: boolean }
-    | { type: "OPEN_REQFIDOSTATUS"; value: boolean }
     | { type: "OPEN_FILTERSCOMPARE"; value: boolean }
     | { type: "QUOTE_USERTARGET"; value: MaterialUIState["quoteUserTarget"] }
     | { type: "DIRECTION"; value: Direction }
@@ -83,8 +81,6 @@ function reducer(state: MaterialUIState, action: MaterialUIAction): MaterialUISt
             return { ...state, fixedNavbar: action.value };
         case "OPEN_CONFIGURATOR":
             return { ...state, openConfigurator: action.value };
-        case "OPEN_REQFIDOSTATUS":
-            return { ...state, openReqFidoStatus: action.value };
         case "OPEN_FILTERSCOMPARE":
             return { ...state, openFiltersCompare: action.value };
         case "QUOTE_USERTARGET":
@@ -117,7 +113,6 @@ export function MaterialUIControllerProvider({ children }: ProviderProps) {
         transparentNavbar: false,
         fixedNavbar: true,
         openConfigurator: true,
-        openReqFidoStatus: false,
         openFiltersCompare: false,
         quoteUserTarget: null,
         direction: "ltr",
@@ -168,8 +163,6 @@ export const setFixedNavbar = (dispatch: MaterialUIDispatch, value: boolean) =>
 export const setOpenConfigurator = (dispatch: MaterialUIDispatch, value: boolean) =>
     dispatch({ type: "OPEN_CONFIGURATOR", value });
 
-export const setOpenReqFidoStatus = (dispatch: MaterialUIDispatch, value: boolean) =>
-    dispatch({ type: "OPEN_REQFIDOSTATUS", value });
 
 export const setOpenFiltersCompare = (dispatch: MaterialUIDispatch, value: boolean) =>
     dispatch({ type: "OPEN_FILTERSCOMPARE", value });

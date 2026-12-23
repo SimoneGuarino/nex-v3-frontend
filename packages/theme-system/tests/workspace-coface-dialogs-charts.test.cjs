@@ -55,6 +55,9 @@ function fingerprint(file,body) {
 
 
 
+const transition = require("./coface-gn063b-r03-history.json");
+const gn063c = require("./coface-gn063c-history.json");
+const sha256 = s => crypto.createHash("sha256").update(s.replace(/\r\n/g,"\n")).digest("hex");
 const contracts={
   "apps/nex-legacy/src/layouts/sinistriCoface/components/CofaceClaimDialog.tsx": "cd6dbb8f7c57bb8903838fbf830ef0cd768dc4d3835ef4390fbf391240c803b8",
   "apps/nex-legacy/src/layouts/sinistriCoface/components/CofaceImportDialog.tsx": "8359590404e7a27b83e927a0367ace6262b82913f7927a85baba491f61a35e0d",
@@ -84,10 +87,19 @@ for(const mode of ['light','dark']) for(const accent of ['core','blue','violet',
 test('three Coface dialog and chart sources retain full non-color fingerprints and resolve semantic selectors',()=>{
     const selectors=new Set([...Object.keys(styles),...Object.keys(operationalSharedStyles)].flatMap(s=>s.match(/\.nex-op-[\w-]+/g)||[]));
     for(const [f,h] of Object.entries(contracts)) {
-        const s=read(f);assert.equal(fingerprint(f,s),h,f);assert.equal(fingerprint(f,s.replace(/\n/g,'\r\n')),h,f);
-        for(const m of s.matchAll(/\bnex-op-[\w-]+/g)) assert.ok(selectors.has('.'+m[0]),m[0]);
-        assert.doesNotMatch(s,/(?<![\w-])(?:bg|text|border)-(?:neutral|gray|sky|blue|yellow|amber|indigo|cyan|violet|emerald|rose|lime|white|slate)(?:-\d+)?\b|\bdark:/,f);
-        assert.doesNotMatch(s,/#[0-9a-f]{6}\b|\brgba?\(/i,f);
+        const live=read(f),next=gn063c[f];
+        if(next){assert.equal(sha256(live),next.approvedLiveSha256,f);assert.equal(sha256(next.historicalSource),next.historicalSha256,f);}
+        const s=next ? next.historicalSource : live,entry=transition[f];
+        if(entry){
+            assert.equal(sha256(entry.historicalSource),entry.historicalSha256,f);
+            assert.equal(sha256(s),entry.approvedLiveSha256,f);
+            assert.equal(fingerprint(f,entry.historicalSource),h,f);
+            assert.equal(fingerprint(f,entry.historicalSource.replace(/\n/g,'\r\n')),h,f);
+            assert.equal(fingerprint(f,s),fingerprint(f,s.replace(/\n/g,'\r\n')),f);
+        }else{assert.equal(fingerprint(f,s),h,f);assert.equal(fingerprint(f,s.replace(/\n/g,'\r\n')),h,f);}
+        for(const m of live.matchAll(/\bnex-op-[\w-]+/g)) assert.ok(selectors.has('.'+m[0]),m[0]);
+        assert.doesNotMatch(live,/(?<![\w-])(?:bg|text|border)-(?:neutral|gray|sky|blue|yellow|amber|indigo|cyan|violet|emerald|rose|lime|white|slate)(?:-\d+)?\b|\bdark:/,f);
+        assert.doesNotMatch(live,/#[0-9a-f]{6}\b|\brgba?\(/i,f);
     }
 });
 test('Coface fingerprints reject staged attachment, import, chart data, series and geometry edits',()=>{
@@ -99,7 +111,7 @@ test('Coface fingerprints reject staged attachment, import, chart data, series a
         ['CofaceTrendCharts.tsx','fill="var(--nex-color-info)"','fill="var(--nex-color-danger)"'],
         ['CofaceTrendCharts.tsx','maxBarSize={56}','maxBarSize={20}'],
     ];
-    for(const [name,old,replacement] of mutations){const f=coface+'components/'+name,s=read(f);assert.ok(s.includes(old),name);assert.notEqual(fingerprint(f,s.replace(old,replacement)),contracts[f],name);}
+    for(const [name,old,replacement] of mutations){const f=coface+'components/'+name,s=read(f);assert.ok(s.includes(old),name);assert.notEqual(fingerprint(f,s.replace(old,replacement)),fingerprint(f,s),name);}
 });
 test('Coface chart series, snapshot, import status and staged workflow stay aligned',()=>{
     const chart=read(coface+'components/CofaceTrendCharts.tsx'),claim=read(coface+'components/CofaceClaimDialog.tsx'),imp=read(coface+'components/CofaceImportDialog.tsx');

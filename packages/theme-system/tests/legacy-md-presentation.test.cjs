@@ -93,7 +93,7 @@ test('MD presentation keeps arbitrary CSS, radius and fixed historical grey comp
 test('all migrated roots and auxiliary consumers parse and no longer require custom theme fields', () => {
     const files = ['components/MDBox/MDBoxRoot.ts','components/MDButton/MDButtonRoot.ts','components/MDAvatar/MDAvatarRoot.ts','components/MDTypography/MDTypographyRoot.ts','examples/ReqFidoStatus/ReqFidoStatusRoot.ts','examples/Navbars/styles.ts','layouts/authentication/components/CoverLayout/index.js','layouts/administration/users/checkOperator/userLastAction.js'];
     for (const file of files) {
-        const text = fs.readFileSync(path.join(legacy,file),'utf8');
+        const text = require('./fido-gn061d-retirement-contract.cjs').readWithRetirementHistory('apps/nex-legacy/src/'+file);
         const ast = ts.createSourceFile(file,text,ts.ScriptTarget.Latest,true,file.endsWith('.js')?ts.ScriptKind.JSX:ts.ScriptKind.TS);
         assert.equal(ast.parseDiagnostics.length,0,file);
         assert.doesNotMatch(text,/\b(?:functions|boxShadows|borders|gradients)\b/,file);

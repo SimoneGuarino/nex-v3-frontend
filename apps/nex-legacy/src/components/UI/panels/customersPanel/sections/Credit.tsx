@@ -26,7 +26,7 @@ export const Credit: React.FC<{
     }
 
     const foc = creditsYears?.Focelda ?? {};
-    const iot = creditsYears?.IOT ?? {};
+    const iot = creditsYears?.IOT;
 
     const yearKeys = Object.keys(foc).filter((k) => /^\d{4}$/.test(k)).sort();
     const lastYear = yearKeys.length ? yearKeys[yearKeys.length - 1] : null;
@@ -35,7 +35,7 @@ export const Credit: React.FC<{
         <SectionContainer clickable={false} onActivate={onOpenDetails} dataTour="scheda-cliente-dati-creditizi">
             <SectionHeader
                 title="Dati Creditizi"
-                description={isSummary ? "Sintesi per anni e insoluti" : "Dettaglio valori per anno (focelda e iot)"}
+                description={isSummary ? "Sintesi per anni e insoluti" : iot ? "Dettaglio valori per anno (focelda e iot)" : "Dettaglio valori per anno (focelda)"}
                 rightContent={
                     isSummary ? (
                         <SectionActionButton
@@ -78,7 +78,7 @@ export const Credit: React.FC<{
                         </SectionBlock>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    <div className={iot ? "grid grid-cols-1 lg:grid-cols-2 gap-3" : "grid grid-cols-1 gap-3"}>
                         <div className="rounded-2xl border nex-op-border nex-op-panel-translucent overflow-hidden">
                             <div className="px-4 py-3 border-b nex-op-border flex items-center justify-between">
                                 <p className="text-[12px] font-semibold nex-op-text">focelda</p>
@@ -119,6 +119,7 @@ export const Credit: React.FC<{
                             </div>
                         </div>
 
+                        {iot ? (
                         <div className="rounded-2xl border nex-op-border nex-op-panel-translucent overflow-hidden">
                             <div className="px-4 py-3 border-b nex-op-border flex items-center justify-between">
                                 <p className="text-[12px] font-semibold nex-op-text">iot</p>
@@ -155,6 +156,9 @@ export const Credit: React.FC<{
                                 </div>
                             </div>
                         </div>
+                        ) : (
+                            <p className="text-[11px] nex-op-muted">Dati IOT non disponibili.</p>
+                        )}
                     </div>
                 )}
             </div>

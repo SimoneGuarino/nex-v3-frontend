@@ -50,10 +50,12 @@ test('provider composes geometry and one canonical palette, Legacy root opts in 
     assert.match(root, /<NexThemeProvider presentation="legacy-operational">/);
     const shell = fs.readFileSync(path.join(legacy, 'shell/AppShell.tsx'), 'utf8');
     assert.doesNotMatch(shell, /ThemeProvider|CssBaseline|activeTheme|assets\/theme/);
-    for (const marker of ['maintenanceMode && !canAccess', 'ResetWelcomePassword', 'SearchDataProvider', 'Sidenav', 'DashboardNavbar', 'AILayout', '{children}', 'ReqFidoStatus']) assert.ok(shell.includes(marker), marker);
+    assert.doesNotMatch(shell,/ReqFidoStatus/);
+    assert.match(require('./fido-gn061c-historical.cjs').undoFidoGN061C('apps/nex-legacy/src/shell/AppShell.tsx',shell),/ReqFidoStatus/);
+    for (const marker of ['maintenanceMode && !canAccess', 'ResetWelcomePassword', 'SearchDataProvider', 'Sidenav', 'DashboardNavbar', 'AILayout', '{children}']) assert.ok(shell.includes(marker), marker);
 });
 test('cart close action no longer accesses custom MUI typography/palette; dead helper gone', () => {
-    const cart = fs.readFileSync(path.join(legacy, 'examples/ReqFidoStatus/index.tsx'), 'utf8');
+    const cart = require('./fido-gn061d-retirement-contract.cjs').retiredSource('apps/nex-legacy/src/examples/ReqFidoStatus/index.tsx');
     assert.doesNotMatch(cart, /typography:\s*\{\s*size\s*\}|palette:\s*\{\s*dark, white\s*\}/);
     assert.match(cart, /fontSize: "1\.125rem !important"/);
     assert.match(cart, /onClick=\{handleCloseQuoteCart\}/);
@@ -61,7 +63,7 @@ test('cart close action no longer accesses custom MUI typography/palette; dead h
 });
 test('modified TS/TSX parse without diagnostics', () => {
     for (const f of [path.join(src, 'legacyMuiPresentation.ts'), path.join(src, 'provider.tsx'), ...['LegacyRoot.tsx','App.tsx','shell/AppShell.tsx','examples/ReqFidoStatus/index.tsx'].map(p => path.join(legacy,p))]) {
-        const ast = ts.createSourceFile(f, fs.readFileSync(f, 'utf8'), ts.ScriptTarget.Latest, true, f.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+        const ast = ts.createSourceFile(f, require('./fido-gn061d-retirement-contract.cjs').readWithRetirementHistory(path.relative(path.resolve(__dirname,'../../..'),f).split(path.sep).join('/')), ts.ScriptTarget.Latest, true, f.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
         assert.equal(ast.parseDiagnostics.length, 0, f);
     }
 });

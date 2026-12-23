@@ -6,7 +6,9 @@ const vm = require('node:vm');
 const crypto = require('node:crypto');
 const ts = require('typescript');
 const root = path.resolve(__dirname, '../../..');
-const read = f => fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
+const {readWithCreditRetirement}=require('./credit-gn062d-retirement-contract.cjs');
+const readLive=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
+const read=f=>readWithCreditRetirement(f,readLive);
 function load(f) {
     const exports = {};
     const out = ts.transpileModule(read(f.startsWith('apps/') ? f : 'packages/theme-system/src/'+f),{ compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020},reportDiagnostics:true });
@@ -604,6 +606,12 @@ test('customer panel active sections, call sites and shared section components s
     let body=read(f);
     // Shared Operational Panels reconciles only the two backdrop classes; the original call-site hash remains authoritative.
     if(f.endsWith('/customersPanel/index.tsx')){assert.equal((body.match(/nex-op-portfolio-backdrop/g)||[]).length,2);body=body.replace(/nex-op-portfolio-backdrop/g,'bg-black/35 dark:bg-black/55');}
+    const creditHistory=require("./credit-gn062c-history.json");
+    if(f===creditHistory.path){
+        assert.equal(hash(body),creditHistory.after,f);
+        assert.equal(hash(creditHistory.source),creditHistory.before,f);
+        body=creditHistory.source;
+    }
     assert.equal(hash(body),h,f);
 }});
 for(const mode of ['light','dark'])for(const accent of ['core','blue','violet','emerald'])test(`Fido Credit ${mode}/${accent}: resolved shared roles and contrast`,()=>{

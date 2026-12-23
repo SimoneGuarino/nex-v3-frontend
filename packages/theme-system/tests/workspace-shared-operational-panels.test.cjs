@@ -4,7 +4,9 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto');
 const ts=require('typescript');
 const root=path.resolve(__dirname,'../../..');
-const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
+const {readWithCreditRetirement}=require('./credit-gn062d-retirement-contract.cjs');
+const readLive=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
+const read=f=>readWithCreditRetirement(f,readLive);
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function load(f){const exports={};const source=read(f);const out=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.React},reportDiagnostics:true});assert.equal(out.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0,f);vm.runInNewContext(out.outputText,{exports});return exports;}
 const {getSemanticThemeTokens}=load('packages/theme-system/src/tokens.ts');

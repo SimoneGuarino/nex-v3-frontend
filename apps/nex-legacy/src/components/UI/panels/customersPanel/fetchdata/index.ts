@@ -16,10 +16,11 @@ import type {
     ScontiPayload,
     TrackingsDetailsPayload,
 } from "../types";
+import { createCustomerCreditReader, creditYearsRequest, projectCreditYears } from "../helpers/creditAccess";
 import { normalizeCustomerCreditSafeResponse, normalizeLegacyCreditsResponse } from "../helpers/creditSafe";
 import { buildQueryString, ensureTrailingSlash } from "../helpers/panelUtils";
 import { asDigitString } from "../../customerNotes/utils";
-import { createEmptyStatementBusinessPayload, errMsg, extractActm, fetchCustomerDeadlinesByBusiness, hasObjectData, normalizeScontiDetailsPayload, throwIfAborted } from "../helpers/fetchUtils";
+import { createEmptyStatementBusinessPayload, errMsg, fetchCustomerDeadlinesByBusiness, hasObjectData, normalizeScontiDetailsPayload, throwIfAborted } from "../helpers/fetchUtils";
 
 
 export type SaveProfilazioneResponse = {
@@ -84,11 +85,10 @@ export async function getData({
         ccli: { codice: ctm },
     };
 
-    const creditsUrl = `${base}gt-cpd`;
     const creditsPayload = { ctm };
 
-    const creditSafeUrl = `${base}ctm-cs`;
-    const creditsYearsUrl = `${base}gt-cpdyrs`;
+    const creditReader = createCustomerCreditReader(userContext, base,
+        import.meta.env.VITE_AUTH_API_ENDPOINT ?? import.meta.env.VITE_API_AUTH ?? "", abortController);
 
     const scontiBaseUrl = `${base}customers/sconti`;
 
@@ -130,8 +130,13 @@ export async function getData({
             setLoadingState?.("credits", true);
             try {
                 throwIfAborted(abortController.signal);
-                const result = await FetchData(creditsUrl, "POST", creditsPayload, abortController);
+                const outcome = await creditReader.read("gt-cpd", creditsPayload);
                 throwIfAborted(abortController.signal);
+                if (!outcome.allowed) {
+                    setFetchState?.("credits", "idle");
+                    return null;
+                }
+                const result = outcome.value;
 
                 const creditsProfile = normalizeLegacyCreditsResponse(result);
                 setData((prev: CustomerFullPayload) => ({ ...prev, creditsProfile }));
@@ -153,8 +158,13 @@ export async function getData({
             setLoadingState?.("creditSafe", true);
             try {
                 throwIfAborted(abortController.signal);
-                const result = await FetchData(creditSafeUrl, "POST", creditsPayload, abortController);
+                const outcome = await creditReader.read("ctm-cs", creditsPayload);
                 throwIfAborted(abortController.signal);
+                if (!outcome.allowed) {
+                    setFetchState?.("creditSafe", "idle");
+                    return null;
+                }
+                const result = outcome.value;
                 const creditSafe = normalizeCustomerCreditSafeResponse(result);
                 setData((prev: CustomerFullPayload) => ({ ...prev, creditSafe }));
                 setFetchState?.("creditSafe", "success");
@@ -177,17 +187,20 @@ export async function getData({
                 const creditsProfile = await creditsPromise;
                 throwIfAborted(abortController.signal);
 
-                const actm = extractActm(creditsProfile);
-                const creditsYearsPayload: AnyRecord = { ctm };
-                if (actm && actm !== ctm) creditsYearsPayload.actm = actm;
+                const creditsYearsPayload = creditYearsRequest(ctm, creditsProfile);
 
-                const result = await FetchData(creditsYearsUrl, "POST", creditsYearsPayload, abortController);
+                const outcome = await creditReader.read("gt-cpdyrs", creditsYearsPayload);
                 throwIfAborted(abortController.signal);
+                if (!outcome.allowed) {
+                    setFetchState?.("creditsYears", "idle");
+                    return null;
+                }
+                const result = outcome.value;
 
-                const creditsYears = hasObjectData(result) ? result : null;
+                const creditsYears = projectCreditYears(result, creditsYearsPayload);
                 setData((prev: CustomerFullPayload) => ({ ...prev, creditsYears }));
 
-                setFetchState?.("creditsYears", "success");
+                setFetchState?.("creditsYears", creditsYears ? "success" : "error");
                 return creditsYears;
             } catch (e: any) {
                 if (e?.name === "AbortError") throw e;

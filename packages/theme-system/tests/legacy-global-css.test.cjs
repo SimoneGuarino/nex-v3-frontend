@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const ts = require('typescript');
 const postcss = require('postcss');
 const root = path.resolve(__dirname, '../../..');
-const read = f => fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
+const read = require('./fido-gn061d-retirement-contract.cjs').readWithRetirementHistory;
 const app = 'apps/nex-legacy/src/App.css';
 const cart = 'apps/nex-legacy/src/examples/ReqFidoStatus/index.tsx';
 const fido = 'apps/nex-legacy/src/layouts/fido/customerProfile/fidoCliente.css';

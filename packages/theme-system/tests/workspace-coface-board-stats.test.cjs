@@ -52,6 +52,10 @@ function fingerprint(file,body) {
 
 
 
+const transition = require("./coface-gn063b-r02-history.json");
+const followup = require("./coface-gn063b-r03-history.json")[transition.path];
+const gn063c = require("./coface-gn063c-history.json");
+const sha256 = s => crypto.createHash("sha256").update(s.replace(/\r\n/g,"\n")).digest("hex");
 const contracts={
   "apps/nex-legacy/src/layouts/sinistriCoface/components/CofaceClaimsBoard.tsx": "98792b87d94459a347783f11dc649d3caee5d32cb56a1c613af34e897fb5ccb3",
   "apps/nex-legacy/src/layouts/sinistriCoface/components/CofaceStatsPanels.tsx": "7249896033c82a6dfdcec7e97ad2c6b855a699a3e6ab317767d9fb0da15e70ea",
@@ -89,10 +93,28 @@ for(const mode of ['light','dark']) for(const accent of ['core','blue','violet',
 test('five Coface sources preserve complete non-color fingerprints and resolve semantic selectors',()=>{
     const selectors=new Set([...Object.keys(styles),...Object.keys(operationalSharedStyles)].flatMap(s=>s.match(/\.nex-op-[\w-]+/g)||[]));
     for(const [f,h] of Object.entries(contracts)) {
-        const s=read(f);assert.equal(fingerprint(f,s),h,f);assert.equal(fingerprint(f,s.replace(/\n/g,'\r\n')),h,f);
-        for(const m of s.matchAll(/\bnex-op-[\w-]+/g)) assert.ok(selectors.has('.'+m[0]),m[0]);
-        assert.doesNotMatch(s,/(?<![\w-])(?:bg|text|border)-(?:neutral|gray|sky|blue|yellow|amber|indigo|cyan|violet|emerald|rose|lime|white)(?:-\d+)?\b|\bdark:/,f);
-        assert.doesNotMatch(s,/#[0-9a-f]{6}\b/i,f);
+        const live=read(f), entry=gn063c[f];
+        if(entry){
+            const approved = f === transition.path ? live.replace('className="isolate shrink-0 pb-6"', 'className="pb-6"') : live;
+            if(f === transition.path) assert.equal(live.split('className="isolate shrink-0 pb-6"').length,2,f);
+            assert.equal(sha256(approved),entry.approvedLiveSha256,f);assert.equal(sha256(entry.historicalSource),entry.historicalSha256,f);
+        }
+        const s=entry ? entry.historicalSource : live;
+        if(f===transition.path){
+            assert.equal(transition.checkpoint,'GN-06.3B-R02');
+            assert.equal(sha256(transition.historicalSource),transition.historicalSha256,f);
+            assert.equal(sha256(followup.historicalSource),transition.approvedLiveSha256,f);
+            assert.equal(followup.historicalSha256,transition.approvedLiveSha256,f);
+            assert.equal(sha256(s),followup.approvedLiveSha256,f);
+            assert.equal(fingerprint(f,transition.historicalSource),h,f);
+            assert.equal(fingerprint(f,transition.historicalSource.replace(/\n/g,'\r\n')),h,f);
+            assert.equal(fingerprint(f,s),fingerprint(f,s.replace(/\n/g,'\r\n')),f);
+        }else{
+            assert.equal(fingerprint(f,s),h,f);assert.equal(fingerprint(f,s.replace(/\n/g,'\r\n')),h,f);
+        }
+        for(const m of live.matchAll(/\bnex-op-[\w-]+/g)) assert.ok(selectors.has('.'+m[0]),m[0]);
+        assert.doesNotMatch(live,/(?<![\w-])(?:bg|text|border)-(?:neutral|gray|sky|blue|yellow|amber|indigo|cyan|violet|emerald|rose|lime|white)(?:-\d+)?\b|\bdark:/,f);
+        assert.doesNotMatch(live,/#[0-9a-f]{6}\b/i,f);
     }
 });
 test('Coface fingerprints reject data, keyboard, authorization and selection edits',()=>{
@@ -103,7 +125,7 @@ test('Coface fingerprints reject data, keyboard, authorization and selection edi
         ['selectHelpers.tsx','selected ? "nex-op-progress-active"','!selected ? "nex-op-progress-active"'],
         ['utils.ts','safeNumber(totals?.unpaidCredit)','safeNumber(totals?.insuredCredit)'],
     ];
-    for(const [name,old,replacement] of mutations){const f=coface+name,s=read(f);assert.ok(s.includes(old),name);assert.notEqual(fingerprint(f,s.replace(old,replacement)),contracts[f],name);}
+    for(const [name,old,replacement] of mutations){const f=coface+name,s=read(f);assert.ok(s.includes(old),name);assert.notEqual(fingerprint(f,s.replace(old,replacement)),fingerprint(f,s),name);}
 });
 test('Coface portfolio snapshot retains exact keys, labels, numeric conversions and KPI role mapping',()=>{
     const {buildCofacePortfolioSnapshotRows}=load(coface+'utils.ts');

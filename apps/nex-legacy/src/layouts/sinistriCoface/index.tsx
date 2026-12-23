@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import { enqueueSnackbar } from "components/MessageBox";
-import { FDDialog } from "@nex/fd-ui";
+import { FDButton, FDDialog } from "@nex/fd-ui";
 import { Tooltip } from "react-tooltip";
 import { CustomersPanel } from "components/UI/panels/customersPanel";
-import { CAPS } from "authz/caps";
-import { useAuthz } from "authz/useAuthz";
-import { useGeneralDataContext } from "context/GeneralDataContext";
+import { CofaceSessionGate } from "./CofaceSessionGate";
+import type { CofaceAccess } from "./authority";
+import type { UserState } from "types/UserContext";
+import { isCofaceSessionCurrent } from "./api/session";
+import { useTour } from "tour/TourProvider";
 import type { CustomerQuickDetailsDTO } from "layouts/quotazioni/types/customers";
 import type {
     CofaceClaimDetail,
@@ -58,11 +60,8 @@ import {
     safeString,
     validateCofaceForm,
 } from "./utils";
-import { buildAgentLookupOptions } from "./selectHelpers";
 //tour
 import { useSectionTour } from 'tour/useSectionTour';
-import { Role } from 'tour/types';
-import { useUserContext } from "context/UserContext";
 import {
     buildSinistriCofaceTourActions,
     buildSinistriCofaceTourSteps,
@@ -176,18 +175,24 @@ function getImportErrorCount(result: CofaceImportConfirmResult | CofaceImportJob
  * @returns
  */
 export default function SinistriCoface() {
-    const { hasCap, isReady } = useAuthz();
-    const { globalData } = useGeneralDataContext();
-    const defaultYear = COFACE_DEFAULT_YEAR;
+    return <CofaceSessionGate>{(access, user, key) =>
+        <CofaceWorkspace key={key} access={access} scopeUser={user} />
+    }</CofaceSessionGate>;
+}
 
-    // capability FE derivate dal sistema authz
-    const canView = true; // hasCap(CAPS.SINISTRI_COFACE_VIEW);
-    const canCreate = hasCap(CAPS.SINISTRI_COFACE_CREATE);
-    const canUpdate = hasCap(CAPS.SINISTRI_COFACE_UPDATE);
-    const canDelete = hasCap(CAPS.SINISTRI_COFACE_DELETE);
-    const canManageAttachments = hasCap(CAPS.SINISTRI_COFACE_UPDATE);
-    const canImport = hasCap(CAPS.SINISTRI_COFACE_IMPORT);
-    const canExport = true; // hasCap(CAPS.SINISTRI_COFACE_EXPORT);
+function CofaceWorkspace({ access, scopeUser }: { access: CofaceAccess; scopeUser: UserState }) {
+    const { canView, canCreate, canUpdate, canDelete, canManageAttachments, canImport, canExport } = access;
+    const defaultYear = COFACE_DEFAULT_YEAR;
+    const lifetime = useRef<AbortController | null>(null);
+    const current = useCallback(() => Boolean(lifetime.current && !lifetime.current.signal.aborted && isCofaceSessionCurrent(scopeUser)), [scopeUser]);
+    const { close: closeTour, activeKey, activeKeys } = useTour();
+    const cofaceTourOpen = useRef(false);
+    cofaceTourOpen.current = activeKey === "sinistri" || Boolean(activeKeys?.includes("sinistri"));
+    useLayoutEffect(() => {
+        const controller = new AbortController();
+        lifetime.current = controller;
+        return () => { controller.abort(); if (cofaceTourOpen.current) closeTour(); };
+    }, [closeTour]);
     /**
      * Config permessi dedicata al tour.
      *
@@ -236,6 +241,7 @@ export default function SinistriCoface() {
     // stato UI dei dialog legacy
     const [claimDialogMode, setClaimDialogMode] = useState<"create" | "edit">("create");
     const [selectedClaim, setSelectedClaim] = useState<CofaceClaimDetail | null>(null);
+    const [readOnlyFilesOpen, setReadOnlyFilesOpen] = useState(false);
     const [deleteCandidate, setDeleteCandidate] = useState<CofaceClaimListItem | null>(null);
     const [attachmentDeletingId, setAttachmentDeletingId] = useState<string | null>(null);
     const [importDialogOpen, setImportDialogOpen] = useState(false);
@@ -260,14 +266,12 @@ export default function SinistriCoface() {
     const trendsAbortRef = useRef<AbortController | null>(null);
     const detailAbortRef = useRef<AbortController | null>(null);
     const importPollingAbortRef = useRef<AbortController | null>(null);
-    // evita snackbar duplicate su sequenze ravvicinate di 403
-    const forbiddenToastShownRef = useRef(false);
 
 
     // ——————————————————————————————————————————————————————————
     // TOUR SYSTEM
     // —————————————————————————————————————————————————————————— 
-    const [userContext] = useUserContext() as any;
+
 
     /**
      * Fallback usato dal tour per riaprire la scheda cliente.
@@ -362,8 +366,8 @@ export default function SinistriCoface() {
         id: 'nex_v2_sinistri',
         version: '2.19.2',
         user: {
-            id: userContext?.details?._id ?? '',
-            role: (userContext?.details?.ruolo as Role) ?? 'Tester',
+            id: scopeUser.details?._id ?? '',
+            role: canCreate || canUpdate || canDelete ? 'Amministrativo' : 'Commerciale',
         },
         keys: 'sinistri',
         // La pagina passa il proprio percorso runtime per adattare il tour
@@ -430,23 +434,19 @@ export default function SinistriCoface() {
 
     /**
      * Gestore centralizzato errori API.
-     * Intercetta `403` per mostrare il guard render dedicato e deduplica le snackbar.
+     * Un errore operativo non equivale a revoca del permesso di consultazione.
      * @param error
      * @param fallbackMessage
      */
     const handleApiError = useCallback((error: unknown, fallbackMessage: string) => {
-        if (isAbortError(error)) return;
+        if (!current() || isAbortError(error)) return;
 
         const apiError = error as CofaceApiError;
         if (apiError?.status === 403) {
-            setForbidden(true);
-            if (!forbiddenToastShownRef.current) {
-                enqueueSnackbar("Non sei autorizzato ad accedere a Sinistri COFACE.", {
-                    title: "Accesso negato",
-                    type: "warning",
-                });
-                forbiddenToastShownRef.current = true;
-            }
+            enqueueSnackbar(fallbackMessage + " Operazione non autorizzata.", {
+                title: "Accesso negato",
+                type: "warning",
+            });
             return;
         }
 
@@ -454,7 +454,7 @@ export default function SinistriCoface() {
             title: "Ops..",
             type: apiError?.status === 409 ? "warning" : "error",
         });
-    }, []);
+    }, [current]);
 
     /**
      * Carica la pagina pratiche applicando filtri correnti o override esplicito.
@@ -464,15 +464,15 @@ export default function SinistriCoface() {
      */
     const loadClaimsPage = useCallback(
         async (filtersOverride?: CofaceFiltersApplied) => {
-            if (!canView) return false;
+            if (!canView || !current()) return false;
 
             const filters = filtersOverride ?? appliedFilters;
             setLoadingList(true);
 
+            listAbortRef.current?.abort();
+            const controller = new AbortController();
+            listAbortRef.current = controller;
             try {
-                listAbortRef.current?.abort();
-                const controller = new AbortController();
-                listAbortRef.current = controller;
 
                 const response = await getClaims({
                     page: 1,
@@ -482,23 +482,25 @@ export default function SinistriCoface() {
                     abortController: controller,
                 });
 
-                forbiddenToastShownRef.current = false;
+                if (!current() || controller.signal.aborted || listAbortRef.current !== controller) return false;
                 setForbidden(false);
                 setClaims(response.items);
                 setTotalClaims(response.total);
                 return true;
             } catch (error) {
+                if (!current() || controller.signal.aborted || listAbortRef.current !== controller || isAbortError(error)) return false;
                 if ((error as CofaceApiError)?.status === 403) {
+                    setForbidden(true);
                     setClaims([]);
                     setTotalClaims(0);
                 }
                 handleApiError(error, "Errore nel recupero delle pratiche COFACE.");
                 return false;
             } finally {
-                setLoadingList(false);
+                if (current() && listAbortRef.current === controller) setLoadingList(false);
             }
         },
-        [appliedFilters, canView, handleApiError]
+        [appliedFilters, canView, handleApiError, current]
     );
 
     /**
@@ -507,7 +509,7 @@ export default function SinistriCoface() {
      */
     const refreshAggregates = useCallback(
         async (filtersOverride?: CofaceFiltersApplied) => {
-            if (!canView) return;
+            if (!canView || !current()) return;
             const filters = filtersOverride ?? appliedFilters;
 
             totalsAbortRef.current?.abort();
@@ -526,6 +528,7 @@ export default function SinistriCoface() {
                 getTrends({ filters, abortController: trendsController }),
             ]);
 
+            if (!current() || totalsController.signal.aborted || trendsController.signal.aborted) return;
             if (totalsResult.status === "fulfilled") {
                 setTotals(totalsResult.value);
             } else if (!isAbortError(totalsResult.reason)) {
@@ -543,7 +546,7 @@ export default function SinistriCoface() {
             setLoadingTotals(false);
             setLoadingTrends(false);
         },
-        [appliedFilters, canView, handleApiError]
+        [appliedFilters, canView, handleApiError, current]
     );
 
     /**
@@ -558,15 +561,15 @@ export default function SinistriCoface() {
 
     // primo caricamento quando authz e capability sono disponibili
     useEffect(() => {
-        if (!isReady || !canView) return;
+        if (!canView || !current()) return;
         void reloadAll();
-    }, [canView, isReady, reloadAll]);
+    }, [canView, current, reloadAll]);
 
     // debounce lookup clienti del menu filtri top bar
     useEffect(() => {
         const query = filterCustomerSearch.trim();
 
-        if (query.length < 2) {
+        if (!canView || !current() || query.length < 2) {
             setFilterCustomerOptions([]);
             setFilterCustomerLoading(false);
             return;
@@ -574,29 +577,32 @@ export default function SinistriCoface() {
 
         const controller = new AbortController();
         const timer = window.setTimeout(() => {
+            if (!current() || controller.signal.aborted) return;
             setFilterCustomerLoading(true);
             searchCustomersLookup({
                 query,
                 abortController: controller,
             })
-                .then((items) => setFilterCustomerOptions(items))
-                .catch((error) =>
-                    handleApiError(error, "Errore durante la ricerca clienti.")
-                )
-                .finally(() => setFilterCustomerLoading(false));
+                .then((items) => { if (current() && !controller.signal.aborted) setFilterCustomerOptions(items); })
+                .catch((error) => {
+                    if (!current() || controller.signal.aborted) return;
+                    setFilterCustomerOptions([]);
+                    handleApiError(error, "Errore durante la ricerca clienti.");
+                })
+                .finally(() => { if (current() && !controller.signal.aborted) setFilterCustomerLoading(false); });
         }, CUSTOMER_LOOKUP_DEBOUNCE_MS);
 
         return () => {
             window.clearTimeout(timer);
             controller.abort();
         };
-    }, [filterCustomerSearch, handleApiError]);
+    }, [canView, filterCustomerSearch, handleApiError, current]);
 
     // debounce lookup clienti dedicata al dialog create/edit pratica
     useEffect(() => {
         const query = dialogCustomerSearch.trim();
 
-        if (query.length < 2) {
+        if (!canView || !current() || query.length < 2) {
             setDialogCustomerOptions([]);
             setDialogCustomerLoading(false);
             return;
@@ -604,28 +610,31 @@ export default function SinistriCoface() {
 
         const controller = new AbortController();
         const timer = window.setTimeout(() => {
+            if (!current() || controller.signal.aborted) return;
             setDialogCustomerLoading(true);
             searchCustomersLookup({
                 query,
                 abortController: controller,
             })
-                .then((items) => setDialogCustomerOptions(items))
-                .catch((error) =>
-                    handleApiError(error, "Errore durante la ricerca clienti.")
-                )
-                .finally(() => setDialogCustomerLoading(false));
+                .then((items) => { if (current() && !controller.signal.aborted) setDialogCustomerOptions(items); })
+                .catch((error) => {
+                    if (!current() || controller.signal.aborted) return;
+                    setDialogCustomerOptions([]);
+                    handleApiError(error, "Errore durante la ricerca clienti.");
+                })
+                .finally(() => { if (current() && !controller.signal.aborted) setDialogCustomerLoading(false); });
         }, CUSTOMER_LOOKUP_DEBOUNCE_MS);
 
         return () => {
             window.clearTimeout(timer);
             controller.abort();
         };
-    }, [dialogCustomerSearch, handleApiError]);
+    }, [canView, dialogCustomerSearch, handleApiError, current]);
 
     // polling del job import fino a stato terminale o chiusura dialog
     useEffect(() => {
         if (
-            !importDialogOpen ||
+            !current() || !canImport || !importDialogOpen ||
             !importJobPollingState?.jobId ||
             importJobPollingState.status !== "RUNNING"
         ) {
@@ -639,6 +648,7 @@ export default function SinistriCoface() {
         setPollingImport(true);
 
         const tick = async () => {
+            if (!current() || cancelled) return;
             importPollingAbortRef.current?.abort();
             const controller = new AbortController();
             importPollingAbortRef.current = controller;
@@ -648,7 +658,7 @@ export default function SinistriCoface() {
                     jobId: importJobPollingState.jobId,
                     abortController: controller,
                 });
-                if (cancelled) return;
+                if (!current() || cancelled || controller.signal.aborted) return;
 
                 setImportJobPollingState(nextJob);
                 setImportConfirmResult((prev) => mergePolledJob(prev, nextJob));
@@ -685,7 +695,7 @@ export default function SinistriCoface() {
 
                 timer = window.setTimeout(tick, 1500);
             } catch (error) {
-                if (isAbortError(error) || cancelled) return;
+                if (!current() || isAbortError(error) || cancelled) return;
                 setPollingImport(false);
                 handleApiError(error, "Errore nel polling del job di import.");
             }
@@ -700,6 +710,7 @@ export default function SinistriCoface() {
         };
     }, [
         handleApiError,
+        current, canImport,
         importDialogOpen,
         importJobPollingState?.jobId,
         importJobPollingState?.status,
@@ -732,7 +743,7 @@ export default function SinistriCoface() {
      * Apre il dialog in modalita creazione con pratica minima gia inizializzata.
      */
     const handleOpenCreate = useCallback(() => {
-        if (!canCreate) return;
+        if (!canCreate || !current()) return;
         const selectedYears = normalizeCofaceCompetenceYears(
             draftFilters.competenceYears,
             defaultYear
@@ -757,7 +768,7 @@ export default function SinistriCoface() {
          * partendo in modo esplicito dalla tab iniziale "Dati pratica".
          */
         sinistriTourUi.openModPanel("practice");
-    }, [canCreate, defaultYear, draftFilters.competenceYears, sinistriTourUi]);
+    }, [canCreate, current, defaultYear, draftFilters.competenceYears, sinistriTourUi]);
 
     /**
      * Carica il dettaglio pratica e apre il dialog in modalita edit.
@@ -766,7 +777,7 @@ export default function SinistriCoface() {
      */
     const handleOpenEdit = useCallback(
         async (claim: CofaceClaimListItem) => {
-            if (!canUpdate) return;
+            if (!canView || !current()) return;
 
             detailAbortRef.current?.abort();
             const controller = new AbortController();
@@ -777,9 +788,10 @@ export default function SinistriCoface() {
                     claimId: claim._id,
                     abortController: controller,
                 });
-                if (detailAbortRef.current !== controller) return;
+                if (!current() || controller.signal.aborted || detailAbortRef.current !== controller) return;
 
                 setSelectedClaim(detail);
+                if (!canUpdate) { setReadOnlyFilesOpen(true); return; }
                 setDialogCustomerOptions((prev) => {
                     const code = safeString(detail.customer?.code);
                     const name = safeString(detail.customer?.name);
@@ -802,16 +814,16 @@ export default function SinistriCoface() {
                 // partendo da "Dati pratica".
                 sinistriTourUi.openModPanel();
             } catch (error) {
-                if (isAbortError(error) || detailAbortRef.current !== controller) return;
+                if (!current() || isAbortError(error) || detailAbortRef.current !== controller) return;
                 handleApiError(error, "Errore nel recupero del dettaglio pratica.");
             } finally {
-                if (detailAbortRef.current === controller) {
+                if (current() && detailAbortRef.current === controller) {
                     detailAbortRef.current = null;
                     setLoadingClaimDetails(false);
                 }
             }
         },
-        [canUpdate, handleApiError]
+        [canView, canUpdate, handleApiError, current, sinistriTourUi]
     );
 
     /**
@@ -821,9 +833,10 @@ export default function SinistriCoface() {
      */
     const uploadStagedFiles = useCallback(async (claimId: string, files: File[]) => {
         for (const file of files) {
-            await uploadClaimFile({ claimId, file });
+            if (!current() || !canManageAttachments) throw new DOMException("Operazione annullata", "AbortError");
+            await uploadClaimFile({ claimId, file, abortController: lifetime.current! });
         }
-    }, []);
+    }, [current, canManageAttachments]);
 
     /**
      * Salva il draft pratica gestendo validazione FE, create/update e conflitto `409`.
@@ -831,6 +844,12 @@ export default function SinistriCoface() {
      */
     const handleSubmitClaim = useCallback(
         async (values: CofaceFormValues) => {
+            if (!current() || (claimDialogMode === "create" ? !canCreate : !canUpdate)) return;
+            if (claimDialogMode === "edit" && !selectedClaim?._id) return;
+            if (values.stagedFiles.length && !canManageAttachments) {
+                enqueueSnackbar("Il gruppo attivo non è autorizzato a caricare allegati.", { title: "Accesso negato", type: "warning" });
+                return;
+            }
             const validationErrors = validateCofaceForm(values, claimDialogMode);
             if (hasCofaceFormValidationErrors(validationErrors)) {
                 enqueueSnackbar(getFirstCofaceFormValidationMessage(validationErrors), {
@@ -841,12 +860,16 @@ export default function SinistriCoface() {
             }
 
             setLoadingClaimDialog(true);
+            let saved = false;
             try {
                 if (claimDialogMode === "create") {
-                    const created = await createClaim({ values });
+                    const created = await createClaim({ values, abortController: lifetime.current! });
+                    saved = true;
+                    if (!current()) return;
                     if (values.stagedFiles.length > 0 && created?._id) {
                         await uploadStagedFiles(created._id, values.stagedFiles);
                     }
+                    if (!current()) return;
                     enqueueSnackbar("Pratica COFACE creata correttamente.", {
                         title: "Salvata",
                         type: "success",
@@ -856,10 +879,14 @@ export default function SinistriCoface() {
                         claimId: selectedClaim._id,
                         values,
                         expectedVersion: selectedClaim.version ?? values.expectedVersion,
+                        abortController: lifetime.current!,
                     });
+                    saved = true;
+                    if (!current()) return;
                     if (values.stagedFiles.length > 0 && updated?._id) {
                         await uploadStagedFiles(updated._id, values.stagedFiles);
                     }
+                    if (!current()) return;
                     enqueueSnackbar("Pratica COFACE aggiornata correttamente.", {
                         title: "Salvata",
                         type: "success",
@@ -872,6 +899,14 @@ export default function SinistriCoface() {
                 setSelectedClaim(null);
                 await reloadAll();
             } catch (error) {
+                if (!current() || isAbortError(error)) return;
+                if (saved) {
+                    enqueueSnackbar("Pratica salvata; il caricamento degli allegati non è stato completato. Verifica gli allegati prima di riprovare.", { title: "Salvataggio parziale", type: "warning" });
+                    sinistriTourUi.closeModPanel();
+                    setSelectedClaim(null);
+                    await reloadAll();
+                    return;
+                }
                 const apiError = error as CofaceApiError;
                 if (apiError?.status === 409 && selectedClaim?._id) {
                     handleApiError(
@@ -879,7 +914,8 @@ export default function SinistriCoface() {
                         "La pratica e stata aggiornata da un altro utente."
                     );
                     try {
-                        const latest = await getClaim({ claimId: selectedClaim._id });
+                        const latest = await getClaim({ claimId: selectedClaim._id, abortController: lifetime.current! });
+                        if (!current()) return;
                         setSelectedClaim(latest);
                     } catch {
                     }
@@ -887,21 +923,22 @@ export default function SinistriCoface() {
                 }
                 handleApiError(error, "Errore durante il salvataggio della pratica.");
             } finally {
-                setLoadingClaimDialog(false);
+                if (current()) setLoadingClaimDialog(false);
             }
         },
-        [claimDialogMode, handleApiError, reloadAll, selectedClaim?._id, selectedClaim?.version, sinistriTourUi, uploadStagedFiles]
+        [claimDialogMode, canCreate, canUpdate, canManageAttachments, current, handleApiError, reloadAll, selectedClaim?._id, selectedClaim?.version, sinistriTourUi, uploadStagedFiles]
     );
 
     /**
      * Conferma eliminazione pratica e chiude il dialog se punta alla stessa voce.
      */
     const handleConfirmDelete = useCallback(async () => {
-        if (!deleteCandidate?._id || !canDelete) return;
+        if (!current() || !deleteCandidate?._id || !canDelete) return;
 
         setLoadingDelete(true);
         try {
-            await deleteClaim({ claimId: deleteCandidate._id });
+            await deleteClaim({ claimId: deleteCandidate._id, abortController: lifetime.current! });
+            if (!current()) return;
             enqueueSnackbar("Pratica eliminata correttamente.", {
                 title: "Eliminata",
                 type: "success",
@@ -917,9 +954,9 @@ export default function SinistriCoface() {
         } catch (error) {
             handleApiError(error, "Errore durante l'eliminazione della pratica.");
         } finally {
-            setLoadingDelete(false);
+            if (current()) setLoadingDelete(false);
         }
-    }, [canDelete, deleteCandidate?._id, handleApiError, reloadAll, selectedClaim?._id, sinistriTourUi]);
+    }, [canDelete, current, deleteCandidate?._id, handleApiError, reloadAll, selectedClaim?._id, sinistriTourUi]);
 
     /**
      * Scarica un allegato della pratica selezionata.
@@ -927,14 +964,16 @@ export default function SinistriCoface() {
      */
     const handleDownloadAttachment = useCallback(
         async (file: CofaceClaimFile) => {
-            if (!selectedClaim?._id) return;
+            if (!current() || !canView || !selectedClaim?._id) return;
 
             try {
                 const result = await downloadClaimFile({
                     claimId: selectedClaim._id,
                     fileId: file._id,
+                    abortController: lifetime.current!,
                 });
 
+                if (!current()) return;
                 if (result.kind !== "blob") {
                     throw new Error("Download allegato non disponibile.");
                 }
@@ -947,7 +986,7 @@ export default function SinistriCoface() {
                 handleApiError(error, "Errore durante il download dell'allegato.");
             }
         },
-        [handleApiError, selectedClaim?._id]
+        [handleApiError, selectedClaim?._id, canView, current]
     );
 
     /**
@@ -956,15 +995,18 @@ export default function SinistriCoface() {
      */
     const handleDeleteAttachment = useCallback(
         async (file: CofaceClaimFile) => {
-            if (!selectedClaim?._id || !canManageAttachments) return;
+            if (!current() || !selectedClaim?._id || !canManageAttachments) return;
 
             setAttachmentDeletingId(file._id);
             try {
                 await deleteClaimFile({
                     claimId: selectedClaim._id,
                     fileId: file._id,
+                    abortController: lifetime.current!,
                 });
-                const refreshed = await getClaim({ claimId: selectedClaim._id });
+                if (!current()) return;
+                const refreshed = await getClaim({ claimId: selectedClaim._id, abortController: lifetime.current! });
+                if (!current()) return;
                 setSelectedClaim(refreshed);
                 enqueueSnackbar("Allegato eliminato.", {
                     title: "Aggiornato",
@@ -974,10 +1016,10 @@ export default function SinistriCoface() {
             } catch (error) {
                 handleApiError(error, "Errore durante l'eliminazione dell'allegato.");
             } finally {
-                setAttachmentDeletingId(null);
+                if (current()) setAttachmentDeletingId(null);
             }
         },
-        [canManageAttachments, handleApiError, reloadAll, selectedClaim?._id]
+        [canManageAttachments, current, handleApiError, reloadAll, selectedClaim?._id]
     );
 
     /**
@@ -986,15 +1028,17 @@ export default function SinistriCoface() {
      */
     const handleExport = useCallback(
         async (format: "csv" | "xlsx") => {
-            if (!canExport) return;
+            if (!canExport || !current()) return;
 
             try {
                 const result = await exportClaims({
                     filters: appliedFilters,
                     sortState: DEFAULT_SORT,
                     format,
+                    abortController: lifetime.current!,
                 });
 
+                if (!current()) return;
                 if (result.kind !== "blob") {
                     throw new Error("Export non disponibile.");
                 }
@@ -1007,7 +1051,7 @@ export default function SinistriCoface() {
                 handleApiError(error, "Errore durante l'export dei sinistri COFACE.");
             }
         },
-        [appliedFilters, canExport, handleApiError]
+        [appliedFilters, canExport, handleApiError, current]
     );
 
     /**
@@ -1016,11 +1060,12 @@ export default function SinistriCoface() {
      */
     const handlePreviewImport = useCallback(
         async (file: File) => {
-            if (!canImport) return;
+            if (!canImport || !current()) return;
 
             setLoadingImportPreview(true);
             try {
-                const preview = await previewClaimsImport({ file });
+                const preview = await previewClaimsImport({ file, abortController: lifetime.current! });
+                if (!current()) return;
                 setImportPreview(preview);
                 setImportConfirmResult(null);
                 setImportJobPollingState(null);
@@ -1033,10 +1078,10 @@ export default function SinistriCoface() {
             } catch (error) {
                 handleApiError(error, "Errore durante la preview dell'import.");
             } finally {
-                setLoadingImportPreview(false);
+                if (current()) setLoadingImportPreview(false);
             }
         },
-        [canImport, handleApiError]
+        [canImport, current, handleApiError]
     );
 
     /**
@@ -1046,7 +1091,7 @@ export default function SinistriCoface() {
      */
     const handleConfirmImport = useCallback(
         async (file: File) => {
-            if (!canImport) return;
+            if (!canImport || !current()) return;
             if (!importPreview || previewFileKey !== buildImportFileKey(file)) {
                 enqueueSnackbar("Genera prima la preview del file selezionato.", {
                     title: "Preview richiesta",
@@ -1057,7 +1102,8 @@ export default function SinistriCoface() {
 
             setLoadingImportConfirm(true);
             try {
-                const result = await confirmClaimsImport({ file });
+                const result = await confirmClaimsImport({ file, abortController: lifetime.current! });
+                if (!current()) return;
                 setImportConfirmResult(result);
 
                 if (result.status === "RUNNING") {
@@ -1097,10 +1143,10 @@ export default function SinistriCoface() {
             } catch (error) {
                 handleApiError(error, "Errore durante l'import reale.");
             } finally {
-                setLoadingImportConfirm(false);
+                if (current()) setLoadingImportConfirm(false);
             }
         },
-        [canImport, handleApiError, importPreview, previewFileKey, reloadAll]
+        [canImport, current, handleApiError, importPreview, previewFileKey, reloadAll]
     );
 
 
@@ -1159,46 +1205,14 @@ export default function SinistriCoface() {
         [appliedCompetenceYears]
     );
 
-    // opzioni agente globali con fallback sulla pratica attualmente aperta
-    const dialogAgentOptions = useMemo(
-        () =>
-            buildAgentLookupOptions({
-                agents: globalData?.agents ?? [],
-                fallback: selectedClaim?.agent ?? null,
-            }),
-        [globalData?.agents, selectedClaim?.agent]
-    );
-
-
     // ——————————————————————————————————————————————————————————
     // GUARD RENDER
     // ——————————————————————————————————————————————————————————
-    if (!isReady) {
-        return (
-            <DashboardLayout>
-                <div className="rounded-2xl border nex-op-border nex-op-panel-surface nex-op-muted p-6 text-sm shadow-sm">
-                    Caricamento autorizzazioni Sinistri COFACE...
-                </div>
-            </DashboardLayout>
-        );
-    }
-
-    if (!canView) {
-        return (
-            <DashboardLayout>
-                <div className="rounded-2xl border nex-op-status-warning p-6 text-sm shadow-sm">
-                    Accesso negato. Manca la capability <code>legacy.sinistri_coface.view</code>.
-                </div>
-            </DashboardLayout>
-        );
-    }
-
     if (forbidden) {
         return (
             <DashboardLayout>
                 <div className="rounded-2xl border nex-op-status-warning p-6 text-sm shadow-sm">
-                    Il backend ha risposto <code>403</code> su Sinistri COFACE. Verifica che la capability
-                    <code> legacy.sinistri_coface.view </code> sia allineata anche lato API.
+                    Consultazione delle pratiche non autorizzata per il gruppo attivo.
                 </div>
             </DashboardLayout>
         );
@@ -1210,7 +1224,7 @@ export default function SinistriCoface() {
     // ——————————————————————————————————————————————————————————
     return (
         <DashboardLayout>
-            <div className="pb-6">
+            <div className="isolate shrink-0 pb-6">
                 <CofaceTopBar
                     draftFilters={draftFilters}
                     setDraftFilters={setDraftFilters}
@@ -1229,7 +1243,7 @@ export default function SinistriCoface() {
                     onOpenFilters={sinistriTourUi.openFilters}
                     onCloseFilters={sinistriTourUi.closeFilters}
                     onOpenCreate={handleOpenCreate}
-                    onOpenImport={() => setImportDialogOpen(true)}
+                    onOpenImport={() => { if (canImport && current()) setImportDialogOpen(true); }}
                     // Colleghiamo il menu export al controller UI del tour,
                     // così le actions possono aprirlo e chiuderlo.
                     onOpenExport={sinistriTourUi.openExport}
@@ -1271,7 +1285,7 @@ export default function SinistriCoface() {
                     onOpenCustomer={sinistriTourUi.openCustomerPanel}
                     onEdit={handleOpenEdit}
                     onDelete={(claim) => {
-                        if (!canDelete) return;
+                        if (!canDelete || !current()) return;
                         setDeleteCandidate(claim);
                     }}
                     canUpdate={canUpdate}
@@ -1282,7 +1296,8 @@ export default function SinistriCoface() {
             </div>
 
             <CofaceClaimDialog
-                open={sinistriTourUi.modPanelOpen}
+                scopeUser={scopeUser}
+                open={sinistriTourUi.modPanelOpen && (claimDialogMode === "create" ? canCreate : canUpdate)}
                 mode={claimDialogMode}
                 claim={selectedClaim}
                 loading={loadingClaimDialog}
@@ -1300,7 +1315,6 @@ export default function SinistriCoface() {
                 activeTab={sinistriTourUi.modPanelTab}
                 onActiveTabChange={sinistriTourUi.setModPanelTab}
                 customerLookupLoading={dialogCustomerLoading}
-                agentLookupOptions={dialogAgentOptions}
                 onCustomerLookupSearch={setDialogCustomerSearch}
                 onClose={() => {
                     if (loadingClaimDialog) return;
@@ -1318,8 +1332,25 @@ export default function SinistriCoface() {
                 deletingFileId={attachmentDeletingId}
             />
 
+            <FDDialog
+                open={readOnlyFilesOpen && !canUpdate}
+                title="Allegati pratica COFACE"
+                onClose={() => { setReadOnlyFilesOpen(false); setSelectedClaim(null); }}
+                customActions={<FDButton onClick={() => { setReadOnlyFilesOpen(false); setSelectedClaim(null); }}>Chiudi</FDButton>}
+            >
+                <div className="space-y-2">
+                    {(selectedClaim?.files ?? []).filter(file => !safeString(file.deletedAt)).map(file =>
+                        <div key={file._id} className="flex items-center justify-between gap-3">
+                            <span>{safeString(file.originalName || file.fileName) || "Allegato"}</span>
+                            <FDButton onClick={() => void handleDownloadAttachment(file)}>Scarica</FDButton>
+                        </div>
+                    )}
+                    {!(selectedClaim?.files ?? []).some(file => !safeString(file.deletedAt)) && <span>Nessun allegato disponibile.</span>}
+                </div>
+            </FDDialog>
+
             <CofaceImportDialog
-                open={importDialogOpen}
+                open={canImport && importDialogOpen}
                 selectedFiles={selectedImportFiles}
                 setSelectedFiles={setImportSelectedFiles}
                 preview={importPreview}
@@ -1350,7 +1381,7 @@ export default function SinistriCoface() {
             />
 
             <FDDialog
-                open={Boolean(deleteCandidate)}
+                open={canDelete && Boolean(deleteCandidate)}
                 onClose={() => (loadingDelete ? undefined : setDeleteCandidate(null))}
                 title="Conferma eliminazione"
                 confirmText="Elimina"
